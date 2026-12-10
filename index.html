@@ -1,279 +1,284 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>BIOS101 Labs</title>
-
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BIOS101 Labs | UW–Parkside</title>
+<meta name="description" content="Interactive pre-labs, games and lab guides for BIOS101 at UW–Parkside.">
 <style>
-/* ================= RESET ================= */
-* { margin: 0; padding: 0; box-sizing: border-box; }
-
-body {
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  background: linear-gradient(135deg, #016836 0%, #016736 100%);
-  min-height: 100vh;
-  padding: 8px;
+:root{
+  --green:#016836; --green-d:#014a27; --green-dd:#01311a; --gold:#FFD100; --gold-d:#d9b000;
+  --ink:#16221b; --muted:#5b6a61; --paper:#f4f2ea; --card:#fff; --line:#e3dfd0; --blue:#002F6C;
+  --r:16px; --shadow:0 1px 2px rgba(0,0,0,.06),0 8px 24px rgba(1,49,26,.10);
 }
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--ink);background:var(--paper);line-height:1.5}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:6px}
+.skip{position:absolute;left:-999px;top:0;background:var(--gold);color:#000;padding:8px 14px;z-index:2000}
+.skip:focus{left:8px;top:8px}
 
-/* ================= NAV ================= */
-.bios-nav {
-  position: sticky;
-  top: 0;
-  z-index: 1000;
-  background: #016836;
-  border-bottom: 2px solid #FFD100;
+/* NAV */
+.bios-nav{position:sticky;top:0;z-index:1000;background:var(--green-d);border-bottom:3px solid var(--gold)}
+.bios-nav-inner{max-width:1280px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:8px 16px}
+.bios-home{color:#fff;font-weight:800;letter-spacing:.6px;text-decoration:none;font-size:1.1rem}
+.bios-home span{color:var(--gold)}
+.bios-toggle{display:none;margin-left:auto;background:none;border:1px solid rgba(255,255,255,.4);color:#fff;font-size:1.2rem;padding:2px 10px;border-radius:8px;cursor:pointer}
+.bios-menus{display:flex;gap:2px;flex-wrap:wrap}
+.bios-menu{position:relative}
+.bios-trigger{background:none;border:none;color:#fff;font:600 .92rem inherit;font-family:inherit;cursor:pointer;padding:6px 9px;border-radius:8px}
+.bios-trigger:hover,.bios-menu:focus-within .bios-trigger{background:rgba(255,255,255,.12)}
+.bios-dropdown{display:none;position:absolute;top:100%;left:0;background:#fff;border-radius:12px;min-width:190px;padding:6px;box-shadow:var(--shadow);border:1px solid var(--line)}
+.bios-menu:hover .bios-dropdown,.bios-menu:focus-within .bios-dropdown{display:block}
+.bios-dropdown a{display:block;padding:7px 10px;border-radius:8px;text-decoration:none;color:var(--ink);font-size:.92rem}
+.bios-dropdown a:hover{background:#eef6f0;color:var(--green)}
+
+/* HERO */
+.hero{position:relative;overflow:hidden;color:#fff;background:radial-gradient(1200px 500px at 80% -10%,#0a8a4a 0%,transparent 60%),linear-gradient(160deg,var(--green-d),var(--green-dd))}
+#cells{position:absolute;inset:0;width:100%;height:100%}
+.hero-in{position:relative;max-width:1280px;margin:0 auto;padding:72px 20px 84px}
+.kicker{display:inline-block;background:rgba(255,209,0,.16);color:var(--gold);border:1px solid rgba(255,209,0,.4);padding:4px 12px;border-radius:99px;font-weight:700;font-size:.8rem;letter-spacing:.8px;text-transform:uppercase}
+h1{font-size:clamp(2.2rem,5.4vw,4.1rem);line-height:1.04;margin:16px 0 14px;letter-spacing:-.02em;max-width:15ch}
+h1 em{font-style:normal;color:var(--gold)}
+.lead{font-size:clamp(1.05rem,1.8vw,1.3rem);max-width:56ch;color:#dff0e5}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 22px;border-radius:12px;font-weight:700;text-decoration:none;border:2px solid transparent;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn.gold{background:var(--gold);color:#16221b;box-shadow:0 6px 18px rgba(255,209,0,.3)}
+.btn.ghost{border-color:rgba(255,255,255,.55);color:#fff}
+.btn.ghost:hover{background:rgba(255,255,255,.1)}
+.stats{display:flex;gap:28px;flex-wrap:wrap;margin-top:40px}
+.stat b{display:block;font-size:2rem;color:var(--gold);line-height:1}
+.stat span{font-size:.85rem;color:#cfe6d7}
+
+/* PROGRESS STRIP (signed in) */
+.me{max-width:1280px;margin:-34px auto 0;padding:0 20px;position:relative;z-index:2;display:none}
+.me.on{display:block}
+.me-card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:18px 22px;display:flex;gap:22px;align-items:center;flex-wrap:wrap;border:1px solid var(--line)}
+.ring{--p:0;width:72px;height:72px;border-radius:50%;background:conic-gradient(var(--green) calc(var(--p)*1%),#e6e3d6 0);display:grid;place-items:center;flex:none}
+.ring i{font-style:normal;width:56px;height:56px;border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:800;color:var(--green)}
+.me-card h2{font-size:1.1rem}.me-card p{color:var(--muted);font-size:.92rem}
+.me-card .btn{margin-left:auto;padding:10px 18px;background:var(--green);color:#fff}
+
+/* SECTIONS */
+section{max-width:1280px;margin:0 auto;padding:56px 20px 8px}
+.eyebrow{color:var(--green);font-weight:800;letter-spacing:.9px;text-transform:uppercase;font-size:.8rem}
+h2.sec{font-size:clamp(1.6rem,3vw,2.3rem);margin:6px 0 6px;letter-spacing:-.01em}
+.sec-sub{color:var(--muted);max-width:62ch;margin-bottom:24px}
+
+/* START HERE */
+.start{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.tool{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px;text-decoration:none;box-shadow:var(--shadow);position:relative;overflow:hidden;transition:transform .18s}
+.tool:hover{transform:translateY(-4px)}
+.tool::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--gold)}
+.tool .ico{font-size:2rem}
+.tool h3{margin:8px 0 4px;font-size:1.15rem}
+.tool p{color:var(--muted);font-size:.93rem}
+.tool .go{display:inline-block;margin-top:12px;color:var(--green);font-weight:700}
+
+/* LABS */
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.search{flex:1;min-width:220px;padding:12px 16px;border-radius:12px;border:2px solid var(--line);font:inherit;background:#fff}
+.search:focus{border-color:var(--green);outline:none}
+.chip{border:2px solid var(--line);background:#fff;border-radius:99px;padding:8px 14px;font:600 .88rem inherit;font-family:inherit;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+.labs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.lab{background:var(--card);border-radius:var(--r);overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);display:flex;flex-direction:column;transition:transform .18s,box-shadow .18s}
+.lab:hover{transform:translateY(-4px);box-shadow:0 2px 4px rgba(0,0,0,.08),0 16px 34px rgba(1,49,26,.16)}
+.lab-img{position:relative;display:block;aspect-ratio:4/3;background:#e9efe9}
+.lab-img img{width:100%;height:100%;object-fit:contain;padding:8px}
+.num{position:absolute;left:10px;top:10px;background:var(--green-d);color:#fff;font-weight:800;border-radius:10px;padding:2px 10px;font-size:.85rem}
+.badge{position:absolute;right:10px;top:10px;font-size:.72rem;font-weight:800;padding:3px 10px;border-radius:99px;letter-spacing:.4px}
+.badge.ready{background:#dff5e6;color:#0b5a2a}.badge.building{background:#fff0c2;color:#7a5b00}.badge.soon{background:#e7e7e7;color:#555}
+.lab-body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.lab-body h3{font-size:1.15rem}.lab-body h3 a{text-decoration:none}
+.lab-body h3 a:hover{color:var(--green)}
+.lab-body p{color:var(--muted);font-size:.9rem;flex:1}
+.quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.quick a{font-size:.78rem;font-weight:700;text-decoration:none;background:#eef6f0;color:var(--green);padding:4px 10px;border-radius:8px}
+.quick a:hover{background:var(--green);color:#fff}
+.empty{display:none;padding:30px;text-align:center;color:var(--muted)}
+
+/* HOW IT WORKS */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;counter-reset:s}
+.step{background:var(--green-d);color:#fff;border-radius:var(--r);padding:22px;position:relative}
+.step::before{counter-increment:s;content:counter(s);position:absolute;right:16px;top:8px;font-size:3.2rem;font-weight:800;color:rgba(255,209,0,.25)}
+.step h3{color:var(--gold);margin-bottom:6px}.step p{color:#d4eadb;font-size:.93rem}
+
+footer{margin-top:64px;background:var(--green-dd);color:#cfe6d7;text-align:center;padding:30px 16px;font-size:.9rem;border-top:3px solid var(--gold)}
+footer a{color:var(--gold)}
+
+@media(max-width:820px){
+  .bios-toggle{display:block}
+  .bios-menus{display:none;flex-direction:column;width:100%}
+  .bios-menus.open{display:flex}
+  .bios-nav-inner{flex-wrap:wrap}
+  .bios-dropdown{position:static;display:block;box-shadow:none;border:none;background:transparent;padding:0 0 4px 12px}
+  .bios-dropdown a{color:#dff0e5}
+  .hero-in{padding:48px 18px 70px}
+  .me-card .btn{margin-left:0}
 }
-
-.bios-nav-inner {
-  max-width: 1400px;
-  margin: 0 auto;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 4px 8px;
-}
-
-.bios-home {
-  color: white;
-  font-weight: 700;
-  text-decoration: none;
-  letter-spacing: .5px;
-}
-
-.bios-toggle {
-  display: none;
-  background: none;
-  border: none;
-  color: white;
-  font-size: 1.2rem;
-  cursor: pointer;
-}
-
-.bios-menus {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.bios-menu { position: relative; }
-
-.bios-trigger {
-  background: none;
-  border: none;
-  color: white;
-  font-weight: 600;
-  cursor: pointer;
-  padding: 2px 4px;
-}
-
-.bios-trigger.active {
-  border-bottom: 2px solid #FFD100;
-}
-
-.bios-dropdown {
-  display: none;
-  position: absolute;
-  top: 100%;
-  left: 0;
-  background: white;
-  border: 1px solid #ccc;
-  min-width: 160px;
-}
-
-.bios-dropdown a {
-  display: block;
-  padding: 6px 10px;
-  color: #212721;
-  text-decoration: none;
-}
-
-.bios-dropdown a:hover {
-  background: #EFECE2;
-}
-
-.bios-menu:hover .bios-dropdown,
-.bios-menu:focus-within .bios-dropdown {
-  display: block;
-}
-
-/* ================= MOBILE ================= */
-@media (max-width: 768px) {
-  .bios-toggle { display: block; }
-  .bios-menus {
-    display: none;
-    flex-direction: column;
-    background: #016836;
-    width: 100%;
-  }
-  .bios-menus.open { display: flex; }
-  .bios-dropdown {
-    position: static;
-    border: none;
-  }
-}
-
-/* ================= CONTENT ================= */
-.container {
-  max-width: 1400px;
-  margin: 10px auto;
-}
-
-header {
-  background: #016836;
-  padding: 16px;
-  border-radius: 6px;
-  color: white;
-  text-align: center;
-  margin-bottom: 12px;
-  border-top: 4px solid #FFD100;
-}
-
-h1 { font-size: 2.1em; }
-.subtitle { font-size: 1.05em; color: #eaeced; }
-
-.labs-grid {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 12px;
-}
-
-.lab-card {
-  background: white;
-  border-radius: 6px;
-  padding: 12px;
-  text-decoration: none;
-  color: inherit;
-}
-
-.lab-card:hover { transform: translateY(-2px); }
-
-.lab-image {
-  width: 100%;
-  height: 140px;
-  object-fit: contain;
-}
-
-.lab-status {
-  text-align: center;
-  font-size: 0.75em;
-  font-weight: bold;
-  background: #FFD100;
-  color: #002F6C;
-  border-radius: 12px;
-  padding: 3px;
-  margin-top: 6px;
-}
-
-footer {
-  text-align: center;
-  color: white;
-  margin-top: 20px;
-  font-size: 0.85em;
-}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
-
 <body>
+<a class="skip" href="#labs">Skip to the labs</a>
 
-<!-- ================= NAV ================= -->
-<nav class="bios-nav">
+<nav class="bios-nav" aria-label="Main">
   <div class="bios-nav-inner">
-    <a href="index.html" class="bios-home">BIOS101</a>
-    <button class="bios-toggle" aria-label="Toggle menu">☰</button>
+    <a href="/101Labs/index.html" class="bios-home">BIOS<span>101</span></a>
+    <button class="bios-toggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
     <div class="bios-menus" id="biosMenus"></div>
   </div>
 </nav>
 
-<div class="container">
-<header>
-  <h1>🧪 BIOS101 Labs</h1>
-  <p class="subtitle">Laboratory Exercises</p>
+<header class="hero">
+  <canvas id="cells" aria-hidden="true"></canvas>
+  <div class="hero-in">
+    <span class="kicker">UW–Parkside · Biological Sciences</span>
+    <h1>Do the lab. <em>Master</em> the biology.</h1>
+    <p class="lead">Interactive pre-labs, practice games and step-by-step lab guides for every BIOS101 lab. Practice as much as you like, and sign in to keep track of your progress.</p>
+    <div class="cta">
+      <a class="btn gold" href="/101Labs/01_Science_of_Biology/prelab/traintrack.html">⚡ Start: Metric Conversion</a>
+      <a class="btn ghost" href="#labs">Browse all labs</a>
+      <a class="btn ghost" href="/101Labs/account/index.html" id="signinBtn">Sign in</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="statLabs">11</b><span>labs and units</span></div>
+      <div class="stat"><b>Free</b><span>practice, no limit</span></div>
+      <div class="stat"><b>Any</b><span>device, any time</span></div>
+    </div>
+  </div>
 </header>
 
-<div class="labs-grid" id="labsGrid"></div>
-
-<footer>
-  <p>&copy; 2025 UW–Parkside Biological Sciences</p>
-</footer>
+<div class="me" id="me">
+  <div class="me-card">
+    <div class="ring" id="ring" style="--p:0"><i id="ringTxt">0%</i></div>
+    <div><h2 id="meHello">Welcome back</h2><p id="meSub">Your practice is being saved.</p></div>
+    <a class="btn" href="/101Labs/account/index.html">My progress</a>
+  </div>
 </div>
 
-<!-- ================= SCRIPT (DEFERRED) ================= -->
-<script defer>
-/* ===== LAB DATA (MATCHES YOUR REPO EXACTLY) ===== */
-const labs = [
-  { title: "Metacognition", folder: "bios101-learning", image: "00_metacognition.png", visible: true },
-  { title: "Scientific Process", folder: "01_Science_of_Biology", image: "01_science_of_biology.png", visible: true },
-  { title: "Eukaryotes", folder: "02_Eukaryotes", image: "02_eukaryotes.png", visible: true },
-  { title: "Carbohydrates", folder: "03_Carbohydrates", image: "03_carbohydrates.png", visible: true },
-  { title: "Proteins", folder: "04_Proteins", image: "04_proteins.png", visible: true },
-  { title: "Lipids", folder: "05_Lipids", image: "05_lipids.png", visible: true },
-  { title: "Photosynthesis", folder: "06_Photosynthetic_Pigments", image: "06_photosynthesis.png", visible: true },
-  { title: "Nucleic Acids", folder: "07_Nucleic Acids", image: "07_nucleic_acids.png", visible: true },
-  { title: "Mitosis", folder: "08_Mitosis", image: "08_mitosis.png", visible: true },
-  { title: "Meiosis", folder: "09_Meiosis", image: "09_meiosis.png", visible: true },
-  { title: "Genetics", folder: "10_Genetics", image: "10_genetics.png", visible: true }
-];
+<section aria-labelledby="starth">
+  <div class="eyebrow">New here?</div>
+  <h2 class="sec" id="starth">Start with the tools every lab uses</h2>
+  <p class="sec-sub">Metric conversion shows up in every lab you will do. Spend ten minutes here now and the rest of the semester gets easier.</p>
+  <div class="start">
+    <a class="tool" href="/101Labs/01_Science_of_Biology/prelab/traintrack.html"><div class="ico">🚂</div><h3>Metric Train Track</h3><p>Convert any metric unit by laying out the powers of ten, three levels from simple to multi-step.</p><span class="go">Practice →</span></a>
+    <a class="tool" href="/101Labs/01_Science_of_Biology/prelab/MetricGames.html"><div class="ico">🎮</div><h3>Metric Games</h3><p>Fast rounds that build speed and confidence with prefixes.</p><span class="go">Play →</span></a>
+    <a class="tool" href="/101Labs/01_Science_of_Biology/advanced/TrainTrackAdv.html"><div class="ico">🧠</div><h3>Advanced Train Track</h3><p>Rates, volumes and multi-step conversions for when you are ready for a challenge.</p><span class="go">Challenge →</span></a>
+  </div>
+</section>
 
-const showHidden = localStorage.getItem("showHiddenLabs") === "true";
-const menus = document.getElementById("biosMenus");
-const grid = document.getElementById("labsGrid");
-const path = location.pathname;
+<section id="labs" aria-labelledby="labsh">
+  <div class="eyebrow">The course</div>
+  <h2 class="sec" id="labsh">All labs</h2>
+  <p class="sec-sub">Each lab follows the same rhythm: prime in the pre-lab, perform in the lab, then reflect after.</p>
+  <div class="bar">
+    <input class="search" id="q" type="search" placeholder="Search labs (try “DNA”, “cells”, “light”)" aria-label="Search labs">
+    <button class="chip" data-f="all" aria-pressed="true">All</button>
+    <button class="chip" data-f="ready" aria-pressed="false">Ready now</button>
+  </div>
+  <div class="labs" id="labsGrid"></div>
+  <div class="empty" id="empty">No lab matches that search.</div>
+</section>
 
-const menuFrag = document.createDocumentFragment();
-const gridFrag = document.createDocumentFragment();
+<section aria-labelledby="howh">
+  <div class="eyebrow">How a lab works</div>
+  <h2 class="sec" id="howh">Prime, perform, reflect</h2>
+  <div class="steps">
+    <div class="step"><h3>Pre-Lab</h3><p>Plan and prime. Short activities so you arrive knowing the vocabulary and the plan.</p></div>
+    <div class="step"><h3>In-Lab</h3><p>Perform and encode. Follow the guide, collect your data, and check your thinking as you go.</p></div>
+    <div class="step"><h3>Post-Lab</h3><p>Reflect and integrate. Connect what you saw to the big ideas, then test yourself.</p></div>
+    <div class="step"><h3>Optional</h3><p>Regulate and advance. Extra practice and challenges when you want to go further.</p></div>
+  </div>
+</section>
 
-labs.forEach(lab => {
-  if (!lab.visible && !showHidden) return;
+<footer>
+  <p>BIOS101 Labs · University of Wisconsin–Parkside Biological Sciences</p>
+  <p style="margin-top:6px"><a href="/101Labs/account/index.html">My account</a> · <a href="/101Labs/bios101-learning/index.html">Metacognition</a></p>
+</footer>
 
-  /* MENU */
-  const m = document.createElement("div");
-  m.className = "bios-menu";
+<script src="/101Labs/shared/bios101-account.js"></script>
+<script>
+(function(){
+  var SLOT={prelab:['Pre-Lab','prelab/prelab.html'],during_lab:['In-Lab','during_lab/in-lab.html'],postlab:['Post-Lab','postlab/postlab.html'],advanced:['Optional','advanced/optional.html']};
+  var BASE='/101Labs/', labs=[], filter='all';
+  var menus=document.getElementById('biosMenus'), grid=document.getElementById('labsGrid');
+  var enc=function(f){return f.split('/').map(encodeURIComponent).join('/')};
+  function linkHtml(l,k){return typeof k==='string'?'<a href="'+BASE+enc(l.folder)+'/'+SLOT[k][1]+'">'+SLOT[k][0]+'</a>':'<a href="'+BASE+enc(k.href)+'">'+k.label+'</a>'}
+  var tag={ready:'Ready',building:'In progress',soon:'Coming soon'};
 
-  const b = document.createElement("button");
-  b.className = "bios-trigger";
-  b.textContent = lab.title;
-  if (path.includes(lab.folder)) b.classList.add("active");
-
-  const d = document.createElement("div");
-  d.className = "bios-dropdown";
-  d.innerHTML = `
-    <a href="${lab.folder}/index.html">Overview</a>
-    <a href="${lab.folder}/prelab/prelab.html">Pre-Lab</a>
-    <a href="${lab.folder}/during_lab/in-lab.html">In-Lab</a>
-    <a href="${lab.folder}/postlab/postlab.html">Post-Lab</a>
-    <a href="${lab.folder}/advanced/optional.html">Optional</a>
-  `;
-
-  m.append(b, d);
-  menuFrag.appendChild(m);
-
-  /* GRID */
-  const c = document.createElement("a");
-  c.href = `${lab.folder}/index.html`;
-  c.className = "lab-card";
-  c.innerHTML = `
-    <img class="lab-image" loading="lazy" src="images/${lab.image}" alt="${lab.title}">
-    <span class="lab-status">${lab.title}</span>
-  `;
-  gridFrag.appendChild(c);
-});
-
-menus.appendChild(menuFrag);
-grid.appendChild(gridFrag);
-
-/* MOBILE */
-document.querySelector(".bios-toggle").onclick =
-  () => menus.classList.toggle("open");
-
-/* INSTRUCTOR TOGGLE: CTRL+SHIFT+L */
-document.addEventListener("keydown", e => {
-  if (e.ctrlKey && e.shiftKey && e.key === "L") {
-    localStorage.setItem("showHiddenLabs", !showHidden);
-    location.reload();
+  function buildNav(){
+    labs.forEach(function(l){
+      var m=document.createElement('div'); m.className='bios-menu';
+      var b=document.createElement('button'); b.className='bios-trigger'; b.textContent=l.title;
+      var d=document.createElement('div'); d.className='bios-dropdown';
+      var h='<a href="'+BASE+enc(l.folder)+'/index.html">Overview</a>';
+      (l.links||[]).forEach(function(k){h+=linkHtml(l,k)});
+      d.innerHTML=h; m.append(b,d); menus.appendChild(m);
+    });
+    var t=document.querySelector('.bios-toggle');
+    t.onclick=function(){var o=menus.classList.toggle('open');t.setAttribute('aria-expanded',o)};
   }
-});
-</script>
 
+  function render(){
+    var q=document.getElementById('q').value.trim().toLowerCase(), shown=0;
+    grid.innerHTML='';
+    labs.forEach(function(l){
+      if(filter==='ready'&&l.status!=='ready')return;
+      if(q&&(l.title+' '+l.blurb).toLowerCase().indexOf(q)<0)return;
+      shown++;
+      var url=BASE+enc(l.folder)+'/index.html';
+      var quick=(l.links||[]).map(function(k){return linkHtml(l,k)}).join('');
+      var el=document.createElement('article'); el.className='lab';
+      el.innerHTML='<a class="lab-img" href="'+url+'" tabindex="-1" aria-hidden="true"><img loading="lazy" src="'+BASE+'images/web/'+l.image+'.webp" alt=""><span class="num">'+(l.n==='0'?'Start':'Lab '+l.n)+'</span><span class="badge '+l.status+'">'+tag[l.status]+'</span></a>'
+        +'<div class="lab-body"><h3><a href="'+url+'">'+l.title+'</a></h3><p>'+l.blurb+'</p><div class="quick">'+quick+'</div></div>';
+      grid.appendChild(el);
+    });
+    document.getElementById('empty').style.display=shown?'none':'block';
+  }
+
+  fetch(BASE+'shared/labs.json').then(function(r){return r.json()}).then(function(j){
+    labs=j; document.getElementById('statLabs').textContent=j.length; buildNav(); render();
+  });
+  document.getElementById('q').addEventListener('input',render);
+  document.querySelectorAll('.chip').forEach(function(c){c.onclick=function(){
+    filter=c.dataset.f; document.querySelectorAll('.chip').forEach(function(x){x.setAttribute('aria-pressed',x===c)}); render();}});
+
+  /* signed-in progress strip */
+  if(window.BIOS101&&BIOS101.configured()&&BIOS101.getSession()){
+    BIOS101.mountBar();
+    document.getElementById('signinBtn').textContent='My progress';
+    BIOS101.me().then(function(m){
+      document.getElementById('meHello').textContent='Welcome back, '+((m&&m.display_name)||'student');
+      return BIOS101.progress();
+    }).then(function(rows){
+      var c=0,k=0; (rows||[]).forEach(function(r){c+=r.checked||r.attempts||0;k+=r.correct||0});
+      var p=c?Math.round(100*k/c):0;
+      document.getElementById('ring').style.setProperty('--p',p);
+      document.getElementById('ringTxt').textContent=p+'%';
+      document.getElementById('meSub').textContent=c?(k+' of '+c+' problems correct so far. Keep going!'):'Check a few problems and your progress shows up here.';
+      document.getElementById('me').classList.add('on');
+    }).catch(function(){});
+  }
+
+  /* drifting cells (decorative, paused for reduced motion) */
+  var cv=document.getElementById('cells'),cx=cv.getContext('2d'),W,H,P=[];
+  function size(){W=cv.width=cv.offsetWidth;H=cv.height=cv.offsetHeight}
+  function init(){size();P=[];var n=Math.round(W*H/26000);
+    for(var i=0;i<n;i++)P.push({x:Math.random()*W,y:Math.random()*H,r:6+Math.random()*26,vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25,g:Math.random()<.18})}
+  function draw(){cx.clearRect(0,0,W,H);
+    P.forEach(function(p){p.x+=p.vx;p.y+=p.vy;if(p.x<-40)p.x=W+40;if(p.x>W+40)p.x=-40;if(p.y<-40)p.y=H+40;if(p.y>H+40)p.y=-40;
+      cx.beginPath();cx.arc(p.x,p.y,p.r,0,6.283);
+      cx.fillStyle=p.g?'rgba(255,209,0,.10)':'rgba(255,255,255,.05)';cx.fill();
+      cx.lineWidth=1.5;cx.strokeStyle=p.g?'rgba(255,209,0,.28)':'rgba(255,255,255,.14)';cx.stroke();
+      cx.beginPath();cx.arc(p.x+p.r*.25,p.y-p.r*.2,p.r*.32,0,6.283);cx.stroke()});
+    if(!reduce)requestAnimationFrame(draw)}
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  init();draw();window.addEventListener('resize',function(){init();if(reduce)draw()});
+})();
+</script>
 </body>
 </html>
