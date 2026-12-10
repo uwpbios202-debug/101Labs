@@ -483,6 +483,12 @@
                 margin-bottom: 10px;
             }
         }
+        .mm-scope{margin:12px auto 20px;max-width:420px}
+        .mm-scope svg{width:100%;height:auto;display:block}
+        .mm-lead line{stroke:#00502f;stroke-width:6}
+        .mm-tag circle{fill:#006836;stroke:#fff;stroke-width:5}
+        .mm-tag text{fill:#fff;font:700 44px system-ui,sans-serif;text-anchor:middle;dominant-baseline:central}
+        .mm-scope figcaption{font-size:.9rem;color:#54534A;text-align:center;margin-top:6px}
     </style>
 </head>
 
@@ -497,6 +503,14 @@
             <div class="section">
                 <h2 class="section-title">Part I: Microscope Anatomy</h2>
                 <p>Identify the labeled parts of the microscope shown below:</p>
+                <figure class="mm-scope">
+                    <svg viewBox="0 0 963 1045" role="img" aria-label="Photo of the lab's Leica microscope with four parts labeled A, B, C and D">
+                        <image href="/101Labs/01_Science_of_Biology/microscpy/microscopy.png" width="963" height="1045"/>
+                        <g class="mm-lead"><line x1="78" y1="600" x2="128" y2="672"/><line x1="890" y1="212" x2="880" y2="110"/><line x1="790" y1="470" x2="640" y2="528"/><line x1="582" y1="395" x2="440" y2="452"/></g>
+                        <g class="mm-tag"><circle cx="50" cy="575" r="38"/><text x="50" y="575">A</text><circle cx="895" cy="245" r="38"/><text x="895" y="245">B</text><circle cx="825" cy="455" r="38"/><text x="825" y="455">C</text><circle cx="615" cy="380" r="38"/><text x="615" y="380">D</text></g>
+                    </svg>
+                    <figcaption>The Leica microscope you use in lab.<br>Part D is the 40X objective lens. The oculars are 10X.</figcaption>
+                </figure>
 
                 <div class="question">
                     <h3 class="question-title">1. Name the microscope part labeled A:</h3>
@@ -551,7 +565,7 @@
                     <h3 class="question-title">6. Calculate the total magnification when parts D and B are used:</h3>
                     <div class="calculation-box">
                         <span>Total magnification =</span>
-                        <input type="text" class="calculation-input" id="answer6a" value="10×" readonly>
+                        <input type="text" class="calculation-input" id="answer6a" value="40×" readonly>
                         <span>×</span>
                         <input type="text" class="calculation-input" id="answer6b" value="10×" readonly>
                         <span>=</span>
@@ -1014,23 +1028,26 @@
         }
 
         // Correct answers with variations for fuzzy matching
+        // 400X field diameter, as taught on the in-lab Field Diameter page (40X objective = 0.5 mm).
+        const FIELD_DIAMETER_MM = 0.5;
+
         const correctAnswers = {
             // Numeric questions
             1: {
-                correct: "iris diaphragm",
-                variations: ["iris", "diaphragm", "iris diaphram", "irisdiaphragm", "iris-diaphragm", "diaphragm iris", "iris diaphgram", "irris diaphragm"]
+                correct: "coarse focus knob",
+                variations: ["coarse adjustment knob", "coarse focus", "coarse adjustment", "coarse knob", "coarse focusing knob", "course focus knob", "course adjustment knob"]
             },
             2: {
-                correct: "10x objective lens",
-                variations: ["10x objective", "objective lens 10x", "10x lens", "10 objective", "10 objective lens", "ten x objective lens", "10x objective lense", "objective 10x"]
+                correct: "ocular lens",
+                variations: ["ocular", "oculars", "eyepiece", "eye piece", "eyepiece lens", "ocular lense", "occular lens", "10x ocular"]
             },
             3: {
-                correct: "stage",
-                variations: ["microscope stage", "specimen stage", "slide stage", "platorm", "stäge"]
+                correct: "mechanical stage",
+                variations: ["stage", "mech stage", "microscope stage", "mechanical stage knobs"]
             },
             4: {
-                correct: "ocular lens",
-                variations: ["eyepiece", "ocular", "eyepiece lens", "ocular lens eyepiece", "ocular lense", "eye piece", "occular lens"]
+                correct: "40X objective lens",
+                variations: ["objective lens", "objective", "40x objective", "40x lens", "high power objective", "high-power objective", "objective lense", "40 objective"]
             },
             5: {
                 correct: "total magnification = ocular magnification × objective magnification",
@@ -1045,8 +1062,8 @@
                 ]
             },
             6: {
-                correct: "100",
-                variations: ["100x", "100×", "100 x", "one hundred", "100.0"]
+                correct: "400",
+                variations: ["400x", "400×", "400 x", "four hundred", "400.0"]
             },
             7: {
                 correct: "false",
@@ -1095,237 +1112,41 @@
                     ]
                 }
             },
-            // Updated field diameter
-            const fieldDiameter = 0.5; // mm
-
-            // Helper function to parse numerical value from string
-            function parseValueFromInput(input) {
-                if (!input) return null;
-
-        // Extract number from string (handles various formats)
-        const match = input.match(/(\d+\.?\d*|\d*\.?\d+)/);
-        if (!match) return null;
-
-        let value = parseFloat(match[1]);
-
-        // Check if input is in micrometers (µm, um, micrometer, etc.)
-        if (input.toLowerCase().includes('µm') ||
-            input.toLowerCase().includes('um') ||
-            input.toLowerCase().includes('micron') ||
-            input.toLowerCase().includes('micrometer')) {
-            return value / 1000; // Convert µm to mm
-        }
-
-        // Check if input is in millimeters (default)
-        return value;
-}
-
-        // Helper function to check if value is within acceptable range
-        function isValueClose(studentValue, expectedValue, tolerance = 0.0001) {
-            if (studentValue === null || isNaN(studentValue)) return false;
-
-            // Calculate absolute difference
-            const diff = Math.abs(studentValue - expectedValue);
-
-            // Accept if within tolerance or if relative error is small
-            return diff < tolerance || diff / expectedValue < 0.02; // 2% relative error
-        }
-
-        // Updated correctAnswers for Q12 and Q13 with exact values
-        const correctAnswers = {
-            // ... other questions ...
             12: {
                 equation: {
                     correct: "L = FD/N",
-                    variations: ["length = field diameter / number", "l = fd/n", "size = field diameter / number of cells", "cell size = field of view / cell count", "size = fd/n", "cell size = fd/n"]
+                    variations: ["l = fd / n", "l=fd/n", "length = field diameter / number", "size = field diameter / number of cells", "cell size = field diameter / number of cells", "size = fd/n", "cell size = fd/n"]
                 },
-                exactValue: 0.5 / 106, // Exact calculator value: ~0.0047169811320754715
-                expectedValues: {
-                    mm: 0.5 / 106, // ~0.00471698
-                    um: (0.5 / 106) * 1000 // ~4.71698
-                },
-                // Keep string variations for display
-                stringVariations: [
-                    "0.5 mm / 106 = 0.00472 mm or 4.72 µm",
-                    "0.5/106 = 0.00472 mm",
-                    "0.5 mm ÷ 106 = 0.00472 mm",
-                    "4.72 µm",
-                    "4.72 micrometers",
-                    "0.00472 mm",
-                    "4.72 um",
-                    "0.00472mm"
-                ]
+                calculation: { mm: FIELD_DIAMETER_MM / 106, correct: "0.5 mm ÷ 106 = 0.00472 mm (4.72 µm)" }
             },
-            13: {
-                exactValue: 0.5 / 87, // Exact calculator value: ~0.005747126436781609
-                expectedValues: {
-                    mm: 0.5 / 87, // ~0.00574713
-                    um: (0.5 / 87) * 1000 // ~5.74713
-                },
-                // Keep string variations for display
-                stringVariations: [
-                    "0.5 mm / 87 = 0.00575 mm or 5.75 µm",
-                    "0.5/87 = 0.00575 mm",
-                    "0.5 mm ÷ 87 = 0.00575 mm",
-                    "5.75 µm",
-                    "5.75 micrometers",
-                    "0.00575 mm",
-                    "5.75 um",
-                    "0.00575mm"
-                ]
+            13: { mm: FIELD_DIAMETER_MM / 87, correct: "0.5 mm ÷ 87 = 0.00575 mm (5.75 µm)" },
+            14: {
+                correct: "nitrogen fixation",
+                variations: ["nitrogen fixing", "fix nitrogen", "fixes nitrogen", "fixing nitrogen", "n2 fixation", "nitrogen-fixation", "convert nitrogen gas", "converts nitrogen gas", "take in nitrogen from the air"]
             }
-            // ... other questions ...
         };
 
-        // Updated checkAnswer function for Q12 and Q13
-        function checkAnswer(questionNumber) {
-            const feedbackEl = document.getElementById(`feedback${questionNumber}`);
-            let isCorrect = false;
-            let message = "";
-
-            // Convert questionNumber to string for consistent handling
-            const qNum = questionNumber.toString();
-
-            // ... other question cases ...
-
-            switch (parseInt(qNum)) {
-                // ... other cases ...
-
-                case 12:
-                    const answer12a = document.getElementById('answer12a').value;
-                    const answer12b = document.getElementById('answer12b').value;
-
-                    // Check equation part
-                    const correct12a = fuzzyMatch(answer12a, correctAnswers[12].equation.correct, correctAnswers[12].equation.variations);
-
-                    // Check calculation part numerically
-                    const studentValue12 = parseValueFromInput(answer12b);
-                    const expected12mm = correctAnswers[12].expectedValues.mm;
-                    const expected12um = correctAnswers[12].expectedValues.um;
-
-                    let correct12b = false;
-                    if (studentValue12 !== null) {
-                        // Check if value is close to expected in mm OR µm
-                        correct12b = isValueClose(studentValue12, expected12mm) ||
-                            isValueClose(studentValue12, expected12um / 1000) || // Student might have entered µm but we parsed as mm
-                            isValueClose(studentValue12 * 1000, expected12um); // Student might have entered mm but we need to check µm
-                    }
-
-                    isCorrect = correct12a && correct12b;
-                    message = isCorrect ? "✓ Correct!" : "✗ Remember: Cell size = Field diameter ÷ Number of cells (0.5 mm / 106 = ~0.00472 mm or 4.72 µm)";
-                    break;
-
-                case 13:
-                    const answer13 = document.getElementById('answer13').value;
-                    const studentValue13 = parseValueFromInput(answer13);
-                    const expected13mm = correctAnswers[13].expectedValues.mm;
-                    const expected13um = correctAnswers[13].expectedValues.um;
-
-                    if (studentValue13 !== null) {
-                        // Check if value is close to expected in mm OR µm
-                        isCorrect = isValueClose(studentValue13, expected13mm) ||
-                            isValueClose(studentValue13, expected13um / 1000) ||
-                            isValueClose(studentValue13 * 1000, expected13um);
-                    }
-
-                    message = isCorrect ? "✓ Correct!" : "✗ Remember: Cell size = Field diameter ÷ Number of cells (0.5 mm / 87 = ~0.00575 mm or 5.75 µm)";
-                    break;
-
-                // ... other cases ...
-            }
-
-            // Show feedback
-            feedbackEl.textContent = message;
-            feedbackEl.className = 'answer-feedback ' + (isCorrect ? 'answer-correct' : 'answer-incorrect');
-            feedbackEl.style.display = 'block';
-
-            // Scroll to feedback
-            feedbackEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-
-            return isCorrect;
+        // Read a cell size typed by the student and return it in mm.
+        // Uses the last number typed (the answer after "="); a unit is required: mm or µm.
+        // Accepts "4.72 µm", "0.00472 mm", "0.5/106 = 0.00472 mm", "4.72 x 10^-3 mm".
+        function parseValueFromInput(input) {
+            if (!input) return null;
+            const text = input.toString().toLowerCase().replace(/,/g, '');
+            const nums = [...text.matchAll(/(\d*\.?\d+)(?:\s*(?:x|×|\*)\s*10\s*\^?\s*(-?\d+))?/g)];
+            if (!nums.length) return null;
+            const last = nums[nums.length - 1];
+            const value = parseFloat(last[1]) * (last[2] !== undefined ? Math.pow(10, parseInt(last[2], 10)) : 1);
+            const unitText = text.slice(last.index + last[0].length);
+            if (/^\s*(µm|μm|um|micro)/.test(unitText)) return value / 1000;
+            if (/^\s*(mm|milli)/.test(unitText)) return value;
+            return null; // no unit
         }
 
-        // Updated submitAssessment function for Q12 and Q13
-        function submitAssessment() {
-            let score = 0;
-            const totalQuestions = 14;
-            const results = [];
-
-            // Check all questions
-            for (let i = 1; i <= totalQuestions; i++) {
-                // ... other question handling ...
-
-                switch (i) {
-                    // ... other cases ...
-
-                    case 12:
-                        const answer12a = document.getElementById('answer12a').value;
-                        const answer12b = document.getElementById('answer12b').value;
-
-                        // Check equation part
-                        const correct12a = fuzzyMatch(answer12a, correctAnswers[12].equation.correct, correctAnswers[12].equation.variations);
-
-                        // Check calculation part numerically
-                        const studentValue12 = parseValueFromInput(answer12b);
-                        const expected12mm = correctAnswers[12].expectedValues.mm;
-                        const expected12um = correctAnswers[12].expectedValues.um;
-
-                        let correct12b = false;
-                        if (studentValue12 !== null) {
-                            correct12b = isValueClose(studentValue12, expected12mm) ||
-                                isValueClose(studentValue12, expected12um / 1000) ||
-                                isValueClose(studentValue12 * 1000, expected12um);
-                        }
-
-                        isCorrect = correct12a && correct12b;
-                        userAnswer = `Eq: ${answer12a || "?"}, Calc: ${answer12b || "?"}`;
-
-                        // Format correct answer for display
-                        const correct12mm = expected12mm.toFixed(8);
-                        const correct12um = expected12um.toFixed(5);
-                        correctAnswer = `Eq: ${correctAnswers[12].equation.correct}, Calc: ${correct12mm} mm or ${correct12um} µm`;
-                        questionText = "12. Vegetative cell size";
-                        break;
-
-                    case 13:
-                        const answer13 = document.getElementById('answer13').value;
-                        const studentValue13 = parseValueFromInput(answer13);
-                        const expected13mm = correctAnswers[13].expectedValues.mm;
-                        const expected13um = correctAnswers[13].expectedValues.um;
-
-                        if (studentValue13 !== null) {
-                            isCorrect = isValueClose(studentValue13, expected13mm) ||
-                                isValueClose(studentValue13, expected13um / 1000) ||
-                                isValueClose(studentValue13 * 1000, expected13um);
-                        }
-
-                        userAnswer = answer13 || "(No answer)";
-
-                        // Format correct answer for display
-                        const correct13mm = expected13mm.toFixed(8);
-                        const correct13um = expected13um.toFixed(5);
-                        correctAnswer = `${correct13mm} mm or ${correct13um} µm`;
-                        questionText = "13. Heterocyst cell size";
-                        break;
-
-                    // ... other cases ...
-                }
-
-                if (isCorrect) score++;
-                results.push({
-                    question: questionText,
-                    userAnswer: userAnswer,
-                    correctAnswer: correctAnswer,
-                    correct: isCorrect
-                });
-            }
-
-            // ... rest of submitAssessment function ...
+        // True when the typed size is within 2% of the expected size (in mm).
+        function sizeIsRight(input, expectedMm) {
+            const v = parseValueFromInput(input);
+            return v !== null && Math.abs(v - expectedMm) / expectedMm < 0.02;
         }
-        };
-
-        // Field diameter at 400X (for calculations)
-        const fieldDiameter = 0.45; // mm
 
         // Special function to check train track answers
         function checkTrainTrackAnswer(questionNum) {
@@ -1421,7 +1242,7 @@
                     case 6:
                         const answer6 = document.getElementById('answer6c').value;
                         isCorrect = fuzzyMatch(answer6, correctAnswers[6].correct, correctAnswers[6].variations);
-                        message = isCorrect ? "✓ Correct! Total magnification = 10× × 10× = 100×" : "✗ Incorrect. Remember: Total magnification = Ocular × Objective";
+                        message = isCorrect ? "✓ Correct! Total magnification = 40× × 10× = 400×" : "✗ Incorrect. Remember: Total magnification = Ocular × Objective";
                         break;
 
                     case 7:
@@ -1451,15 +1272,15 @@
                         const answer12a = document.getElementById('answer12a').value;
                         const answer12b = document.getElementById('answer12b').value;
                         const correct12a = fuzzyMatch(answer12a, correctAnswers[12].equation.correct, correctAnswers[12].equation.variations);
-                        const correct12b = fuzzyMatch(answer12b, correctAnswers[12].calculation.correct, correctAnswers[12].calculation.variations);
+                        const correct12b = sizeIsRight(answer12b, correctAnswers[12].calculation.mm);
                         isCorrect = correct12a && correct12b;
-                        message = isCorrect ? "✓ Correct!" : "✗ Remember: Cell size = Field diameter ÷ Number of cells";
+                        message = isCorrect ? "✓ Correct!" : "✗ Remember: Cell size = Field diameter ÷ Number of cells. At 400X the field diameter is 0.5 mm. Include the unit (mm or µm).";
                         break;
 
                     case 13:
                         const answer13 = document.getElementById('answer13').value;
-                        isCorrect = fuzzyMatch(answer13, correctAnswers[13].correct, correctAnswers[13].variations);
-                        message = isCorrect ? "✓ Correct!" : "✗ Remember: Cell size = Field diameter ÷ Number of cells";
+                        isCorrect = sizeIsRight(answer13, correctAnswers[13].mm);
+                        message = isCorrect ? "✓ Correct!" : "✗ Remember: Cell size = Field diameter ÷ Number of cells. At 400X the field diameter is 0.5 mm. Include the unit (mm or µm).";
                         break;
 
                     case 14:
@@ -1515,7 +1336,7 @@
                         isCorrect = fuzzyMatch(answer, correctAnswers[i].correct, correctAnswers[i].variations);
                         userAnswer = answer || "(No answer)";
                         correctAnswer = correctAnswers[i].correct;
-                        questionText = `${i}. Part ${String.fromCharCode(64 + i)}`;
+                        questionText = i === 5 ? "5. Total magnification equation" : `${i}. Part ${String.fromCharCode(64 + i)}`;
                         break;
 
                     case 6:
@@ -1559,7 +1380,7 @@
                         const answer12a = document.getElementById('answer12a').value;
                         const answer12b = document.getElementById('answer12b').value;
                         const correct12a = fuzzyMatch(answer12a, correctAnswers[12].equation.correct, correctAnswers[12].equation.variations);
-                        const correct12b = fuzzyMatch(answer12b, correctAnswers[12].calculation.correct, correctAnswers[12].calculation.variations);
+                        const correct12b = sizeIsRight(answer12b, correctAnswers[12].calculation.mm);
                         isCorrect = correct12a && correct12b;
                         userAnswer = `Eq: ${answer12a || "?"}, Calc: ${answer12b || "?"}`;
                         correctAnswer = `Eq: ${correctAnswers[12].equation.correct}, Calc: ${correctAnswers[12].calculation.correct}`;
@@ -1568,7 +1389,7 @@
 
                     case 13:
                         const answer13 = document.getElementById('answer13').value;
-                        isCorrect = fuzzyMatch(answer13, correctAnswers[13].correct, correctAnswers[13].variations);
+                        isCorrect = sizeIsRight(answer13, correctAnswers[13].mm);
                         userAnswer = answer13 || "(No answer)";
                         correctAnswer = correctAnswers[13].correct;
                         questionText = "13. Heterocyst cell size";
@@ -1622,7 +1443,7 @@
             });
 
             // Display results
-            displayResults(results, score, totalQuestions);
+            displayResults(results, score, results.length); // 15 scored items: 1-14 with 9 split into 9a and 9b
         }
 
         // Display results in table
