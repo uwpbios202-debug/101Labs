@@ -13,6 +13,11 @@
   var MEMO = { kilo: 1, centi: 1, milli: 1, micro: 1, nano: 1 };
   function star(p) { return MEMO[p] ? ' ⭐' : ''; }
   function memoCls(p) { return MEMO[p] ? ' memo' : ''; }
+  // The actual units for a prefix, e.g. nano -> (nm, ng, nL)
+  function ex(p) {
+    var s = p === 'Base' ? '' : P.filter(function (q) { return q[0] === p; })[0][1];
+    return '<span class="ex">(' + s + 'm, ' + s + 'g, ' + s + 'L)</span>';
+  }
 
   var prefixRows = P.map(function (p) {
     return '<tr' + (MEMO[p[0]] ? ' class="memo"' : '') + '><td>' + p[0] + star(p[0]) + '</td><td>' + p[1] + '</td><td>' + sup(p[2]) + '</td></tr>';
@@ -25,11 +30,11 @@
   }
   var directRows = P.map(function (p) {
     var label = '1 ' + p[0] + ' = 10^' + p[2] + ' base unit';
-    return '<tr' + pickAttrs(p[2], 0, p[2], label, p[0]) + '><td>1 ' + p[0] + star(p[0]) + '</td><td>=</td><td>' + sup(p[2]) + ' (m, g, L)</td></tr>';
+    return '<tr' + pickAttrs(p[2], 0, p[2], label, p[0]) + '><td>1 ' + p[0] + star(p[0]) + ex(p[0]) + '</td><td>=</td><td>' + sup(p[2]) + ' (m, g, L)</td></tr>';
   }).join('');
   var inverseRows = P.map(function (p) {
     var label = '1 base unit = 10^' + (-p[2]) + ' ' + p[0];
-    return '<tr' + pickAttrs(0, p[2], -p[2], label, p[0]) + '><td>1 (m, g, L)</td><td>=</td><td>' + sup(-p[2]) + ' ' + p[0] + star(p[0]) + '</td></tr>';
+    return '<tr' + pickAttrs(0, p[2], -p[2], label, p[0]) + '><td>1 (m, g, L)</td><td>=</td><td>' + sup(-p[2]) + ' ' + p[0] + star(p[0]) + ex(p[0]) + '</td></tr>';
   }).join('');
 
   function table(head, rows) {
@@ -57,6 +62,7 @@
     '#b101-rt tr.memo td{background:#fff8dc;font-weight:600}' +
     '#b101-rt .memo-note{margin:4px 0 0;font-size:14px;color:#2c3e50}' +
     '#b101-rt sup{font-size:12px}' +
+    '#b101-rt .ex{display:block;font-size:13px;font-weight:400;color:#666}' +
     // Pick mode shows only the two tables a student taps; the prefix table is for the Tables button
     '#b101-rt.pick .pfx{display:none}' +
     '#b101-rt-hint{display:none;flex-basis:100%;margin:6px 0 0;padding:8px 10px;background:#fbfcfd;border:1px solid #d5dbe0;border-radius:8px;font-size:15px;color:#2c3e50}' +
