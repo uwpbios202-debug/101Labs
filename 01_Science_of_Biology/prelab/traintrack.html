@@ -889,37 +889,37 @@
                     </thead>
                     <tbody>
                         <tr class="memo">
-                            <td>⭐ 1 kilo<span class="ex">(km, kg, kL)</span></td>
+                            <td>⭐ 1 kilo<span class="ex" data-sym="k">(km, kg, kL)</span></td>
                             <td>=</td>
                             <td>10<sup>3</sup> (m, g, L)</td>
                         </tr>
                         <tr>
-                            <td>1 Base<span class="ex">(m, g, L)</span></td>
+                            <td>1 Base<span class="ex" data-sym="">(m, g, L)</span></td>
                             <td>=</td>
                             <td>10<sup>0</sup> (m, g, L)</td>
                         </tr>
                         <tr>
-                            <td>1 deci<span class="ex">(dm, dg, dL)</span></td>
+                            <td>1 deci<span class="ex" data-sym="d">(dm, dg, dL)</span></td>
                             <td>=</td>
                             <td>10<sup>-1</sup> (m, g, L)</td>
                         </tr>
                         <tr class="memo">
-                            <td>⭐ 1 centi<span class="ex">(cm, cg, cL)</span></td>
+                            <td>⭐ 1 centi<span class="ex" data-sym="c">(cm, cg, cL)</span></td>
                             <td>=</td>
                             <td>10<sup>-2</sup> (m, g, L)</td>
                         </tr>
                         <tr class="memo">
-                            <td>⭐ 1 milli<span class="ex">(mm, mg, mL)</span></td>
+                            <td>⭐ 1 milli<span class="ex" data-sym="m">(mm, mg, mL)</span></td>
                             <td>=</td>
                             <td>10<sup>-3</sup> (m, g, L)</td>
                         </tr>
                         <tr class="memo">
-                            <td>⭐ 1 micro<span class="ex">(µm, µg, µL)</span></td>
+                            <td>⭐ 1 micro<span class="ex" data-sym="µ">(µm, µg, µL)</span></td>
                             <td>=</td>
                             <td>10<sup>-6</sup> (m, g, L)</td>
                         </tr>
                         <tr class="memo">
-                            <td>⭐ 1 nano<span class="ex">(nm, ng, nL)</span></td>
+                            <td>⭐ 1 nano<span class="ex" data-sym="n">(nm, ng, nL)</span></td>
                             <td>=</td>
                             <td>10<sup>-9</sup> (m, g, L)</td>
                         </tr>
@@ -945,37 +945,37 @@
                         <tr class="memo">
                             <td>1 (m, g, L)</td>
                             <td>=</td>
-                            <td>10<sup>-3</sup> kilo ⭐<span class="ex">(km, kg, kL)</span></td>
+                            <td>10<sup>-3</sup> kilo ⭐<span class="ex" data-sym="k">(km, kg, kL)</span></td>
                         </tr>
                         <tr>
                             <td>1 (m, g, L)</td>
                             <td>=</td>
-                            <td>10<sup>0</sup> Base<span class="ex">(m, g, L)</span></td>
+                            <td>10<sup>0</sup> Base<span class="ex" data-sym="">(m, g, L)</span></td>
                         </tr>
                         <tr>
                             <td>1 (m, g, L)</td>
                             <td>=</td>
-                            <td>10<sup>1</sup> deci<span class="ex">(dm, dg, dL)</span></td>
+                            <td>10<sup>1</sup> deci<span class="ex" data-sym="d">(dm, dg, dL)</span></td>
                         </tr>
                         <tr class="memo">
                             <td>1 (m, g, L)</td>
                             <td>=</td>
-                            <td>10<sup>2</sup> centi ⭐<span class="ex">(cm, cg, cL)</span></td>
+                            <td>10<sup>2</sup> centi ⭐<span class="ex" data-sym="c">(cm, cg, cL)</span></td>
                         </tr>
                         <tr class="memo">
                             <td>1 (m, g, L)</td>
                             <td>=</td>
-                            <td>10<sup>3</sup> milli ⭐<span class="ex">(mm, mg, mL)</span></td>
+                            <td>10<sup>3</sup> milli ⭐<span class="ex" data-sym="m">(mm, mg, mL)</span></td>
                         </tr>
                         <tr class="memo">
                             <td>1 (m, g, L)</td>
                             <td>=</td>
-                            <td>10<sup>6</sup> micro ⭐<span class="ex">(µm, µg, µL)</span></td>
+                            <td>10<sup>6</sup> micro ⭐<span class="ex" data-sym="µ">(µm, µg, µL)</span></td>
                         </tr>
                         <tr class="memo">
                             <td>1 (m, g, L)</td>
                             <td>=</td>
-                            <td>10<sup>9</sup> nano ⭐<span class="ex">(nm, ng, nL)</span></td>
+                            <td>10<sup>9</sup> nano ⭐<span class="ex" data-sym="n">(nm, ng, nL)</span></td>
                         </tr>
                     </tbody>
                 </table>
@@ -1725,6 +1725,7 @@
                                      : 'Tap the matching row. The exponent and the unit fill in.') + '</div>';
             }
             function openPicker() {
+                showUnits();
                 var u = units();
                 BIOS101RefTables.pick({
                     hintHTML: reminder(u),
@@ -1783,8 +1784,17 @@
             }
             // A new problem (button or level change) starts clean.
             var gen = window.generateProblem;
-            window.generateProblem = function () { var r = gen.apply(this, arguments); hide(); return r; };
+            // The tables show just the unit for this problem, e.g. (kL) for a liter problem.
+            function showUnits() {
+                var b = currentProblem && currentProblem.base;
+                if (!b) return;
+                document.querySelectorAll('.ref-table .ex[data-sym]').forEach(function (e) { e.textContent = '(' + e.dataset.sym + b + ')'; });
+                if (window.BIOS101RefTables && BIOS101RefTables.setBase) BIOS101RefTables.setBase(b);
+            }
+            window.generateProblem = function () { var r = gen.apply(this, arguments); hide(); showUnits(); return r; };
             if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
+            if (document.readyState === 'complete') showUnits(); else window.addEventListener('load', showUnits);
+            document.querySelectorAll('details.instructions-dropdown').forEach(function (d) { d.addEventListener('toggle', showUnits); });
         })();
     </script>
     <script src="../../shared/bios101-account.js"></script>

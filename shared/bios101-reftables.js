@@ -16,7 +16,7 @@
   // The actual units for a prefix, e.g. nano -> (nm, ng, nL)
   function ex(p) {
     var s = p === 'Base' ? '' : P.filter(function (q) { return q[0] === p; })[0][1];
-    return '<span class="ex">(' + s + 'm, ' + s + 'g, ' + s + 'L)</span>';
+    return '<span class="ex" data-sym="' + s + '">(' + s + 'm, ' + s + 'g, ' + s + 'L)</span>';
   }
 
   var prefixRows = P.map(function (p) {
@@ -117,6 +117,10 @@
     // Pick mode: tapping a conversion row calls onPick(row) and closes the sheet.
     // opts: { hint: 'text' or hintHTML: 'markup', returnFocusTo: element, onPick: function (row) }
     window.BIOS101RefTables = {
+      // A page with a current problem can show just its unit, e.g. setBase('L') -> (kL)
+      setBase: function (b) {
+        [].forEach.call(sheet.querySelectorAll('.ex[data-sym]'), function (e) { e.textContent = '(' + e.dataset.sym + b + ')'; });
+      },
       pick: function (opts) {
         picking = opts.onPick; returnTo = opts.returnFocusTo || null;
         var hintEl = document.getElementById('b101-rt-hint');
