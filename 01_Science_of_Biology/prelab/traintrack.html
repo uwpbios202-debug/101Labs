@@ -1687,6 +1687,11 @@
             }
             // The bottom-track unit must cancel the unit before it on the top track.
             function cancelUnit() { return normUnit(document.getElementById(current === 1 ? 'start-unit' : 'unit-n1').value); }
+            // Stephen's rule: in the chart, find the number 1 with the top-track unit next to it.
+            function findOne(u) {
+                var start = u.pT === 0 ? '1 (m, g, L)' : '1 ' + NAMES[u.pT];
+                return 'Go to the chart and find the number 1 with your top-track unit next to it: 1 ' + normUnit(u.top) + '. Tap the row that starts with ' + start + '.';
+            }
             function onPick(row) {
                 var input = document.getElementById('exp-d' + current);
                 // A tapped row names both units, so fill any unit box the student left empty.
@@ -1698,10 +1703,7 @@
                 var u = units();
                 if (u.pT !== null && u.pB === null) {   // bottom unit still empty and the row does not start with the top unit
                     input.classList.remove('correct'); input.classList.add('incorrect'); input.value = row.exp;
-                    var startWord = u.pT === 0 ? '1 (m, g, L)' : '1 ' + NAMES[u.pT];
-                    say(row.bottom === u.pT
-                        ? 'That row reads backwards. Your top track has 1 ' + normUnit(u.top) + ', so pick a row that starts with ' + startWord + '. Try the other table.'
-                        : 'That row starts with 1 ' + row.topName + ', but your top track has 1 ' + normUnit(u.top) + '. Find a row that starts with ' + startWord + '.', 'bad');
+                    say(findOne(u), 'bad');
                     return;
                 }
                 if (u.pT === null || u.pB === null || u.pT === u.pB) {
@@ -1721,7 +1723,7 @@
                     say('✓ Good pick: "' + row.label + '" fits ' + want + '. Filled in: 10^' + row.exp + ' ' + normUnit(u.bottom) + '.', 'ok');
                 } else if (row.top === u.pB && row.bottom === u.pT) {
                     input.classList.add('incorrect');
-                    say('That row reads backwards. You need ' + want + ', but the row says "' + row.label + '". Try the other table, where the two units swap places and the exponent changes sign.', 'bad');
+                    say(findOne(u), 'bad');
                 } else {
                     input.classList.add('incorrect');
                     say('That row is about ' + row.topName + ' and ' + row.bottomName + ', but ' + want + ' uses ' + (NAMES[u.pT] || '?') + ' and ' + (NAMES[u.pB] || '?') + '. Open the tables again and find the row with those two.', 'bad');
