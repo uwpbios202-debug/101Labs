@@ -57,6 +57,8 @@
     '#b101-rt tr.memo td{background:#fff8dc;font-weight:600}' +
     '#b101-rt .memo-note{margin:4px 0 0;font-size:14px;color:#2c3e50}' +
     '#b101-rt sup{font-size:12px}' +
+    // Pick mode shows only the two tables a student taps; the prefix table is for the Tables button
+    '#b101-rt.pick .pfx{display:none}' +
     '#b101-rt-hint{display:none;flex-basis:100%;margin:6px 0 0;padding:8px 10px;background:#fbfcfd;border:1px solid #d5dbe0;border-radius:8px;font-size:15px;color:#2c3e50}' +
     // mini train track: the conversion the student is filling in (yellow = top track, purple = bottom track)
     '#b101-rt .mt{display:inline-grid;margin:6px 0 4px;font-size:18px;font-weight:600}' +
@@ -88,7 +90,7 @@
       '<div id="b101-rt" role="dialog" aria-modal="true" aria-label="Metric reference tables">' +
       '<div class="top"><h2>Metric reference tables</h2><button type="button" class="x" id="b101-rt-x">Close</button>' +
       '<div id="b101-rt-hint" role="status"></div></div>' +
-      '<h3>Metric Prefixes</h3><p class="memo-note">⭐ = memorize (kilo, centi, milli, micro, nano)</p>' + table(['Prefix', 'Symbol', '10<sup>x</sup>'], prefixRows) +
+      '<div class="pfx"><h3>Metric Prefixes</h3><p class="memo-note">⭐ = memorize (kilo, centi, milli, micro, nano)</p>' + table(['Prefix', 'Symbol', '10<sup>x</sup>'], prefixRows) + '</div>' +
       '<h3>Direct Conversion Table</h3><p>Each prefix in terms of the base unit (m, g, L).</p>' +
       table(['Prefix', 'Operator', 'Equivalent'], directRows) +
       '<h3>Inverse Conversion Table</h3><p>The base unit in terms of each prefix.</p>' +
