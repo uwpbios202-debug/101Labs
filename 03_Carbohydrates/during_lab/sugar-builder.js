@@ -19,7 +19,7 @@
     var A = {}, B = [], ring, ang, r, pos = {}, out = {};
     function add(id, t, p) { A[pre + id] = { t: t, p: p }; }
     function bond(a, b) { B.push([pre + a, pre + b]); }
-    if (kind === 'glc') { ring = ['C1', 'C2', 'C3', 'C4', 'C5', 'O5']; ang = [0, 60, 120, 180, 240, 300]; r = R6; }
+    if (kind === 'glc' || kind === 'glcb') { ring = ['C1', 'C2', 'C3', 'C4', 'C5', 'O5']; ang = [0, 60, 120, 180, 240, 300]; r = R6; }
     else { ring = ['C2', 'C3', 'C4', 'C5', 'O5']; ang = [-18, 54, 126, 198, 270]; r = R5; }
     ring.forEach(function (id, i) {
       var a = ang[i] * D2R, u = [Math.cos(a), 0, Math.sin(a)];
@@ -44,8 +44,8 @@
       add('O' + n, 'O', o); add('HO' + n, 'H', [o[0] + u[0] * .5, o[1] + s * .2, o[2] + u[2] * .5]);
       bond('C' + n, 'O' + n); bond('O' + n, 'HO' + n);
     }
-    if (kind === 'glc') {   // alpha: OH on carbon 1 below the ring
-      OH('C1', false, 1); H('C1', true); OH('C2', false, 2); H('C2', true); OH('C3', true, 3); H('C3', false);
+    if (kind === 'glc' || kind === 'glcb') {   // alpha (glc): OH on carbon 1 below the ring; beta (glcb): above
+      OH('C1', kind === 'glcb', 1); H('C1', kind !== 'glcb'); OH('C2', false, 2); H('C2', true); OH('C3', true, 3); H('C3', false);
       OH('C4', false, 4); H('C4', true); CH2OH('C5', true, 6); H('C5', false);
     } else {                // beta fructose, the form found in sucrose
       CH2OH('C2', false, 1); OH('C2', true, 2); OH('C3', true, 3); H('C3', false);
@@ -87,6 +87,11 @@
 
   var GAP = 3.2, JOIN = 1.7;
   var MODELS = {
+    glucose: function () {
+      var c = ['gC1', 'gC2', 'gC3', 'gC4', 'gC5', 'gC6'], ring = ['gC1', 'gC2', 'gC3', 'gC4', 'gC5', 'gO5'], c1oh = ['gO1', 'gHO1'];
+      function g(k) { return merge(sugar(k || 'glc', 'g', [0, 0, 0])); }
+      return [hi(g(), c), only(g(), ring), g(), hi(g(), c1oh), hi(g('glcb'), c1oh), hi(g(), c1oh)];
+    },
     fructose: function () {
       var ringF = ['fC2', 'fC3', 'fC4', 'fC5', 'fO5'];
       var ringG = ['gC1', 'gC2', 'gC3', 'gC4', 'gC5', 'gO5'];
