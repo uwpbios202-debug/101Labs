@@ -64,6 +64,8 @@
 
         /* Instructions: small picture of the top and bottom tracks beside the steps (below them on phones) */
         .steps-with-pics > li { margin-bottom: 8px; }
+        .two-step { margin: -8px 0 0 0; padding: 8px 12px; background: #f3f8fc; border: 1px solid #d5e3ee; border-radius: 8px; color: #2c3e50; text-align: center; }
+        .two-step span { display: inline-block; margin: 2px 8px; white-space: nowrap; }
         .step-pic { margin: 8px 0 6px 0; max-width: 440px; }
         .step-pic img { display: block; box-sizing: border-box; width: 100%; height: auto; padding: 4px 10px 4px 4px; border: 1px solid #d5dbe0; border-radius: 8px; background: #fff; }
         .step-pic figcaption { font-size: 0.9em; color: #555; margin-top: 4px; }
@@ -754,6 +756,7 @@
         <div class="instructions-content">
             <p class="how-note" style="margin:0 0 8px 0; font-size:1em; color:#2c3e50;">The line splits each train track in two:
                 <span class="tt-top">top track</span> above the line, <span class="tt-bottom">bottom track</span> below it.</p>
+            <p class="how-note" style="margin:0 0 8px 0; font-size:1em; color:#2c3e50;"><strong>Level 2 takes 2 steps:</strong> first go back to base (m, g or L), then go from the base to your unit.</p>
             <ol class="short-list steps-with-pics">
                 <li><strong>Set up.</strong> <span class="tt-top">Top track</span>: your number and unit, then 1 of the new unit. <span class="tt-bottom">Bottom track</span>: 10<sup>?</sup> and the unit to cancel.
                     <span style="color:#e74c3c; font-weight:bold;">Tap matching units to cancel them!</span>
@@ -1002,6 +1005,8 @@
 
                     <!-- Conversion problem text below the controls -->
                     <div class="problem-display" id="problem-text">Loading...</div>
+                    <!-- Level 2: say up front that it is 2 steps, going back to base first -->
+                    <div class="two-step" id="two-step" hidden></div>
                 </div>
 
                 <div class="step-label">Step 1: Set up Units & Powers</div>
@@ -1359,6 +1364,12 @@
 
             // UI Text
             document.getElementById('problem-text').innerHTML = `Convert <strong>${startVal} ${startUnitStr}</strong> to <strong>${targetUnit}</strong>`;
+            const twoStep = document.getElementById('two-step');
+            if (currentDifficulty === 'easy') { twoStep.hidden = true; twoStep.innerHTML = ''; }
+            else {
+                twoStep.innerHTML = `<strong>2 steps:</strong> <span>① Back to base: <b>${startUnitStr} → ${base}</b></span> <span>② Base to your unit: <b>${base} → ${targetUnit}</b></span>`;
+                twoStep.hidden = false;
+            }
             document.getElementById('start-val').value = startVal;
             document.getElementById('rewrite-val').value = startVal; // Auto-fill rewrite start
             document.getElementById('start-unit').value = startUnitStr;
