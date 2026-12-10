@@ -9,23 +9,27 @@
            ['milli', 'm', -3], ['micro', 'µ', -6], ['nano', 'n', -9]];
 
   function sup(n) { return '10<sup>' + n + '</sup>'; }
+  // The lab manual stars these five prefixes: students commit them to memory.
+  var MEMO = { kilo: 1, centi: 1, milli: 1, micro: 1, nano: 1 };
+  function star(p) { return MEMO[p] ? ' ⭐' : ''; }
+  function memoCls(p) { return MEMO[p] ? ' memo' : ''; }
 
   var prefixRows = P.map(function (p) {
-    return '<tr><td>' + p[0] + '</td><td>' + p[1] + '</td><td>' + sup(p[2]) + '</td></tr>';
+    return '<tr' + (MEMO[p[0]] ? ' class="memo"' : '') + '><td>' + p[0] + star(p[0]) + '</td><td>' + p[1] + '</td><td>' + sup(p[2]) + '</td></tr>';
   }).join('');
   var NAME = {}; P.forEach(function (p) { NAME[p[2]] = p[0] === 'Base' ? 'the base unit' : p[0]; });
   // Rows a student can tap in pick mode: 1 (top) = 10^exp (bottom). The Base row is trivial, so it is not tappable.
-  function pickAttrs(top, bottom, exp, label) {
+  function pickAttrs(top, bottom, exp, label, name) {
     if (top === bottom) return '';
-    return ' class="pk" tabindex="0" role="button" data-top="' + top + '" data-bottom="' + bottom + '" data-exp="' + exp + '" data-label="' + label + '"';
+    return ' class="pk' + memoCls(name) + '" tabindex="0" role="button" data-top="' + top + '" data-bottom="' + bottom + '" data-exp="' + exp + '" data-label="' + label + '"';
   }
   var directRows = P.map(function (p) {
     var label = '1 ' + p[0] + ' = 10^' + p[2] + ' base unit';
-    return '<tr' + pickAttrs(p[2], 0, p[2], label) + '><td>1 ' + p[0] + '</td><td>=</td><td>' + sup(p[2]) + ' (m, g, L)</td></tr>';
+    return '<tr' + pickAttrs(p[2], 0, p[2], label, p[0]) + '><td>1 ' + p[0] + star(p[0]) + '</td><td>=</td><td>' + sup(p[2]) + ' (m, g, L)</td></tr>';
   }).join('');
   var inverseRows = P.map(function (p) {
     var label = '1 base unit = 10^' + (-p[2]) + ' ' + p[0];
-    return '<tr' + pickAttrs(0, p[2], -p[2], label) + '><td>1 (m, g, L)</td><td>=</td><td>' + sup(-p[2]) + ' ' + p[0] + '</td></tr>';
+    return '<tr' + pickAttrs(0, p[2], -p[2], label, p[0]) + '><td>1 (m, g, L)</td><td>=</td><td>' + sup(-p[2]) + ' ' + p[0] + star(p[0]) + '</td></tr>';
   }).join('');
 
   function table(head, rows) {
@@ -50,6 +54,8 @@
     '#b101-rt th,#b101-rt td{border:1px solid #cfd8dc;padding:7px 8px;text-align:left}' +
     '#b101-rt th{background:#016836;color:#fff}' +
     '#b101-rt tr:nth-child(even) td{background:#f4f7f5}' +
+    '#b101-rt tr.memo td{background:#fff8dc;font-weight:600}' +
+    '#b101-rt .memo-note{margin:4px 0 0;font-size:14px;color:#2c3e50}' +
     '#b101-rt sup{font-size:12px}' +
     '#b101-rt-hint{display:none;margin:6px 0 0;padding:8px 10px;background:#fff8dc;border:1px solid #FFD100;border-radius:8px;font-size:15px;color:#2c3e50}' +
     '#b101-rt.pick #b101-rt-hint{display:block}' +
@@ -76,7 +82,7 @@
       '<div id="b101-rt" role="dialog" aria-modal="true" aria-label="Metric reference tables">' +
       '<div class="top"><h2>Metric reference tables</h2><button type="button" class="x" id="b101-rt-x">Close</button></div>' +
       '<div id="b101-rt-hint" role="status"></div>' +
-      '<h3>Metric Prefixes</h3>' + table(['Prefix', 'Symbol', '10<sup>x</sup>'], prefixRows) +
+      '<h3>Metric Prefixes</h3><p class="memo-note">⭐ = memorize (kilo, centi, milli, micro, nano)</p>' + table(['Prefix', 'Symbol', '10<sup>x</sup>'], prefixRows) +
       '<h3>Direct Conversion Table</h3><p>Each prefix in terms of the base unit (m, g, L).</p>' +
       table(['Prefix', 'Operator', 'Equivalent'], directRows) +
       '<h3>Inverse Conversion Table</h3><p>The base unit in terms of each prefix.</p>' +

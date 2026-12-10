@@ -62,13 +62,32 @@
 
         .ref-block p { margin: 0 0 6px 0; }
 
-        .unit-words {
-            background: #f0f8ff;
-            border-left: 4px solid #3498db;
-            padding: 8px 12px;
-            border-radius: 4px;
-            margin: 0 0 12px 0;
+        /* Conversion tables dropdown: short chunks, one idea per line */
+        .memo-box {
+            background: #fff8dc;
+            border: 2px solid #FFD100;
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin: 0 0 14px 0;
         }
+        .memo-title { margin: 0 0 8px 0; font-weight: 700; font-size: 1.05em; color: #2c3e50; }
+        .memo-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+        .memo-chips span {
+            background: #fff;
+            border: 1px solid #e0c200;
+            border-radius: 6px;
+            padding: 6px 10px;
+            white-space: nowrap;
+            font-size: 0.95em;
+        }
+        .memo-chips b { color: #016836; }
+        .how-block { margin: 0 0 12px 0; }
+        .how-title { margin: 0 0 4px 0; font-weight: 700; color: #2c3e50; }
+        .instructions-content .short-list { margin: 0; padding-left: 22px; }
+        .instructions-content .short-list li { margin-bottom: 4px; }
+        .how-note { margin: 4px 0 0 0; color: #555; font-size: 0.95em; }
+        .eg { color: #555; white-space: nowrap; }
+        .ref-table tr.memo td { background: #fff8dc; font-weight: 600; }
 
         .ref-table th {
             background-color: #34495e;
@@ -739,14 +758,43 @@
     <details class="instructions-dropdown">
         <summary>📊 Conversion Tables: How to Use Them <span class="hint">(tap to open)</span></summary>
         <div class="instructions-content">
-            <p class="unit-words"><strong>Two words first:</strong> a <strong>prefix</strong> is the part in front of a unit that tells how big or small it is (kilo, centi, milli, micro, nano). A <strong>base unit</strong> is the plain unit with no prefix (m, g, L).</p>
-            <p><strong>How to use the tables:</strong></p>
-            <ul>
-                <li>Every conversion in Step 1 reads <strong>1 (top unit) = 10<sup>?</sup> (bottom unit)</strong>. Find the exponent for the two units in that box.</li>
-                <li>Tap a <strong>?</strong> box, then tap <strong>📋 Pick conversion from the tables</strong>. The tables open so you can choose the matching row.</li>
-                <li>Use the <strong>Direct</strong> table when a prefix is on top (1 kilo = 10<sup>3</sup> base). Use the <strong>Inverse</strong> table when the base unit is on top (1 base = 10<sup>-3</sup> kilo).</li>
-                <li>Tap the row and the exponent fills in. If the row does not fit your units, you will see why, and you can pick again.</li>
-            </ul>
+            <div class="memo-box">
+                <p class="memo-title">⭐ Memorize these 5</p>
+                <div class="memo-chips">
+                    <span>kilo <b>k</b> = 10<sup>3</sup></span>
+                    <span>centi <b>c</b> = 10<sup>-2</sup></span>
+                    <span>milli <b>m</b> = 10<sup>-3</sup></span>
+                    <span>micro <b>µ</b> = 10<sup>-6</sup></span>
+                    <span>nano <b>n</b> = 10<sup>-9</sup></span>
+                </div>
+            </div>
+
+            <div class="how-block">
+                <p class="how-title">Two words</p>
+                <ul class="short-list">
+                    <li><strong>Prefix</strong> = the front of a unit. It tells the size. (<strong>k</strong>m, <strong>m</strong>g, <strong>µ</strong>L)</li>
+                    <li><strong>Base unit</strong> = no prefix. (m, g, L)</li>
+                </ul>
+            </div>
+
+            <div class="how-block">
+                <p class="how-title">Fill a ? box</p>
+                <ol class="short-list">
+                    <li>Tap the <strong>?</strong> box.</li>
+                    <li>Tap <strong>📋 Pick conversion</strong>.</li>
+                    <li>Tap the matching row. The number fills in.</li>
+                </ol>
+                <p class="how-note">Wrong row? It tells you why. Pick again.</p>
+            </div>
+
+            <div class="how-block">
+                <p class="how-title">Which table?</p>
+                <ul class="short-list">
+                    <li>Prefix on top → <strong>Direct</strong> &nbsp; <span class="eg">1 km = 10<sup>3</sup> m</span></li>
+                    <li>Base on top → <strong>Inverse</strong> &nbsp; <span class="eg">1 m = 10<sup>-3</sup> km</span></li>
+                </ul>
+            </div>
+
             <h3 style="margin: 0 0 5px 0; color:#2c3e50; font-size:1em;">Metric Prefixes</h3>
             <div class="ref-tables-pair">
             <div class="ref-block">
@@ -765,8 +813,8 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr>
-                            <td>1 kilo</td>
+                        <tr class="memo">
+                            <td>⭐ 1 kilo</td>
                             <td>=</td>
                             <td>10<sup>3</sup> (m, g, l)</td>
                         </tr>
@@ -780,23 +828,23 @@
                             <td>=</td>
                             <td>10<sup>-1</sup> (m, g, l)</td>
                         </tr>
-                        <tr>
-                            <td>1 centi</td>
+                        <tr class="memo">
+                            <td>⭐ 1 centi</td>
                             <td>=</td>
                             <td>10<sup>-2</sup> (m, g, l)</td>
                         </tr>
-                        <tr>
-                            <td>1 milli</td>
+                        <tr class="memo">
+                            <td>⭐ 1 milli</td>
                             <td>=</td>
                             <td>10<sup>-3</sup> (m, g, l)</td>
                         </tr>
-                        <tr>
-                            <td>1 micro</td>
+                        <tr class="memo">
+                            <td>⭐ 1 micro</td>
                             <td>=</td>
                             <td>10<sup>-6</sup> (m, g, l)</td>
                         </tr>
-                        <tr>
-                            <td>1 nano</td>
+                        <tr class="memo">
+                            <td>⭐ 1 nano</td>
                             <td>=</td>
                             <td>10<sup>-9</sup> (m, g, l)</td>
                         </tr>
@@ -819,10 +867,10 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr>
+                        <tr class="memo">
                             <td>1 (m, g, l)</td>
                             <td>=</td>
-                            <td>10<sup>-3</sup> kilo</td>
+                            <td>10<sup>-3</sup> kilo ⭐</td>
                         </tr>
                         <tr>
                             <td>1 (m, g, l)</td>
@@ -834,25 +882,25 @@
                             <td>=</td>
                             <td>10<sup>1</sup> deci</td>
                         </tr>
-                        <tr>
+                        <tr class="memo">
                             <td>1 (m, g, l)</td>
                             <td>=</td>
-                            <td>10<sup>2</sup> centi</td>
+                            <td>10<sup>2</sup> centi ⭐</td>
                         </tr>
-                        <tr>
+                        <tr class="memo">
                             <td>1 (m, g, l)</td>
                             <td>=</td>
-                            <td>10<sup>3</sup> milli</td>
+                            <td>10<sup>3</sup> milli ⭐</td>
                         </tr>
-                        <tr>
+                        <tr class="memo">
                             <td>1 (m, g, l)</td>
                             <td>=</td>
-                            <td>10<sup>6</sup> micro</td>
+                            <td>10<sup>6</sup> micro ⭐</td>
                         </tr>
-                        <tr>
+                        <tr class="memo">
                             <td>1 (m, g, l)</td>
                             <td>=</td>
-                            <td>10<sup>9</sup> nano</td>
+                            <td>10<sup>9</sup> nano ⭐</td>
                         </tr>
                     </tbody>
                 </table>
