@@ -1661,11 +1661,21 @@
                 var top = document.getElementById('unit-n' + current).value, bottom = document.getElementById('unit-d' + current).value;
                 return { top: top, bottom: bottom, pT: unitPower(top, base), pB: unitPower(bottom, base) };
             }
+            function esc(x) { return String(x).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+            // The sheet covers the track, so it repeats the problem and the conversion being filled in, as a mini train track.
+            function reminder(u) {
+                var top = u.pT !== null ? esc(normUnit(u.top)) : '<span class="gap">?</span>';
+                var bottom = u.pB !== null ? esc(normUnit(u.bottom)) : '<span class="gap">unit?</span>';
+                var ready = u.pT !== null && u.pB !== null;
+                return '<div><strong>' + esc(document.getElementById('problem-text').textContent) + '</strong></div>' +
+                    '<div class="mt"><span class="t">1 ' + top + '</span><span class="b">10<sup>?</sup> ' + bottom + '</span></div>' +
+                    '<div>' + (ready ? 'Tap the row for <strong>1 ' + top + ' = 10<sup>?</sup> ' + bottom + '</strong>.'
+                                     : 'Fill in the bottom-track unit first: the unit you want to cancel.') + '</div>';
+            }
             function openPicker() {
                 var u = units();
-                var want = (u.pT !== null && u.pB !== null) ? ' Conversion ' + current + ' is 1 ' + normUnit(u.top) + ' = 10^? ' + normUnit(u.bottom) + '.' : '';
                 BIOS101RefTables.pick({
-                    hint: 'Tap the row that matches this conversion.' + want,
+                    hintHTML: reminder(u),
                     returnFocusTo: document.getElementById('exp-d' + current),
                     onPick: onPick
                 });

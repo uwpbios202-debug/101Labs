@@ -48,7 +48,7 @@
     '#b101-rt h2{margin:0;font-size:18px}' +
     '#b101-rt h3{margin:16px 0 4px;font-size:16px;color:#016836}' +
     '#b101-rt p{margin:0 0 6px;font-size:14px;color:#555}' +
-    '#b101-rt .top{display:flex;justify-content:space-between;align-items:center;position:sticky;top:-14px;background:#fff;padding:8px 0}' +
+    '#b101-rt .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;position:sticky;top:-14px;background:#fff;padding:8px 0;z-index:2;border-bottom:1px solid #eee}' +
     '#b101-rt .x{background:#eee;border:0;border-radius:8px;padding:10px 16px;font:600 16px system-ui;min-height:44px;cursor:pointer}' +
     '#b101-rt table{border-collapse:collapse;width:auto;min-width:min(100%,300px);max-width:100%;font-size:16px}' +
     '#b101-rt th,#b101-rt td{border:1px solid #cfd8dc;padding:7px 8px;text-align:left}' +
@@ -57,7 +57,13 @@
     '#b101-rt tr.memo td{background:#fff8dc;font-weight:600}' +
     '#b101-rt .memo-note{margin:4px 0 0;font-size:14px;color:#2c3e50}' +
     '#b101-rt sup{font-size:12px}' +
-    '#b101-rt-hint{display:none;margin:6px 0 0;padding:8px 10px;background:#fff8dc;border:1px solid #FFD100;border-radius:8px;font-size:15px;color:#2c3e50}' +
+    '#b101-rt-hint{display:none;flex-basis:100%;margin:6px 0 0;padding:8px 10px;background:#fbfcfd;border:1px solid #d5dbe0;border-radius:8px;font-size:15px;color:#2c3e50}' +
+    // mini train track: the conversion the student is filling in (yellow = top track, purple = bottom track)
+    '#b101-rt .mt{display:inline-grid;margin:6px 0 4px;font-size:18px;font-weight:600}' +
+    '#b101-rt .mt span{padding:2px 14px;min-width:70px;text-align:center}' +
+    '#b101-rt .mt .t{background:#fff6cc;border-bottom:3px solid #2c3e50}' +
+    '#b101-rt .mt .b{background:#f3e8f8}' +
+    '#b101-rt .mt .gap{color:#c0392b}' +
     '#b101-rt.pick #b101-rt-hint{display:block}' +
     '#b101-rt.pick tr.pk{cursor:pointer}' +
     '#b101-rt.pick tr.pk td{padding:12px 8px}' +
@@ -80,8 +86,8 @@
     back.id = 'b101-rt-back';
     back.innerHTML =
       '<div id="b101-rt" role="dialog" aria-modal="true" aria-label="Metric reference tables">' +
-      '<div class="top"><h2>Metric reference tables</h2><button type="button" class="x" id="b101-rt-x">Close</button></div>' +
-      '<div id="b101-rt-hint" role="status"></div>' +
+      '<div class="top"><h2>Metric reference tables</h2><button type="button" class="x" id="b101-rt-x">Close</button>' +
+      '<div id="b101-rt-hint" role="status"></div></div>' +
       '<h3>Metric Prefixes</h3><p class="memo-note">⭐ = memorize (kilo, centi, milli, micro, nano)</p>' + table(['Prefix', 'Symbol', '10<sup>x</sup>'], prefixRows) +
       '<h3>Direct Conversion Table</h3><p>Each prefix in terms of the base unit (m, g, L).</p>' +
       table(['Prefix', 'Operator', 'Equivalent'], directRows) +
@@ -101,11 +107,13 @@
       (returnTo || btn).focus(); returnTo = null;
     }
     // Pick mode: tapping a conversion row calls onPick(row) and closes the sheet.
-    // opts: { hint: 'text', returnFocusTo: element, onPick: function (row) }
+    // opts: { hint: 'text' or hintHTML: 'markup', returnFocusTo: element, onPick: function (row) }
     window.BIOS101RefTables = {
       pick: function (opts) {
         picking = opts.onPick; returnTo = opts.returnFocusTo || null;
-        document.getElementById('b101-rt-hint').textContent = opts.hint || 'Tap the row that matches this conversion.';
+        var hintEl = document.getElementById('b101-rt-hint');
+        if (opts.hintHTML) hintEl.innerHTML = opts.hintHTML;   // page-built markup; the page escapes anything a student typed
+        else hintEl.textContent = opts.hint || 'Tap the row that matches this conversion.';
         sheet.classList.add('pick'); sheet.scrollTop = 0;
         back.classList.add('open'); document.getElementById('b101-rt-x').focus();
       }
