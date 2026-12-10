@@ -32,17 +32,42 @@
 
         /* --- REFERENCE CHART STYLES --- */
         .ref-table {
-            width: 100%;
+            width: auto;
             border-collapse: collapse;
-            font-size: 0.8em;
+            font-size: 0.9em;
         }
 
         .ref-table th,
         .ref-table td {
             border: 1px solid #bdc3c7;
-            padding: 2px 4px;
+            padding: 5px 12px;
             text-align: center;
-            height: 20px;
+            white-space: nowrap;
+        }
+
+        /* Direct and Inverse side by side when there is room; stacked on narrow screens */
+        .ref-tables-pair {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px 32px;
+            align-items: flex-start;
+        }
+
+        .ref-block {
+            flex: 0 0 auto;
+            width: min-content;
+            min-width: 230px;
+            max-width: 100%;
+        }
+
+        .ref-block p { margin: 0 0 6px 0; }
+
+        .unit-words {
+            background: #f0f8ff;
+            border-left: 4px solid #3498db;
+            padding: 8px 12px;
+            border-radius: 4px;
+            margin: 0 0 12px 0;
         }
 
         .ref-table th {
@@ -619,7 +644,7 @@
             .train-track-model .answer-display-box { flex: none; white-space: nowrap; margin: 0 0 0 4px; padding: 8px 10px; }
             .equals-sign { padding: 0 8px; }
             .ref-table { font-size: 14px; }
-            .ref-table th, .ref-table td { padding: 5px 4px; height: auto; }
+            .ref-table th, .ref-table td { padding: 6px 10px; height: auto; }
             .ref-table sup { font-size: 11px; }
             input, select, textarea { font-size: 16px !important; }
             .exponent-input { width: 58px !important; height: 42px; }
@@ -701,6 +726,7 @@
     <details class="instructions-dropdown">
         <summary>📊 Conversion Tables: How to Use Them (Click to Expand)</summary>
         <div class="instructions-content">
+            <p class="unit-words"><strong>Two words first:</strong> a <strong>prefix</strong> is the part in front of a unit that tells how big or small it is (kilo, centi, milli, micro, nano). A <strong>base unit</strong> is the plain unit with no prefix (m, g, L).</p>
             <p><strong>How to use the tables:</strong></p>
             <ul>
                 <li>Every conversion in Step 1 reads <strong>1 (top unit) = 10<sup>?</sup> (bottom unit)</strong>. Find the exponent for the two units in that box.</li>
@@ -709,6 +735,8 @@
                 <li>Tap the row and the exponent fills in. If the row does not fit your units, you will see why, and you can pick again.</li>
             </ul>
             <h3 style="margin: 0 0 5px 0; color:#2c3e50; font-size:1em;">Metric Prefixes</h3>
+            <div class="ref-tables-pair">
+            <div class="ref-block">
 
                 <!-- Table 1: Direct Conversion Table -->
                 <h4 style="margin:10px 0 5px 0; color:#34495e;">Direct Conversion Table</h4>
@@ -762,8 +790,10 @@
                     </tbody>
                 </table>
 
+            </div>
+            <div class="ref-block">
                 <!-- Table 2: Inverse Conversion Table -->
-                <h4 style="margin:15px 0 5px 0; color:#34495e;">Inverse Conversion Table</h4>
+                <h4 style="margin:10px 0 5px 0; color:#34495e;">Inverse Conversion Table</h4>
                 <p style="font-size:0.9em; color:#555;">Purpose: Shows how the base units (m, g, l) relate to each
                     metric prefix.</p>
 
@@ -813,6 +843,8 @@
                         </tr>
                     </tbody>
                 </table>
+            </div>
+            </div>
         </div>
     </details>
 
