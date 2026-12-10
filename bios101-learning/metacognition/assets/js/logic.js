@@ -464,7 +464,7 @@ function setupPhaseNavigation(expId, exp) {
     // Dashboard link
     const dashboardLinks = document.querySelectorAll('[data-nav="dashboard"]');
     dashboardLinks.forEach(link => {
-        link.href = '../dashboard.html';
+        link.href = '../index.html';
     });
     
     // Previous experiment link (if exists)
@@ -719,7 +719,7 @@ function setupExperimentEventListeners(expId) {
             if (nextExpId) {
                 window.location.href = `./${getExperimentIndex(nextExpId) + 1}-${nextExpId}.html`;
             } else {
-                window.location.href = '../dashboard.html';
+                window.location.href = '../index.html';
             }
         });
     }
@@ -1020,7 +1020,7 @@ function initializeLandingPage() {
     const startBtn = document.getElementById('startJourneyBtn');
     if (startBtn) {
         startBtn.addEventListener('click', function() {
-            window.location.href = 'dashboard.html';
+            window.location.href = 'index.html';
         });
     }
 }
@@ -1058,7 +1058,7 @@ function initializeRoadmapPage() {
             </div>
             <div style="margin-top: 1rem;">
                 <button class="btn btn-primary" id="downloadRoadmapBtn" style="margin-right: 0.5rem;">Download Roadmap PDF</button>
-                <a href="dashboard.html" class="btn btn-secondary">Return to Dashboard</a>
+                <a href="index.html" class="btn btn-secondary">Back to Experiments</a>
             </div>
         `;
         
@@ -1071,7 +1071,7 @@ function initializeRoadmapPage() {
             <h3>Roadmap Locked</h3>
             <p>Complete all metacognitive experiments to unlock your personalized PreMed learning strategy roadmap.</p>
             <p><strong>Progress:</strong> ${completedCount}/${experimentOrder.length} experiments completed</p>
-            <a href="dashboard.html" class="btn btn-primary" style="margin-top: 1rem;">Return to Experiments</a>
+            <a href="index.html" class="btn btn-primary" style="margin-top: 1rem;">Return to Experiments</a>
         `;
     }
 }
