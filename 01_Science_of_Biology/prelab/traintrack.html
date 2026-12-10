@@ -703,6 +703,30 @@
             button, .btn-new, .btn-check { min-height: 44px; }
         }
 
+        /* --- SMALL PHONES: the whole train track (both Level 2 conversions) fits the screen, no sideways swipe.
+               Boxes stay 44px wide (tap size); sections shrink to what they hold. --- */
+        @media (max-width: 480px) {
+            .track-wrapper { padding: 10px 4px; }
+            .train-track-model { justify-content: safe center; }
+            .cell { min-width: 0; }
+            .numerator, .denominator { padding: 8px 2px; }
+            input { margin: 0 1px; }
+            .val-input, .unit-input, .rewrite-unit-input { width: 44px; }
+            #start-val, #rewrite-val { width: 36px; }   /* read-only, never tapped */
+            .rewrite-unit-input { margin-left: 3px; }
+            .exponent-input { width: 44px !important; }
+            .base-ten { font-size: 1em; margin-right: 1px; }
+            .fixed-one { font-size: 1.1em; margin-right: 1px; }
+            .equals-sign { font-size: 1.8em; padding: 0 4px; }
+            /* the answer shown after Check gets its own line under Step 2 */
+            .train-track-model:has(> #step2-answer-box) { flex-wrap: wrap; }
+            .train-track-model #step2-answer-box { flex-basis: 100%; justify-content: center; margin: 8px 0 0; }
+        }
+        /* Under 390px: Step 1's "=" (nothing ever follows it) makes room for both Level 2 conversions */
+        @media (max-width: 389px) {
+            #step-2-cell + .cell.no-border { display: none; }
+        }
+
         /* --- Pick-from-tables helper: appears when a ? exponent box is tapped --- */
         #pick-bar { display: none; margin: 8px 0 4px; padding: 10px 12px; background: #f4f7f5; border: 1px solid #cfd8dc; border-radius: 10px; }
         #pick-bar.show { display: block; }
