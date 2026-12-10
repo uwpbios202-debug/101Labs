@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>BIOS101 Labs | My account</title>
+  <style>
+    body { margin: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f7f9; color: #212721; }
+    header { background: #016836; border-bottom: 3px solid #FFD100; color: #fff; padding: 10px 16px; display: flex; align-items: center; gap: 16px; }
+    header a { color: #fff; font-weight: 700; text-decoration: none; letter-spacing: .5px; }
+    main { max-width: 760px; margin: 28px auto; padding: 0 16px; }
+    .card { background: #fff; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,.08); padding: 22px 24px; margin-bottom: 20px; }
+    h1 { margin: 0 0 6px; font-size: 1.6em; color: #2c3e50; }
+    h2 { margin: 0 0 12px; font-size: 1.2em; color: #2c3e50; }
+    p { line-height: 1.5; }
+    label { display: block; font-weight: 600; margin-bottom: 6px; }
+    input[type=email] { width: 100%; box-sizing: border-box; padding: 10px 12px; font-size: 1.05em; border: 2px solid #bdc3c7; border-radius: 6px; }
+    input[type=email]:focus { outline: none; border-color: #016836; }
+    button { margin-top: 12px; padding: 10px 18px; font-size: 1em; font-weight: 600; border: none; border-radius: 6px; background: #016836; color: #fff; cursor: pointer; }
+    button.secondary { background: #e0e0e0; color: #212721; }
+    button:disabled { opacity: .6; cursor: default; }
+    .msg { margin-top: 12px; font-weight: 600; min-height: 1.2em; }
+    .msg.ok { color: #1e7e34; } .msg.err { color: #c0392b; }
+    table { width: 100%; border-collapse: collapse; font-size: .95em; }
+    th, td { border-bottom: 1px solid #e3e3e3; padding: 8px 6px; text-align: left; }
+    th { background: #f2f2f2; }
+    .muted { color: #666; font-size: .9em; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header><a href="../index.html">BIOS101</a><span>My account</span></header>
+  <main>
+    <div class="card hidden" id="not-ready">
+      <h1>Sign-in is being set up</h1>
+      <p>Practice pages work as usual. Saving progress will be available soon.</p>
+    </div>
+
+    <div class="card hidden" id="signin">
+      <h1>Sign in to save your practice</h1>
+      <p>Type the school email address you use in Canvas. We email you a sign-in button; no password needed.</p>
+      <form id="signin-form" novalidate>
+        <label for="email">Your school email</label>
+        <input type="email" id="email" autocomplete="email" required>
+        <button type="submit" id="send-btn">Email me a sign-in link</button>
+      </form>
+      <div class="msg" id="signin-msg" role="status" aria-live="polite"></div>
+      <p class="muted">The link works for 30 minutes. After you click it you stay signed in on that device until the end of the term (June 13, 2027).</p>
+    </div>
+
+    <div class="hidden" id="account">
+      <div class="card">
+        <h1 id="hello">Hello</h1>
+        <p class="muted" id="who"></p>
+        <p id="back-wrap" class="hidden"><a id="back-link" href="#">&larr; Back to where you were</a></p>
+        <button class="secondary" id="signout-btn" type="button">Sign out on this device</button>
+      </div>
+      <div class="card">
+        <h2>My practice progress</h2>
+        <div id="progress" class="muted">Loading&hellip;</div>
+      </div>
+      <div class="card hidden" id="report-card">
+        <h2>Class report (instructors)</h2>
+        <div id="report" class="muted">Loading&hellip;</div>
+      </div>
+    </div>
+  </main>
+
+  <script src="../shared/bios101-account.js"></script>
+  <script>
+    (function () {
+      var NAMES = { traintrack: 'Metric train track', 'traintrack-adv': 'Train track (advanced)', 'metric-games': 'Metric games' };
+      var LEVELS = { easy: 'Level 1', medium: 'Level 2', hard: 'Level 3' };
+      var params = new URLSearchParams(location.search);
+      var next = params.get('next') || '';
+      if (next && !/^https?:\/\/(uwpbios202-debug\.github\.io|localhost:8101)\/101Labs\//.test(next)) next = '';
+      function show(id) { ['not-ready', 'signin', 'account'].forEach(function (x) { document.getElementById(x).classList.toggle('hidden', x !== id); }); }
+      function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+      function when(t) { return t ? new Date(t).toLocaleString() : ''; }
+
+      if (!BIOS101.configured()) { show('not-ready'); return; }
+
+      function renderProgress(rows) {
+        var el = document.getElementById('progress');
+        if (!rows || !rows.length) { el.textContent = 'Nothing yet. Problems you check while signed in show up here.'; return; }
+        el.className = '';
+        el.innerHTML = '<table><thead><tr><th>Activity</th><th>Level</th><th>Checked</th><th>Correct</th><th>Current streak</th><th>Last</th></tr></thead><tbody>' +
+          rows.map(function (r) {
+            return '<tr><td>' + esc(NAMES[r.activity] || r.activity) + '</td><td>' + esc(LEVELS[r.level] || r.level) + '</td><td>' + r.attempts +
+              '</td><td>' + r.correct + ' (' + Math.round(100 * r.correct / Math.max(1, r.attempts)) + '%)</td><td>' + r.streak + '</td><td>' + esc(when(r.last_at)) + '</td></tr>';
+          }).join('') + '</tbody></table>';
+      }
+
+      function renderReport(rows) {
+        var el = document.getElementById('report');
+        if (!rows || !rows.length) { el.textContent = 'No students on the class list yet.'; return; }
+        el.className = '';
+        el.innerHTML = '<table><thead><tr><th>Student</th><th>Section</th><th>Activity</th><th>Level</th><th>Checked</th><th>Correct</th><th>Last</th></tr></thead><tbody>' +
+          rows.map(function (r) {
+            return '<tr><td>' + esc(r.display_name) + '</td><td>' + esc(r.section) + '</td><td>' + esc(r.activity ? (NAMES[r.activity] || r.activity) : 'not started') +
+              '</td><td>' + esc(r.level ? (LEVELS[r.level] || r.level) : '') + '</td><td>' + r.attempts + '</td><td>' + r.correct + '</td><td>' + esc(when(r.last_at)) + '</td></tr>';
+          }).join('') + '</tbody></table>';
+      }
+
+      function loadAccount() {
+        BIOS101.me().then(function (m) {
+          if (!m) { show('signin'); return; }
+          show('account');
+          document.getElementById('hello').textContent = 'Hello, ' + m.display_name;
+          document.getElementById('who').textContent = 'Signed in as ' + m.email + '. Sign-in lasts until ' + new Date(m.expires_at).toLocaleDateString() + '.';
+          if (next) { document.getElementById('back-wrap').classList.remove('hidden'); document.getElementById('back-link').href = next; }
+          BIOS101.progress().then(renderProgress).catch(function (e) { document.getElementById('progress').textContent = e.message; });
+          if (m.instructor) {
+            document.getElementById('report-card').classList.remove('hidden');
+            BIOS101.classReport().then(renderReport).catch(function (e) { document.getElementById('report').textContent = e.message; });
+          }
+        }).catch(function (e) {
+          show('signin');
+          var msg = document.getElementById('signin-msg'); msg.className = 'msg err'; msg.textContent = e.message;
+        });
+      }
+
+      document.getElementById('signin-form').addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        var email = document.getElementById('email').value.trim();
+        var msg = document.getElementById('signin-msg');
+        var btn = document.getElementById('send-btn');
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.className = 'msg err'; msg.textContent = 'Please type your full email address.'; return; }
+        btn.disabled = true; msg.className = 'msg'; msg.textContent = 'Sending…';
+        BIOS101.requestLink(email, next).then(function (r) {
+          msg.className = r.ok ? 'msg ok' : 'msg err';
+          msg.textContent = r.ok ? r.message : (r.error || 'Something went wrong. Try again.');
+        }).catch(function () {
+          msg.className = 'msg err'; msg.textContent = 'Could not reach the server. Check your connection and try again.';
+        }).then(function () { btn.disabled = false; });
+      });
+
+      document.getElementById('signout-btn').addEventListener('click', function () {
+        BIOS101.signOut().then(function () { show('signin'); });
+      });
+
+      if (BIOS101.getSession()) loadAccount(); else show('signin');
+    })();
+  </script>
+</body>
+</html>

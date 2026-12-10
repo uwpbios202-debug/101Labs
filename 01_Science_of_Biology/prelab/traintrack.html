@@ -916,11 +916,50 @@
         ];
         const bases = ['m', 'g', 'L'];
 
-        let currentSolution = null;
+        let currentSolution = null;   // set only after the setup is verified
+        let trueAnswer = null;        // computed from the real prefixes, never from what the student typed
+        let currentProblem = null;    // { startVal, startUnit, targetUnit, base }
+        let attemptSaved = false;     // only the first final check of each problem is saved
         let targetUnit = "";
         let currentDifficulty = "easy";
 
-        window.onload = generateProblem;
+        window.onload = function () {
+            generateProblem();
+            if (window.BIOS101) BIOS101.mountBar();
+        };
+
+        // Students type micro as u, µ (micro sign) or μ (Greek mu), and liter as l or L: treat them the same.
+        function normUnit(s) {
+            s = String(s || '').trim().replace(/[uμ]/g, 'µ');
+            if (/l$/.test(s)) s = s.slice(0, -1) + 'L';
+            return s;
+        }
+
+        // Power of ten of a unit made of a prefix and the problem's base, e.g. 'mg' -> -3, 'g' -> 0; null if not one.
+        function unitPower(unit, base) {
+            unit = normUnit(unit);
+            if (!unit.endsWith(base)) return null;
+            const p = prefixes.find(x => x.sym === unit.slice(0, unit.length - base.length));
+            return p ? p.exp : null;
+        }
+
+        // Accepts 1.5e5, 1.5E-5, 1.5 x 10^5, 1.5×10^-5, 1.5*10^5, 150,000
+        function parseAnswer(text) {
+            let t = String(text || '').trim().replace(/,/g, '').replace(/\s+/g, '').replace(/[−–]/g, '-');
+            const m = t.match(/^([-+]?\d*\.?\d+)(?:[x×*]10\^?\(?([-+]?\d+)\)?)$/i);
+            if (m) return parseFloat(m[1]) * Math.pow(10, parseInt(m[2], 10));
+            if (!/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(t)) return NaN;
+            return parseFloat(t);
+        }
+
+        const normalized = new WeakSet();
+        function setupNormalizers() {
+            document.querySelectorAll('.unit-input').forEach(inp => {
+                if (normalized.has(inp)) return;
+                normalized.add(inp);
+                inp.addEventListener('change', () => { if (!inp.readOnly) inp.value = normUnit(inp.value); });
+            });
+        }
 
         function getRandomItem(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 
@@ -1012,6 +1051,8 @@
             document.getElementById('setup-feedback').textContent = '';
             document.getElementById('check-status').textContent = '';
             currentSolution = null;
+            trueAnswer = null;
+            attemptSaved = false;
 
             // Hide the Step 2 answer box
             document.getElementById('step2-answer-box').style.display = 'none';
@@ -1062,6 +1103,8 @@
             const startVal = (Math.random() * 9 + 1).toFixed(1);
             const startUnitStr = startPre.sym + base;
             targetUnit = endPre.sym + base;
+            trueAnswer = parseFloat(startVal) * Math.pow(10, startPre.exp - endPre.exp);
+            currentProblem = { startVal: startVal, startUnit: startUnitStr, targetUnit: targetUnit, base: base };
 
             // UI Text
             document.getElementById('problem-text').innerHTML = `Convert <strong>${startVal} ${startUnitStr}</strong> to <strong>${targetUnit}</strong>`;
@@ -1098,12 +1141,15 @@
 
             // Set up unit cancellation after generating the problem
             setupUnitCancellation();
+            setupNormalizers();
         }
 
         // --- CALCULATE & VERIFY SETUP ---
         function calculateSetup() {
             const feedback = document.getElementById('setup-feedback');
             feedback.textContent = "";
+            feedback.style.color = "#e74c3c";
+            currentSolution = null;
 
             // 1. UNIT CANCELLATION CHECK
             let boxes = [];
@@ -1206,19 +1252,32 @@
                 }
             }
 
-            let denominator = Math.pow(10, exp1);
-
-            // Check Step 2 if medium/hard
-            if (currentDifficulty !== 'easy') {
-                const exp2 = parseFloat(document.getElementById('exp-d2').value);
-                denominator = denominator * Math.pow(10, exp2);
+            // 3. EACH POWER OF TEN MUST MATCH ITS OWN UNITS: 1 (top unit) = 10^x (bottom unit)
+            const steps = currentDifficulty === 'easy' ? [1] : [1, 2];
+            for (const i of steps) {
+                const expEl = document.getElementById('exp-d' + i);
+                const top = document.getElementById('unit-n' + i).value;
+                const bottom = document.getElementById('unit-d' + i).value;
+                const pTop = unitPower(top, currentProblem.base);
+                const pBottom = unitPower(bottom, currentProblem.base);
+                if (pTop === null || pBottom === null) {
+                    feedback.textContent = `Step 1 Error: "${normUnit(top) || '?'}" or "${normUnit(bottom) || '?'}" is not a metric unit of ${currentProblem.base} from the chart.`;
+                    return;
+                }
+                const needed = pTop - pBottom;
+                if (parseFloat(expEl.value) !== needed) {
+                    feedback.textContent = `Step 1 Error: Check the power of ten in conversion ${i}. Use the chart: 1 ${normUnit(top)} = 10^? ${normUnit(bottom)}.`;
+                    expEl.classList.add('incorrect');
+                    return;
+                }
+                expEl.classList.remove('incorrect');
+                expEl.classList.add('correct');
             }
 
-            // 4. FINAL CALCULATION
-            const startVal = parseFloat(document.getElementById('start-val').value);
-            currentSolution = startVal / denominator;
+            // 4. The setup is right: the answer comes from the real prefixes (not shown until the student checks)
+            currentSolution = trueAnswer;
 
-            feedback.textContent = `✅ Setup & Rewrite verified! Target: ${currentSolution.toExponential(2)}`;
+            feedback.textContent = `✅ Setup & signs verified! Now calculate the answer and enter it in both forms.`;
             feedback.style.color = "#27ae60";
         }
 
@@ -1229,7 +1288,13 @@
             const decInput = document.getElementById('ans-dec');
 
             if (currentSolution === null) {
-                alert("Please click '1. Verify Setup' first.");
+                status.textContent = "Click '1. Verify Setup & Signs' first (the setup must be right).";
+                status.style.color = "#e74c3c";
+                return;
+            }
+            if (!sciInput.value.trim() && !decInput.value.trim()) {
+                status.textContent = "Enter your answer first (scientific and decimal).";
+                status.style.color = "#e74c3c";
                 return;
             }
 
@@ -1253,7 +1318,7 @@
             step2AnswerBox.style.display = 'flex';
 
             const check = (input) => {
-                const val = parseFloat(input.value);
+                const val = parseAnswer(input.value);
                 if (isNaN(val)) {
                     input.classList.remove('correct', 'incorrect');
                     return false;
@@ -1284,6 +1349,15 @@
             } else {
                 status.textContent = "❌ Incorrect";
                 status.style.color = "#e74c3c";
+            }
+
+            // Save the first check of this problem to the student's account (when signed in)
+            if (!attemptSaved && window.BIOS101) {
+                attemptSaved = true;
+                BIOS101.recordAttempt('traintrack', currentDifficulty,
+                    { start: currentProblem.startVal + ' ' + currentProblem.startUnit, target: currentProblem.targetUnit },
+                    { sci: sciInput.value.trim(), dec: decInput.value.trim(), sci_ok: sciOk, dec_ok: decOk },
+                    sciOk && decOk);
             }
         }
     </script>
@@ -1321,6 +1395,7 @@
             }
         })();
     </script>
+    <script src="../../shared/bios101-account.js"></script>
 </body>
 
 </html>

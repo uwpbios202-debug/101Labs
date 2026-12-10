@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>BIOS101 Labs | Signing in</title>
+  <style>
+    body { margin: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f7f9; color: #212721; }
+    header { background: #016836; border-bottom: 3px solid #FFD100; color: #fff; padding: 10px 16px; font-weight: 700; }
+    main { max-width: 520px; margin: 60px auto; padding: 0 16px; }
+    .card { background: #fff; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,.08); padding: 26px; text-align: center; }
+    a.btn { display: inline-block; margin-top: 14px; padding: 10px 18px; border-radius: 6px; background: #016836; color: #fff; font-weight: 600; text-decoration: none; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>BIOS101</header>
+  <main>
+    <div class="card">
+      <p id="status" role="status" aria-live="polite">Signing you in&hellip;</p>
+      <a class="btn hidden" id="retry" href="index.html">Ask for a new link</a>
+    </div>
+  </main>
+  <script src="../shared/bios101-account.js"></script>
+  <script>
+    (function () {
+      var params = new URLSearchParams(location.search);
+      var token = params.get('token');
+      var next = params.get('next') || '';
+      if (next && !/^https?:\/\/(uwpbios202-debug\.github\.io|localhost:8101)\/101Labs\//.test(next)) next = '';
+      var status = document.getElementById('status');
+      var retry = document.getElementById('retry');
+      // Take the token out of the address bar right away.
+      history.replaceState(null, '', location.pathname);
+      function fail(t) { status.textContent = t; retry.classList.remove('hidden'); }
+      if (!token || !/^[0-9a-f-]{36}$/i.test(token)) { fail('This sign-in link is missing its code.'); return; }
+      BIOS101.verify(token).then(function (s) {
+        if (!s) { fail('This link has expired or was already replaced. Ask for a new one; it works for 30 minutes.'); return; }
+        status.textContent = 'Welcome, ' + s.name + '! Your practice will be saved from now on.';
+        setTimeout(function () { location.replace(next || 'index.html'); }, 1200);
+      }).catch(function () { fail('Something went wrong signing you in. Please try again.'); });
+    })();
+  </script>
+</body>
+</html>

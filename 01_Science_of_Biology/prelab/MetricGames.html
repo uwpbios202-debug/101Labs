@@ -2128,8 +2128,8 @@
                 toPrefix = metricPrefixes[Math.floor(Math.random() * metricPrefixes.length)];
             } while (toPrefix.power === fromPrefix.power);
 
-            // Generate a random value
-            const value = (Math.random() * 100).toFixed(1);
+            // Generate a random value (never 0.0)
+            const value = (Math.random() * 99 + 1).toFixed(1);
 
             // Calculate the correct answer
             const powerDifference = fromPrefix.power - toPrefix.power;
@@ -2145,7 +2145,7 @@
 
             // Update UI
             document.getElementById('conversionProblem').textContent =
-                `Convert ${value} ${fromPrefix.prefix}meters to ${toPrefix.prefix}meters`;
+                `Convert ${value} ${fromPrefix.power === 0 ? '' : fromPrefix.prefix.toLowerCase()}meters to ${toPrefix.power === 0 ? '' : toPrefix.prefix.toLowerCase()}meters`;
 
             document.getElementById('conversionInput').value = '';
             document.getElementById('conversionInput').focus();
@@ -2157,11 +2157,15 @@
         function checkConversionAnswer() {
             if (!conversionState.isPlaying) return;
 
-            const userAnswer = parseFloat(document.getElementById('conversionInput').value);
+            // Accepts 4.5e-3, 4.5 x 10^-3, 4.5×10^-3, 0.0045, 4,500
+            const raw = document.getElementById('conversionInput').value.trim().replace(/,/g, '').replace(/\s+/g, '').replace(/[−–]/g, '-');
+            const sci = raw.match(/^([-+]?\d*\.?\d+)(?:[x×*]10\^?\(?([-+]?\d+)\)?)$/i);
+            const userAnswer = sci ? parseFloat(sci[1]) * Math.pow(10, parseInt(sci[2], 10)) : parseFloat(raw);
             const correctAnswer = conversionState.currentProblem.correctAnswer;
-            const tolerance = 0.01; // Allow for small rounding errors
+            // Within 1% of the answer (a fixed +/-0.01 accepted 0 for tiny answers and rejected right huge ones)
+            const isRight = !isNaN(userAnswer) && Math.abs(userAnswer - correctAnswer) <= 0.01 * Math.abs(correctAnswer);
 
-            if (Math.abs(userAnswer - correctAnswer) < tolerance) {
+            if (isRight) {
                 // Correct answer
                 conversionState.score += 100;
                 document.getElementById('conversionFeedback').textContent = 'Correct! +100 points';
@@ -2179,7 +2183,7 @@
                 // Incorrect answer
                 conversionState.lives--;
                 document.getElementById('conversionFeedback').textContent =
-                    `Incorrect! The answer is ${correctAnswer.toFixed(4)}`;
+                    `Incorrect! The answer is ${correctAnswer.toPrecision(3).replace(/e\+?/, ' × 10^')}`;
                 document.getElementById('conversionFeedback').className = 'feedback incorrect';
 
                 if (conversionState.lives <= 0) {

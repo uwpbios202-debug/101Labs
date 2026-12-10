@@ -1002,7 +1002,33 @@
             activeSteps: 2
         };
         let currentSolution = null;
+        let attemptSaved = false;
         const SIG_FIGS = 3;
+
+        // Size of one unit in mol, g or m³ (prefixes on m³ are cubed: 1 cm³ = (10^-2 m)³). null if unknown.
+        function unitFactor(unit) {
+            unit = String(unit || '').trim().replace(/[uμ]/g, 'µ');
+            if (unit === '') return 1;
+            const P = { 'k': 3, '': 0, 'd': -1, 'c': -2, 'm': -3, 'µ': -6, 'n': -9 };
+            const bases = [['mol', 1, 1], ['m³', 1, 3], ['L', 1e-3, 1], ['g', 1, 1], ['M', 1e3, 1]];
+            for (const [b, size, power] of bases) {
+                if (unit.endsWith(b)) {
+                    const pre = unit.slice(0, unit.length - b.length);
+                    if (!(pre in P)) continue;
+                    return size * Math.pow(10, P[pre] * power);
+                }
+            }
+            return null;
+        }
+
+        // The power of ten that turns the start unit into the target unit, e.g. mol/L -> mmol/mL = 0. null if unknown.
+        function trueExponent(startUnit, targetUnit) {
+            const [sn, sd = ''] = startUnit.split('/');
+            const [tn, td = ''] = targetUnit.split('/');
+            const f = [sn, sd, tn, td].map(unitFactor);
+            if (f.some(x => x === null)) return null;
+            return Math.round(Math.log10((f[0] / f[1]) / (f[2] / f[3])));
+        }
 
         // --- Utility Functions ---
         function setLevel(level, button) {
@@ -1168,6 +1194,7 @@
             document.getElementById('type-conc').checked = true;
             document.getElementById('level-medium').classList.add('active');
             generateProblem();
+            if (window.BIOS101) BIOS101.mountBar();
         };
 
         function getRandomItem(arr) {
@@ -1214,7 +1241,9 @@
                 currentProblem.startUnit = problem.startUnit;
                 currentProblem.targetUnit = problem.endUnit;
             } else {
-                const problems = problemSets[currentProblem.type][currentProblem.level];
+                // The buttons say 'medium'/'hard'; the problem lists are named level2/level3.
+                const setKey = currentProblem.level === 'medium' ? 'level2' : 'level3';
+                const problems = problemSets[currentProblem.type][setKey];
                 problem = getRandomItem(problems);
 
                 // Parse the start string (e.g., '5.00 μmol/mL')
@@ -1224,7 +1253,8 @@
                 currentProblem.targetUnit = problem.end;
             }
 
-            document.getElementById('problem-text').innerHTML = `Convert **${currentProblem.startVal} ${currentProblem.startUnit}** to **${currentProblem.targetUnit}**`;
+            document.getElementById('problem-text').innerHTML = `Convert <strong>${currentProblem.startVal} ${currentProblem.startUnit}</strong> to <strong>${currentProblem.targetUnit}</strong>`;
+            attemptSaved = false;
             document.getElementById('start-val').value = currentProblem.startVal;
             document.getElementById('rewrite-val').value = currentProblem.startVal;
 
@@ -1444,6 +1474,22 @@
 
             if (!setupValid) return;
 
+            // The powers of ten together must equal the real conversion (not only have their signs flipped).
+            const needed = trueExponent(currentProblem.startUnit, currentProblem.targetUnit);
+            const level = currentProblem.level;
+            if (needed !== null && expTotal !== needed) {
+                feedback.textContent = `❌ The signs are flipped correctly, but the powers of ten don't convert ${currentProblem.startUnit} to ${currentProblem.targetUnit}. Check each conversion factor against the table.`;
+                feedback.style.color = "#e74c3c";
+                if (!attemptSaved && window.BIOS101) {
+                    attemptSaved = true;
+                    BIOS101.recordAttempt('traintrack-adv', level, { start: currentProblem.startVal + ' ' + currentProblem.startUnit, target: currentProblem.targetUnit }, { total_exponent: expTotal }, false);
+                }
+                return;
+            }
+            if (!attemptSaved && window.BIOS101) {
+                attemptSaved = true;
+                BIOS101.recordAttempt('traintrack-adv', level, { start: currentProblem.startVal + ' ' + currentProblem.startUnit, target: currentProblem.targetUnit }, { total_exponent: expTotal }, true);
+            }
 
             // 2. Perform Calculation
             currentSolution = startVal * Math.pow(10, expTotal);
@@ -1550,6 +1596,7 @@
   }
 })();
 </script>
+<script src="../../shared/bios101-account.js"></script>
 </body>
 
 </html>
