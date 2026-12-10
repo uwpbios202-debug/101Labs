@@ -628,6 +628,15 @@
             button, .btn-new, .btn-check { min-height: 44px; }
         }
 
+        /* --- Pick-from-tables helper (phones/tablets): appears when a ? exponent box is tapped --- */
+        #pick-bar { display: none; margin: 8px 0 4px; padding: 10px 12px; background: #f4f7f5; border: 1px solid #cfd8dc; border-radius: 10px; }
+        #pick-bar.show { display: block; }
+        #pick-bar button { background: #016836; color: #fff; border: 2px solid #FFD100; border-radius: 999px; padding: 10px 16px; font: 700 16px system-ui, sans-serif; min-height: 44px; cursor: pointer; }
+        #pick-bar .pick-note { margin: 8px 0 0; font-size: 15px; line-height: 1.4; color: #2c3e50; }
+        #pick-bar .pick-note.ok { color: #1e8449; }
+        #pick-bar .pick-note.bad { color: #a93226; }
+        #pick-bar .pick-note.warn { color: #7d6608; }
+
         @media (max-width: 768px) {
             .bios-toggle {
                 display: block;
@@ -1486,6 +1495,81 @@
             } else {
                 initNav();
             }
+        })();
+    </script>
+    <script>
+        // --- Pick the conversion from the tables (phones/tablets) ---
+        // Tap a "?" exponent box -> a "Pick from the tables" button appears -> tap the matching row -> the exponent fills in.
+        // A wrong row is filled in too (shown red) with a short explanation of why it does not fit the units in that conversion.
+        (function () {
+            var NAMES = { 3: 'kilo', 0: 'the base unit', '-1': 'deci', '-2': 'centi', '-3': 'milli', '-6': 'micro', '-9': 'nano' };
+            var small = window.matchMedia('(max-width: 1000px)');
+            var bar = null, note = null, btn = null, current = 1;
+
+            function build() {
+                var model = document.getElementById('exp-d1').closest('.train-track-model');
+                bar = document.createElement('div');
+                bar.id = 'pick-bar';
+                btn = document.createElement('button');
+                btn.type = 'button';
+                note = document.createElement('p');
+                note.className = 'pick-note';
+                note.setAttribute('role', 'status');
+                bar.appendChild(btn); bar.appendChild(note);
+                model.parentNode.insertBefore(bar, model.nextSibling);
+                btn.addEventListener('click', openPicker);
+                ['exp-d1', 'exp-d2'].forEach(function (id, k) {
+                    var el = document.getElementById(id);
+                    el.addEventListener('focus', function () { if (small.matches) show(k + 1); });
+                    el.addEventListener('input', function () { el.classList.remove('incorrect'); });
+                });
+            }
+            function show(i) {
+                current = i;
+                btn.textContent = '📋 Pick conversion ' + (currentDifficulty === 'easy' ? '' : i + ' ') + 'from the tables';
+                bar.classList.add('show');
+            }
+            function say(text, kind) { note.textContent = text; note.className = 'pick-note ' + kind; }
+            function hide() { if (bar) { bar.classList.remove('show'); note.textContent = ''; note.className = 'pick-note'; } }
+            function units() {
+                var base = currentProblem && currentProblem.base;
+                var top = document.getElementById('unit-n' + current).value, bottom = document.getElementById('unit-d' + current).value;
+                return { top: top, bottom: bottom, pT: unitPower(top, base), pB: unitPower(bottom, base) };
+            }
+            function openPicker() {
+                var u = units();
+                var want = (u.pT !== null && u.pB !== null) ? ' Conversion ' + current + ' is 1 ' + normUnit(u.top) + ' = 10^? ' + normUnit(u.bottom) + '.' : '';
+                BIOS101RefTables.pick({
+                    hint: 'Tap the row that matches this conversion.' + want,
+                    returnFocusTo: document.getElementById('exp-d' + current),
+                    onPick: onPick
+                });
+            }
+            function onPick(row) {
+                var input = document.getElementById('exp-d' + current);
+                var u = units();
+                if (u.pT === null || u.pB === null || u.pT === u.pB) {
+                    say('Fill in both units of conversion ' + current + ' first (the unit on top and the unit underneath), then pick the matching row.', 'warn');
+                    return;
+                }
+                var want = '1 ' + normUnit(u.top) + ' = 10^? ' + normUnit(u.bottom);
+                input.value = row.exp;
+                input.classList.remove('correct', 'incorrect');
+                if (row.top === u.pT && row.bottom === u.pB) {
+                    input.classList.add('correct');
+                    say('✓ Good pick: "' + row.label + '" fits ' + want + '. The exponent ' + row.exp + ' is filled in.', 'ok');
+                } else if (row.top === u.pB && row.bottom === u.pT) {
+                    input.classList.add('incorrect');
+                    say('That row reads backwards. You need ' + want + ', but the row says "' + row.label + '". Try the other table, where the two units swap places and the exponent changes sign.', 'bad');
+                } else {
+                    input.classList.add('incorrect');
+                    say('That row is about ' + row.topName + ' and ' + row.bottomName + ', but ' + want + ' uses ' + (NAMES[u.pT] || '?') + ' and ' + (NAMES[u.pB] || '?') + '. Open the tables again and find the row with those two.', 'bad');
+                }
+            }
+            // A new problem (button or level change) starts clean.
+            var gen = window.generateProblem;
+            window.generateProblem = function () { var r = gen.apply(this, arguments); hide(); return r; };
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
         })();
     </script>
     <script src="../../shared/bios101-account.js"></script>

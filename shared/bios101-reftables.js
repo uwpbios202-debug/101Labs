@@ -13,11 +13,19 @@
   var prefixRows = P.map(function (p) {
     return '<tr><td>' + p[0] + '</td><td>' + p[1] + '</td><td>' + sup(p[2]) + '</td></tr>';
   }).join('');
+  var NAME = {}; P.forEach(function (p) { NAME[p[2]] = p[0] === 'Base' ? 'the base unit' : p[0]; });
+  // Rows a student can tap in pick mode: 1 (top) = 10^exp (bottom). The Base row is trivial, so it is not tappable.
+  function pickAttrs(top, bottom, exp, label) {
+    if (top === bottom) return '';
+    return ' class="pk" tabindex="0" role="button" data-top="' + top + '" data-bottom="' + bottom + '" data-exp="' + exp + '" data-label="' + label + '"';
+  }
   var directRows = P.map(function (p) {
-    return '<tr><td>1 ' + p[0] + '</td><td>=</td><td>' + sup(p[2]) + ' (m, g, L)</td></tr>';
+    var label = '1 ' + p[0] + ' = 10^' + p[2] + ' base unit';
+    return '<tr' + pickAttrs(p[2], 0, p[2], label) + '><td>1 ' + p[0] + '</td><td>=</td><td>' + sup(p[2]) + ' (m, g, L)</td></tr>';
   }).join('');
   var inverseRows = P.map(function (p) {
-    return '<tr><td>1 (m, g, L)</td><td>=</td><td>' + sup(-p[2]) + ' ' + p[0] + '</td></tr>';
+    var label = '1 base unit = 10^' + (-p[2]) + ' ' + p[0];
+    return '<tr' + pickAttrs(0, p[2], -p[2], label) + '><td>1 (m, g, L)</td><td>=</td><td>' + sup(-p[2]) + ' ' + p[0] + '</td></tr>';
   }).join('');
 
   function table(head, rows) {
@@ -42,7 +50,14 @@
     '#b101-rt th,#b101-rt td{border:1px solid #cfd8dc;padding:7px 8px;text-align:left}' +
     '#b101-rt th{background:#016836;color:#fff}' +
     '#b101-rt tr:nth-child(even) td{background:#f4f7f5}' +
-    '#b101-rt sup{font-size:12px}';
+    '#b101-rt sup{font-size:12px}' +
+    '#b101-rt-hint{display:none;margin:6px 0 0;padding:8px 10px;background:#fff8dc;border:1px solid #FFD100;border-radius:8px;font-size:15px;color:#2c3e50}' +
+    '#b101-rt.pick #b101-rt-hint{display:block}' +
+    '#b101-rt.pick tr.pk{cursor:pointer}' +
+    '#b101-rt.pick tr.pk td{padding:12px 8px}' +
+    '#b101-rt.pick tr.pk:hover td,#b101-rt.pick tr.pk:focus td{background:#fff3b0}' +
+    '#b101-rt.pick tr.pk:focus{outline:3px solid #016836;outline-offset:-3px}' +
+    '#b101-rt.pick tr.pk:active td{background:#ffe680}';
 
   function build() {
     var st = document.createElement('style');
@@ -60,6 +75,7 @@
     back.innerHTML =
       '<div id="b101-rt" role="dialog" aria-modal="true" aria-label="Metric reference tables">' +
       '<div class="top"><h2>Metric reference tables</h2><button type="button" class="x" id="b101-rt-x">Close</button></div>' +
+      '<div id="b101-rt-hint" role="status"></div>' +
       '<h3>Metric Prefixes</h3>' + table(['Prefix', 'Symbol', '10<sup>x</sup>'], prefixRows) +
       '<h3>Direct Conversion Table</h3><p>Each prefix in terms of the base unit (m, g, L).</p>' +
       table(['Prefix', 'Operator', 'Equivalent'], directRows) +
@@ -70,8 +86,34 @@
     document.body.appendChild(btn);
     document.body.appendChild(back);
 
+    var sheet = document.getElementById('b101-rt');
+    var picking = null;   // callback while the sheet is in pick mode
+    var returnTo = null;
     function open() { back.classList.add('open'); document.getElementById('b101-rt-x').focus(); }
-    function close() { back.classList.remove('open'); btn.focus(); }
+    function close() {
+      back.classList.remove('open'); sheet.classList.remove('pick'); picking = null;
+      (returnTo || btn).focus(); returnTo = null;
+    }
+    // Pick mode: tapping a conversion row calls onPick(row) and closes the sheet.
+    // opts: { hint: 'text', returnFocusTo: element, onPick: function (row) }
+    window.BIOS101RefTables = {
+      pick: function (opts) {
+        picking = opts.onPick; returnTo = opts.returnFocusTo || null;
+        document.getElementById('b101-rt-hint').textContent = opts.hint || 'Tap the row that matches this conversion.';
+        sheet.classList.add('pick'); sheet.scrollTop = 0;
+        back.classList.add('open'); document.getElementById('b101-rt-x').focus();
+      }
+    };
+    function chosen(tr) {
+      if (!picking || !tr || !tr.classList.contains('pk')) return;
+      var cb = picking, top = +tr.dataset.top, bottom = +tr.dataset.bottom;
+      var row = { top: top, bottom: bottom, exp: +tr.dataset.exp, label: tr.dataset.label, topName: NAME[top], bottomName: NAME[bottom] };
+      close(); cb(row);
+    }
+    sheet.addEventListener('click', function (e) { chosen(e.target.closest && e.target.closest('tr.pk')); });
+    sheet.addEventListener('keydown', function (e) {
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('pk')) { e.preventDefault(); chosen(e.target); }
+    });
     btn.addEventListener('click', open);
     document.getElementById('b101-rt-x').addEventListener('click', close);
     back.addEventListener('click', function (e) { if (e.target === back) close(); });
