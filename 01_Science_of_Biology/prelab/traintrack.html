@@ -1718,11 +1718,15 @@
             function reminder(u) {
                 var top = u.pT !== null ? esc(normUnit(u.top)) : '<span class="gap">?</span>';
                 var bottom = u.pB !== null ? esc(normUnit(u.bottom)) : '<span class="gap">unit?</span>';
-                var ready = u.pT !== null && u.pB !== null;
+                // The bottom track always holds the unit to cancel: the start unit for conversion 1, the base for conversion 2.
+                var need = esc(cancelUnit());
+                var lead = (current === 1 && currentDifficulty !== 'easy') ? '<strong>Back to base first.</strong> ' : '';
+                var off = (u.pB !== null && normUnit(u.bottom) !== cancelUnit())
+                    ? '<div style="color:#c0392b; font-weight:600;">Your bottom track says ' + bottom + '. It needs ' + need + ' to cancel the ' + need + ' on the top track.</div>' : '';
                 return '<div><strong>' + esc(document.getElementById('problem-text').textContent) + '</strong></div>' +
                     '<div class="mt"><span class="t">1 ' + top + '</span><span class="b">10<sup>?</sup> ' + bottom + '</span></div>' +
-                    '<div>Tap the matching row: look for the number 1 and the unit in your top track (<strong>1 ' + top + '</strong>), ' +
-                    (ready ? 'then the unit in your bottom track (<strong>' + bottom + '</strong>).' : 'then the unit for your bottom track.') + '</div>';
+                    '<div>' + lead + 'Tap the matching row: look for the number 1 and the unit in your top track (<strong>1 ' + top + '</strong>), ' +
+                    'then the unit in your bottom track (<strong>' + need + '</strong>).</div>' + off;
             }
             function openPicker() {
                 showUnits();
@@ -1768,8 +1772,10 @@
                 input.classList.remove('correct', 'incorrect');
                 if (row.top === u.pT && row.bottom === u.pB) {
                     if (autoBottom && normUnit(u.bottom) !== cancelUnit()) {
-                        input.classList.add('incorrect');
-                        say('That fills in ' + want.replace('?', row.exp) + ', but the bottom track needs ' + cancelUnit() + ' so it cancels the ' + cancelUnit() + ' on the top track. Change the bottom unit to ' + cancelUnit() + ' and pick again.', 'bad');
+                        // Do not leave a wrong unit on the bottom track: undo the fill and say what is needed.
+                        fill(botEl, ''); input.value = '';
+                        say((current === 1 && currentDifficulty !== 'easy' ? 'Back to base first. ' : '') +
+                            'Your bottom track needs ' + cancelUnit() + ' so it cancels the ' + cancelUnit() + ' on the top track. Find the number 1 and ' + normUnit(u.top) + ', then ' + cancelUnit() + '.', 'bad');
                         return;
                     }
                     input.classList.add('correct');
