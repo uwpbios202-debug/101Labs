@@ -443,6 +443,14 @@
             background-color: #2980b9;
         }
 
+        .mastery-panel { background:#f4f8f5; border:1px solid #cfe3d5; border-radius:10px; padding:10px 14px; margin:10px 0; font-size:.95em; }
+        .confidence { border:1px solid #d6d6d6; border-radius:8px; padding:6px 12px 8px; margin:12px 0 4px; }
+        .confidence legend { font-size:.9em; font-weight:700; color:#2c3e50; padding:0 6px; }
+        .confidence label { margin-right:18px; cursor:pointer; }
+        .confidence.need { border-color:#e74c3c; background:#fdecea; }
+        .diagnosis { margin-top:10px; background:#fff8e1; border-left:5px solid #f39c12; border-radius:6px; padding:10px 14px; font-size:.95em; }
+        .diagnosis button { margin-top:8px; }
+        .diagnosis ol { margin:8px 0 0 20px; }
         .status-msg {
             font-weight: bold;
             margin-left: 10px;
@@ -652,10 +660,9 @@
                 <div class="track-header">
                     <!-- Difficulty controls at the top -->
                     <div class="controls-group">
-                        <select id="difficulty-selector" onchange="generateProblem()">
+                        <select id="difficulty-selector" onchange="generateProblem(); drawMastery();">
                             <option value="easy">Level 1: Simple (1 Step: Prefix ↔ Base)</option>
                             <option value="medium">Level 2: Challenging 1 (2 Steps: Same Side)</option>
-                            <option value="hard">Level 3: Challenging 2 (2 Steps: Crossing Base)</option>
                         </select>
                         <button class="btn-new" onclick="generateProblem()">🔄 New Problem</button>
                     </div>
@@ -763,6 +770,9 @@
                 </div>
             </div>
 
+            <!-- Mastery meter -->
+            <div id="mastery-panel" class="mastery-panel" aria-live="polite"></div>
+
             <!-- Step 3: Solve with inline buttons -->
             <div class="step3-container">
                 <div class="step3-header">
@@ -789,8 +799,15 @@
                     </div>
                 </div>
 
+                <fieldset class="confidence" id="confidence-box">
+                    <legend>Before you check: how sure are you?</legend>
+                    <label><input type="radio" name="conf" value="sure"> Sure it is right</label>
+                    <label><input type="radio" name="conf" value="unsure"> Not sure</label>
+                </fieldset>
+
                 <div id="setup-feedback" class="setup-feedback"></div>
                 <div id="check-status" class="status-msg" style="margin-top: 10px;"></div>
+                <div id="diagnosis" class="diagnosis" style="display:none"></div>
             </div>
         </div>
 
@@ -906,6 +923,7 @@
         </div>
     </div>
 
+    <script src="../../shared/bios101-mastery.js"></script>
     <script>
         // --- DATA ---
         const prefixes = [
@@ -923,8 +941,11 @@
         let targetUnit = "";
         let currentDifficulty = "easy";
 
+        function levelLabel() { return currentDifficulty === 'easy' ? 'Level 1' : 'Level 2'; }
+        function drawMastery() { if (window.BIOS101Mastery) BIOS101Mastery.renderPanel(document.getElementById('mastery-panel'), 'traintrack', currentDifficulty, levelLabel()); }
         window.onload = function () {
             generateProblem();
+            drawMastery();
             if (window.BIOS101) BIOS101.mountBar();
         };
 
@@ -1045,11 +1066,14 @@
 
             // Clear inputs and reset answer box
             document.querySelectorAll('input').forEach(i => {
-                if (!i.readOnly && i.id !== 'unit-n2') i.value = '';
+                if (i.type !== 'radio' && !i.readOnly && i.id !== 'unit-n2') i.value = '';
                 i.classList.remove('correct', 'incorrect', 'cancelled');
             });
             document.getElementById('setup-feedback').textContent = '';
             document.getElementById('check-status').textContent = '';
+            const dg = document.getElementById('diagnosis'); if (dg) { dg.style.display = 'none'; dg.innerHTML = ''; }
+            document.querySelectorAll('input[name=conf]').forEach(r => { r.checked = false; });
+            const cb = document.getElementById('confidence-box'); if (cb) cb.classList.remove('need');
             currentSolution = null;
             trueAnswer = null;
             attemptSaved = false;
@@ -1104,7 +1128,7 @@
             const startUnitStr = startPre.sym + base;
             targetUnit = endPre.sym + base;
             trueAnswer = parseFloat(startVal) * Math.pow(10, startPre.exp - endPre.exp);
-            currentProblem = { startVal: startVal, startUnit: startUnitStr, targetUnit: targetUnit, base: base };
+            currentProblem = { startVal: startVal, startUnit: startUnitStr, targetUnit: targetUnit, base: base, startSym: startPre.sym, endSym: endPre.sym, startExp: startPre.exp, endExp: endPre.exp };
 
             // UI Text
             document.getElementById('problem-text').innerHTML = `Convert <strong>${startVal} ${startUnitStr}</strong> to <strong>${targetUnit}</strong>`;
@@ -1298,6 +1322,16 @@
                 return;
             }
 
+            // Calibration: the student commits to how sure they are before seeing the result
+            const confEl = document.querySelector('input[name=conf]:checked');
+            if (!confEl) {
+                document.getElementById('confidence-box').classList.add('need');
+                status.textContent = "Pick \u201cSure\u201d or \u201cNot sure\u201d first, then check.";
+                status.style.color = "#e74c3c";
+                return;
+            }
+            const confidence = confEl.value;
+
             // Show the answer in the Step 2 answer box
             const step2AnswerBox = document.getElementById('step2-answer-box');
             const step2AnswerValue = document.getElementById('step2-answer-value');
@@ -1351,13 +1385,32 @@
                 status.style.color = "#e74c3c";
             }
 
-            // Save the first check of this problem to the student's account (when signed in)
-            if (!attemptSaved && window.BIOS101) {
+            // Diagnose the miss, record the result, update the mastery meter (first check of each problem only)
+            const allOk = sciOk && decOk;
+            const primary = !isNaN(parseAnswer(sciInput.value)) ? parseAnswer(sciInput.value) : parseAnswer(decInput.value);
+            const diag = window.BIOS101Mastery
+                ? BIOS101Mastery.classify({ value: primary, sciOk: sciOk, decOk: decOk, startVal: currentProblem.startVal, startExp: currentProblem.startExp, endExp: currentProblem.endExp, truth: currentSolution })
+                : { type: allOk ? 'correct' : 'other' };
+            const box = document.getElementById('diagnosis');
+            if (!allOk && window.BIOS101Mastery) {
+                const info = { startUnit: currentProblem.startUnit, targetUnit: currentProblem.targetUnit, startExp: currentProblem.startExp, endExp: currentProblem.endExp };
+                const steps = BIOS101Mastery.worked({ startExp: currentProblem.startExp, endExp: currentProblem.endExp, startVal: currentProblem.startVal, startSym: currentProblem.startSym, endSym: currentProblem.endSym, base: currentProblem.base, targetUnit: currentProblem.targetUnit, truthText: Number(currentSolution.toPrecision(3)).toString() });
+                box.innerHTML = '<strong>What happened:</strong> ' + BIOS101Mastery.explain(diag, info) +
+                    '<br><button class="btn-check" type="button" id="show-worked">Show the worked solution</button><ol id="worked-steps" style="display:none">' +
+                    steps.map(t => '<li>' + t + '</li>').join('') + '</ol>';
+                box.style.display = 'block';
+                document.getElementById('show-worked').onclick = function () { document.getElementById('worked-steps').style.display = 'block'; this.style.display = 'none'; };
+            } else { box.style.display = 'none'; box.innerHTML = ''; }
+
+            if (!attemptSaved) {
                 attemptSaved = true;
-                BIOS101.recordAttempt('traintrack', currentDifficulty,
-                    { start: currentProblem.startVal + ' ' + currentProblem.startUnit, target: currentProblem.targetUnit },
-                    { sci: sciInput.value.trim(), dec: decInput.value.trim(), sci_ok: sciOk, dec_ok: decOk },
-                    sciOk && decOk);
+                if (window.BIOS101Mastery) { BIOS101Mastery.record('traintrack', currentDifficulty, { ok: allOk, conf: confidence, err: diag.type }); drawMastery(); }
+                if (window.BIOS101) {
+                    BIOS101.recordAttempt('traintrack', currentDifficulty,
+                        { start: currentProblem.startVal + ' ' + currentProblem.startUnit, target: currentProblem.targetUnit },
+                        { sci: sciInput.value.trim(), dec: decInput.value.trim(), sci_ok: sciOk, dec_ok: decOk, confidence: confidence, error_type: diag.type },
+                        allOk);
+                }
             }
         }
     </script>
