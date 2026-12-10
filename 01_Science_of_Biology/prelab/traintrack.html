@@ -1732,6 +1732,8 @@
                 var top = document.getElementById('unit-n' + current).value, bottom = document.getElementById('unit-d' + current).value;
                 return { top: top, bottom: bottom, pT: unitPower(top, base), pB: unitPower(bottom, base) };
             }
+            // -9 -> ⁻⁹, so a plain-text message can show a real power of ten
+            function supNum(n) { var m = { '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' }; return String(n).split('').map(function (c) { return m[c] || c; }).join(''); }
             function esc(x) { return String(x).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
             // The sheet covers the track, so it repeats the problem and the conversion being filled in, as a mini train track.
             function reminder(u) {
@@ -1799,7 +1801,7 @@
                         return;
                     }
                     input.classList.add('correct');
-                    say('✓ Good pick: "' + row.label + '" fits ' + want + '. Filled in: 10^' + row.exp + ' ' + normUnit(u.bottom) + '.', 'ok');
+                    say('✓ Good pick: 1 ' + normUnit(u.top) + ' = 10' + supNum(row.exp) + ' ' + normUnit(u.bottom) + '. The ? box now says\u00a0' + row.exp + '.', 'ok');
                 } else if (row.top === u.pB && row.bottom === u.pT) {
                     input.classList.add('incorrect');
                     say(findOne(u), 'bad');
