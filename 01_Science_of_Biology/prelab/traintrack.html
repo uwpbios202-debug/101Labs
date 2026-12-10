@@ -1009,7 +1009,7 @@
                     <div class="controls-group">
                         <select id="difficulty-selector" onchange="generateProblem(); drawMastery(); syncMastery();">
                             <option value="easy">Level 1: Simple (1 Step: Prefix ↔ Base)</option>
-                            <option value="medium">Level 2: Challenging 1 (2 Steps: Same Side)</option>
+                            <option value="medium">Level 2: Challenging (2 Steps: Prefix → Base → Prefix)</option>
                         </select>
                         <button class="btn-new" onclick="generateProblem()">🔄 New Problem</button>
                     </div>
@@ -1227,6 +1227,20 @@
 
         function getRandomItem(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 
+        // Units that cancel each other: the start unit with conversion 1's bottom, the base with conversion 2's bottom.
+        const CANCEL_PAIR = { 'start-unit': 'unit-d1', 'unit-d1': 'start-unit', 'unit-n1': 'unit-d2', 'unit-d2': 'unit-n1' };
+
+        // A change to the setup after it was verified: Verify must run again before the answer can be checked.
+        function setupChanged() {
+            if (currentSolution === null) return;
+            currentSolution = null;
+            const fb = document.getElementById('setup-feedback');
+            fb.textContent = 'You changed the setup. Tap 1. Verify Setup & Signs again.';
+            fb.style.color = '#7d6608';
+        }
+        const SETUP_IDS = ['exp-d1', 'exp-d2', 'unit-d1', 'unit-d2', 'exp-flip-1', 'exp-flip-2', 'unit-flip-1', 'unit-flip-2'];
+        document.addEventListener('input', e => { if (SETUP_IDS.includes(e.target.id)) setupChanged(); });
+
         // --- CORRECTED: Unit cancellation with proper train-track diagonal pattern ---
         function setupUnitCancellation() {
             // Clear any existing event listeners by removing and re-adding
@@ -1238,6 +1252,11 @@
             const unitBoxes = document.querySelectorAll('.unit-box');
 
             unitBoxes.forEach(box => {
+                box.addEventListener('input', function () {
+                    const partner = document.getElementById(CANCEL_PAIR[this.id]);
+                    if (this.classList.contains('cancelled') && partner) partner.classList.remove('cancelled');
+                    this.classList.remove('cancelled');
+                });
                 box.addEventListener('click', function () {
                     // Don't cancel empty units
                     if (this.value.trim() === "") return;
@@ -1293,6 +1312,7 @@
                     if (matchingUnit) {
                         this.classList.toggle('cancelled');
                         matchingUnit.classList.toggle('cancelled');
+                        setupChanged();
                     }
                 });
             });
@@ -1367,7 +1387,7 @@
             }
 
             // Set Values
-            const startVal = (Math.random() * 9 + 1).toFixed(1);
+            const startVal = (Math.random() * 8.9 + 1).toFixed(1);   // 1.0 to 9.9: a proper scientific-notation number
             const startUnitStr = startPre.sym + base;
             targetUnit = endPre.sym + base;
             trueAnswer = parseFloat(startVal) * Math.pow(10, startPre.exp - endPre.exp);
@@ -1425,43 +1445,30 @@
             currentSolution = null;
 
             // 1. UNIT CANCELLATION CHECK
-            let boxes = [];
-            if (currentDifficulty === 'easy') {
-                boxes = [
-                    { id: 'start-unit', w: 1, cancelled: document.getElementById('start-unit').classList.contains('cancelled') },
-                    { id: 'unit-n1', w: 1, cancelled: document.getElementById('unit-n1').classList.contains('cancelled') },
-                    { id: 'unit-d1', w: -1, cancelled: document.getElementById('unit-d1').classList.contains('cancelled') }
-                ];
-            } else {
-                boxes = [
-                    { id: 'start-unit', w: 1, cancelled: document.getElementById('start-unit').classList.contains('cancelled') },
-                    { id: 'unit-n1', w: 1, cancelled: document.getElementById('unit-n1').classList.contains('cancelled') },
-                    { id: 'unit-n2', w: 1, cancelled: document.getElementById('unit-n2').classList.contains('cancelled') },
-                    { id: 'unit-d1', w: -1, cancelled: document.getElementById('unit-d1').classList.contains('cancelled') },
-                    { id: 'unit-d2', w: -1, cancelled: document.getElementById('unit-d2').classList.contains('cancelled') }
-                ];
+            // Each bottom-track unit must be the same unit as the top-track unit it cancels (judged from what is typed,
+            // never from the cross-outs), and the student must tap both to cross them out.
+            const pairs = currentDifficulty === 'easy'
+                ? [['start-unit', 'unit-d1']]
+                : [['start-unit', 'unit-d1'], ['unit-n1', 'unit-d2']];
+            for (const [topId, botId] of pairs) {
+                const top = normUnit(document.getElementById(topId).value);
+                const bottom = normUnit(document.getElementById(botId).value);
+                if (!bottom) {
+                    feedback.textContent = `Step 1: put ${top} on the bottom track, so it cancels the ${top} on the top track.`;
+                    return;
+                }
+                if (bottom !== top) {
+                    feedback.textContent = `Step 1: your bottom track says ${bottom}. It needs ${top} to cancel the ${top} on the top track.`;
+                    return;
+                }
             }
-
-            let tally = {};
-            const addTally = (val, weight) => {
-                if (val && val.trim() !== "") {
-                    tally[val] = (tally[val] || 0) + weight;
+            for (const [topId, botId] of pairs) {
+                const crossed = document.getElementById(topId).classList.contains('cancelled') && document.getElementById(botId).classList.contains('cancelled');
+                if (!crossed) {
+                    const u = normUnit(document.getElementById(topId).value);
+                    feedback.textContent = `Tap the ${u} on the top track to cross out both ${u} units. ${u} cancels ${u}.`;
+                    return;
                 }
-            };
-
-            boxes.forEach(item => {
-                const el = document.getElementById(item.id);
-                if (!item.cancelled) {
-                    addTally(el.value.trim(), item.w);
-                }
-            });
-
-            const remaining = Object.keys(tally).filter(k => tally[k] !== 0);
-
-            if (remaining.length !== 1 || remaining[0] !== targetUnit) {
-                feedback.textContent = `Error: Cancel units correctly until only '${targetUnit}' remains.`;
-                feedback.style.color = "#e74c3c";
-                return;
             }
 
             // 2. EXPONENT FLIP CHECK
@@ -1739,6 +1746,7 @@
             }
             function onPick(row) {
                 var input = document.getElementById('exp-d' + current);
+                if (window.setupChanged) setupChanged();   // a new pick changes the setup: Verify again
                 // A tapped row names both units, so fill any unit box the student left empty.
                 var topEl = document.getElementById('unit-n' + current), botEl = document.getElementById('unit-d' + current);
                 function fill(el, val) { el.value = val; el.dispatchEvent(new Event('input', { bubbles: true })); }
