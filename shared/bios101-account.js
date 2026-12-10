@@ -139,7 +139,7 @@
     barNote = document.createElement('span');
     barNote.style.color = '#7a5b00';
     var link = document.createElement('a');
-    link.style.cssText = 'color:#016836;font-weight:600';
+    link.style.cssText = 'color:#016836;font-weight:600;display:inline-block;padding:10px 4px;min-height:24px';
     bar.appendChild(barNote); bar.appendChild(label); bar.appendChild(link);
     var nav = document.querySelector('.bios-nav');
     if (target) target.appendChild(bar);
