@@ -1,6 +1,7 @@
 /* BIOS101 reference tables: a floating "Tables" button that opens the
-   Metric Prefixes, Direct Conversion and Inverse Conversion tables in a
-   sheet on top of the page, so students never scroll to find them. */
+   Direct Conversion and Inverse Conversion tables in a sheet on top of the
+   page, so students never scroll to find them. The Metric Prefixes table
+   lives only in the Train Track page's "Conversion Tables" dropdown. */
 (function () {
   if (window.__bios101RefTables) return;
   window.__bios101RefTables = true;
@@ -20,9 +21,6 @@
     return '<span class="ex" data-sym="' + s + '">(' + s + 'm, ' + s + 'g, ' + s + 'L)</span>';
   }
 
-  var prefixRows = P.map(function (p) {
-    return '<tr' + (MEMO[p[0]] ? ' class="memo"' : '') + '><td>' + p[0] + star(p[0]) + '</td><td>' + (p[0] === 'Base' ? BU : p[1]) + '</td><td>' + sup(p[2]) + '</td></tr>';
-  }).join('');
   var NAME = {}; P.forEach(function (p) { NAME[p[2]] = p[0] === 'Base' ? 'the base unit' : p[0]; });
   // Rows a student can tap in pick mode: 1 (top) = 10^exp (bottom). The Base row is trivial, so it is not tappable.
   function pickAttrs(top, bottom, exp, label, name) {
@@ -61,11 +59,8 @@
     '#b101-rt th{background:#016836;color:#fff}' +
     '#b101-rt tr:nth-child(even) td{background:#f4f7f5}' +
     '#b101-rt tr.memo td{background:#fff8dc;font-weight:600}' +
-    '#b101-rt .memo-note{margin:4px 0 0;font-size:14px;color:#2c3e50}' +
     '#b101-rt sup{font-size:12px}' +
     '#b101-rt .ex{display:block;font-size:13px;font-weight:400;color:#666}' +
-    // Pick mode shows only the two tables a student taps; the prefix table is for the Tables button
-    '#b101-rt.pick .pfx{display:none}' +
     '#b101-rt-hint{display:none;flex-basis:100%;margin:6px 0 0;padding:8px 10px;background:#fbfcfd;border:1px solid #d5dbe0;border-radius:8px;font-size:15px;color:#2c3e50}' +
     // mini train track: the conversion the student is filling in (yellow = top track, purple = bottom track)
     '#b101-rt .mt{display:inline-grid;margin:6px 0 4px;font-size:18px;font-weight:600}' +
@@ -97,8 +92,7 @@
       '<div id="b101-rt" role="dialog" aria-modal="true" aria-label="Metric reference tables">' +
       '<div class="top"><h2>Metric reference tables</h2><button type="button" class="x" id="b101-rt-x">Close</button>' +
       '<div id="b101-rt-hint" role="status"></div></div>' +
-      '<div class="pfx"><h3>Metric Prefixes</h3><p class="memo-note">⭐ = memorize (kilo, centi, milli, micro, nano)</p>' + table(['Prefix', 'Symbol', '10<sup>x</sup>'], prefixRows) + '</div>' +
-      '<h3>Direct Conversion Table</h3><p>Each prefix in terms of the base unit (m, g, L).</p>' +
+      '<h3>Direct Conversion Table</h3><p>Each prefix in terms of the base unit (m, g, L).<br>⭐ = memorize</p>' +
       table(['Prefix', 'Operator', 'Equivalent'], directRows) +
       '<h3>Inverse Conversion Table</h3><p>The base unit in terms of each prefix.</p>' +
       table(['Base', 'Operator', 'Equivalent'], inverseRows) +
