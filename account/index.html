@@ -9,7 +9,7 @@
     body { margin: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f7f9; color: #212721; }
     header { background: #016836; border-bottom: 3px solid #FFD100; color: #fff; padding: 10px 16px; display: flex; align-items: center; gap: 16px; }
     header a { color: #fff; font-weight: 700; text-decoration: none; letter-spacing: .5px; }
-    main { max-width: 760px; margin: 28px auto; padding: 0 16px; }
+    main { max-width: 860px; margin: 28px auto; padding: 0 16px; }
     .card { background: #fff; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,.08); padding: 22px 24px; margin-bottom: 20px; }
     h1 { margin: 0 0 6px; font-size: 1.6em; color: #2c3e50; }
     h2 { margin: 0 0 12px; font-size: 1.2em; color: #2c3e50; }
@@ -60,6 +60,15 @@
         <h2>My practice progress</h2>
         <div id="progress" class="muted">Loading&hellip;</div>
       </div>
+      <div class="card">
+        <h2>What trips me up</h2>
+        <div id="insights" class="muted">Loading&hellip;</div>
+      </div>
+      <div class="card hidden" id="insight-link-card">
+        <h2>Where the class is stuck (instructors)</h2>
+        <p>Error types across the class, mastery by level, and the students to check in with.</p>
+        <p><a href="instructor.html"><strong>Open the instructor view &rarr;</strong></a></p>
+      </div>
       <div class="card hidden" id="report-card">
         <h2>Class report (instructors)</h2>
         <div id="report" class="muted">Loading&hellip;</div>
@@ -68,6 +77,7 @@
   </main>
 
   <script src="../shared/bios101-account.js"></script>
+  <script src="../shared/bios101-insights.js"></script>
   <script>
     (function () {
       var NAMES = { traintrack: 'Metric train track', 'traintrack-adv': 'Train track (advanced)', 'metric-games': 'Metric games' };
@@ -111,8 +121,11 @@
           document.getElementById('who').textContent = 'Signed in as ' + m.email + '. Sign-in lasts until ' + new Date(m.expires_at).toLocaleDateString() + '.';
           if (next) { document.getElementById('back-wrap').classList.remove('hidden'); document.getElementById('back-link').href = next; }
           BIOS101.progress().then(renderProgress).catch(function (e) { document.getElementById('progress').textContent = e.message; });
+          BIOS101.myErrors().then(function (d) { BIOS101Insights.renderStudent(document.getElementById('insights'), d); })
+            .catch(function (e) { document.getElementById('insights').textContent = e.message; });
           if (m.instructor) {
             document.getElementById('report-card').classList.remove('hidden');
+            document.getElementById('insight-link-card').classList.remove('hidden');
             BIOS101.classReport().then(renderReport).catch(function (e) { document.getElementById('report').textContent = e.message; });
           }
         }).catch(function (e) {

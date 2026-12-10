@@ -101,6 +101,16 @@
     });
   }
 
+  // "What trips me up": mastery, error types, recent misses and calibration for the signed-in student.
+  function myErrors() {
+    return withSession(function (s) { return rpc('bios101_my_errors', { p_session: s.token }); });
+  }
+
+  // Instructors only: where the whole class is stuck.
+  function classErrors() {
+    return withSession(function (s) { return rpc('bios101_class_errors', { p_session: s.token }); });
+  }
+
   function classReport() {
     return withSession(function (s) { return rpc('bios101_class_report', { p_session: s.token }); });
   }
@@ -155,7 +165,7 @@
 
   window.BIOS101 = {
     getSession: getSession, clearSession: clearSession, requestLink: requestLink, verify: verify, me: me,
-    progress: progress, recent: recent, recordAttempt: recordAttempt, classReport: classReport, signOut: signOut,
+    progress: progress, recent: recent, myErrors: myErrors, classErrors: classErrors, recordAttempt: recordAttempt, classReport: classReport, signOut: signOut,
     mountBar: mountBar, accountUrl: accountUrl, configured: function () { return PUBLISHABLE_KEY.indexOf('REPLACE') === -1; }
   };
 })();

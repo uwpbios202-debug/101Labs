@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>BIOS101 Labs | Instructor view</title>
+  <style>
+    body { margin: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f7f9; color: #212721; }
+    header { background: #016836; border-bottom: 3px solid #FFD100; color: #fff; padding: 10px 16px; display: flex; align-items: center; gap: 16px; }
+    header a { color: #fff; font-weight: 700; text-decoration: none; letter-spacing: .5px; }
+    main { max-width: 1100px; margin: 28px auto; padding: 0 16px; }
+    .card { background: #fff; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,.08); padding: 22px 24px; margin-bottom: 20px; }
+    h1 { margin: 0 0 6px; font-size: 1.6em; color: #2c3e50; }
+    p { line-height: 1.5; }
+    table { width: 100%; border-collapse: collapse; font-size: .95em; }
+    th, td { border-bottom: 1px solid #e3e3e3; padding: 8px 6px; text-align: left; }
+    th { background: #f2f2f2; }
+    .muted { color: #666; font-size: .9em; }
+    .hidden { display: none; }
+    .tools { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 10px 0 4px; }
+    select, button { font: inherit; padding: 8px 12px; border-radius: 6px; border: 2px solid #bdc3c7; background: #fff; }
+    button { background: #016836; border-color: #016836; color: #fff; font-weight: 600; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <header><a href="../index.html">BIOS101</a><span>Instructor view</span><span style="margin-left:auto"><a href="index.html" style="font-weight:400">My account</a></span></header>
+  <main>
+    <div class="card hidden" id="gate"><h1>Instructor view</h1><p id="gate-msg">Checking your sign-in&hellip;</p></div>
+    <div class="card hidden" id="view">
+      <h1>Where the class is stuck</h1>
+      <p class="muted">Built from every problem students have checked while signed in. Mastery = 8 of the last 10 correct on at least 2 different days.</p>
+      <div class="tools">
+        <label for="flt">Show:</label>
+        <select id="flt"><option value="all">Everything</option></select>
+        <button type="button" id="csv-btn">Download student table (CSV)</button>
+        <span class="muted" id="stamp"></span>
+      </div>
+      <div id="out" class="muted">Loading&hellip;</div>
+    </div>
+  </main>
+  <script src="../shared/bios101-account.js"></script>
+  <script src="../shared/bios101-insights.js"></script>
+  <script>
+    (function () {
+      var gate = document.getElementById('gate'), view = document.getElementById('view'), data = null;
+      function stop(msg, link) {
+        gate.classList.remove('hidden'); view.classList.add('hidden');
+        document.getElementById('gate-msg').innerHTML = msg + (link ? ' <a href="index.html">Sign in</a>' : '');
+      }
+      if (!BIOS101.configured()) { stop('Sign-in is not set up yet.'); return; }
+      function draw() { BIOS101Insights.renderClass(document.getElementById('out'), data, { filter: document.getElementById('flt').value }); }
+      BIOS101.me().then(function (m) {
+        if (!m) { stop('Please sign in first.', true); return; }
+        if (!m.instructor) { stop('This page is for instructors.'); return; }
+        return BIOS101.classErrors().then(function (d) {
+          data = d; gate.classList.add('hidden'); view.classList.remove('hidden');
+          var seen = {}, sel = document.getElementById('flt');
+          (d.levels || []).forEach(function (l) {
+            var k = l.activity + '|' + l.level; if (seen[k]) return; seen[k] = 1;
+            var o = document.createElement('option'); o.value = k; o.textContent = BIOS101Insights.activityName(l.activity) + ' · ' + BIOS101Insights.levelName(l.level); sel.appendChild(o);
+          });
+          document.getElementById('stamp').textContent = 'Updated ' + new Date().toLocaleTimeString();
+          draw();
+        });
+      }).catch(function (e) { stop(e.message, /sign-in has ended/i.test(e.message)); });
+      document.getElementById('flt').addEventListener('change', draw);
+      document.getElementById('csv-btn').addEventListener('click', function () {
+        if (!data) return;
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([BIOS101Insights.csv(data)], { type: 'text/csv' }));
+        a.download = 'bios101-class-' + new Date().toISOString().slice(0, 10) + '.csv'; a.click();
+      });
+    })();
+  </script>
+</body>
+</html>
