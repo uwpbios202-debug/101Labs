@@ -660,7 +660,7 @@
                 <div class="track-header">
                     <!-- Difficulty controls at the top -->
                     <div class="controls-group">
-                        <select id="difficulty-selector" onchange="generateProblem(); drawMastery();">
+                        <select id="difficulty-selector" onchange="generateProblem(); drawMastery(); syncMastery();">
                             <option value="easy">Level 1: Simple (1 Step: Prefix ↔ Base)</option>
                             <option value="medium">Level 2: Challenging 1 (2 Steps: Same Side)</option>
                         </select>
@@ -943,9 +943,12 @@
 
         function levelLabel() { return currentDifficulty === 'easy' ? 'Level 1' : 'Level 2'; }
         function drawMastery() { if (window.BIOS101Mastery) BIOS101Mastery.renderPanel(document.getElementById('mastery-panel'), 'traintrack', currentDifficulty, levelLabel()); }
+        // Signed in: rebuild the meter from the saved attempts so it follows the student across devices.
+        function syncMastery() { if (!window.BIOS101Mastery) return Promise.resolve(); const lv = currentDifficulty; return BIOS101Mastery.loadRemote('traintrack', lv).then(() => { if (lv === currentDifficulty) drawMastery(); }); }
         window.onload = function () {
             generateProblem();
             drawMastery();
+            syncMastery();
             if (window.BIOS101) BIOS101.mountBar();
         };
 
@@ -1409,7 +1412,7 @@
                     BIOS101.recordAttempt('traintrack', currentDifficulty,
                         { start: currentProblem.startVal + ' ' + currentProblem.startUnit, target: currentProblem.targetUnit },
                         { sci: sciInput.value.trim(), dec: decInput.value.trim(), sci_ok: sciOk, dec_ok: decOk, confidence: confidence, error_type: diag.type },
-                        allOk);
+                        allOk).then(syncMastery);
                 }
             }
         }

@@ -94,6 +94,13 @@
     });
   }
 
+  // The student's last checks for one tool + level (oldest first), so mastery follows them across devices.
+  function recent(activity, level, limit) {
+    return withSession(function (s) {
+      return rpc('bios101_recent', { p_session: s.token, p_activity: activity, p_level: String(level), p_limit: limit || 30 });
+    });
+  }
+
   function classReport() {
     return withSession(function (s) { return rpc('bios101_class_report', { p_session: s.token }); });
   }
@@ -148,7 +155,7 @@
 
   window.BIOS101 = {
     getSession: getSession, clearSession: clearSession, requestLink: requestLink, verify: verify, me: me,
-    progress: progress, recordAttempt: recordAttempt, classReport: classReport, signOut: signOut,
+    progress: progress, recent: recent, recordAttempt: recordAttempt, classReport: classReport, signOut: signOut,
     mountBar: mountBar, accountUrl: accountUrl, configured: function () { return PUBLISHABLE_KEY.indexOf('REPLACE') === -1; }
   };
 })();

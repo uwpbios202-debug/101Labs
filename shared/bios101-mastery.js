@@ -8,8 +8,9 @@
  *
  * Mastery rule (Stephen's design goal: mastery in less time, by performance not hours):
  *   8 of the last 10 checks correct AND those 10 checks span 2 or more different days.
- * History is kept in this browser (localStorage). Each check is also saved to the student's
- * account by the tool itself (BIOS101.recordAttempt) so instructors see class results.
+ * Signed in: the history comes from the student's saved attempts on the server (BIOS101.recent), so
+ * the meter follows them to any device. Signed out: it is kept in this browser only (localStorage).
+ * Each check is saved to the account by the tool itself (BIOS101.recordAttempt).
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -77,16 +78,31 @@
 
   /* ---------- history on this device ---------- */
   function key(tool, level) { return 'bios101.mastery.' + tool + '.' + level; }
+  var remote = {};   // server history for the signed-in student, keyed like the local one
   function load(tool, level) {
     try { return JSON.parse(localStorage.getItem(key(tool, level)) || '[]'); } catch (e) { return []; }
   }
   function dayOf(t) { var d = new Date(t); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  function history(tool, level) { return remote[key(tool, level)] || load(tool, level); }
   function record(tool, level, entry) {
-    var h = load(tool, level);
-    h.push({ t: entry.t || Date.now(), ok: !!entry.ok, conf: entry.conf || null, err: entry.err || null });
-    if (h.length > KEEP) h = h.slice(h.length - KEEP);
-    try { localStorage.setItem(key(tool, level), JSON.stringify(h)); } catch (e) {}
+    var e = { t: entry.t || Date.now(), ok: !!entry.ok, conf: entry.conf || null, err: entry.err || null };
+    var k = key(tool, level), h;
+    if (remote[k]) {                       // signed in: show the new check at once; the server copy replaces this on refresh
+      h = remote[k]; h.push(e);
+    } else {
+      h = load(tool, level); h.push(e);
+      if (h.length > KEEP) h = h.slice(h.length - KEEP);
+      try { localStorage.setItem(k, JSON.stringify(h)); } catch (x) {}
+    }
     return statusFrom(h, tool, level);
+  }
+  // Pull the signed-in student's saved history. Resolves true when the meter now follows the account.
+  function loadRemote(tool, level) {
+    if (typeof window === 'undefined' || !window.BIOS101 || !BIOS101.getSession || !BIOS101.getSession() || !BIOS101.recent) return Promise.resolve(false);
+    return BIOS101.recent(tool, level, 30).then(function (rows) {
+      if (!Array.isArray(rows)) return false;
+      remote[key(tool, level)] = rows; return true;
+    }).catch(function () { return false; });
   }
   function statusFrom(h, tool, level) {
     var last = h.slice(-WINDOW);
@@ -103,7 +119,7 @@
     } catch (e) {}
     return { last: last, correct: correct, days: dayCount, mastered: mastered, masteredAt: at ? +at : null, calibration: cal, total: h.length };
   }
-  function status(tool, level) { return statusFrom(load(tool, level), tool, level); }
+  function status(tool, level) { return statusFrom(history(tool, level), tool, level); }
 
   /* ---------- panel ---------- */
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -129,5 +145,5 @@
     el.innerHTML = '<div style="margin-bottom:6px">' + dots + '</div><div>' + line + '</div>' + cal;
   }
 
-  return { classify: classify, explain: explain, worked: worked, record: record, status: status, renderPanel: renderPanel, WINDOW: WINDOW, NEED: NEED, DAYS: DAYS };
+  return { classify: classify, explain: explain, worked: worked, record: record, loadRemote: loadRemote, status: status, renderPanel: renderPanel, WINDOW: WINDOW, NEED: NEED, DAYS: DAYS };
 });
