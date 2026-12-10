@@ -83,7 +83,7 @@
       table(['Base', 'Operator', 'Equivalent'], inverseRows) +
       '</div>';
 
-    document.body.appendChild(btn);
+    if (!window.BIOS101_NO_TABLES_BUTTON) document.body.appendChild(btn);   // pages can opt out of the floating button
     document.body.appendChild(back);
 
     var sheet = document.getElementById('b101-rt');
