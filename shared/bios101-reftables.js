@@ -9,6 +9,7 @@
            ['milli', 'm', -3], ['micro', 'µ', -6], ['nano', 'n', -9]];
 
   function sup(n) { return '10<sup>' + n + '</sup>'; }
+  var BU = '<span class="bu">(m, g, L)</span>';   // the base unit; a page can show just its own (setBase)
   // The lab manual stars these five prefixes: students commit them to memory.
   var MEMO = { kilo: 1, centi: 1, milli: 1, micro: 1, nano: 1 };
   function star(p) { return MEMO[p] ? ' ⭐' : ''; }
@@ -20,7 +21,7 @@
   }
 
   var prefixRows = P.map(function (p) {
-    return '<tr' + (MEMO[p[0]] ? ' class="memo"' : '') + '><td>' + p[0] + star(p[0]) + '</td><td>' + p[1] + '</td><td>' + sup(p[2]) + '</td></tr>';
+    return '<tr' + (MEMO[p[0]] ? ' class="memo"' : '') + '><td>' + p[0] + star(p[0]) + '</td><td>' + (p[0] === 'Base' ? BU : p[1]) + '</td><td>' + sup(p[2]) + '</td></tr>';
   }).join('');
   var NAME = {}; P.forEach(function (p) { NAME[p[2]] = p[0] === 'Base' ? 'the base unit' : p[0]; });
   // Rows a student can tap in pick mode: 1 (top) = 10^exp (bottom). The Base row is trivial, so it is not tappable.
@@ -30,11 +31,11 @@
   }
   var directRows = P.map(function (p) {
     var label = '1 ' + p[0] + ' = 10^' + p[2] + ' base unit';
-    return '<tr' + pickAttrs(p[2], 0, p[2], label, p[0]) + '><td>1 ' + p[0] + star(p[0]) + ex(p[0]) + '</td><td>=</td><td>' + sup(p[2]) + ' (m, g, L)</td></tr>';
+    return '<tr' + pickAttrs(p[2], 0, p[2], label, p[0]) + '><td>1 ' + p[0] + star(p[0]) + ex(p[0]) + '</td><td>=</td><td>' + sup(p[2]) + ' ' + BU + '</td></tr>';
   }).join('');
   var inverseRows = P.map(function (p) {
     var label = '1 base unit = 10^' + (-p[2]) + ' ' + p[0];
-    return '<tr' + pickAttrs(0, p[2], -p[2], label, p[0]) + '><td>1 (m, g, L)</td><td>=</td><td>' + sup(-p[2]) + ' ' + p[0] + star(p[0]) + ex(p[0]) + '</td></tr>';
+    return '<tr' + pickAttrs(0, p[2], -p[2], label, p[0]) + '><td>1 ' + BU + '</td><td>=</td><td>' + sup(-p[2]) + ' ' + p[0] + star(p[0]) + ex(p[0]) + '</td></tr>';
   }).join('');
 
   function table(head, rows) {
@@ -120,6 +121,7 @@
       // A page with a current problem can show just its unit, e.g. setBase('L') -> (kL)
       setBase: function (b) {
         [].forEach.call(sheet.querySelectorAll('.ex[data-sym]'), function (e) { e.textContent = '(' + e.dataset.sym + b + ')'; });
+        [].forEach.call(sheet.querySelectorAll('.bu'), function (e) { e.textContent = b; });
       },
       pick: function (opts) {
         picking = opts.onPick; returnTo = opts.returnFocusTo || null;

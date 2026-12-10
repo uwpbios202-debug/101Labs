@@ -841,7 +841,7 @@
                         </tr>
                         <tr>
                             <td>Base</td>
-                            <td>(m, g, L)</td>
+                            <td><span class="bu">(m, g, L)</span></td>
                             <td>10<sup>0</sup></td>
                         </tr>
                         <tr>
@@ -891,37 +891,37 @@
                         <tr class="memo">
                             <td>⭐ 1 kilo<span class="ex" data-sym="k">(km, kg, kL)</span></td>
                             <td>=</td>
-                            <td>10<sup>3</sup> (m, g, L)</td>
+                            <td>10<sup>3</sup> <span class="bu">(m, g, L)</span></td>
                         </tr>
                         <tr>
                             <td>1 Base<span class="ex" data-sym="">(m, g, L)</span></td>
                             <td>=</td>
-                            <td>10<sup>0</sup> (m, g, L)</td>
+                            <td>10<sup>0</sup> <span class="bu">(m, g, L)</span></td>
                         </tr>
                         <tr>
                             <td>1 deci<span class="ex" data-sym="d">(dm, dg, dL)</span></td>
                             <td>=</td>
-                            <td>10<sup>-1</sup> (m, g, L)</td>
+                            <td>10<sup>-1</sup> <span class="bu">(m, g, L)</span></td>
                         </tr>
                         <tr class="memo">
                             <td>⭐ 1 centi<span class="ex" data-sym="c">(cm, cg, cL)</span></td>
                             <td>=</td>
-                            <td>10<sup>-2</sup> (m, g, L)</td>
+                            <td>10<sup>-2</sup> <span class="bu">(m, g, L)</span></td>
                         </tr>
                         <tr class="memo">
                             <td>⭐ 1 milli<span class="ex" data-sym="m">(mm, mg, mL)</span></td>
                             <td>=</td>
-                            <td>10<sup>-3</sup> (m, g, L)</td>
+                            <td>10<sup>-3</sup> <span class="bu">(m, g, L)</span></td>
                         </tr>
                         <tr class="memo">
                             <td>⭐ 1 micro<span class="ex" data-sym="µ">(µm, µg, µL)</span></td>
                             <td>=</td>
-                            <td>10<sup>-6</sup> (m, g, L)</td>
+                            <td>10<sup>-6</sup> <span class="bu">(m, g, L)</span></td>
                         </tr>
                         <tr class="memo">
                             <td>⭐ 1 nano<span class="ex" data-sym="n">(nm, ng, nL)</span></td>
                             <td>=</td>
-                            <td>10<sup>-9</sup> (m, g, L)</td>
+                            <td>10<sup>-9</sup> <span class="bu">(m, g, L)</span></td>
                         </tr>
                     </tbody>
                 </table>
@@ -943,37 +943,37 @@
                     </thead>
                     <tbody>
                         <tr class="memo">
-                            <td>1 (m, g, L)</td>
+                            <td>1 <span class="bu">(m, g, L)</span></td>
                             <td>=</td>
                             <td>10<sup>-3</sup> kilo ⭐<span class="ex" data-sym="k">(km, kg, kL)</span></td>
                         </tr>
                         <tr>
-                            <td>1 (m, g, L)</td>
+                            <td>1 <span class="bu">(m, g, L)</span></td>
                             <td>=</td>
                             <td>10<sup>0</sup> Base<span class="ex" data-sym="">(m, g, L)</span></td>
                         </tr>
                         <tr>
-                            <td>1 (m, g, L)</td>
+                            <td>1 <span class="bu">(m, g, L)</span></td>
                             <td>=</td>
                             <td>10<sup>1</sup> deci<span class="ex" data-sym="d">(dm, dg, dL)</span></td>
                         </tr>
                         <tr class="memo">
-                            <td>1 (m, g, L)</td>
+                            <td>1 <span class="bu">(m, g, L)</span></td>
                             <td>=</td>
                             <td>10<sup>2</sup> centi ⭐<span class="ex" data-sym="c">(cm, cg, cL)</span></td>
                         </tr>
                         <tr class="memo">
-                            <td>1 (m, g, L)</td>
+                            <td>1 <span class="bu">(m, g, L)</span></td>
                             <td>=</td>
                             <td>10<sup>3</sup> milli ⭐<span class="ex" data-sym="m">(mm, mg, mL)</span></td>
                         </tr>
                         <tr class="memo">
-                            <td>1 (m, g, L)</td>
+                            <td>1 <span class="bu">(m, g, L)</span></td>
                             <td>=</td>
                             <td>10<sup>6</sup> micro ⭐<span class="ex" data-sym="µ">(µm, µg, µL)</span></td>
                         </tr>
                         <tr class="memo">
-                            <td>1 (m, g, L)</td>
+                            <td>1 <span class="bu">(m, g, L)</span></td>
                             <td>=</td>
                             <td>10<sup>9</sup> nano ⭐<span class="ex" data-sym="n">(nm, ng, nL)</span></td>
                         </tr>
@@ -1742,7 +1742,7 @@
             function cancelUnit() { return normUnit(document.getElementById(current === 1 ? 'start-unit' : 'unit-n1').value); }
             // Stephen's rule: in the chart, find the number 1 with the top-track unit next to it.
             function findOne(u) {
-                var start = u.pT === 0 ? '1 (m, g, L)' : '1 ' + NAMES[u.pT];
+                var start = u.pT === 0 ? '1 ' + currentProblem.base : '1 ' + NAMES[u.pT];
                 return 'Go to the chart and find the number 1 with your top-track unit next to it: 1 ' + normUnit(u.top) + '. Tap the row that starts with ' + start + '.';
             }
             function onPick(row) {
@@ -1789,6 +1789,7 @@
                 var b = currentProblem && currentProblem.base;
                 if (!b) return;
                 document.querySelectorAll('.ref-table .ex[data-sym]').forEach(function (e) { e.textContent = '(' + e.dataset.sym + b + ')'; });
+                document.querySelectorAll('.ref-table .bu').forEach(function (e) { e.textContent = b; });
                 if (window.BIOS101RefTables && BIOS101RefTables.setBase) BIOS101RefTables.setBase(b);
             }
             window.generateProblem = function () { var r = gen.apply(this, arguments); hide(); showUnits(); return r; };
