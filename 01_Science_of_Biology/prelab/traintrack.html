@@ -1670,7 +1670,7 @@
                 return '<div><strong>' + esc(document.getElementById('problem-text').textContent) + '</strong></div>' +
                     '<div class="mt"><span class="t">1 ' + top + '</span><span class="b">10<sup>?</sup> ' + bottom + '</span></div>' +
                     '<div>' + (ready ? 'Tap the row for <strong>1 ' + top + ' = 10<sup>?</sup> ' + bottom + '</strong>.'
-                                     : 'Fill in the bottom-track unit first: the unit you want to cancel.') + '</div>';
+                                     : 'Tap the matching row. The exponent and the unit fill in.') + '</div>';
             }
             function openPicker() {
                 var u = units();
@@ -1680,19 +1680,45 @@
                     onPick: onPick
                 });
             }
+            // Unit written with the problem's base, e.g. power -3 -> 'mL'
+            function unitFor(p) {
+                var x = prefixes.find(function (q) { return q.exp === p; });
+                return x ? x.sym + currentProblem.base : '';
+            }
+            // The bottom-track unit must cancel the unit before it on the top track.
+            function cancelUnit() { return normUnit(document.getElementById(current === 1 ? 'start-unit' : 'unit-n1').value); }
             function onPick(row) {
                 var input = document.getElementById('exp-d' + current);
+                // A tapped row names both units, so fill any unit box the student left empty.
+                var topEl = document.getElementById('unit-n' + current), botEl = document.getElementById('unit-d' + current);
+                function fill(el, val) { el.value = val; el.dispatchEvent(new Event('input', { bubbles: true })); }
+                if (!topEl.readOnly && !topEl.value.trim()) fill(topEl, unitFor(row.top));
+                var autoBottom = false;
+                if (!botEl.readOnly && !botEl.value.trim() && (units().pT === null || units().pT === row.top)) { fill(botEl, unitFor(row.bottom)); autoBottom = true; }
                 var u = units();
+                if (u.pT !== null && u.pB === null) {   // bottom unit still empty and the row does not start with the top unit
+                    input.classList.remove('correct'); input.classList.add('incorrect'); input.value = row.exp;
+                    var startWord = u.pT === 0 ? '1 (m, g, L)' : '1 ' + NAMES[u.pT];
+                    say(row.bottom === u.pT
+                        ? 'That row reads backwards. Your top track has 1 ' + normUnit(u.top) + ', so pick a row that starts with ' + startWord + '. Try the other table.'
+                        : 'That row starts with 1 ' + row.topName + ', but your top track has 1 ' + normUnit(u.top) + '. Find a row that starts with ' + startWord + '.', 'bad');
+                    return;
+                }
                 if (u.pT === null || u.pB === null || u.pT === u.pB) {
-                    say('Fill in both units of conversion ' + current + ' first (the unit on top and the unit underneath), then pick the matching row.', 'warn');
+                    say('Check the units of conversion ' + current + ': the top track needs 1 and a unit, the bottom track 10^? and a different unit.', 'warn');
                     return;
                 }
                 var want = '1 ' + normUnit(u.top) + ' = 10^? ' + normUnit(u.bottom);
                 input.value = row.exp;
                 input.classList.remove('correct', 'incorrect');
                 if (row.top === u.pT && row.bottom === u.pB) {
+                    if (autoBottom && normUnit(u.bottom) !== cancelUnit()) {
+                        input.classList.add('incorrect');
+                        say('That fills in ' + want.replace('?', row.exp) + ', but the bottom track needs ' + cancelUnit() + ' so it cancels the ' + cancelUnit() + ' on the top track. Change the bottom unit to ' + cancelUnit() + ' and pick again.', 'bad');
+                        return;
+                    }
                     input.classList.add('correct');
-                    say('✓ Good pick: "' + row.label + '" fits ' + want + '. The exponent ' + row.exp + ' is filled in.', 'ok');
+                    say('✓ Good pick: "' + row.label + '" fits ' + want + '. Filled in: 10^' + row.exp + ' ' + normUnit(u.bottom) + '.', 'ok');
                 } else if (row.top === u.pB && row.bottom === u.pT) {
                     input.classList.add('incorrect');
                     say('That row reads backwards. You need ' + want + ', but the row says "' + row.label + '". Try the other table, where the two units swap places and the exponent changes sign.', 'bad');
