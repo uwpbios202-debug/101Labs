@@ -81,6 +81,7 @@
 
         /* --- TRAIN TRACK STYLES --- */
         .track-wrapper {
+            box-sizing: border-box;
             background-color: #ffffff;
             box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
             border-radius: 8px;
@@ -109,6 +110,7 @@
         }
 
         .problem-display {
+            box-sizing: border-box;
             font-size: 1.4em;
             font-weight: bold;
             color: #2c3e50;
@@ -284,7 +286,7 @@
             align-items: flex-start;
             gap: 20px;
             width: 100%;
-            max-width: 1200px;
+            max-width: 900px;
         }
 
         .left-column {
@@ -314,18 +316,26 @@
         .instructions-dropdown {
             width: 100%;
             max-width: 900px;
-            margin-bottom: 25px;
+            margin-bottom: 10px;
         }
 
+        /* Slim bar: one line on a phone, still a 44px tap target */
         .instructions-dropdown summary {
             background-color: #2c3e50;
             color: white;
-            padding: 15px;
-            border-radius: 8px;
+            padding: 11px 14px;
+            line-height: 22px;
+            border-radius: 6px;
             cursor: pointer;
-            font-weight: bold;
-            font-size: 1.1em;
+            font-weight: 600;
+            font-size: 15px;
             transition: background-color 0.2s;
+        }
+
+        .instructions-dropdown summary .hint {
+            font-weight: 400;
+            opacity: 0.75;
+            font-size: 13px;
         }
 
         .instructions-dropdown summary:hover {
@@ -333,7 +343,7 @@
         }
 
         .instructions-dropdown[open] summary {
-            border-radius: 8px 8px 0 0;
+            border-radius: 6px 6px 0 0;
         }
 
         .instructions-content {
@@ -356,6 +366,7 @@
 
         /* NEW: Step 3 with inline buttons */
         .step3-container {
+            box-sizing: border-box;
             background-color: #f0f8ff;
             border-radius: 8px;
             padding: 15px;
@@ -651,6 +662,8 @@
             .val-input, .unit-input, .rewrite-unit-input, .answer-input { height: 42px; }
             input[id^="custom-"], select[id^="custom-"] { height: 42px; }
             .instructions-dropdown { max-width: 100%; }
+            .instructions-dropdown summary .hint { display: none; }
+            .instructions-content { padding: 12px; }
             button, .btn-new, .btn-check { min-height: 44px; }
         }
 
@@ -706,7 +719,7 @@
 
     <!-- Instructions Dropdown -->
     <details class="instructions-dropdown">
-        <summary>📋 Instructions (Click to Expand)</summary>
+        <summary>📋 Instructions <span class="hint">(tap to open)</span></summary>
         <div class="instructions-content">
             <p><strong>Instructions:</strong></p>
             <ul>
@@ -724,7 +737,7 @@
 
     <!-- Conversion tables: hidden until needed; students open this to refresh their memory, or tap a ? box to pick -->
     <details class="instructions-dropdown">
-        <summary>📊 Conversion Tables: How to Use Them (Click to Expand)</summary>
+        <summary>📊 Conversion Tables: How to Use Them <span class="hint">(tap to open)</span></summary>
         <div class="instructions-content">
             <p class="unit-words"><strong>Two words first:</strong> a <strong>prefix</strong> is the part in front of a unit that tells how big or small it is (kilo, centi, milli, micro, nano). A <strong>base unit</strong> is the plain unit with no prefix (m, g, L).</p>
             <p><strong>How to use the tables:</strong></p>
