@@ -539,6 +539,16 @@
             background: linear-gradient(135deg, #ffcc00, #ff9500);
         }
 
+        /* Mastery, confidence and diagnosis */
+        .mastery-panel { background:#f4f8f5; color:#1b2a22; border:1px solid #cfe3d5; border-radius:10px; padding:10px 14px; margin:10px 0; font-size:.95em; text-align:left; }
+        .confidence { border:1px solid rgba(255,255,255,0.4); border-radius:8px; padding:6px 12px 8px; margin:12px 0 4px; text-align:center; }
+        .confidence legend { font-size:.9em; font-weight:700; color:#ffcc00; padding:0 6px; }
+        .confidence label { margin:0 10px; cursor:pointer; }
+        .confidence.need { border-color:#ff3b30; background:rgba(255,59,48,0.25); }
+        .diagnosis { margin-top:10px; background:#fff8e1; color:#3a2a00; border-left:5px solid #f39c12; border-radius:6px; padding:10px 14px; font-size:.95em; text-align:left; }
+        .diagnosis button { margin-top:8px; }
+        .diagnosis ol { margin:8px 0 0 20px; }
+
         /* Tablet and larger screens */
         @media (min-width: 768px) {
             .container {
@@ -783,13 +793,21 @@
             </div>
         </div>
 
+        <div class="mastery-panel" id="wordsMastery" aria-live="polite"></div>
+
         <div class="word-challenge-container">
             <div class="word-prompt" id="wordPrompt">What is the prefix for "Million"?</div>
+            <fieldset class="confidence" id="wordsConfBox">
+                <legend>Before you answer: how sure are you?</legend>
+                <label><input type="radio" name="wconf" value="sure"> Sure</label>
+                <label><input type="radio" name="wconf" value="unsure"> Not sure</label>
+            </fieldset>
             <div class="word-options" id="wordOptions">
             </div>
         </div>
 
         <div class="feedback" id="wordsFeedback"></div>
+        <div class="diagnosis" id="wordsDiagnosis" style="display:none"></div>
 
         <div class="controls">
             <button class="primary-btn" id="wordsStartBtn">Start Game</button>
@@ -920,14 +938,23 @@
             </div>
         </div>
 
+        <div class="mastery-panel" id="conversionMastery" aria-live="polite"></div>
+
         <div class="conversion-container">
             <div class="conversion-problem" id="conversionProblem">Convert 5.2 km to m</div>
-            <input type="number" class="conversion-input" id="conversionInput" placeholder="Enter your answer">
+            <input type="text" inputmode="decimal" class="conversion-input" id="conversionInput" placeholder="Enter your answer (4500, 4.5e3 or 4.5 x 10^3)">
+            <fieldset class="confidence" id="conversionConfBox">
+                <legend>Before you check: how sure are you?</legend>
+                <label><input type="radio" name="cconf" value="sure"> Sure it is right</label>
+                <label><input type="radio" name="cconf" value="unsure"> Not sure</label>
+            </fieldset>
+            <button class="accent-btn" id="conversionCheckBtn" type="button" style="margin-top:12px">Check</button>
             <div class="conversion-options" id="conversionOptions">
             </div>
         </div>
 
         <div class="feedback" id="conversionFeedback"></div>
+        <div class="diagnosis" id="conversionDiagnosis" style="display:none"></div>
 
         <div class="controls">
             <button class="primary-btn" id="conversionStartBtn">Start Game</button>
@@ -937,6 +964,7 @@
     </div>
     </div>
 
+    <script src="../../shared/bios101-mastery.js"></script>
     <script>
         // Game data - metric prefixes and their powers of 10
         const metricPrefixes = [
@@ -1030,9 +1058,50 @@
             5: { prefixes: 12, time: 35, pointsPerMatch: 300 }
         };
 
+        // ---- Mastery meter, confidence and diagnosis (shared with the Train Track page) ----
+        // Only the two games with a single checkable answer are scored: Conversion Master and Word Challenge.
+        const MASTERY_TOOL = 'metric-games';
+        const MASTERY_LABELS = { conversion: 'Conversion Master', words: 'Word Challenge' };
+        function drawMastery(level) {
+            if (!window.BIOS101Mastery) return;
+            const id = level === 'conversion' ? 'conversionMastery' : 'wordsMastery';
+            BIOS101Mastery.renderPanel(document.getElementById(id), MASTERY_TOOL, level, MASTERY_LABELS[level]);
+        }
+        // Signed in: rebuild the meter from the saved attempts so it follows the student across devices.
+        function syncMastery(level) {
+            if (!window.BIOS101Mastery) return Promise.resolve();
+            return BIOS101Mastery.loadRemote(MASTERY_TOOL, level).then(() => drawMastery(level));
+        }
+        function chosenConfidence(name) {
+            const el = document.querySelector('input[name=' + name + ']:checked');
+            return el ? el.value : null;
+        }
+        function resetConfidence(name, boxId) {
+            document.querySelectorAll('input[name=' + name + ']').forEach(r => { r.checked = false; });
+            document.getElementById(boxId).classList.remove('need');
+        }
+        function fmtAnswer(x) {
+            return x.toPrecision(3).replace(/e\+?/, ' × 10^');
+        }
+        // Step-by-step solution for a prefix conversion, using this page's own prefix names
+        function conversionWorkedSteps(p) {
+            const D = p.fromPrefix.power - p.toPrefix.power, n = Math.abs(D);
+            const nm = pf => pf.power === 0 ? 'the base unit (meters)' : pf.prefix.toLowerCase() + 'meters';
+            return [
+                'Write what each unit is worth in the base unit: 1 ' + nm(p.fromPrefix) + ' = 10^' + p.fromPrefix.power + ' meters, and 1 ' + nm(p.toPrefix) + ' = 10^' + p.toPrefix.power + ' meters.',
+                'Count the powers of ten between them: ' + p.fromPrefix.power + ' − (' + p.toPrefix.power + ') = ' + D + ', so the gap is ' + n + ' power' + (n === 1 ? '' : 's') + ' of ten.',
+                D > 0 ? 'The unit gets smaller, so the number gets bigger: multiply by 10^' + n + '.'
+                      : 'The unit gets bigger, so the number gets smaller: divide by 10^' + n + ' (the same as multiplying by 10^−' + n + ').',
+                p.value + ' × 10^' + D + ' = ' + fmtAnswer(p.correctAnswer) + ' ' + p.toUnit
+            ];
+        }
+
         // Initialize the game
         function initGame() {
             setupEventListeners();
+            drawMastery('conversion');
+            drawMastery('words');
+            if (window.BIOS101 && BIOS101.mountBar) BIOS101.mountBar();
         }
 
         // Set up event listeners
@@ -1066,6 +1135,7 @@
             document.getElementById('conversionStartBtn').addEventListener('click', startConversionGame);
             document.getElementById('conversionResetBtn').addEventListener('click', resetConversionGame);
             document.getElementById('conversionNextBtn').addEventListener('click', nextConversionLevel);
+            document.getElementById('conversionCheckBtn').addEventListener('click', checkConversionAnswer);
 
             // Drag and drop events for Match Challenge
             document.getElementById('matchArea').addEventListener('dragover', handleDragOver);
@@ -1083,6 +1153,10 @@
         function startGame(gameType) {
             document.getElementById('gameSelection').style.display = 'none';
             document.getElementById(gameType + 'Game').style.display = 'block';
+            if (gameType === 'conversion' || gameType === 'words') {
+                drawMastery(gameType);
+                syncMastery(gameType);
+            }
         }
 
         function backToMenu() {
@@ -1430,10 +1504,23 @@
 
             document.getElementById('wordsFeedback').textContent = '';
             document.getElementById('wordsFeedback').className = 'feedback';
+            const wd = document.getElementById('wordsDiagnosis');
+            wd.style.display = 'none';
+            wd.innerHTML = '';
+            resetConfidence('wconf', 'wordsConfBox');
         }
 
         function checkWordAnswer(selectedPrefix) {
             if (!wordsState.isPlaying) return;
+
+            // Calibration: commit to how sure you are before the answer is revealed
+            const confidence = chosenConfidence('wconf');
+            if (!confidence) {
+                document.getElementById('wordsConfBox').classList.add('need');
+                document.getElementById('wordsFeedback').textContent = 'Pick \u201cSure\u201d or \u201cNot sure\u201d first, then choose your answer.';
+                document.getElementById('wordsFeedback').className = 'feedback incorrect';
+                return;
+            }
 
             const correct = selectedPrefix.prefix === wordsState.currentQuestion.correctPrefix.prefix;
             const options = document.querySelectorAll('.word-option');
@@ -1447,6 +1534,27 @@
                     option.classList.add('incorrect');
                 }
             });
+
+            // Reason after a miss, from this page's own prefix table
+            const q = wordsState.currentQuestion.correctPrefix;
+            const wd = document.getElementById('wordsDiagnosis');
+            if (!correct) {
+                wd.innerHTML = '<strong>What happened:</strong> &ldquo;' + q.word + '&rdquo; is 10<sup>' + q.power + '</sup>, and the prefix for 10<sup>' + q.power + '</sup> is ' + q.prefix + '. You chose ' + selectedPrefix.prefix + ', which is 10<sup>' + selectedPrefix.power + '</sup> (&ldquo;' + selectedPrefix.word + '&rdquo;).';
+                wd.style.display = 'block';
+            } else {
+                wd.style.display = 'none';
+                wd.innerHTML = '';
+            }
+            if (window.BIOS101Mastery) {
+                BIOS101Mastery.record(MASTERY_TOOL, 'words', { ok: correct, conf: confidence, err: correct ? 'correct' : 'other' });
+                drawMastery('words');
+            }
+            if (window.BIOS101) {
+                BIOS101.recordAttempt(MASTERY_TOOL, 'words',
+                    { word: q.word, expected: q.prefix },
+                    { chosen: selectedPrefix.prefix, confidence: confidence, error_type: correct ? 'correct' : 'other' },
+                    correct).then(() => syncMastery('words'));
+            }
 
             if (correct) {
                 wordsState.score += 100;
@@ -1469,11 +1577,12 @@
             updateWordsDisplay();
 
             // Next question after a delay
+            // (longer after a miss so the reason can be read)
             setTimeout(() => {
                 if (wordsState.isPlaying) {
                     generateWordQuestion();
                 }
-            }, 2000);
+            }, correct ? 2000 : 5000);
         }
 
         function wordsGameOver() {
@@ -1490,6 +1599,9 @@
             wordsState.isPlaying = false;
             wordsState.questionsAnswered = 0;
 
+            document.getElementById('wordsDiagnosis').style.display = 'none';
+            document.getElementById('wordsDiagnosis').innerHTML = '';
+            resetConfidence('wconf', 'wordsConfBox');
             document.getElementById('wordOptions').innerHTML = '';
             document.getElementById('wordsFeedback').textContent = 'Click Start to begin the game!';
             document.getElementById('wordsFeedback').className = 'feedback';
@@ -2140,8 +2252,11 @@
                 fromPrefix: fromPrefix,
                 toPrefix: toPrefix,
                 value: value,
-                correctAnswer: correctAnswer
+                correctAnswer: correctAnswer,
+                fromUnit: `${fromPrefix.power === 0 ? '' : fromPrefix.prefix.toLowerCase()}meters`,
+                toUnit: `${toPrefix.power === 0 ? '' : toPrefix.prefix.toLowerCase()}meters`
             };
+            conversionState.attemptSaved = false;
 
             // Update UI
             document.getElementById('conversionProblem').textContent =
@@ -2152,10 +2267,26 @@
 
             document.getElementById('conversionFeedback').textContent = '';
             document.getElementById('conversionFeedback').className = 'feedback';
+            const cd = document.getElementById('conversionDiagnosis');
+            cd.style.display = 'none';
+            cd.innerHTML = '';
+            resetConfidence('cconf', 'conversionConfBox');
         }
 
         function checkConversionAnswer() {
             if (!conversionState.isPlaying) return;
+
+            // Calibration: commit to how sure you are before the answer is revealed (first check of each problem)
+            let confidence = conversionState.confidence;
+            if (!conversionState.attemptSaved) {
+                confidence = chosenConfidence('cconf');
+                if (!confidence) {
+                    document.getElementById('conversionConfBox').classList.add('need');
+                    document.getElementById('conversionFeedback').textContent = 'Pick \u201cSure\u201d or \u201cNot sure\u201d first, then check.';
+                    document.getElementById('conversionFeedback').className = 'feedback incorrect';
+                    return;
+                }
+            }
 
             // Accepts 4.5e-3, 4.5 x 10^-3, 4.5×10^-3, 0.0045, 4,500
             const raw = document.getElementById('conversionInput').value.trim().replace(/,/g, '').replace(/\s+/g, '').replace(/[−–]/g, '-');
@@ -2164,6 +2295,42 @@
             const correctAnswer = conversionState.currentProblem.correctAnswer;
             // Within 1% of the answer (a fixed +/-0.01 accepted 0 for tiny answers and rejected right huge ones)
             const isRight = !isNaN(userAnswer) && Math.abs(userAnswer - correctAnswer) <= 0.01 * Math.abs(correctAnswer);
+
+            // Diagnose the miss and record the first check of each problem
+            const prob = conversionState.currentProblem;
+            let diag = { type: isRight ? 'correct' : 'other' };
+            if (window.BIOS101Mastery) {
+                diag = BIOS101Mastery.classify({ value: userAnswer, sciOk: isRight, decOk: isRight, startVal: prob.value, startExp: prob.fromPrefix.power, endExp: prob.toPrefix.power, truth: correctAnswer });
+            }
+            const cd = document.getElementById('conversionDiagnosis');
+            if (!isRight && window.BIOS101Mastery) {
+                const info = { startUnit: prob.fromUnit, targetUnit: prob.toUnit, startExp: prob.fromPrefix.power, endExp: prob.toPrefix.power };
+                cd.innerHTML = '<strong>What happened:</strong> ' + BIOS101Mastery.explain(diag, info) +
+                    '<br><button class="accent-btn" type="button" id="showConversionWorked">Show the worked solution</button><ol id="conversionWorkedSteps" style="display:none">' +
+                    conversionWorkedSteps(prob).map(t => '<li>' + t + '</li>').join('') + '</ol>';
+                cd.style.display = 'block';
+                document.getElementById('showConversionWorked').onclick = function () {
+                    document.getElementById('conversionWorkedSteps').style.display = 'block';
+                    this.style.display = 'none';
+                };
+            } else {
+                cd.style.display = 'none';
+                cd.innerHTML = '';
+            }
+            if (!conversionState.attemptSaved) {
+                conversionState.attemptSaved = true;
+                conversionState.confidence = confidence;
+                if (window.BIOS101Mastery) {
+                    BIOS101Mastery.record(MASTERY_TOOL, 'conversion', { ok: isRight, conf: confidence, err: diag.type });
+                    drawMastery('conversion');
+                }
+                if (window.BIOS101) {
+                    BIOS101.recordAttempt(MASTERY_TOOL, 'conversion',
+                        { start: prob.value + ' ' + prob.fromUnit, target: prob.toUnit },
+                        { answer: raw, confidence: confidence, error_type: diag.type },
+                        isRight).then(() => syncMastery('conversion'));
+                }
+            }
 
             if (isRight) {
                 // Correct answer
@@ -2183,7 +2350,7 @@
                 // Incorrect answer
                 conversionState.lives--;
                 document.getElementById('conversionFeedback').textContent =
-                    `Incorrect! The answer is ${correctAnswer.toPrecision(3).replace(/e\+?/, ' × 10^')}`;
+                    `Incorrect! The answer is ${fmtAnswer(correctAnswer)}`;
                 document.getElementById('conversionFeedback').className = 'feedback incorrect';
 
                 if (conversionState.lives <= 0) {
@@ -2212,6 +2379,11 @@
             conversionState.isPlaying = false;
             conversionState.currentProblem = null;
             conversionState.questionsAnswered = 0;
+            conversionState.attemptSaved = false;
+            const cdr = document.getElementById('conversionDiagnosis');
+            cdr.style.display = 'none';
+            cdr.innerHTML = '';
+            resetConfidence('cconf', 'conversionConfBox');
 
             document.getElementById('conversionInput').value = '';
             document.getElementById('conversionFeedback').textContent = 'Click Start to begin the game!';
@@ -2291,6 +2463,7 @@
   }
 })();
 </script>
+<script src="../../shared/bios101-account.js"></script>
 </body>
 
 </html>

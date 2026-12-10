@@ -469,6 +469,15 @@
             font-size: 1.5em;
             font-weight: bold;
         }
+
+        .mastery-panel { background:#f4f8f5; border:1px solid #cfe3d5; border-radius:10px; padding:10px 14px; margin:10px 0; font-size:.95em; width:90%; max-width:1100px; box-sizing:border-box; }
+        .confidence { border:1px solid #d6d6d6; border-radius:8px; padding:6px 12px 8px; margin:12px 0 4px; background:#fff; }
+        .confidence legend { font-size:.9em; font-weight:700; color:#2c3e50; padding:0 6px; }
+        .confidence label { margin-right:18px; cursor:pointer; }
+        .confidence.need { border-color:#e74c3c; background:#fdecea; }
+        .diagnosis { margin-top:10px; background:#fff8e1; border-left:5px solid #f39c12; border-radius:6px; padding:10px 14px; font-size:.95em; max-width:1100px; }
+        .diagnosis button { margin-top:8px; }
+        .diagnosis ol { margin:8px 0 0 20px; }
     </style>
 <style>
 .bios-nav {
@@ -586,7 +595,7 @@
         <div class="pill-button-group" role="group" aria-label="Difficulty Level">
             <button id="level-medium" class="active" onclick="setLevel('medium', this)" aria-pressed="true">Level 2:
                 Medium (2 Steps)</button>
-            <button id="level-hard" onclick="setLevel('hard', this)" aria-pressed="false">Level 3: Hard (3
+            <button id="level-hard" onclick="setLevel('hard', this)" aria-pressed="false" hidden style="display:none">Level 3: Hard (3
                 Steps)</button>
         </div>
 
@@ -834,11 +843,22 @@
         </div>
     </div>
 
+    <!-- Mastery meter (advanced extension: optional practice) -->
+    <div id="mastery-panel" class="mastery-panel" aria-live="polite"></div>
+    <div id="mastery-note" style="width:90%;max-width:1100px;font-size:.85em;color:#555;margin:0 0 6px 0;">Advanced extension: this meter is optional practice for your own progress.</div>
+
+    <fieldset class="confidence" id="confidence-box">
+        <legend>Before you verify: how sure are you?</legend>
+        <label><input type="radio" name="conf" value="sure"> Sure it is right</label>
+        <label><input type="radio" name="conf" value="unsure"> Not sure</label>
+    </fieldset>
+
     <div class="btn-container">
         <button class="btn-calc" onclick="calculateSetup()">1. Verify Setup & Signs</button>
         <button class="btn-check" onclick="checkFinalUnit()">2. Check Final Unit Match</button>
         <span id="check-status" class="status-msg"></span>
     </div>
+    <div id="diagnosis" class="diagnosis" style="display:none"></div>
 
     <div
         style="margin-top: 20px; padding: 10px; border: 1px solid #ccc; width: 90%; max-width: 1100px; background-color: #f8f8f8;">
@@ -937,6 +957,7 @@
     </div>
 
 
+    <script src="../../shared/bios101-mastery.js"></script>
     <script>
         // --- Core Data Structures ---
         const prefixes = [
@@ -1031,6 +1052,11 @@
         }
 
         // --- Utility Functions ---
+        function levelLabel() { return currentProblem.level === 'medium' ? 'Level 2' : 'Level 3'; }
+        function drawMastery() { if (window.BIOS101Mastery) BIOS101Mastery.renderPanel(document.getElementById('mastery-panel'), 'traintrack-adv', currentProblem.level, levelLabel()); }
+        // Signed in: rebuild the meter from the saved attempts so it follows the student across devices.
+        function syncMastery() { if (!window.BIOS101Mastery) return Promise.resolve(); const lv = currentProblem.level; return BIOS101Mastery.loadRemote('traintrack-adv', lv).then(() => { if (lv === currentProblem.level) drawMastery(); }); }
+
         function setLevel(level, button) {
             currentProblem.level = level;
             currentProblem.activeSteps = level === 'medium' ? 2 : 3;
@@ -1038,6 +1064,8 @@
             button.classList.add('active');
             button.setAttribute('aria-pressed', 'true');
             generateProblem();
+            drawMastery();
+            syncMastery();
         }
 
         function getPrefix(unit) {
@@ -1194,6 +1222,8 @@
             document.getElementById('type-conc').checked = true;
             document.getElementById('level-medium').classList.add('active');
             generateProblem();
+            drawMastery();
+            syncMastery();
             if (window.BIOS101) BIOS101.mountBar();
         };
 
@@ -1211,6 +1241,7 @@
 
         function clearWorkspace() {
             document.querySelectorAll('input').forEach(i => {
+                if (i.type === 'radio') { if (i.name === 'conf') i.checked = false; return; }
                 if (!i.readOnly) i.value = '';
                 i.classList.remove('correct', 'incorrect', 'cancelled');
             });
@@ -1218,6 +1249,8 @@
             document.getElementById('setup-feedback').textContent = '';
             document.getElementById('check-status').textContent = '';
             currentSolution = null;
+            const dg = document.getElementById('diagnosis'); if (dg) { dg.style.display = 'none'; dg.innerHTML = ''; }
+            const cb = document.getElementById('confidence-box'); if (cb) cb.classList.remove('need');
 
             // Hide/Show step cells based on current level
             const s2 = [document.getElementById('step-2-cell'), document.getElementById('rewrite-2-cell')];
@@ -1411,10 +1444,77 @@
             return oldParsed.exp - newParsed.exp;
         }
 
+        // Which family a unit belongs to (so a worked solution is only built for like-for-like conversions).
+        function unitFamily(unit) {
+            unit = String(unit || '').trim().replace(/[uμ]/g, 'µ');
+            if (unit === '') return '';
+            if (/mol$/.test(unit)) return 'mol';
+            if (/m³$/.test(unit) || /L$/.test(unit)) return 'vol';
+            if (/g$/.test(unit)) return 'g';
+            return null;
+        }
+
+        // Worked solution derived from the real unit sizes, or null when it cannot be derived (e.g. M, unknown units).
+        function workedSteps(startVal, startUnit, targetUnit) {
+            const [sn, sd = ''] = startUnit.split('/');
+            const [tn, td = ''] = targetUnit.split('/');
+            if (!sd || !td) return null;
+            const fam = [sn, tn, sd, td].map(unitFamily);
+            if (fam.some(f => f === null || f === '') || fam[0] !== fam[1] || fam[2] !== fam[3]) return null;
+            const f = [sn, sd, tn, td].map(unitFactor);
+            if (f.some(x => x === null)) return null;
+            const a = Math.round(Math.log10(f[0] / f[2]));   // 1 sn = 10^a tn
+            const b = Math.round(Math.log10(f[1] / f[3]));   // 1 sd = 10^b td
+            const N = a - b;
+            if (N !== trueExponent(startUnit, targetUnit)) return null;
+            const sv = parseFloat(startVal);
+            const result = Number((sv * Math.pow(10, N)).toPrecision(3)).toString();
+            const pw = n => '10^' + n;
+            return [
+                'Top part (the amount): 1 ' + sn + ' = ' + pw(a) + ' ' + tn + '. That factor is ' + pw(a) + '.',
+                'Bottom part (per ...): 1 ' + sd + ' = ' + pw(b) + ' ' + td + '. It sits in the denominator, so it works the other way: its factor is ' + pw(-b) + '.',
+                'Add the powers: ' + a + ' + (' + (-b) + ') = ' + N + ', so the total is ' + pw(N) + '.',
+                startVal + ' × ' + pw(N) + ' = ' + result + ' ' + targetUnit
+            ];
+        }
+
+        // Plain-language reason when the powers of ten do not add up to the real conversion.
+        function explainExponentMiss(expTotal, needed, startUnit, targetUnit) {
+            const lead = 'Your powers of ten add up to 10^' + expTotal + ', but converting ' + startUnit + ' to ' + targetUnit + ' needs 10^' + needed + '. ';
+            if (needed !== 0 && expTotal === -needed) {
+                return lead + 'That is the right size but backwards: you may have used a factor the wrong way round. A unit in the denominator moves the number the opposite way from a unit on top.';
+            }
+            const off = Math.abs(expTotal - needed);
+            const way = needed > 0 ? 'Overall the number should get bigger.' : needed < 0 ? 'Overall the number should get smaller.' : 'Overall the number should stay the same, because the top change and the bottom change cancel.';
+            return lead + 'You are off by ' + off + ' power' + (off === 1 ? '' : 's') + ' of ten. ' + way + ' Check each conversion factor against the table, one at a time.';
+        }
+
+        // Record the first verified check of each problem: meter on this device, and the account when signed in.
+        function saveCheck(level, ok, confidence, expTotal, errType) {
+            if (attemptSaved) return;
+            attemptSaved = true;
+            if (window.BIOS101Mastery) { BIOS101Mastery.record('traintrack-adv', level, { ok: ok, conf: confidence, err: errType }); drawMastery(); }
+            if (window.BIOS101) {
+                const pr = BIOS101.recordAttempt('traintrack-adv', level, { start: currentProblem.startVal + ' ' + currentProblem.startUnit, target: currentProblem.targetUnit }, { total_exponent: expTotal, confidence: confidence, error_type: errType }, ok);
+                if (pr && pr.then) pr.then(syncMastery);
+            }
+        }
+
         function calculateSetup() {
             const feedback = document.getElementById('setup-feedback');
             feedback.textContent = "";
             currentSolution = null;
+            const dgx = document.getElementById('diagnosis'); dgx.style.display = 'none'; dgx.innerHTML = '';
+
+            // Calibration: the student commits to how sure they are before seeing the result
+            const confEl = document.querySelector('input[name=conf]:checked');
+            if (!confEl) {
+                document.getElementById('confidence-box').classList.add('need');
+                feedback.textContent = "Pick \u201cSure\u201d or \u201cNot sure\u201d first, then verify.";
+                feedback.style.color = "#e74c3c";
+                return;
+            }
+            const confidence = confEl.value;
 
             const startVal = parseFloat(document.getElementById('start-val').value);
             if (isNaN(startVal)) {
@@ -1480,16 +1580,18 @@
             if (needed !== null && expTotal !== needed) {
                 feedback.textContent = `❌ The signs are flipped correctly, but the powers of ten don't convert ${currentProblem.startUnit} to ${currentProblem.targetUnit}. Check each conversion factor against the table.`;
                 feedback.style.color = "#e74c3c";
-                if (!attemptSaved && window.BIOS101) {
-                    attemptSaved = true;
-                    BIOS101.recordAttempt('traintrack-adv', level, { start: currentProblem.startVal + ' ' + currentProblem.startUnit, target: currentProblem.targetUnit }, { total_exponent: expTotal }, false);
-                }
+                const why = explainExponentMiss(expTotal, needed, currentProblem.startUnit, currentProblem.targetUnit);
+                const steps = workedSteps(currentProblem.startVal, currentProblem.startUnit, currentProblem.targetUnit);
+                const box = document.getElementById('diagnosis');
+                box.innerHTML = '<strong>What happened:</strong> ' + why +
+                    (steps ? '<br><button class="btn-check" type="button" id="show-worked">Show the worked solution</button><ol id="worked-steps" style="display:none">' + steps.map(t => '<li>' + t + '</li>').join('') + '</ol>' : '');
+                box.style.display = 'block';
+                const sw = document.getElementById('show-worked');
+                if (sw) sw.onclick = function () { document.getElementById('worked-steps').style.display = 'block'; this.style.display = 'none'; };
+                saveCheck(level, false, confidence, expTotal, 'other');
                 return;
             }
-            if (!attemptSaved && window.BIOS101) {
-                attemptSaved = true;
-                BIOS101.recordAttempt('traintrack-adv', level, { start: currentProblem.startVal + ' ' + currentProblem.startUnit, target: currentProblem.targetUnit }, { total_exponent: expTotal }, true);
-            }
+            saveCheck(level, true, confidence, expTotal, 'correct');
 
             // 2. Perform Calculation
             currentSolution = startVal * Math.pow(10, expTotal);
