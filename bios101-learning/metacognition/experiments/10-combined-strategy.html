@@ -357,8 +357,10 @@
             // Update local progress
             function updateLocalProgress() {
                 let completedPhases = 0;
+                // Phase 3 is split into 3a, 3b and 3c; any of them counts as phase 3.
                 for (let i = 1; i <= 7; i++) {
-                    if (!document.getElementById(`phase${i}`).classList.contains('hidden')) {
+                    const ids = i === 3 ? ['phase3a', 'phase3b', 'phase3c'] : [`phase${i}`];
+                    if (ids.some(id => { const el = document.getElementById(id); return el && !el.classList.contains('hidden'); })) {
                         completedPhases = i;
                     }
                 }
