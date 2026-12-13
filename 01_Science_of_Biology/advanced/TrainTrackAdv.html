@@ -318,7 +318,7 @@ details.drop .howto-jump { margin: 8px 0 4px; font-weight: 700; }
 
   /* ---------- units ---------- */
   function norm(s) {
-    s = String(s || '').replace(/\s+/g, '').replace(/[uμ]/g, 'µ').replace(/m\^?3$/i, 'm³').replace(/^cc$/i, 'cm³');
+    s = String(s || '').replace(/\s+/g, '').replace(/^mcg$/i, 'µg').replace(/^[uUμ](?=mol|g|l)/i, 'µ').replace(/m\^?3$/i, 'm³').replace(/^cc$/i, 'cm³');
     var m = s.match(/^([kdcmµn]?)(mol|g|l|m³)$/i);
     if (!m) return s;
     return m[1].toLowerCase() + { mol: 'mol', g: 'g', l: 'L', 'm³': 'm³' }[m[2].toLowerCase()];
@@ -341,11 +341,15 @@ details.drop .howto-jump { margin: 8px 0 4px; font-weight: 700; }
   function pow(n) { return '10<sup>' + n + '</sup>'; }
   function esc(x) { return String(x).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   function parseAnswer(text) {
-    var t = String(text || '').replace(/,/g, '').replace(/\s+/g, '').replace(/[−–]/g, '-');
-    var m = t.match(/^([-+]?(?:\d+\.?\d*|\.\d+))[x×*]10\^?\(?([-+]?\d+)\)?$/i);
+    var t = String(text || '').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]/g, function (c) { return '0123456789-+'['⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺'.indexOf(c)]; })
+      .replace(/,/g, '').replace(/\s+/g, '').replace(/[−–]/g, '-');
+    var end = P && t.toLowerCase().replace(/[uμ]/g, 'µ'), unit = P && (P.tt + '/' + P.tb).toLowerCase();   // the unit may be typed after the number
+    if (P && end.slice(-unit.length) === unit) t = t.slice(0, -unit.length);
+    var m = t.match(/^([-+]?(?:\d+\.?\d*|\.\d+))[x×*·]10\^?\(?([-+]?\d+)\)?$/i);
     if (m) return parseFloat(m[1]) * Math.pow(10, +m[2]);
     return /^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(t) ? parseFloat(t) : NaN;
   }
+  function isExp(text) { return /10|e/i.test(String(text).replace(/\s+/g, '').replace(/^[-+]?[\d.,]+/, '')); }   // written as a power of ten
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
 
   /* ---------- problems ---------- */
@@ -446,11 +450,13 @@ details.drop .howto-jump { margin: 8px 0 4px; font-weight: 700; }
   }
   function changed() {
     say('hint-note', '');   // the hint was for the step before this one
+    say('check-status', ''); $('diagnosis').style.display = 'none';   // an old result no longer fits a changed setup
     if (verified) { verified = false; say('setup-feedback', 'You changed the setup. Tap 1. Verify Setup &amp; Signs again.', 'warn'); }
   }
   function wire() {
     [].forEach.call(document.querySelectorAll('#track1 .u'), function (el) {
       el.addEventListener('click', function () { tapUnit(el); });
+      el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || (e.key === ' ' && el.readOnly)) { e.preventDefault(); if (!el.readOnly) el.value = norm(el.value); tapUnit(el); } });
       if (el.readOnly) return;
       el.addEventListener('input', function () {
         el.classList.remove('ok', 'bad');
@@ -525,6 +531,8 @@ details.drop .howto-jump { margin: 8px 0 4px; font-weight: 700; }
     verified = false; say('check-status', '');
     var fail = function (t) { say('setup-feedback', t, 'bad'); return false; };
     if (!allTyped()) return fail('Type a unit in every Unit box in Step 1.');
+    var odd = places().filter(function (p) { return !info(p.el.value); })[0];
+    if (odd) { mark(odd.el.id, false); return fail('"' + esc(odd.el.value) + '" is not a unit symbol in this problem. Type the symbol, such as ' + P.st + ' or ' + P.sb + '.'); }
     var m = match(), i, c;
     for (i = 0; i < m.cells.length; i++) {
       c = m.cells[i]; mark('n' + c.i, !!c.w); mark('d' + c.i, !!c.w);
@@ -580,6 +588,9 @@ details.drop .howto-jump { margin: 8px 0 4px; font-weight: 700; }
     var a = parseAnswer($('ans-sci').value), b = parseAnswer($('ans-dec').value);
     if (!$('ans-sci').value.trim() || !$('ans-dec').value.trim()) { say('check-status', 'Write the answer both ways first.', 'warn'); return; }
     if (isNaN(a) || isNaN(b)) { mark('ans-sci', !isNaN(a)); mark('ans-dec', !isNaN(b)); say('check-status', reason('unreadable'), 'bad'); return; }
+    // two ways means two ways (a total of 10^0 may stay as it is in both boxes)
+    if (isExp($('ans-dec').value)) { mark('ans-dec', false); say('check-status', 'The decimal box needs a plain number, with no power of ten.', 'warn'); return; }
+    if (!isExp($('ans-sci').value) && P.N !== 0) { mark('ans-sci', false); say('check-status', 'The scientific box needs a power of ten. Type it like 1.5e5 or 1.5 x 10^5.', 'warn'); return; }
     var conf = document.querySelector('input[name=conf]:checked');
     if (!conf) { $('confidence-box').className = 'need'; say('check-status', 'Choose how sure you are first.', 'warn'); return; }
     $('confidence-box').className = '';
@@ -587,11 +598,16 @@ details.drop .howto-jump { margin: 8px 0 4px; font-weight: 700; }
     mark('ans-sci', okA); mark('ans-dec', okB);
     var err = BIOS101Mastery.classify({ value: okA ? b : a, sciOk: okA, decOk: okB, startVal: P.val, startExp: P.N, endExp: 0, truth: P.truth });
     var ok = okA && okB, box = $('diagnosis');
-    say('check-status', ok ? '✅ Both correct! ' + esc(P.val) + ' ' + P.st + '/' + P.sb + ' = ' + decimal(P.truth) + ' ' + P.tt + '/' + P.tb : reason(err.type, err.k), ok ? 'ok' : 'bad');
+    say('check-status', ok ? '✅ Both correct! ' + esc(P.val) + ' ' + P.st + '/' + P.sb + ' = ' + decimal(P.truth) + ' ' + P.tt + '/' + P.tb + (/^\s*\./.test($('ans-dec').value) ? '<br>Place a zero before the decimal point: 0.5, not .5.' : '') : reason(err.type, err.k), ok ? 'ok' : 'bad');
     box.style.display = ok ? 'none' : 'block';
     box.innerHTML = ok ? '' : '<button class="btn soft" type="button" id="show-worked">Show each step</button><ol id="worked-steps" hidden>' + worked().map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ol>';
     if (!ok) $('show-worked').onclick = function () { $('worked-steps').hidden = false; this.hidden = true; };
     save(ok, conf.value, err.type, a, b);
+  });
+
+  ['ans-sci', 'ans-dec'].forEach(function (id) {
+    $(id).addEventListener('keydown', function (e) { if (e.key === 'Enter') $('check').click(); });
+    $(id).addEventListener('input', function () { $(id).className = ''; });
   });
 
   /* ---------- progress: the first check of each problem counts ---------- */
@@ -620,7 +636,7 @@ details.drop .howto-jump { margin: 8px 0 4px; font-weight: 700; }
   var TOPS = ['mol', 'mmol', 'µmol', 'nmol', 'kg', 'g', 'cg', 'mg', 'µg', 'ng'], BOTS = ['L', 'cL', 'mL', 'µL', 'cm³', 'm³'];
   opts('o-st', TOPS, 'mg'); opts('o-tt', TOPS, 'g'); opts('o-sb', BOTS, 'mL'); opts('o-tb', BOTS, 'L');
   $('own-go').addEventListener('click', function () {
-    var v = $('o-val').value.trim(), st = $('o-st').value, tt = $('o-tt').value, sb = $('o-sb').value, tb = $('o-tb').value, bad = '';
+    var v = $('o-val').value.replace(/[,\s]/g, '').replace(/\.$/, '').replace(/^\./, '0.'), st = $('o-st').value, tt = $('o-tt').value, sb = $('o-sb').value, tb = $('o-tb').value, bad = '';
     function why(a, b) {
       if (a === b || oneStep(a, b)) return '';
       if (info(a).fam !== info(b).fam) return a + ' and ' + b + ' do not measure the same thing.';
@@ -628,6 +644,7 @@ details.drop .howto-jump { margin: 8px 0 4px; font-weight: 700; }
       return a + ' to ' + b + ' goes from prefix to prefix. Use the base unit (' + info(a).fam + ') on one side.';
     }
     if (!/^(\d+\.?\d*|\.\d+)$/.test(v) || !(parseFloat(v) > 0)) bad = 'Type a number larger than 0, such as 2.50.';
+    else if (v.replace('.', '').length > 8) bad = 'Use 8 digits or fewer.';
     else bad = why(st, tt) || why(sb, tb) || (st === tt && sb === tb ? 'Change at least one unit.' : '');
     say('own-note', bad, 'bad');
     if (bad) return;

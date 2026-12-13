@@ -43,7 +43,7 @@
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function act(a) { return ACT[a] || a; }
-  function lvl(l) { return LVL[l] || l; }
+  function lvl(l, a) { var n = LVL[l] || l; return a === 'traintrack-adv' ? String(n).replace('Level', 'Part') : n; }   // the Advanced page has Parts
   function err(e) { return ERR[e] || e; }
   function when(t) { return t ? new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : ''; }
   function pct(a, b) { return b ? Math.round(100 * a / b) : 0; }
@@ -72,7 +72,7 @@
     if (d.mastery && d.mastery.length) {
       h += '<h3 class="ins-h">Mastery</h3>';
       d.mastery.forEach(function (m) {
-        h += '<div class="ins-row"><div>' + esc(act(m.activity)) + ' · ' + esc(lvl(m.level)) + '</div><div>' + bar(pct(m.ok, 10), m.mastered ? '#27ae60' : '#016836') +
+        h += '<div class="ins-row"><div>' + esc(act(m.activity)) + ' · ' + esc(lvl(m.level, m.activity)) + '</div><div>' + bar(pct(m.ok, 10), m.mastered ? '#27ae60' : '#016836') +
           '<span style="font-size:.85em;color:#555">' + m.ok + ' of your last ' + m.n + ' correct · ' + m.days + ' day' + (m.days === 1 ? '' : 's') + '</span></div>' +
           '<div>' + (m.mastered ? '<span class="ins-pill ins-ok">Mastered</span>' : '<span class="ins-pill ins-wait">Not yet</span>') + '</div></div>';
       });
@@ -98,7 +98,7 @@
       h += '<h3 class="ins-h">My last misses</h3><table><thead><tr><th>When</th><th>Where</th><th>Problem</th><th>What happened</th><th>How sure I was</th></tr></thead><tbody>' +
         d.recent_misses.map(function (r) {
           var p = r.problem || {};
-          return '<tr><td>' + esc(when(r.t)) + '</td><td>' + esc(lvl(r.level)) + '</td><td>' + esc(p.start ? p.start + ' → ' + (p.target || '') : '') + '</td><td>' + esc(err(r.error)) + '</td><td>' + esc(r.conf === 'sure' ? 'Sure' : r.conf === 'unsure' ? 'Not sure' : '') + '</td></tr>';
+          return '<tr><td>' + esc(when(r.t)) + '</td><td>' + esc(lvl(r.level, r.activity)) + '</td><td>' + esc(p.start ? p.start + ' → ' + (p.target || '') : '') + '</td><td>' + esc(err(r.error)) + '</td><td>' + esc(r.conf === 'sure' ? 'Sure' : r.conf === 'unsure' ? 'Not sure' : '') + '</td></tr>';
         }).join('') + '</tbody></table>';
     }
     // calibration
@@ -127,7 +127,7 @@
     h += '<h3 class="ins-h">Mastery by level</h3>';
     if (!levels.length) h += '<p class="muted">No checks yet.</p>';
     levels.forEach(function (l) {
-      h += '<div class="ins-row"><div>' + esc(act(l.activity)) + ' · ' + esc(lvl(l.level)) + '</div><div>' + bar(pct(l.students_mastered, Math.max(1, l.students_started)), '#27ae60') +
+      h += '<div class="ins-row"><div>' + esc(act(l.activity)) + ' · ' + esc(lvl(l.level, l.activity)) + '</div><div>' + bar(pct(l.students_mastered, Math.max(1, l.students_started)), '#27ae60') +
         '<span style="font-size:.85em;color:#555">' + l.students_mastered + ' of ' + l.students_started + ' started have mastered it · ' + pct(l.correct, l.attempts) + '% of ' + l.attempts + ' checks correct</span></div><div></div></div>';
     });
 
@@ -156,7 +156,7 @@
     else {
       h += '<table><thead><tr><th>Student</th><th>Section</th><th>Where</th><th>Last checks</th><th>Days</th><th>Most common slip</th><th>Last practised</th></tr></thead><tbody>' +
         flag.map(function (s) {
-          return '<tr><td>' + esc(s.name) + '</td><td>' + esc(s.section) + '</td><td>' + esc(act(s.activity)) + ' · ' + esc(lvl(s.level)) + '</td><td>' + s.last10_ok + ' of ' + s.last10_n + '</td><td>' + s.days + '</td><td>' + esc(s.top_error ? err(s.top_error) : '') + '</td><td>' + esc(when(s.last_at)) + '</td></tr>';
+          return '<tr><td>' + esc(s.name) + '</td><td>' + esc(s.section) + '</td><td>' + esc(act(s.activity)) + ' · ' + esc(lvl(s.level, s.activity)) + '</td><td>' + s.last10_ok + ' of ' + s.last10_n + '</td><td>' + s.days + '</td><td>' + esc(s.top_error ? err(s.top_error) : '') + '</td><td>' + esc(when(s.last_at)) + '</td></tr>';
         }).join('') + '</tbody></table>';
     }
     if ((d.not_started || []).length) {
@@ -168,7 +168,7 @@
   function csv(d) {
     var rows = [['Student', 'Section', 'Email', 'Activity', 'Level', 'Checked', 'Correct', 'Last 10 correct', 'Last 10 checks', 'Days', 'Mastered', 'Most common slip', 'Last practised']];
     (d.students || []).forEach(function (s) {
-      rows.push([s.name, s.section, s.email, act(s.activity), lvl(s.level), s.attempts, s.correct, s.last10_ok, s.last10_n, s.days, s.mastered ? 'yes' : 'no', s.top_error ? err(s.top_error) : '', s.last_at || '']);
+      rows.push([s.name, s.section, s.email, act(s.activity), lvl(s.level, s.activity), s.attempts, s.correct, s.last10_ok, s.last10_n, s.days, s.mastered ? 'yes' : 'no', s.top_error ? err(s.top_error) : '', s.last_at || '']);
     });
     return rows.map(function (r) { return r.map(function (c) { c = String(c == null ? '' : c); return /[",\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(','); }).join('\n');
   }

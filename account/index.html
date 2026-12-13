@@ -82,6 +82,7 @@
     (function () {
       var NAMES = { traintrack: 'Metric train track', 'traintrack-adv': 'Train track (advanced)', 'metric-games': 'Metric games' };
       var LEVELS = { easy: 'Level 1', medium: 'Level 2', hard: 'Level 3' };
+      function levelOf(r) { var n = LEVELS[r.level] || r.level; return r.activity === 'traintrack-adv' ? n.replace('Level', 'Part') : n; }   // the Advanced page has Parts
       var params = new URLSearchParams(location.search);
       var next = params.get('next') || '';
       if (next && !/^https?:\/\/(uwpbios202-debug\.github\.io|localhost:8101)\/101Labs\//.test(next)) next = '';
@@ -97,7 +98,7 @@
         el.className = '';
         el.innerHTML = '<table><thead><tr><th>Activity</th><th>Level</th><th>Checked</th><th>Correct</th><th>Current streak</th><th>Last</th></tr></thead><tbody>' +
           rows.map(function (r) {
-            return '<tr><td>' + esc(NAMES[r.activity] || r.activity) + '</td><td>' + esc(LEVELS[r.level] || r.level) + '</td><td>' + r.attempts +
+            return '<tr><td>' + esc(NAMES[r.activity] || r.activity) + '</td><td>' + esc(levelOf(r)) + '</td><td>' + r.attempts +
               '</td><td>' + r.correct + ' (' + Math.round(100 * r.correct / Math.max(1, r.attempts)) + '%)</td><td>' + r.streak + '</td><td>' + esc(when(r.last_at)) + '</td></tr>';
           }).join('') + '</tbody></table>';
       }
@@ -109,7 +110,7 @@
         el.innerHTML = '<table><thead><tr><th>Student</th><th>Section</th><th>Activity</th><th>Level</th><th>Checked</th><th>Correct</th><th>Last</th></tr></thead><tbody>' +
           rows.map(function (r) {
             return '<tr><td>' + esc(r.display_name) + '</td><td>' + esc(r.section) + '</td><td>' + esc(r.activity ? (NAMES[r.activity] || r.activity) : 'not started') +
-              '</td><td>' + esc(r.level ? (LEVELS[r.level] || r.level) : '') + '</td><td>' + r.attempts + '</td><td>' + r.correct + '</td><td>' + esc(when(r.last_at)) + '</td></tr>';
+              '</td><td>' + esc(r.level ? levelOf(r) : '') + '</td><td>' + r.attempts + '</td><td>' + r.correct + '</td><td>' + esc(when(r.last_at)) + '</td></tr>';
           }).join('') + '</tbody></table>';
       }
 
