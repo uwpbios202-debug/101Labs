@@ -615,6 +615,17 @@
             #matchGame .game-area, .falling-items-container, .ladder-container, .game-info { scroll-margin-top: 8px; }
             .bin { flex-basis: calc(16.66% - 6px); }
         }
+        /* Keyboard play: a clear ring around the spot that is selected */
+        .container :focus-visible { outline: none; box-shadow: 0 0 0 3px #1b1b1b, 0 0 0 6px #ffffff; }
+        .container .picked:focus-visible { outline: 4px solid #ffcc00; }
+        .skip-link { position: fixed; top: 8px; left: 8px; z-index: 10001; background: #fff; color: #016836; border: 3px solid #FFD100; }
+        .skip-link:not(:focus) { width: 1px; height: 1px; min-height: 0; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); }
+        .key-hint { display: none; margin-top: 12px; font-size: .9rem; opacity: .85; }
+        @media (hover: hover) and (pointer: fine) {
+            .key-hint { display: block; }
+            .bin { position: relative; }
+            .bin::before { content: attr(data-key); position: absolute; top: 3px; left: 7px; font-size: .75rem; font-weight: 400; opacity: .75; }
+        }
         button { min-height: 44px; }
         .prefix-item, .exponent-item { min-height: 44px; }
         /* Phones: during a game the Tables button sits beside the menu bar, not on top of the pieces */
@@ -714,6 +725,7 @@
 </head>
 
 <body>
+<button type="button" class="skip-link" id="skipLink">Skip to the games</button>
 <nav class="bios-nav">
   <div class="bios-nav-inner">
     <a href="/101Labs/index.html" class="bios-home">BIOS101</a>
@@ -733,37 +745,37 @@
             <p class="subtitle" style="text-align: center; margin: 5px 0;">Choose your learning adventure!</p>
 
         <div class="game-selection">
-            <div class="game-card" onclick="startGame('match')">
+            <div class="game-card" role="button" tabindex="0" onclick="startGame('match')">
                 <div class="game-icon">🧩</div>
                 <div class="game-title">Match Challenge</div>
                 <div class="game-desc">Match each prefix to its power of 10</div>
             </div>
 
-            <div class="game-card" onclick="startGame('speed')">
+            <div class="game-card" role="button" tabindex="0" onclick="startGame('speed')">
                 <div class="game-icon">⚡</div>
                 <div class="game-title">Speed Sort</div>
                 <div class="game-desc">Sort each falling prefix into its power of 10</div>
             </div>
 
-            <div class="game-card" onclick="startGame('memory')">
+            <div class="game-card" role="button" tabindex="0" onclick="startGame('memory')">
                 <div class="game-icon">🎴</div>
                 <div class="game-title">Memory Match</div>
                 <div class="game-desc">Find matching prefix/power pairs</div>
             </div>
 
-            <div class="game-card" onclick="startGame('ladder')">
+            <div class="game-card" role="button" tabindex="0" onclick="startGame('ladder')">
                 <div class="game-icon">📊</div>
                 <div class="game-title">Prefix Ladder</div>
                 <div class="game-desc">Arrange prefixes in correct order</div>
             </div>
 
-            <div class="game-card" onclick="startGame('words')">
+            <div class="game-card" role="button" tabindex="0" onclick="startGame('words')">
                 <div class="game-icon">🔤</div>
                 <div class="game-title">Word Challenge</div>
                 <div class="game-desc">Match full word names with prefixes</div>
             </div>
 
-            <div class="game-card" onclick="startGame('conversion')">
+            <div class="game-card" role="button" tabindex="0" onclick="startGame('conversion')">
                 <div class="game-icon">🔄</div>
                 <div class="game-title">Conversion Master</div>
                 <div class="game-desc">Solve metric conversion problems</div>
@@ -772,7 +784,7 @@
     </div>
 
     <div id="matchGame" class="game-screen">
-        <button class="back-btn" onclick="backToMenu()">←</button>
+        <button class="back-btn" aria-label="Back to the game menu" onclick="backToMenu()">←</button>
         <h1>Match Challenge</h1>
         <p class="subtitle">Tap a prefix, then tap its power of 10</p>
 
@@ -809,7 +821,7 @@
 
         <div class="match-area" id="matchArea"></div>
 
-        <div class="feedback" id="matchFeedback"></div>
+        <div class="feedback" id="matchFeedback" role="status" aria-live="polite"></div>
 
         <div class="controls">
             <button class="primary-btn" id="matchStartBtn">Start Game</button>
@@ -819,7 +831,7 @@
     </div>
 
     <div id="wordsGame" class="game-screen">
-        <button class="back-btn" onclick="backToMenu()">←</button>
+        <button class="back-btn" aria-label="Back to the game menu" onclick="backToMenu()">←</button>
         <h1>Word Challenge</h1>
         <p class="subtitle">Match full word names with metric prefixes</p>
 
@@ -851,7 +863,7 @@
             </div>
         </div>
 
-        <div class="feedback" id="wordsFeedback"></div>
+        <div class="feedback" id="wordsFeedback" role="status" aria-live="polite"></div>
         <div class="diagnosis" id="wordsDiagnosis" style="display:none"></div>
 
         <div class="controls">
@@ -862,7 +874,7 @@
     </div>
 
     <div id="speedGame" class="game-screen">
-        <button class="back-btn" onclick="backToMenu()">←</button>
+        <button class="back-btn" aria-label="Back to the game menu" onclick="backToMenu()">←</button>
         <h1>Speed Sort</h1>
         <p class="subtitle">Tap the power of 10 for the prefix with the yellow outline</p>
 
@@ -887,7 +899,9 @@
         <div class="bins-container" id="binsContainer">
         </div>
 
-        <div class="feedback" id="speedFeedback"></div>
+        <p class="key-hint">Keyboard: press 1 to 6 to pick a bin.</p>
+
+        <div class="feedback" id="speedFeedback" role="status" aria-live="polite"></div>
 
         <div class="controls">
             <button class="primary-btn" id="speedStartBtn">Start Game</button>
@@ -897,7 +911,7 @@
     </div>
 
     <div id="memoryGame" class="game-screen">
-        <button class="back-btn" onclick="backToMenu()">←</button>
+        <button class="back-btn" aria-label="Back to the game menu" onclick="backToMenu()">←</button>
         <h1>Memory Match</h1>
         <p class="subtitle">Find matching prefix/power pairs</p>
 
@@ -919,7 +933,7 @@
         <div class="memory-grid" id="memoryGrid">
         </div>
 
-        <div class="feedback" id="memoryFeedback"></div>
+        <div class="feedback" id="memoryFeedback" role="status" aria-live="polite"></div>
 
         <div class="controls">
             <button class="primary-btn" id="memoryStartBtn">Start Game</button>
@@ -929,7 +943,7 @@
     </div>
 
     <div id="ladderGame" class="game-screen">
-        <button class="back-btn" onclick="backToMenu()">←</button>
+        <button class="back-btn" aria-label="Back to the game menu" onclick="backToMenu()">←</button>
         <h1>Prefix Ladder</h1>
         <p class="subtitle">Tap the largest first, then the next largest</p>
 
@@ -954,7 +968,7 @@
         <div class="ladder-items" id="ladderItems">
         </div>
 
-        <div class="feedback" id="ladderFeedback"></div>
+        <div class="feedback" id="ladderFeedback" role="status" aria-live="polite"></div>
 
         <div class="controls">
             <button class="primary-btn" id="ladderStartBtn">Start Game</button>
@@ -964,7 +978,7 @@
     </div>
 
     <div id="conversionGame" class="game-screen">
-        <button class="back-btn" onclick="backToMenu()">←</button>
+        <button class="back-btn" aria-label="Back to the game menu" onclick="backToMenu()">←</button>
         <h1>Conversion Master</h1>
         <p class="subtitle">Solve metric conversion problems</p>
 
@@ -1002,7 +1016,7 @@
             </div>
         </div>
 
-        <div class="feedback" id="conversionFeedback"></div>
+        <div class="feedback" id="conversionFeedback" role="status" aria-live="polite"></div>
         <div class="diagnosis" id="conversionDiagnosis" style="display:none"></div>
 
         <div class="controls">
@@ -1152,6 +1166,12 @@
             drawMastery('words');
             if (window.BIOS101 && BIOS101.mountBar) BIOS101.mountBar();
             if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+            document.addEventListener('keydown', handleKeys);
+            // Past the long top menu: to the game cards, or to the open game
+            document.getElementById('skipLink').addEventListener('click', () => {
+                document.querySelector('.game-screen.open .back-btn, #gameSelection:not([style*="none"]) .game-card').focus();
+            });
+            document.addEventListener('pointerdown', () => { usingKeys = false; }, true);
             window.addEventListener('popstate', showFromAddress);
             showFromAddress();
         }
@@ -1212,6 +1232,58 @@
             });
         }
 
+        // ---- Keyboard play: Tab or arrow keys move, Enter or Space presses, 1 to 6 pick a Speed Sort bin ----
+        const PRESSABLE = '.game-card, .prefix-item, .exponent-item, .match-slot, .memory-card, .ladder-item, .ladder-slot, .bin, .word-option';
+        let usingKeys = false; // focus is only moved for students who are using the keyboard
+
+        function makePressable(el, label) {
+            el.setAttribute('role', 'button');
+            el.tabIndex = 0;
+            if (label) el.setAttribute('aria-label', label);
+        }
+        const powerLabel = power => '10 to the power ' + power;
+
+        function moveFocus(target) {
+            const el = typeof target === 'string' ? document.querySelector(target) : target;
+            if (usingKeys && el) el.focus();
+        }
+
+        // The nearest pressable spot in the direction of the arrow key
+        function nextInDirection(from, key) {
+            const a = from.getBoundingClientRect(), ax = a.x + a.width / 2, ay = a.y + a.height / 2;
+            const across = key === 'ArrowLeft' || key === 'ArrowRight', sign = key === 'ArrowLeft' || key === 'ArrowUp' ? -1 : 1;
+            let best = null, bestScore = Infinity;
+            document.querySelectorAll(PRESSABLE).forEach(el => {
+                if (el === from || el.tabIndex < 0 || !el.offsetParent || el.classList.contains('used')) return;
+                const b = el.getBoundingClientRect(), dx = b.x + b.width / 2 - ax, dy = b.y + b.height / 2 - ay;
+                const ahead = sign * (across ? dx : dy), aside = Math.abs(across ? dy : dx);
+                if (ahead <= 4) return;
+                const score = ahead + 3 * aside;
+                if (score < bestScore) { bestScore = score; best = el; }
+            });
+            return best;
+        }
+
+        function handleKeys(e) {
+            usingKeys = true;
+            if (e.ctrlKey || e.altKey || e.metaKey) return;
+            const tablesOpen = e.target.closest && e.target.closest('#b101-rt-back');
+            if (/^[1-6]$/.test(e.key) && speedState.isPlaying && !e.repeat && !tablesOpen) {
+                const bin = document.querySelector(`.bin[data-key="${e.key}"]`);
+                if (bin) bin.click();
+                return;
+            }
+            const spot = e.target.closest && e.target.closest(PRESSABLE);
+            if (!spot) return;
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                if (!e.repeat) spot.click();
+            } else if (/^Arrow/.test(e.key)) {
+                e.preventDefault();
+                moveFocus(nextInDirection(spot, e.key));
+            }
+        }
+
         // Navigation functions
         // Each open game has its own address (MetricGames.html#memory), so the Back button returns to the menu
         const GAMES = ['match', 'speed', 'memory', 'ladder', 'words', 'conversion'];
@@ -1261,6 +1333,7 @@
             });
             document.body.classList.add('in-game');
             window.scrollTo(0, 0);
+            moveFocus('#' + gameType + 'StartBtn');
             if (gameType === 'conversion' || gameType === 'words') {
                 drawMastery(gameType);
                 syncMastery(gameType);
@@ -1268,6 +1341,7 @@
         }
 
         function showMenu() {
+            const last = document.querySelector('.game-screen.open');
             // Hide all game screens
             document.querySelectorAll('.game-screen').forEach(screen => {
                 screen.style.display = 'none';
@@ -1286,6 +1360,7 @@
             resetConversionGame();
             document.body.classList.remove('in-game');
             window.scrollTo(0, 0);
+            if (last) moveFocus(`.game-card[onclick*="'${last.id.replace('Game', '')}'"]`);
         }
 
         // Scroll the play area into view when a game starts and part of it is off screen
@@ -1311,6 +1386,8 @@
             // Set up current level
             setupMatchLevel();
             showPlayArea(document.querySelector('#matchGame .game-area'));
+
+            moveFocus('#prefixesList .prefix-item');
 
             // Start the timer
             startMatchTimer();
@@ -1373,6 +1450,7 @@
             item.addEventListener('dragstart', handleDragStart);
             item.addEventListener('dragend', handleDragEnd);
             item.addEventListener('click', () => tapMatchPiece(item));
+            makePressable(item, type === 'exponent' ? powerLabel(power) : '');
 
             return item;
         }
@@ -1455,6 +1533,10 @@
             s.prefix = s.exponent = null;
             slot.style.borderColor = slot.style.background = '';
             slot.innerHTML = '';
+            slot.tabIndex = -1;
+            slot.removeAttribute('role');
+            slot.removeAttribute('aria-label');
+            moveFocus('#prefixesList .prefix-item:not(.used)');
             checkForMatches();
         }
 
@@ -1473,6 +1555,8 @@
             matchPieceElement(data).classList.add('used');
             pickMatchPiece(null);
             updateSlotDisplay(slot, slotIndex);
+            moveFocus('#prefixesList .prefix-item:not(.used)');
+            if (!document.querySelector('#prefixesList .prefix-item:not(.used)')) moveFocus('.match-slot[tabindex="0"]');
             checkForMatches();
         }
 
@@ -1504,6 +1588,12 @@
             }
 
             slot.innerHTML = content;
+
+            // Only a box with pieces to take back can be reached with the keyboard
+            const right = slotData.prefix && slotData.exponent && slotData.prefix.power === slotData.exponent.power;
+            const names = [slotData.prefix && slotData.prefix.text, slotData.exponent && powerLabel(slotData.exponent.power)].filter(Boolean).join(' and ');
+            makePressable(slot, names + (right ? ', correct' : '. Press to take back.'));
+            if (right) { slot.removeAttribute('role'); slot.tabIndex = -1; }
         }
 
         function checkForMatches() {
@@ -1560,6 +1650,7 @@
             document.getElementById('matchFeedback').className = "feedback correct";
 
             document.getElementById('matchNextBtn').style.display = 'block';
+            moveFocus('#matchNextBtn');
 
             updateMatchDisplay();
         }
@@ -1593,6 +1684,7 @@
             document.getElementById('matchFeedback').textContent = "Time's up! Try again.";
             document.getElementById('matchFeedback').className = "feedback incorrect";
             document.getElementById('matchStartBtn').disabled = false;
+            moveFocus('#matchStartBtn');
         }
 
         function resetMatchGame() {
@@ -1662,6 +1754,8 @@
                 ? 'Which choice means "One", a unit with no prefix?' : `What is the prefix for "${randomPrefix.word}"?`;
 
             const optionsContainer = document.getElementById('wordOptions');
+            const here = document.activeElement;
+            const takeFocus = here === document.body || here.id === 'wordsStartBtn' || optionsContainer.contains(here);
             optionsContainer.innerHTML = '';
 
             options.forEach(option => {
@@ -1669,6 +1763,7 @@
                 optionElement.className = 'word-option';
                 optionElement.textContent = option.prefix;
                 optionElement.addEventListener('click', () => checkWordAnswer(option));
+                makePressable(optionElement);
                 optionsContainer.appendChild(optionElement);
             });
 
@@ -1678,6 +1773,7 @@
             wd.style.display = 'none';
             wd.innerHTML = '';
             resetConfidence('wconf', 'wordsConfBox');
+            if (takeFocus) moveFocus('input[name=wconf]');
         }
 
         function checkWordAnswer(selectedPrefix) {
@@ -1691,6 +1787,10 @@
                 document.getElementById('wordsFeedback').className = 'feedback incorrect';
                 return;
             }
+
+            // One answer per question, by keyboard as well as by tap
+            if (wordsState.answered === wordsState.currentQuestion) return;
+            wordsState.answered = wordsState.currentQuestion;
 
             const correct = selectedPrefix.prefix === wordsState.currentQuestion.correctPrefix.prefix;
             const options = document.querySelectorAll('.word-option');
@@ -1760,6 +1860,7 @@
             updateWordsDisplay();
             document.getElementById('wordsFeedback').textContent = `Game Over! Final Score: ${wordsState.score}`;
             document.getElementById('wordsStartBtn').disabled = false;
+            moveFocus('#wordsStartBtn');
         }
 
         function resetWordsGame() {
@@ -1811,6 +1912,7 @@
 
             // Start spawning items
             startSpeedSpawning();
+            moveFocus('.bin');
         }
 
         function setupSpeedBins() {
@@ -1828,6 +1930,8 @@
                 bin.innerHTML = `<span>10${formatPower(power)}</span>`;
                 bin.dataset.power = power;
                 bin.dataset.type = 'exponent';
+                bin.dataset.key = binsContainer.children.length + 1;
+                makePressable(bin, powerLabel(power));
 
                 bin.addEventListener('dragover', function (e) {
                     e.preventDefault();
@@ -1981,6 +2085,7 @@
             updateSpeedDisplay();
             document.getElementById('speedFeedback').textContent = `Game Over! Final Score: ${speedState.score}`;
             document.getElementById('speedStartBtn').disabled = false;
+            moveFocus('#speedStartBtn');
         }
 
         function resetSpeedGame() {
@@ -2036,6 +2141,7 @@
 
             // Set up the memory grid
             setupMemoryGrid();
+            moveFocus('.memory-card');
         }
 
         function setupMemoryGrid() {
@@ -2076,6 +2182,7 @@
                 cardElement.textContent = '?';
 
                 cardElement.addEventListener('click', () => flipMemoryCard(index));
+                makePressable(cardElement, `Card ${index + 1}, face down`);
 
                 grid.appendChild(cardElement);
             });
@@ -2103,6 +2210,8 @@
             cardElement.classList.add('flipped');
             // FIX: Changed textContent to innerHTML to render superscripts correctly
             cardElement.innerHTML = `<span>${card.content}</span>`;
+            const face = `Card ${index + 1}, ${card.type === 'prefix' ? card.content : powerLabel(card.power)}`;
+            cardElement.setAttribute('aria-label', face);
 
             // Add to flipped cards
             memoryState.flippedCards.push(index);
@@ -2122,6 +2231,7 @@
                         memoryState.flippedCards.forEach(cardIndex => {
                             const matchedCard = document.querySelector(`.memory-card[data-index="${cardIndex}"]`);
                             matchedCard.classList.add('matched');
+                            matchedCard.setAttribute('aria-label', matchedCard.getAttribute('aria-label') + ', matched');
                             memoryState.cards[cardIndex].matched = true;
                         });
 
@@ -2140,6 +2250,7 @@
                             const flippedCard = document.querySelector(`.memory-card[data-index="${cardIndex}"]`);
                             flippedCard.classList.remove('flipped');
                             flippedCard.textContent = '?';
+                            flippedCard.setAttribute('aria-label', `Card ${cardIndex + 1}, face down`);
                         });
 
                         memoryState.flippedCards = [];
@@ -2157,6 +2268,7 @@
             document.getElementById('memoryFeedback').className = 'feedback correct';
 
             document.getElementById('memoryNextBtn').style.display = 'block';
+            moveFocus('#memoryNextBtn');
 
             updateMemoryDisplay();
         }
@@ -2271,8 +2383,10 @@
                     if (i !== -1) placeLadder(container.children[i], { power: prefix.power, prefix: prefix.prefix });
                 });
 
+                makePressable(item);
                 itemsContainer.appendChild(item);
             });
+            moveFocus('.ladder-item');
         }
 
         function handleLadderDrop(e, slot) {
@@ -2299,6 +2413,8 @@
             s.power = data.power;
             slot.textContent = data.prefix;
             ladderPiece(data.power).classList.add('used');
+            makePressable(slot, `Rung ${Number(slot.dataset.index) + 1}: ${data.prefix}. Press to take back.`);
+            moveFocus(document.querySelector('.ladder-item:not(.used)') || '.ladder-slot');
             ladderMessage('');
             checkLadderCompletion();
         }
@@ -2311,6 +2427,11 @@
             s.prefix = null;
             s.power = '';
             slot.textContent = '';
+            slot.tabIndex = -1;
+            slot.removeAttribute('role');
+            slot.removeAttribute('aria-label');
+            // Stay on the rungs while there are more to take back
+            moveFocus(document.querySelector('.ladder-slot[tabindex="0"]') || '.ladder-item');
             ladderMessage('');
         }
 
@@ -2349,6 +2470,7 @@
             document.getElementById('ladderFeedback').className = "feedback correct";
 
             document.getElementById('ladderNextBtn').style.display = 'block';
+            moveFocus('#ladderNextBtn');
 
             updateLadderDisplay();
         }
@@ -2370,6 +2492,7 @@
             document.getElementById('ladderFeedback').textContent = "Time's up! Try again.";
             document.getElementById('ladderFeedback').className = "feedback incorrect";
             document.getElementById('ladderStartBtn').disabled = false;
+            moveFocus('#ladderStartBtn');
         }
 
         function resetLadderGame() {
@@ -2587,6 +2710,7 @@
             updateConversionDisplay();
             document.getElementById('conversionFeedback').textContent = `Game Over! Final Score: ${conversionState.score}`;
             document.getElementById('conversionStartBtn').disabled = false;
+            moveFocus('#conversionStartBtn');
         }
 
         function resetConversionGame() {
