@@ -76,7 +76,27 @@ h1 { color:var(--green); font-size:1.35rem; margin:4px 0; }
   main.p2 #left { position:sticky; top:64px; }
   main.p2 .box { max-height:none; }
 }
-@media (max-width:360px) { main { padding:8px 5px 24px; } .row button { font-size:.86rem; } }
+/* Phones: tighter spacing so the track, the message and the tables share one screen. Tap targets stay 44px. */
+@media (max-width:600px) {
+  main { padding:5px 6px 12px; }
+  main.play h1, main.play .ask { display:none; }          /* the top right of the track is the question */
+  .card { padding:8px 10px; margin:5px 0; }
+  .play .card { padding:5px; }
+  .rail { height:25px; margin:0 4px 2px; }
+  .rail .train { font-size:1.2rem; } .rail .stop { font-size:1.1rem; }
+  .track { max-width:none; font-size:1.15rem; }
+  .track > div { min-height:38px; padding:3px 4px; }
+  .track .d { min-height:30px; font-size:1rem; }
+  .say { min-height:4.9em; margin:5px 0; padding:4px 10px; font-size:.92rem; line-height:1.35; }
+  .tabs { gap:5px; }
+  .tab { padding:3px; } .tab h2 { margin:0 0 1px; font-size:.9rem; line-height:1.3; }
+  .row { margin:1px 0; }
+  .how { margin:4px 0 6px; } .how li { margin:3px 0; }
+  .box { max-height:max(300px, calc(100dvh - 258px)); }
+  .box.in { max-height:max(260px, calc(100dvh - 308px)); } /* leaves room for the Show the whole page button */
+  .whole { margin-top:4px; min-height:44px; padding:6px; }
+}
+@media (max-width:360px) { main { padding:4px 4px 10px; } .row button { font-size:.86rem; } }
 @media (prefers-reduced-motion:reduce) { .page, .rail .train { transition:none; } }
 </style>
 </head>
@@ -137,7 +157,7 @@ h1 { color:var(--green); font-size:1.35rem; margin:4px 0; }
 
   function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function ten(e) { return '1x10<sup>' + e + '</sup>'; }
-  function show(id) { ['start', 'game', 'end'].forEach(function (s) { $(s).classList.toggle('hide', s !== id); }); }
+  function show(id) { $('main').classList.toggle('play', id === 'game'); ['start', 'game', 'end'].forEach(function (s) { $(s).classList.toggle('hide', s !== id); }); }
 
   // A question: side 'dir' = the 1 is next to a prefix unit; 'ind' = the 1 is next to the base unit.
   function deck() {
@@ -176,7 +196,7 @@ h1 { color:var(--green); font-size:1.35rem; margin:4px 0; }
     pg.classList.toggle('direct', direct); pg.classList.toggle('zoom', !!side && !direct);
     pg.style.width = side && !direct ? PW / c[1] * 100 + '%' : '100%';
     pg.style.marginLeft = side && !direct ? -c[0] / c[1] * 100 + '%' : '0';
-    $('whole').classList.toggle('hide', !side || direct);
+    $('whole').classList.toggle('hide', !side || direct); $('box').classList.toggle('in', !!side && !direct);
     $('box').scrollTop = 0;
   }
   function pickSide(btn) {
