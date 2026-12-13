@@ -224,10 +224,15 @@ details.drop .howto-jump { margin: 8px 0 4px; font-weight: 700; }
         <li><strong>Find each <span class="one1">1</span></strong> in the conversion tables. Fill the ? box.<br>Part 3: for cm³ and m³, use <strong>🧪 Volume facts</strong>.</li>
         <li><strong>Cancel.</strong> Tap a unit that is on both tracks.</li>
         <li><strong>Move each power of ten up.</strong> Flip its sign. Add the exponents.</li>
+        <li><strong>Check the size.</strong> Compare the units. The rule is below.</li>
         <li><strong>Write the answer two ways.</strong> Then check.</li>
       </ol>
       <p>Does a unit stay the same? Skip its step.</p>
       <p><strong>Pattern:</strong> a top unit cancels on the bottom. A bottom unit cancels on the top.</p>
+      <p><strong>Size check:</strong> the top and the bottom work in opposite ways.</p>
+      <p><span class="tt-top">Top</span> smaller unit = <strong>bigger</strong> number.<br>1 g/L = 1000 mg/L. You need more mg.</p>
+      <p><span class="tt-bottom">Bottom</span> smaller unit = <strong>smaller</strong> number.<br>1 g/L = 0.001 g/mL. Less fits in a mL.</p>
+      <p>Compare the <strong>units</strong>, not your exponent. If a sign is wrong, the exponent is wrong too.</p>
     </div>
   </details>
   <details class="drop" id="v-part3">
@@ -303,6 +308,7 @@ details.drop .howto-jump { margin: 8px 0 4px; font-weight: 700; }
 
   <section class="card">
     <p class="lab">Step 3: Write the answer two ways</p>
+    <div id="size-check"></div>
     <div class="ans"><label for="ans-sci">Scientific</label><input id="ans-sci" placeholder="e.g. 1.5e5" autocomplete="off" autocapitalize="off" spellcheck="false"><span class="tu"></span></div>
     <div class="ans"><label for="ans-dec">Decimal</label><input id="ans-dec" placeholder="e.g. 150000" autocomplete="off" inputmode="decimal"><span class="tu"></span></div>
     <fieldset id="confidence-box"><legend>Before you check: how sure are you?</legend>
@@ -334,6 +340,7 @@ details.drop .howto-jump { margin: 8px 0 4px; font-weight: 700; }
 </main>
 
 <script src="../../shared/bios101-mastery.js"></script>
+<script src="../../shared/bios101-size.js"></script>
 <script>window.BIOS101_NO_TABLES_BUTTON = true;</script>
 <script src="../../shared/bios101-reftables.js"></script>
 <script>
@@ -342,7 +349,7 @@ details.drop .howto-jump { margin: 8px 0 4px; font-weight: 700; }
   var $ = function (id) { return document.getElementById(id); };
   var TOOL = 'traintrack-adv', LABEL = { easy: 'Part 1', medium: 'Part 2', hard: 'Part 3' };
   var PRE = { k: 3, '': 0, d: -1, c: -2, m: -3, 'µ': -6, n: -9 };
-  var level = 'easy', kind = 'concentration', P = null, verified = false, saved = false, cur = 0;
+  var level = 'easy', kind = 'concentration', P = null, verified = false, saved = false, cur = 0, size = null;
 
   /* ---------- units ---------- */
   function norm(s) {
@@ -446,6 +453,10 @@ details.drop .howto-jump { margin: 8px 0 4px; font-weight: 700; }
     if (/µ/.test(u)) tip.push('Type <strong>u</strong> for µ.');
     if (/cm³/.test(u)) tip.push('Type <strong>cm3</strong> for cm³.'); else if (/m³/.test(u)) tip.push('Type <strong>m3</strong> for m³.');
     $('type-tip').innerHTML = tip.join('<br>');
+    size = BIOS101Size.mount($('size-check'), P.want.map(function (w) {
+      var top = w.part === 'top', a = top ? P.st : P.sb, b = top ? P.tt : P.tb;
+      return { from: a, to: b, fromExp: info(a).exp, toExp: info(b).exp, where: w.part };
+    }), { same: true, show: esc(P.val) + ' ' + P.st + '/' + P.sb + ' → ' + P.tt + '/' + P.tb });
     wire(); showLeft();
   }
   function say(id, text, cls) { $(id).innerHTML = text; $(id).className = 'note ' + (cls || ''); }
@@ -555,6 +566,7 @@ details.drop .howto-jump { margin: 8px 0 4px; font-weight: 700; }
     for (i = 0; i < m.cells.length; i++) { c = m.cells[i]; if ($('f' + c.i).value === '' || +$('f' + c.i).value !== -c.w.x) return 'Step 2: move ' + pow(c.w.x) + ' up. ' + (c.w.x === 0 ? 'Zero has no sign to flip. Type 0 in box ' : 'Flip its sign and type it in box ') + c.i + '.'; }
     if (norm($('e-top').value) !== P.tt || norm($('e-bot').value) !== P.tb) return 'Step 2: type the two units that are left. One on the top track, one on the bottom track.';
     if (!verified) return 'Tap 1. Verify Setup &amp; Signs.';
+    if (!size.done) return 'Step 3: do the size check. Does the number get bigger or smaller?';
     return 'Step 3: add the exponents. Then write the answer two ways.';
   }
 
@@ -609,7 +621,7 @@ details.drop .howto-jump { margin: 8px 0 4px; font-weight: 700; }
   function reason(type, k) {
     var way = P.N > 0 ? 'The exponent is positive, so move the decimal point ' + P.N + ' places to the right.' : P.N < 0 ? 'The exponent is negative, so move the decimal point ' + -P.N + ' places to the left.' : 'The exponents add up to 0, and ' + pow(0) + ' = 1. The number stays the same.';
     if (type === 'format_mismatch') return 'Your two answers are not the same number. One of them is right. ' + way;
-    if (type === 'direction') return 'The decimal point went the wrong way. ' + way;
+    if (type === 'direction') return 'The decimal point went the wrong way. In the size check, the number gets ' + size.right + '. ' + way;
     if (type === 'no_conversion') return 'That is the number you started with. ' + way;
     if (type === 'off_by_one' || type === 'power_slip') return 'Your answer is off by ' + Math.abs(k) + ' decimal place' + (Math.abs(k) === 1 ? '' : 's') + '. ' + way;
     if (type === 'digits') return 'The power of ten is right. The digits changed. Copy the starting number again: ' + P.val + '.';
@@ -627,6 +639,7 @@ details.drop .howto-jump { margin: 8px 0 4px; font-weight: 700; }
     if (!isExp($('ans-sci').value) && P.N !== 0) { mark('ans-sci', false); say('check-status', 'The scientific box needs a power of ten. Type it like 1.5e5 or 1.5 x 10^5.', 'warn'); return; }
     var first = parseFloat($('ans-sci').value.replace(/[,\s]/g, '').split(/[ex×*·]/i)[0]);
     if (isExp($('ans-sci').value) && (first < 1 || first >= 10)) { mark('ans-sci', false); say('check-status', 'The first number in the scientific box must be 1 or more, and less than 10. Type it like 1.5e5.', 'warn'); return; }
+    if (!size.done) { size.need(); say('check-status', 'Do the size check first: does the number get bigger, get smaller, or stay the same?', 'warn'); return; }
     var conf = document.querySelector('input[name=conf]:checked');
     if (!conf) { $('confidence-box').className = 'need'; say('check-status', 'Choose how sure you are first.', 'warn'); return; }
     $('confidence-box').className = '';

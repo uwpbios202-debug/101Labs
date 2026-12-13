@@ -903,6 +903,9 @@
                         <figcaption>-9 moved up becomes +9. The bottom track is now empty.</figcaption>
                     </figure>
                 </li>
+                <li><strong>Check the size.</strong> Compare the two units.
+                    <br>Smaller unit = bigger number.<br>1 m = 100 cm
+                    <br>Bigger unit = smaller number.<br>1 m = 0.001 km</li>
                 <li>Type the answer in scientific and decimal notation.</li>
                 <li>Tap <strong>Verify Setup &amp; Signs</strong>.</li>
                 <li>Tap <strong>Check Final Answer</strong>.</li>
@@ -1266,6 +1269,8 @@
                     </div>
                 </div>
 
+                <div id="size-check"></div>
+
                 <div class="result-row">
                     <label class="result-label">Calculated (Scientific):</label>
                     <div class="result-input-wrapper">
@@ -1299,6 +1304,7 @@
     </div>
 
     <script src="../../shared/bios101-mastery.js"></script>
+    <script src="../../shared/bios101-size.js"></script>
     <script>window.BIOS101_NO_TABLES_BUTTON = true;</script>
     <script src="../../shared/bios101-reftables.js"></script>
     <script>
@@ -1314,6 +1320,7 @@
         let currentSolution = null;   // set only after the setup is verified
         let trueAnswer = null;        // computed from the real prefixes, never from what the student typed
         let currentProblem = null;    // { startVal, startUnit, targetUnit, base }
+        let sizeCheck = null;         // "does the number get bigger or smaller?" (shared/bios101-size.js); not counted
         let attemptSaved = false;     // only the first final check of each problem is saved
         let targetUnit = "";
         let currentDifficulty = "easy";
@@ -1578,6 +1585,8 @@
             trueAnswer = parseFloat(startVal) * Math.pow(10, startPre.exp - endPre.exp);
             currentProblem = { startVal: startVal, startUnit: startUnitStr, targetUnit: targetUnit, base: base, startSym: startPre.sym, endSym: endPre.sym, startExp: startPre.exp, endExp: endPre.exp };
 
+            sizeCheck = BIOS101Size.mount(document.getElementById('size-check'), [{ from: startUnitStr, to: targetUnit, fromExp: startPre.exp, toExp: endPre.exp }], { show: `${startVal} ${startUnitStr} → ${targetUnit}` });
+
             // UI Text
             document.getElementById('problem-text').innerHTML = `Convert <strong>${startVal} ${startUnitStr}</strong> to <strong>${targetUnit}</strong>`;
             const twoStep = document.getElementById('two-step');
@@ -1779,6 +1788,13 @@
             }
             const first = parseFloat(sciInput.value.replace(/[,\s]/g, '').split(/[ex×*·]/i)[0]);
             if (first < 1 || first >= 10) return notYet(sciInput, "The first number in the scientific box must be 1 or more, and less than 10. Type it like 1.5e5.");
+
+            if (!sizeCheck.done) {
+                sizeCheck.need();
+                status.textContent = "Do the size check first: does the number get bigger or smaller?";
+                status.style.color = "#e74c3c";
+                return;
+            }
 
             // Calibration: the student commits to how sure they are before seeing the result
             const confEl = document.querySelector('input[name=conf]:checked');
