@@ -458,6 +458,28 @@
                 display: none;
             }
         }
+
+        /* Only the BIOS101 bar sticks; the title and step links scroll away */
+        body { padding-top: 0; }
+        header { position: static; }
+        nav:not(.bios-nav) { position: static; }
+        nav.bios-nav { padding: 0; box-shadow: none; }
+        .bios-nav button { margin: 0; }
+        section { scroll-margin-top: 70px; }
+        section:not(.locked-section) > .locked-overlay { display: none; }
+        .header-content a, .nav-container a { display: inline-flex; align-items: center; min-height: 44px; }
+        main button { min-height: 44px; }
+        .sketch-canvas { touch-action: none; }
+        .color-picker { margin: 0; }
+        .color-btn { width: 44px; height: 44px; padding: 0; margin: 0; }
+        .color-btn:focus-visible { outline: 3px solid var(--uwp-blue); outline-offset: 2px; }
+        .label-list { margin: 0 0 1rem 1.5rem; }
+        @media (max-width: 768px) {
+            body { padding-top: 0; }
+            .nav-container { gap: 0 1rem; }
+            .hero-card, .emphasis-box, .equation-box { padding: 1rem; }
+            .panel { padding: 1rem; }
+        }
     </style>
 <style>
 .bios-nav {
@@ -559,7 +581,7 @@
             <a href="in-lab.html" style="color: white; text-decoration: none; font-weight: 600; font-size: 1rem;">← Back
                 to Lab</a>
             <h3 style="color: white; margin: 0; flex-grow: 1; text-align: center;">Seeing & Sizing the Invisible!</h3>
-            <div style="width: 120px;"></div> <!-- Spacer for balance -->
+            <button type="button" id="startOver" class="secondary" style="margin: 0;">Start over</button>
         </div>
     </header>
 
@@ -601,7 +623,7 @@
                     <ol>
                         <li>Prepare a quality wet mount of <em>Anabaena</em> that produces clear images at 40×.</li>
                         <li>Accurately count the number of cells across the field diameter.</li>
-                        <li>Write the sizing equation from memory using proper abbreviations (L = FD / N).</li>
+                        <li>Write the sizing equation from memory using proper abbreviations.</li>
                         <li>Calculate cell size with correct units and significant figures.</li>
                         <li>Evaluate your result against known biological data for prokaryotic cells.</li>
                     </ol>
@@ -657,13 +679,13 @@
                     <li>Obtain a clean slide and coverslip</li>
                     <li>Locate the <em>Anabaena</em> culture (freshwater, green)</li>
                     <li>Place 2-3 drops of culture on the slide</li>
-                    <li>Gently place coverslip at 45° angle to avoid bubbles</li>
+                    <li>Hold the coverslip at a 45 degree angle and touch the edge of the water before letting go</li>
                     <li>Blot excess liquid with paper towel</li>
                 </ol>
 
                 <h3>Microscope Setup</h3>
                 <ol style="margin-left: 2rem; line-height: 2;">
-                    <li>Start with 10× objective (scanning power)</li>
+                    <li>Start by using the 10X lens to look for these thin light green filaments</li>
                     <li>Adjust iris diaphragm to reduce light (filaments are pale green)</li>
                     <li>Locate separated filaments (avoid clumps)</li>
                     <li>Center your specimen</li>
@@ -678,24 +700,23 @@
                 <div class="canvas-controls">
                     <button id="clearCanvas">Clear Canvas</button>
                     <div class="color-picker">
-                        <div class="color-btn active" data-color="#016836" style="background-color: #016836;"
-                            title="Green"></div>
-                        <div class="color-btn" data-color="#000000" style="background-color: #000000;" title="Black">
-                        </div>
-                        <div class="color-btn" data-color="#105877" style="background-color: #105877;" title="Blue">
-                        </div>
-                        <div class="color-btn" data-color="#FABA31" style="background-color: #FABA31;" title="Yellow">
-                        </div>
+                        <button type="button" class="color-btn active" data-color="#016836" style="background-color: #016836;" aria-label="Green"></button>
+                        <button type="button" class="color-btn" data-color="#000000" style="background-color: #000000;" aria-label="Black"></button>
+                        <button type="button" class="color-btn" data-color="#105877" style="background-color: #105877;" aria-label="Blue"></button>
+                        <button type="button" class="color-btn" data-color="#FABA31" style="background-color: #FABA31;" aria-label="Yellow"></button>
                     </div>
                 </div>
 
                 <canvas id="sketchCanvas" class="sketch-canvas"></canvas>
 
                 <div class="input-field" style="margin-top: 1.5rem;">
-                    <label for="sketchLabels">Required labels (type each on a new line):</label>
-                    <textarea id="sketchLabels"
-                        placeholder="Example:&#10;- Filament chain&#10;- Individual photosynthetic cell&#10;- Heterocyst (if visible)&#10;- Cell wall boundaries"></textarea>
-                    <p class="help-text">List all structures you can identify in your sketch</p>
+                    <label for="sketchLabels">Label your sketch. Type the three labels here:</label>
+                    <ul class="label-list">
+                        <li>filament of cells (use a bracket to show length)</li>
+                        <li>one individual photosynthetic cell</li>
+                        <li>heterocyst cell</li>
+                    </ul>
+                    <textarea id="sketchLabels" placeholder="One label on each line"></textarea>
                 </div>
 
                 <button id="completeObservation">Confirm Observation Complete</button>
@@ -717,7 +738,7 @@
                 <div class="input-field">
                     <label for="fieldDiameter">What is the field diameter at 40× magnification? (in mm)</label>
                     <input type="number" id="fieldDiameter" step="0.01" min="0" placeholder="Enter measurement in mm">
-                    <p class="help-text">Measure using the ruler overlay or use the provided field diameter chart</p>
+                    <p class="help-text">Type it from memory. It is one of your three numbers from <a href="01_FieldDiameter.html">Field Diameter</a>.</p>
                 </div>
 
                 <h3>Cell Count Measurement</h3>
@@ -728,11 +749,22 @@
                         Anabaena filaments under microscope</p>
                 </div>
 
+                <p><strong>Short-cut for tiny cells:</strong></p>
+                <ol class="label-list">
+                    <li>Find a filament of cells that is approximately ½ of the diameter.</li>
+                    <li>Carefully count the number of cells.</li>
+                    <li>Multiply this number by two.</li>
+                </ol>
+
                 <div class="input-field">
-                    <label for="cellCount">How many <em>Anabaena</em> cells fit across the field diameter?</label>
-                    <input type="number" id="cellCount" step="0.5" min="0" placeholder="Enter your count">
-                    <p class="help-text">Strategy: Find a filament approximately ½ the diameter, count cells, then
-                        multiply by 2</p>
+                    <label for="halfCount">Cells counted in ½ of the diameter:</label>
+                    <input type="number" id="halfCount" step="1" min="0" placeholder="Your count">
+                    <p class="help-text">Leave this empty if you counted across the entire diameter.</p>
+                </div>
+
+                <div class="input-field">
+                    <label for="cellCount">How many <em>Anabaena</em> cells fit across the entire diameter?</label>
+                    <input type="number" id="cellCount" step="0.5" min="0" placeholder="Total number of cells">
                 </div>
 
                 <div class="input-field">
@@ -770,7 +802,7 @@
 
                     <div class="input-field">
                         <label for="equationAbbrev">Write the equation using abbreviations only (no numbers):</label>
-                        <input type="text" id="equationAbbrev" placeholder="Example format: L = FD / N">
+                        <input type="text" id="equationAbbrev" placeholder="L = ?">
                     </div>
 
                     <button class="check" id="checkEquation">Check My Equation</button>
@@ -784,7 +816,7 @@
                     <div class="input-field">
                         <label for="equationSubstituted">Write the equation with your values substituted (include
                             units):</label>
-                        <input type="text" id="equationSubstituted" placeholder="Example: L = 0.50 mm / 25 cells">
+                        <input type="text" id="equationSubstituted" placeholder="L = ___ mm / ___ cells">
                     </div>
                 </div>
 
@@ -793,12 +825,12 @@
 
                     <div class="input-field">
                         <label for="cellSizeMM">Cell size in millimeters (show all decimals):</label>
-                        <input type="text" id="cellSizeMM" placeholder="0.0000 mm">
+                        <input type="text" id="cellSizeMM" placeholder="mm">
                     </div>
 
                     <div class="input-field">
                         <label for="cellSizeUM">Cell size converted to micrometers (μm):</label>
-                        <input type="text" id="cellSizeUM" placeholder="0.00 μm">
+                        <input type="text" id="cellSizeUM" placeholder="μm">
                         <p class="help-text">Remember: 1 mm = 1000 μm</p>
                     </div>
 
@@ -887,7 +919,7 @@
                 </div>
 
                 <div class="input-field">
-                    <label for="equation Importance">Why is it important to write equations with abbreviations before
+                    <label for="equationImportance">Why is it important to write equations with abbreviations before
                         substituting numbers?</label>
                     <textarea id="equationImportance"></textarea>
                 </div>
@@ -902,8 +934,7 @@
                     <button id="exportData">📥 Export My Work (JSON)</button>
                     <button id="printLab" class="secondary">🖨️ Print for Submission</button>
                     <button onclick="window.location.href='in-lab.html'" class="secondary">← Back to Lab</button>
-                    <button onclick="window.location.href='02_Anabaena_Size.html'">Next Exercise: Anabaena Size
-                        →</button>
+                    <button onclick="window.location.href='03_Cheek.html'">Next: Cheek Cells →</button>
                 </div>
 
                 <div id="completionBadge" style="display: none; text-align: center; margin-top: 2rem;">
@@ -957,8 +988,8 @@
             canvas = document.getElementById('sketchCanvas');
             ctx = canvas.getContext('2d');
 
-            // Set canvas size
-            canvas.width = 600;
+            // As wide as it is shown, so lines land under the finger
+            canvas.width = Math.round(canvas.clientWidth) || 600;
             canvas.height = 300;
 
             // Fill white background
@@ -1012,6 +1043,15 @@
             document.getElementById('checkAnalysis').addEventListener('click', checkAnalysis);
             document.getElementById('proceedToWrapup').addEventListener('click', () => unlockSection('wrap-up'));
 
+            document.getElementById('startOver').addEventListener('click', startOver);
+            // A changed number must be checked again
+            ['fieldDiameter', 'halfCount', 'cellCount'].forEach(id => document.getElementById(id).addEventListener('input', () => {
+                appState.measurementValid = false;
+                say('measurementFeedback', '', '');
+                recheckCalculation();
+            }));
+            ['cellSizeMM', 'cellSizeUM'].forEach(id => document.getElementById(id).addEventListener('input', recheckCalculation));
+
             // Wrap-up
             document.getElementById('exportData').addEventListener('click', exportData);
             document.getElementById('printLab').addEventListener('click', () => window.print());
@@ -1024,6 +1064,38 @@
 
             // Navigation
             setupNavigation();
+        }
+
+        // Two taps, so one slip does not clear the work
+        let clearing = false;
+        function startOver() {
+            const btn = document.getElementById('startOver');
+            if (btn.textContent === 'Start over') {
+                btn.textContent = 'Tap again to clear';
+                setTimeout(() => { btn.textContent = 'Start over'; }, 4000);
+                return;
+            }
+            clearing = true;
+            localStorage.removeItem('anabaenaSizingLab');
+            window.scrollTo(0, 0);
+            location.reload();
+        }
+
+        function say(id, kind, html) {
+            const box = document.getElementById(id);
+            box.className = 'feedback-box ' + kind;
+            box.style.display = html ? 'block' : 'none';
+            box.innerHTML = html;
+        }
+
+        // Reads 0.0125, .0125 mm, 1.25e-2, 1.25 x 10^-2, 1.25 × 10⁻², 12.5 µm. Anything else is NaN.
+        function readNumber(text) {
+            const sup = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+            const t = text.replace(/10([⁺⁻]?[⁰¹²³⁴⁵⁶⁷⁸⁹]+)/, (m, p) => '10^' + p.replace(/./g, c => c === '⁻' ? '-' : c === '⁺' ? '' : sup.indexOf(c)))
+                .replace(/[,\s]/g, '').replace(/[−–]/g, '-')
+                .replace(/(mm|[uµμ]m|millimeters?|micrometers?)$/i, '');
+            const m = t.match(/^(\d+\.?\d*|\.\d+)(?:e([-+]?\d+)|[x×*]10\^?\(?([-+]?\d+)\)?)?$/i);
+            return m ? parseFloat(m[1]) * Math.pow(10, parseInt(m[2] || m[3] || '0', 10)) : NaN;
         }
 
         // ========== DRAWING FUNCTIONS ==========
@@ -1048,9 +1120,10 @@
 
         function getMousePos(e) {
             const rect = canvas.getBoundingClientRect();
+            const edge = canvas.clientLeft;
             return {
-                x: e.clientX - rect.left,
-                y: e.clientY - rect.top
+                x: (e.clientX - rect.left - edge) * canvas.width / canvas.clientWidth,
+                y: (e.clientY - rect.top - edge) * canvas.height / canvas.clientHeight
             };
         }
 
@@ -1098,10 +1171,10 @@
             const labels = document.getElementById('sketchLabels').value.trim();
             const feedback = document.getElementById('observationFeedback');
 
-            if (labels.length < 30) {
-                feedback.className = 'feedback-box incorrect';
-                feedback.style.display = 'block';
-                feedback.innerHTML = '<strong>⚠️ Incomplete Documentation</strong><br>Please provide detailed labels for your sketch. List at least 3-4 structures you can identify.';
+            const missing = [['filament', /filament/i], ['photosynthetic cell', /photosynthetic/i], ['heterocyst cell', /hetero/i]]
+                .filter(([, re]) => !re.test(labels)).map(([name]) => name);
+            if (missing.length) {
+                say('observationFeedback', 'incorrect', '<strong>Still missing:</strong> ' + missing.join(', ') + '.');
                 return;
             }
 
@@ -1117,41 +1190,40 @@
 
         function checkMeasurements() {
             const fieldDiameter = parseFloat(document.getElementById('fieldDiameter').value);
+            const halfCount = parseFloat(document.getElementById('halfCount').value);
             const cellCount = parseFloat(document.getElementById('cellCount').value);
             const strategy = document.getElementById('countingStrategy').value.trim();
-            const feedback = document.getElementById('measurementFeedback');
+            const no = html => say('measurementFeedback', 'incorrect', html);
 
-            if (!fieldDiameter || !cellCount || strategy.length < 20) {
-                feedback.className = 'feedback-box incorrect';
-                feedback.style.display = 'block';
-                feedback.innerHTML = '<strong>⚠️ Incomplete Measurements</strong><br>Please provide both measurements and describe your counting strategy in detail.';
-                return;
-            }
-
-            // Reasonable range checks (not exact answers)
-            const fdReasonable = fieldDiameter > 0.1 && fieldDiameter < 2.0;
-            const countReasonable = cellCount > 5 && cellCount < 200;
-
-            if (!fdReasonable || !countReasonable) {
-                feedback.className = 'feedback-box partial';
-                feedback.style.display = 'block';
-                feedback.innerHTML = '<strong>⚠️ Check Your Measurements</strong><br>Your values seem unusual. Typical field diameter at 40× is between 0.4-0.5 mm, and cell counts typically range from 10-100. Double-check your measurements.';
-                return;
-            }
+            if (isNaN(fieldDiameter)) return no('Type the field diameter for the 40X lens.');
+            if (fieldDiameter !== 0.5) return no(fieldDiameter === 5 || fieldDiameter === 2
+                ? 'That is the field diameter for another lens. Which number goes with 40X?'
+                : 'That is not the field diameter for the 40X lens. Think back to your three numbers.');
+            if (isNaN(cellCount) || cellCount <= 0) return no(halfCount > 0
+                ? 'Now multiply your ½ count by two, and type the total.' : 'Type how many cells fit across the entire diameter.');
+            if (halfCount > 0 && cellCount !== halfCount * 2) return no(cellCount === halfCount
+                ? 'That is your ½ count. Multiply it by two for the entire diameter.'
+                : `You counted ${halfCount} cells in ½ of the diameter. Multiply that by two and check your total.`);
+            if (strategy.length < 20) return no('Your numbers are in. Now describe how you counted and how sure you are.');
 
             appState.measurementValid = true;
             appState.fieldDiameter = fieldDiameter;
             appState.cellCount = cellCount;
-
-            feedback.className = 'feedback-box correct';
-            feedback.style.display = 'block';
-            feedback.innerHTML = '<strong>✓ Measurements Recorded!</strong><br>Your values are in a reasonable range. You may now proceed to calculation.';
+            say('measurementFeedback', 'correct', '<strong>✓ Measurements recorded.</strong><br>You can go on to the calculation.');
 
             document.getElementById('proceedToCalculation').style.display = 'inline-block';
             updateProgress();
             saveState();
         }
 
+        function recheckCalculation() {
+            appState.calculationCorrect = false;
+            say('calculationFeedback', '', '');
+            document.getElementById('proceedToAnalysis').style.display = 'none';
+            updateProgress();
+        }
+
+        const misses = { equation: 0, mm: 0 };
         function checkEquation() {
             const equation = document.getElementById('equationAbbrev').value.trim().replace(/\s+/g, '');
             const feedback = document.getElementById('equationFeedback');
@@ -1161,9 +1233,10 @@
             const isCorrect = correctFormats.some(format => equation.toUpperCase().replace(/[^A-Z=/÷]/g, '') === format.toUpperCase().replace(/[^A-Z=/÷]/g, ''));
 
             if (!isCorrect) {
-                feedback.className = 'feedback-box incorrect';
-                feedback.style.display = 'block';
-                feedback.innerHTML = '<strong>⚠️ Equation Incorrect</strong><br>The standard form is: <strong>L = FD / N</strong><br>Where L = Cell Length, FD = Field Diameter, N = Number of cells<br>Try again using only abbreviations (no numbers).';
+                misses.equation++;
+                say('equationFeedback', 'incorrect', misses.equation === 1
+                    ? '<strong>Not yet.</strong> Start with L =. Then use FD and N. Which one do you divide by?'
+                    : '<strong>Not yet.</strong> The manual says: &ldquo;Divide the diameter by the number of cells.&rdquo; Write that with FD and N.');
                 return;
             }
 
@@ -1179,54 +1252,24 @@
         }
 
         function checkCalculation() {
-            const cellSizeMM = document.getElementById('cellSizeMM').value.trim();
-            const cellSizeUM = document.getElementById('cellSizeUM').value.trim();
+            const mmValue = readNumber(document.getElementById('cellSizeMM').value.trim());
+            const umValue = readNumber(document.getElementById('cellSizeUM').value.trim());
             const work = document.getElementById('calculationWork').value.trim();
             const feedback = document.getElementById('calculationFeedback');
+            const no = html => say('calculationFeedback', 'incorrect', html);
 
-            if (!cellSizeMM || !cellSizeUM || work.length < 20) {
-                feedback.className = 'feedback-box incorrect';
-                feedback.style.display = 'block';
-                feedback.innerHTML = '<strong>⚠️ Incomplete Calculation</strong><br>Please provide both values (mm and μm) and show your conversion work.';
-                return;
+            if (!appState.measurementValid) return no('Your measurements changed. Go back to Step 2 and check them first.');
+            if (isNaN(mmValue)) return no('Type the cell size in millimeters, like 0.0125 or 1.25 x 10^-2.');
+            const right = appState.fieldDiameter / appState.cellCount;
+            // 5% leaves room for rounding
+            if (Math.abs(mmValue - right) > 0.05 * right) {
+                misses.mm++;
+                return no(misses.mm === 1 ? '<strong>Not yet (mm).</strong> Divide the field diameter by the number of cells.'
+                    : `<strong>Not yet (mm).</strong> Work out ${appState.fieldDiameter} ÷ ${appState.cellCount}.`);
             }
-
-            // Parse the values
-            const mmValue = parseFloat(cellSizeMM.replace(/[^\d.]/g, ''));
-            const umValue = parseFloat(cellSizeUM.replace(/[^\d.]/g, ''));
-
-            // Check if conversion is correct
-            const expectedUM = mmValue * 1000;
-            const conversionCorrect = Math.abs(umValue - expectedUM) < 1;
-
-            if (!conversionCorrect) {
-                feedback.className = 'feedback-box incorrect';
-                feedback.style.display = 'block';
-                feedback.innerHTML = '<strong>⚠️ Conversion Error</strong><br>Check your mm to μm conversion. Remember: 1 mm = 1000 μm<br>Your mm value × 1000 should equal your μm value.';
-                return;
-            }
-
-            // Check if calculation makes sense based on measurements
-            if (appState.fieldDiameter && appState.cellCount) {
-                const expectedSize = appState.fieldDiameter / appState.cellCount;
-                const calculatedSize = mmValue;
-                const reasonableMatch = Math.abs(expectedSize - calculatedSize) / expectedSize < 0.1;
-
-                if (!reasonableMatch) {
-                    feedback.className = 'feedback-box partial';
-                    feedback.style.display = 'block';
-                    feedback.innerHTML = '<strong>⚠️ Calculation Mismatch</strong><br>Your calculated value doesn\'t match your field diameter ÷ cell count. Please recheck your arithmetic.';
-                    return;
-                }
-            }
-
-            // Biological reasonableness check
-            if (umValue < 1 || umValue > 15) {
-                feedback.className = 'feedback-box partial';
-                feedback.style.display = 'block';
-                feedback.innerHTML = '<strong>⚠️ Biological Sense Check</strong><br>Anabaena cells typically range from 2-10 μm. Your value of ' + umValue.toFixed(2) + ' μm seems outside this range. Double-check your measurements and calculation.';
-                return;
-            }
+            if (isNaN(umValue)) return no('The millimeters are right. Now type the size in micrometers.');
+            if (Math.abs(umValue - mmValue * 1000) > 0.05 * mmValue * 1000) return no('<strong>The millimeters are right. Check the micrometers.</strong><br>1 mm = 1000 μm. Micrometers are smaller, so the number gets bigger.');
+            if (work.length < 10) return no('Both sizes are right. Now show how you converted from mm to μm.');
 
             appState.calculationCorrect = true;
             appState.cellSizeMM = mmValue;
@@ -1234,7 +1277,9 @@
 
             feedback.className = 'feedback-box correct';
             feedback.style.display = 'block';
-            feedback.innerHTML = '<strong>✓ Calculation Complete!</strong><br>Your values are mathematically correct and biologically reasonable. Proceed to analysis to evaluate your results.';
+            feedback.innerHTML = '<strong>✓ Both sizes are right for your count.</strong><br>' + (umValue < 1 || umValue > 100
+                ? 'But the manual says &ldquo;Most cells are between 1 and 100 μm in diameter.&rdquo; Count your cells again.'
+                : 'Ask the instructor to check this size. Then go on to the analysis.');
 
             // Update results summary in analysis section
             document.getElementById('displayResults').innerHTML = `
@@ -1340,6 +1385,7 @@
 
         // ========== DATA PERSISTENCE ==========
         function saveState() {
+            if (clearing) return;
             const state = {
                 appState: appState,
                 inputs: {},
@@ -1352,7 +1398,7 @@
                 }
             });
 
-            localStorage.setItem('anabaenaSizingLab', JSON.stringify(state));
+            try { localStorage.setItem('anabaenaSizingLab', JSON.stringify(state)); } catch (e) { /* private window: the page still works */ }
         }
 
         function loadSavedState() {
@@ -1364,6 +1410,8 @@
 
                 if (state.appState) {
                     appState = { ...appState, ...state.appState };
+                    // Work saved before the 0.5 mm check must be checked again
+                    if (appState.fieldDiameter !== 0.5) appState.measurementValid = appState.calculationCorrect = false;
                 }
 
                 if (state.inputs) {
@@ -1375,7 +1423,7 @@
 
                 if (state.canvasData) {
                     const img = new Image();
-                    img.onload = () => ctx.drawImage(img, 0, 0);
+                    img.onload = () => ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
                     img.src = state.canvasData;
                 }
 
