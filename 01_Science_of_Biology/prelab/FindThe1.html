@@ -56,12 +56,32 @@ h1 { color:var(--green); font-size:1.35rem; margin:4px 0; }
 .end .big { font-size:1.5rem; font-weight:800; color:var(--green); margin:4px 0; }
 .acts { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:12px; }
 .how { margin:6px 0 10px; padding-left:1.3em; } .how li { margin:6px 0; }
+/* Part 2: the real page 1-12. Rows are placed from measurements of the printed page (in points). */
+.box { background:#fff; border:1px solid var(--line); border-radius:10px; overflow-x:hidden; overflow-y:auto; max-height:max(388px, calc(100dvh - 410px)); }
+.page { position:relative; width:100%; transition:width .25s, margin-left .25s; }
+.page img { display:block; width:100%; height:auto; }
+.page button { position:absolute; border:0; padding:0; background:transparent; border-radius:4px; cursor:pointer; mix-blend-mode:multiply; }
+.page .side { height:100%; top:0; width:50%; z-index:3; }
+@media (hover:hover) { .page .side:hover { background:rgba(0,104,54,.07); } .page .spot:hover { background:rgba(0,104,54,.10); } }
+.page.direct .side, .page.zoom .side { display:none; }
+.page .spot.hit.lone { background:#ffe88a; }
+.page .spot.hit.pow { background:#dfc6ee; }
+.page button.miss { background:#f9c9c4; }
+.page .ring { position:absolute; width:2.1%; height:2.75%; border:2px solid var(--ring); border-radius:50%; transform:translate(-50%,-50%); pointer-events:none; display:none; }
+.page.rings.direct .ring, .page.rings.zoom .ring, .page .ring.on { display:block; }
+.whole { width:100%; margin-top:8px; }
+@media (min-width:900px) {
+  main.p2 { max-width:1080px; }
+  main.p2 #game { display:grid; grid-template-columns:330px 1fr; gap:0 16px; align-items:start; }
+  main.p2 #left { position:sticky; top:64px; }
+  main.p2 .box { max-height:none; }
+}
 @media (max-width:360px) { main { padding:8px 5px 24px; } .row button { font-size:.86rem; } }
-@media (prefers-reduced-motion:reduce) { .rail .train { transition:none; } }
+@media (prefers-reduced-motion:reduce) { .page, .rail .train { transition:none; } }
 </style>
 </head>
 <body>
-<main>
+<main id="main">
 <h1>Find the <span class="one">1</span></h1>
 
 <section id="start" class="card">
@@ -73,16 +93,22 @@ h1 { color:var(--green); font-size:1.35rem; margin:4px 0; }
   <p style="margin:0 0 4px"><strong>Prefix</strong> unit (nm, mg, kL)? The 1 is in the <strong>left</strong> table.</p>
   <p style="margin:0 0 12px"><strong>Base</strong> unit (m, g, L)? The 1 is in the <strong>right</strong> table.</p>
   <p style="margin:0 0 12px">No math. Find the 1 ten times and the train reaches the station.</p>
-  <button class="btn" id="go" type="button">Start</button>
+  <div class="acts" style="justify-content:flex-start"><button class="btn" id="go" type="button">Part 1: Start</button><button class="btn alt" id="go2" type="button">Part 2: Lab manual page 1-12</button></div>
 </section>
 
 <section id="game" class="hide">
+  <div id="left">
   <div class="rail" id="rail" role="img" aria-label="0 of 10"><span class="train" aria-hidden="true">🚂</span><span class="stop" aria-hidden="true">🏁</span></div>
   <div class="card">
     <div class="track"><div class="n" id="tl"></div><div class="n r" id="tr"></div><div class="d"></div><div class="d r" id="br"></div></div>
     <p class="ask" id="ask"></p>
   </div>
   <div class="say" id="say" role="status" aria-live="polite"></div>
+  </div>
+  <div id="manual" class="hide">
+    <div class="box" id="box"><div class="page" id="page"><img src="images/lab-manual-1-12.png" width="1572" height="1638" alt="Lab manual page 1-12: direct conversions on the left side, indirect conversions on the right side"></div></div>
+    <button class="btn alt whole hide" id="whole" type="button">Show the whole page</button>
+  </div>
   <div class="tabs" id="tabs">
     <div class="tab"><h2>Direct</h2><div id="dir"></div></div>
     <div class="tab"><h2>Indirect</h2><div id="ind"></div></div>
@@ -92,15 +118,19 @@ h1 { color:var(--green); font-size:1.35rem; margin:4px 0; }
 <section id="end" class="card end hide">
   <div style="font-size:2.4rem" aria-hidden="true">🚂🏁</div>
   <p class="big">You made it to the station!</p>
+  <p id="after"></p>
   <p id="stats"></p>
   <p>Do the same thing on every conversion: <strong>find the 1 first.</strong></p>
-  <div class="acts"><button class="btn" id="again" type="button">Play again</button><a class="btn alt" href="traintrack.html">Go to the Train Track</a></div>
+  <div class="acts"><button class="btn" id="more" type="button">Part 2: Lab manual page 1-12</button><button class="btn alt" id="again" type="button">Play again</button><a class="btn alt" href="traintrack.html">Go to the Train Track</a></div>
 </section>
 </main>
 
 <script>
 (function () {
-  var P = [['k', 3], ['d', -1], ['c', -2], ['m', -3], ['µ', -6], ['n', -9]], GOAL = 10, RINGED = 3;   // rings on the tables for the first 3 finds
+  var P = [['k', 3], ['d', -1], ['c', -2], ['m', -3], ['µ', -6], ['n', -9]], GOAL = 10, RINGED = [0, 3, 2];   // rings on the tables for the first finds of part 1 and part 2
+  var ROWS = [["dir","k","m",46.7,13.4],["dir","hk","m",66.2,13.4],["dir","dk","m",85.7,13.4],["dir","d","m",124.6,13.4],["dir","c","m",144.2,13.4],["dir","m","m",163.7,13.4],["dir","µ","m",183.2,13.4],["dir","n","m",202.7,13.4],["dir","Å","m",222.9,13.4],["dir","k","g",261.9,13.4],["dir","hk","g",281.4,13.4],["dir","dk","g",300.8,13.4],["dir","d","g",339.7,13.4],["dir","c","g",359.3,13.4],["dir","m","g",378.9,13.4],["dir","µ","g",398.4,13.4],["dir","n","g",417.9,13.4],["dir","p","g",437.4,13.4],["dir","k","L",476.3,13.4],["dir","m","L",515.3,13.4],["dir","µ","L",534.8,13.4],["ind","k","m",44.1,417.9],["ind","hk","m",63.6,417.9],["ind","dk","m",83.1,417.9],["ind","d","m",122.0,417.9],["ind","c","m",141.6,417.9],["ind","m","m",161.1,417.9],["ind","µ","m",180.7,417.9],["ind","n","m",200.1,417.9],["ind","Å","m",220.3,417.9],["ind","k","g",259.3,420.5],["ind","hk","g",278.8,417.9],["ind","dk","g",298.2,417.9],["ind","d","g",337.1,417.9],["ind","c","g",356.7,417.9],["ind","m","g",376.3,417.9],["ind","µ","g",395.8,420.5],["ind","n","g",415.4,420.5],["ind","p","g",434.8,420.5],["ind","k","L",473.7,417.9],["ind","m","L",512.7,417.9],["ind","µ","L",532.2,417.9]];   // page 1-12: side, prefix, base, y and x of the 1 that stands alone
+  var PW = 524, PH = 546, EQ = { dir:119, ind:400 }, COL = { dir:[6, 230], ind:[251, 230] }, EXP = { k:3, hk:2, dk:1, d:-1, c:-2, m:-3, 'µ':-6, n:-9, 'Å':-10, p:-12 };
+  var SECTION = { m:'LENGTH', g:'MASS', L:'VOLUME' }, part = 1;
   var $ = function (id) { return document.getElementById(id); };
   var ONE = '<span class="one">1</span>';
   var queue, q, found, misses, missedThis, nudged, locked, t0;
@@ -112,7 +142,8 @@ h1 { color:var(--green); font-size:1.35rem; margin:4px 0; }
   // A question: side 'dir' = the 1 is next to a prefix unit; 'ind' = the 1 is next to the base unit.
   function deck() {
     var pre = shuffle(P.slice()).slice(0, 5), bas = shuffle(P.slice()).slice(0, 5), out = [];
-    var mk = function (side, p) { return { side: side, p: p, base: 'mgL'[Math.floor(Math.random() * 3)], n: (Math.floor(Math.random() * 90) + 10) / 10 }; };
+    var mk = function (side, p) { var b = part === 2 && 'kmµ'.indexOf(p[0]) < 0 ? 'mg' : 'mgL';   // page 1-12 lists only kL, mL and µL
+      return { side: side, p: p, base: b[Math.floor(Math.random() * b.length)], n: (Math.floor(Math.random() * 90) + 10) / 10 }; };
     // the first find of each kind comes early, then the order is mixed
     var rest = pre.slice(1).map(function (p) { return mk('dir', p); }).concat(bas.slice(1).map(function (p) { return mk('ind', p); }));
     out.push(mk('dir', pre[0]), mk('ind', bas[0]));
@@ -120,11 +151,41 @@ h1 { color:var(--green); font-size:1.35rem; margin:4px 0; }
   }
 
   function row(side, p) {
-    var lone = '<button type="button" class="lone" data-k="one" data-s="' + side + '" data-p="' + p[0] + '"><span class="u1">1</span>' + (side === 'dir' ? p[0] : '') + q.base + '</button>';
+    var lone = '<button type="button" class="lone" data-k="one" data-s="' + side + '" data-b="' + q.base + '" data-p="' + p[0] + '"><span class="u1">1</span>' + (side === 'dir' ? p[0] : '') + q.base + '</button>';
     var e = side === 'dir' ? p[1] : -p[1];
-    var pow = '<button type="button" class="pow" data-k="pow" data-s="' + side + '" data-p="' + p[0] + '" data-e="' + e + '">' + ten(e) + ' ' + (side === 'dir' ? '' : p[0]) + q.base + '</button>';
+    var pow = '<button type="button" class="pow" data-k="pow" data-s="' + side + '" data-b="' + q.base + '" data-p="' + p[0] + '" data-e="' + e + '">' + ten(e) + ' ' + (side === 'dir' ? '' : p[0]) + q.base + '</button>';
     return '<div class="row">' + (side === 'dir' ? lone + '<i>=</i>' + pow : pow + '<i>=</i>' + lone) + '</div>';
   }
+
+  function unitOf(p, b) { return p === 'Å' ? 'Å' : p + b; }
+  function buildPage() {
+    var h = '<button type="button" class="side" data-side="dir" style="left:0" aria-label="Left side of the page"></button><button type="button" class="side" data-side="ind" style="left:50%" aria-label="Right side of the page"></button>';
+    var pc = function (n, of) { return (n / of * 100).toFixed(2) + '%'; };
+    ROWS.forEach(function (r) {
+      var s = r[0], e = s === 'dir' ? EXP[r[1]] : -EXP[r[1]], x0 = s === 'dir' ? 4 : 252, x1 = s === 'dir' ? 246 : 494, u = unitOf(r[1], r[2]);
+      var spot = function (k, a, b, label) { return '<button type="button" class="spot ' + (k === 'one' ? 'lone' : 'pow') + '" data-k="' + k + '" data-s="' + s + '" data-p="' + r[1] + '" data-b="' + r[2] + '" data-e="' + e + '" aria-label="' + label + '" style="left:' + pc(a, PW) + ';width:' + pc(b - a, PW) + ';top:' + pc(r[3] - 9.7, PH) + ';height:' + pc(19.4, PH) + '"></button>'; };
+      var lone = '1 ' + (s === 'dir' ? u : r[2]), pow = '1 times 10 to the ' + e + ' ' + (s === 'dir' ? r[2] : u);
+      h += s === 'dir' ? spot('one', x0, EQ.dir, lone) + spot('pow', EQ.dir, x1, pow) : spot('pow', x0, EQ.ind, pow) + spot('one', EQ.ind, x1, lone);
+      h += '<span class="ring" data-r="' + r.slice(0, 3).join() + '" style="left:' + pc(r[4], PW) + ';top:' + pc(r[3], PH) + '"></span>';
+    });
+    $('page').insertAdjacentHTML('beforeend', h);
+  }
+  // Phones: the whole page first (choose a side), then that side fills the screen. Wide screens tap the page directly.
+  function zoom(side) {
+    var pg = $('page'), c = COL[side], direct = $('box').clientWidth >= 600;
+    pg.classList.toggle('direct', direct); pg.classList.toggle('zoom', !!side && !direct);
+    pg.style.width = side && !direct ? PW / c[1] * 100 + '%' : '100%';
+    pg.style.marginLeft = side && !direct ? -c[0] / c[1] * 100 + '%' : '0';
+    $('whole').classList.toggle('hide', !side || direct);
+    $('box').scrollTop = 0;
+  }
+  function pickSide(btn) {
+    if (locked) return;
+    clearMiss();
+    if (btn.dataset.side === q.side) { zoom(q.side); say('<span>Yes, the <strong>' + (q.side === 'dir' ? 'left' : 'right') + '</strong> side. Now find <strong>1 ' + q.unit + '</strong>' + (q.side === 'dir' ? '' : ' in the row with <strong>' + q.other + '</strong>') + '. Look under ' + SECTION[q.base] + '.' + (q.base === 'm' ? '' : ' Scroll down.') + '</span>'); return; }
+    miss(btn, '<span>Yours is next to <strong>' + q.unit + '</strong>, a ' + (q.side === 'dir' ? 'prefix unit. That 1 is on the <strong>left</strong> side.' : 'base unit. That 1 is on the <strong>right</strong> side.') + '</span>');
+  }
+  function clearMiss() { [].forEach.call(document.querySelectorAll('.miss'), function (b) { b.classList.remove('miss'); }); }
 
   function say(html, kind) { $('say').innerHTML = html; $('say').className = 'say' + (kind ? ' ' + kind : ''); }
 
@@ -141,40 +202,51 @@ h1 { color:var(--green); font-size:1.35rem; margin:4px 0; }
     $('tr').innerHTML = ONE + ' ' + q.unit;
     $('br').innerHTML = '<span>10<sup>?</sup> ' + q.other + '</span>';
     $('ask').textContent = 'Find this: 1 ' + q.unit;
+    if (part === 2) {
+      [].forEach.call($('page').querySelectorAll('.hit,.on'), function (b) { b.classList.remove('hit', 'on'); });
+      clearMiss(); $('page').classList.toggle('rings', found < RINGED[2]); zoom(null);
+      say($('page').classList.contains('direct') ? 'This is page 1-12 of your lab manual. Tap the 1 that matches the top right.' : '<span>This is page 1-12 of your lab manual. Which side has your 1? <strong>Tap the left side or the right side.</strong></span>');
+      return;
+    }
     $('dir').innerHTML = P.map(function (p) { return row('dir', p); }).join('');
     $('ind').innerHTML = P.map(function (p) { return row('ind', p); }).join('');
-    $('tabs').classList.toggle('rings', found < RINGED);
-    say(found < RINGED ? 'The red rings show every 1 that stands alone.' : found === RINGED ? 'The rings are off now. Find the 1 that stands alone.' : 'Tap the 1 that matches the top right.');
+    $('tabs').classList.toggle('rings', found < RINGED[1]);
+    say(found < RINGED[1] ? 'The red rings show every 1 that stands alone.' : found === RINGED[1] ? 'The rings are off now. Find the 1 that stands alone.' : 'Tap the 1 that matches the top right.');
   }
 
   function miss(btn, html) {
     btn.classList.add('miss');
     if (!missedThis) { missedThis = true; misses++; }
-    $('tabs').classList.add('rings');                          // help comes back after a miss
+    $(part === 2 ? 'page' : 'tabs').classList.add('rings');    // help comes back after a miss
     say(html, 'no');
   }
 
   function tap(btn) {
     if (locked) return;
     var d = btn.dataset, u = '<strong>1 ' + q.unit + '</strong>';
-    [].forEach.call(document.querySelectorAll('.miss'), function (b) { b.classList.remove('miss'); });
+    clearMiss();
     if (d.k === 'pow') return miss(btn, '<span>That 1 is part of ' + ten(d.e) + '. Find the 1 that stands alone: ' + u + '.</span>');
     if (d.s !== q.side) {
-      var got = (d.s === 'dir' ? d.p : '') + q.base;
+      var got = d.s === 'dir' ? unitOf(d.p, d.b) : d.b;
       return miss(btn, '<span>That 1 is next to ' + got + '. Yours is next to <strong>' + q.unit + '</strong>, a ' +
-        (q.side === 'dir' ? 'prefix unit. Look in the <strong>left</strong> table.' : 'base unit. Look in the <strong>right</strong> table.') + '</span>');
+        (q.side === 'dir' ? 'prefix unit. Look on the <strong>left</strong> side.' : 'base unit. Look on the <strong>right</strong> side.') + '</span>');
     }
+    if (d.b !== q.base) return miss(btn, '<span>That 1 is next to ' + (q.side === 'dir' ? unitOf(d.p, d.b) : d.b) + '. Find ' + u + '. Look under ' + SECTION[q.base] + '.</span>');
     if (d.p !== q.p[0]) {
-      if (q.side === 'dir') return miss(btn, '<span>That 1 is next to ' + d.p + q.base + '. Find ' + u + '.</span>');
+      if (q.side === 'dir') return miss(btn, '<span>That 1 is next to ' + unitOf(d.p, d.b) + '. Find ' + u + '.</span>');
       // every row of the indirect table says "1 base unit": the first tap here is a step, not a miss
-      var m = '<span>Yes, that is 1 ' + q.unit + '. Every row here says 1 ' + q.unit + '. Now pick the row with <strong>' + q.other + '</strong>, the unit on your bottom track.</span>';
+      var m = '<span>Yes, that is 1 ' + q.unit + '. Every ' + (part === 2 ? SECTION[q.base] + ' ' : '') + 'row here says 1 ' + q.unit + '. Now pick the row with <strong>' + q.other + '</strong>, the unit on your bottom track.</span>';
       if (!nudged) { nudged = true; say(m); return; }
       return miss(btn, m);
     }
     // found it
     locked = true;
     var e = q.side === 'dir' ? q.p[1] : -q.p[1];
-    btn.parentNode.classList.add('hit');
+    if (part === 2) {
+      [].forEach.call($('page').querySelectorAll('.spot'), function (b) { var x = b.dataset; if (x.s === q.side && x.p === q.p[0] && x.b === q.base) b.classList.add('hit'); });
+      $('page').classList.remove('rings');
+      [].forEach.call($('page').querySelectorAll('.ring'), function (r) { if (r.dataset.r === [q.side, q.p[0], q.base].join()) r.classList.add('on'); });
+    } else btn.parentNode.classList.add('hit');
     $('br').innerHTML = '<span>10<sup>' + e + '</sup> ' + q.other + '</span>';
     if (missedThis) { queue.push({ side: q.side, p: q.p, base: q.base, n: q.n }); say('<span>✓ You found 1 ' + q.unit + '. This one will come back once more.</span>', 'ok'); }
     else { found++; say('<span>✓ You found the 1! The row fills in the bottom track.</span>', 'ok'); }
@@ -183,16 +255,27 @@ h1 { color:var(--green); font-size:1.35rem; margin:4px 0; }
   }
 
   function finish() {
-    var s = Math.round((Date.now() - t0) / 1000), best = null;
-    try { best = +localStorage.getItem('bios101-find1-best') || null; if (!best || s < best) localStorage.setItem('bios101-find1-best', s); } catch (e) {}
+    var s = Math.round((Date.now() - t0) / 1000), best = null, key = 'bios101-find1-best' + (part === 2 ? '-p2' : '');
+    try { best = +localStorage.getItem(key) || null; if (!best || s < best) localStorage.setItem(key, s); } catch (e) {}
     $('stats').innerHTML = '10 finds. ' + (misses ? misses + (misses === 1 ? ' miss.' : ' misses.') : 'No misses.') + ' Time: ' + s + ' seconds.' +
       (best ? (s < best ? '<br><strong>New best time!</strong> Old best: ' + best + ' seconds.' : '<br>Your best: ' + best + ' seconds.') : '');
-    show('end'); $('again').focus();
+    $('after').innerHTML = part === 1 ? 'Next: find the 1 on the <strong>real lab manual page</strong>.' : 'Now open your own lab manual to <strong>page 1-12</strong> and do it on paper.';
+    $('more').classList.toggle('hide', part === 2);
+    show('end'); (part === 1 ? $('more') : $('again')).focus();
   }
 
-  function start() { queue = deck(); found = 0; misses = 0; t0 = Date.now(); show('game'); progress(); next(); $('game').scrollIntoView({ block: 'nearest' }); }
-  $('go').addEventListener('click', start);
-  $('again').addEventListener('click', start);
+  function start(n) {
+    part = n; $('main').classList.toggle('p2', n === 2); $('tabs').classList.toggle('hide', n === 2); $('manual').classList.toggle('hide', n !== 2);
+    queue = deck(); found = 0; misses = 0; t0 = Date.now(); show('game'); progress(); next(); window.scrollTo(0, 0);
+  }
+  buildPage();
+  $('go').addEventListener('click', function () { start(1); });
+  $('go2').addEventListener('click', function () { start(2); });
+  $('more').addEventListener('click', function () { start(2); });
+  $('again').addEventListener('click', function () { start(part); });
+  $('whole').addEventListener('click', function () { if (!locked) zoom(null); });
+  $('page').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; if (b.dataset.side) pickSide(b); else tap(b); });
+  window.addEventListener('resize', function () { if (part === 2 && !$('game').classList.contains('hide') && !locked && !$('page').classList.contains('zoom')) zoom(null); });
   $('tabs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) tap(b); });
 })();
 </script>
