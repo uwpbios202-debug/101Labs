@@ -43,6 +43,8 @@
             -webkit-text-fill-color: transparent;
         }
 
+        .goal { margin: 0 0 12px; font-weight: bold; }
+
         .subtitle {
             font-size: 1rem;
             margin-bottom: 20px;
@@ -381,6 +383,8 @@
             margin: 20px auto;
             max-width: 500px;
         }
+
+        .memory-grid.four-pairs { grid-template-columns: repeat(4, 1fr); }
 
         .memory-card {
             height: 80px;
@@ -834,6 +838,7 @@
         <button class="back-btn" aria-label="Back to the game menu" onclick="backToMenu()">←</button>
         <h1>Word Challenge</h1>
         <p class="subtitle">Match full word names with metric prefixes</p>
+        <p class="goal" id="wordsGoal"></p>
 
         <div class="game-info">
             <div class="info-box">
@@ -869,7 +874,6 @@
         <div class="controls">
             <button class="primary-btn" id="wordsStartBtn">Start Game</button>
             <button class="secondary-btn" id="wordsResetBtn">Reset</button>
-            <button class="accent-btn" id="wordsNextBtn" style="display:none">Next Level</button>
         </div>
     </div>
 
@@ -877,6 +881,7 @@
         <button class="back-btn" aria-label="Back to the game menu" onclick="backToMenu()">←</button>
         <h1>Speed Sort</h1>
         <p class="subtitle">Tap the power of 10 for the prefix with the yellow outline</p>
+        <p class="goal" id="speedGoal"></p>
 
         <div class="game-info">
             <div class="info-box">
@@ -906,7 +911,6 @@
         <div class="controls">
             <button class="primary-btn" id="speedStartBtn">Start Game</button>
             <button class="secondary-btn" id="speedResetBtn">Reset</button>
-            <button class="accent-btn" id="speedNextBtn" style="display:none">Next Level</button>
         </div>
     </div>
 
@@ -914,6 +918,7 @@
         <button class="back-btn" aria-label="Back to the game menu" onclick="backToMenu()">←</button>
         <h1>Memory Match</h1>
         <p class="subtitle">Find matching prefix/power pairs</p>
+        <p class="goal" id="memoryGoal"></p>
 
         <div class="game-info">
             <div class="info-box">
@@ -981,6 +986,7 @@
         <button class="back-btn" aria-label="Back to the game menu" onclick="backToMenu()">←</button>
         <h1>Conversion Master</h1>
         <p class="subtitle">Solve metric conversion problems</p>
+        <p class="goal" id="conversionGoal"></p>
 
         <div class="game-info">
             <div class="info-box">
@@ -1022,7 +1028,6 @@
         <div class="controls">
             <button class="primary-btn" id="conversionStartBtn">Start Game</button>
             <button class="secondary-btn" id="conversionResetBtn">Reset</button>
-            <button class="accent-btn" id="conversionNextBtn" style="display:none">Next Level</button>
         </div>
     </div>
     </div>
@@ -1064,7 +1069,7 @@
             lives: 3,
             currentQuestion: null,
             isPlaying: false,
-            questionsAnswered: 0
+            right: 0
         };
 
         // Game state for Speed Sort
@@ -1072,6 +1077,7 @@
             level: 1,
             score: 0,
             lives: 3,
+            right: 0,
             isPlaying: false,
             fallingItems: [],
             timer: null,
@@ -1108,8 +1114,22 @@
             lives: 3,
             isPlaying: false,
             currentProblem: null,
-            questionsAnswered: 0
+            right: 0
         };
+
+        // Levels: 5 right for Level 2 in Word Challenge and Conversion Master; every 10 right in Speed Sort
+        const RIGHT_FOR_LEVEL_2 = 5, RIGHT_PER_SPEED = 10, TOP_SPEED_LEVEL = 5;
+        const speedForLevel = level => 1.2 + 0.15 * (level - 1);
+        // Counts a right answer; true when it starts Level 2
+        function reachedLevel2(state) {
+            state.right++;
+            if (state.level !== 1 || state.right < RIGHT_FOR_LEVEL_2) return false;
+            state.level = 2;
+            return true;
+        }
+        function showGoal(game, text) {
+            document.getElementById(game + 'Goal').textContent = text;
+        }
 
         // Level configurations
         const levelConfigs = {
@@ -1164,6 +1184,10 @@
             setupEventListeners();
             drawMastery('conversion');
             drawMastery('words');
+            updateWordsDisplay();
+            updateSpeedDisplay();
+            updateMemoryDisplay();
+            updateConversionDisplay();
             if (window.BIOS101 && BIOS101.mountBar) BIOS101.mountBar();
             if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
             document.addEventListener('keydown', handleKeys);
@@ -1186,12 +1210,10 @@
             // Word Challenge events
             document.getElementById('wordsStartBtn').addEventListener('click', startWordsGame);
             document.getElementById('wordsResetBtn').addEventListener('click', resetWordsGame);
-            document.getElementById('wordsNextBtn').addEventListener('click', nextWordsLevel);
 
             // Speed Sort events
             document.getElementById('speedStartBtn').addEventListener('click', startSpeedGame);
             document.getElementById('speedResetBtn').addEventListener('click', resetSpeedGame);
-            document.getElementById('speedNextBtn').addEventListener('click', nextSpeedLevel);
 
             // Memory Match events
             document.getElementById('memoryStartBtn').addEventListener('click', startMemoryGame);
@@ -1206,7 +1228,6 @@
             // Conversion Master events
             document.getElementById('conversionStartBtn').addEventListener('click', startConversionGame);
             document.getElementById('conversionResetBtn').addEventListener('click', resetConversionGame);
-            document.getElementById('conversionNextBtn').addEventListener('click', nextConversionLevel);
             document.getElementById('conversionCheckBtn').addEventListener('click', checkConversionAnswer);
 
             // Drag and drop events for Match Challenge
@@ -1721,10 +1742,9 @@
         function startWordsGame() {
             if (wordsState.isPlaying) return;
 
-            if (wordsState.lives <= 0) { wordsState.lives = 3; wordsState.score = 0; updateWordsDisplay(); }
+            if (wordsState.lives <= 0) { wordsState.lives = 3; wordsState.score = 0; wordsState.level = 1; wordsState.right = 0; updateWordsDisplay(); }
             wordsState.isPlaying = true;
             document.getElementById('wordsStartBtn').disabled = true;
-            document.getElementById('wordsNextBtn').style.display = 'none';
 
             // Set up first question
             generateWordQuestion();
@@ -1746,11 +1766,15 @@
             // Set current question
             wordsState.currentQuestion = {
                 correctPrefix: randomPrefix,
-                options: options
+                options: options,
+                reverse: wordsState.level === 2
             };
+            const reverse = wordsState.currentQuestion.reverse;
 
             // Update UI
-            document.getElementById('wordPrompt').textContent = randomPrefix.power === 0
+            document.getElementById('wordPrompt').textContent = reverse
+                ? (randomPrefix.power === 0 ? 'What does a unit with no prefix mean?' : `What does "${randomPrefix.prefix}" mean?`)
+                : randomPrefix.power === 0
                 ? 'Which choice means "One", a unit with no prefix?' : `What is the prefix for "${randomPrefix.word}"?`;
 
             const optionsContainer = document.getElementById('wordOptions');
@@ -1761,7 +1785,7 @@
             options.forEach(option => {
                 const optionElement = document.createElement('div');
                 optionElement.className = 'word-option';
-                optionElement.textContent = option.prefix;
+                optionElement.textContent = reverse ? option.word : option.prefix;
                 optionElement.addEventListener('click', () => checkWordAnswer(option));
                 makePressable(optionElement);
                 optionsContainer.appendChild(optionElement);
@@ -1793,14 +1817,16 @@
             wordsState.answered = wordsState.currentQuestion;
 
             const correct = selectedPrefix.prefix === wordsState.currentQuestion.correctPrefix.prefix;
+            const reverse = wordsState.currentQuestion.reverse;
+            const shown = p => reverse ? p.word : p.prefix;
             const options = document.querySelectorAll('.word-option');
 
             options.forEach(option => {
                 option.style.pointerEvents = 'none'; // Disable further clicks
 
-                if (option.textContent === wordsState.currentQuestion.correctPrefix.prefix) {
+                if (option.textContent === shown(wordsState.currentQuestion.correctPrefix)) {
                     option.classList.add('correct');
-                } else if (option.textContent === selectedPrefix.prefix && !correct) {
+                } else if (option.textContent === shown(selectedPrefix) && !correct) {
                     option.classList.add('incorrect');
                 }
             });
@@ -1809,7 +1835,9 @@
             const q = wordsState.currentQuestion.correctPrefix;
             const wd = document.getElementById('wordsDiagnosis');
             if (!correct) {
-                wd.innerHTML = '<strong>What happened:</strong> &ldquo;' + q.word + '&rdquo; is 10<sup>' + q.power + '</sup>, and ' + (q.power === 0 ? 'that is the base unit, with no prefix' : 'the prefix for 10<sup>' + q.power + '</sup> is ' + q.prefix) + '. You chose ' + selectedPrefix.prefix + ', which is 10<sup>' + selectedPrefix.power + '</sup> (&ldquo;' + selectedPrefix.word + '&rdquo;).';
+                wd.innerHTML = reverse
+                    ? '<strong>What happened:</strong> ' + (q.power === 0 ? 'The base unit has no prefix. It' : q.prefix) + ' is 10<sup>' + q.power + '</sup>, and that means &ldquo;' + q.word + '&rdquo;. You chose &ldquo;' + selectedPrefix.word + '&rdquo;, which is 10<sup>' + selectedPrefix.power + '</sup> (' + selectedPrefix.prefix + ').'
+                    : '<strong>What happened:</strong> &ldquo;' + q.word + '&rdquo; is 10<sup>' + q.power + '</sup>, and ' + (q.power === 0 ? 'that is the base unit, with no prefix' : 'the prefix for 10<sup>' + q.power + '</sup> is ' + q.prefix) + '. You chose ' + selectedPrefix.prefix + ', which is 10<sup>' + selectedPrefix.power + '</sup> (&ldquo;' + selectedPrefix.word + '&rdquo;).';
                 wd.style.display = 'block';
             } else {
                 wd.style.display = 'none';
@@ -1821,18 +1849,19 @@
             }
             if (window.BIOS101) {
                 BIOS101.recordAttempt(MASTERY_TOOL, 'words',
-                    { word: q.word, expected: q.prefix },
-                    { chosen: selectedPrefix.prefix, confidence: confidence, error_type: correct ? 'correct' : 'other' },
+                    reverse ? { prefix: q.prefix, expected: q.word } : { word: q.word, expected: q.prefix },
+                    { chosen: shown(selectedPrefix), confidence: confidence, error_type: correct ? 'correct' : 'other' },
                     correct).then(() => syncMastery('words'));
             }
 
             if (correct) {
                 wordsState.score += 100;
-                document.getElementById('wordsFeedback').textContent = 'Correct! +100 points';
+                document.getElementById('wordsFeedback').textContent = reachedLevel2(wordsState)
+                    ? 'Correct! Level 2: now pick what the prefix means.' : 'Correct! +100 points';
                 document.getElementById('wordsFeedback').className = 'feedback correct';
             } else {
                 wordsState.lives--;
-                document.getElementById('wordsFeedback').textContent = `Incorrect! The answer was ${wordsState.currentQuestion.correctPrefix.prefix}`;
+                document.getElementById('wordsFeedback').textContent = `Incorrect! The answer was ${shown(wordsState.currentQuestion.correctPrefix)}`;
                 document.getElementById('wordsFeedback').className = 'feedback incorrect';
 
                 if (wordsState.lives <= 0) {
@@ -1840,8 +1869,6 @@
                     return;
                 }
             }
-
-            wordsState.questionsAnswered++;
 
             // Update display
             updateWordsDisplay();
@@ -1870,7 +1897,7 @@
             wordsState.lives = 3;
             wordsState.currentQuestion = null;
             wordsState.isPlaying = false;
-            wordsState.questionsAnswered = 0;
+            wordsState.right = 0;
 
             document.getElementById('wordsDiagnosis').style.display = 'none';
             document.getElementById('wordsDiagnosis').innerHTML = '';
@@ -1879,19 +1906,13 @@
             document.getElementById('wordsFeedback').textContent = 'Click Start to begin the game!';
             document.getElementById('wordsFeedback').className = 'feedback';
             document.getElementById('wordsStartBtn').disabled = false;
-            document.getElementById('wordsNextBtn').style.display = 'none';
 
             updateWordsDisplay();
         }
 
-        function nextWordsLevel() {
-            // For simplicity, just reset for now
-            resetWordsGame();
-            startWordsGame();
-        }
-
         function updateWordsDisplay() {
             document.getElementById('wordsLevel').textContent = wordsState.level;
+            showGoal('words', wordsState.level === 1 ? 'Level 1: pick the prefix. Get 5 right for Level 2.' : 'Level 2: pick what the prefix means.');
             document.getElementById('wordsScore').textContent = wordsState.score;
             document.getElementById('wordsLives').textContent = wordsState.lives;
         }
@@ -1900,10 +1921,9 @@
         function startSpeedGame() {
             if (speedState.isPlaying) return;
 
-            if (speedState.lives <= 0) { speedState.lives = 3; speedState.score = 0; updateSpeedDisplay(); }
+            if (speedState.lives <= 0) { speedState.lives = 3; speedState.score = 0; speedState.level = 1; speedState.right = 0; speedState.speed = speedForLevel(1); updateSpeedDisplay(); }
             speedState.isPlaying = true;
             document.getElementById('speedStartBtn').disabled = true;
-            document.getElementById('speedNextBtn').style.display = 'none';
             document.getElementById('speedFeedback').textContent = "Tap its power of 10!";
             document.getElementById('speedFeedback').className = "feedback";
 
@@ -2017,7 +2037,13 @@
 
             if (item.power === parseInt(bin.dataset.power)) {
                 speedState.score += 50;
-                document.getElementById('speedFeedback').innerHTML = `Correct! ${item.name} = 10${formatPower(item.power)}. +50 points`;
+                speedState.right++;
+                const newLevel = Math.min(TOP_SPEED_LEVEL, 1 + Math.floor(speedState.right / RIGHT_PER_SPEED));
+                const faster = newLevel > speedState.level;
+                speedState.level = newLevel;
+                speedState.speed = speedForLevel(newLevel);
+                document.getElementById('speedFeedback').innerHTML = `Correct! ${item.name} = 10${formatPower(item.power)}. ` +
+                    (faster ? `Level ${newLevel}: a little faster!` : '+50 points');
                 document.getElementById('speedFeedback').className = 'feedback correct';
 
                 // Remove the falling piece; the bin stays
@@ -2097,34 +2123,21 @@
             speedState.isPlaying = false;
             speedState.fallingItems = [];
             speedState.spawnRate = 2500;
-            speedState.speed = 1.2;
+            speedState.right = 0;
+            speedState.speed = speedForLevel(1);
 
             document.getElementById('fallingContainer').innerHTML = '';
             document.getElementById('binsContainer').innerHTML = '';
             document.getElementById('speedFeedback').textContent = 'Click Start to begin the game!';
             document.getElementById('speedFeedback').className = 'feedback';
             document.getElementById('speedStartBtn').disabled = false;
-            document.getElementById('speedNextBtn').style.display = 'none';
 
             updateSpeedDisplay();
-        }
-
-        function nextSpeedLevel() {
-            if (speedState.level < 5) {
-                speedState.level++;
-                speedState.spawnRate = Math.max(500, speedState.spawnRate - 300);
-                speedState.speed += 0.5;
-            } else {
-                speedState.level = 1;
-                speedState.score = 0;
-            }
-
-            updateSpeedDisplay();
-            startSpeedGame();
         }
 
         function updateSpeedDisplay() {
             document.getElementById('speedLevel').textContent = speedState.level;
+            showGoal('speed', speedState.level < TOP_SPEED_LEVEL ? 'Every 10 right, the pieces fall a little faster.' : 'Level 5: top speed!');
             document.getElementById('speedScore').textContent = speedState.score;
             document.getElementById('speedLives').textContent = speedState.lives;
         }
@@ -2148,8 +2161,9 @@
             const grid = document.getElementById('memoryGrid');
             grid.innerHTML = '';
 
-            // Select random prefixes for this level
-            const prefixes = getRandomPrefixes(6);
+            // Level 1: 4 pairs. Level 2: all 6.
+            const prefixes = getRandomPrefixes(memoryState.level === 1 ? 4 : 6);
+            grid.classList.toggle('four-pairs', memoryState.level === 1);
             memoryState.cards = [];
 
             // Create card pairs
@@ -2239,7 +2253,7 @@
                         memoryState.matchedPairs++;
 
                         // Check if all pairs are matched
-                        if (memoryState.matchedPairs === 6) {
+                        if (memoryState.matchedPairs === memoryState.cards.length / 2) {
                             memoryGameCompleted();
                         }
                     }, 500);
@@ -2267,6 +2281,7 @@
             document.getElementById('memoryFeedback').textContent = `Congratulations! You earned ${points} points!`;
             document.getElementById('memoryFeedback').className = 'feedback correct';
 
+            document.getElementById('memoryNextBtn').textContent = memoryState.level === 1 ? 'Next Level' : 'Play Again';
             document.getElementById('memoryNextBtn').style.display = 'block';
             moveFocus('#memoryNextBtn');
 
@@ -2293,12 +2308,7 @@
         }
 
         function nextMemoryLevel() {
-            if (memoryState.level < 5) {
-                memoryState.level++;
-            } else {
-                memoryState.level = 1;
-                memoryState.score = 0;
-            }
+            memoryState.level = 2;
 
             updateMemoryDisplay();
             startMemoryGame();
@@ -2306,6 +2316,7 @@
 
         function updateMemoryDisplay() {
             document.getElementById('memoryLevel').textContent = memoryState.level;
+            showGoal('memory', memoryState.level === 1 ? 'Level 1: find 4 pairs.' : 'Level 2: find all 6 pairs.');
             document.getElementById('memoryScore').textContent = memoryState.score;
             document.getElementById('memoryMoves').textContent = memoryState.moves;
         }
@@ -2538,23 +2549,19 @@
         function startConversionGame() {
             if (conversionState.isPlaying) return;
 
-            if (conversionState.lives <= 0) { conversionState.lives = 3; conversionState.score = 0; updateConversionDisplay(); }
+            if (conversionState.lives <= 0) { conversionState.lives = 3; conversionState.score = 0; conversionState.level = 1; conversionState.right = 0; updateConversionDisplay(); }
             conversionState.isPlaying = true;
             document.getElementById('conversionStartBtn').disabled = true;
-            document.getElementById('conversionNextBtn').style.display = 'none';
 
             // Set up first problem
             generateConversionProblem();
         }
 
         function generateConversionProblem() {
-            // Select random prefixes
-            const fromPrefix = metricPrefixes[Math.floor(Math.random() * metricPrefixes.length)];
-            let toPrefix;
-
-            do {
-                toPrefix = metricPrefixes[Math.floor(Math.random() * metricPrefixes.length)];
-            } while (toPrefix.power === fromPrefix.power);
+            // Level 1: to or from the base unit. Level 2: prefix to prefix.
+            const pair = getRandomPrefixes(metricPrefixes.length).filter(p => p.power !== 0).slice(0, 2);
+            if (conversionState.level === 1) pair[1] = metricPrefixes.find(p => p.power === 0);
+            const [fromPrefix, toPrefix] = shuffleArray(pair);
 
             const base = baseUnits[Math.floor(Math.random() * baseUnits.length)];
 
@@ -2671,12 +2678,13 @@
             if (isRight) {
                 // Correct answer
                 conversionState.solved = true;
+                // An answer that was shown earns no points and does not count toward Level 2
+                const levelUp = !conversionState.answerShown && reachedLevel2(conversionState);
                 if (!conversionState.answerShown) conversionState.score += 100;
                 document.getElementById('conversionFeedback').textContent = conversionState.answerShown
-                    ? 'Right. No points this time, because the answer was shown.' : 'Correct! +100 points';
+                    ? 'Right. No points this time, because the answer was shown.'
+                    : levelUp ? 'Correct! Level 2: now prefix to prefix.' : 'Correct! +100 points';
                 document.getElementById('conversionFeedback').className = 'feedback correct';
-
-                conversionState.questionsAnswered++;
 
                 // Next problem after a delay
                 conversionState.nextTimer = setTimeout(() => {
@@ -2720,7 +2728,7 @@
             conversionState.lives = 3;
             conversionState.isPlaying = false;
             conversionState.currentProblem = null;
-            conversionState.questionsAnswered = 0;
+            conversionState.right = 0;
             conversionState.attemptSaved = false;
             const cdr = document.getElementById('conversionDiagnosis');
             cdr.style.display = 'none';
@@ -2731,19 +2739,13 @@
             document.getElementById('conversionFeedback').textContent = 'Click Start to begin the game!';
             document.getElementById('conversionFeedback').className = 'feedback';
             document.getElementById('conversionStartBtn').disabled = false;
-            document.getElementById('conversionNextBtn').style.display = 'none';
 
             updateConversionDisplay();
         }
 
-        function nextConversionLevel() {
-            // For simplicity, just reset for now
-            resetConversionGame();
-            startConversionGame();
-        }
-
         function updateConversionDisplay() {
             document.getElementById('conversionLevel').textContent = conversionState.level;
+            showGoal('conversion', conversionState.level === 1 ? 'Level 1: to or from the base unit. Get 5 right for Level 2.' : 'Level 2: prefix to prefix.');
             document.getElementById('conversionScore').textContent = conversionState.score;
             document.getElementById('conversionLives').textContent = conversionState.lives;
         }
