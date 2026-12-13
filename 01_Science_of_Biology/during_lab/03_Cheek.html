@@ -457,6 +457,28 @@
                 display: none;
             }
         }
+
+        /* Only the BIOS101 bar sticks; the title and step links scroll away */
+        body { padding-top: 0; }
+        header { position: static; }
+        nav:not(.bios-nav) { position: static; }
+        nav.bios-nav { padding: 0; box-shadow: none; }
+        .bios-nav button { margin: 0; }
+        section { scroll-margin-top: 70px; }
+        section:not(.locked-section) > .locked-overlay { display: none; }
+        .header-content a, .nav-container a { display: inline-flex; align-items: center; min-height: 44px; }
+        main button { min-height: 44px; }
+        .sketch-canvas { touch-action: none; }
+        .color-picker { margin: 0; }
+        .color-btn { width: 44px; height: 44px; padding: 0; margin: 0; }
+        .color-btn:focus-visible { outline: 3px solid var(--uwp-blue); outline-offset: 2px; }
+        .label-list { margin: 0 0 1rem 1.5rem; }
+        @media (max-width: 768px) {
+            body { padding-top: 0; }
+            .nav-container { gap: 0 1rem; }
+            .hero-card, .emphasis-box, .equation-box { padding: 1rem; }
+            .panel { padding: 1rem; }
+        }
     </style>
 <style>
 .bios-nav {
@@ -558,7 +580,7 @@
             <a href="in-lab.html" style="color: white; text-decoration: none; font-weight: 600; font-size: 1rem;">← Back
                 to Lab</a>
             <h3 style="color: white; margin: 0; flex-grow: 1; text-align: center;">Seeing & Sizing Cheek Cells</h3>
-            <div style="width: 120px;"></div> <!-- Spacer for balance -->
+            <button type="button" id="startOver" class="secondary" style="margin: 0;">Start over</button>
         </div>
     </header>
 
@@ -599,8 +621,8 @@
                 <div class="outcomes-list">
                     <ol>
                         <li>Prepare a quality wet mount of cheek cells that produces clear images at 40×.</li>
-                        <li>Accurately measure the diameter of cells across the field.</li>
-                        <li>Write the sizing equation from memory using proper abbreviations (L = FD / N).</li>
+                        <li>Accurately count the number of cells across the field diameter.</li>
+                        <li>Write the sizing equation from memory using proper abbreviations.</li>
                         <li>Calculate cell size with correct units and significant figures.</li>
                         <li>Evaluate your result against known biological data for eukaryotic epithelial cells.</li>
                     </ol>
@@ -653,22 +675,25 @@
             <div class="panel">
                 <h3>Preparation Protocol</h3>
                 <ol style="margin-left: 2rem; line-height: 2;">
-                    <li>Obtain a clean slide and coverslip</li>
-                    <li>Place 1-2 drops of methylene blue stain on the slide</li>
-                    <li>Gently scrape the inside of your cheek with a clean toothpick</li>
-                    <li>Swirl the toothpick in the stain solution</li>
-                    <li>Gently place coverslip at 45° angle to avoid bubbles</li>
-                    <li>Blot excess liquid with paper towel</li>
+                    <li>Use a clean toothpick to scrape off some cells from the lining of your cheek.</li>
+                    <li>Rub them on a clean slide.</li>
+                    <li>Add a drop of water to the cells. Using the toothpick, gently mix with the cells.</li>
+                    <li>Next add a tiny drop of methylene blue stain.</li>
+                    <li>Carefully add a coverslip.</li>
                 </ol>
+                <div class="emphasis-box">
+                    <strong>Before you use the microscope:</strong> make sure that none of the blue liquid is on top of the
+                    coverslip or on the bottom of the slide. If this happens, do not put this slide on your microscope. You
+                    must clean the slide and start again.
+                </div>
 
                 <h3>Microscope Setup</h3>
                 <ol style="margin-left: 2rem; line-height: 2;">
-                    <li>Start with 10× objective (scanning power)</li>
-                    <li>Adjust iris diaphragm for optimal contrast</li>
-                    <li>Locate individual cells (avoid overlapping clusters)</li>
-                    <li>Center your specimen</li>
-                    <li>Switch to 40× objective</li>
-                    <li>Fine-tune focus and light intensity</li>
+                    <li>Use the 10X lens to look for your bluish colored cells.</li>
+                    <li>Locate several cells that are separated from a clump and are not folded.</li>
+                    <li>Center one in the field and focus carefully.</li>
+                    <li>Then change to 40X lens and adjust the iris diaphragm as needed.</li>
+                    <li>Look for the presence of tiny rod-shaped bacteria (prokaryotic cells) on the edges of the cheek cells.</li>
                 </ol>
 
                 <h3>Visual Documentation</h3>
@@ -678,31 +703,29 @@
                 <div class="canvas-controls">
                     <button id="clearCanvas">Clear Canvas</button>
                     <div class="color-picker">
-                        <div class="color-btn active" data-color="#000000" style="background-color: #000000;"
-                            title="Pencil (Graphite)"></div>
-                        <div class="color-btn" data-color="#6B4C9A" style="background-color: #6B4C9A;"
-                            title="Medium Purple (Cytoplasm)"></div>
-                        <div class="color-btn" data-color="#4A2C6F" style="background-color: #4A2C6F;"
-                            title="Dark Purple (Nucleus)"></div>
-                        <div class="color-btn" data-color="#B8A8D8" style="background-color: #B8A8D8;"
-                            title="Light Lavender (Background)"></div>
-                        <div class="color-btn" data-color="#E8D8F0" style="background-color: #E8D8F0;"
-                            title="Pale Purple (Highlights)"></div>
+                        <button type="button" class="color-btn active" data-color="#000000" style="background-color: #000000;" aria-label="Black"></button>
+                        <button type="button" class="color-btn" data-color="#6B4C9A" style="background-color: #6B4C9A;" aria-label="Purple"></button>
+                        <button type="button" class="color-btn" data-color="#4A2C6F" style="background-color: #4A2C6F;" aria-label="Dark purple"></button>
+                        <button type="button" class="color-btn" data-color="#B8A8D8" style="background-color: #B8A8D8;" aria-label="Light purple"></button>
+                        <button type="button" class="color-btn" data-color="#E8D8F0" style="background-color: #E8D8F0;" aria-label="Pale purple"></button>
                     </div>
                 </div>
-            </div>
 
-            <canvas id="sketchCanvas" class="sketch-canvas"></canvas>
+                <canvas id="sketchCanvas" class="sketch-canvas"></canvas>
 
-            <div class="input-field" style="margin-top: 1.5rem;">
-                <label for="sketchLabels">Required labels (type each on a new line):</label>
-                <textarea id="sketchLabels"
-                    placeholder="Example:&#10;- Cell membrane&#10;- Nucleus&#10;- Cytoplasm&#10;- Cell boundary"></textarea>
-                <p class="help-text">List all structures you can identify in your sketch</p>
-            </div>
+                <div class="input-field" style="margin-top: 1.5rem;">
+                    <label for="sketchLabels">Label your sketch. Type the labels here:</label>
+                    <ul class="label-list">
+                        <li>plasma membrane (cell membrane)</li>
+                        <li>cytoplasm (containing organelles)</li>
+                        <li>nucleus (with a nuclear membrane)</li>
+                        <li>prokaryotic bacteria (if present)</li>
+                    </ul>
+                    <textarea id="sketchLabels" placeholder="One label on each line"></textarea>
+                </div>
 
-            <button id="completeObservation">Confirm Observation Complete</button>
-            <div id="observationFeedback" class="feedback-box"></div>
+                <button id="completeObservation">Confirm Observation Complete</button>
+                <div id="observationFeedback" class="feedback-box"></div>
             </div>
         </section>
 
@@ -720,10 +743,10 @@
                 <div class="input-field">
                     <label for="fieldDiameter">What is the field diameter at 40× magnification? (in mm)</label>
                     <input type="number" id="fieldDiameter" step="0.01" min="0" placeholder="Enter measurement in mm">
-                    <p class="help-text">Measure using the ruler overlay or use the provided field diameter chart</p>
+                    <p class="help-text">Type it from memory. It is one of your three numbers from <a href="01_FieldDiameter.html">Field Diameter</a>.</p>
                 </div>
 
-                <h3>Cell Diameter Measurement</h3>
+                <h3>Cell Count Measurement</h3>
                 <div class="image-container">
                     <img src="/101Labs/01_Science_of_Biology/during_lab/cheek.png"
                         alt="Human cheek cells under microscope showing nuclei and cell membranes">
@@ -732,9 +755,9 @@
                 </div>
 
                 <div class="input-field">
-                    <label for="cellCount">How many cheek cells fit across the field diameter?</label>
-                    <input type="number" id="cellCount" step="0.5" min="0" placeholder="Enter your count">
-                    <p class="help-text">Tip: Measure several cells and take an average for better accuracy</p>
+                    <label for="cellCount">How many of these cells will fit across the diameter of the field-of-view?</label>
+                    <input type="number" id="cellCount" step="0.25" min="0" placeholder="Number of cells">
+                    <p class="help-text">Parts of a cell count too, such as 6.5.</p>
                 </div>
 
                 <div class="input-field">
@@ -772,7 +795,7 @@
 
                     <div class="input-field">
                         <label for="equationAbbrev">Write the equation using abbreviations only (no numbers):</label>
-                        <input type="text" id="equationAbbrev" placeholder="Example format: L = FD / N">
+                        <input type="text" id="equationAbbrev" placeholder="L = ?">
                     </div>
 
                     <button class="check" id="checkEquation">Check My Equation</button>
@@ -786,7 +809,7 @@
                     <div class="input-field">
                         <label for="equationSubstituted">Write the equation with your values substituted (include
                             units):</label>
-                        <input type="text" id="equationSubstituted" placeholder="Example: L = 0.45 mm / 8 cells">
+                        <input type="text" id="equationSubstituted" placeholder="L = ___ mm / ___ cells">
                     </div>
                 </div>
 
@@ -795,12 +818,12 @@
 
                     <div class="input-field">
                         <label for="cellSizeMM">Cell diameter in millimeters (show all decimals):</label>
-                        <input type="text" id="cellSizeMM" placeholder="0.0000 mm">
+                        <input type="text" id="cellSizeMM" placeholder="mm">
                     </div>
 
                     <div class="input-field">
                         <label for="cellSizeUM">Cell diameter converted to micrometers (µm):</label>
-                        <input type="text" id="cellSizeUM" placeholder="0.00 µm">
+                        <input type="text" id="cellSizeUM" placeholder="µm">
                         <p class="help-text">Remember: 1 mm = 1000 µm</p>
                     </div>
 
@@ -901,10 +924,8 @@
                 </div>
 
                 <div style="margin-top: 2rem;">
-                    <button id="startOver" class="secondary">🔄 Start Over</button>
                     <button onclick="window.location.href='in-lab.html'" class="secondary">← Back to Lab</button>
-                    <button onclick="window.location.href='04_Table_CoverSlip.html'">Next Exercise: Size the Table
-                        →</button>
+                    <button onclick="window.location.href='04_Table_CoverSlip.html'">Next: Table and Cover Slip →</button>
                     <button id="exportData">📥 Export My Work (JSON)</button>
                     <button id="printLab" class="secondary">🖨️ Print for Submission</button>
                 </div>
@@ -944,7 +965,7 @@
             cellSizeUM: null
         };
 
-        let drawingColor = '#016836';
+        let drawingColor = '#000000';
         let isDrawing = false;
         let canvas, ctx;
 
@@ -960,12 +981,15 @@
             canvas = document.getElementById('sketchCanvas');
             ctx = canvas.getContext('2d');
 
-            canvas.width = 600;
+            // As wide as it is shown, so lines land under the finger
+            canvas.width = Math.round(canvas.clientWidth) || 600;
             canvas.height = 300;
 
+            // Fill white background
             ctx.fillStyle = 'white';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
+            // Drawing setup
             ctx.strokeStyle = drawingColor;
             ctx.lineWidth = 2;
             ctx.lineCap = 'round';
@@ -973,8 +997,10 @@
         }
 
         function setupEventListeners() {
+            // Reflection
             document.getElementById('completeReflection').addEventListener('click', completeReflection);
 
+            // Observation
             document.getElementById('clearCanvas').addEventListener('click', clearCanvas);
             document.querySelectorAll('.color-btn').forEach(btn => {
                 btn.addEventListener('click', function () {
@@ -986,35 +1012,83 @@
             });
             document.getElementById('completeObservation').addEventListener('click', completeObservation);
 
+            // Canvas drawing
             canvas.addEventListener('mousedown', startDrawing);
             canvas.addEventListener('mousemove', draw);
             canvas.addEventListener('mouseup', stopDrawing);
             canvas.addEventListener('mouseout', stopDrawing);
 
+            // Touch support
             canvas.addEventListener('touchstart', handleTouch);
             canvas.addEventListener('touchmove', handleTouch);
             canvas.addEventListener('touchend', stopDrawing);
 
+            // Measurement
             document.getElementById('checkMeasurements').addEventListener('click', checkMeasurements);
             document.getElementById('proceedToCalculation').addEventListener('click', () => unlockSection('calculation'));
 
+            // Calculation
             document.getElementById('checkEquation').addEventListener('click', checkEquation);
             document.getElementById('checkCalculation').addEventListener('click', checkCalculation);
             document.getElementById('proceedToAnalysis').addEventListener('click', () => unlockSection('analysis'));
 
+            // Analysis
             document.getElementById('checkAnalysis').addEventListener('click', checkAnalysis);
             document.getElementById('proceedToWrapup').addEventListener('click', () => unlockSection('wrap-up'));
 
             document.getElementById('startOver').addEventListener('click', startOver);
+            // A changed number must be checked again
+            ['fieldDiameter', 'cellCount'].forEach(id => document.getElementById(id).addEventListener('input', () => {
+                appState.measurementValid = false;
+                say('measurementFeedback', '', '');
+                recheckCalculation();
+            }));
+            ['cellSizeMM', 'cellSizeUM'].forEach(id => document.getElementById(id).addEventListener('input', recheckCalculation));
+
+            // Wrap-up
             document.getElementById('exportData').addEventListener('click', exportData);
             document.getElementById('printLab').addEventListener('click', () => window.print());
 
+            // Auto-save
             document.querySelectorAll('input, textarea').forEach(el => {
                 el.addEventListener('input', saveState);
                 el.addEventListener('change', saveState);
             });
 
+            // Navigation
             setupNavigation();
+        }
+
+        // Two taps, so one slip does not clear the work
+        let clearing = false;
+        function startOver() {
+            const btn = document.getElementById('startOver');
+            if (btn.textContent === 'Start over') {
+                btn.textContent = 'Tap again to clear';
+                setTimeout(() => { btn.textContent = 'Start over'; }, 4000);
+                return;
+            }
+            clearing = true;
+            localStorage.removeItem('cheekCellSizingLab');
+            window.scrollTo(0, 0);
+            location.reload();
+        }
+
+        function say(id, kind, html) {
+            const box = document.getElementById(id);
+            box.className = 'feedback-box ' + kind;
+            box.style.display = html ? 'block' : 'none';
+            box.innerHTML = html;
+        }
+
+        // Reads 0.0125, .0125 mm, 1.25e-2, 1.25 x 10^-2, 1.25 × 10⁻², 12.5 µm. Anything else is NaN.
+        function readNumber(text) {
+            const sup = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+            const t = text.replace(/10([⁺⁻]?[⁰¹²³⁴⁵⁶⁷⁸⁹]+)/, (m, p) => '10^' + p.replace(/./g, c => c === '⁻' ? '-' : c === '⁺' ? '' : sup.indexOf(c)))
+                .replace(/[,\s]/g, '').replace(/[−–]/g, '-')
+                .replace(/(mm|[uµμ]m|millimeters?|micrometers?)$/i, '');
+            const m = t.match(/^(\d+\.?\d*|\.\d+)(?:e([-+]?\d+)|[x×*]10\^?\(?([-+]?\d+)\)?)?$/i);
+            return m ? parseFloat(m[1]) * Math.pow(10, parseInt(m[2] || m[3] || '0', 10)) : NaN;
         }
 
         // ========== DRAWING FUNCTIONS ==========
@@ -1039,9 +1113,10 @@
 
         function getMousePos(e) {
             const rect = canvas.getBoundingClientRect();
+            const edge = canvas.clientLeft;
             return {
-                x: e.clientX - rect.left,
-                y: e.clientY - rect.top
+                x: (e.clientX - rect.left - edge) * canvas.width / canvas.clientWidth,
+                y: (e.clientY - rect.top - edge) * canvas.height / canvas.clientHeight
             };
         }
 
@@ -1089,10 +1164,10 @@
             const labels = document.getElementById('sketchLabels').value.trim();
             const feedback = document.getElementById('observationFeedback');
 
-            if (labels.length < 30) {
-                feedback.className = 'feedback-box incorrect';
-                feedback.style.display = 'block';
-                feedback.innerHTML = '<strong>⚠️ Incomplete Documentation</strong><br>Please provide detailed labels for your sketch. List at least 3-4 structures you can identify.';
+            const missing = [['plasma membrane (cell membrane)', /(plasma|cell) membrane/i], ['cytoplasm', /cytoplasm/i], ['nucleus', /nucle(us|i)\b/i]]
+                .filter(([, re]) => !re.test(labels)).map(([name]) => name);
+            if (missing.length) {
+                say('observationFeedback', 'incorrect', '<strong>Still missing:</strong> ' + missing.join(', ') + '.');
                 return;
             }
 
@@ -1110,49 +1185,46 @@
             const fieldDiameter = parseFloat(document.getElementById('fieldDiameter').value);
             const cellCount = parseFloat(document.getElementById('cellCount').value);
             const strategy = document.getElementById('countingStrategy').value.trim();
-            const feedback = document.getElementById('measurementFeedback');
+            const no = html => say('measurementFeedback', 'incorrect', html);
 
-            if (!fieldDiameter || !cellCount || strategy.length < 20) {
-                feedback.className = 'feedback-box incorrect';
-                feedback.style.display = 'block';
-                feedback.innerHTML = '<strong>⚠️ Incomplete Measurements</strong><br>Please provide both measurements and describe your counting strategy in detail.';
-                return;
-            }
-
-            const fdReasonable = fieldDiameter > 0.1 && fieldDiameter < 2.0;
-            const countReasonable = cellCount > 2 && cellCount < 50;
-
-            if (!fdReasonable || !countReasonable) {
-                feedback.className = 'feedback-box partial';
-                feedback.style.display = 'block';
-                feedback.innerHTML = '<strong>⚠️ Check Your Measurements</strong><br>Your values seem unusual. Typical field diameter at 40× is between 0.4-0.5 mm, and cell counts typically range from 4-15 for cheek cells. Double-check your measurements.';
-                return;
-            }
+            if (isNaN(fieldDiameter)) return no('Type the field diameter for the 40X lens.');
+            if (fieldDiameter !== 0.5) return no(fieldDiameter === 5 || fieldDiameter === 2
+                ? 'That is the field diameter for another lens. Which number goes with 40X?'
+                : 'That is not the field diameter for the 40X lens. Think back to your three numbers.');
+            if (isNaN(cellCount) || cellCount <= 0) return no('Type how many cells fit across the diameter.');
+            if (strategy.length < 20) return no('Your numbers are in. Now describe how you counted and how sure you are.');
 
             appState.measurementValid = true;
             appState.fieldDiameter = fieldDiameter;
             appState.cellCount = cellCount;
-
-            feedback.className = 'feedback-box correct';
-            feedback.style.display = 'block';
-            feedback.innerHTML = '<strong>✓ Measurements Recorded!</strong><br>Your values are in a reasonable range. You may now proceed to calculation.';
+            say('measurementFeedback', 'correct', '<strong>✓ Measurements recorded.</strong><br>You can go on to the calculation.');
 
             document.getElementById('proceedToCalculation').style.display = 'inline-block';
             updateProgress();
             saveState();
         }
 
+        function recheckCalculation() {
+            appState.calculationCorrect = false;
+            say('calculationFeedback', '', '');
+            document.getElementById('proceedToAnalysis').style.display = 'none';
+            updateProgress();
+        }
+
+        const misses = { equation: 0, mm: 0 };
         function checkEquation() {
             const equation = document.getElementById('equationAbbrev').value.trim().replace(/\s+/g, '');
             const feedback = document.getElementById('equationFeedback');
 
+            // Accept various correct formats
             const correctFormats = ['L=FD/N', 'l=fd/n', 'L=FD÷N', 'CellDiameter=FieldDiameter/NumberofCells'];
             const isCorrect = correctFormats.some(format => equation.toUpperCase().replace(/[^A-Z=/÷]/g, '') === format.toUpperCase().replace(/[^A-Z=/÷]/g, ''));
 
             if (!isCorrect) {
-                feedback.className = 'feedback-box incorrect';
-                feedback.style.display = 'block';
-                feedback.innerHTML = '<strong>⚠️ Equation Incorrect</strong><br>The standard form is: <strong>L = FD / N</strong><br>Where L = Cell Diameter, FD = Field Diameter, N = Number of cells<br>Try again using only abbreviations (no numbers).';
+                misses.equation++;
+                say('equationFeedback', 'incorrect', misses.equation === 1
+                    ? '<strong>Not yet.</strong> Start with L =. Then use FD and N. Which one do you divide by?'
+                    : '<strong>Not yet.</strong> The manual says: &ldquo;Divide the diameter by the number of cells.&rdquo; Write that with FD and N.');
                 return;
             }
 
@@ -1168,50 +1240,24 @@
         }
 
         function checkCalculation() {
-            const cellSizeMM = document.getElementById('cellSizeMM').value.trim();
-            const cellSizeUM = document.getElementById('cellSizeUM').value.trim();
+            const mmValue = readNumber(document.getElementById('cellSizeMM').value.trim());
+            const umValue = readNumber(document.getElementById('cellSizeUM').value.trim());
             const work = document.getElementById('calculationWork').value.trim();
             const feedback = document.getElementById('calculationFeedback');
+            const no = html => say('calculationFeedback', 'incorrect', html);
 
-            if (!cellSizeMM || !cellSizeUM || work.length < 20) {
-                feedback.className = 'feedback-box incorrect';
-                feedback.style.display = 'block';
-                feedback.innerHTML = '<strong>⚠️ Incomplete Calculation</strong><br>Please provide both values (mm and µm) and show your conversion work.';
-                return;
+            if (!appState.measurementValid) return no('Your measurements changed. Go back to Step 2 and check them first.');
+            if (isNaN(mmValue)) return no('Type the cell size in millimeters, like 0.0125 or 1.25 x 10^-2.');
+            const right = appState.fieldDiameter / appState.cellCount;
+            // 5% leaves room for rounding
+            if (Math.abs(mmValue - right) > 0.05 * right) {
+                misses.mm++;
+                return no(misses.mm === 1 ? '<strong>Not yet (mm).</strong> Divide the field diameter by the number of cells.'
+                    : `<strong>Not yet (mm).</strong> Work out ${appState.fieldDiameter} ÷ ${appState.cellCount}.`);
             }
-
-            const mmValue = parseFloat(cellSizeMM.replace(/[^\d.]/g, ''));
-            const umValue = parseFloat(cellSizeUM.replace(/[^\d.]/g, ''));
-
-            const expectedUM = mmValue * 1000;
-            const conversionCorrect = Math.abs(umValue - expectedUM) < 1;
-
-            if (!conversionCorrect) {
-                feedback.className = 'feedback-box incorrect';
-                feedback.style.display = 'block';
-                feedback.innerHTML = '<strong>⚠️ Conversion Error</strong><br>Check your mm to µm conversion. Remember: 1 mm = 1000 µm<br>Your mm value × 1000 should equal your µm value.';
-                return;
-            }
-
-            if (appState.fieldDiameter && appState.cellCount) {
-                const expectedSize = appState.fieldDiameter / appState.cellCount;
-                const calculatedSize = mmValue;
-                const reasonableMatch = Math.abs(expectedSize - calculatedSize) / expectedSize < 0.1;
-
-                if (!reasonableMatch) {
-                    feedback.className = 'feedback-box partial';
-                    feedback.style.display = 'block';
-                    feedback.innerHTML = '<strong>⚠️ Calculation Mismatch</strong><br>Your calculated value doesn\'t match your field diameter ÷ cell count. Please recheck your arithmetic.';
-                    return;
-                }
-            }
-
-            if (umValue < 20 || umValue > 100) {
-                feedback.className = 'feedback-box partial';
-                feedback.style.display = 'block';
-                feedback.innerHTML = '<strong>⚠️ Biological Sense Check</strong><br>Human cheek cells typically range from 30-80 µm. Your value of ' + umValue.toFixed(2) + ' µm seems outside this range. Double-check your measurements and calculation.';
-                return;
-            }
+            if (isNaN(umValue)) return no('The millimeters are right. Now type the size in micrometers.');
+            if (Math.abs(umValue - mmValue * 1000) > 0.05 * mmValue * 1000) return no('<strong>The millimeters are right. Check the micrometers.</strong><br>1 mm = 1000 μm. Micrometers are smaller, so the number gets bigger.');
+            if (work.length < 10) return no('Both sizes are right. Now show how you converted from mm to μm.');
 
             appState.calculationCorrect = true;
             appState.cellSizeMM = mmValue;
@@ -1219,10 +1265,13 @@
 
             feedback.className = 'feedback-box correct';
             feedback.style.display = 'block';
-            feedback.innerHTML = '<strong>✓ Calculation Complete!</strong><br>Your values are mathematically correct and biologically reasonable. Proceed to analysis to evaluate your results.';
+            feedback.innerHTML = '<strong>✓ Both sizes are right for your count.</strong><br>' + (umValue < 1 || umValue > 100
+                ? 'But the manual says &ldquo;Most cells are between 1 and 100 μm in diameter.&rdquo; Count your cells again.'
+                : 'Ask the instructor to check this size. Then go on to the analysis.');
 
+            // Update results summary in analysis section
             document.getElementById('displayResults').innerHTML = `
-                <strong>${mmValue.toFixed(4)} mm</strong> = <strong>${umValue.toFixed(2)} µm</strong>
+                <strong>${mmValue.toFixed(4)} mm</strong> = <strong>${umValue.toFixed(2)} μm</strong>
             `;
 
             document.getElementById('proceedToAnalysis').style.display = 'inline-block';
@@ -1251,6 +1300,7 @@
             updateProgress();
             saveState();
 
+            // Final check for lab completion
             if (appState.analysisComplete) {
                 appState.labComplete = true;
                 document.getElementById('completionBadge').style.display = 'block';
@@ -1274,6 +1324,7 @@
                 });
             });
 
+            // Update active nav on scroll
             window.addEventListener('scroll', () => {
                 const sections = document.querySelectorAll('section');
                 let currentSection = '';
@@ -1322,6 +1373,7 @@
 
         // ========== DATA PERSISTENCE ==========
         function saveState() {
+            if (clearing) return;
             const state = {
                 appState: appState,
                 inputs: {},
@@ -1334,7 +1386,7 @@
                 }
             });
 
-            localStorage.setItem('cheekCellSizingLab', JSON.stringify(state));
+            try { localStorage.setItem('cheekCellSizingLab', JSON.stringify(state)); } catch (e) { /* private window: the page still works */ }
         }
 
         function loadSavedState() {
@@ -1346,6 +1398,8 @@
 
                 if (state.appState) {
                     appState = { ...appState, ...state.appState };
+                    // Work saved before the 0.5 mm check must be checked again
+                    if (appState.fieldDiameter !== 0.5) appState.measurementValid = appState.calculationCorrect = false;
                 }
 
                 if (state.inputs) {
@@ -1357,7 +1411,7 @@
 
                 if (state.canvasData) {
                     const img = new Image();
-                    img.onload = () => ctx.drawImage(img, 0, 0);
+                    img.onload = () => ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
                     img.src = state.canvasData;
                 }
 
@@ -1384,7 +1438,7 @@
                 unlockSection('analysis');
                 if (appState.cellSizeMM && appState.cellSizeUM) {
                     document.getElementById('displayResults').innerHTML = `
-                        <strong>${appState.cellSizeMM.toFixed(4)} mm</strong> = <strong>${appState.cellSizeUM.toFixed(2)} µm</strong>
+                        <strong>${appState.cellSizeMM.toFixed(4)} mm</strong> = <strong>${appState.cellSizeUM.toFixed(2)} μm</strong>
                     `;
                 }
             }
@@ -1394,13 +1448,6 @@
             }
             if (appState.labComplete) {
                 document.getElementById('completionBadge').style.display = 'block';
-            }
-        }
-
-        function startOver() {
-            if (confirm('Are you sure you want to start over? This will clear all your progress and answers.')) {
-                localStorage.removeItem('cheekCellSizingLab');
-                location.reload();
             }
         }
 
