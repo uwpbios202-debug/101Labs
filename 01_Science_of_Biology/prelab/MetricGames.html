@@ -1026,6 +1026,10 @@
             { prefix: "Nano", symbol: "n", power: -9, word: "Billionth", example: "Nanometer" }
         ];
 
+        // Conversion Master uses all three base units from the lab manual tables
+        const baseUnits = ['meters', 'grams', 'liters'];
+        const unitName = (prefix, base) => (prefix.power === 0 ? '' : prefix.prefix.toLowerCase()) + base;
+
         // Game state for Match Challenge
         const matchState = {
             level: 1,
@@ -1130,9 +1134,10 @@
         // Step-by-step solution for a prefix conversion, using this page's own prefix names
         function conversionWorkedSteps(p) {
             const D = p.fromPrefix.power - p.toPrefix.power, n = Math.abs(D);
-            const nm = pf => pf.power === 0 ? 'the base unit (meters)' : pf.prefix.toLowerCase() + 'meters';
+            const base = p.base || 'meters', one = base.slice(0, -1);
+            const nm = pf => unitName(pf, one);
             return [
-                'Write what each unit is worth in the base unit: 1 ' + nm(p.fromPrefix) + ' = 10^' + p.fromPrefix.power + ' meters, and 1 ' + nm(p.toPrefix) + ' = 10^' + p.toPrefix.power + ' meters.',
+                'Write what each unit is worth in the base unit: 1 ' + nm(p.fromPrefix) + ' = 10^' + p.fromPrefix.power + ' ' + base + ', and 1 ' + nm(p.toPrefix) + ' = 10^' + p.toPrefix.power + ' ' + base + '.',
                 'Count the powers of ten between them: ' + p.fromPrefix.power + ' − (' + p.toPrefix.power + ') = ' + D + ', so the gap is ' + n + ' power' + (n === 1 ? '' : 's') + ' of ten.',
                 D > 0 ? 'The unit gets smaller, so the number gets bigger: multiply by 10^' + n + '.'
                       : 'The unit gets bigger, so the number gets smaller: divide by 10^' + n + ' (the same as multiplying by 10^−' + n + ').',
@@ -2384,6 +2389,8 @@
                 toPrefix = metricPrefixes[Math.floor(Math.random() * metricPrefixes.length)];
             } while (toPrefix.power === fromPrefix.power);
 
+            const base = baseUnits[Math.floor(Math.random() * baseUnits.length)];
+
             // Generate a random value (never 0.0)
             const value = (Math.random() * 99 + 1).toFixed(1);
 
@@ -2397,8 +2404,9 @@
                 toPrefix: toPrefix,
                 value: value,
                 correctAnswer: correctAnswer,
-                fromUnit: `${fromPrefix.power === 0 ? '' : fromPrefix.prefix.toLowerCase()}meters`,
-                toUnit: `${toPrefix.power === 0 ? '' : toPrefix.prefix.toLowerCase()}meters`
+                base: base,
+                fromUnit: unitName(fromPrefix, base),
+                toUnit: unitName(toPrefix, base)
             };
             conversionState.attemptSaved = false;
             conversionState.solved = false;
@@ -2406,7 +2414,7 @@
 
             // Update UI
             document.getElementById('conversionProblem').textContent =
-                `Convert ${value} ${fromPrefix.power === 0 ? '' : fromPrefix.prefix.toLowerCase()}meters to ${toPrefix.power === 0 ? '' : toPrefix.prefix.toLowerCase()}meters`;
+                `Convert ${value} ${unitName(fromPrefix, base)} to ${unitName(toPrefix, base)}`;
 
             document.getElementById('conversionInput').value = '';
             document.getElementById('conversionInput').focus();
@@ -2424,7 +2432,7 @@
             const sup = '⁰¹²³⁴⁵⁶⁷⁸⁹';
             const t = text.replace(/10([⁺⁻]?[⁰¹²³⁴⁵⁶⁷⁸⁹]+)/, (m, p) => '10^' + p.replace(/./g, c => c === '⁻' ? '-' : c === '⁺' ? '' : sup.indexOf(c)))
                 .replace(/[,\s]/g, '').replace(/[−–]/g, '-')
-                .replace(/((kilo|centi|milli|micro|nano)?met(er|re)s?|[kcmnuµμ]?m)$/i, '');
+                .replace(/((kilo|centi|milli|micro|nano)?(met(er|re)|gram|lit(er|re))s?|[kcmnuµμ]?[mgl])$/i, '');
             const m = t.match(/^([-+]?(?:\d+\.?\d*|\.\d+))(?:e([-+]?\d+)|[x×*]10\^?\(?([-+]?\d+)\)?)?$/i);
             return m ? parseFloat(m[1]) * Math.pow(10, parseInt(m[2] || m[3] || '0', 10)) : NaN;
         }
