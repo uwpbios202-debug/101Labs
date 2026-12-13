@@ -523,6 +523,10 @@
             color: #333;
         }
 
+        /* Phone number keypads have no x, ^ or minus */
+        .conversion-keys { display: flex; justify-content: center; gap: 10px; }
+        .conversion-keys button { min-width: 88px; font-size: 1.1rem; }
+
         .conversion-options {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
@@ -983,7 +987,11 @@
 
         <div class="conversion-container">
             <div class="conversion-problem" id="conversionProblem">Convert 5.2 km to m</div>
-            <input type="text" inputmode="decimal" class="conversion-input" id="conversionInput" placeholder="Enter your answer (4500, 4.5e3 or 4.5 x 10^3)">
+            <input type="text" inputmode="decimal" class="conversion-input" id="conversionInput" placeholder="Example: 4.5 x 10^3" aria-label="Your answer" autocomplete="off">
+            <div class="conversion-keys">
+                <button type="button" class="accent-btn" data-insert=" x 10^">&times; 10^</button>
+                <button type="button" class="accent-btn" data-insert="-" aria-label="minus sign">&minus;</button>
+            </div>
             <fieldset class="confidence" id="conversionConfBox">
                 <legend>Before you check: how sure are you?</legend>
                 <label><input type="radio" name="cconf" value="sure"> Sure it is right</label>
@@ -1176,6 +1184,17 @@
             // Drag and drop events for Match Challenge
             document.getElementById('matchArea').addEventListener('dragover', handleDragOver);
             document.getElementById('matchArea').addEventListener('drop', handleDrop);
+
+            // Keypad helpers: type at the cursor and keep the phone keypad open
+            document.querySelectorAll('.conversion-keys button').forEach(b => {
+                b.addEventListener('pointerdown', e => e.preventDefault());
+                b.addEventListener('mousedown', e => e.preventDefault());
+                b.addEventListener('click', () => {
+                    const box = document.getElementById('conversionInput');
+                    box.setRangeText(b.dataset.insert, box.selectionStart, box.selectionEnd, 'end');
+                    box.focus();
+                });
+            });
 
             // Conversion input event
             document.getElementById('conversionInput').addEventListener('keypress', function (e) {
@@ -1590,7 +1609,8 @@
             };
 
             // Update UI
-            document.getElementById('wordPrompt').textContent = `What is the prefix for "${randomPrefix.word}"?`;
+            document.getElementById('wordPrompt').textContent = randomPrefix.power === 0
+                ? 'Which choice means "One", a unit with no prefix?' : `What is the prefix for "${randomPrefix.word}"?`;
 
             const optionsContainer = document.getElementById('wordOptions');
             optionsContainer.innerHTML = '';
@@ -1640,7 +1660,7 @@
             const q = wordsState.currentQuestion.correctPrefix;
             const wd = document.getElementById('wordsDiagnosis');
             if (!correct) {
-                wd.innerHTML = '<strong>What happened:</strong> &ldquo;' + q.word + '&rdquo; is 10<sup>' + q.power + '</sup>, and the prefix for 10<sup>' + q.power + '</sup> is ' + q.prefix + '. You chose ' + selectedPrefix.prefix + ', which is 10<sup>' + selectedPrefix.power + '</sup> (&ldquo;' + selectedPrefix.word + '&rdquo;).';
+                wd.innerHTML = '<strong>What happened:</strong> &ldquo;' + q.word + '&rdquo; is 10<sup>' + q.power + '</sup>, and ' + (q.power === 0 ? 'that is the base unit, with no prefix' : 'the prefix for 10<sup>' + q.power + '</sup> is ' + q.prefix) + '. You chose ' + selectedPrefix.prefix + ', which is 10<sup>' + selectedPrefix.power + '</sup> (&ldquo;' + selectedPrefix.word + '&rdquo;).';
                 wd.style.display = 'block';
             } else {
                 wd.style.display = 'none';
@@ -1679,7 +1699,7 @@
 
             // Next question after a delay
             // (longer after a miss so the reason can be read)
-            setTimeout(() => {
+            wordsState.nextTimer = setTimeout(() => {
                 if (wordsState.isPlaying) {
                     generateWordQuestion();
                 }
@@ -1688,11 +1708,13 @@
 
         function wordsGameOver() {
             wordsState.isPlaying = false;
+            updateWordsDisplay();
             document.getElementById('wordsFeedback').textContent = `Game Over! Final Score: ${wordsState.score}`;
             document.getElementById('wordsStartBtn').disabled = false;
         }
 
         function resetWordsGame() {
+            clearTimeout(wordsState.nextTimer);
             wordsState.level = 1;
             wordsState.score = 0;
             wordsState.lives = 3;
@@ -1783,6 +1805,8 @@
 
             // Start spawning items
             speedState.timer = setInterval(() => {
+                // Drop nothing while the student is in another tab or app
+                if (document.hidden || performance.now() - speedState.lastFrame > 1000) return;
                 spawnFallingItem();
             }, speedState.spawnRate);
 
@@ -2015,7 +2039,8 @@
         }
 
         function flipMemoryCard(index) {
-            if (!memoryState.isPlaying) return;
+            // Two cards are already up: wait until they are matched or turned back
+            if (!memoryState.isPlaying || memoryState.flippedCards.length >= 2) return;
 
             const card = memoryState.cards[index];
             const cardElement = document.querySelector(`.memory-card[data-index="${index}"]`);
@@ -2044,7 +2069,7 @@
                 // Check if cards match (same power, different types)
                 if (card1.power === card2.power && card1.type !== card2.type) {
                     // Match found
-                    setTimeout(() => {
+                    memoryState.flipTimer = setTimeout(() => {
                         memoryState.flippedCards.forEach(cardIndex => {
                             const matchedCard = document.querySelector(`.memory-card[data-index="${cardIndex}"]`);
                             matchedCard.classList.add('matched');
@@ -2061,7 +2086,7 @@
                     }, 500);
                 } else {
                     // No match - flip cards back
-                    setTimeout(() => {
+                    memoryState.flipTimer = setTimeout(() => {
                         memoryState.flippedCards.forEach(cardIndex => {
                             const flippedCard = document.querySelector(`.memory-card[data-index="${cardIndex}"]`);
                             flippedCard.classList.remove('flipped');
@@ -2076,8 +2101,8 @@
 
         function memoryGameCompleted() {
             memoryState.isPlaying = false;
-            const points = 1000 - (memoryState.moves * 10);
-            memoryState.score += Math.max(100, points);
+            const points = Math.max(100, 1000 - (memoryState.moves * 10));
+            memoryState.score += points;
 
             document.getElementById('memoryFeedback').textContent = `Congratulations! You earned ${points} points!`;
             document.getElementById('memoryFeedback').className = 'feedback correct';
@@ -2088,6 +2113,7 @@
         }
 
         function resetMemoryGame() {
+            clearTimeout(memoryState.flipTimer);
             memoryState.level = 1;
             memoryState.score = 0;
             memoryState.moves = 0;
@@ -2375,6 +2401,8 @@
                 toUnit: `${toPrefix.power === 0 ? '' : toPrefix.prefix.toLowerCase()}meters`
             };
             conversionState.attemptSaved = false;
+            conversionState.solved = false;
+            conversionState.answerShown = false;
 
             // Update UI
             document.getElementById('conversionProblem').textContent =
@@ -2391,8 +2419,27 @@
             resetConfidence('cconf', 'conversionConfBox');
         }
 
+        // Reads 4500, 4,500, 4.5e-3, 4.5 x 10^-3, 4.5 × 10⁻³, with or without the unit. Anything else is NaN.
+        function readAnswer(text) {
+            const sup = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+            const t = text.replace(/10([⁺⁻]?[⁰¹²³⁴⁵⁶⁷⁸⁹]+)/, (m, p) => '10^' + p.replace(/./g, c => c === '⁻' ? '-' : c === '⁺' ? '' : sup.indexOf(c)))
+                .replace(/[,\s]/g, '').replace(/[−–]/g, '-')
+                .replace(/((kilo|centi|milli|micro|nano)?met(er|re)s?|[kcmnuµμ]?m)$/i, '');
+            const m = t.match(/^([-+]?(?:\d+\.?\d*|\.\d+))(?:e([-+]?\d+)|[x×*]10\^?\(?([-+]?\d+)\)?)?$/i);
+            return m ? parseFloat(m[1]) * Math.pow(10, parseInt(m[2] || m[3] || '0', 10)) : NaN;
+        }
+
         function checkConversionAnswer() {
-            if (!conversionState.isPlaying) return;
+            if (!conversionState.isPlaying || conversionState.solved) return;
+
+            // Blank or unreadable: say so, and take no life
+            const raw = document.getElementById('conversionInput').value.trim();
+            const userAnswer = readAnswer(raw);
+            if (isNaN(userAnswer)) {
+                document.getElementById('conversionFeedback').textContent = raw ? 'That answer can\u2019t be read. Type it like 4500 or 4.5 x 10^3.' : 'Type your answer first.';
+                document.getElementById('conversionFeedback').className = 'feedback incorrect';
+                return;
+            }
 
             // Calibration: commit to how sure you are before the answer is revealed (first check of each problem)
             let confidence = conversionState.confidence;
@@ -2406,13 +2453,9 @@
                 }
             }
 
-            // Accepts 4.5e-3, 4.5 x 10^-3, 4.5×10^-3, 0.0045, 4,500
-            const raw = document.getElementById('conversionInput').value.trim().replace(/,/g, '').replace(/\s+/g, '').replace(/[−–]/g, '-');
-            const sci = raw.match(/^([-+]?\d*\.?\d+)(?:[x×*]10\^?\(?([-+]?\d+)\)?)$/i);
-            const userAnswer = sci ? parseFloat(sci[1]) * Math.pow(10, parseInt(sci[2], 10)) : parseFloat(raw);
             const correctAnswer = conversionState.currentProblem.correctAnswer;
             // Within 1% of the answer (a fixed +/-0.01 accepted 0 for tiny answers and rejected right huge ones)
-            const isRight = !isNaN(userAnswer) && Math.abs(userAnswer - correctAnswer) <= 0.01 * Math.abs(correctAnswer);
+            const isRight = Math.abs(userAnswer - correctAnswer) <= 0.01 * Math.abs(correctAnswer);
 
             // Diagnose the miss and record the first check of each problem
             const prob = conversionState.currentProblem;
@@ -2452,14 +2495,16 @@
 
             if (isRight) {
                 // Correct answer
-                conversionState.score += 100;
-                document.getElementById('conversionFeedback').textContent = 'Correct! +100 points';
+                conversionState.solved = true;
+                if (!conversionState.answerShown) conversionState.score += 100;
+                document.getElementById('conversionFeedback').textContent = conversionState.answerShown
+                    ? 'Right. No points this time, because the answer was shown.' : 'Correct! +100 points';
                 document.getElementById('conversionFeedback').className = 'feedback correct';
 
                 conversionState.questionsAnswered++;
 
                 // Next problem after a delay
-                setTimeout(() => {
+                conversionState.nextTimer = setTimeout(() => {
                     if (conversionState.isPlaying) {
                         generateConversionProblem();
                     }
@@ -2467,6 +2512,7 @@
             } else {
                 // Incorrect answer
                 conversionState.lives--;
+                conversionState.answerShown = true;
                 document.getElementById('conversionFeedback').textContent =
                     `Incorrect! The answer is ${fmtAnswer(correctAnswer)}`;
                 document.getElementById('conversionFeedback').className = 'feedback incorrect';
@@ -2486,11 +2532,13 @@
 
         function conversionGameOver() {
             conversionState.isPlaying = false;
+            updateConversionDisplay();
             document.getElementById('conversionFeedback').textContent = `Game Over! Final Score: ${conversionState.score}`;
             document.getElementById('conversionStartBtn').disabled = false;
         }
 
         function resetConversionGame() {
+            clearTimeout(conversionState.nextTimer);
             conversionState.level = 1;
             conversionState.score = 0;
             conversionState.lives = 3;
