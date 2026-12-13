@@ -397,6 +397,15 @@
                 display: none !important;
             }
         }
+
+        /* Finger-size taps, top links, hidden numbers */
+        .fd-btn, .fd-input { min-height: 44px; }
+        .fd-step > label { display: block; padding: 10px 0; min-height: 44px; }
+        .fd-top { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; }
+        .fd-link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--uwp-green-dark); }
+        .fd-top .fd-btn { margin: 0; width: auto; }
+        .fd-hide-nums .fd-num { visibility: hidden; }
+        .fd-feedback-box:empty { display: none; }
     </style>
 <style>
 .bios-nav {
@@ -495,6 +504,11 @@
 </nav>
     <div class="fd-container">
         <a href="#main" class="sr-only" style="position:absolute; left:-9999px;">Skip to content</a>
+
+        <div class="fd-top">
+            <a class="fd-link" href="in-lab.html">← Back to In-Lab</a>
+            <button type="button" class="fd-btn fd-btn-secondary" id="fd-start-over">Start over</button>
+        </div>
 
         <header class="fd-header" role="banner">
             <h1>Measure & Master</h1>
@@ -730,7 +744,7 @@ Choose examples that are intuitive size references for general audiences (e.g., 
                 <div id="fd-feedback-formula-10x" class="fd-feedback-box"></div>
 
                 <div id="fd-calc-input-10x" style="display: none; margin-top: 2rem;">
-                    <p><strong>2. Enter your values and calculate:</strong></p>
+                    <p><strong>2. Enter your values.</strong> Use your rounded LPD. Then calculate on paper or with a calculator.</p>
                     <div class="formula-container">
                         Diameter (<strong>10x</strong> lens)=
                         <input type="number" id="fd-val-lpd-10" class="fd-input"
@@ -747,10 +761,7 @@ Choose examples that are intuitive size references for general audiences (e.g., 
                             </span>
                         </div>
                         )
-                        = <span id="fd-calc-result-10x" style="font-weight: bold; min-width: 60px;"></span> mm
-                    </div>
-                    <div style="display: flex; gap: 0.5rem; align-items: center; margin-top: 1rem;">
-                        <button class="fd-btn fd-btn-secondary" onclick="fdCalculate10x()">Calculate 10x HPD</button>
+                        = ? mm
                     </div>
 
                     <div style="margin-top: 1rem;">
@@ -783,7 +794,7 @@ Choose examples that are intuitive size references for general audiences (e.g., 
                     </div>
 
                     <div style="margin-top: 1rem;">
-                        <p><strong>2. Enter your values and calculate:</strong></p>
+                        <p><strong>2. Enter your values.</strong> Use your rounded LPD. Then calculate on paper or with a calculator.</p>
                         <div class="formula-container">
                             Diameter (<strong>40x</strong> objective lens)=
                             <input type="number" id="fd-val-lpd-40" class="fd-input"
@@ -800,10 +811,7 @@ Choose examples that are intuitive size references for general audiences (e.g., 
                                 </span>
                             </div>
                             )
-                            = <span id="fd-calc-result-40x" style="font-weight: bold; min-width: 60px;"></span> mm
-                        </div>
-                        <div style="display: flex; gap: 0.5rem; align-items: center; margin-top: 1rem;">
-                            <button class="fd-btn fd-btn-secondary" onclick="fdCalculate40x()">Calculate 40x HPD</button>
+                            = ? mm
                         </div>
 
                         <p style="margin-top: 1rem;"><strong>3. Enter your calculated result:</strong> <br><span
@@ -826,23 +834,23 @@ Choose examples that are intuitive size references for general audiences (e.g., 
                 <h2>Step 3: The "Big Three"</h2>
                 <p>You must memorize these three numbers. You will use them constantly in BIOS101.</p>
 
-                <div style="display: flex; justify-content: space-around; flex-wrap: wrap; gap: 1rem; margin: 2rem 0;">
+                <div id="fd-big3" style="display: flex; justify-content: space-around; flex-wrap: wrap; gap: 1rem; margin: 2rem 0;">
                     <div
                         style="background: #006938; color: white; padding: 2rem; border-radius: 8px; text-align: center; flex: 1; min-width: 150px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
                         <h3>4x</h3>
-                        <h1 style="font-size: 3rem; color: #fff; margin:0;">5<span style="font-size:1rem">mm</span></h1>
+                        <h1 style="font-size: 3rem; color: #fff; margin:0;"><span class="fd-num">5</span> <span style="font-size:1rem">mm</span></h1>
                         <p style="margin:0;">Scanning</p>
                     </div>
                     <div
                         style="background: #006938; color: white; padding: 2rem; border-radius: 8px; text-align: center; flex: 1; min-width: 150px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
                         <h3>10x</h3>
-                        <h1 style="font-size: 3rem; color: #fff; margin:0;">2<span style="font-size:1rem">mm</span></h1>
+                        <h1 style="font-size: 3rem; color: #fff; margin:0;"><span class="fd-num">2</span> <span style="font-size:1rem">mm</span></h1>
                         <p style="margin:0;">Low Power</p>
                     </div>
                     <div
                         style="background: #006938; color: white; padding: 2rem; border-radius: 8px; text-align: center; flex: 1; min-width: 150px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
                         <h3>40x</h3>
-                        <h1 style="font-size: 3rem; color: #fff; margin:0;">0.5<span style="font-size:1rem">mm</span>
+                        <h1 style="font-size: 3rem; color: #fff; margin:0;"><span class="fd-num">0.5</span> <span style="font-size:1rem">mm</span>
                         </h1>
                         <p style="margin:0;">High Power</p>
                     </div>
@@ -850,9 +858,10 @@ Choose examples that are intuitive size references for general audiences (e.g., 
 
                 <div
                     style="background: var(--uwp-white-birch); padding: 1.5rem; text-align: center; border-radius: 8px; border: 1px solid var(--uwp-border);">
-                    <h3>Space Repetition Check</h3>
-                    <p>Type the values to lock them in your memory. <strong>Try this</strong>: say the values out loud
-                        before going to sleep later</p>
+                    <h3>Spaced Repetition Check</h3>
+                    <p>Say the three numbers out loud. Then hide them and type them from memory.</p>
+                    <button type="button" class="fd-btn" id="fd-mem-hide">Hide the numbers</button>
+                    <div id="fd-mem-test" style="display: none;">
                     <div
                         style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; max-width: 320px; margin: 0 auto; align-items: center;">
                         <label style="text-align:right;">4x Diameter:</label>
@@ -864,7 +873,9 @@ Choose examples that are intuitive size references for general audiences (e.g., 
                         <label style="text-align:right;">40x Diameter:</label>
                         <input type="number" class="fd-input" id="fd-mem-40" step="0.1" placeholder="mm">
                     </div>
-                    <button class="fd-btn" onclick="fdCheckMemorization()">Check &amp; Continue</button>
+                    <button class="fd-btn" onclick="fdCheckMemorization()">Check from memory</button>
+                    <button type="button" class="fd-btn fd-btn-secondary" id="fd-mem-show">Show the numbers again</button>
+                    </div>
                     <div id="fd-feedback-mem" class="fd-feedback-box"></div>
                 </div>
 
@@ -1016,20 +1027,20 @@ Choose examples that are intuitive size references for general audiences (e.g., 
                         Retrieve a permanently prepared slide on the side counter.
                     </li>
                     <li class="fd-step" style="display: list-item; margin-bottom: 1rem;">
-                        Obseve the markings on the slide. How many <em>sections</em> are present?
+                        Observe the markings on the slide. How many <em>sections</em> are present?
                         <br><span class="fd-muted">There should be two (2): a cross section (c.s.) and a longitudinal
                             section (l.s.).</span>
                     </li>
                     <li class="fd-step" style="display: list-item; margin-bottom: 1rem;">
                         Seat the <em>Hydra</em> slide on the microscope stage, then locate the
-                        <strong>longitudinal section (l.s.) using the stage adjustment knobs. It is critical to center
+                        <strong>longitudinal section (l.s.)</strong> using the stage adjustment knobs. It is critical to center
                             the <em>Hydra</em> at 4X magnification, because doing so compensates for small alignment
                             errors in the microscope and greatly increases the chance that the specimen will stay in
                             view at higher magnifications.
                     </li>
                     <li class="fd-step" style="display: list-item; margin-bottom: 1rem;">
                         Bring the <strong>longitudinal section (l.s.) into focus</strong> at <strong>4X</strong> using
-                        the course focus knob. Use the fine focus knob to sharpen the image. Adjust the illumination as
+                        the coarse focus knob. Use the fine focus knob to sharpen the image. Adjust the illumination as
                         needed using the diaphragm lever.
                     </li>
                     <li class="fd-step" style="display: list-item; margin-bottom: 1rem;">
@@ -1090,45 +1101,32 @@ Choose examples that are intuitive size references for general audiences (e.g., 
                                 <option value="40">40X (High Power)</option>
                             </select>
                         </div>
-                        <p id="fd-objective-help" class="fd-muted">Pick the highest magnification where most of the
-                            <em>Hydra</em> l.s. fits in the field of view.
-                        </p>
+                        <p id="fd-objective-help" class="fd-muted">Choose the magnification that will allow this organism to be magnified as large as possible yet still be completely within the field-of-view.</p>
                     </li>
                     <li class="fd-step" style="display: block; margin-bottom: 1rem;">
                         <div class="fd-form-row">
                             <label for="fd-field"><strong>Field diameter at this objective:</strong></label>
                             <input id="fd-field" class="fd-input" type="number" step="0.01" placeholder="mm">
                         </div>
-                        <p class="fd-muted">Enter the value you calculated/memorized for the objective lens selected
-                            above.</p>
+                        <p class="fd-muted">What is the diameter of the field-of-view for this lens? Type it from memory.</p>
                         <div id="fd-feedback-field-check" class="fd-feedback-box"></div>
                     </li>
                     <li class="fd-step" style="display: block; margin-bottom: 1rem;">
                         <div class="fd-form-row">
-                            <label for="fd-fraction"><strong>What fraction of the field does the <em>Hydra</em>
-                                    occupy? Estimate: if you could line up <em>Hydra</em> specimens end-to-end
-                                    across
-                                    the diameter, how many would fit?</strong></label>
-                            <select id="fd-fraction" class="fd-input" aria-describedby="fd-fraction-help">
-                                <option value="">Choose…</option>
-                                <option value="0.75">Three-quarters (3/4)</option>
-                                <option value="0.8">Four-fifths (4/5)</option>
-                                <option value="0.9">Nine-tenths (9/10)</option>
-                                <option value="1">Entire field (1/1)</option>
-                            </select>
+                            <label for="fd-count"><strong>How many <em>Hydra</em> fit across the field?</strong></label>
+                            <input id="fd-count" class="fd-input" type="number" step="0.05" min="0" placeholder="e.g. 1.75" aria-describedby="fd-count-help">
                         </div>
+                        <p id="fd-count-help" class="fd-muted">Using the length (not the width), approximate how many <em>Hydra</em> will fit across the diameter of the field-of-view (e.g. 1.75). Do not include the tentacles in the length estimate.</p>
                     </li>
                     <li class="fd-step" style="display: block; margin-bottom: 1rem;">
                         <div class="fd-form-row">
                             <label for="fd-hydra-length"><strong>Estimated <em>Hydra</em> length:</strong></label>
-                            <input id="fd-hydra-length" class="fd-input" type="number" step="0.01" placeholder="mm"
-                                readonly />
+                            <input id="fd-hydra-length" class="fd-input" type="number" step="0.01" placeholder="mm" />
                         </div>
                         <div style="display: flex; gap: 0.5rem; align-items: center; margin-top: 1rem;">
-                            <button class="fd-btn fd-btn-secondary" onclick="calculateHydraLength()">Calculate Hydra
-                                Length</button>
+                            <button class="fd-btn" onclick="calculateHydraLength()">Check my length</button>
                         </div>
-                        <p class="fd-muted">Calculation: Field diameter × Fraction = Length</p>
+                        <p class="fd-muted">Divide the field diameter by the number of <em>Hydra</em> that you estimated. Express your answer as a decimal number.</p>
                         <div id="fd-feedback-hydra" class="fd-feedback-box"></div>
                     </li>
                 </ol>
@@ -1140,8 +1138,8 @@ Choose examples that are intuitive size references for general audiences (e.g., 
                         <li>Does your estimate fall below 2 mm? (prepared <em>Hydra</em> specimens are "generally
                             less than 2 mm")</li>
                         <li>Does it seem reasonable compared to everyday objects of that size?</li>
-                        <li>If your estimate seems too large or small, recheck your objective lens selection and
-                            fraction estimate.</li>
+                        <li>If your estimate seems too large or small, recheck your objective lens and
+                            how many fit across.</li>
                     </ul>
                 </div>
 
@@ -1207,7 +1205,6 @@ Choose examples that are intuitive size references for general audiences (e.g., 
             // Initialize global variables
             window.fdLPDActual = null;
             window.fdLPDRounded = null;
-            window.fdFieldDiameter = null;
 
             // Step 0: Enable "Next" when all precheck boxes are checked
             const precheckChecks = document.querySelectorAll('#fd-step-precheck .fd-check');
@@ -1268,13 +1265,27 @@ Choose examples that are intuitive size references for general audiences (e.g., 
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             });
 
-            // Initialize field diameter tracking
-            const fieldInput = document.getElementById('fd-field');
-            if (fieldInput) {
-                fieldInput.addEventListener('input', function() {
-                    window.fdFieldDiameter = parseFloat(this.value);
-                });
-            }
+            document.getElementById('fd-mem-hide').addEventListener('click', () => { fdMemHide(true); document.getElementById('fd-mem-4').focus(); });
+            document.getElementById('fd-mem-show').addEventListener('click', () => fdMemHide(false));
+            ['fd-objective', 'fd-field', 'fd-count', 'fd-hydra-length'].forEach(id =>
+                document.getElementById(id).addEventListener('input', fdHydraChanged));
+
+            // Start over: two taps, so one slip does not clear the work
+            const overBtn = document.getElementById('fd-start-over');
+            let clearing = false;
+            overBtn.addEventListener('click', function() {
+                if (this.textContent === 'Start over') {
+                    this.textContent = 'Tap again to clear my work';
+                    setTimeout(() => { this.textContent = 'Start over'; }, 4000);
+                    return;
+                }
+                clearing = true;
+                try { localStorage.removeItem(FD_SAVE); } catch (e) { }
+                location.reload();
+            });
+
+            fdRestore();
+            ['input', 'change', 'click'].forEach(ev => document.addEventListener(ev, () => setTimeout(() => { if (!clearing) fdSave(); })));
 
             // Initialize complete button
             const completeBtn = document.getElementById('fd-btn-complete');
@@ -1291,52 +1302,38 @@ Choose examples that are intuitive size references for general audiences (e.g., 
             alert('Prompt copied to clipboard!');
         }
 
+        // The three field diameters students memorize
+        const FD_BIG3 = { 4: 5, 10: 2, 40: 0.5 };
+        const fdNum = id => parseFloat(document.getElementById(id).value);
+        function fdSay(id, kind, text) {
+            const fb = document.getElementById(id);
+            fb.className = 'fd-feedback-box ' + kind;
+            fb.textContent = text;
+        }
+
         // Round-up helper for LPD
         function fdRoundUpLPD() {
-            const actual = parseFloat(document.getElementById('fd-lpd-actual').value);
-            const fb = document.getElementById('fd-feedback-lpd');
-            
-            if (isNaN(actual) || actual <= 0) {
-                fb.className = 'fd-feedback-box error';
-                fb.textContent = 'Please enter a valid actual LPD measured at 4X.';
-                return;
-            }
-            
+            const actual = fdNum('fd-lpd-actual');
+            if (isNaN(actual) || actual <= 0) return fdSay('fd-feedback-lpd', 'error', 'Type your actual LPD first.');
             const rounded = Math.ceil(actual);
             document.getElementById('fd-lpd-rounded').value = rounded;
-            fb.className = 'fd-feedback-box success';
-            fb.textContent = `Rounded up to ${rounded} mm for memory; keeping actual = ${actual.toFixed(1)} mm.`;
+            fdSay('fd-feedback-lpd', 'success', `${actual} mm rounds up to ${rounded} mm.`);
         }
 
         // Confirm LPD
         function fdConfirmLPD() {
-            const actual = parseFloat(document.getElementById('fd-lpd-actual').value);
-            const rounded = parseFloat(document.getElementById('fd-lpd-rounded').value);
-            const fb = document.getElementById('fd-feedback-lpd');
+            const actual = fdNum('fd-lpd-actual'), rounded = fdNum('fd-lpd-rounded');
+            if (isNaN(actual) || actual <= 0) return fdSay('fd-feedback-lpd', 'error', 'Type your actual LPD (to 0.1 mm).');
+            if (isNaN(rounded)) return fdSay('fd-feedback-lpd', 'error', 'Now type your LPD rounded up.');
+            if (rounded !== Math.ceil(actual)) return fdSay('fd-feedback-lpd', 'error', `Round ${actual} up to the nearest whole number.`);
+            if (rounded !== FD_BIG3[4]) return fdSay('fd-feedback-lpd', 'warn', 'Count the white millimeter widths again with the 4X lens. Then check with the instructor to make sure that this diameter is correct.');
 
-            if (isNaN(actual) || actual <= 0) {
-                fb.className = 'fd-feedback-box error';
-                fb.textContent = 'Enter your actual LPD (to 0.1 mm).';
-                return;
-            }
-            
-            if (isNaN(rounded) || rounded < actual) {
-                fb.className = 'fd-feedback-box warn';
-                fb.textContent = 'Rounded LPD should be a whole number ≥ actual (rounded up).';
-                return;
-            }
-
-            // Store globally
             window.fdLPDActual = actual;
             window.fdLPDRounded = rounded;
             validationState.lpdRecorded = true;
-
-            // Show Copilot results
             document.getElementById('fd-copilot-results').style.display = 'block';
-            fb.className = 'fd-feedback-box success';
-            fb.textContent = 'LPD recorded. Please paste your Copilot results below.';
+            fdSay('fd-feedback-lpd', 'success', 'LPD recorded. You can paste your Copilot results above.');
 
-            // Update button
             const confirmBtn = document.querySelector('button[onclick="fdConfirmLPD()"]');
             confirmBtn.textContent = 'Proceed to Step 1D';
             confirmBtn.onclick = function() {
@@ -1364,155 +1361,127 @@ Choose examples that are intuitive size references for general audiences (e.g., 
             }
         }
 
-        // Calculate 10x HPD
-        function fdCalculate10x() {
-            const LPD = parseFloat(document.getElementById('fd-val-lpd-10').value);
-            const LPM = parseFloat(document.getElementById('fd-val-lpm-10').value);
-            const HPM = parseFloat(document.getElementById('fd-val-hpm-10').value);
-            const resultSpan = document.getElementById('fd-calc-result-10x');
-
-            if ([LPD, LPM, HPM].some(v => isNaN(v) || v <= 0)) {
-                resultSpan.textContent = '';
-                resultSpan.style.color = 'var(--state-error-text)';
-                return;
-            }
-
-            const calc = LPD * (LPM / HPM);
-            resultSpan.textContent = calc.toFixed(2);
-            resultSpan.style.color = 'var(--state-success-text)';
-        }
-
-        // Calculate 40x HPD
-        function fdCalculate40x() {
-            const LPD = parseFloat(document.getElementById('fd-val-lpd-40').value);
-            const LPM = parseFloat(document.getElementById('fd-val-lpm-40').value);
-            const HPM = parseFloat(document.getElementById('fd-val-hpm-40').value);
-            const resultSpan = document.getElementById('fd-calc-result-40x');
-
-            if ([LPD, LPM, HPM].some(v => isNaN(v) || v <= 0)) {
-                resultSpan.textContent = '';
-                resultSpan.style.color = 'var(--state-error-text)';
-                return;
-            }
-
-            const calc = LPD * (LPM / HPM);
-            resultSpan.textContent = calc.toFixed(2);
-            resultSpan.style.color = 'var(--state-success-text)';
-        }
-
-        // Check math for 10x and 40x
+        // Check math for 10x and 40x: each number first, then the answer
+        const fdMisses = { '10x': 0, '40x': 0, hydra: 0 };
         function fdCheckMath(which) {
-            let LPD, LPM, HPM, ansField, fb, resultSpan;
-            
+            const lens = parseInt(which, 10), fb = 'fd-feedback-math-' + which;
+            const LPD = fdNum('fd-val-lpd-' + lens), LPM = fdNum('fd-val-lpm-' + lens), HPM = fdNum('fd-val-hpm-' + lens);
+            const ans = fdNum('fd-ans-' + which), lpd = FD_BIG3[4];
+
+            if ([LPD, LPM, HPM].some(isNaN)) return fdSay(fb, 'error', 'Fill in LPD, LPM and HPM first.');
+            if (LPD !== lpd) return fdSay(fb, 'error', LPD === window.fdLPDActual
+                ? 'LPD: use your rounded number.' : 'Check LPD. It is the diameter you measured at 4X, rounded up.');
+            if (LPM !== 4) return fdSay(fb, 'error', 'Check LPM. It is the magnification of the low power lens you measured with.');
+            if (HPM !== lens) return fdSay(fb, 'error', 'Check HPM. It is the magnification of the lens you are solving for now.');
+            if (isNaN(ans)) return fdSay(fb, 'error', 'Your numbers are in the right places. Now calculate, and type your answer.');
+
+            if (Math.abs(ans - lpd * 4 / lens) > 0.005) {
+                fdMisses[which]++;
+                return fdSay(fb, 'error', fdMisses[which] === 1
+                    ? 'Not yet. Divide first: LPM ÷ HPM. Then multiply by LPD.'
+                    : `Not yet. 4 ÷ ${lens} = ${4 / lens}. Now multiply ${4 / lens} by ${lpd}.`);
+            }
+            fdSay(fb, 'success', `Correct. With the ${lens}X lens the field is ${ans} mm across.`);
             if (which === '10x') {
-                LPD = parseFloat(document.getElementById('fd-val-lpd-10').value);
-                LPM = parseFloat(document.getElementById('fd-val-lpm-10').value);
-                HPM = parseFloat(document.getElementById('fd-val-hpm-10').value);
-                ansField = document.getElementById('fd-ans-10x');
-                fb = document.getElementById('fd-feedback-math-10x');
-                resultSpan = document.getElementById('fd-calc-result-10x');
+                validationState.math10xCorrect = true;
+                document.getElementById('fd-section-40x').style.display = 'block';
             } else {
-                LPD = parseFloat(document.getElementById('fd-val-lpd-40').value);
-                LPM = parseFloat(document.getElementById('fd-val-lpm-40').value);
-                HPM = parseFloat(document.getElementById('fd-val-hpm-40').value);
-                ansField = document.getElementById('fd-ans-40x');
-                fb = document.getElementById('fd-feedback-math-40x');
-                resultSpan = document.getElementById('fd-calc-result-40x');
+                validationState.math40xCorrect = true;
             }
-
-            if ([LPD, LPM, HPM].some(v => isNaN(v) || v <= 0)) {
-                fb.className = 'fd-feedback-box error';
-                fb.textContent = 'Enter valid positive numbers for LPD, LPM, and HPM.';
-                return;
-            }
-
-            const calc = LPD * (LPM / HPM);
-            const userAns = parseFloat(ansField.value);
-
-            if (isNaN(userAns)) {
-                fb.className = 'fd-feedback-box error';
-                fb.textContent = 'Please enter your calculated answer.';
-                return;
-            }
-
-            const tolerance = 0.01;
-            const close = Math.abs(userAns - calc) < tolerance;
-
-            if (close) {
-                fb.className = 'fd-feedback-box success';
-                fb.textContent = `Correct: ${userAns.toFixed(2)} mm.`;
-                
-                if (which === '10x') {
-                    validationState.math10xCorrect = true;
-                    // Show 40x section
-                    document.getElementById('fd-section-40x').style.display = 'block';
-                } else {
-                    validationState.math40xCorrect = true;
-                }
-            } else {
-                fb.className = 'fd-feedback-box error';
-                fb.textContent = `Not quite. The correct calculation is: ${calc.toFixed(2)} mm. Try again.`;
-            }
-
-            // Show "Next: Memorization" when both are correct
             if (validationState.math10xCorrect && validationState.math40xCorrect) {
                 document.getElementById('fd-btn-to-mem').style.display = 'inline-block';
             }
         }
 
-        // Check memorization
+        // Memory check: the numbers are hidden while the student types
+        const fdMemIds = { 4: 'fd-mem-4', 10: 'fd-mem-10', 40: 'fd-mem-40' };
+        function fdMemHide(hide) {
+            document.getElementById('fd-big3').classList.toggle('fd-hide-nums', hide);
+            document.getElementById('fd-big3').setAttribute('aria-hidden', hide);
+            document.getElementById('fd-mem-test').style.display = hide ? 'block' : 'none';
+            document.getElementById('fd-mem-hide').style.display = hide ? 'none' : 'inline-block';
+            Object.values(fdMemIds).forEach(id => { document.getElementById(id).value = ''; });
+            fdSay('fd-feedback-mem', '', '');
+        }
         function fdCheckMemorization() {
-            const a = parseFloat(document.getElementById('fd-mem-4').value);
-            const b = parseFloat(document.getElementById('fd-mem-10').value);
-            const c = parseFloat(document.getElementById('fd-mem-40').value);
-            const fb = document.getElementById('fd-feedback-mem');
-
-            const correct = (a === 5 && b === 2 && c === 0.5);
-            fb.className = correct ? 'fd-feedback-box success' : 'fd-feedback-box error';
-            fb.textContent = correct
-                ? 'Nice work. Those "Big Three" are locked in. Now set your alarm for 24 hours from now. Say the numbers out loud when your alarm goes off.'
-                : 'Try again: 4x = 5 mm, 10x = 2 mm, 40x = 0.5 mm.';
-
-            if (correct) {
-                validationState.memorizationCorrect = true;
-                document.getElementById('fd-btn-to-est').style.display = 'inline-block';
-            }
+            if (Object.values(fdMemIds).some(id => isNaN(fdNum(id)))) return fdSay('fd-feedback-mem', 'error', 'Type all three numbers.');
+            const wrong = Object.keys(fdMemIds).filter(lens => fdNum(fdMemIds[lens]) !== FD_BIG3[lens]);
+            if (wrong.length) return fdSay('fd-feedback-mem', 'error',
+                'Not yet: ' + wrong.map(l => l + 'X').join(' and ') + '. Try again, or tap "Show the numbers again."');
+            fdSay('fd-feedback-mem', 'success', 'All three from memory. Set an alarm for 24 hours from now and say them out loud again.');
+            validationState.memorizationCorrect = true;
+            document.getElementById('fd-btn-to-est').style.display = 'inline-block';
         }
 
-        // Calculate Hydra length
+        // Hydra length: field diameter ÷ how many fit across
         function calculateHydraLength() {
-            const fieldDiameter = parseFloat(document.getElementById('fd-field').value);
-            const fraction = parseFloat(document.getElementById('fd-fraction').value);
-            const lengthField = document.getElementById('fd-hydra-length');
-            const fb = document.getElementById('fd-feedback-hydra');
+            const fb = 'fd-feedback-hydra', lens = document.getElementById('fd-objective').value;
+            const field = fdNum('fd-field'), count = fdNum('fd-count'), length = fdNum('fd-hydra-length');
+            fdHydraChanged();
 
-            if (isNaN(fieldDiameter) || fieldDiameter <= 0) {
-                fb.className = 'fd-feedback-box error';
-                fb.textContent = 'Please enter a valid field diameter.';
-                return;
+            if (!lens) return fdSay(fb, 'error', 'Choose the objective lens you used.');
+            if (isNaN(field)) return fdSay(fb, 'error', 'Type the field diameter for this lens.');
+            if (field !== FD_BIG3[lens]) return fdSay(fb, 'error', `That is not the field diameter for the ${lens}X lens. Think back to your three numbers.`);
+            if (isNaN(count) || count <= 0) return fdSay(fb, 'error', 'Type how many Hydra fit across the field.');
+            if (count < 1) return fdSay(fb, 'error', lens === '4'
+                ? 'Less than 1 means the Hydra is longer than the field. Look again at 4X. Do not include the tentacles.'
+                : 'Less than 1 means the Hydra is longer than the field. Return to the 4X lens to estimate the length.');
+            if (isNaN(length)) return fdSay(fb, 'error', 'Now divide, and type the Hydra length in mm.');
+
+            // 5% leaves room for rounding, such as 1.1 for 1.14
+            const right = field / count;
+            if (Math.abs(length - right) > 0.05 * right) {
+                if (count !== 1 && Math.abs(length - field * count) < 0.01 * field * count)
+                    return fdSay(fb, 'error', 'You multiplied. Divide the field diameter by the number of Hydra.');
+                fdMisses.hydra++;
+                return fdSay(fb, 'error', fdMisses.hydra === 1 ? 'Not yet. Divide the field diameter by the number of Hydra.'
+                    : `Not yet. Work out ${field} ÷ ${count}.`);
             }
-
-            if (isNaN(fraction) || fraction <= 0) {
-                fb.className = 'fd-feedback-box error';
-                fb.textContent = 'Please select a fraction of the field.';
-                return;
-            }
-
-            const length = fieldDiameter * fraction;
-            lengthField.value = length.toFixed(2);
             validationState.hydraLengthCalculated = true;
+            validationState.hydraLengthValid = length <= 2;
+            if (length <= 2) fdSay(fb, 'success', `Correct: ${field} mm ÷ ${count} = ${length} mm. Copy this equation into your lab manual.`);
+            else fdSay(fb, 'warn', `Your division is right: ${field} mm ÷ ${count} = ${length} mm. But Hydra on these slides are "generally less than 2 mm". Check your lens and how many fit across.`);
+            updateValidationSummary();
+            updateCompleteButton();
+        }
+        // A changed number must be checked again
+        function fdHydraChanged() {
+            validationState.hydraLengthCalculated = false;
+            validationState.hydraLengthValid = false;
+            fdSay('fd-feedback-hydra', '', '');
+            updateValidationSummary();
+            updateCompleteButton();
+        }
 
-            // Check biological sense
-            if (length <= 2) {
-                fb.className = 'fd-feedback-box success';
-                fb.textContent = `${length.toFixed(2)} mm - This makes biological sense! Lab specimens are typically less than 2 mm.`;
-                validationState.hydraLengthValid = true;
-            } else {
-                fb.className = 'fd-feedback-box warn';
-                fb.textContent = `${length.toFixed(2)} mm is larger than typical prepared specimens (< 2 mm). Consider rechecking your measurements.`;
-                validationState.hydraLengthValid = false;
-            }
-
+        // ---- Saved on this device, so a reload does not lose the work ----
+        const FD_SAVE = 'bios101.fieldDiameter.v1';
+        const FD_SHOWN = ['fd-step-get-ruler', 'fd-step-seat-ruler', 'fd-step-align', 'fd-step-replace-ruler', 'fd-calc-input-10x', 'fd-section-40x',
+            'fd-step-calculate', 'fd-step-memorize', 'fd-step-estimate', 'fd-btn-to-ruler', 'fd-btn-to-seat', 'fd-btn-to-align', 'fd-btn-to-mem', 'fd-btn-to-est'];
+        const fdFields = () => [...document.querySelectorAll('.fd-container input, .fd-container select, .fd-container textarea:not([readonly])')]
+            .filter(el => !Object.values(fdMemIds).includes(el.id));
+        function fdSave() {
+            try {
+                localStorage.setItem(FD_SAVE, JSON.stringify({
+                    fields: fdFields().map(el => el.type === 'checkbox' ? el.checked : el.value),
+                    shown: FD_SHOWN.map(id => document.getElementById(id).style.display),
+                    page2: document.getElementById('page1').classList.contains('fd-page-hidden'),
+                    state: validationState
+                }));
+            } catch (e) { /* private window: the page still works */ }
+        }
+        function fdRestore() {
+            let d = null;
+            try { d = JSON.parse(localStorage.getItem(FD_SAVE)); } catch (e) { }
+            const fields = fdFields();
+            if (!d || !d.fields || d.fields.length !== fields.length) return;
+            fields.forEach((el, i) => { if (el.type === 'checkbox') el.checked = d.fields[i]; else el.value = d.fields[i]; });
+            FD_SHOWN.forEach((id, i) => { document.getElementById(id).style.display = d.shown[i]; });
+            document.getElementById('page1').classList.toggle('fd-page-hidden', d.page2);
+            document.getElementById('page2').classList.toggle('fd-page-hidden', !d.page2);
+            Object.assign(validationState, d.state);
+            document.getElementById('fd-btn-to-ruler').disabled = !validationState.step0Complete;
+            document.getElementById('fd-btn-to-align').disabled = ![...document.querySelectorAll('.fd-seat')].every(x => x.checked);
+            if (validationState.lpdRecorded) fdConfirmLPD();
             updateValidationSummary();
             updateCompleteButton();
         }
@@ -1538,7 +1507,7 @@ Choose examples that are intuitive size references for general audiences (e.g., 
                 { id: 'math40x', label: '40x calculation correct', value: validationState.math40xCorrect },
                 { id: 'memorization', label: '"Big Three" memorized', value: validationState.memorizationCorrect },
                 { id: 'hydra', label: 'Hydra length calculated', value: validationState.hydraLengthCalculated },
-                { id: 'biological', label: 'Biological sense check', value: validationState.hydraLengthValid }
+                { id: 'biological', label: 'Hydra is less than 2 mm', value: validationState.hydraLengthValid }
             ];
 
             checks.forEach(check => {
@@ -1558,7 +1527,8 @@ Choose examples that are intuitive size references for general audiences (e.g., 
             const completeBtn = document.getElementById('fd-btn-complete');
             if (!completeBtn) return;
 
-            const allValid = Object.values(validationState).every(v => v === true);
+            // A Hydra over 2 mm gets a warning but can still be turned in
+            const allValid = Object.entries(validationState).every(([k, v]) => k === 'hydraLengthValid' || v === true);
             completeBtn.disabled = !allValid;
 
             if (allValid) {
@@ -1573,9 +1543,9 @@ Choose examples that are intuitive size references for general audiences (e.g., 
             const fb = document.getElementById('fd-feedback-complete');
             const hydraLength = document.getElementById('fd-hydra-length').value;
             const objective = document.getElementById('fd-objective').value;
-            const fraction = document.getElementById('fd-fraction').value;
+            const count = document.getElementById('fd-count').value;
 
-            if (!hydraLength || !objective || !fraction) {
+            if (!hydraLength || !objective || !count) {
                 fb.className = 'fd-feedback-box error';
                 fb.textContent = 'Please complete all estimation fields before finishing.';
                 return;
@@ -1589,13 +1559,14 @@ Choose examples that are intuitive size references for general audiences (e.g., 
                     <li>LPD (4X): ${window.fdLPDActual ? window.fdLPDActual.toFixed(1) : '?'} mm (rounded to ${window.fdLPDRounded || '?'} mm)</li>
                     <li>HPD (10X): ${document.getElementById('fd-ans-10x').value || '?'} mm</li>
                     <li>HPD (40X): ${document.getElementById('fd-ans-40x').value || '?'} mm</li>
-                    <li>Hydra length estimate: ${hydraLength} mm at ${objective}X magnification</li>
+                    <li>Hydra length: ${document.getElementById('fd-field').value} mm ÷ ${count} = ${hydraLength} mm (${objective}X lens)</li>
                 </ul>
                 <p style="margin-top: 1rem;">Don't forget to complete your sketches of the c.s. and l.s. views in your lab notebook!</p>
                 <p><strong>Remember:</strong> Say your "Big Three" values out loud tonight before bed, and again in 24 hours!</p>
                 <p>On a scale of 1-10, how would you rate your confidence in your ability to retrieve this information on an assessment?</p>
                 <p>On a scale of 1-10, how would you rate your confidence in your ability to retrieve the size formula?</p>
                 <p>Are there any other questions or concerns about the microscope field diameter lab?</p>
+                <p><a class="fd-link" href="02_Anaena.html">Next: Anabaena: Background Knowledge →</a></p>
             `;
 
             this.disabled = true;
