@@ -66,6 +66,12 @@
         .steps-with-pics > li { margin-bottom: 8px; }
         .two-step { margin: -8px 0 0 0; padding: 8px 12px; background: #f3f8fc; border: 1px solid #d5e3ee; border-radius: 8px; color: #2c3e50; text-align: center; }
         .two-step span { display: inline-block; margin: 2px 8px; white-space: nowrap; }
+        /* A student's own measurement, sent here by the Table and Coverslip page */
+        .measured-bar { scroll-margin-top: 60px; max-width: 900px; margin: 0 auto 14px; padding: 10px 14px; background: #f4f7f5; border: 2px solid #016836; border-radius: 10px; color: #2c3e50; box-sizing: border-box; }
+        .measured-bar a, #measured-done a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: #016836; }
+        #measured-done { margin-top: 10px; padding: 8px 14px; background: #e6f4ea; border-radius: 8px; color: #00502f; }
+        #measured-done a { margin-right: 18px; }
+        .measured .controls-group, .measured #mastery-panel, .measured .next-page { display: none; }
         .howto-video { margin: 0 0 12px 0; max-width: 340px; }
         .howto-video video { display: block; width: 100%; height: auto; border: 1px solid #d5dbe0; border-radius: 10px; background: #fff; }
         .howto-tabs { display: flex; gap: 8px; margin-bottom: 8px; }
@@ -711,8 +717,8 @@
             .ref-table th, .ref-table td { padding: 6px 10px; height: auto; }
             .ref-table sup { font-size: 11px; }
             input, select, textarea { font-size: 16px !important; }
-            .exponent-input { width: 58px !important; height: 42px; }
-            .val-input, .unit-input, .rewrite-unit-input, .answer-input { height: 42px; }
+            .exponent-input { width: 58px !important; height: 44px; }
+            .val-input, .unit-input, .rewrite-unit-input, .answer-input { height: 44px; }
             input[id^="custom-"], select[id^="custom-"] { height: 42px; }
             .instructions-dropdown { max-width: 100%; }
             .instructions-dropdown summary .hint { display: none; }
@@ -742,6 +748,11 @@
         /* Under 390px: Step 1's "=" (nothing ever follows it) makes room for both Level 2 conversions */
         @media (max-width: 389px) {
             #step-2-cell + .cell.no-border { display: none; }
+        }
+        /* A measured number such as 2.25 needs that room on every phone */
+        @media (max-width: 480px) {
+            .measured #step-2-cell + .cell.no-border { display: none; }
+            .measured #start-val, .measured #rewrite-val { font-size: 14px !important; padding-left: 1px; padding-right: 1px; }
         }
 
         /* --- Pick-from-tables helper: appears when a ? exponent box is tapped --- */
@@ -1119,6 +1130,8 @@
         </div>
     </details>
 
+    <div class="measured-bar" id="measured-bar" hidden></div>
+
     <div class="main-content-wrapper">
         <!-- Left Column: Steps 1-3 -->
         <div class="left-column">
@@ -1278,6 +1291,7 @@
                 <div id="setup-feedback" class="setup-feedback"></div>
                 <div id="check-status" class="status-msg" style="margin-top: 10px;"></div>
                 <div id="diagnosis" class="diagnosis" style="display:none"></div>
+                <div id="measured-done" role="status" hidden></div>
                 <p class="next-page">Finished Level 2? Units with a top and a bottom, such as mg/mL, are next:
                     <a href="../advanced/TrainTrackAdv.html">Train Track Advanced →</a></p>
             </div>
@@ -1304,15 +1318,54 @@
         let targetUnit = "";
         let currentDifficulty = "easy";
 
+        // --- A MEASUREMENT FROM THE LAB ---
+        // Table and Coverslip (In-Lab) opens this page as traintrack.html?v=1.2&from=m&to=km. The problem is then the
+        // student's own number, no answer is given away, nothing counts on the mastery meter, and a right answer is
+        // saved back to that page's list on this device.
+        const MEASURED_KEY = 'bios101.tableCoverslip.v1', MEASURED_PAGE = '../during_lab/04_Table_CoverSlip.html';
+        const MEASURED_TO = { m: ['km', 'nm', 'um', 'mm', 'cm'], cm: ['m', 'nm', 'um', 'mm', 'km'] };
+        const measured = (function () {
+            const q = new URLSearchParams(location.search), v = q.get('v') || '', from = q.get('from'), to = q.get('to');
+            if (!/^\d(\.\d{1,3})?$/.test(v) || !(parseFloat(v) > 0)) return null;
+            if (!Object.prototype.hasOwnProperty.call(MEASURED_TO, from) || !MEASURED_TO[from].includes(to)) return null;
+            return { v: v, from: from, to: to, level: from === 'm' || to === 'm' ? 'easy' : 'medium', thing: from === 'm' ? 'lab table' : 'coverslip' };
+        })();
+        function measuredPrefix(unit) { return prefixes.find(p => p.sym + 'm' === normUnit(unit)); }
+        function measuredSaved() { try { return JSON.parse(localStorage.getItem(MEASURED_KEY)) || {}; } catch (e) { return {}; } }
+        const measuredBack = () => MEASURED_PAGE + (measured.from === 'm' ? '#table' : '#coverslip');
+        function showMeasured() {
+            document.body.classList.add('measured');
+            const bar = document.getElementById('measured-bar');
+            bar.innerHTML = `<strong>Your ${measured.thing}: ${measured.v} ${measured.from}</strong><br><a href="${measuredBack()}">← Back to Table and Coverslip</a>`;
+            bar.hidden = false;
+            // room for a number such as 1.25
+            ['start-val', 'rewrite-val'].forEach(id => { document.getElementById(id).style.width = Math.max(36, measured.v.length * (innerWidth <= 480 ? 8 : 10) + (innerWidth <= 480 ? 4 : 8)) + 'px'; });
+        }
+        function saveMeasured() {
+            const s = measuredSaved();
+            s.done = s.done || {};
+            s.done[measured.from + '-' + measured.to] = measured.v;
+            let kept = true;
+            try { localStorage.setItem(MEASURED_KEY, JSON.stringify(s)); } catch (e) { kept = false; }
+            const next = MEASURED_TO[measured.from].find(u => s.done[measured.from + '-' + u] !== measured.v);
+            const box = document.getElementById('measured-done');
+            box.innerHTML = (kept ? 'Saved on your list, on this device.' : 'This browser could not save it. Write it in your lab manual.') + '<br>' +
+                (next ? `<a href="?v=${measured.v}&from=${measured.from}&to=${next}">Next: ${measured.from} → ${normUnit(next)}</a>` : '') +
+                `<a href="${measuredBack()}">Back to the list</a>`;
+            box.hidden = false;
+        }
+
         function levelLabel() { return currentDifficulty === 'easy' ? 'Level 1' : 'Level 2'; }
         function drawMastery() { if (window.BIOS101Mastery) BIOS101Mastery.renderPanel(document.getElementById('mastery-panel'), 'traintrack', currentDifficulty, levelLabel()); }
         // Signed in: rebuild the meter from the saved attempts so it follows the student across devices.
         function syncMastery() { if (!window.BIOS101Mastery) return Promise.resolve(); const lv = currentDifficulty; return BIOS101Mastery.loadRemote('traintrack', lv).then(() => { if (lv === currentDifficulty) drawMastery(); }); }
         window.onload = function () {
+            if (measured) showMeasured();
             generateProblem();
             drawMastery();
             syncMastery();
             if (window.BIOS101) BIOS101.mountBar();
+            if (measured) document.getElementById('measured-bar').scrollIntoView();   // straight to the problem
         };
 
         // Students type micro as u, µ (micro sign) or μ (Greek mu), and liter as l or L: treat them the same.
@@ -1449,6 +1502,7 @@
 
         // --- GENERATE PROBLEM ---
         function generateProblem() {
+            if (measured) document.getElementById('difficulty-selector').value = measured.level;
             currentDifficulty = document.getElementById('difficulty-selector').value;
 
             // Toggle visibility for Track 1 AND Track 2 cells
@@ -1477,7 +1531,7 @@
             document.getElementById('step2-answer-unit').textContent = '';
 
             // Select Units
-            const base = getRandomItem(bases);
+            const base = measured ? 'm' : getRandomItem(bases);
             let startPre, endPre;
 
             if (currentDifficulty === 'easy') {
@@ -1515,8 +1569,10 @@
                 }
             }
 
+            if (measured) { startPre = measuredPrefix(measured.from); endPre = measuredPrefix(measured.to); }
+
             // Set Values
-            const startVal = (Math.random() * 8.9 + 1).toFixed(1);   // 1.0 to 9.9: a proper scientific-notation number
+            const startVal = measured ? measured.v : (Math.random() * 8.9 + 1).toFixed(1);   // 1.0 to 9.9: a proper scientific-notation number
             const startUnitStr = startPre.sym + base;
             targetUnit = endPre.sym + base;
             trueAnswer = parseFloat(startVal) * Math.pow(10, startPre.exp - endPre.exp);
@@ -1741,17 +1797,17 @@
             const step2AnswerUnit = document.getElementById('step2-answer-unit');
 
             // Format the answer for display
-            const scientific = currentSolution.toExponential(2);
+            const scientific = measured ? parseFloat(currentSolution.toPrecision(12)).toExponential() : currentSolution.toExponential(2);
             const parts = scientific.split('e');
             const coeff = parts[0];
-            const exponent = parts[1];
+            const exponent = parts[1].replace('+', '');
 
             step2AnswerValue.textContent = coeff;
             step2AnswerExponent.textContent = exponent;
             step2AnswerUnit.textContent = targetUnit;
 
-            // Show the answer box
-            step2AnswerBox.style.display = 'flex';
+            // Show the answer box (a measurement: only once it is right, because the same problem is tried again)
+            if (!measured) step2AnswerBox.style.display = 'flex';
 
             const check = (input) => {
                 const val = parseAnswer(input.value);
@@ -1794,6 +1850,16 @@
                 ? BIOS101Mastery.classify({ value: primary, sciOk: sciOk, decOk: decOk, startVal: currentProblem.startVal, startExp: currentProblem.startExp, endExp: currentProblem.endExp, truth: currentSolution })
                 : { type: allOk ? 'correct' : 'other' };
             const box = document.getElementById('diagnosis');
+            if (measured) {
+                box.style.display = allOk ? 'none' : 'block';
+                if (allOk) { step2AnswerBox.style.display = 'flex'; saveMeasured(); return; }
+                const why = window.BIOS101Mastery
+                    ? BIOS101Mastery.explain(diag, { startUnit: currentProblem.startUnit, targetUnit: currentProblem.targetUnit, startExp: currentProblem.startExp, endExp: currentProblem.endExp })
+                        .replace('Use the worked solution below to check each step.', 'Check each step of your track.')
+                    : 'Not quite.';
+                box.innerHTML = '<strong>What happened:</strong> ' + why + '<br>Fix it, then check again.';
+                return;
+            }
             if (!allOk && window.BIOS101Mastery) {
                 const info = { startUnit: currentProblem.startUnit, targetUnit: currentProblem.targetUnit, startExp: currentProblem.startExp, endExp: currentProblem.endExp };
                 const steps = BIOS101Mastery.worked({ startExp: currentProblem.startExp, endExp: currentProblem.endExp, startVal: currentProblem.startVal, startSym: currentProblem.startSym, endSym: currentProblem.endSym, base: currentProblem.base, targetUnit: currentProblem.targetUnit, truthText: Number(currentSolution.toPrecision(3)).toString() });
