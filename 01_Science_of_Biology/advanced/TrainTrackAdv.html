@@ -600,10 +600,13 @@ details.drop .howto-jump { margin: 8px 0 4px; font-weight: 700; }
     // two ways means two ways (a total of 10^0 may stay as it is in both boxes)
     if (isExp($('ans-dec').value)) { mark('ans-dec', false); say('check-status', 'The decimal box needs a plain number, with no power of ten.', 'warn'); return; }
     if (!isExp($('ans-sci').value) && P.N !== 0) { mark('ans-sci', false); say('check-status', 'The scientific box needs a power of ten. Type it like 1.5e5 or 1.5 x 10^5.', 'warn'); return; }
+    var first = parseFloat($('ans-sci').value.replace(/[,\s]/g, '').split(/[ex×*·]/i)[0]);
+    if (isExp($('ans-sci').value) && (first < 1 || first >= 10)) { mark('ans-sci', false); say('check-status', 'The first number in the scientific box must be 1 or more, and less than 10. Type it like 1.5e5.', 'warn'); return; }
     var conf = document.querySelector('input[name=conf]:checked');
     if (!conf) { $('confidence-box').className = 'need'; say('check-status', 'Choose how sure you are first.', 'warn'); return; }
     $('confidence-box').className = '';
-    var okA = Math.abs(a - P.truth) <= Math.abs(P.truth) * 0.01, okB = Math.abs(b - P.truth) <= Math.abs(P.truth) * 0.01;
+    // the digits never change, so they have to match (the tiny margin is only for computer rounding)
+    var okA = Math.abs(a - P.truth) <= P.truth * 1e-6, okB = Math.abs(b - P.truth) <= P.truth * 1e-6;
     mark('ans-sci', okA); mark('ans-dec', okB);
     var err = BIOS101Mastery.classify({ value: okA ? b : a, sciOk: okA, decOk: okB, startVal: P.val, startExp: P.N, endExp: 0, truth: P.truth });
     var ok = okA && okB, box = $('diagnosis');

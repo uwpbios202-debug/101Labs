@@ -19,25 +19,25 @@
   var WINDOW = 10, NEED = 8, DAYS = 2, KEEP = 60;
 
   /* ---------- error diagnosis ---------- */
-  // p: { value (student's number, or NaN), sciOk, decOk, startVal, startExp, endExp, truth }
+  // p: { value (student's number, or NaN; when only one box is wrong, the wrong one), sciOk, decOk, startVal, startExp, endExp, truth }
   function classify(p) {
     var truth = p.truth, v = p.value;
     if (p.sciOk && p.decOk) return { type: 'correct' };
-    if (p.sciOk !== p.decOk) return { type: 'format_mismatch' };
+    var size = function (x) { return Math.floor(Math.log10(Math.abs(x)) + 1e-9); };
+    // the power of ten is right, the digits are not (7.85 for 7.80)
+    var digitsOff = v > 0 && truth > 0 && size(v) === size(truth) && Math.abs(v - truth) / truth > 1e-6;
+    if (p.sciOk !== p.decOk) return { type: digitsOff ? 'digits' : 'format_mismatch' };
     if (typeof v !== 'number' || !isFinite(v) || v === 0) return { type: 'unreadable' };
     var rel = function (a, b) { return Math.abs(a - b) / (Math.abs(b) || 1); };
     var start = parseFloat(p.startVal);
     var wrongWay = start * Math.pow(10, p.endExp - p.startExp);   // moved the decimal the other way
     if (p.startExp !== p.endExp && rel(v, wrongWay) < 0.01) return { type: 'direction' };
-    if (rel(v, start) < 0.01) return { type: 'no_conversion' };
+    if (p.startExp !== p.endExp && rel(v, start) < 0.01) return { type: 'no_conversion' };
     var k = Math.log10(Math.abs(v) / Math.abs(truth));
     if (v * truth > 0 && Math.abs(k - Math.round(k)) < 0.02 && Math.round(k) !== 0) {
       return { type: Math.abs(Math.round(k)) === 1 ? 'off_by_one' : 'power_slip', k: Math.round(k) };
     }
-    var mant = function (x) { return Math.abs(x) / Math.pow(10, Math.floor(Math.log10(Math.abs(x)))); };
-    if (Math.floor(Math.log10(Math.abs(v))) === Math.floor(Math.log10(Math.abs(truth))) && rel(mant(v), mant(truth)) > 0.01) {
-      return { type: 'digits' };
-    }
+    if (digitsOff) return { type: 'digits' };
     return { type: 'other' };
   }
 
