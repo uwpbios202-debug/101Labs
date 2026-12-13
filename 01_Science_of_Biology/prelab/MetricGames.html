@@ -1151,6 +1151,9 @@
             drawMastery('conversion');
             drawMastery('words');
             if (window.BIOS101 && BIOS101.mountBar) BIOS101.mountBar();
+            if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+            window.addEventListener('popstate', showFromAddress);
+            showFromAddress();
         }
 
         // Set up event listeners
@@ -1210,11 +1213,51 @@
         }
 
         // Navigation functions
+        // Each open game has its own address (MetricGames.html#memory), so the Back button returns to the menu
+        const GAMES = ['match', 'speed', 'memory', 'ladder', 'words', 'conversion'];
+        let steppingBack = false;
+        const menuAddress = () => location.pathname + location.search;
+
         function startGame(gameType) {
+            showGame(gameType);
+            // A step back from the last game is still on its way: add the new address once it lands
+            if (steppingBack) return;
+            if (location.hash !== '#' + gameType) history.pushState({ fromMenu: true }, '', '#' + gameType);
+        }
+
+        // The ← button: step back to the menu entry, or replace the address if the game was opened by a direct link
+        function backToMenu() {
+            showMenu();
+            if (steppingBack) return;
+            if (history.state && history.state.fromMenu) { steppingBack = true; history.back(); }
+            else history.replaceState(null, '', menuAddress());
+        }
+
+        // Back, Forward, a direct link or a reload: show what the address says
+        function showFromAddress() {
+            const game = location.hash.slice(1);
+            const open = document.querySelector('.game-screen.open');
+            if (steppingBack) {
+                steppingBack = false;
+                if (open) history.pushState({ fromMenu: true }, '', '#' + open.id.replace('Game', ''));
+                return;
+            }
+            if (GAMES.includes(game)) {
+                if (open && open.id === game + 'Game') return;
+                if (open) showMenu();
+                showGame(game);
+            } else if (open) {
+                showMenu();
+            }
+        }
+
+        function showGame(gameType) {
             // Only the chosen game is on screen: hide the menu and every other game
             document.getElementById('gameSelection').style.display = 'none';
             document.querySelectorAll('.game-screen').forEach(screen => {
-                screen.style.display = screen.id === gameType + 'Game' ? 'block' : 'none';
+                const chosen = screen.id === gameType + 'Game';
+                screen.style.display = chosen ? 'block' : 'none';
+                screen.classList.toggle('open', chosen);
             });
             document.body.classList.add('in-game');
             window.scrollTo(0, 0);
@@ -1224,10 +1267,11 @@
             }
         }
 
-        function backToMenu() {
+        function showMenu() {
             // Hide all game screens
             document.querySelectorAll('.game-screen').forEach(screen => {
                 screen.style.display = 'none';
+                screen.classList.remove('open');
             });
 
             // Show game selection
