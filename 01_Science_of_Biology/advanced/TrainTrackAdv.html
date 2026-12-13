@@ -192,7 +192,7 @@ details.drop .howto-jump { margin: 8px 0 4px; font-weight: 700; }
   <p class="first"><strong>Units with a top and a bottom</strong>, such as mg/mL.<br>
     New to train tracks? Do <a href="../prelab/traintrack.html">Level 1 and Level 2</a> first.</p>
 
-  <details class="drop">
+  <details class="drop" id="v-first">
     <summary>📋 Instructions</summary>
     <div class="in">
       <figure class="howto-video">
@@ -228,6 +228,31 @@ details.drop .howto-jump { margin: 8px 0 4px; font-weight: 700; }
       </ol>
       <p>Does a unit stay the same? Skip its step.</p>
       <p><strong>Pattern:</strong> a top unit cancels on the bottom. A bottom unit cancels on the top.</p>
+    </div>
+  </details>
+  <details class="drop" id="v-part3">
+    <summary>🎬 Part 3 video: cm³ and m³</summary>
+    <div class="in">
+      <figure class="howto-video">
+        <video controls preload="none" playsinline width="390" height="520" poster="media/traintrack-part3.jpg" aria-label="Train Track Advanced, Part 3 video">
+          <source src="media/traintrack-part3.mp4" type="video/mp4">
+          <track kind="captions" src="media/traintrack-part3.vtt" srclang="en" label="English">
+        </video>
+        <figcaption><strong>Watch:</strong> 4.5 g/m³ to µg/L, then 2.5 g/cm³ to g/mL · 6 min. Tap <strong>CC</strong> for captions.</figcaption>
+        <p class="howto-jump">Stuck? Jump to a part:</p>
+        <div class="howto-parts" role="group" aria-label="Jump to a part of the Part 3 video">
+          <button type="button" data-t="12.0">The problem<small>0:12</small></button>
+          <button type="button" data-t="31.8">Volume facts<small>0:31</small></button>
+          <button type="button" data-t="54.5">Place the units<small>0:54</small></button>
+          <button type="button" data-t="101.5">Find the first 1<small>1:41</small></button>
+          <button type="button" data-t="134.3">Find the second 1<small>2:14</small></button>
+          <button type="button" data-t="156.0">Cancel<small>2:36</small></button>
+          <button type="button" data-t="183.2">Move up<small>3:03</small></button>
+          <button type="button" data-t="212.4">Answer<small>3:32</small></button>
+          <button type="button" data-t="256.3">cm³: type 0<small>4:16</small></button>
+          <button type="button" data-t="328.2">Recap<small>5:28</small></button>
+        </div>
+      </figure>
     </div>
   </details>
   <details class="drop" id="facts">
@@ -665,8 +690,11 @@ details.drop .howto-jump { margin: 8px 0 4px; font-weight: 700; }
   });
 
   /* ---------- video: jump buttons; the part that is playing is green ---------- */
-  (function () {
-    var v = document.querySelector('.howto-video video'), b = [].slice.call(document.querySelectorAll('.howto-parts button'));
+  [].forEach.call(document.querySelectorAll('.howto-video'), function (f) {
+    var v = f.querySelector('video'), b = [].slice.call(f.querySelectorAll('.howto-parts button'));
+    // one video at a time; closing its box stops it
+    v.addEventListener('play', function () { [].forEach.call(document.querySelectorAll('.howto-video video'), function (o) { if (o !== v) o.pause(); }); });
+    f.closest('details').addEventListener('toggle', function () { if (!this.open) v.pause(); });
     b.forEach(function (x) {
       x.addEventListener('click', function () {
         var go = function () { v.currentTime = +x.dataset.t; };
@@ -678,7 +706,7 @@ details.drop .howto-jump { margin: 8px 0 4px; font-weight: 700; }
       var on = b.filter(function (x) { return +x.dataset.t <= v.currentTime + 0.05; }).pop();
       b.forEach(function (x) { if (x === on) x.setAttribute('aria-current', 'true'); else x.removeAttribute('aria-current'); });
     });
-  })();
+  });
 
   window.TTA = { get problem() { return P; }, set: setProblem, next: newProblem, info: info, norm: norm, oneStep: oneStep, decimal: decimal };   // for tests and the video
   newProblem(); drawMastery();
