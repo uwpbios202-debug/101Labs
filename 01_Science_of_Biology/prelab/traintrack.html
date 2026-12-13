@@ -72,6 +72,11 @@
         .howto-tabs button { flex: 1; min-height: 48px; padding: 6px; font: 700 1em system-ui, sans-serif; color: #016836; background: #fff; border: 2px solid #016836; border-radius: 10px; cursor: pointer; }
         .howto-tabs button[aria-pressed="true"] { background: #016836; color: #fff; }
         .howto-tabs small { display: block; font-weight: 400; font-size: 0.85em; }
+        .howto-jump { margin: 8px 0 4px 0; font-weight: 700; color: #2c3e50; }
+        .howto-parts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+        .howto-parts button { min-height: 44px; padding: 4px 10px; display: flex; align-items: center; justify-content: space-between; gap: 6px; text-align: left; font: 600 0.95em/1.2 system-ui, sans-serif; color: #2c3e50; background: #fff; border: 1px solid #b8c4cc; border-radius: 8px; cursor: pointer; }
+        .howto-parts small { font-weight: 400; color: inherit; }
+        .howto-parts button[aria-current] { background: #016836; border-color: #016836; color: #fff; }
         .howto-video figcaption { font-size: 0.95em; color: #2c3e50; margin-top: 4px; }
         .step-pic { margin: 8px 0 6px 0; max-width: 440px; }
         .step-pic img { display: block; box-sizing: border-box; width: 100%; height: auto; padding: 4px 10px 4px 4px; border: 1px solid #d5dbe0; border-radius: 8px; background: #fff; }
@@ -800,6 +805,19 @@
                         <track kind="captions" src="media/traintrack-level1.vtt" srclang="en" label="English">
                     </video>
                     <figcaption><strong>Level 1:</strong> watch this first. Sound on. CC = captions.</figcaption>
+                    <p class="howto-jump">Stuck? Jump to a part:</p>
+                    <div class="howto-parts" role="group" aria-label="Jump to a part of the Level 1 video">
+                        <button type="button" data-t="4.7">The problem<small>0:04</small></button>
+                        <button type="button" data-t="24.1">The track<small>0:24</small></button>
+                        <button type="button" data-t="45.7">Set up<small>0:45</small></button>
+                        <button type="button" data-t="70.1">Place the 1<small>1:10</small></button>
+                        <button type="button" data-t="146.1">Find the 1<small>2:26</small></button>
+                        <button type="button" data-t="293.9">Cancel<small>4:53</small></button>
+                        <button type="button" data-t="318.1">Move up<small>5:18</small></button>
+                        <button type="button" data-t="345.7">Answer<small>5:45</small></button>
+                        <button type="button" data-t="392.0">Check<small>6:32</small></button>
+                        <button type="button" data-t="406.5">Recap<small>6:46</small></button>
+                    </div>
                 </div>
                 <div id="howto-2" hidden>
                     <video controls preload="none" playsinline width="390" height="520" poster="media/traintrack-level2.jpg?v=2" aria-label="Level 2 video">
@@ -807,6 +825,19 @@
                         <track kind="captions" src="media/traintrack-level2.vtt?v=2" srclang="en" label="English">
                     </video>
                     <figcaption><strong>Level 2:</strong> watch after Level 1. Sound on. CC = captions.</figcaption>
+                    <p class="howto-jump">Stuck? Jump to a part:</p>
+                    <div class="howto-parts" role="group" aria-label="Jump to a part of the Level 2 video">
+                        <button type="button" data-t="4.2">The problem<small>0:04</small></button>
+                        <button type="button" data-t="36.2">The ladder<small>0:36</small></button>
+                        <button type="button" data-t="87.7">Why 2 steps<small>1:27</small></button>
+                        <button type="button" data-t="110.6">Place the units<small>1:50</small></button>
+                        <button type="button" data-t="181.3">Find the first 1<small>3:01</small></button>
+                        <button type="button" data-t="219.0">Find the second 1<small>3:39</small></button>
+                        <button type="button" data-t="250.9">Cancel<small>4:10</small></button>
+                        <button type="button" data-t="280.4">Move up<small>4:40</small></button>
+                        <button type="button" data-t="318.6">Answer<small>5:18</small></button>
+                        <button type="button" data-t="376.8">Recap<small>6:16</small></button>
+                    </div>
                 </div>
                 <script>
                     function showHowto(n) {
@@ -817,6 +848,22 @@
                             document.querySelector('.howto-tabs [aria-controls="howto-' + k + '"]').setAttribute('aria-pressed', k === n);
                         });
                     }
+                    // Jump buttons: play from that part; the part that is playing is green
+                    document.querySelectorAll('.howto-parts').forEach(function (g) {
+                        var v = g.parentNode.querySelector('video'), b = [].slice.call(g.querySelectorAll('button'));
+                        b.forEach(function (x) {
+                            x.addEventListener('click', function () {
+                                var go = function () { v.currentTime = +x.dataset.t; };
+                                if (v.readyState) go(); else v.addEventListener('loadedmetadata', go, { once: true });
+                                v.play();
+                                v.scrollIntoView({ block: 'center' });
+                            });
+                        });
+                        v.addEventListener('timeupdate', function () {
+                            var on = b.filter(function (x) { return +x.dataset.t <= v.currentTime + 0.05; }).pop();
+                            b.forEach(function (x) { if (x === on) x.setAttribute('aria-current', 'true'); else x.removeAttribute('aria-current'); });
+                        });
+                    });
                 </script>
             </figure>
             <p class="how-note" style="margin:0 0 8px 0; font-size:1em; color:#2c3e50;">The line splits each train track in two:
