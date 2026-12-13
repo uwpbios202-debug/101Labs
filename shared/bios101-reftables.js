@@ -1,6 +1,8 @@
 /* BIOS101 reference tables: a floating "Tables" button that opens the
-   Direct Conversion and Inverse Conversion tables in a sheet on top of the
-   page, so students never scroll to find them. The Metric Prefixes table
+   Direct Conversion and Indirect Conversion tables in a sheet on top of the
+   page, so students never scroll to find them. Same layout as lab manual
+   page 1-12: direct = the 1 is on the left, next to a prefix unit;
+   indirect = the 1 is on the right, next to the base unit. The Metric Prefixes table
    lives only in the Train Track page's "Conversion Tables" dropdown. */
 (function () {
   if (window.__bios101RefTables) return;
@@ -13,6 +15,7 @@
   var BU = '<span class="bu">(m, g, L)</span>';   // the base unit; a page can show just its own (setBase)
   // The lab manual stars these five prefixes: students commit them to memory.
   var MEMO = { kilo: 1, centi: 1, milli: 1, micro: 1, nano: 1 };
+  var ONE = '<span class="one1">1</span>';   // the 1 that stands alone gets a red ring
   function star(p) { return MEMO[p] ? ' ⭐' : ''; }
   function memoCls(p) { return MEMO[p] ? ' memo' : ''; }
   // The actual units for a prefix, e.g. nano -> (nm, ng, nL)
@@ -29,11 +32,11 @@
   }
   var directRows = P.map(function (p) {
     var label = '1 ' + p[0] + ' = 10^' + p[2] + ' base unit';
-    return '<tr' + pickAttrs(p[2], 0, p[2], label, p[0]) + '><td>1 ' + p[0] + star(p[0]) + ex(p[0]) + '</td><td>=</td><td>' + sup(p[2]) + ' ' + BU + '</td></tr>';
+    return '<tr' + pickAttrs(p[2], 0, p[2], label, p[0]) + '><td>' + ONE + ' ' + p[0] + star(p[0]) + ex(p[0]) + '</td><td>=</td><td>' + sup(p[2]) + ' ' + BU + '</td></tr>';
   }).join('');
-  var inverseRows = P.map(function (p) {
-    var label = '1 base unit = 10^' + (-p[2]) + ' ' + p[0];
-    return '<tr' + pickAttrs(0, p[2], -p[2], label, p[0]) + '><td>1 ' + BU + '</td><td>=</td><td>' + sup(-p[2]) + ' ' + p[0] + star(p[0]) + ex(p[0]) + '</td></tr>';
+  var indirectRows = P.map(function (p) {
+    var label = '10^' + (-p[2]) + ' ' + p[0] + ' = 1 base unit';
+    return '<tr' + pickAttrs(0, p[2], -p[2], label, p[0]) + '><td>' + sup(-p[2]) + ' ' + p[0] + star(p[0]) + ex(p[0]) + '</td><td>=</td><td>' + ONE + ' ' + BU + '</td></tr>';
   }).join('');
 
   function table(head, rows) {
@@ -60,6 +63,7 @@
     '#b101-rt tr:nth-child(even) td{background:#f4f7f5}' +
     '#b101-rt tr.memo td{background:#fff8dc;font-weight:600}' +
     '#b101-rt sup{font-size:12px}' +
+    '#b101-rt .one1{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border:2px solid #c62828;border-radius:50%;background:#fff;color:#c62828;font-weight:800;line-height:1}' +
     '#b101-rt .ex{display:block;font-size:13px;font-weight:400;color:#666}' +
     '#b101-rt-hint{display:none;flex-basis:100%;margin:6px 0 0;padding:8px 10px;background:#fbfcfd;border:1px solid #d5dbe0;border-radius:8px;font-size:15px;color:#2c3e50}' +
     // mini train track: the conversion the student is filling in (yellow = top track, purple = bottom track)
@@ -92,10 +96,10 @@
       '<div id="b101-rt" role="dialog" aria-modal="true" aria-label="Metric reference tables">' +
       '<div class="top"><h2>Metric reference tables</h2><button type="button" class="x" id="b101-rt-x">Close</button>' +
       '<div id="b101-rt-hint" role="status"></div></div>' +
-      '<h3>Direct Conversion Table</h3><p>Each prefix in terms of the base unit (m, g, L).<br>⭐ = memorize</p>' +
+      '<h3>Direct Conversion Table</h3><p>The 1 is on the <b>left</b>, next to a prefix unit.<br>⭐ = memorize</p>' +
       table(['Prefix', 'Operator', 'Equivalent'], directRows) +
-      '<h3>Inverse Conversion Table</h3><p>The base unit in terms of each prefix.</p>' +
-      table(['Base', 'Operator', 'Equivalent'], inverseRows) +
+      '<h3>Indirect Conversion Table</h3><p>The 1 is on the <b>right</b>, next to the base unit.</p>' +
+      table(['Equivalent', 'Operator', 'Base'], indirectRows) +
       '</div>';
 
     if (!window.BIOS101_NO_TABLES_BUTTON) document.body.appendChild(btn);   // pages can opt out of the floating button

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Find the 1: Metric Train Track game</title>
+<style>
+/* Colors match the Train Track page: yellow = top track, purple = bottom track. Red ring = the 1 that stands alone.
+   The two tables stay side by side on phones, like lab manual page 1-12, so "left" and "right" always mean the same thing. */
+:root { --green:#006836; --gold:#FFD100; --ink:#212721; --line:#d5d8d3; --top:#fff6cc; --bot:#f3e8f8; --ring:#c62828; --ok:#e3f4ea; --no:#fdecea; }
+* { box-sizing:border-box; }
+body { margin:0; background:#f4f3ee; color:var(--ink); font:16px/1.4 "Open Sans","Segoe UI",system-ui,sans-serif; }
+main { max-width:680px; margin:0 auto; padding:10px 10px 28px; }
+h1 { color:var(--green); font-size:1.35rem; margin:4px 0; }
+.one { display:inline-flex; align-items:center; justify-content:center; width:1.55em; height:1.55em; border:2.5px solid var(--ring); border-radius:50%; background:#fff; color:var(--ring); font-weight:800; line-height:1; }
+.card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin:8px 0; }
+.btn { min-height:48px; padding:10px 22px; border:0; border-radius:10px; background:var(--green); color:#fff; font-family:inherit; font-size:1.05rem; font-weight:700; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; }
+.btn.alt { background:#fff; color:var(--green); border:2px solid var(--green); }
+:focus-visible { outline:3px solid #1a73e8; outline-offset:2px; }
+.hide { display:none !important; }
+
+/* progress: the train rolls to the station */
+.rail { position:relative; height:34px; margin:2px 4px 4px; }
+.rail::before { content:""; position:absolute; left:0; right:0; bottom:5px; height:5px; background:repeating-linear-gradient(90deg,#8b8f88 0 4px,transparent 4px 13px),linear-gradient(#54534A,#54534A) 0 0/100% 2px no-repeat; }
+.rail .train { position:absolute; bottom:6px; left:0; font-size:1.5rem; line-height:1; transform:scaleX(-1); transition:left .5s ease; }
+.rail .stop { position:absolute; right:0; bottom:6px; font-size:1.4rem; line-height:1; }
+
+/* the track */
+.track { display:grid; grid-template-columns:1fr 1fr; max-width:340px; margin:0 auto; text-align:center; font-weight:700; font-size:1.25rem; }
+.track > div { padding:6px 4px; min-height:46px; display:flex; align-items:center; justify-content:center; gap:6px; }
+.track .n { background:var(--top); border-bottom:4px solid #444; }
+.track .d { background:var(--bot); font-weight:600; font-size:1.05rem; min-height:38px; }
+.track .r { border-left:4px solid #444; }
+.ask { text-align:center; margin:8px 0 0; font-weight:700; }
+.say { min-height:6.4em; margin:8px 0; padding:8px 12px; border-radius:10px; background:#fff; border:1px solid var(--line); font-size:.98rem; display:flex; align-items:center; }
+.say.ok { background:var(--ok); border-color:var(--green); font-weight:700; }
+.say.no { background:var(--no); border-color:var(--ring); }
+
+/* the two tables */
+.tabs { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.tab { background:#fff; border:1px solid var(--line); border-radius:10px; padding:6px 5px; }
+.tab h2 { margin:0 0 4px; font-size:.98rem; color:var(--green); text-align:center; }
+.row { display:grid; align-items:center; border-radius:8px; margin:2px 0; }
+#dir .row { grid-template-columns:1fr 12px 1.25fr; }
+#ind .row { grid-template-columns:1.25fr 12px 1fr; }
+.row button { min-height:44px; min-width:44px; border:1.5px solid var(--line); border-radius:8px; background:#fafaf7; color:var(--ink); font-family:inherit; font-size:.95rem; font-weight:600; padding:2px; cursor:pointer; white-space:nowrap; }
+.row i { font-style:normal; text-align:center; font-weight:700; }
+.row button:hover { border-color:var(--green); }
+.row sup { line-height:0; font-size:.72em; }
+.row .u1 { display:inline-flex; align-items:center; justify-content:center; width:1.5em; height:1.5em; border:2px solid transparent; border-radius:50%; font-weight:800; }
+.rings .row .u1, .row.hit .u1 { border-color:var(--ring); color:var(--ring); background:#fff; }
+.row.hit .lone { background:var(--top); border-color:#b39500; }
+.row.hit .pow { background:var(--bot); border-color:#7d3c98; }
+.row button.miss { background:var(--no); border-color:var(--ring); }
+.end { text-align:center; }
+.end .big { font-size:1.5rem; font-weight:800; color:var(--green); margin:4px 0; }
+.acts { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:12px; }
+.how { margin:6px 0 10px; padding-left:1.3em; } .how li { margin:6px 0; }
+@media (max-width:360px) { main { padding:8px 5px 24px; } .row button { font-size:.86rem; } }
+@media (prefers-reduced-motion:reduce) { .rail .train { transition:none; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Find the <span class="one">1</span></h1>
+
+<section id="start" class="card">
+  <p style="margin:0"><strong>You have one job.</strong></p>
+  <ol class="how">
+    <li>Look at the <strong>top right</strong> of the track. Read the <span class="one">1</span> and the unit next to it.</li>
+    <li>Find that same 1 and unit in the tables. <strong>Tap it.</strong></li>
+  </ol>
+  <p style="margin:0 0 4px"><strong>Prefix</strong> unit (nm, mg, kL)? The 1 is in the <strong>left</strong> table.</p>
+  <p style="margin:0 0 12px"><strong>Base</strong> unit (m, g, L)? The 1 is in the <strong>right</strong> table.</p>
+  <p style="margin:0 0 12px">No math. Find the 1 ten times and the train reaches the station.</p>
+  <button class="btn" id="go" type="button">Start</button>
+</section>
+
+<section id="game" class="hide">
+  <div class="rail" id="rail" role="img" aria-label="0 of 10"><span class="train" aria-hidden="true">🚂</span><span class="stop" aria-hidden="true">🏁</span></div>
+  <div class="card">
+    <div class="track"><div class="n" id="tl"></div><div class="n r" id="tr"></div><div class="d"></div><div class="d r" id="br"></div></div>
+    <p class="ask" id="ask"></p>
+  </div>
+  <div class="say" id="say" role="status" aria-live="polite"></div>
+  <div class="tabs" id="tabs">
+    <div class="tab"><h2>Direct</h2><div id="dir"></div></div>
+    <div class="tab"><h2>Indirect</h2><div id="ind"></div></div>
+  </div>
+</section>
+
+<section id="end" class="card end hide">
+  <div style="font-size:2.4rem" aria-hidden="true">🚂🏁</div>
+  <p class="big">You made it to the station!</p>
+  <p id="stats"></p>
+  <p>Do the same thing on every conversion: <strong>find the 1 first.</strong></p>
+  <div class="acts"><button class="btn" id="again" type="button">Play again</button><a class="btn alt" href="traintrack.html">Go to the Train Track</a></div>
+</section>
+</main>
+
+<script>
+(function () {
+  var P = [['k', 3], ['d', -1], ['c', -2], ['m', -3], ['µ', -6], ['n', -9]], GOAL = 10, RINGED = 3;   // rings on the tables for the first 3 finds
+  var $ = function (id) { return document.getElementById(id); };
+  var ONE = '<span class="one">1</span>';
+  var queue, q, found, misses, missedThis, nudged, locked, t0;
+
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function ten(e) { return '1x10<sup>' + e + '</sup>'; }
+  function show(id) { ['start', 'game', 'end'].forEach(function (s) { $(s).classList.toggle('hide', s !== id); }); }
+
+  // A question: side 'dir' = the 1 is next to a prefix unit; 'ind' = the 1 is next to the base unit.
+  function deck() {
+    var pre = shuffle(P.slice()).slice(0, 5), bas = shuffle(P.slice()).slice(0, 5), out = [];
+    var mk = function (side, p) { return { side: side, p: p, base: 'mgL'[Math.floor(Math.random() * 3)], n: (Math.floor(Math.random() * 90) + 10) / 10 }; };
+    // the first find of each kind comes early, then the order is mixed
+    var rest = pre.slice(1).map(function (p) { return mk('dir', p); }).concat(bas.slice(1).map(function (p) { return mk('ind', p); }));
+    out.push(mk('dir', pre[0]), mk('ind', bas[0]));
+    return out.concat(shuffle(rest));
+  }
+
+  function row(side, p) {
+    var lone = '<button type="button" class="lone" data-k="one" data-s="' + side + '" data-p="' + p[0] + '"><span class="u1">1</span>' + (side === 'dir' ? p[0] : '') + q.base + '</button>';
+    var e = side === 'dir' ? p[1] : -p[1];
+    var pow = '<button type="button" class="pow" data-k="pow" data-s="' + side + '" data-p="' + p[0] + '" data-e="' + e + '">' + ten(e) + ' ' + (side === 'dir' ? '' : p[0]) + q.base + '</button>';
+    return '<div class="row">' + (side === 'dir' ? lone + '<i>=</i>' + pow : pow + '<i>=</i>' + lone) + '</div>';
+  }
+
+  function say(html, kind) { $('say').innerHTML = html; $('say').className = 'say' + (kind ? ' ' + kind : ''); }
+
+  function progress() {
+    $('rail').querySelector('.train').style.left = 'calc((100% - 62px) * ' + found / GOAL + ')';
+    $('rail').setAttribute('aria-label', found + ' of ' + GOAL);
+  }
+
+  function next() {
+    q = queue.shift(); missedThis = false; nudged = false; locked = false;
+    q.unit = (q.side === 'dir' ? q.p[0] : '') + q.base;        // the unit next to the 1
+    q.other = (q.side === 'dir' ? '' : q.p[0]) + q.base;       // the unit we are converting from
+    $('tl').innerHTML = q.n + ' ' + q.other;
+    $('tr').innerHTML = ONE + ' ' + q.unit;
+    $('br').innerHTML = '<span>10<sup>?</sup> ' + q.other + '</span>';
+    $('ask').textContent = 'Find this: 1 ' + q.unit;
+    $('dir').innerHTML = P.map(function (p) { return row('dir', p); }).join('');
+    $('ind').innerHTML = P.map(function (p) { return row('ind', p); }).join('');
+    $('tabs').classList.toggle('rings', found < RINGED);
+    say(found < RINGED ? 'The red rings show every 1 that stands alone.' : found === RINGED ? 'The rings are off now. Find the 1 that stands alone.' : 'Tap the 1 that matches the top right.');
+  }
+
+  function miss(btn, html) {
+    btn.classList.add('miss');
+    if (!missedThis) { missedThis = true; misses++; }
+    $('tabs').classList.add('rings');                          // help comes back after a miss
+    say(html, 'no');
+  }
+
+  function tap(btn) {
+    if (locked) return;
+    var d = btn.dataset, u = '<strong>1 ' + q.unit + '</strong>';
+    [].forEach.call(document.querySelectorAll('.miss'), function (b) { b.classList.remove('miss'); });
+    if (d.k === 'pow') return miss(btn, '<span>That 1 is part of ' + ten(d.e) + '. Find the 1 that stands alone: ' + u + '.</span>');
+    if (d.s !== q.side) {
+      var got = (d.s === 'dir' ? d.p : '') + q.base;
+      return miss(btn, '<span>That 1 is next to ' + got + '. Yours is next to <strong>' + q.unit + '</strong>, a ' +
+        (q.side === 'dir' ? 'prefix unit. Look in the <strong>left</strong> table.' : 'base unit. Look in the <strong>right</strong> table.') + '</span>');
+    }
+    if (d.p !== q.p[0]) {
+      if (q.side === 'dir') return miss(btn, '<span>That 1 is next to ' + d.p + q.base + '. Find ' + u + '.</span>');
+      // every row of the indirect table says "1 base unit": the first tap here is a step, not a miss
+      var m = '<span>Yes, that is 1 ' + q.unit + '. Every row here says 1 ' + q.unit + '. Now pick the row with <strong>' + q.other + '</strong>, the unit on your bottom track.</span>';
+      if (!nudged) { nudged = true; say(m); return; }
+      return miss(btn, m);
+    }
+    // found it
+    locked = true;
+    var e = q.side === 'dir' ? q.p[1] : -q.p[1];
+    btn.parentNode.classList.add('hit');
+    $('br').innerHTML = '<span>10<sup>' + e + '</sup> ' + q.other + '</span>';
+    if (missedThis) { queue.push({ side: q.side, p: q.p, base: q.base, n: q.n }); say('<span>✓ You found 1 ' + q.unit + '. This one will come back once more.</span>', 'ok'); }
+    else { found++; say('<span>✓ You found the 1! The row fills in the bottom track.</span>', 'ok'); }
+    progress();
+    setTimeout(found >= GOAL ? finish : next, missedThis ? 1900 : 1300);
+  }
+
+  function finish() {
+    var s = Math.round((Date.now() - t0) / 1000), best = null;
+    try { best = +localStorage.getItem('bios101-find1-best') || null; if (!best || s < best) localStorage.setItem('bios101-find1-best', s); } catch (e) {}
+    $('stats').innerHTML = '10 finds. ' + (misses ? misses + (misses === 1 ? ' miss.' : ' misses.') : 'No misses.') + ' Time: ' + s + ' seconds.' +
+      (best ? (s < best ? '<br><strong>New best time!</strong> Old best: ' + best + ' seconds.' : '<br>Your best: ' + best + ' seconds.') : '');
+    show('end'); $('again').focus();
+  }
+
+  function start() { queue = deck(); found = 0; misses = 0; t0 = Date.now(); show('game'); progress(); next(); $('game').scrollIntoView({ block: 'nearest' }); }
+  $('go').addEventListener('click', start);
+  $('again').addEventListener('click', start);
+  $('tabs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) tap(b); });
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>
