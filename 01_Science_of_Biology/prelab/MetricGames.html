@@ -326,7 +326,7 @@
         /* Speed Sort */
         .falling-items-container {
             position: relative;
-            height: 400px;
+            height: clamp(150px, 36vh, 400px);
             border: 2px solid rgba(255, 255, 255, 0.2);
             border-radius: 8px;
             margin-bottom: 20px;
@@ -413,8 +413,6 @@
             flex-direction: column;
             gap: 10px;
             margin: 20px 0;
-            max-height: 400px;
-            overflow-y: auto;
         }
 
         .ladder-slot {
@@ -589,6 +587,40 @@
                 grid-template-columns: repeat(3, 1fr);
             }
         }
+
+        /* Tap to place: the picked piece, pieces already used, spots that can be tapped */
+        .picked { outline: 4px solid #ffcc00; outline-offset: 1px; }
+        .used { visibility: hidden; }
+        .match-slot, .ladder-slot, .bin, .prefix-item, .exponent-item, .ladder-item { cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+        #matchGame .game-area, .falling-items-container, .ladder-container { scroll-margin-top: 80px; }
+        .game-info { scroll-margin-top: 62px; }
+        @media (max-width: 767px), (max-height: 500px) {
+            #matchGame .game-area { flex-direction: row; gap: 8px; }
+            .prefix-container, .exponent-container { flex: 1; min-width: 0; min-height: 0; padding: 8px; }
+            .prefix-item, .exponent-item { min-height: 44px; margin-bottom: 8px; }
+            .match-area { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+            .match-slot { height: 48px; }
+            .ladder-container { gap: 6px; margin: 10px 0; }
+            .ladder-slot { padding: 4px; min-height: 44px; }
+            .bins-container { margin-top: 8px; gap: 6px; }
+            .bin { flex: 0 0 calc(25% - 6px); min-width: 0; height: 46px; font-size: .95rem; }
+        }
+        /* Phones held sideways: the menu bar scrolls away during a game so the whole game fits */
+        @media (max-height: 500px) {
+            body.in-game .bios-nav { position: static; }
+            #matchGame .game-area, .falling-items-container, .ladder-container, .game-info { scroll-margin-top: 8px; }
+            .bin { flex-basis: calc(16.66% - 6px); }
+        }
+        button { min-height: 44px; }
+        .prefix-item, .exponent-item { min-height: 44px; }
+        /* Phones: during a game the Tables button sits beside the menu bar, not on top of the pieces */
+        @media (max-width: 768px) {
+            body.in-game #b101-rt-btn { top: 6px; bottom: auto; right: 6px; padding: 4px 10px; font-size: .85rem; }
+        }
+        /* Phones held sideways and tablets: a narrow Tables button that stays in the margin */
+        @media (min-width: 769px) and (max-width: 1023px) {
+            body.in-game #b101-rt-btn { right: 4px; width: 60px; padding: 4px 2px; font-size: .75rem; white-space: normal; }
+        }
     </style>
 <style>
 .bios-nav {
@@ -700,7 +732,7 @@
             <div class="game-card" onclick="startGame('match')">
                 <div class="game-icon">🧩</div>
                 <div class="game-title">Match Challenge</div>
-                <div class="game-desc">Drag and drop prefixes to match their powers of 10</div>
+                <div class="game-desc">Match each prefix to its power of 10</div>
             </div>
 
             <div class="game-card" onclick="startGame('speed')">
@@ -738,7 +770,7 @@
     <div id="matchGame" class="game-screen">
         <button class="back-btn" onclick="backToMenu()">←</button>
         <h1>Match Challenge</h1>
-        <p class="subtitle">Drag prefixes to match their powers of 10</p>
+        <p class="subtitle">Tap a prefix, then tap its power of 10</p>
 
         <div class="game-info">
             <div class="info-box">
@@ -828,7 +860,7 @@
     <div id="speedGame" class="game-screen">
         <button class="back-btn" onclick="backToMenu()">←</button>
         <h1>Speed Sort</h1>
-        <p class="subtitle">Catch falling prefixes and drag them to the correct bins</p>
+        <p class="subtitle">Tap the bin that matches the piece with the yellow outline</p>
 
         <div class="game-info">
             <div class="info-box">
@@ -895,7 +927,7 @@
     <div id="ladderGame" class="game-screen">
         <button class="back-btn" onclick="backToMenu()">←</button>
         <h1>Prefix Ladder</h1>
-        <p class="subtitle">Arrange prefixes in order from largest to smallest</p>
+        <p class="subtitle">Tap the largest first, then the next largest</p>
 
         <div class="game-info">
             <div class="info-box">
@@ -1017,8 +1049,8 @@
             isPlaying: false,
             fallingItems: [],
             timer: null,
-            spawnRate: 2000,
-            speed: 2
+            spawnRate: 2500,
+            speed: 1.2
         };
 
         // Game state for Memory Match
@@ -1160,6 +1192,7 @@
             document.querySelectorAll('.game-screen').forEach(screen => {
                 screen.style.display = screen.id === gameType + 'Game' ? 'block' : 'none';
             });
+            document.body.classList.add('in-game');
             window.scrollTo(0, 0);
             if (gameType === 'conversion' || gameType === 'words') {
                 drawMastery(gameType);
@@ -1183,7 +1216,18 @@
             resetMemoryGame();
             resetLadderGame();
             resetConversionGame();
+            document.body.classList.remove('in-game');
             window.scrollTo(0, 0);
+        }
+
+        // Scroll the play area into view when a game starts and part of it is off screen
+        function showPlayArea(el, last) {
+            const bottom = (last || el).getBoundingClientRect().bottom;
+            if (bottom <= window.innerHeight) return;
+            // Keep the score, time and lives in view when there is room for them
+            const info = el.closest('.game-screen').querySelector('.game-info');
+            const fits = bottom - info.getBoundingClientRect().top + 62 <= window.innerHeight;
+            (fits ? info : el).scrollIntoView({ block: 'start' });
         }
 
         // Match Challenge Game Functions
@@ -1198,6 +1242,7 @@
 
             // Set up current level
             setupMatchLevel();
+            showPlayArea(document.querySelector('#matchGame .game-area'));
 
             // Start the timer
             startMatchTimer();
@@ -1218,6 +1263,7 @@
             // Clear previous state
             matchState.matchedPairs = [];
             matchState.slots = [];
+            matchState.picked = null;
             document.getElementById('prefixesList').innerHTML = '';
             document.getElementById('exponentsList').innerHTML = '';
             document.getElementById('matchArea').innerHTML = '';
@@ -1238,6 +1284,7 @@
                 const slot = document.createElement('div');
                 slot.className = 'match-slot';
                 slot.dataset.index = i;
+                slot.addEventListener('click', () => tapMatchSlot(slot));
                 document.getElementById('matchArea').appendChild(slot);
                 matchState.slots.push({ prefix: null, exponent: null });
             }
@@ -1257,6 +1304,7 @@
 
             item.addEventListener('dragstart', handleDragStart);
             item.addEventListener('dragend', handleDragEnd);
+            item.addEventListener('click', () => tapMatchPiece(item));
 
             return item;
         }
@@ -1291,29 +1339,72 @@
 
         function handleDrop(e) {
             e.preventDefault();
-
-            if (!matchState.isPlaying) return;
-
             const slot = e.target.closest('.match-slot');
             if (!slot) return;
+            placeMatchPiece(slot, JSON.parse(e.dataTransfer.getData('text/plain')));
+        }
 
-            const data = JSON.parse(e.dataTransfer.getData('text/plain'));
-            const slotIndex = parseInt(slot.dataset.index);
+        function matchMessage(text, kind) {
+            document.getElementById('matchFeedback').textContent = text;
+            document.getElementById('matchFeedback').className = 'feedback' + (kind ? ' ' + kind : '');
+        }
 
-            // Check if this type is already in the slot
-            if (matchState.slots[slotIndex][data.type] !== null) {
-                document.getElementById('matchFeedback').textContent = "This slot already has a " + data.type;
-                document.getElementById('matchFeedback').className = "feedback incorrect";
+        function pickMatchPiece(item) {
+            document.querySelectorAll('#matchGame .picked').forEach(p => p.classList.remove('picked'));
+            matchState.picked = item;
+            if (item) item.classList.add('picked');
+        }
+
+        const matchPieceData = item => ({ type: item.dataset.type, power: item.dataset.power, text: item.innerHTML });
+
+        // Tap a prefix, then its power (either order): the pair goes into the next empty box
+        function tapMatchPiece(item) {
+            if (!matchState.isPlaying) return;
+            const first = matchState.picked;
+            if (first === item) { pickMatchPiece(null); return; }
+            if (!first || first.dataset.type === item.dataset.type) {
+                // A half-filled box is finished by tapping the other kind of piece
+                const half = matchState.slots.findIndex(s => !s[item.dataset.type] && (s.prefix || s.exponent));
+                if (half !== -1) { placeMatchPiece(document.querySelector(`.match-slot[data-index="${half}"]`), matchPieceData(item)); return; }
+                pickMatchPiece(item);
                 return;
             }
+            let i = matchState.slots.findIndex(s => !s.prefix && !s.exponent);
+            if (i === -1) { matchMessage('Tap a red box to take its pieces back.', 'incorrect'); return; }
+            const slot = document.querySelector(`.match-slot[data-index="${i}"]`);
+            placeMatchPiece(slot, matchPieceData(first));
+            placeMatchPiece(slot, matchPieceData(item));
+        }
 
-            // Add to slot
+        // Tap a box: put the picked piece there, or take back pieces that are not a right pair
+        function tapMatchSlot(slot) {
+            if (!matchState.isPlaying) return;
+            if (matchState.picked) { placeMatchPiece(slot, matchPieceData(matchState.picked)); return; }
+            const s = matchState.slots[slot.dataset.index];
+            if (!s.prefix && !s.exponent) return;
+            if (s.prefix && s.exponent && s.prefix.power === s.exponent.power) return;
+            [s.prefix, s.exponent].forEach(d => { if (d) matchPieceElement(d).classList.remove('used'); });
+            s.prefix = s.exponent = null;
+            slot.style.borderColor = slot.style.background = '';
+            slot.innerHTML = '';
+            checkForMatches();
+        }
+
+        function matchPieceElement(data) {
+            return document.querySelector(`#matchGame .${data.type}-item[data-power="${data.power}"]`);
+        }
+
+        function placeMatchPiece(slot, data) {
+            if (!matchState.isPlaying) return;
+            const slotIndex = parseInt(slot.dataset.index);
+            if (matchState.slots[slotIndex][data.type] !== null) {
+                matchMessage('This box already has a ' + (data.type === 'prefix' ? 'prefix' : 'power') + '.', 'incorrect');
+                return;
+            }
             matchState.slots[slotIndex][data.type] = data;
-
-            // Update slot display
+            matchPieceElement(data).classList.add('used');
+            pickMatchPiece(null);
             updateSlotDisplay(slot, slotIndex);
-
-            // Check for matches
             checkForMatches();
         }
 
@@ -1341,7 +1432,7 @@
             } else if (slotData.prefix) {
                 content = slotData.prefix.text;
             } else if (slotData.exponent) {
-                content = slotData.exponent.text;
+                content = `<span>${slotData.exponent.text}</span>`;
             }
 
             slot.innerHTML = content;
@@ -1368,7 +1459,7 @@
             if (correctMatches === matchState.currentPrefixes.length) {
                 matchLevelCompleted();
             } else if (totalMatches > 0) {
-                document.getElementById('matchFeedback').textContent = `${correctMatches} correct out of ${totalMatches} matches`;
+                document.getElementById('matchFeedback').textContent = `${correctMatches} correct out of ${totalMatches} matches.${correctMatches < totalMatches ? ' Tap a red box to take its pieces back.' : ''}`;
                 document.getElementById('matchFeedback').className = "feedback";
             }
         }
@@ -1470,6 +1561,7 @@
         function startWordsGame() {
             if (wordsState.isPlaying) return;
 
+            if (wordsState.lives <= 0) { wordsState.lives = 3; wordsState.score = 0; updateWordsDisplay(); }
             wordsState.isPlaying = true;
             document.getElementById('wordsStartBtn').disabled = true;
             document.getElementById('wordsNextBtn').style.display = 'none';
@@ -1636,10 +1728,11 @@
         function startSpeedGame() {
             if (speedState.isPlaying) return;
 
+            if (speedState.lives <= 0) { speedState.lives = 3; speedState.score = 0; updateSpeedDisplay(); }
             speedState.isPlaying = true;
             document.getElementById('speedStartBtn').disabled = true;
             document.getElementById('speedNextBtn').style.display = 'none';
-            document.getElementById('speedFeedback').textContent = "Catch the falling prefixes!";
+            document.getElementById('speedFeedback').textContent = "Tap the matching bin!";
             document.getElementById('speedFeedback').className = "feedback";
 
             // Set up bins
@@ -1672,6 +1765,11 @@
                     handleSpeedDrop(e, this);
                 });
 
+                bin.addEventListener('click', () => {
+                    const item = currentSpeedItem();
+                    if (item) sortSpeedItem(item, bin);
+                });
+
                 binsContainer.appendChild(bin);
             });
 
@@ -1681,7 +1779,7 @@
                 const bin = document.createElement('div');
                 bin.className = 'bin';
                 // FIX: Changed textContent to innerHTML to render superscripts correctly
-                bin.innerHTML = `10${formatPower(power)}`;
+                bin.innerHTML = `<span>10${formatPower(power)}</span>`;
                 bin.dataset.power = power;
                 bin.dataset.type = 'exponent';
 
@@ -1692,6 +1790,11 @@
                 bin.addEventListener('drop', function (e) {
                     e.preventDefault();
                     handleSpeedDrop(e, this);
+                });
+
+                bin.addEventListener('click', () => {
+                    const item = currentSpeedItem();
+                    if (item) sortSpeedItem(item, bin);
                 });
 
                 binsContainer.appendChild(bin);
@@ -1708,7 +1811,11 @@
                 spawnFallingItem();
             }, speedState.spawnRate);
 
+            spawnFallingItem();
+            showPlayArea(document.getElementById('fallingContainer'), document.getElementById('binsContainer'));
+
             // Start animation loop
+            speedState.lastFrame = null;
             requestAnimationFrame(updateSpeedGame);
         }
 
@@ -1732,6 +1839,8 @@
 
             item.draggable = true;
             item.addEventListener('dragstart', handleSpeedDragStart);
+            // Tap a piece to sort it first; otherwise the lowest piece is next
+            item.addEventListener('pointerdown', () => { speedState.picked = item; });
 
             container.appendChild(item);
 
@@ -1744,39 +1853,33 @@
         }
 
         function handleSpeedDragStart(e) {
-            e.dataTransfer.setData('text/plain', JSON.stringify({
-                type: e.target.dataset.type,
-                power: e.target.dataset.power
-            }));
+            speedState.picked = e.currentTarget;
+            e.dataTransfer.setData('text/plain', 'speed');
+        }
+
+        // The piece being sorted: the one the student tapped, or else the lowest one
+        function currentSpeedItem() {
+            return speedState.fallingItems.find(i => i.element === speedState.picked) || speedState.fallingItems[0];
         }
 
         function handleSpeedDrop(e, bin) {
+            const item = speedState.fallingItems.find(i => i.element === speedState.picked);
+            if (item) sortSpeedItem(item, bin);
+        }
+
+        function sortSpeedItem(item, bin) {
             if (!speedState.isPlaying) return;
 
-            const data = JSON.parse(e.dataTransfer.getData('text/plain'));
-            const itemPower = parseInt(data.power);
-            const binPower = parseInt(bin.dataset.power);
-            const itemType = data.type;
-            const binType = bin.dataset.type;
-
-            // Check if the types match and powers match
-            if (itemType === binType && itemPower === binPower) {
-                // Correct match
+            if (item.type === bin.dataset.type && item.power === parseInt(bin.dataset.power)) {
                 speedState.score += 50;
                 document.getElementById('speedFeedback').textContent = 'Correct! +50 points';
                 document.getElementById('speedFeedback').className = 'feedback correct';
 
-                // Remove the item from the falling items array
-                const itemIndex = speedState.fallingItems.findIndex(item =>
-                    item.element === e.target);
-                if (itemIndex !== -1) {
-                    speedState.fallingItems.splice(itemIndex, 1);
-                }
-
-                // Remove the element from DOM
-                e.target.remove();
+                // Remove the falling piece; the bin stays
+                speedState.fallingItems.splice(speedState.fallingItems.indexOf(item), 1);
+                item.element.remove();
+                speedState.picked = null;
             } else {
-                // Incorrect match
                 speedState.lives--;
                 document.getElementById('speedFeedback').textContent = 'Incorrect! Try again.';
                 document.getElementById('speedFeedback').className = 'feedback incorrect';
@@ -1789,16 +1892,23 @@
             updateSpeedDisplay();
         }
 
-        function updateSpeedGame() {
+        function updateSpeedGame(now) {
             if (!speedState.isPlaying) return;
 
             const container = document.getElementById('fallingContainer');
             const containerHeight = container.offsetHeight;
 
+            // Same fall time on every screen: speed is per 1/60 second in a 400 px tall area
+            const frames = speedState.lastFrame === null ? 0 : Math.min((now - speedState.lastFrame) / (1000 / 60), 6);
+            speedState.lastFrame = now;
+            const step = speedState.speed * frames * containerHeight / 400;
+            const current = currentSpeedItem();
+
             // Update positions of all falling items
             for (let i = speedState.fallingItems.length - 1; i >= 0; i--) {
                 const item = speedState.fallingItems[i];
-                item.y += speedState.speed;
+                item.y += step;
+                item.element.classList.toggle('picked', item === current);
                 item.element.style.top = `${item.y}px`;
 
                 // Check if item has fallen out of view
@@ -1827,6 +1937,7 @@
         function speedGameOver() {
             speedState.isPlaying = false;
             clearInterval(speedState.timer);
+            updateSpeedDisplay();
             document.getElementById('speedFeedback').textContent = `Game Over! Final Score: ${speedState.score}`;
             document.getElementById('speedStartBtn').disabled = false;
         }
@@ -1839,8 +1950,8 @@
             speedState.lives = 3;
             speedState.isPlaying = false;
             speedState.fallingItems = [];
-            speedState.spawnRate = 2000;
-            speedState.speed = 2;
+            speedState.spawnRate = 2500;
+            speedState.speed = 1.2;
 
             document.getElementById('fallingContainer').innerHTML = '';
             document.getElementById('binsContainer').innerHTML = '';
@@ -1949,7 +2060,7 @@
             // Flip the card
             cardElement.classList.add('flipped');
             // FIX: Changed textContent to innerHTML to render superscripts correctly
-            cardElement.innerHTML = card.content;
+            cardElement.innerHTML = `<span>${card.content}</span>`;
 
             // Add to flipped cards
             memoryState.flippedCards.push(index);
@@ -2051,11 +2162,14 @@
             ladderState.isPlaying = true;
             document.getElementById('ladderStartBtn').disabled = true;
             document.getElementById('ladderNextBtn').style.display = 'none';
-            document.getElementById('ladderFeedback').textContent = "Arrange prefixes from largest to smallest!";
+            document.getElementById('ladderFeedback').textContent = "Tap the largest first.";
             document.getElementById('ladderFeedback').className = "feedback";
 
             // Set up the ladder
             setupLadder();
+            showPlayArea(document.getElementById('ladderContainer'), document.getElementById('ladderItems'));
+            ladderState.timeLeft = ladderState.level === 1 ? 60 : Math.max(30, 60 - (ladderState.level * 5));
+            updateLadderDisplay();
 
             // Start the timer
             startLadderTimer();
@@ -2069,6 +2183,7 @@
 
             // Select random prefixes for this level
             ladderState.currentPrefixes = getRandomPrefixes(6);
+            ladderState.slots = [];
 
             // Create ladder slots
             for (let i = 0; i < 6; i++) {
@@ -2085,6 +2200,8 @@
                     e.preventDefault();
                     handleLadderDrop(e, this);
                 });
+
+                slot.addEventListener('click', () => takeBackLadder(slot));
 
                 container.appendChild(slot);
                 ladderState.slots.push({ prefix: null, power: '' });
@@ -2105,30 +2222,53 @@
                     }));
                 });
 
+                // Tap: goes to the highest empty rung
+                item.addEventListener('click', () => {
+                    const i = ladderState.slots.findIndex(s => s.prefix === null);
+                    if (i !== -1) placeLadder(container.children[i], { power: prefix.power, prefix: prefix.prefix });
+                });
+
                 itemsContainer.appendChild(item);
             });
         }
 
         function handleLadderDrop(e, slot) {
+            placeLadder(slot, JSON.parse(e.dataTransfer.getData('text/plain')));
+        }
+
+        function ladderPiece(power) {
+            return document.querySelector(`.ladder-item[data-power="${power}"]`);
+        }
+
+        function ladderMessage(text, kind) {
+            document.getElementById('ladderFeedback').textContent = text;
+            document.getElementById('ladderFeedback').className = 'feedback' + (kind ? ' ' + kind : '');
+        }
+
+        function placeLadder(slot, data) {
             if (!ladderState.isPlaying) return;
-
-            const data = JSON.parse(e.dataTransfer.getData('text/plain'));
-            const slotIndex = parseInt(slot.dataset.index);
-
-            // Check if slot is already occupied
-            if (ladderState.slots[slotIndex].prefix !== null) {
-                document.getElementById('ladderFeedback').textContent = "This slot is already occupied!";
-                document.getElementById('ladderFeedback').className = "feedback incorrect";
+            const s = ladderState.slots[slot.dataset.index];
+            if (s.prefix !== null) {
+                ladderMessage('This rung is full. Tap it to take its prefix back.', 'incorrect');
                 return;
             }
-
-            // Add prefix to slot
-            ladderState.slots[slotIndex].prefix = data.prefix;
-            ladderState.slots[slotIndex].power = data.power;
+            s.prefix = data.prefix;
+            s.power = data.power;
             slot.textContent = data.prefix;
-
-            // Check if ladder is complete
+            ladderPiece(data.power).classList.add('used');
+            ladderMessage('');
             checkLadderCompletion();
+        }
+
+        // Tap a filled rung to take its prefix back
+        function takeBackLadder(slot) {
+            const s = ladderState.slots[slot.dataset.index];
+            if (!ladderState.isPlaying || s.prefix === null) return;
+            ladderPiece(s.power).classList.remove('used');
+            s.prefix = null;
+            s.power = '';
+            slot.textContent = '';
+            ladderMessage('');
         }
 
         function checkLadderCompletion() {
@@ -2148,7 +2288,7 @@
                 if (correctOrder) {
                     ladderGameCompleted();
                 } else {
-                    document.getElementById('ladderFeedback').textContent = "Not quite right! Try again.";
+                    document.getElementById('ladderFeedback').textContent = "Not quite right. Tap a rung to take its prefix back, then try again.";
                     document.getElementById('ladderFeedback').className = "feedback incorrect";
                 }
             }
@@ -2232,6 +2372,7 @@
         function startConversionGame() {
             if (conversionState.isPlaying) return;
 
+            if (conversionState.lives <= 0) { conversionState.lives = 3; conversionState.score = 0; updateConversionDisplay(); }
             conversionState.isPlaying = true;
             document.getElementById('conversionStartBtn').disabled = true;
             document.getElementById('conversionNextBtn').style.display = 'none';
