@@ -59,6 +59,7 @@ input.cancel { text-decoration: line-through 3px #c0392b; color: #c0392b; }
 .row { display: flex; flex-wrap: wrap; gap: 8px; }
 .ans { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
 .ans label { flex: 0 0 96px; font-weight: 600; }
+.ans .tu { white-space: nowrap; }
 .ans input { flex: 1 1 auto; min-width: 0; max-width: 220px; height: 48px; padding: 4px 10px; font-size: 16px; border: 2px solid #8a99a5; border-radius: 8px; }
 fieldset { margin: 0 0 10px; padding: 6px 12px 8px; border: 1px solid #d5dbe0; border-radius: 10px; }
 fieldset.need { border: 3px solid #c0392b; }
@@ -70,6 +71,14 @@ fieldset input { width: 20px; height: 20px; }
 .own { display: grid; grid-template-columns: auto 1fr 1fr; gap: 8px; align-items: center; }
 .own select, .own input { width: 100%; min-height: 46px; font-size: 16px; padding: 4px 8px; border: 2px solid #8a99a5; border-radius: 8px; background: #fff; }
 sup { line-height: 0; }
+.howto-video { margin: 0 0 16px; max-width: 340px; }
+.howto-video video { display: block; width: 100%; height: auto; border: 1px solid #d5dbe0; border-radius: 10px; background: #fff; }
+.howto-video figcaption { margin-top: 4px; font-size: .95em; }
+details.drop .howto-jump { margin: 8px 0 4px; font-weight: 700; }
+.howto-parts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.howto-parts button { min-height: 44px; padding: 4px 10px; display: flex; align-items: center; justify-content: space-between; gap: 6px; text-align: left; font-weight: 600; font-size: .9em; line-height: 1.2; color: #2c3e50; background: #fff; border: 1px solid #b8c4cc; border-radius: 8px; cursor: pointer; }
+.howto-parts small { font-weight: 400; color: inherit; }
+.howto-parts button[aria-current] { background: #016836; border-color: #016836; color: #fff; }
 @media (max-width: 420px) {
   body { padding: 8px; }
   .card { padding: 10px 8px; }
@@ -184,6 +193,26 @@ sup { line-height: 0; }
   <details class="drop">
     <summary>📋 Instructions</summary>
     <div class="in">
+      <figure class="howto-video">
+        <video controls preload="none" playsinline width="390" height="520" poster="media/traintrack-advanced.jpg" aria-label="Train Track Advanced video">
+          <source src="media/traintrack-advanced.mp4" type="video/mp4">
+          <track kind="captions" src="media/traintrack-advanced.vtt" srclang="en" label="English">
+        </video>
+        <figcaption><strong>Watch:</strong> 2.5 g/L to mg/µL · 6 min. Tap <strong>CC</strong> for captions.</figcaption>
+        <p class="howto-jump">Stuck? Jump to a part:</p>
+        <div class="howto-parts" role="group" aria-label="Jump to a part of the video">
+          <button type="button" data-t="5.9">The problem<small>0:05</small></button>
+          <button type="button" data-t="28.1">The slash is the line<small>0:28</small></button>
+          <button type="button" data-t="49.6">What changes<small>0:49</small></button>
+          <button type="button" data-t="69.7">Place the units<small>1:09</small></button>
+          <button type="button" data-t="128.3">Find the first 1<small>2:08</small></button>
+          <button type="button" data-t="161.3">Find the second 1<small>2:41</small></button>
+          <button type="button" data-t="195.2">Cancel<small>3:15</small></button>
+          <button type="button" data-t="226.9">Move up<small>3:46</small></button>
+          <button type="button" data-t="273.7">Answer<small>4:33</small></button>
+          <button type="button" data-t="322.9">Recap<small>5:22</small></button>
+        </div>
+      </figure>
       <p><strong>The slash is the line.</strong> Read mmol/mL as "mmol per mL".</p>
       <div class="track" style="grid-template-columns:120px" aria-hidden="true"><div class="c t">3.00 mmol</div><div class="c b s">mL</div></div>
       <p>mmol goes on the <span class="tt-top">top track</span>. mL goes on the <span class="tt-bottom">bottom track</span>.</p>
@@ -529,11 +558,13 @@ sup { line-height: 0; }
     var s = ['Start: <strong>' + P.val + ' ' + P.st + '</strong> on the top, <strong>' + P.sb + '</strong> on the bottom.'];
     P.want.forEach(function (w) { s.push('Change the ' + w.part + ' unit: 1 ' + w.n + ' = ' + pow(w.x) + ' ' + w.d + '. Move ' + pow(w.x) + ' up and flip the sign: ' + pow(-w.x) + '.'); });
     if (P.want.length > 1) s.push('Add the exponents: ' + P.want.map(function (w) { return -w.x < 0 ? '(' + -w.x + ')' : String(Math.abs(w.x)); }).join(' + ') + ' = ' + (P.N || 0) + '.');
-    var sci = P.truth.toExponential(2).split('e');
+    var sci = P.truth.toExponential(Math.min(20, digits() - 1)).split('e');
     s.push('Answer: ' + P.val + ' × ' + pow(P.N || 0) + ' ' + P.tt + '/' + P.tb + ' = <strong>' + sci[0] + ' × ' + pow(+sci[1]) + '</strong> = <strong>' + decimal(P.truth) + ' ' + P.tt + '/' + P.tb + '</strong>.');
     return s;
   }
-  function decimal(v) { var d = Math.max(0, 2 - Math.floor(Math.log10(Math.abs(v)) + 1e-9)); var t = v.toFixed(Math.min(20, d)).split('.'); t[0] = t[0].replace(/\B(?=(\d{3})+$)/g, ','); return t.join('.'); }
+  // as many digits as the starting number: 2.5 stays 0.0025, 2.50 stays 0.00250
+  function digits() { return Math.max(1, P.val.replace('.', '').replace(/^0+/, '').length); }
+  function decimal(v) { var d = Math.max(0, digits() - 1 - Math.floor(Math.log10(Math.abs(v)) + 1e-9)); var t = v.toFixed(Math.min(20, d)).split('.'); t[0] = t[0].replace(/\B(?=(\d{3})+$)/g, ','); return t.join('.'); }
   function reason(type, k) {
     var way = P.N > 0 ? 'The exponent is positive, so move the decimal point ' + P.N + ' places to the right.' : P.N < 0 ? 'The exponent is negative, so move the decimal point ' + -P.N + ' places to the left.' : 'The exponents add up to 0, and ' + pow(0) + ' = 1. The number stays the same.';
     if (type === 'format_mismatch') return 'Your two answers are not the same number. One of them is right. ' + way;
@@ -603,6 +634,22 @@ sup { line-height: 0; }
     setProblem({ val: v, st: st, tt: tt, sb: sb, tb: tb, own: true });
     $('problem-text').scrollIntoView({ block: 'center' });
   });
+
+  /* ---------- video: jump buttons; the part that is playing is green ---------- */
+  (function () {
+    var v = document.querySelector('.howto-video video'), b = [].slice.call(document.querySelectorAll('.howto-parts button'));
+    b.forEach(function (x) {
+      x.addEventListener('click', function () {
+        var go = function () { v.currentTime = +x.dataset.t; };
+        if (v.readyState) go(); else v.addEventListener('loadedmetadata', go, { once: true });
+        v.play(); v.scrollIntoView({ block: 'center' });
+      });
+    });
+    v.addEventListener('timeupdate', function () {
+      var on = b.filter(function (x) { return +x.dataset.t <= v.currentTime + 0.05; }).pop();
+      b.forEach(function (x) { if (x === on) x.setAttribute('aria-current', 'true'); else x.removeAttribute('aria-current'); });
+    });
+  })();
 
   window.TTA = { get problem() { return P; }, set: setProblem, next: newProblem, info: info, norm: norm, oneStep: oneStep, decimal: decimal };   // for tests and the video
   newProblem(); drawMastery();
