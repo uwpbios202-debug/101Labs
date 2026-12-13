@@ -645,10 +645,22 @@
             }
         ];
 
+        // Everything this page saves starts with the lab's own name, so one lab never changes another.
+        const LAB = 'lab1.';
+        const OWN_KEYS = ['labStartISO', 'labDurationMinutes'].concat(stages.map(s => `completed_${s.key}`));
+
+        // Saves made before each lab had its own names move to Lab 1, once.
+        OWN_KEYS.forEach(k => {
+            const old = localStorage.getItem(k);
+            if (old === null) return;
+            if (localStorage.getItem(LAB + k) === null) localStorage.setItem(LAB + k, old);
+            localStorage.removeItem(k);
+        });
+
         // Load configuration
         function loadConfig() {
-            const labStartISO = localStorage.getItem('labStartISO');
-            const labDurationMinutes = localStorage.getItem('labDurationMinutes') || '120';
+            const labStartISO = localStorage.getItem(LAB + 'labStartISO');
+            const labDurationMinutes = localStorage.getItem(LAB + 'labDurationMinutes') || '120';
 
             if (labStartISO) {
                 document.getElementById('labStart').value = labStartISO.slice(0, 16);
@@ -669,8 +681,8 @@
             }
 
             const labStartISO = new Date(labStartInput).toISOString();
-            localStorage.setItem('labStartISO', labStartISO);
-            localStorage.setItem('labDurationMinutes', labDurationMinutes);
+            localStorage.setItem(LAB + 'labStartISO', labStartISO);
+            localStorage.setItem(LAB + 'labDurationMinutes', labDurationMinutes);
 
             const indicator = document.getElementById('savedIndicator');
             indicator.classList.add('show');
@@ -681,8 +693,8 @@
 
         // Reset configuration
         function resetConfig() {
-            if (confirm('Reset all configuration and progress data?')) {
-                localStorage.clear();
+            if (confirm('Reset the lab time and the checkmarks on this page? Your work in the activities is kept.')) {
+                OWN_KEYS.forEach(k => localStorage.removeItem(LAB + k)); // only this page's own saves
                 document.getElementById('labStart').value = '';
                 document.getElementById('labDuration').value = '120';
                 updateTable();
@@ -691,12 +703,12 @@
 
         // Load completion status
         function loadCompletion(key) {
-            return localStorage.getItem(`completed_${key}`) === 'true';
+            return localStorage.getItem(LAB + `completed_${key}`) === 'true';
         }
 
         // Save completion status
         function saveCompletion(key, value) {
-            localStorage.setItem(`completed_${key}`, value.toString());
+            localStorage.setItem(LAB + `completed_${key}`, value.toString());
             updateTable();
         }
 
