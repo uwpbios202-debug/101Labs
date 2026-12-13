@@ -53,6 +53,8 @@ input.cancel { text-decoration: line-through 3px #c0392b; color: #c0392b; }
 .note { margin: 6px 0 0; font-size: .97em; }
 .note:empty { display: none; }
 .note.ok { color: #1e8449; font-weight: 600; } .note.bad { color: #a93226; font-weight: 600; } .note.warn { color: #7d6608; font-weight: 600; }
+#type-tip { margin: 0 0 8px; text-align: center; }
+.first a { display: inline-block; padding: 10px 0; }
 #left { margin: 0 0 8px; text-align: center; }
 #pick-bar { display: none; margin: 0 0 8px; padding: 10px 12px; background: #f4f7f5; border: 1px solid #cfd8dc; border-radius: 10px; }
 #pick-bar.show { display: block; }
@@ -219,7 +221,7 @@ details.drop .howto-jump { margin: 8px 0 4px; font-weight: 700; }
       <ol>
         <li><strong>Change the top unit.</strong> Type the same unit on the <span class="tt-bottom">bottom</span>, one space to the right. Type the new unit on the <span class="tt-top">top</span>, next to the <span class="one1">1</span>.</li>
         <li><strong>Change the bottom unit.</strong> Type the same unit on the <span class="tt-top">top</span>, next to the <span class="one1">1</span>. Type the new unit on the <span class="tt-bottom">bottom</span>.</li>
-        <li><strong>Find each <span class="one1">1</span></strong> in the conversion tables. Fill the ? box.</li>
+        <li><strong>Find each <span class="one1">1</span></strong> in the conversion tables. Fill the ? box.<br>Part 3: for cm³ and m³, use <strong>🧪 Volume facts</strong>.</li>
         <li><strong>Cancel.</strong> Tap a unit that is on both tracks.</li>
         <li><strong>Move each power of ten up.</strong> Flip its sign. Add the exponents.</li>
         <li><strong>Write the answer two ways.</strong> Then check.</li>
@@ -259,6 +261,7 @@ details.drop .howto-jump { margin: 8px 0 4px; font-weight: 700; }
 
   <section class="card">
     <p class="lab">Step 1: Set up and cancel</p>
+    <p class="note" id="type-tip"></p>
     <div class="track" id="track1"></div>
     <div id="pick-bar"><button type="button" class="btn" id="pick">📋 Pick conversion</button><p class="note" id="pick-note" role="status"></p></div>
     <p id="left"></p>
@@ -343,8 +346,9 @@ details.drop .howto-jump { margin: 8px 0 4px; font-weight: 700; }
   function parseAnswer(text) {
     var t = String(text || '').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]/g, function (c) { return '0123456789-+'['⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺'.indexOf(c)]; })
       .replace(/,/g, '').replace(/\s+/g, '').replace(/[−–]/g, '-');
-    var end = P && t.toLowerCase().replace(/[uμ]/g, 'µ'), unit = P && (P.tt + '/' + P.tb).toLowerCase();   // the unit may be typed after the number
-    if (P && end.slice(-unit.length) === unit) t = t.slice(0, -unit.length);
+    // the unit may be typed after the number: mg/uL, kg/cm3, kg/cm^3, and M for mol/L
+    if (P) t = t.replace(new RegExp((P.tt + '/' + P.tb).replace(/µ/g, '(?:[uµμ]|mc)').replace('³', '\\^?3') + '$', 'i'), '');
+    if (P && P.tb === 'L' && /mol$/.test(P.tt)) t = t.replace(new RegExp(P.tt.replace('mol', 'M').replace('µ', '[uµμ]') + '$'), '');
     var m = t.match(/^([-+]?(?:\d+\.?\d*|\.\d+))[x×*·]10\^?\(?([-+]?\d+)\)?$/i);
     if (m) return parseFloat(m[1]) * Math.pow(10, +m[2]);
     return /^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(t) ? parseFloat(t) : NaN;
@@ -413,6 +417,10 @@ details.drop .howto-jump { margin: 8px 0 4px; font-weight: 700; }
     $('diagnosis').style.display = 'none'; $('diagnosis').innerHTML = '';
     $('pick-bar').className = '';
     $('facts').hidden = !P.want.some(function (w) { return info(w.n).cubic || info(w.d).cubic; });   // only when the problem needs a volume fact
+    var u = [P.st, P.sb, P.tt, P.tb].join(' '), tip = [];
+    if (/µ/.test(u)) tip.push('Type <strong>u</strong> for µ.');
+    if (/cm³/.test(u)) tip.push('Type <strong>cm3</strong> for cm³.'); else if (/m³/.test(u)) tip.push('Type <strong>m3</strong> for m³.');
+    $('type-tip').innerHTML = tip.join('<br>');
     wire(); showLeft();
   }
   function say(id, text, cls) { $(id).innerHTML = text; $(id).className = 'note ' + (cls || ''); }
@@ -519,7 +527,7 @@ details.drop .howto-jump { margin: 8px 0 4px; font-weight: 700; }
     for (i = 0; i < m.cells.length; i++) { c = m.cells[i]; if ($('x' + c.i).value === '') return 'Find the power of ten for 1 ' + c.n + '. Tap the ? box next to ' + c.d + ', then tap 📋 Pick conversion.'; }
     for (i = 0; i < m.cells.length; i++) { c = m.cells[i]; if (+$('x' + c.i).value !== c.w.x) return 'Check the power of ten next to ' + c.d + '. Find the 1 next to ' + c.n + ' in the table.'; }
     if (anyPair()) return 'Cancel. Tap a unit that is on both tracks.';
-    for (i = 0; i < m.cells.length; i++) { c = m.cells[i]; if ($('f' + c.i).value === '' || +$('f' + c.i).value !== -c.w.x) return 'Step 2: move ' + pow(c.w.x) + ' up. Flip its sign and type it in box ' + c.i + '.'; }
+    for (i = 0; i < m.cells.length; i++) { c = m.cells[i]; if ($('f' + c.i).value === '' || +$('f' + c.i).value !== -c.w.x) return 'Step 2: move ' + pow(c.w.x) + ' up. ' + (c.w.x === 0 ? 'Zero has no sign to flip. Type 0 in box ' : 'Flip its sign and type it in box ') + c.i + '.'; }
     if (norm($('e-top').value) !== P.tt || norm($('e-bot').value) !== P.tb) return 'Step 2: type the two units that are left. One on the top track, one on the bottom track.';
     if (!verified) return 'Tap 1. Verify Setup &amp; Signs.';
     return 'Step 3: add the exponents. Then write the answer two ways.';
@@ -551,7 +559,7 @@ details.drop .howto-jump { margin: 8px 0 4px; font-weight: 700; }
       c = m.cells[i]; v = $('f' + c.i).value;
       if (v === '') return fail('Step 2: fill the ? boxes.');
       mark('f' + c.i, +v === -c.w.x);
-      if (+v !== -c.w.x) return fail('Step 2: ' + pow(c.w.x) + ' crosses the line, so flip its sign. ' + (c.w.x === 0 ? 'Zero stays 0.' : ''));
+      if (+v !== -c.w.x) return fail('Step 2: ' + pow(c.w.x) + (c.w.x === 0 ? ' moves up and stays the same. Zero has no sign to flip.' : ' crosses the line, so flip its sign.'));
     }
     mark('e-top', norm($('e-top').value) === P.tt); mark('e-bot', norm($('e-bot').value) === P.tb);
     if (norm($('e-top').value) !== P.tt || norm($('e-bot').value) !== P.tb) return fail('Step 2: type the units that did not cancel. Look at "Left on the track" in Step 1.');
@@ -564,7 +572,7 @@ details.drop .howto-jump { margin: 8px 0 4px; font-weight: 700; }
   /* ---------- 2. check the answer ---------- */
   function worked() {
     var s = ['Start: <strong>' + P.val + ' ' + P.st + '</strong> on the top, <strong>' + P.sb + '</strong> on the bottom.'];
-    P.want.forEach(function (w) { s.push('Change the ' + w.part + ' unit: 1 ' + w.n + ' = ' + pow(w.x) + ' ' + w.d + '. Move ' + pow(w.x) + ' up and flip the sign: ' + pow(-w.x) + '.'); });
+    P.want.forEach(function (w) { s.push('Change the ' + w.part + ' unit: 1 ' + w.n + ' = ' + pow(w.x) + ' ' + w.d + '. Move ' + pow(w.x) + (w.x === 0 ? ' up. Zero has no sign to flip: ' : ' up and flip the sign: ') + pow(-w.x || 0) + '.'); });
     if (P.want.length > 1) s.push('Add the exponents: ' + P.want.map(function (w) { return -w.x < 0 ? '(' + -w.x + ')' : String(Math.abs(w.x)); }).join(' + ') + ' = ' + (P.N || 0) + '.');
     var sci = P.truth.toExponential(Math.min(20, digits() - 1)).split('e');
     s.push('Answer: ' + P.val + ' × ' + pow(P.N || 0) + ' ' + P.tt + '/' + P.tb + ' = <strong>' + sci[0] + ' × ' + pow(+sci[1]) + '</strong> = <strong>' + decimal(P.truth) + ' ' + P.tt + '/' + P.tb + '</strong>.');
@@ -572,7 +580,7 @@ details.drop .howto-jump { margin: 8px 0 4px; font-weight: 700; }
   }
   // as many digits as the starting number: 2.5 stays 0.0025, 2.50 stays 0.00250
   function digits() { return Math.max(1, P.val.replace('.', '').replace(/^0+/, '').length); }
-  function decimal(v) { var d = Math.max(0, digits() - 1 - Math.floor(Math.log10(Math.abs(v)) + 1e-9)); var t = v.toFixed(Math.min(20, d)).split('.'); t[0] = t[0].replace(/\B(?=(\d{3})+$)/g, ','); return t.join('.'); }
+  function decimal(v) { var d = Math.max(0, digits() - 1 - Math.floor(Math.log10(Math.abs(v)) + 1e-9)); var e = v.toExponential(digits() - 1).split('e'), t = (v >= 1e21 ? e[0].replace('.', '') + '0'.repeat(+e[1] - digits() + 1) : v.toFixed(Math.min(100, d))).split('.'); t[0] = t[0].replace(/\B(?=(\d{3})+$)/g, ','); return t.join('.'); }
   function reason(type, k) {
     var way = P.N > 0 ? 'The exponent is positive, so move the decimal point ' + P.N + ' places to the right.' : P.N < 0 ? 'The exponent is negative, so move the decimal point ' + -P.N + ' places to the left.' : 'The exponents add up to 0, and ' + pow(0) + ' = 1. The number stays the same.';
     if (type === 'format_mismatch') return 'Your two answers are not the same number. One of them is right. ' + way;
@@ -588,6 +596,7 @@ details.drop .howto-jump { margin: 8px 0 4px; font-weight: 700; }
     var a = parseAnswer($('ans-sci').value), b = parseAnswer($('ans-dec').value);
     if (!$('ans-sci').value.trim() || !$('ans-dec').value.trim()) { say('check-status', 'Write the answer both ways first.', 'warn'); return; }
     if (isNaN(a) || isNaN(b)) { mark('ans-sci', !isNaN(a)); mark('ans-dec', !isNaN(b)); say('check-status', reason('unreadable'), 'bad'); return; }
+    if (a <= 0 || b <= 0) { mark('ans-sci', a > 0); mark('ans-dec', b > 0); say('check-status', 'The answer is larger than 0. A minus sign goes only on the exponent.', 'warn'); return; }
     // two ways means two ways (a total of 10^0 may stay as it is in both boxes)
     if (isExp($('ans-dec').value)) { mark('ans-dec', false); say('check-status', 'The decimal box needs a plain number, with no power of ten.', 'warn'); return; }
     if (!isExp($('ans-sci').value) && P.N !== 0) { mark('ans-sci', false); say('check-status', 'The scientific box needs a power of ten. Type it like 1.5e5 or 1.5 x 10^5.', 'warn'); return; }
@@ -607,7 +616,7 @@ details.drop .howto-jump { margin: 8px 0 4px; font-weight: 700; }
 
   ['ans-sci', 'ans-dec'].forEach(function (id) {
     $(id).addEventListener('keydown', function (e) { if (e.key === 'Enter') $('check').click(); });
-    $(id).addEventListener('input', function () { $(id).className = ''; });
+    $(id).addEventListener('input', function () { $(id).className = ''; if ($('check-status').classList.contains('ok')) say('check-status', ''); });
   });
 
   /* ---------- progress: the first check of each problem counts ---------- */
@@ -636,7 +645,7 @@ details.drop .howto-jump { margin: 8px 0 4px; font-weight: 700; }
   var TOPS = ['mol', 'mmol', 'µmol', 'nmol', 'kg', 'g', 'cg', 'mg', 'µg', 'ng'], BOTS = ['L', 'cL', 'mL', 'µL', 'cm³', 'm³'];
   opts('o-st', TOPS, 'mg'); opts('o-tt', TOPS, 'g'); opts('o-sb', BOTS, 'mL'); opts('o-tb', BOTS, 'L');
   $('own-go').addEventListener('click', function () {
-    var v = $('o-val').value.replace(/[,\s]/g, '').replace(/\.$/, '').replace(/^\./, '0.'), st = $('o-st').value, tt = $('o-tt').value, sb = $('o-sb').value, tb = $('o-tb').value, bad = '';
+    var v = $('o-val').value.replace(/[,\s]/g, '').replace(/\.$/, '').replace(/^0+(?=\d)/, '').replace(/^\./, '0.'), st = $('o-st').value, tt = $('o-tt').value, sb = $('o-sb').value, tb = $('o-tb').value, bad = '';
     function why(a, b) {
       if (a === b || oneStep(a, b)) return '';
       if (info(a).fam !== info(b).fam) return a + ' and ' + b + ' do not measure the same thing.';
