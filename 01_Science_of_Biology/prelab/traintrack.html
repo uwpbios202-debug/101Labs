@@ -68,6 +68,10 @@
         .two-step span { display: inline-block; margin: 2px 8px; white-space: nowrap; }
         .howto-video { margin: 0 0 12px 0; max-width: 340px; }
         .howto-video video { display: block; width: 100%; height: auto; border: 1px solid #d5dbe0; border-radius: 10px; background: #fff; }
+        .howto-tabs { display: flex; gap: 8px; margin-bottom: 8px; }
+        .howto-tabs button { flex: 1; min-height: 48px; padding: 6px; font: 700 1em system-ui, sans-serif; color: #016836; background: #fff; border: 2px solid #016836; border-radius: 10px; cursor: pointer; }
+        .howto-tabs button[aria-pressed="true"] { background: #016836; color: #fff; }
+        .howto-tabs small { display: block; font-weight: 400; font-size: 0.85em; }
         .howto-video figcaption { font-size: 0.95em; color: #2c3e50; margin-top: 4px; }
         .step-pic { margin: 8px 0 6px 0; max-width: 440px; }
         .step-pic img { display: block; box-sizing: border-box; width: 100%; height: auto; padding: 4px 10px 4px 4px; border: 1px solid #d5dbe0; border-radius: 8px; background: #fff; }
@@ -784,13 +788,36 @@
     <details class="instructions-dropdown">
         <summary>📋 Instructions <span class="hint">(tap to open)</span></summary>
         <div class="instructions-content">
-            <!-- Narrated walk-through, recorded from this page (rebuild: .claude-tools/make-instructions-video.mjs) -->
+            <!-- Narrated walk-throughs, recorded from this page (rebuild: .claude-tools/make-instructions-video.mjs, once per level) -->
             <figure class="howto-video">
-                <video controls preload="none" playsinline width="390" height="520" poster="media/traintrack-instructions.jpg">
-                    <source src="media/traintrack-instructions.mp4?v=2" type="video/mp4">
-                    <track kind="captions" src="media/traintrack-instructions.vtt?v=2" srclang="en" label="English">
-                </video>
-                <figcaption>▶ Watch first: how to do a train track (8 and a half min, sound on). CC = captions.</figcaption>
+                <div class="howto-tabs">
+                    <button type="button" aria-pressed="true" aria-controls="howto-1" onclick="showHowto(1)">▶ Level 1<small>1 step · 7 min</small></button>
+                    <button type="button" aria-pressed="false" aria-controls="howto-2" onclick="showHowto(2)">▶ Level 2<small>2 steps · 1 min 40 s</small></button>
+                </div>
+                <div id="howto-1">
+                    <video controls preload="none" playsinline width="390" height="520" poster="media/traintrack-level1.jpg" aria-label="Level 1 video">
+                        <source src="media/traintrack-level1.mp4" type="video/mp4">
+                        <track kind="captions" src="media/traintrack-level1.vtt" srclang="en" label="English">
+                    </video>
+                    <figcaption><strong>Level 1:</strong> watch this first. Sound on. CC = captions.</figcaption>
+                </div>
+                <div id="howto-2" hidden>
+                    <video controls preload="none" playsinline width="390" height="520" poster="media/traintrack-level2.jpg" aria-label="Level 2 video">
+                        <source src="media/traintrack-level2.mp4" type="video/mp4">
+                        <track kind="captions" src="media/traintrack-level2.vtt" srclang="en" label="English">
+                    </video>
+                    <figcaption><strong>Level 2:</strong> watch after Level 1. Sound on. CC = captions.</figcaption>
+                </div>
+                <script>
+                    function showHowto(n) {
+                        [1, 2].forEach(function (k) {
+                            var p = document.getElementById('howto-' + k);
+                            p.hidden = k !== n;
+                            if (k !== n) p.querySelector('video').pause();
+                            document.querySelector('.howto-tabs [aria-controls="howto-' + k + '"]').setAttribute('aria-pressed', k === n);
+                        });
+                    }
+                </script>
             </figure>
             <p class="how-note" style="margin:0 0 8px 0; font-size:1em; color:#2c3e50;">The line splits each train track in two:
                 <span class="tt-top">top track</span> above the line, <span class="tt-bottom">bottom track</span> below it.</p>
