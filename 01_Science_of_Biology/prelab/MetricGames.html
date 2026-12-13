@@ -603,7 +603,7 @@
             .ladder-container { gap: 6px; margin: 10px 0; }
             .ladder-slot { padding: 4px; min-height: 44px; }
             .bins-container { margin-top: 8px; gap: 6px; }
-            .bin { flex: 0 0 calc(25% - 6px); min-width: 0; height: 46px; font-size: .95rem; }
+            .bin { flex: 0 0 calc(33.33% - 6px); min-width: 0; height: 56px; font-size: 1.15rem; }
         }
         /* Phones held sideways: the menu bar scrolls away during a game so the whole game fits */
         @media (max-height: 500px) {
@@ -738,7 +738,7 @@
             <div class="game-card" onclick="startGame('speed')">
                 <div class="game-icon">⚡</div>
                 <div class="game-title">Speed Sort</div>
-                <div class="game-desc">Catch falling prefixes before they disappear</div>
+                <div class="game-desc">Sort each falling prefix into its power of 10</div>
             </div>
 
             <div class="game-card" onclick="startGame('memory')">
@@ -860,7 +860,7 @@
     <div id="speedGame" class="game-screen">
         <button class="back-btn" onclick="backToMenu()">←</button>
         <h1>Speed Sort</h1>
-        <p class="subtitle">Tap the bin that matches the piece with the yellow outline</p>
+        <p class="subtitle">Tap the power of 10 for the prefix with the yellow outline</p>
 
         <div class="game-info">
             <div class="info-box">
@@ -1732,7 +1732,7 @@
             speedState.isPlaying = true;
             document.getElementById('speedStartBtn').disabled = true;
             document.getElementById('speedNextBtn').style.display = 'none';
-            document.getElementById('speedFeedback').textContent = "Tap the matching bin!";
+            document.getElementById('speedFeedback').textContent = "Tap its power of 10!";
             document.getElementById('speedFeedback').className = "feedback";
 
             // Set up bins
@@ -1746,34 +1746,9 @@
             const binsContainer = document.getElementById('binsContainer');
             binsContainer.innerHTML = '';
 
-            // Create bins for prefixes and exponents
+            // One bin for each unit's power of 10
             const prefixes = getRandomPrefixes(metricPrefixes.length);
 
-            prefixes.forEach(prefix => {
-                const bin = document.createElement('div');
-                bin.className = 'bin';
-                bin.textContent = prefix.prefix;
-                bin.dataset.power = prefix.power;
-                bin.dataset.type = 'prefix';
-
-                bin.addEventListener('dragover', function (e) {
-                    e.preventDefault();
-                });
-
-                bin.addEventListener('drop', function (e) {
-                    e.preventDefault();
-                    handleSpeedDrop(e, this);
-                });
-
-                bin.addEventListener('click', () => {
-                    const item = currentSpeedItem();
-                    if (item) sortSpeedItem(item, bin);
-                });
-
-                binsContainer.appendChild(bin);
-            });
-
-            // Add exponent bins
             const powers = prefixes.map(p => p.power);
             powers.forEach(power => {
                 const bin = document.createElement('div');
@@ -1821,19 +1796,12 @@
 
         function spawnFallingItem() {
             const container = document.getElementById('fallingContainer');
-            const prefixes = getRandomPrefixes(4);
-            const randomPrefix = prefixes[Math.floor(Math.random() * prefixes.length)];
-
-            // Randomly decide if we spawn a prefix or exponent
-            const spawnType = Math.random() > 0.5 ? 'prefix' : 'exponent';
-            const text = spawnType === 'prefix' ? randomPrefix.prefix : `10${formatPower(randomPrefix.power)}`;
+            const randomPrefix = getRandomPrefixes(1)[0];
 
             const item = document.createElement('div');
-            item.className = `falling-item ${spawnType}`;
-            // FIX: Changed textContent to innerHTML to render superscripts correctly
-            item.innerHTML = text;
+            item.className = 'falling-item prefix';
+            item.textContent = randomPrefix.prefix;
             item.dataset.power = randomPrefix.power;
-            item.dataset.type = spawnType;
             item.style.left = `${Math.random() * (container.offsetWidth - 80)}px`;
             item.style.top = '0px';
 
@@ -1848,7 +1816,7 @@
                 element: item,
                 y: 0,
                 power: randomPrefix.power,
-                type: spawnType
+                name: randomPrefix.prefix
             });
         }
 
@@ -1870,9 +1838,9 @@
         function sortSpeedItem(item, bin) {
             if (!speedState.isPlaying) return;
 
-            if (item.type === bin.dataset.type && item.power === parseInt(bin.dataset.power)) {
+            if (item.power === parseInt(bin.dataset.power)) {
                 speedState.score += 50;
-                document.getElementById('speedFeedback').textContent = 'Correct! +50 points';
+                document.getElementById('speedFeedback').innerHTML = `Correct! ${item.name} = 10${formatPower(item.power)}. +50 points`;
                 document.getElementById('speedFeedback').className = 'feedback correct';
 
                 // Remove the falling piece; the bin stays
@@ -1918,7 +1886,7 @@
                     item.element.remove();
                     speedState.fallingItems.splice(i, 1);
 
-                    document.getElementById('speedFeedback').textContent = 'Missed! -1 life';
+                    document.getElementById('speedFeedback').innerHTML = `Missed! ${item.name} = 10${formatPower(item.power)}. -1 life`;
                     document.getElementById('speedFeedback').className = 'feedback incorrect';
 
                     if (speedState.lives <= 0) {
