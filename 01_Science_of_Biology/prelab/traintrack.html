@@ -614,7 +614,7 @@
         .answer-boxes { display: flex; flex-wrap: wrap; gap: 0 18px; align-items: flex-start; }
         .answer-boxes .result-row { width: auto; margin-bottom: 4px; }
         .answer-boxes .result-row.hid { display: none; }
-        .verified-msg { color: #1e8449; font-weight: bold; font-size: 0.95em; }
+        .verified-msg { color: #1e8449; font-weight: bold; font-size: 1.6em; line-height: 1; }
         .verified-msg:empty, .answer-prompt:empty { display: none; }
         .answer-prompt { color: #1e8449; font-weight: 600; font-size: 0.95em; margin-top: 2px; }
         .setup-feedback:empty { display: none; }
@@ -1824,7 +1824,7 @@
             currentSolution = trueAnswer;
 
             feedback.textContent = '';
-            document.getElementById('verified-msg').textContent = '✅ Setup & signs verified!';
+            document.getElementById('verified-msg').textContent = '✅';
             ttAnswerStep();
             feedback.style.color = "#27ae60";
         }
@@ -2184,6 +2184,8 @@
                 window.calculateSetup = calculateSetup = function () {
                     var r = cs.apply(this, arguments);
                     var ok = typeof currentSolution !== 'undefined' && currentSolution !== null;
+                    var fbx = document.getElementById('setup-feedback');
+                    if (!ok && fbx.textContent && fbx.textContent.indexOf('❌') !== 0) fbx.textContent = '❌ ' + fbx.textContent;
                     if (ok && !row2.classList.contains('verified')) {
                         row2.classList.add('verified');
                     }
