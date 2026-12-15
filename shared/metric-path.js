@@ -1,6 +1,6 @@
-/* BIOS101 Metric Path: one front door for metric conversion, used in every lab.
+/* BIOS101 Metric Conversion (metric/ page, "Metric Path" in code): one front door for metric conversion, used in every lab.
    - metric/index.html has <main id="metric-path">: the 6 steps, check marks and one "Your next step" button.
-   - Each of the 6 metric pages loads this file too: a slim strip at the top ("Metric Path · Step 3 of 6")
+   - Each of the 6 metric pages loads this file too: a slim strip at the top ("← Metric Conversion · Level 1 · step 3 of 6")
      and one at the bottom ("✓ Done. Next: ... →" or "I finished this").
    - Check marks come from what the pages already save on this device (and, when signed in, from the account).
      A step with nothing saved (the MCAT chart) is checked by the student's own tap, saved as bios101.metricPath. */
@@ -17,22 +17,22 @@
   }
 
   var STEPS = [
-    { id: 'prefixes', name: 'Learn the 5 prefixes', page: P + 'prelab/MetricGames.html#words', match: /prelab\/MetricGames\.html$/,
-      what: 'Metric Games: Word Challenge.', why: 'The lab manual says to memorize these (★).', size: 'about 10 min', goal: GOAL + ' right in Word Challenge',
+    { id: 'prefixes', group: 'Foundations', name: 'Memorize the 5 prefixes', page: P + 'prelab/MetricGames.html', match: /prelab\/MetricGames\.html$/,
+      what: 'Metric Games: pick any game. Word Challenge (⭐) counts for this step.', why: 'The lab manual says to memorize these (★).', size: 'about 10 min', goal: GOAL + ' right in Word Challenge',
       count: function () { return right('metric-games', 'words'); } },
-    { id: 'find1', name: 'Find the 1', page: P + 'prelab/FindThe1.html', match: /prelab\/FindThe1\.html$/,
+    { id: 'find1', group: 'Foundations', name: 'Find the 1', page: P + 'prelab/FindThe1.html', match: /prelab\/FindThe1\.html$/, hideTitle: 'h1',
       what: 'Find the 1 in the conversion tables.', why: 'The train track starts from these tables.', size: 'about 5 min', goal: 'Finish one game (10 finds)',
       count: function () { return read('bios101-find1-best') ? GOAL : 0; } },
-    { id: 'level1', name: 'Train Track Level 1', page: P + 'prelab/traintrack.html?level=1', match: /prelab\/traintrack\.html$/, level: 'easy',
+    { id: 'level1', group: 'Level 1', name: 'Train Track Level 1', page: P + 'prelab/traintrack.html?level=1', match: /prelab\/traintrack\.html$/, level: 'easy',
       what: 'Watch the Level 1 video. Then practice.', why: '1 step: a prefix to the base unit, or back.', size: 'video 7 min + practice', goal: GOAL + ' right on Level 1',
       count: function () { return right('traintrack', 'easy'); } },
-    { id: 'level2', name: 'Train Track Level 2', page: P + 'prelab/traintrack.html?level=2', match: /prelab\/traintrack\.html$/, level: 'medium',
+    { id: 'level2', group: 'Level 2', name: 'Train Track Level 2', page: P + 'prelab/traintrack.html?level=2', match: /prelab\/traintrack\.html$/, level: 'medium',
       what: 'Watch the Level 2 video. Then practice.', why: '2 steps: back to the base, then out to the new prefix.', size: 'video 7 min + practice', goal: GOAL + ' right on Level 2',
       count: function () { return right('traintrack', 'medium'); } },
-    { id: 'advanced', name: 'Advanced Train Track', page: P + 'advanced/TrainTrackAdv.html', match: /advanced\/TrainTrackAdv\.html$/, optional: true,
+    { id: 'advanced', group: 'Advanced', name: 'Advanced Train Track', page: P + 'advanced/TrainTrackAdv.html', match: /advanced\/TrainTrackAdv\.html$/, optional: true,
       what: 'Parts 1, 2 and 3.', why: 'Units with a top and a bottom, such as mg/mL.', size: 'video + practice', goal: GOAL + ' right in each Part',
       count: function () { return Math.min(right('traintrack-adv', 'easy'), right('traintrack-adv', 'medium'), right('traintrack-adv', 'hard')); } },
-    { id: 'mcat', name: 'MCAT Prefix Chart', page: P + 'prelab/Metric.html', match: /prelab\/Metric\.html$/, optional: true,
+    { id: 'mcat', group: 'MCAT', name: 'MCAT Prefix Chart', page: P + 'prelab/Metric.html', match: /prelab\/Metric\.html$/, optional: true,
       what: 'Giga to Pico, with MCAT examples.', why: 'For students getting ready for the MCAT.', size: 'you choose', goal: 'Tap the circle when you are done' }
   ];
   var REQUIRED = STEPS.filter(function (s) { return !s.optional; });
@@ -54,24 +54,29 @@
     function draw() {
       var nx = nextStep(), doneReq = REQUIRED.filter(isDone).length, i = nx ? STEPS.indexOf(nx) : -1;
       var head = nx
-        ? '<p class="mp-label">Your next step' + (nx.optional ? ' (optional)' : '') + '</p><h2>Step ' + (i + 1) + ': ' + esc(nx.name) + '</h2>' +
-          '<p>' + esc(nx.what) + '<span class="mp-size">' + esc(nx.size) + ' · Done when: ' + esc(nx.goal) + '</span></p>' +
-          '<a class="mp-go" href="' + nx.page + '">' + (doneReq || i ? 'Continue' : 'Start') + ' →</a>'
-        : '<p class="mp-label">✓ All 6 steps</p><h2>You finished the Metric Path.</h2><p>Come back any time to practice.</p>';
+        ? '<p class="label">Your next step' + (nx.optional ? ' · optional' : '') + '</p><h2>' + (i + 1) + '. ' + esc(nx.name) + '</h2>' +
+          '<p>' + esc(nx.what.replace(/\.$/, '')) + ' · ' + esc(nx.size.charAt(0).toUpperCase() + nx.size.slice(1)) + ' · Done when: ' + esc(nx.goal) + '</p>' +
+          '<a class="go" href="' + nx.page + '">' + (doneReq || i ? 'Continue' : 'Start') + ' →</a>'
+        : '<p class="label">✓ All 6 steps</p><h2>You finished Metric Conversion.</h2><p>Come back any time to practice.</p>';
       function row(s) {
-        var n = STEPS.indexOf(s) + 1, d = isDone(s), a = auto(s);
+        var n = STEPS.indexOf(s) + 1, d = isDone(s), a = auto(s), st = progressText(s);
         return '<li' + (s === nx ? ' class="now"' : '') + '>' +
-          (a ? '<span class="mp-check" aria-hidden="true" data-done="' + d + '">' + (d ? '✓' : n) + '</span>'
-             : '<button type="button" class="mp-check" data-mark="' + s.id + '" aria-pressed="' + d + '" aria-label="' + esc(s.name) + (d ? ': done' : ': mark done') + '">' + (d ? '✓' : n) + '</button>') +
-          '<a href="' + s.page + '"><span><b>' + esc(s.name) + '</b><small>' + esc(s.why) + '</small></span><small class="mp-state">' + esc(progressText(s) || s.size) + '</small></a></li>';
+          (a ? '<span class="check" aria-hidden="true" data-n="' + n + '" data-done="' + d + '"></span>'
+             : '<button type="button" class="check" data-n="' + n + '" data-mark="' + s.id + '" aria-pressed="' + d + '" aria-label="' + esc(s.name) + (d ? ': done' : ': mark done') + '"></button>') +
+          '<a href="' + s.page + '"><span><b>' + esc(s.name) + '</b><small>' + esc(s.why) + '</small></span><span class="state' + (d ? ' done' : '') + '">' + esc(st ? st.replace(' right', '') : s.size) + '</span></a></li>';
       }
-      root.innerHTML = '<p class="mp-kicker">Used in every lab</p><h1>Metric Path</h1>' +
-        '<p class="mp-count">' + doneReq + ' of ' + REQUIRED.length + ' required steps done</p>' +
-        '<div class="mp-bar" aria-hidden="true"><i style="width:' + Math.round(100 * doneReq / REQUIRED.length) + '%"></i></div>' +
-        '<section class="mp-next" aria-live="polite">' + head + '</section>' +
-        '<h2 class="mp-h">Required: steps 1 to 4</h2><ol class="mp-list">' + REQUIRED.map(row).join('') + '</ol>' +
-        '<h2 class="mp-h">Go further (optional)</h2><p class="mp-note">Finish steps 1 to 4 first.</p><ol class="mp-list" start="5">' + STEPS.filter(function (s) { return s.optional; }).map(row).join('') + '</ol>' +
-        '<p class="mp-note">Check marks fill in by themselves from your practice. They are saved on this device' +
+      var groups = [], seen = {};
+      STEPS.forEach(function (s) { if (!seen[s.group]) { seen[s.group] = []; groups.push(s.group); } seen[s.group].push(s); });
+      var NOTE = { Foundations: 'steps 1–2', 'Level 1': 'step 3 · 1 step conversions', 'Level 2': 'step 4 · 2 step conversions', Advanced: 'optional · step 5', MCAT: 'optional · step 6' };
+      root.innerHTML = '<p class="kicker">Used in every lab</p><h1>Metric Conversion</h1>' +
+        '<div class="bar" aria-hidden="true"><i style="width:' + Math.round(100 * doneReq / REQUIRED.length) + '%"></i></div>' +
+        '<p class="muted">' + doneReq + ' of ' + REQUIRED.length + ' required steps done</p>' +
+        '<section class="next" aria-live="polite">' + head + '</section>' +
+        groups.map(function (g) {
+          return (g === 'Advanced' ? '<p class="sub go-further">Go further <span>· optional, after Level 2</span></p>' : '') +
+            '<p class="sub">' + esc(g) + ' <span>· ' + NOTE[g] + '</span></p><ol class="steps" start="' + (STEPS.indexOf(seen[g][0]) + 1) + '">' + seen[g].map(row).join('') + '</ol>';
+        }).join('') +
+        '<p class="note">Check marks fill in from your practice, saved on this device' +
         (window.BIOS101 && BIOS101.getSession && BIOS101.getSession() ? ' and in your account.' : '. <a href="' + BASE + 'account/index.html">Sign in</a> to keep them on any device.') + '</p>';
     }
     root.addEventListener('click', function (e) {
@@ -90,12 +95,15 @@
 
   /* ---------- the strips on a metric page ---------- */
   var CSS = ':host{all:initial;display:block;width:100%}*{box-sizing:border-box}' +
-    '.in{font:17px/1.4 "Open Sans","Segoe UI",system-ui,sans-serif;color:#2b2b27;max-width:720px;margin:0 auto;padding:2px 14px}' +
-    '.top{background:#fff8e1;border-bottom:1px solid #f0d98a}.top .in{display:flex;justify-content:space-between;align-items:center;gap:12px}' +
-    '.end{background:#fff8e1;border-top:3px solid #FFB71B}.end .in{padding:16px 14px 24px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}' +
-    'p{margin:0}a,button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;font:inherit;font-weight:700;color:#00502f;text-decoration:none}' +
-    '.go{padding:8px 18px;border:2px solid #016836;border-radius:8px;background:#016836;color:#fff;cursor:pointer}' +
-    'a:focus-visible,button:focus-visible{outline:3px solid #C65C2D;outline-offset:2px}small{font-size:.88rem;text-align:right}@media print{:host{display:none}}';
+    '.in{font:400 14px/1.35 Inter,"Segoe UI Variable Text","Segoe UI",-apple-system,Roboto,Arial,sans-serif;color:#1c2420;max-width:720px;margin:0 auto;padding:0 12px;-webkit-font-smoothing:antialiased}' +
+    '.top{background:#fbf7ea;border-bottom:1px solid #eee3c2}.top .in{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}' +
+    '.top a{justify-self:start}.top small{justify-self:end}.top b{font-size:16px;font-weight:700;color:#016836;white-space:nowrap}' +
+    '.one{display:inline-grid;place-items:center;width:1.35em;height:1.35em;margin-left:3px;border:2px solid #c0392b;border-radius:50%;color:#c0392b;line-height:1}' +
+    '.n{display:none}@media (max-width:560px){.w{display:none}.n{display:inline}}' +
+    '.end{background:none;border-top:1px solid #e4e2da}.end .in{padding:4px 12px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:flex-end}.end p{margin-right:auto;font-size:13px}' +
+    'p{margin:0}a,button{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:44px;font:inherit;font-weight:600;color:#016836;text-decoration:none}' +
+    '.go{padding:0 14px;border:0;border-radius:8px;background:#016836;color:#fff;cursor:pointer;font-size:14px}' +
+    'a:focus-visible,button:focus-visible{outline:2px solid #C65C2D;outline-offset:2px}small{font-size:.8rem;color:#5f6b64;text-align:right}@media print{:host{display:none}}';
   function strip(cls) {
     var host = document.createElement('div'), r = host.attachShadow({ mode: 'open' });
     host.className = 'metric-path-strip';
@@ -111,9 +119,12 @@
   function stripsOn() {
     if (/[?&]from=/.test(location.search)) return;          // Train Track opened for a lab measurement goes back by itself
     if (document.querySelector('.lab-path-strip')) return;   // opened from a lab's own path: that path leads
+    if (!document.querySelector('link[href*="family=Inter"]')) { var f = document.createElement('link'); f.rel = 'stylesheet'; f.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap'; document.head.appendChild(f); }
     var home = BASE + 'metric/index.html', top = strip('top'), end = strip('end'), was = '';
     // Metric Games: the strips step aside while another game is played; Word Challenge (this step's own game) keeps them
     var st = document.createElement('style'); st.textContent = 'body.in-game:not(:has(#wordsGame.open)) .metric-path-strip{display:none}'; document.head.appendChild(st);
+    var first = here();
+    if (first && first.hideTitle) { var ht = document.querySelector(first.hideTitle); if (ht) ht.style.display = 'none'; }
     var nav = document.querySelector('.bios-nav');
     if (nav) nav.insertAdjacentElement('afterend', top.host); else document.body.insertBefore(top.host, document.body.firstChild);
     document.body.appendChild(end.host);
@@ -122,17 +133,19 @@
       var n = STEPS.indexOf(s) + 1, d = isDone(s), state = s.id + d + (auto(s) ? s.count() : '');
       if (state === was) return;
       was = state;
-      top.box.innerHTML = '<a href="' + home + '">← Metric Path</a><small>Step ' + n + ' of 6' + (s.optional ? ' (optional)' : '') + ': ' + esc(s.name) + '</small>';
+      var title = s.id === 'find1' ? 'Find the <span class="one">1</span>' : esc(s.name);
+      top.box.innerHTML = '<a href="' + home + '" aria-label="Back to Metric Conversion">← <span class="w">Metric Conversion</span><span class="n">Steps</span></a>' +
+        '<b>' + title + '</b><small><span class="w">' + esc(s.group) + ' · </span>' + n + ' of 6' + (s.optional ? ' · optional' : '') + '</small>';
       if (!d) {
         end.box.innerHTML = auto(s)
-          ? '<p><b>Step ' + n + ':</b> ' + esc(s.goal) + '<br><small style="text-align:left">' + esc(progressText(s)) + '</small></p><a href="' + home + '">Metric Path</a>'
+          ? '<p><b>Step ' + n + ':</b> ' + esc(s.goal) + '<br><small style="text-align:left">' + esc(progressText(s)) + '</small></p><a href="' + home + '">All steps</a>'
           : '<p><b>Step ' + n + ':</b> ' + esc(s.name) + '</p><button type="button" class="go">I finished this</button>';
         return;
       }
       var after = STEPS[n];   // the next step in order
       end.box.innerHTML = '<p role="status"><b>✓ Step ' + n + ' done.</b></p>' +
         (after ? '<a class="go" href="' + after.page + '">Next: ' + esc(after.name) + (after.optional ? ' (optional)' : '') + ' →</a>'
-               : '<a class="go" href="' + home + '">Back to the Metric Path →</a>');
+               : '<a class="go" href="' + home + '">Back to Metric Conversion →</a>');
     }
     end.box.addEventListener('click', function (e) {
       if (!e.target.closest('button')) return;

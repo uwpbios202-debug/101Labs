@@ -640,6 +640,24 @@
         @media (min-width: 769px) and (max-width: 1023px) {
             body.in-game #b101-rt-btn { right: 4px; width: 60px; padding: 4px 2px; font-size: .75rem; white-space: normal; }
         }
+        /* Menu: all 6 games on one screen, the Metric Path step first; the BIOS101 bar full width */
+        body { padding: 0 8px 12px; }
+        body > .bios-nav { align-self: stretch; margin: 0 -8px 8px; }
+        .menu-head { display: flex; align-items: center; gap: 10px; }
+        .menu-head h3 { flex: 1; margin: 0; font-size: 1.15rem; text-align: right; }
+        .hub-link { display: inline-flex; align-items: center; min-height: 44px; color: #fff; text-decoration: none; font-weight: 600; font-size: .9rem; }
+        .menu-sub { margin: 0 0 4px !important; font-size: .85rem; }
+        .menu-sub .star { font-size: .9em; }
+        .game-selection { grid-template-columns: repeat(2, 1fr) !important; gap: 8px !important; margin-top: 6px !important; }
+        .game-card { position: relative; padding: 12px 8px 10px; border-radius: 10px; }
+        .game-card:hover { transform: none; }
+        .game-icon { font-size: 1.7rem; margin-bottom: 2px; }
+        .game-title { font-size: 1rem; margin-bottom: 2px; }
+        .game-desc { font-size: .78rem; line-height: 1.3; }
+        .game-card.path-step { border-color: #ffcc00; background: rgba(255, 204, 0, .14); }
+        .path-badge { display: block; margin: -4px 0 4px; font-size: .7rem; font-weight: 700; color: #ffcc00; letter-spacing: .02em; }
+        #gameSelection .container, .container { padding: 12px; }
+        @media (min-width: 600px) { .game-selection { grid-template-columns: repeat(3, 1fr) !important; } }
     </style>
 <style>
 .bios-nav {
@@ -739,16 +757,20 @@
 </nav>
     <div class="container">
         <div id="gameSelection">
-            <div
-                style="display: flex; justify-content: space-between; align-items: center; width: 100%; max-width: 1200px; margin-bottom: 10px;">
-                <a href="prelab.html" style="color: white; text-decoration: none; font-size: 1em;">← Back to Hub</a>
-                <h3 style="margin: 0; position: absolute; left: 50%; transform: translateX(-50%);">Metric Master Games
-                </h3>
-                <div style="width: 100px;"></div>
+            <div class="menu-head">
+                <a href="prelab.html" class="hub-link">← Pre-Lab</a>
+                <h3>Metric Master Games</h3>
             </div>
-            <p class="subtitle" style="text-align: center; margin: 5px 0;">Choose your learning adventure!</p>
+            <p class="subtitle menu-sub">Pick any game. <span class="star">⭐</span> = Metric Conversion step 1.</p>
 
         <div class="game-selection">
+            <div class="game-card path-step" role="button" tabindex="0" onclick="startGame('words')">
+                <span class="path-badge">⭐ Metric Conversion step 1</span>
+                <div class="game-icon">🔤</div>
+                <div class="game-title">Word Challenge</div>
+                <div class="game-desc">Match full word names with prefixes</div>
+            </div>
+
             <div class="game-card" role="button" tabindex="0" onclick="startGame('match')">
                 <div class="game-icon">🧩</div>
                 <div class="game-title">Match Challenge</div>
@@ -771,12 +793,6 @@
                 <div class="game-icon">📊</div>
                 <div class="game-title">Prefix Ladder</div>
                 <div class="game-desc">Arrange prefixes in correct order</div>
-            </div>
-
-            <div class="game-card" role="button" tabindex="0" onclick="startGame('words')">
-                <div class="game-icon">🔤</div>
-                <div class="game-title">Word Challenge</div>
-                <div class="game-desc">Match full word names with prefixes</div>
             </div>
 
             <div class="game-card" role="button" tabindex="0" onclick="startGame('conversion')">

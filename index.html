@@ -165,7 +165,7 @@ footer a{color:var(--gold)}
   <h2 class="sec" id="starth">Start with the tools every lab uses</h2>
   <p class="sec-sub">Metric conversion shows up in every lab you will do. Spend ten minutes here now and the rest of the semester gets easier.</p>
   <div class="start">
-    <a class="tool" href="/101Labs/metric/index.html"><div class="ico">🚂</div><h3>Metric Path</h3><p>4 short steps, in order: the 5 prefixes, Find the 1, Train Track Level 1, Level 2. Then 2 optional steps for more challenge.</p><span class="go">Start the path →</span></a>
+    <a class="tool" href="/101Labs/metric/index.html"><div class="ico">🚂</div><h3>Metric Conversion</h3><p>Foundations (the 5 prefixes, Find the 1), then Level 1 and Level 2. Advanced and MCAT are optional.</p><span class="go">Start →</span></a>
   </div>
 </section>
 
@@ -199,6 +199,7 @@ footer a{color:var(--gold)}
 </footer>
 
 <script src="/101Labs/shared/bios101-account.js"></script>
+<script src="/101Labs/shared/bios-nav.js"></script>
 <script>
 (function(){
   var SLOT={prelab:['Pre-Lab','prelab/prelab.html'],during_lab:['In-Lab','during_lab/in-lab.html'],postlab:['Post-Lab','postlab/postlab.html'],advanced:['Optional','advanced/optional.html']};
@@ -209,6 +210,14 @@ footer a{color:var(--gold)}
   var tag={ready:'Ready',building:'In progress',soon:'Coming soon'};
 
   function buildNav(){
+    var mm=document.createElement('div'); mm.className='bios-menu';
+    var mb=document.createElement('button'); mb.className='bios-trigger'; mb.textContent='Metric Conversion';
+    var md=document.createElement('div'); md.className='bios-dropdown';
+    md.innerHTML=[['Start / continue','metric/index.html'],['1 · Memorize the 5 prefixes','01_Science_of_Biology/prelab/MetricGames.html'],['2 · Find the 1','01_Science_of_Biology/prelab/FindThe1.html'],
+      ['3 · Level 1','01_Science_of_Biology/prelab/traintrack.html?level=1'],['4 · Level 2','01_Science_of_Biology/prelab/traintrack.html?level=2'],
+      ['5 · Advanced (optional)','01_Science_of_Biology/advanced/TrainTrackAdv.html'],['6 · MCAT chart (optional)','01_Science_of_Biology/prelab/Metric.html']]
+      .map(function(x){return '<a href="'+BASE+x[1]+'">'+x[0]+'</a>'}).join('');
+    mm.append(mb,md); menus.appendChild(mm);
     labs.forEach(function(l){
       var m=document.createElement('div'); m.className='bios-menu';
       var b=document.createElement('button'); b.className='bios-trigger'; b.textContent=l.title;
@@ -239,7 +248,7 @@ footer a{color:var(--gold)}
   }
 
   fetch(BASE+'shared/labs.json').then(function(r){return r.json()}).then(function(j){
-    labs=j; document.getElementById('statLabs').textContent=j.length; buildNav(); render();
+    labs=j; document.getElementById('statLabs').textContent=j.length; render();
   });
   document.getElementById('q').addEventListener('input',render);
   document.querySelectorAll('.chip').forEach(function(c){c.onclick=function(){

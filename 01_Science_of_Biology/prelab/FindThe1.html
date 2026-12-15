@@ -32,9 +32,26 @@ h1 { color:var(--green); font-size:1.35rem; margin:4px 0; }
 .track .d { background:var(--bot); font-weight:600; font-size:1.05rem; min-height:38px; }
 .track .r { border-left:4px solid #444; }
 .ask { text-align:center; margin:8px 0 0; font-weight:700; }
-.say { min-height:6.4em; margin:8px 0; padding:8px 12px; border-radius:10px; background:#fff; border:1px solid var(--line); font-size:.98rem; display:flex; align-items:center; }
-.say.ok { background:var(--ok); border-color:var(--green); font-weight:700; }
-.say.no { background:var(--no); border-color:var(--ring); }
+/* the 2-step guide sits right of the track; each line points at its track row */
+.play-row { display:grid; grid-template-columns:minmax(220px,300px) auto; justify-content:center; gap:8px; }
+.play-row .track { margin:0; width:100%; }
+.say:empty { display:none; }
+.say { margin-top:8px !important; }
+.guide { display:grid; grid-template-rows:auto auto; }
+.guide > div { display:flex; align-items:center; justify-content:flex-start; gap:6px; min-height:46px; max-width:190px; color:#6b706a; font-size:.9rem; line-height:1.2; text-align:left; }
+.guide > div + div { min-height:38px; }
+.guide small { display:block; font-size:.78rem; color:#6b706a; font-weight:400; }
+.guide b { color:var(--ink); }
+.guide .arr { font-size:1.2rem; font-weight:800; color:#b8bcb5; }
+.guide .now { color:var(--ink); font-weight:600; }
+.guide .now .arr { color:var(--ring); }
+.guide .done { color:var(--green); }
+.guide .done .arr { color:var(--green); }
+.guide .one { width:1.35em; height:1.35em; border-width:2px; font-size:.95em; }
+.tab h2 span { font-weight:400; color:#54534A; font-size:.85em; }
+.say { min-height:2.9em; margin:6px 0 0; padding:2px 10px; border-left:3px solid transparent; border-radius:0; background:none; font-size:.95rem; line-height:1.35; display:flex; align-items:center; }
+.say.ok { background:var(--ok); border-left-color:var(--green); font-weight:700; }
+.say.no { background:var(--no); border-left-color:var(--ring); }
 
 /* the two tables */
 .tabs { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
@@ -85,9 +102,14 @@ h1 { color:var(--green); font-size:1.35rem; margin:4px 0; }
   .rail { height:25px; margin:0 4px 2px; }
   .rail .train { font-size:1.2rem; } .rail .stop { font-size:1.1rem; }
   .track { max-width:none; font-size:1.15rem; }
+  .play-row { grid-template-columns:minmax(0,1fr) auto; gap:4px; justify-content:stretch; }
+  .guide > div { min-height:38px; font-size:.8rem; gap:3px; }
+  .guide > div + div { min-height:30px; }
+  .guide small { font-size:.7rem; }
+  .guide .arr { font-size:1rem; }
   .track > div { min-height:38px; padding:3px 4px; }
   .track .d { min-height:30px; font-size:1rem; }
-  .say { min-height:4.9em; margin:5px 0; padding:4px 10px; font-size:.92rem; line-height:1.35; }
+  .say { min-height:2.8em; margin:4px 0 0; padding:2px 8px; font-size:.9rem; line-height:1.3; }
   .tabs { gap:5px; }
   .tab { padding:3px; } .tab h2 { margin:0 0 1px; font-size:.9rem; line-height:1.3; }
   .row { margin:1px 0; }
@@ -110,8 +132,8 @@ h1 { color:var(--green); font-size:1.35rem; margin:4px 0; }
     <li>Look at the <strong>top right</strong> of the track. Read the <span class="one">1</span> and the unit next to it.</li>
     <li>Find that same 1 and unit in the tables. <strong>Tap it.</strong></li>
   </ol>
-  <p style="margin:0 0 4px"><strong>Prefix</strong> unit (nm, mg, kL)? The 1 is in the <strong>left</strong> table.</p>
-  <p style="margin:0 0 12px"><strong>Base</strong> unit (m, g, L)? The 1 is in the <strong>right</strong> table.</p>
+  <p style="margin:0 0 4px"><strong>Prefix</strong> unit (nm, mg, kL)? The 1 is in the <strong>left</strong> table (Direct).</p>
+  <p style="margin:0 0 12px"><strong>Base</strong> unit (m, g, L)? The 1 is in the <strong>right</strong> table (Indirect).</p>
   <p style="margin:0 0 12px">No math. Find the 1 ten times and the train reaches the station.</p>
   <div class="acts" style="justify-content:flex-start"><button class="btn" id="go" type="button">Part 1: Start</button><button class="btn alt" id="go2" type="button">Part 2: Lab manual page 1-12</button></div>
 </section>
@@ -120,18 +142,21 @@ h1 { color:var(--green); font-size:1.35rem; margin:4px 0; }
   <div id="left">
   <div class="rail" id="rail" role="img" aria-label="0 of 10"><span class="train" aria-hidden="true">🚂</span><span class="stop" aria-hidden="true">🏁</span></div>
   <div class="card">
-    <div class="track"><div class="n" id="tl"></div><div class="n r" id="tr"></div><div class="d"></div><div class="d r" id="br"></div></div>
-    <p class="ask" id="ask"></p>
+    <div class="play-row">
+      <div class="track"><div class="n" id="tl"></div><div class="n r" id="tr"></div><div class="d"></div><div class="d r" id="br"></div></div>
+      <div class="guide" id="guide" aria-live="polite"><div id="g1"></div><div id="g2"></div></div>
+    </div>
+    <p class="ask hide" id="ask"></p>
+    <div class="say" id="say" role="status" aria-live="polite"></div>
   </div>
-  <div class="say" id="say" role="status" aria-live="polite"></div>
   </div>
   <div id="manual" class="hide">
     <div class="box" id="box"><div class="page" id="page"><img src="images/lab-manual-1-12.png" width="1572" height="1638" alt="Lab manual page 1-12: direct conversions on the left side, indirect conversions on the right side"></div></div>
     <button class="btn alt whole hide" id="whole" type="button">Show the whole page</button>
   </div>
   <div class="tabs" id="tabs">
-    <div class="tab"><h2>Direct</h2><div id="dir"></div></div>
-    <div class="tab"><h2>Indirect</h2><div id="ind"></div></div>
+    <div class="tab"><h2>Direct <span>(left table)</span></h2><div id="dir"></div></div>
+    <div class="tab"><h2>Indirect <span>(right table)</span></h2><div id="ind"></div></div>
   </div>
 </section>
 
@@ -207,6 +232,15 @@ h1 { color:var(--green); font-size:1.35rem; margin:4px 0; }
   }
   function clearMiss() { [].forEach.call(document.querySelectorAll('.miss'), function (b) { b.classList.remove('miss'); }); }
 
+  // The 2 steps left of the track. Step 1: the 1 at the top right. Step 2: the row that also has the bottom unit.
+  function guide(stage) {   // stage 0 = step 1 now, 1 = step 2 now, 2 = both done
+    var where = q.side === 'dir' ? 'left' : 'right', place = part === 2 ? where + ' side' : where + ' table';
+    var two = q.side === 'dir' ? 'Now look for <b>' + q.other + '</b> in that same row' : 'Now look for the row with <b>' + q.other + '</b>';
+    var mark = function (n) { return stage > n ? 'done' : stage === n ? 'now' : ''; };
+    $('g1').className = mark(0); $('g2').className = mark(1);
+    $('g1').innerHTML = '<span class="arr" aria-hidden="true">←</span><span>' + (stage > 0 ? '✓' : '1.') + ' Find ' + ONE + ' <b>' + q.unit + '</b><small>' + place + '</small></span>';
+    $('g2').innerHTML = '<span class="arr" aria-hidden="true">←</span><span>' + (stage > 1 ? '✓' : '2.') + ' ' + two + '<small>' + (q.side === 'dir' ? 'it fills the bottom' : 'your bottom unit') + '</small></span>';
+  }
   function say(html, kind) { $('say').innerHTML = html; $('say').className = 'say' + (kind ? ' ' + kind : ''); }
 
   function progress() {
@@ -222,6 +256,7 @@ h1 { color:var(--green); font-size:1.35rem; margin:4px 0; }
     $('tr').innerHTML = ONE + ' ' + q.unit;
     $('br').innerHTML = '<span>10<sup>?</sup> ' + q.other + '</span>';
     $('ask').textContent = 'Find this: 1 ' + q.unit;
+    guide(0);
     if (part === 2) {
       [].forEach.call($('page').querySelectorAll('.hit,.on'), function (b) { b.classList.remove('hit', 'on'); });
       clearMiss(); $('page').classList.toggle('rings', found < RINGED[2]); zoom(null);
@@ -231,7 +266,7 @@ h1 { color:var(--green); font-size:1.35rem; margin:4px 0; }
     $('dir').innerHTML = P.map(function (p) { return row('dir', p); }).join('');
     $('ind').innerHTML = P.map(function (p) { return row('ind', p); }).join('');
     $('tabs').classList.toggle('rings', found < RINGED[1]);
-    say(found < RINGED[1] ? 'The red rings show every 1 that stands alone.' : found === RINGED[1] ? 'The rings are off now. Find the 1 that stands alone.' : 'Tap the 1 that matches the top right.');
+    say(found === RINGED[1] ? 'The rings are off now. Find the 1 that stands alone.' : '');
   }
 
   function miss(btn, html) {
@@ -256,6 +291,7 @@ h1 { color:var(--green); font-size:1.35rem; margin:4px 0; }
       if (q.side === 'dir') return miss(btn, '<span>That 1 is next to ' + unitOf(d.p, d.b) + '. Find ' + u + '.</span>');
       // every row of the indirect table says "1 base unit": the first tap here is a step, not a miss
       var m = '<span>Yes, that is 1 ' + q.unit + '. Every ' + (part === 2 ? SECTION[q.base] + ' ' : '') + 'row here says 1 ' + q.unit + '. Now pick the row with <strong>' + q.other + '</strong>, the unit on your bottom track.</span>';
+      guide(1);
       if (!nudged) { nudged = true; say(m); return; }
       return miss(btn, m);
     }
@@ -268,6 +304,7 @@ h1 { color:var(--green); font-size:1.35rem; margin:4px 0; }
       [].forEach.call($('page').querySelectorAll('.ring'), function (r) { if (r.dataset.r === [q.side, q.p[0], q.base].join()) r.classList.add('on'); });
     } else btn.parentNode.classList.add('hit');
     $('br').innerHTML = '<span>10<sup>' + e + '</sup> ' + q.other + '</span>';
+    guide(2);
     if (missedThis) { queue.push({ side: q.side, p: q.p, base: q.base, n: q.n }); say('<span>✓ You found 1 ' + q.unit + '. This one will come back once more.</span>', 'ok'); }
     else { found++; say('<span>✓ You found the 1! The row fills in the bottom track.</span>', 'ok'); }
     progress();
@@ -285,6 +322,8 @@ h1 { color:var(--green); font-size:1.35rem; margin:4px 0; }
   }
 
   function start(n) {
+    // feedback: under the tables in part 1 (the tap targets never move), under the track in part 2 (the page is tall)
+    if (n === 1) $('game').appendChild($('say')); else $('left').appendChild($('say'));
     part = n; $('main').classList.toggle('p2', n === 2); $('tabs').classList.toggle('hide', n === 2); $('manual').classList.toggle('hide', n !== 2);
     queue = deck(); found = 0; misses = 0; t0 = Date.now(); show('game'); progress(); next(); window.scrollTo(0, 0);
   }
