@@ -614,7 +614,7 @@
         .answer-boxes { display: flex; flex-wrap: wrap; gap: 0 18px; align-items: flex-start; }
         .answer-boxes .result-row { width: auto; margin-bottom: 4px; }
         .answer-boxes .result-row.hid { display: none; }
-        .verified-msg { color: #1e8449; font-weight: bold; font-size: 1.6em; line-height: 1; }
+        .verified-msg { color: #1e8449; font-weight: bold; font-size: 1.6em; line-height: 1; margin-left: 10px; }
         .verified-msg:empty, .answer-prompt:empty { display: none; }
         .answer-prompt { color: #1e8449; font-weight: 600; font-size: 0.95em; margin-top: 2px; }
         .setup-feedback:empty { display: none; }
@@ -1243,7 +1243,7 @@
                 <div class="step-label">Step 2: Move Denominators Up, Flip Signs, & Add Unit</div>
                 <!-- Verify sits with the track it checks: centered over the = sign (script below) -->
                 <!-- Verify sits right above the top-right quadrant it checks (placed by script) -->
-                <div class="verify-row" id="verify-row"><p class="verify-todo" id="verify-todo" aria-live="polite"></p><button class="btn-calc" onclick="calculateSetup()" hidden>Verify Setup & Signs</button></div>
+                <div class="verify-row" id="verify-row"><p class="verify-todo" id="verify-todo" aria-live="polite"></p><button class="btn-calc" onclick="calculateSetup()" hidden>Verify Setup & Signs</button><span id="verified-msg" class="verified-msg" aria-live="polite"></span></div>
                 <div class="s2-row" id="s2-row">
                 <div class="train-track-model">
 
@@ -1297,7 +1297,6 @@
                     <!-- Right of the = sign: Verify at the top of the track; after a right setup, the size check and both answer boxes -->
                     <div class="s2-side">
                         <div id="answer-panel">
-                        <div id="verified-msg" class="verified-msg" aria-live="polite"></div>
                         <div id="answer-prompt" class="answer-prompt" aria-live="polite"></div>
                         <div class="answer-boxes">
 
@@ -1698,7 +1697,7 @@
             const haveSci = sci.value.trim() !== '';
             decRow.classList.toggle('hid', !haveSci && dec.value.trim() === '');
             p.textContent = decRow.classList.contains('hid')
-                ? '1 of 2: Calculate. Type your answer with a power of ten.'
+                ? '1 of 2: Calculate.'
                 : '2 of 2: Write the same number again, with no power of ten.';
         }
         document.addEventListener('input', e => { if (e.target.id === 'ans-sci' || e.target.id === 'ans-dec') ttAnswerStep(); });
