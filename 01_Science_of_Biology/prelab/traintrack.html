@@ -1291,7 +1291,6 @@
                     <!-- Right of the = sign: Verify at the top of the track; after a right setup, the size check and both answer boxes -->
                     <div class="s2-side">
                         <div id="answer-panel">
-                        <div id="size-check"></div>
 
                         <div class="result-row">
                             <label class="result-label">Calculated (Scientific):</label>
@@ -1342,7 +1341,6 @@
     </div>
 
     <script src="../../shared/bios101-mastery.js"></script>
-    <script src="../../shared/bios101-size.js"></script>
     <script>window.BIOS101_NO_TABLES_BUTTON = true;</script>
     <script src="../../shared/bios101-reftables.js"></script>
     <script>
@@ -1358,7 +1356,7 @@
         let currentSolution = null;   // set only after the setup is verified
         let trueAnswer = null;        // computed from the real prefixes, never from what the student typed
         let currentProblem = null;    // { startVal, startUnit, targetUnit, base }
-        let sizeCheck = null;         // "does the number get bigger or smaller?" (shared/bios101-size.js); not counted
+        // size check removed 12/15 (Stephen)
         let attemptSaved = false;     // only the first final check of each problem is saved
         let targetUnit = "";
         let currentDifficulty = "easy";
@@ -1631,7 +1629,6 @@
             trueAnswer = parseFloat(startVal) * Math.pow(10, startPre.exp - endPre.exp);
             currentProblem = { startVal: startVal, startUnit: startUnitStr, targetUnit: targetUnit, base: base, startSym: startPre.sym, endSym: endPre.sym, startExp: startPre.exp, endExp: endPre.exp };
 
-            sizeCheck = BIOS101Size.mount(document.getElementById('size-check'), [{ from: startUnitStr, to: targetUnit, fromExp: startPre.exp, toExp: endPre.exp }], { show: `${startVal} ${startUnitStr} → ${targetUnit}` });
 
             // UI Text
             document.getElementById('problem-text').innerHTML = `Convert <strong>${startVal} ${startUnitStr}</strong> to <strong>${targetUnit}</strong>`;
@@ -1834,13 +1831,6 @@
             }
             const first = parseFloat(sciInput.value.replace(/[,\s]/g, '').split(/[ex×*·]/i)[0]);
             if (first < 1 || first >= 10) return notYet(sciInput, "The first number in the scientific box must be 1 or more, and less than 10. Type it like 1.5e5.");
-
-            if (!sizeCheck.done) {
-                sizeCheck.need();
-                status.textContent = "Do the size check first: does the number get bigger or smaller?";
-                status.style.color = "#e74c3c";
-                return;
-            }
 
             // Calibration: the student commits to how sure they are before seeing the result
             const confEl = document.querySelector('input[name=conf]:checked');
