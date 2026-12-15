@@ -607,7 +607,16 @@
         .verify-todo { margin: 0; font-size: 14px; color: #555; line-height: 1.5; }
         .verify-todo:empty { display: none; }
         .verify-todo .d { color: #1e8449; } .verify-todo .n { color: #2c3e50; font-weight: 600; }
-        .s2-row:not(.verified) .s2-side { display: none; }
+        .s2-row:not(.verified) .s2-side, .s2-row:not(.verified) #answer-panel { display: none; }
+        .train-track-model > #answer-panel { flex: none; width: auto; margin: 0 0 0 10px; }
+        .train-track-model .answer-boxes { flex-wrap: nowrap; gap: 0 10px; }
+        .train-track-model .answer-boxes .answer-input { width: 104px; }
+        .train-track-model .answer-prompt { margin: 0 0 2px; font-size: 0.85em; }
+        .side-check { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+        .side-check[hidden] { display: none; }
+        .side-check .confidence { margin: 0; padding: 2px 10px 4px; display: flex; align-items: center; gap: 0 12px; flex-wrap: wrap; }
+        .side-check .confidence label { margin-right: 0; font-size: 0.9em; white-space: nowrap; }
+        .side-check .check-row { margin: 0; }
         .s2-side { padding-top: 10px; }
         #answer-panel { width: 100%; }
         #answer-panel .result-row { margin-top: 8px; }
@@ -798,6 +807,7 @@
             .equals-sign { font-size: 1.8em; padding: 0 4px; }
             /* the answer shown after Check gets its own line under Step 2 */
             .train-track-model:has(> #step2-answer-box) { flex-wrap: wrap; }
+            .train-track-model > #answer-panel { flex-basis: 100%; margin: 8px 0 0; }
             .train-track-model #step2-answer-box { flex-basis: 100%; justify-content: center; margin: 8px 0 0; }
         }
         /* Under 390px: Step 1's "=" (nothing ever follows it) makes room for both Level 2 conversions */
@@ -1293,9 +1303,6 @@
                                 class="answer-display-exponent"></sup></span>
                         <span id="step2-answer-unit" class="answer-display-unit"></span>
                     </div>
-                </div>
-                    <!-- Right of the = sign: Verify at the top of the track; after a right setup, the size check and both answer boxes -->
-                    <div class="s2-side">
                         <div id="answer-panel">
                         <div id="answer-prompt" class="answer-prompt" aria-live="polite"></div>
                         <div class="answer-boxes">
@@ -1317,6 +1324,18 @@
                         </div>
                         </div>
                         </div>
+                </div>
+                    <!-- Right of the = sign: Verify at the top of the track; after a right setup, the size check and both answer boxes -->
+                    <div class="s2-side">
+                        <div id="side-check" class="side-check" hidden>
+                        <fieldset class="confidence" id="confidence-box">
+                        <legend>Before you check: how sure are you?</legend>
+                        <label><input type="radio" name="conf" value="sure"> Sure it is right</label>
+                        <label><input type="radio" name="conf" value="unsure"> Not sure</label>
+                        </fieldset>
+                        <!-- Check comes last: after the size check, both answers and "how sure are you?" -->
+                        <div class="check-row"><button class="btn-check" onclick="checkStudentAnswer()">Check Final Answer</button></div>
+                        </div>
                     </div>
                 </div>
                 <div id="setup-feedback" class="setup-feedback" aria-live="polite"></div>
@@ -1329,14 +1348,7 @@
                     <h3 class="step3-title">Step 3: Solve</h3>
                 </div>
 
-                <fieldset class="confidence" id="confidence-box">
-                    <legend>Before you check: how sure are you?</legend>
-                    <label><input type="radio" name="conf" value="sure"> Sure it is right</label>
-                    <label><input type="radio" name="conf" value="unsure"> Not sure</label>
-                </fieldset>
 
-                <!-- Check comes last: after the size check, both answers and "how sure are you?" -->
-                <div class="check-row"><button class="btn-check" onclick="checkStudentAnswer()">Check Final Answer</button></div>
 
                 <div id="check-status" class="status-msg" style="margin-top: 10px;"></div>
                 <div id="diagnosis" class="diagnosis" style="display:none"></div>
@@ -1581,7 +1593,7 @@
             document.getElementById('check-status').textContent = '';
             document.getElementById('verified-msg').textContent = '';
             document.getElementById('answer-prompt').textContent = '';
-            document.getElementById('ans-dec').closest('.result-row').classList.add('hid');
+            document.getElementById('ans-dec').closest('.result-row').classList.add('hid'); document.getElementById('side-check').hidden = true;
             const dg = document.getElementById('diagnosis'); if (dg) { dg.style.display = 'none'; dg.innerHTML = ''; }
             document.querySelectorAll('input[name=conf]').forEach(r => { r.checked = false; });
             const cb = document.getElementById('confidence-box'); if (cb) cb.classList.remove('need');
@@ -1695,6 +1707,7 @@
             const verified = document.getElementById('s2-row').classList.contains('verified') || currentSolution !== null;
             if (!verified) { p.textContent = ''; return; }
             const haveSci = sci.value.trim() !== '';
+            document.getElementById('side-check').hidden = !(haveSci && dec.value.trim() !== '');
             decRow.classList.toggle('hid', !haveSci && dec.value.trim() === '');
             p.textContent = decRow.classList.contains('hid')
                 ? '1 of 2: Calculate.'
