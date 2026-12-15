@@ -611,6 +611,12 @@
         .s2-side { padding-top: 10px; }
         #answer-panel { width: 100%; }
         #answer-panel .result-row { margin-top: 8px; }
+        .answer-boxes { display: flex; flex-wrap: wrap; gap: 0 18px; align-items: flex-start; }
+        .answer-boxes .result-row { width: auto; margin-bottom: 4px; }
+        .answer-boxes .result-row.hid { display: none; }
+        .verified-msg { color: #1e8449; font-weight: bold; font-size: 0.95em; }
+        .verified-msg:empty, .answer-prompt:empty { display: none; }
+        .answer-prompt { color: #1e8449; font-weight: 600; font-size: 0.95em; margin-top: 2px; }
         .setup-feedback:empty { display: none; }
         .setup-feedback {
             align-self: stretch; text-align: left;
@@ -1291,6 +1297,9 @@
                     <!-- Right of the = sign: Verify at the top of the track; after a right setup, the size check and both answer boxes -->
                     <div class="s2-side">
                         <div id="answer-panel">
+                        <div id="verified-msg" class="verified-msg" aria-live="polite"></div>
+                        <div id="answer-prompt" class="answer-prompt" aria-live="polite"></div>
+                        <div class="answer-boxes">
 
                         <div class="result-row">
                             <label class="result-label">Calculated (Scientific):</label>
@@ -1306,6 +1315,7 @@
                                 <input type="text" id="ans-dec" class="answer-input" placeholder="e.g. 150000">
                                 <span class="final-unit-label target-unit-display"></span>
                             </div>
+                        </div>
                         </div>
                         </div>
                     </div>
@@ -1467,6 +1477,8 @@
         function setupChanged() {
             if (currentSolution === null) return;
             currentSolution = null;
+            document.getElementById('verified-msg').textContent = '';
+            document.getElementById('answer-prompt').textContent = '';
             const fb = document.getElementById('setup-feedback');
             fb.textContent = 'You changed the setup. Tap Verify Setup & Signs again.';
             fb.style.color = '#7d6608';
@@ -1568,6 +1580,9 @@
             });
             document.getElementById('setup-feedback').textContent = '';
             document.getElementById('check-status').textContent = '';
+            document.getElementById('verified-msg').textContent = '';
+            document.getElementById('answer-prompt').textContent = '';
+            document.getElementById('ans-dec').closest('.result-row').classList.add('hid');
             const dg = document.getElementById('diagnosis'); if (dg) { dg.style.display = 'none'; dg.innerHTML = ''; }
             document.querySelectorAll('input[name=conf]').forEach(r => { r.checked = false; });
             const cb = document.getElementById('confidence-box'); if (cb) cb.classList.remove('need');
@@ -1673,6 +1688,20 @@
             setupUnitCancellation();
             setupNormalizers();
         }
+
+        // One form at a time: scientific first, the decimal box after a scientific answer is typed
+        function ttAnswerStep() {
+            const sci = document.getElementById('ans-sci'), dec = document.getElementById('ans-dec');
+            const decRow = dec.closest('.result-row'), p = document.getElementById('answer-prompt');
+            const verified = document.getElementById('s2-row').classList.contains('verified') || currentSolution !== null;
+            if (!verified) { p.textContent = ''; return; }
+            const haveSci = sci.value.trim() !== '';
+            decRow.classList.toggle('hid', !haveSci && dec.value.trim() === '');
+            p.textContent = decRow.classList.contains('hid')
+                ? 'Now calculate the answer and enter it in scientific form.'
+                : 'Now enter the same answer in decimal form.';
+        }
+        document.addEventListener('input', e => { if (e.target.id === 'ans-sci' || e.target.id === 'ans-dec') ttAnswerStep(); });
 
         // --- CALCULATE & VERIFY SETUP ---
         function calculateSetup() {
@@ -1794,7 +1823,9 @@
             // 4. The setup is right: the answer comes from the real prefixes (not shown until the student checks)
             currentSolution = trueAnswer;
 
-            feedback.textContent = `✅ Setup & signs verified! Now calculate the answer and enter it in both forms.`;
+            feedback.textContent = '';
+            document.getElementById('verified-msg').textContent = '✅ Setup & signs verified!';
+            ttAnswerStep();
             feedback.style.color = "#27ae60";
         }
 
