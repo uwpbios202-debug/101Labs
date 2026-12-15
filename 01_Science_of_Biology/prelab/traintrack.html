@@ -596,9 +596,10 @@
 
         .check-row { display: flex; margin: 10px 0 0; }
         .check-row .btn-check { min-height: 44px; }
+        .check-row[hidden] { display: none; }
         .s2-row { align-self: stretch; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px 24px; }
         .s2-row > .train-track-model { flex: 0 1 auto; width: auto; min-width: 0; }
-        .s2-side { flex: 1 1 200px; max-width: 440px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; text-align: left; }
+        .s2-side { flex: 1 1 100%; max-width: none; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; text-align: left; }
         .verify-row { align-self: stretch; display: flex; margin: 2px 0 0; }
         .verify-row { align-items: center; min-height: 44px; }
         .verify-row .btn-calc { min-height: 44px; white-space: nowrap; margin: 0; }
@@ -617,7 +618,7 @@
         .side-check .confidence { margin: 0; padding: 2px 10px 4px; display: flex; align-items: center; gap: 0 12px; flex-wrap: wrap; }
         .side-check .confidence label { margin-right: 0; font-size: 0.9em; white-space: nowrap; }
         .side-check .check-row { margin: 0; }
-        .s2-side { padding-top: 10px; }
+        .s2-side { padding-top: 4px; }
         #answer-panel { width: 100%; }
         #answer-panel .result-row { margin-top: 8px; }
         .answer-boxes { display: flex; flex-wrap: wrap; gap: 0 18px; align-items: flex-start; }
@@ -650,7 +651,11 @@
             color: #2c3e50;
             margin-left: 10px;
             min-width: 180px;
+            flex-wrap: wrap;
         }
+        .answer-display-dec { flex-basis: 100%; text-align: center; font-size: 0.85em; font-weight: 600; margin-top: 4px; }
+        .answer-display-dec:empty { display: none; }
+        .s2-row.done #answer-panel { display: none; }
 
         .answer-display-value {
             margin-right: 5px;
@@ -1302,6 +1307,7 @@
                         <span class="base-ten"> × 10<sup id="step2-answer-exponent"
                                 class="answer-display-exponent"></sup></span>
                         <span id="step2-answer-unit" class="answer-display-unit"></span>
+                        <span id="step2-answer-dec" class="answer-display-dec"></span>
                     </div>
                         <div id="answer-panel">
                         <div id="answer-prompt" class="answer-prompt" aria-live="polite"></div>
@@ -1323,6 +1329,7 @@
                             </div>
                         </div>
                         </div>
+                        <div class="check-row" id="check-row" hidden><button class="btn-check" onclick="checkStudentAnswer()">Check Final Answer</button></div>
                         </div>
                 </div>
                     <!-- Right of the = sign: Verify at the top of the track; after a right setup, the size check and both answer boxes -->
@@ -1333,8 +1340,6 @@
                         <label><input type="radio" name="conf" value="sure"> Sure it is right</label>
                         <label><input type="radio" name="conf" value="unsure"> Not sure</label>
                         </fieldset>
-                        <!-- Check comes last: after the size check, both answers and "how sure are you?" -->
-                        <div class="check-row"><button class="btn-check" onclick="checkStudentAnswer()">Check Final Answer</button></div>
                         </div>
                     </div>
                 </div>
@@ -1593,7 +1598,7 @@
             document.getElementById('check-status').textContent = '';
             document.getElementById('verified-msg').textContent = '';
             document.getElementById('answer-prompt').textContent = '';
-            document.getElementById('ans-dec').closest('.result-row').classList.add('hid'); document.getElementById('side-check').hidden = true;
+            document.getElementById('ans-dec').closest('.result-row').classList.add('hid'); document.getElementById('side-check').hidden = true; document.getElementById('check-row').hidden = true; document.getElementById('s2-row').classList.remove('done');
             const dg = document.getElementById('diagnosis'); if (dg) { dg.style.display = 'none'; dg.innerHTML = ''; }
             document.querySelectorAll('input[name=conf]').forEach(r => { r.checked = false; });
             const cb = document.getElementById('confidence-box'); if (cb) cb.classList.remove('need');
@@ -1707,11 +1712,12 @@
             const verified = document.getElementById('s2-row').classList.contains('verified') || currentSolution !== null;
             if (!verified) { p.textContent = ''; return; }
             const haveSci = sci.value.trim() !== '';
-            document.getElementById('side-check').hidden = !(haveSci && dec.value.trim() !== '');
+            const both = haveSci && dec.value.trim() !== '';
+            document.getElementById('side-check').hidden = !both; document.getElementById('check-row').hidden = !both;
             decRow.classList.toggle('hid', !haveSci && dec.value.trim() === '');
             p.textContent = decRow.classList.contains('hid')
                 ? '1 of 2: Calculate.'
-                : '2 of 2: Write the same number again, with no power of ten.';
+                : '';
         }
         document.addEventListener('input', e => { if (e.target.id === 'ans-sci' || e.target.id === 'ans-dec') ttAnswerStep(); });
 
@@ -1900,6 +1906,7 @@
             step2AnswerValue.textContent = coeff;
             step2AnswerExponent.textContent = exponent;
             step2AnswerUnit.textContent = targetUnit;
+            document.getElementById('step2-answer-dec').textContent = '= ' + parseFloat(currentSolution.toPrecision(12)).toLocaleString('en-US', { maximumFractionDigits: 20 }) + ' ' + targetUnit;
 
             // Show the answer box (a measurement: only once it is right, because the same problem is tried again)
             if (!measured) step2AnswerBox.style.display = 'flex';
@@ -1940,6 +1947,7 @@
 
             // Diagnose the miss, record the result, update the mastery meter (first check of each problem only)
             const allOk = sciOk && decOk;
+            document.getElementById('s2-row').classList.toggle('done', allOk);
             const primary = parseAnswer(sciOk ? decInput.value : sciInput.value);   // the box that is wrong
             const diag = window.BIOS101Mastery
                 ? BIOS101Mastery.classify({ value: primary, sciOk: sciOk, decOk: decOk, startVal: currentProblem.startVal, startExp: currentProblem.startExp, endExp: currentProblem.endExp, truth: currentSolution })
@@ -2228,7 +2236,7 @@
                     : 'Check your top track: start with ' + S + ' (from the problem). The unit you want goes on top: ' + E + '.';
                 document.querySelectorAll('.train-track-model input.flash').forEach(function (e) { e.classList.remove('flash'); });
                 pt.classList.remove('pulse'); void pt.offsetWidth; pt.classList.add('pulse');
-                if (row2) row2.classList.remove('verified');
+                if (row2) row2.classList.remove('verified', 'done');
                 placeVerify();
                 arrow();
             }
