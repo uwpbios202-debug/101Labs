@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Instructors | BIOS101 Labs</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; font: 17px/1.45 "Open Sans", "Segoe UI", system-ui, sans-serif; color: #2b2b27; background: #F3F2EE; }
+main { max-width: 860px; margin: 0 auto; padding: 12px 14px 48px; }
+p { margin: 0 0 8px; }
+h1 { margin: 0 0 4px; color: #016836; font-size: 1.8rem; line-height: 1.2; }
+h2 { margin: 0 0 8px; font-size: 1.25rem; }
+a { color: #00502f; }
+.kicker { margin: 0; font-weight: 700; color: #54534A; }
+.card { margin: 16px 0; padding: 16px; background: #fff; border: 1px solid #D1D3D4; border-radius: 8px; }
+.card.key { border-left: 6px solid #FFB71B; }
+.muted { color: #54534A; font-size: .93rem; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 16px; border: 2px solid #016836; border-radius: 8px; background: #fff; color: #016836; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
+.btn.solid { background: #016836; color: #fff; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.share { flex: 1 1 260px; min-height: 44px; padding: 8px 10px; border: 2px solid #bdc3c7; border-radius: 8px; font: inherit; font-size: .95rem; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: .93rem; }
+th, td { padding: 8px 6px; border-bottom: 1px solid #e3e3e3; text-align: left; vertical-align: top; }
+th { background: #f2f2f2; }
+td a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; }
+.tag { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: .8rem; font-weight: 700; white-space: nowrap; }
+.tag.ready { background: #e6f4ea; color: #00502f; }
+.tag.building { background: #fff3cd; color: #7a5b00; }
+.tag.soon { background: #eee; color: #555; }
+.opt { color: #7a5b00; font-weight: 700; }
+ul.plain { margin: 0; padding-left: 20px; }
+ul.plain li { margin: 4px 0; }
+a:focus-visible, button:focus-visible { outline: 3px solid #C65C2D; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <p class="kicker">BIOS101 Labs · Instructors</p>
+  <h1>Instructor page</h1>
+  <p>How the site is built, where students start and how to see their progress.</p>
+
+  <section class="card key" aria-labelledby="h-share">
+    <h2 id="h-share">1. Send students here</h2>
+    <p>One link for students. It shows their next step.</p>
+    <div class="row">
+      <input class="share" id="share" readonly aria-label="Student start link" value="https://uwpbios202-debug.github.io/101Labs/student/">
+      <button type="button" class="btn solid" id="copy">Copy link</button>
+      <a class="btn" href="/101Labs/student/index.html">See it</a>
+    </div>
+    <p class="muted" id="copied" role="status"></p>
+  </section>
+
+  <section class="card" aria-labelledby="h-class">
+    <h2 id="h-class">2. Class progress</h2>
+    <p>Where the class is stuck, built from the problems students check while signed in.<br>
+      Mastery = 8 of the last 10 correct, on at least 2 different days.</p>
+    <p class="muted">Sign in with an instructor email first. Practice only: nothing here is graded.</p>
+    <div class="row">
+      <a class="btn solid" href="/101Labs/account/instructor.html">Open the class view</a>
+      <a class="btn" href="/101Labs/account/index.html">Sign in</a>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h-metric">
+    <h2 id="h-metric">3. Metric Path (used in every lab)</h2>
+    <p>One front door for metric conversion: <a href="/101Labs/metric/index.html">the Metric Path</a>.
+      Each metric page shows "Step N of 6" and a Next button. Check marks fill in from the students' own practice.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Step</th><th>Page</th><th>Done when</th></tr></thead>
+      <tbody id="steps"></tbody>
+    </table></div>
+    <p class="muted">"Done when" counts right answers saved on the student's device, or in their account when signed in.</p>
+  </section>
+
+  <section class="card" aria-labelledby="h-labs">
+    <h2 id="h-labs">4. The labs</h2>
+    <p>Every lab has the same 4 parts: <b>Pre-Lab</b> (before lab), <b>In-Lab</b> (during), <b>Post-Lab</b> (after) and <b>Optional</b> (extra).</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Lab</th><th>Status</th><th>Parts</th></tr></thead>
+      <tbody id="labs"><tr><td colspan="3" class="muted">Loading…</td></tr></tbody>
+    </table></div>
+    <p class="muted">Ready = students can use all of it. In progress = pages are still being filled from the lab manual.</p>
+  </section>
+
+  <section class="card" aria-labelledby="h-save">
+    <h2 id="h-save">5. How saving works</h2>
+    <ul class="plain">
+      <li>Practice works without signing in. It is then saved on that device only.</li>
+      <li>Students on the class list sign in with their school email. They get an emailed link, no password.</li>
+      <li>The link works for 30 minutes. They stay signed in on that device until the end of the term (June 13, 2027).</li>
+    </ul>
+  </section>
+
+  <section class="card" aria-labelledby="h-more">
+    <h2 id="h-more">6. Other resources</h2>
+    <ul class="plain">
+      <li><a href="/101Labs/LabManual/index.html">Lab Manual topics</a></li>
+      <li><a href="/101Labs/bios101-learning/index.html">Metacognition (learn how you learn)</a></li>
+      <li><a href="/101Labs/index.html">Home page</a></li>
+    </ul>
+  </section>
+</main>
+<script src="/101Labs/shared/metric-path.js"></script>
+<script>
+(function () {
+  var BASE = '/101Labs/', esc = function (x) { return String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); };
+  var SLOT = { prelab: ['Pre-Lab', 'prelab/prelab.html'], during_lab: ['In-Lab', 'during_lab/in-lab.html'], postlab: ['Post-Lab', 'postlab/postlab.html'], advanced: ['Optional', 'advanced/optional.html'] };
+  var enc = function (f) { return f.split('/').map(encodeURIComponent).join('/'); };
+  var TAG = { ready: 'Ready', building: 'In progress', soon: 'Coming soon' };
+
+  document.getElementById('steps').innerHTML = BIOS101MetricPath.steps.map(function (s, i) {
+    return '<tr><td>' + (i + 1) + (s.optional ? ' <span class="opt">optional</span>' : '') + '</td><td><a href="' + s.page + '">' + esc(s.name) + '</a></td><td>' + esc(s.goal) + '</td></tr>';
+  }).join('');
+
+  fetch(BASE + 'shared/labs.json').then(function (r) { return r.json(); }).then(function (labs) {
+    document.getElementById('labs').innerHTML = labs.filter(function (l) { return l.n !== '0'; }).map(function (l) {
+      var parts = (l.links || []).map(function (k) {
+        return typeof k === 'string' ? '<a href="' + BASE + enc(l.folder) + '/' + SLOT[k][1] + '">' + SLOT[k][0] + '</a>' : '<a href="' + BASE + enc(k.href) + '">' + esc(k.label) + '</a>';
+      }).join(' · ');
+      return '<tr><td><a href="' + BASE + enc(l.folder) + '/index.html">' + esc(l.n) + '. ' + esc(l.title) + '</a></td><td><span class="tag ' + l.status + '">' + TAG[l.status] + '</span></td><td>' + parts + '</td></tr>';
+    }).join('');
+  });
+
+  document.getElementById('copy').addEventListener('click', function () {
+    var box = document.getElementById('share'), msg = document.getElementById('copied');
+    var ok = function () { msg.textContent = 'Copied. Paste it in Canvas or an email.'; };
+    if (navigator.clipboard) navigator.clipboard.writeText(box.value).then(ok, function () { box.select(); msg.textContent = 'Press Ctrl+C to copy.'; });
+    else { box.select(); msg.textContent = 'Press Ctrl+C to copy.'; }
+  });
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>

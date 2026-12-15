@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Start here | BIOS101 Labs</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; font: 17px/1.45 "Open Sans", "Segoe UI", system-ui, sans-serif; color: #2b2b27; background: #F3F2EE; }
+main { max-width: 640px; margin: 0 auto; padding: 12px 14px 48px; }
+p { margin: 0 0 8px; }
+h1 { margin: 0 0 4px; color: #016836; font-size: 1.8rem; line-height: 1.2; }
+h2 { margin: 0 0 6px; font-size: 1.25rem; line-height: 1.3; }
+a { color: #00502f; }
+.kicker { margin: 0; font-weight: 700; color: #54534A; }
+.next { margin: 14px 0 24px; padding: 16px; background: #fff; border: 1px solid #D1D3D4; border-left: 6px solid #FFB71B; border-radius: 8px; }
+.label { margin: 0 0 2px; color: #54534A; font-size: .95rem; }
+.go { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 56px; margin-top: 12px; padding: 8px 16px; border-radius: 8px; background: #016836; color: #fff; font-size: 1.2rem; font-weight: 700; text-decoration: none; }
+.step { margin: 0 0 18px; padding: 14px 16px; background: #fff; border: 1px solid #D1D3D4; border-radius: 8px; }
+.step h2 { display: flex; align-items: center; gap: 10px; }
+.num { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #016836; color: #fff; font-size: 1rem; }
+.muted { color: #54534A; font-size: .95rem; }
+.bar { height: 10px; margin: 6px 0 4px; background: #e1dfd6; border-radius: 5px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: #016836; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 16px; border: 2px solid #016836; border-radius: 8px; color: #016836; font-weight: 700; text-decoration: none; }
+.btn.solid { background: #016836; color: #fff; }
+.labs { list-style: none; margin: 8px 0 0; padding: 0; }
+.labs > li { padding: 10px 0; border-top: 1px solid #D1D3D4; }
+.labs .t { display: flex; align-items: center; min-height: 44px; font-weight: 700; color: #2b2b27; text-decoration: none; }
+.parts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 4px; }
+.parts a { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 4px 6px; border: 1px solid #b9d8c5; border-radius: 8px; background: #e6f4ea; color: #00502f; font-weight: 600; text-decoration: none; text-align: center; }
+details summary { display: flex; align-items: center; min-height: 44px; color: #016836; font-weight: 600; cursor: pointer; }
+details summary::after { content: "+"; margin-left: 10px; font-size: 1.3rem; }
+details[open] summary::after { content: "−"; }
+.rhythm { list-style: none; margin: 6px 0 0; padding: 0; }
+.rhythm li { padding: 8px 0; border-top: 1px solid #eee; }
+.rhythm b { color: #016836; }
+.foot { margin-top: 24px; color: #54534A; font-size: .9rem; }
+.foot a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid #C65C2D; outline-offset: 2px; }
+@media (min-width: 560px) { .parts { grid-template-columns: repeat(4, 1fr); } }
+</style>
+</head>
+<body>
+<main>
+  <p class="kicker">BIOS101 Labs · Students</p>
+  <h1>Start here</h1>
+  <p>Three steps. Do them in order.</p>
+
+  <section class="next" id="next" aria-live="polite"><p class="label">Your next step</p><h2>Loading…</h2></section>
+
+  <section class="step" aria-labelledby="s1">
+    <h2 id="s1"><span class="num">1</span>Metric Path</h2>
+    <p>Metric conversion is used in every lab.<br>Learn it once, here.</p>
+    <div class="bar" aria-hidden="true"><i id="mbar" style="width:0"></i></div>
+    <p class="muted" id="mcount"></p>
+    <a class="btn solid" href="/101Labs/metric/index.html">Open the Metric Path →</a>
+  </section>
+
+  <section class="step" aria-labelledby="s2">
+    <h2 id="s2"><span class="num">2</span>This week's lab</h2>
+    <p>Pick your lab. Every lab has the same 4 parts.</p>
+    <ul class="rhythm">
+      <li><b>Pre-Lab:</b> before lab. Learn the words and the plan.</li>
+      <li><b>In-Lab:</b> during lab. Follow the steps and record your data.</li>
+      <li><b>Post-Lab:</b> after lab. Check what you learned.</li>
+      <li><b>Optional:</b> extra practice, if you want more.</li>
+    </ul>
+    <ul class="labs" id="labs"><li class="muted">Loading the labs…</li></ul>
+    <details id="soon-box" hidden><summary>Labs still being built</summary><ul class="labs" id="soon"></ul></details>
+  </section>
+
+  <section class="step" aria-labelledby="s3">
+    <h2 id="s3"><span class="num">3</span>Save your progress</h2>
+    <p id="who">Practice works without signing in.<br>It is saved on this device only.</p>
+    <a class="btn" id="acct" href="/101Labs/account/index.html">Sign in with your school email</a>
+  </section>
+
+  <details>
+    <summary>Learn how you learn (optional)</summary>
+    <p>Short experiments on studying: spacing, recall and more.</p>
+    <a class="btn" href="/101Labs/bios101-learning/index.html">Open Metacognition</a>
+  </details>
+
+  <p class="foot">Instructor? <a href="/101Labs/instructor/index.html">Instructor page</a></p>
+</main>
+<script src="/101Labs/shared/bios101-account.js"></script>
+<script src="/101Labs/shared/bios101-mastery.js"></script>
+<script src="/101Labs/shared/metric-path.js"></script>
+<script>
+(function () {
+  var BASE = '/101Labs/', MP = window.BIOS101MetricPath;
+  var SLOT = { prelab: ['Pre-Lab', 'prelab/prelab.html'], during_lab: ['In-Lab', 'during_lab/in-lab.html'], postlab: ['Post-Lab', 'postlab/postlab.html'], advanced: ['Optional', 'advanced/optional.html'] };
+  var enc = function (f) { return f.split('/').map(encodeURIComponent).join('/'); };
+  var esc = function (x) { return String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); };
+  function part(l, k) {
+    return typeof k === 'string' ? '<a href="' + BASE + enc(l.folder) + '/' + SLOT[k][1] + '">' + SLOT[k][0] + '</a>'
+                                 : '<a href="' + BASE + enc(k.href) + '">' + esc(k.label) + '</a>';
+  }
+  function labRow(l) {
+    return '<li><a class="t" href="' + BASE + enc(l.folder) + '/index.html">Lab ' + esc(l.n) + ': ' + esc(l.title) + '</a>' +
+      '<div class="parts">' + (l.links || []).map(function (k) { return part(l, k); }).join('') + '</div></li>';
+  }
+
+  function drawMetric() {
+    var req = MP.required, done = req.filter(MP.isDone).length, nx = MP.next(), box = document.getElementById('next');
+    document.getElementById('mbar').style.width = Math.round(100 * done / req.length) + '%';
+    document.getElementById('mcount').textContent = done + ' of ' + req.length + ' required steps done';
+    if (nx && !nx.optional) {
+      var i = MP.steps.indexOf(nx) + 1;
+      box.innerHTML = '<p class="label">Your next step</p><h2>Metric Path, step ' + i + ': ' + esc(nx.name) + '</h2><p>' + esc(nx.what) + '</p>' +
+        '<a class="go" href="' + nx.page + '">' + (done ? 'Continue' : 'Start') + ' →</a>';
+    } else {
+      box.innerHTML = '<p class="label">✓ Metric Path done</p><h2>Go to this week\'s lab</h2><p>Open its Pre-Lab before you come to lab.</p>' +
+        '<a class="go" href="#s2">Pick your lab ↓</a>';
+    }
+  }
+  drawMetric();
+  addEventListener('pageshow', function (e) { if (e.persisted) drawMetric(); });
+
+  fetch(BASE + 'shared/labs.json').then(function (r) { return r.json(); }).then(function (labs) {
+    var course = labs.filter(function (l) { return l.n !== '0'; });
+    var ready = course.filter(function (l) { return l.status === 'ready'; }), soon = course.filter(function (l) { return l.status !== 'ready'; });
+    document.getElementById('labs').innerHTML = ready.map(labRow).join('');
+    if (soon.length) { document.getElementById('soon').innerHTML = soon.map(labRow).join(''); document.getElementById('soon-box').hidden = false; }
+  }).catch(function () { document.getElementById('labs').innerHTML = '<li><a class="t" href="' + BASE + 'index.html#labs">See all labs</a></li>'; });
+
+  if (window.BIOS101 && BIOS101.configured() && BIOS101.getSession()) {
+    var s = BIOS101.getSession();
+    document.getElementById('who').textContent = 'Signed in' + (s.name ? ' as ' + s.name : '') + '. Your practice is saved to your account.';
+    document.getElementById('acct').textContent = 'My progress';
+    var jobs = [['metric-games', 'words'], ['traintrack', 'easy'], ['traintrack', 'medium']];
+    Promise.all(jobs.map(function (j) { return BIOS101Mastery.loadRemote(j[0], j[1]); })).then(drawMetric, function () {});
+  }
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>

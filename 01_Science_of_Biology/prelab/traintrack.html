@@ -1368,6 +1368,14 @@
         function syncMastery() { if (!window.BIOS101Mastery) return Promise.resolve(); const lv = currentDifficulty; return BIOS101Mastery.loadRemote('traintrack', lv).then(() => { if (lv === currentDifficulty) drawMastery(); }); }
         window.onload = function () {
             if (measured) showMeasured();
+            // traintrack.html?level=2 opens on Level 2 (problems and video); ?level=1 on Level 1
+            else {
+                const startLevel = new URLSearchParams(location.search).get('level');
+                if (startLevel === '1' || startLevel === '2') {
+                    document.getElementById('difficulty-selector').value = startLevel === '2' ? 'medium' : 'easy';
+                    if (typeof showHowto === 'function') showHowto(Number(startLevel));
+                }
+            }
             generateProblem();
             drawMastery();
             syncMastery();
@@ -2033,6 +2041,7 @@
     </script>
     <script src="../../shared/bios101-account.js"></script>
 <script src="/101Labs/shared/bios-nav.js"></script>
+<script src="/101Labs/shared/metric-path.js"></script>
 </body>
 
 </html>

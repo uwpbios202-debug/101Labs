@@ -397,6 +397,148 @@
             }
         }
 
+        /* Header */
+        .page-head {
+            padding: 16px 20px;
+            text-align: center;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            min-height: 44px;
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            float: left;
+        }
+
+        .page-head h1 {
+            clear: both;
+            color: var(--primary);
+        }
+
+        .optional-note a {
+            display: inline-flex;
+            align-items: center;
+            min-height: 44px;
+            font-weight: 700;
+            color: #1a5fb4;
+        }
+
+        .optional-note {
+            max-width: 520px;
+            margin: 12px auto 0;
+            padding: 10px 14px;
+            background: #fff8e1;
+            border-left: 4px solid #f39c12;
+            border-radius: 5px;
+            text-align: left;
+        }
+
+        /* Fingers need 44 px */
+        .container button,
+        .container input,
+        .container select {
+            min-height: 44px;
+            font-size: 16px;
+        }
+
+        .view-toggle,
+        .search-filter {
+            flex-wrap: wrap;
+        }
+
+        .conversion-step {
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        /* 12-word mnemonic table */
+        .mnemonic-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0 15px;
+            background: white;
+        }
+
+        .mnemonic-table th,
+        .mnemonic-table td {
+            padding: 6px 8px;
+            border-bottom: 1px solid #eee;
+            text-align: left;
+        }
+
+        .mnemonic-table td:first-child {
+            font-weight: bold;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 6px;
+            }
+
+            h1 {
+                font-size: 1.6rem;
+            }
+
+            .main-content,
+            .page-head,
+            .example-section {
+                padding: 12px;
+            }
+
+            .controls {
+                padding: 12px;
+            }
+
+            .chart-container,
+            .info-panel {
+                min-width: 0;
+                width: 100%;
+            }
+
+            .info-panel,
+            .interactive-tool,
+            .memory-aid {
+                padding: 12px;
+            }
+
+            /* Example column moves to Prefix Details (tap a row) */
+            .chart th:nth-child(5),
+            .chart td:nth-child(5) {
+                display: none;
+            }
+
+            .chart th,
+            .chart td {
+                padding: 10px 6px;
+            }
+
+            .decimal {
+                word-break: break-all;
+            }
+
+            .search-filter input,
+            .search-filter select {
+                flex: 1 1 100%;
+            }
+
+            .converter input,
+            .converter select {
+                min-width: 0;
+                flex: 1 1 40%;
+            }
+
+            .converter button {
+                flex: 1 1 100%;
+            }
+
+            .train-track {
+                padding: 10px 4px;
+            }
+        }
+
         @media print {
             .no-print {
                 display: none;
@@ -514,15 +656,13 @@
   </div>
 </nav>
     <div class="container">
-        <header>
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-                <a href="prelab.html" style="color:black; text-decoration:none;">← Back to Hub</a>
-                <h1 style="margin: 0; position: absolute; left: 50%; transform: translateX(-50%);">Interactive Metric
-                    Prefix Chart</h1>
-                <div></div>
-            </div>
-            <p class="subtitle">Master metric prefixes from Giga to Pico with this comprehensive, multi-modal learning
-                tool</p>
+        <header class="page-head">
+            <a href="prelab.html" class="back-link">← Back to Pre-Lab</a>
+            <h1>Interactive Metric Prefix Chart</h1>
+            <p class="optional-note"><strong>Optional: MCAT level.</strong><br>
+                Finish Train Track <a href="traintrack.html?level=1">Level 1</a> and
+                <a href="traintrack.html?level=2">Level 2</a> first.<br>
+                They are the stepping stones to these harder conversions.</p>
         </header>
 
         <div class="controls no-print">
@@ -623,12 +763,29 @@
                     <h3>Memory Aid</h3>
                     <p>Remember the order of prefixes with this mnemonic:</p>
                     <div class="mnemonic" id="mnemonicText">
-                        "Great Giants Make Kings But Dwarfs Can't Make Mushrooms Naturally Perfect"
+                        "Giant Monkeys Keep Hiding Dates Beneath Dusty Cupboards; Mice Might Nibble Pieces"
                     </div>
-                    <p><strong>G</strong>iga, <strong>M</strong>ega, <strong>K</strong>ilo,
-                        <strong>B</strong>ase, <strong>D</strong>eci, <strong>C</strong>enti, <strong>M</strong>illi,
-                        <strong>M</strong>icro, <strong>N</strong>ano, <strong>P</strong>ico
-                    </p>
+                    <p>One word for each of the 12 prefixes, biggest to smallest.<br>
+                        Two letters repeat (D and M), so use the table.</p>
+                    <table class="mnemonic-table">
+                        <thead>
+                            <tr><th>Word</th><th>Prefix</th><th>Power</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Giant</td><td>Giga (G)</td><td>10<sup>9</sup></td></tr>
+                            <tr><td>Monkeys</td><td>Mega (M)</td><td>10<sup>6</sup></td></tr>
+                            <tr><td>Keep</td><td>Kilo (k)</td><td>10<sup>3</sup></td></tr>
+                            <tr><td>Hiding</td><td>Hecto (h)</td><td>10<sup>2</sup></td></tr>
+                            <tr><td>Dates</td><td>Deka (da)</td><td>10<sup>1</sup></td></tr>
+                            <tr><td>Beneath</td><td>Base</td><td>10<sup>0</sup></td></tr>
+                            <tr><td>Dusty</td><td>Deci (d)</td><td>10<sup>-1</sup></td></tr>
+                            <tr><td>Cupboards</td><td>Centi (c)</td><td>10<sup>-2</sup></td></tr>
+                            <tr><td>Mice</td><td>Milli (m)</td><td>10<sup>-3</sup></td></tr>
+                            <tr><td>Might</td><td>Micro (μ)</td><td>10<sup>-6</sup></td></tr>
+                            <tr><td>Nibble</td><td>Nano (n)</td><td>10<sup>-9</sup></td></tr>
+                            <tr><td>Pieces</td><td>Pico (p)</td><td>10<sup>-12</sup></td></tr>
+                        </tbody>
+                    </table>
                     <button id="customMnemonicBtn">Create Your Own Mnemonic</button>
                 </div>
             </div>
@@ -768,10 +925,19 @@
             }
         }
 
+        // value × 10^shift written as "a × 10ⁿ" with 1 ≤ a < 10 (no floating-point noise)
+        function toExponential(value, shift) {
+            if (value === 0) return '0';
+            const sign = value < 0 ? '-' : '';
+            const parts = Math.abs(value).toExponential().split('e');
+            const digits = parseFloat(parseFloat(parts[0]).toPrecision(10));
+            return `${sign}${digits} × 10${formatPower(parseInt(parts[1], 10) + shift)}`;
+        }
+
         // Show prefix details
         function showPrefixDetails(prefix) {
             prefixDetails.innerHTML = `
-                <h4>${prefix.name} (${prefix.symbol})</h4>
+                <h4>${prefix.symbol ? `${prefix.name} (${prefix.symbol})` : prefix.name}</h4>
                 <p><strong>Power of 10:</strong> 10${formatPower(prefix.power)}</p>
                 <p><strong>Decimal:</strong> ${prefix.decimal}</p>
                 <p><strong>Example:</strong> ${prefix.example}</p>
@@ -783,12 +949,12 @@
         function getMCATContext(prefix) {
             const contexts = {
                 "Giga": "Genome sizes (e.g., human genome ~3 Gb)",
-                "Mega": "Enzyme concentrations, DNA lengths",
-                "Kilo": "Molecular weights (kDa), solution concentrations",
+                "Mega": "DNA lengths (megabases, Mb)",
+                "Kilo": "Molecular weights (kDa), doses per body mass (mg/kg)",
                 "Hecto": "Rarely used in MCAT contexts",
                 "Deka": "Rarely used in MCAT contexts",
                 "Base": "Standard units (meters, grams, liters)",
-                "Deci": "Blood pressure (mmHg), but not common in chemistry",
+                "Deci": "Blood test results per deciliter (e.g., mg/dL glucose), but not common in chemistry",
                 "Centi": "Centimeters for anatomical measurements",
                 "Milli": "Very common: milligrams, milliliters, millimolar (mM)",
                 "Micro": "Extremely common: micrometers (cell size), micrograms, micromolar (μM), microscope measurements",
@@ -804,7 +970,7 @@
             prefixes.forEach(prefix => {
                 const optionFrom = document.createElement('option');
                 optionFrom.value = prefix.power;
-                optionFrom.textContent = `${prefix.name} (${prefix.symbol})`;
+                optionFrom.textContent = prefix.symbol ? `${prefix.name} (${prefix.symbol})` : prefix.name;
 
                 const optionTo = optionFrom.cloneNode(true);
 
@@ -845,15 +1011,15 @@
             const step = document.createElement('div');
             step.className = 'conversion-step';
 
-            // Create the train track visualization
+            // Create the train track visualization (exponential form, never 1e-9)
             let trackHTML = `
                 <div>${value} ${fromPrefix.symbol}${unit}</div>
                 <div class="fraction">
                     <div class="numerator">1 ${toPrefix.symbol}${unit}</div>
-                    <div class="denominator">${Math.pow(10, toPower - fromPower)} ${fromPrefix.symbol}${unit}</div>
+                    <div class="denominator">10${formatPower(toPower - fromPower)} ${fromPrefix.symbol}${unit}</div>
                 </div>
                 <div class="equals">=</div>
-                <div>${result} ${toPrefix.symbol}${unit}</div>
+                <div>${toExponential(value, powerDifference)} ${toPrefix.symbol}${unit}</div>
             `;
 
             step.innerHTML = trackHTML;
@@ -861,7 +1027,7 @@
 
             // Show the result
             conversionResult.innerHTML = `
-                ${value} ${fromPrefix.symbol}${unit} = <span style="color: var(--accent);">${result}</span> ${toPrefix.symbol}${unit}
+                ${value} ${fromPrefix.symbol}${unit} = <span style="color: var(--accent);">${toExponential(value, powerDifference)}</span> ${toPrefix.symbol}${unit}
             `;
             conversionResult.style.display = "block";
             conversionResult.style.backgroundColor = "#e8f5e9";
@@ -965,7 +1131,7 @@
 
         // Custom mnemonic functionality
         function createCustomMnemonic() {
-            const customMnemonic = prompt("Create your own mnemonic for the metric prefixes (Giga, Mega, Kilo, Base, Deci, Centi, Milli, Micro, Nano, Pico):");
+            const customMnemonic = prompt("Create your own mnemonic for the metric prefixes (Giga, Mega, Kilo, Hecto, Deka, Base, Deci, Centi, Milli, Micro, Nano, Pico):");
             if (customMnemonic) {
                 document.getElementById('mnemonicText').textContent = `"${customMnemonic}"`;
             }
@@ -985,6 +1151,7 @@
         init();
     </script>
 <script src="/101Labs/shared/bios-nav.js"></script>
+<script src="/101Labs/shared/metric-path.js"></script>
 </body>
 
 </html>
