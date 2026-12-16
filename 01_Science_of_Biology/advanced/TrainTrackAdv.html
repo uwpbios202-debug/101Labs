@@ -6,14 +6,12 @@
 <style>
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; padding: 12px; background: #f4f7f9; color: #2c3e50; font: 17px/1.45 'Segoe UI', system-ui, sans-serif; }
-.wrap { max-width: 720px; margin: 0 auto; }
-.back { display: inline-flex; align-items: center; min-height: 44px; color: #016836; }
-h1 { font-size: 1.35em; line-height: 1.25; margin: 0 0 4px; }
-.first { margin: 0 0 12px; }
+.wrap { max-width: 900px; margin: 0 auto; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 a { color: #016836; }
 button, input, select { font: inherit; }
 .card { background: #fff; border: 1px solid #d5dbe0; border-radius: 12px; padding: 12px; margin: 0 0 12px; }
-.lab { margin: 0 0 8px; font-size: .95em; font-weight: 700; color: #a04000; }
+.lab { margin: 12px 0 6px; font-size: .9em; font-weight: 700; color: #a04000; text-transform: uppercase; letter-spacing: 1px; }
 .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0 0 8px; }
 .seg.two { grid-template-columns: 1fr 1fr; }
 .seg button { min-height: 48px; padding: 6px 4px; border: 2px solid #016836; border-radius: 10px; background: #fff; color: #016836; font-weight: 700; line-height: 1.2; cursor: pointer; }
@@ -27,12 +25,12 @@ details.drop { margin: 0 0 8px; background: #fff; border: 1px solid #d5dbe0; bor
 details.drop summary { min-height: 48px; padding: 12px 14px; background: #2c3e50; color: #fff; font-weight: 700; cursor: pointer; }
 details.drop .in { padding: 12px 14px; }
 details.drop p { margin: 0 0 8px; }
-details.drop ol { margin: 0 0 8px; padding-left: 24px; }
-details.drop li { margin: 0 0 6px; }
 .tt-top { background: #fff6cc; color: #6b5600; font-weight: 600; padding: 0 4px; border-radius: 4px; }
 .tt-bottom { background: #f3e8f8; color: #7d3c98; font-weight: 600; padding: 0 4px; border-radius: 4px; }
-#problem-text { margin: 0; text-align: center; font-size: 1.25em; font-weight: 400; }
-#read-it { margin: 6px 0 0; text-align: center; font-size: .95em; color: #555; }
+.problem-display { margin: 4px 0 0; padding: 12px; text-align: center; font-size: 1.25em; font-weight: 700; background: #f8f9fa; border: 2px solid #e9ecef; border-radius: 8px; }
+.top-check { margin: 0 0 8px; font-size: .95em; line-height: 1.5; }
+.top-check:empty { display: none; }
+.top-check .s { color: #1f5fa8; font-weight: 700; } .top-check .e { color: #7d3c98; font-weight: 700; }
 
 /* the track: top row yellow, bottom row purple, the line between them */
 .track { display: grid; justify-content: center; margin: 0 0 8px; }
@@ -54,33 +52,170 @@ input.cancel { text-decoration: line-through 3px #c0392b; color: #c0392b; }
 .note:empty { display: none; }
 .note.ok { color: #1e8449; font-weight: 600; } .note.bad { color: #a93226; font-weight: 600; } .note.warn { color: #7d6608; font-weight: 600; }
 #type-tip { margin: 0 0 8px; text-align: center; }
-.first a { display: inline-block; padding: 10px 0; }
 #left { margin: 0 0 8px; text-align: center; }
-#pick-bar { display: none; margin: 0 0 8px; padding: 10px 12px; background: #f4f7f5; border: 1px solid #cfd8dc; border-radius: 10px; }
-#pick-bar.show { display: block; }
-.row { display: flex; flex-wrap: wrap; gap: 8px; }
-.ans { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
-.ans label { flex: 0 0 96px; font-weight: 600; }
-.ans .tu { white-space: nowrap; }
-.ans input { flex: 1 1 auto; min-width: 0; max-width: 220px; height: 48px; padding: 4px 10px; font-size: 16px; border: 2px solid #8a99a5; border-radius: 8px; }
-fieldset { margin: 0 0 10px; padding: 6px 12px 8px; border: 1px solid #d5dbe0; border-radius: 10px; }
-fieldset.need { border: 3px solid #c0392b; }
-fieldset legend { font-weight: 700; }
-fieldset label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-right: 16px; }
+#left:empty { display: none; }
+#pick-bar { display: none; margin: 0 0 8px; padding: 6px 12px 6px 6px; background: #f4f7f5; border: 1px solid #cfd8dc; border-radius: 10px; }
+#pick-bar.show { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+#pick-bar .btn { border: 2px solid #FFD100; border-radius: 999px; }
+#pick-bar .note { margin: 0; flex: 1 1 220px; }
+fieldset { margin: 0; padding: 2px 10px 4px; border: 1px solid #d5dbe0; border-radius: 8px; }
+fieldset.need { border: 3px solid #c0392b; background: #fdecea; }
+fieldset legend { font-size: .9em; font-weight: 700; padding: 0 6px; }
+fieldset label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-right: 12px; font-size: .95em; white-space: nowrap; }
 fieldset input { width: 20px; height: 20px; }
-#diagnosis { display: none; margin-top: 10px; padding: 12px; background: #fff8dc; border: 1px solid #e0c200; border-radius: 10px; }
+#diagnosis { display: none; margin-top: 10px; padding: 10px 14px; background: #fff8e1; border-left: 5px solid #f39c12; border-radius: 6px; font-size: .95em; }
+#diagnosis .btn { margin-top: 8px; }
 #diagnosis ol { padding-left: 22px; margin: 8px 0 0; } #diagnosis li { margin-bottom: 6px; }
 .own { display: grid; grid-template-columns: auto 1fr 1fr; gap: 8px; align-items: center; }
 .own select, .own input { width: 100%; min-height: 46px; font-size: 16px; padding: 4px 8px; border: 2px solid #8a99a5; border-radius: 8px; background: #fff; }
 sup { line-height: 0; }
+
+/* Step 1 to Step 2: the arrow turns green and bounces once Step 1 is right */
+.track-connector { display: flex; flex-direction: column; align-items: center; width: 100%; margin: 4px 0 0; font-size: 2em; line-height: 1; color: #bdc3c7; }
+.track-connector .go-word { display: none; font-size: 14px; font-weight: 700; color: #016836; margin-bottom: 2px; }
+.track-connector.go { color: #016836; }
+.track-connector.go .go-word { display: block; }
+@keyframes tt-drop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(10px); } }
+.track-connector.go:not(.seen) .go-arrow { animation: tt-drop .8s ease-in-out infinite; }
+
+/* Verify: a checklist until Step 2 is done, then the button (centered over the units that are left) and a check mark */
+.verify-row { display: flex; align-items: center; min-height: 44px; margin: 2px 0 4px; }
+.verify-row .btn:not([hidden]) { animation: tt-pop .35s ease-out; white-space: nowrap; }
+@keyframes tt-pop { from { opacity: 0; } to { opacity: 1; } }
+.verify-todo { margin: 0; font-size: 14px; color: #555; line-height: 1.5; }
+.verify-todo:empty { display: none; }
+.verify-todo .d { color: #1e8449; } .verify-todo .n { color: #2c3e50; font-weight: 600; }
+.verified-msg { color: #1e8449; font-weight: bold; font-size: 1.6em; line-height: 1; margin-left: 10px; }
+.verified-msg:empty { display: none; }
+
+/* Step 2: the track, its = sign, then the answer boxes (they wrap under the track on phones) */
+.s2-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 10px; }
+.s2-row .track { margin: 0; }
+.equals-sign { font-size: 2.2em; line-height: 1; color: #2c3e50; padding: 0 4px; }
+.s2-row:not(.verified) #answer-panel { display: none; }
+#answer-panel { flex: 0 1 auto; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.answer-prompt { color: #1e8449; font-weight: 600; font-size: .95em; }
+.answer-prompt:empty { display: none; }
+.answer-boxes { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.result-row.hid { display: none; }
+.result-label { display: block; font-size: .85em; color: #555; margin-bottom: 3px; }
+.result-input-wrapper { display: flex; align-items: center; gap: 6px; }
+.answer-input { width: 120px; height: 44px; padding: 4px 8px; font-size: 16px; border: 2px solid #8a99a5; border-radius: 8px; }
+.final-unit { font-weight: 700; white-space: nowrap; }
+#side-check[hidden], #check-row[hidden] { display: none; }
+#setup-feedback { text-align: left; }
+
+/* Step 3: the result, what happened, the mastery dots */
+.step3 { background: #f0f8ff; }
+.step3 h2 { margin: 0 0 8px; font-size: 1.2em; }
+#check-status { font-weight: 700; font-size: 1.05em; }
+.mastery-panel { background: #f4f8f5; border: 1px solid #cfe3d5; border-radius: 10px; padding: 10px 14px; margin: 10px 0 0; font-size: .95em; }
+
+/* a new problem pulses 3 times, then the start boxes (blue) and the end boxes (purple) twice */
+@keyframes tt-pulse { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(241,196,15,0); } 50% { transform: scale(1.035); box-shadow: 0 0 0 7px rgba(241,196,15,.5); } }
+#problem-text.pulse { animation: tt-pulse .9s ease-in-out 3; }
+#problem-text .u-start { color: #1f5fa8; background: #e3effd; border-radius: 5px; padding: 0 5px; }
+#problem-text .u-end { color: #7d3c98; background: #f3e6f8; border-radius: 5px; padding: 0 5px; }
+.track input.link-start, .track .val.link-start { outline: 3px solid #4a90d9; outline-offset: 1px; border-radius: 4px; }
+.track input.link-end { outline: 3px solid #a569bd; outline-offset: 1px; }
+@keyframes tt-blue { 0%, 100% { box-shadow: 0 0 0 0 rgba(74,144,217,0); transform: scale(1); } 50% { box-shadow: 0 0 0 7px rgba(74,144,217,.45); transform: scale(1.08); } }
+@keyframes tt-purple { 0%, 100% { box-shadow: 0 0 0 0 rgba(165,105,189,0); transform: scale(1); } 50% { box-shadow: 0 0 0 7px rgba(165,105,189,.45); transform: scale(1.08); } }
+.track .link-start.flash { animation: tt-blue .7s ease-in-out 2; }
+.track .link-end.flash { animation: tt-purple .7s ease-in-out 2; }
+@media (prefers-reduced-motion: reduce) { .track .flash, #problem-text.pulse, .track-connector.go .go-arrow { animation: none; } #problem-text.pulse { box-shadow: 0 0 0 4px rgba(241,196,15,.6); } }
+
+/* How to / Memorize 5 / Tables: one row of 3 buttons; each opens a panel over the page */
+.tt-tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0 0 8px; }
+.tt-tools .instructions-dropdown summary { list-style: none; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 4px 8px;
+    border: 1px solid #c9d9f2; border-radius: 8px; background: #e8f0fb; color: #1c2420; font: 600 14px/1.15 Inter, "Segoe UI", system-ui, sans-serif; text-align: center; cursor: pointer; }
+.tt-tools .instructions-dropdown summary::-webkit-details-marker { display: none; }
+.tt-tools .instructions-dropdown:nth-child(2) summary { background: #fff4cf; border-color: #ecd68a; }
+.tt-tools .instructions-dropdown:nth-child(3) summary { background: #e6f4ea; border-color: #b9d8c5; }
+.tt-tools .instructions-dropdown summary:hover { filter: brightness(.97); }
+.tt-tools .instructions-dropdown[open] summary { box-shadow: inset 0 -3px 0 #016836; }
+.tt-tools .instructions-content { position: fixed; z-index: 2001; left: 50%; bottom: 0; transform: translateX(-50%); width: min(900px, 100%); max-height: 86vh; max-height: 86dvh;
+    overflow: auto; margin: 0; padding: 0 16px 20px; border: 0; border-radius: 14px 14px 0 0; background: #fff; box-shadow: 0 -10px 40px rgba(0,0,0,.25); }
+.tt-sheet-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 -16px 10px; padding: 4px 8px 4px 16px;
+    background: #fff; border-bottom: 1px solid #e4e2da; font: 700 16px/1.2 Inter, "Segoe UI", system-ui, sans-serif; color: #1c2420; }
+.tt-sheet-head button { flex: none; white-space: nowrap; min-height: 44px; padding: 0 14px; border: 0; border-radius: 8px; background: #016836; color: #fff; font: 600 14px Inter, "Segoe UI", system-ui, sans-serif; cursor: pointer; }
+.tt-backdrop { display: none; position: fixed; inset: 0; z-index: 2000; background: rgba(20, 30, 25, .4); }
+body.tt-sheet .tt-backdrop { display: block; }
+body.tt-sheet { overflow: hidden; }
+@media (max-width: 420px) { .tt-tools .instructions-dropdown summary { font-size: 13px; padding: 4px; gap: 4px; } }
+.instructions-content p { margin: 0 0 8px; }
+.instructions-content ol, .instructions-content ul { margin: 0 0 8px; padding-left: 24px; }
+.instructions-content li { margin: 0 0 6px; }
+.how-block { margin: 0 0 12px; }
+.how-title { margin: 0 0 4px; font-weight: 700; }
+.how-note { margin: 4px 0 0; color: #555; font-size: .95em; }
+.eg { color: #555; white-space: nowrap; }
+
+/* videos: two tabs, jump buttons; the part that is playing is green */
 .howto-video { margin: 0 0 16px; max-width: 340px; }
 .howto-video video { display: block; width: 100%; height: auto; border: 1px solid #d5dbe0; border-radius: 10px; background: #fff; }
 .howto-video figcaption { margin-top: 4px; font-size: .95em; }
-details.drop .howto-jump { margin: 8px 0 4px; font-weight: 700; }
+.howto-tabs { display: flex; gap: 8px; margin-bottom: 8px; }
+.howto-tabs button { flex: 1; min-height: 48px; padding: 6px; font-weight: 700; color: #016836; background: #fff; border: 2px solid #016836; border-radius: 10px; cursor: pointer; line-height: 1.2; }
+.howto-tabs button[aria-pressed="true"] { background: #016836; color: #fff; }
+.howto-tabs small { display: block; font-weight: 400; font-size: .85em; }
+.howto-jump { margin: 8px 0 4px; font-weight: 700; }
 .howto-parts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .howto-parts button { min-height: 44px; padding: 4px 10px; display: flex; align-items: center; justify-content: space-between; gap: 6px; text-align: left; font-weight: 600; font-size: .9em; line-height: 1.2; color: #2c3e50; background: #fff; border: 1px solid #b8c4cc; border-radius: 8px; cursor: pointer; }
 .howto-parts small { font-weight: 400; color: inherit; }
 .howto-parts button[aria-current] { background: #016836; border-color: #016836; color: #fff; }
+
+/* conversion tables (the Tables panel) */
+.ref-tables-pair { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: flex-start; }
+.ref-block { flex: 0 0 auto; min-width: 230px; max-width: 100%; }
+.ref-block h4 { margin: 10px 0 5px; color: #34495e; }
+.ref-block p { margin: 0 0 6px; font-size: .9em; color: #555; }
+.ref-table { border-collapse: collapse; font-size: .9em; background: #fff; }
+.ref-table th, .ref-table td { border: 1px solid #bdc3c7; padding: 5px 10px; text-align: center; white-space: nowrap; }
+.ref-table th { background: #34495e; color: #fff; }
+.ref-table tr:nth-child(even) { background: #f2f2f2; }
+.ref-table .ex { margin-left: 5px; font-size: .9em; font-weight: 400; color: #555; }
+.ref-table th.eq, .ref-table td.eq { width: 1px; padding-left: 6px; padding-right: 6px; }
+.ref-table td.mean { text-align: left; }
+.ref-table tr.memo td { background: #fff8dc; font-weight: 600; }
+.facts { margin: 0 0 12px; padding: 10px 12px; background: #f3f8fc; border: 1px solid #d5e3ee; border-radius: 8px; }
+.facts p { margin: 0 0 6px; }
+
+/* Memorize 5 */
+.memo-box { background: #fff8dc; border: 2px solid #FFD100; border-radius: 8px; padding: 10px 12px; margin: 0 0 14px; }
+.memo-title { margin: 0 0 8px; font-weight: 700; font-size: 1.05em; }
+.th { color: #c0392b; font-weight: 800; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 2px; }
+.memo-hear { margin: -4px 0 8px; font-size: .92em; }
+.memo-rule { margin: 8px 0 0; font-size: .92em; }
+.memo-quiz { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0; font-size: .92em; }
+.memo-quiz button { min-height: 44px; padding: 4px 14px; border: 2px solid #016836; border-radius: 8px; background: #fff; color: #016836; font-weight: 700; cursor: pointer; }
+.memo-quiz button[aria-pressed="true"] { background: #016836; color: #fff; }
+.memo-full { margin: 8px 0 0; } .memo-full a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+.memo-box:not(.quiz) .qonly, .memo-box.quiz .sonly, .memo-box.quiz .memo-rule, .no-mic .has-mic { display: none !important; }
+.memo-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; margin: 4px 0 6px; }
+.memo-head h4 { margin: 0; color: #34495e; }
+.memo-table { width: 100%; max-width: 620px; }
+.memo-table th, .memo-table td { padding: 6px 6px; }
+.memo-table .hear { width: 50px; padding: 2px; text-align: center; }
+.memo-table .hear button { min-width: 44px; min-height: 40px; border: 1px solid #c9d9f2; border-radius: 8px; background: #fff; cursor: pointer; font-size: 17px; }
+.memo-table .hear button.playing, .memo-table .hear button.listening { background: #016836; border-color: #016836; }
+.memo-box:not(.quiz) .memo-table .mic, .memo-box.quiz .memo-table .say { display: none; }
+.memo-table .memo-in { display: none; }
+.memo-box.quiz tr[data-say]:not(.ok) .ans { display: none; }
+.memo-box.quiz tr[data-say]:not(.ok) .memo-in { display: block; width: 100%; min-width: 0; min-height: 40px; padding: 4px 8px; border: 2px solid #b8c4d0; border-radius: 6px; font: 16px Inter, "Segoe UI", system-ui, sans-serif; }
+.memo-box.quiz tr[data-say].miss .memo-in { border-color: #c0392b; }
+.memo-box.quiz tr[data-say].ok td { background: #eaf6ee; }
+.memo-fb { margin: 6px 0 0; font-size: .95em; }
+.memo-fb:empty { display: none; }
+.memo-fb .ok { color: #016836; font-weight: 700; } .memo-fb .no { color: #b03a2e; font-weight: 700; }
+.memo-fb button { min-height: 40px; margin: 4px 6px 0 0; padding: 2px 12px; border: 2px solid #016836; border-radius: 8px; background: #fff; color: #016836; font-weight: 700; cursor: pointer; }
+.memo-note { margin: 6px 0 0; font-size: .85em; color: #555; }
+@media (max-width: 480px) {
+  .memo-box { padding-left: 8px; padding-right: 8px; }
+  .memo-table th, .memo-table td { padding: 5px 2px !important; font-size: 13.5px; }
+  .memo-table .hear { width: 42px; } .memo-table .hear button { min-width: 40px; }
+  .memo-table .sym-h { font-size: 0; } .memo-table .sym-h::after { content: "Sym"; font-size: 13.5px; }
+}
+
 @media (max-width: 420px) {
   body { padding: 8px; }
   .card { padding: 10px 8px; }
@@ -88,92 +223,28 @@ details.drop .howto-jump { margin: 8px 0 4px; font-weight: 700; }
   .track.n2 input { width: 52px; }
   .track.n2 input.exp { width: 38px; }
   .track.n2 .val { font-size: 15px; }
+  .answer-input { width: 112px; }
 }
 @media (max-width: 350px) { .track.n2 input { width: 47px; padding: 0; letter-spacing: -.7px; } .track.n2 input.exp { width: 32px; } .track.n2 .one1 { width: 20px; height: 20px; font-size: 14px; } .track.n2 .c { font-size: 14px; gap: 1px; } }
 </style>
 <style>
-.bios-nav {
-  position: sticky;
-  top: 0;
-  z-index: 1000;
-  background: #016836;
-  border-bottom: 2px solid #FFD100;
-}
-.bios-nav-inner {
-  max-width: 1400px;
-  margin: 0 auto;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 4px 8px;
-}
-.bios-home {
-  color: white;
-  font-weight: 700;
-  text-decoration: none;
-  letter-spacing: .5px;
-}
-.bios-toggle {
-  display: none;
-  background: none;
-  border: none;
-  color: white;
-  font-size: 1.2rem;
-  cursor: pointer;
-}
-.bios-menus {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-}
+.bios-nav { position: sticky; top: 0; z-index: 1000; background: #016836; border-bottom: 2px solid #FFD100; }
+.bios-nav-inner { max-width: 1400px; margin: 0 auto; display: flex; align-items: center; gap: 12px; padding: 4px 8px; }
+.bios-home { color: white; font-weight: 700; text-decoration: none; letter-spacing: .5px; }
+.bios-toggle { display: none; background: none; border: none; color: white; font-size: 1.2rem; cursor: pointer; }
+.bios-menus { display: flex; gap: 10px; flex-wrap: wrap; }
 .bios-menu { position: relative; }
-.bios-trigger {
-  background: none;
-  border: none;
-  color: white;
-  font-weight: 600;
-  cursor: pointer;
-  padding: 2px 4px;
-}
-.bios-trigger.active {
-  border-bottom: 2px solid #FFD100;
-}
-.bios-dropdown {
-  display: none;
-  position: absolute;
-  top: 100%;
-  left: 0;
-  background: white;
-  border: 1px solid #ccc;
-  min-width: 160px;
-  z-index: 1001;
-}
-.bios-dropdown a {
-  display: block;
-  padding: 6px 10px;
-  color: #212721;
-  text-decoration: none;
-}
-.bios-dropdown a:hover {
-  background: #EFECE2;
-}
-.bios-menu:hover .bios-dropdown,
-.bios-menu:focus-within .bios-dropdown {
-  display: block;
-}
+.bios-trigger { background: none; border: none; color: white; font-weight: 600; cursor: pointer; padding: 2px 4px; }
+.bios-trigger.active { border-bottom: 2px solid #FFD100; }
+.bios-dropdown { display: none; position: absolute; top: 100%; left: 0; background: white; border: 1px solid #ccc; min-width: 160px; z-index: 1001; }
+.bios-dropdown a { display: block; padding: 6px 10px; color: #212721; text-decoration: none; }
+.bios-dropdown a:hover { background: #EFECE2; }
+.bios-menu:hover .bios-dropdown, .bios-menu:focus-within .bios-dropdown { display: block; }
 @media (max-width: 768px) {
   .bios-toggle { display: block; }
-  .bios-menus {
-    display: none;
-    flex-direction: column;
-    background: #016836;
-    width: 100%;
-  }
+  .bios-menus { display: none; flex-direction: column; background: #016836; width: 100%; }
   .bios-menus.open { display: flex; }
-  .bios-dropdown {
-    position: static;
-    border: none;
-  }
+  .bios-dropdown { position: static; border: none; }
 }
 </style>
 <title>BIOS101 | Train Track Advanced: units with a top and a bottom</title>
@@ -187,32 +258,56 @@ details.drop .howto-jump { margin: 8px 0 4px; font-weight: 700; }
   </div>
 </nav>
 <main class="wrap">
-  <a class="back" href="../index.html">← Back to Lab 1</a>
-  <h1>🚆 Train Track Advanced</h1>
-  <p class="first"><strong>Units with a top and a bottom</strong>, such as mg/mL.<br>
-    New to train tracks? Do <a href="../prelab/traintrack.html">Level 1 and Level 2</a> first.</p>
+  <h1 class="sr-only">Train Track Advanced</h1>
 
-  <details class="drop" id="v-first">
-    <summary>📋 Instructions</summary>
-    <div class="in">
+  <!-- How to / Memorize 5 / Tables: the script at the end puts these 3 in one row of buttons; each opens a panel over the page -->
+  <details class="instructions-dropdown" id="howto">
+    <summary>📋 How to: Train Track Advanced</summary>
+    <div class="instructions-content">
       <figure class="howto-video">
-        <video controls preload="none" playsinline width="390" height="520" poster="media/traintrack-advanced.jpg" aria-label="Train Track Advanced video">
-          <source src="media/traintrack-advanced.mp4" type="video/mp4">
-          <track kind="captions" src="media/traintrack-advanced.vtt" srclang="en" label="English">
-        </video>
-        <figcaption><strong>Watch:</strong> 2.5 g/L to mg/µL · 6 min. Tap <strong>CC</strong> for captions.</figcaption>
-        <p class="howto-jump">Stuck? Jump to a part:</p>
-        <div class="howto-parts" role="group" aria-label="Jump to a part of the video">
-          <button type="button" data-t="5.9">The problem<small>0:05</small></button>
-          <button type="button" data-t="28.1">The slash is the line<small>0:28</small></button>
-          <button type="button" data-t="49.6">What changes<small>0:49</small></button>
-          <button type="button" data-t="69.7">Place the units<small>1:09</small></button>
-          <button type="button" data-t="128.3">Find the first 1<small>2:08</small></button>
-          <button type="button" data-t="161.3">Find the second 1<small>2:41</small></button>
-          <button type="button" data-t="195.2">Cancel<small>3:15</small></button>
-          <button type="button" data-t="226.9">Move up<small>3:46</small></button>
-          <button type="button" data-t="273.7">Answer<small>4:33</small></button>
-          <button type="button" data-t="322.9">Recap<small>5:22</small></button>
+        <div class="howto-tabs">
+          <button type="button" aria-pressed="true" aria-controls="v-first" data-howto="1">▶ Parts 1 and 2<small>6 min</small></button>
+          <button type="button" aria-pressed="false" aria-controls="v-part3" data-howto="2">▶ Part 3<small>cm³ and m³ · 6 min</small></button>
+        </div>
+        <div id="v-first">
+          <video controls preload="none" playsinline width="390" height="520" poster="media/traintrack-advanced.jpg" aria-label="Train Track Advanced video">
+            <source src="media/traintrack-advanced.mp4" type="video/mp4">
+            <track kind="captions" src="media/traintrack-advanced.vtt" srclang="en" label="English">
+          </video>
+          <figcaption><strong>Watch first:</strong> 2.5 g/L to mg/µL. Sound on. CC = captions.</figcaption>
+          <p class="howto-jump">Stuck? Jump to a part:</p>
+          <div class="howto-parts" role="group" aria-label="Jump to a part of the video">
+            <button type="button" data-t="5.9">The problem<small>0:05</small></button>
+            <button type="button" data-t="28.1">The slash is the line<small>0:28</small></button>
+            <button type="button" data-t="49.6">What changes<small>0:49</small></button>
+            <button type="button" data-t="69.7">Place the units<small>1:09</small></button>
+            <button type="button" data-t="128.3">Find the first 1<small>2:08</small></button>
+            <button type="button" data-t="161.3">Find the second 1<small>2:41</small></button>
+            <button type="button" data-t="195.2">Cancel<small>3:15</small></button>
+            <button type="button" data-t="226.9">Move up<small>3:46</small></button>
+            <button type="button" data-t="273.7">Answer<small>4:33</small></button>
+            <button type="button" data-t="322.9">Recap<small>5:22</small></button>
+          </div>
+        </div>
+        <div id="v-part3" hidden>
+          <video controls preload="none" playsinline width="390" height="520" poster="media/traintrack-part3.jpg" aria-label="Train Track Advanced, Part 3 video">
+            <source src="media/traintrack-part3.mp4" type="video/mp4">
+            <track kind="captions" src="media/traintrack-part3.vtt" srclang="en" label="English">
+          </video>
+          <figcaption><strong>Part 3:</strong> 4.5 g/m³ to µg/L, then 2.5 g/cm³ to g/mL. CC = captions.</figcaption>
+          <p class="howto-jump">Stuck? Jump to a part:</p>
+          <div class="howto-parts" role="group" aria-label="Jump to a part of the Part 3 video">
+            <button type="button" data-t="12.0">The problem<small>0:12</small></button>
+            <button type="button" data-t="31.8">Volume facts<small>0:31</small></button>
+            <button type="button" data-t="54.5">Place the units<small>0:54</small></button>
+            <button type="button" data-t="101.5">Find the first 1<small>1:41</small></button>
+            <button type="button" data-t="134.3">Find the second 1<small>2:14</small></button>
+            <button type="button" data-t="156.0">Cancel<small>2:36</small></button>
+            <button type="button" data-t="183.2">Move up<small>3:03</small></button>
+            <button type="button" data-t="212.4">Answer<small>3:32</small></button>
+            <button type="button" data-t="256.3">cm³: type 0<small>4:16</small></button>
+            <button type="button" data-t="328.2">Recap<small>5:28</small></button>
+          </div>
         </div>
       </figure>
       <p><strong>The slash is the line.</strong> Read mmol/mL as "mmol per mL".</p>
@@ -221,57 +316,143 @@ details.drop .howto-jump { margin: 8px 0 4px; font-weight: 700; }
       <ol>
         <li><strong>Change the top unit.</strong> Type the same unit on the <span class="tt-bottom">bottom</span>, one space to the right. Type the new unit on the <span class="tt-top">top</span>, next to the <span class="one1">1</span>.</li>
         <li><strong>Change the bottom unit.</strong> Type the same unit on the <span class="tt-top">top</span>, next to the <span class="one1">1</span>. Type the new unit on the <span class="tt-bottom">bottom</span>.</li>
-        <li><strong>Find each <span class="one1">1</span></strong> in the conversion tables. Fill the ? box.<br>Part 3: for cm³ and m³, use <strong>🧪 Volume facts</strong>.</li>
+        <li><strong>Find each <span class="one1">1</span></strong> in the conversion tables. Fill the ? box.<br>Part 3: for cm³ and m³, use the Volume facts in <strong>📊 Tables</strong>.</li>
         <li><strong>Cancel.</strong> Tap a unit that is on both tracks.</li>
-        <li><strong>Move each power of ten up.</strong> Flip its sign. Add the exponents.</li>
-        <li><strong>Check the size.</strong> Compare the units. The rule is below.</li>
-        <li><strong>Write the answer two ways.</strong> Then check.</li>
+        <li><strong>Move each power of ten up.</strong> Flip its sign. Type the units that are left.</li>
+        <li>Tap <strong>Verify Setup &amp; Signs</strong>.</li>
+        <li><strong>Write the answer two ways</strong>, next to the = sign.</li>
+        <li>How sure are you? Then tap <strong>Check Final Answer</strong>.</li>
       </ol>
       <p>Does a unit stay the same? Skip its step.</p>
       <p><strong>Pattern:</strong> a top unit cancels on the bottom. A bottom unit cancels on the top.</p>
-      <p><strong>Size check:</strong> the top and the bottom work in opposite ways.</p>
-      <p><span class="tt-top">Top</span> smaller unit = <strong>bigger</strong> number.<br>1 g/L = 1000 mg/L. You need more mg.</p>
-      <p><span class="tt-bottom">Bottom</span> smaller unit = <strong>smaller</strong> number.<br>1 g/L = 0.001 g/mL. Less fits in a mL.</p>
-      <p>Compare the <strong>units</strong>, not your exponent. If a sign is wrong, the exponent is wrong too.</p>
-    </div>
-  </details>
-  <details class="drop" id="v-part3">
-    <summary>🎬 Part 3 video: cm³ and m³</summary>
-    <div class="in">
-      <figure class="howto-video">
-        <video controls preload="none" playsinline width="390" height="520" poster="media/traintrack-part3.jpg" aria-label="Train Track Advanced, Part 3 video">
-          <source src="media/traintrack-part3.mp4" type="video/mp4">
-          <track kind="captions" src="media/traintrack-part3.vtt" srclang="en" label="English">
-        </video>
-        <figcaption><strong>Watch:</strong> 4.5 g/m³ to µg/L, then 2.5 g/cm³ to g/mL · 6 min. Tap <strong>CC</strong> for captions.</figcaption>
-        <p class="howto-jump">Stuck? Jump to a part:</p>
-        <div class="howto-parts" role="group" aria-label="Jump to a part of the Part 3 video">
-          <button type="button" data-t="12.0">The problem<small>0:12</small></button>
-          <button type="button" data-t="31.8">Volume facts<small>0:31</small></button>
-          <button type="button" data-t="54.5">Place the units<small>0:54</small></button>
-          <button type="button" data-t="101.5">Find the first 1<small>1:41</small></button>
-          <button type="button" data-t="134.3">Find the second 1<small>2:14</small></button>
-          <button type="button" data-t="156.0">Cancel<small>2:36</small></button>
-          <button type="button" data-t="183.2">Move up<small>3:03</small></button>
-          <button type="button" data-t="212.4">Answer<small>3:32</small></button>
-          <button type="button" data-t="256.3">cm³: type 0<small>4:16</small></button>
-          <button type="button" data-t="328.2">Recap<small>5:28</small></button>
-        </div>
-      </figure>
-    </div>
-  </details>
-  <details class="drop" id="facts">
-    <summary>🧪 Volume facts: cm³ and m³</summary>
-    <div class="in">
-      <p><span class="one1">1</span> mL = 1 cm³ <span style="color:#555">(type 0 in the ? box: 10<sup>0</sup> = 1)</span></p>
-      <p><span class="one1">1</span> cm³ = 1 mL</p>
-      <p><span class="one1">1</span> m³ = 10<sup>3</sup> L</p>
-      <p><span class="one1">1</span> L = 10<sup>-3</sup> m³</p>
-      <p>M means mol/L.</p>
     </div>
   </details>
 
-  <section class="card" aria-label="Choose a problem">
+  <details class="instructions-dropdown">
+    <summary>⭐ Memorize: 5 Prefixes</summary>
+    <div class="instructions-content">
+      <div class="memo-box">
+        <p class="memo-title">⭐ These 5 prefixes are on quizzes and exams. Memorize them.</p>
+        <p class="memo-hear sonly">Tap 🔊 to hear each ⭐ prefix. Then say it out loud.</p>
+        <p class="memo-hear qonly">Type what it means and press Enter<span class="has-mic">, or tap 🎤 and say it</span>. Lean on the <span class="th">th</span>.</p>
+        <div class="memo-head"><h4>Metric Prefixes</h4>
+          <div class="memo-quiz"><span class="memo-ready sonly">Studied them?</span><button type="button" id="memo-quiz-btn" aria-pressed="false">🙈 Test yourself</button></div></div>
+        <table class="ref-table means memo-table">
+          <thead>
+            <tr><th>Prefix</th><th class="sym-h">Symbol</th><th>10<sup>x</sup></th><th>Meaning</th><th class="hear"><span class="sonly">🔊</span><span class="qonly has-mic">🎤</span></th></tr>
+          </thead>
+          <tbody>
+            <tr class="memo" data-say="kilo">
+              <td>⭐ kilo</td><td>k</td><td>10<sup>3</sup></td>
+              <td class="mean"><span class="ans">one thousand</span><input class="memo-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="kilo means"></td>
+              <td class="hear"><button type="button" class="say" aria-label="Hear kilo">🔊</button><button type="button" class="mic" aria-label="Say what kilo means">🎤</button></td>
+            </tr>
+            <tr><td>Base</td><td>(m, g, L)</td><td>10<sup>0</sup></td><td class="mean">one</td><td class="hear"></td></tr>
+            <tr><td>deci</td><td>d</td><td>10<sup>-1</sup></td><td class="mean">a tenth</td><td class="hear"></td></tr>
+            <tr class="memo" data-say="centi">
+              <td>⭐ centi</td><td>c</td><td>10<sup>-2</sup></td>
+              <td class="mean"><span class="ans">a hundred<span class="th">th</span></span><input class="memo-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="centi means"></td>
+              <td class="hear"><button type="button" class="say" aria-label="Hear centi">🔊</button><button type="button" class="mic" aria-label="Say what centi means">🎤</button></td>
+            </tr>
+            <tr class="memo" data-say="milli">
+              <td>⭐ milli</td><td>m</td><td>10<sup>-3</sup></td>
+              <td class="mean"><span class="ans">a thousand<span class="th">th</span></span><input class="memo-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="milli means"></td>
+              <td class="hear"><button type="button" class="say" aria-label="Hear milli">🔊</button><button type="button" class="mic" aria-label="Say what milli means">🎤</button></td>
+            </tr>
+            <tr class="memo" data-say="micro">
+              <td>⭐ micro</td><td>µ</td><td>10<sup>-6</sup></td>
+              <td class="mean"><span class="ans">a million<span class="th">th</span></span><input class="memo-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="micro means"></td>
+              <td class="hear"><button type="button" class="say" aria-label="Hear micro">🔊</button><button type="button" class="mic" aria-label="Say what micro means">🎤</button></td>
+            </tr>
+            <tr class="memo" data-say="nano">
+              <td>⭐ nano</td><td>n</td><td>10<sup>-9</sup></td>
+              <td class="mean"><span class="ans">a billion<span class="th">th</span></span><input class="memo-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="nano means"></td>
+              <td class="hear"><button type="button" class="say" aria-label="Hear nano">🔊</button><button type="button" class="mic" aria-label="Say what nano means">🎤</button></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="memo-fb" id="memo-fb" aria-live="polite"></div>
+        <p class="memo-rule"><b>"<span class="th">th</span>" = one piece.</b> A thousand<span class="th">th</span> is one piece of a thousand (milli). One thousand is big (kilo).</p>
+        <p class="memo-note qonly has-mic">🎤 is optional. It uses your microphone, and your browser's speech service turns it into text. You can always type.</p>
+        <p class="memo-full qonly"><a href="../prelab/MetricGames.html#words">Ready for the full quiz? Word Challenge →</a></p>
+      </div>
+      <div class="how-block">
+        <p class="how-title">What is…</p>
+        <ul>
+          <li><strong>a prefix?</strong> Letters in front of a base unit. It tells the size. (<strong>k</strong>g = <strong>k</strong> + g)</li>
+          <li><strong>a base unit?</strong> A unit with no prefix. (mol, g, L)</li>
+        </ul>
+      </div>
+    </div>
+  </details>
+
+  <details class="instructions-dropdown" id="tables-panel">
+    <summary>📊 Tables: Conversion Tables and Volume facts</summary>
+    <div class="instructions-content">
+      <div class="facts" id="facts" hidden>
+        <p class="how-title">🧪 Volume facts: cm³ and m³</p>
+        <p><span class="one1">1</span> mL = 1 cm³ <span style="color:#555">(type 0 in the ? box: 10<sup>0</sup> = 1)</span></p>
+        <p><span class="one1">1</span> cm³ = 1 mL</p>
+        <p><span class="one1">1</span> m³ = 10<sup>3</sup> L</p>
+        <p><span class="one1">1</span> L = 10<sup>-3</sup> m³</p>
+        <p>M means mol/L.</p>
+      </div>
+      <div class="how-block">
+        <p class="how-title">Fill a ? box</p>
+        <ol>
+          <li>Tap the <strong>?</strong> box.</li>
+          <li>Tap <strong>📋 Pick conversion</strong>.</li>
+          <li>Tap the matching row: find the number 1 and the unit in your top track, then the unit in your bottom track.</li>
+        </ol>
+        <p class="how-note">Wrong row? It tells you why. Pick again.</p>
+      </div>
+      <div class="how-block">
+        <p class="how-title">Which table?</p>
+        <ul>
+          <li>Look at the <span class="one1">1</span> on your top track. Which unit is next to it?</li>
+          <li><strong>Prefix</strong> unit → <strong>Direct</strong>. The 1 is on the left. <span class="eg"><span class="one1">1</span> kg = 10<sup>3</sup> g</span></li>
+          <li><strong>Base</strong> unit → <strong>Indirect</strong>. The 1 is on the right. <span class="eg">10<sup>-3</sup> kg = <span class="one1">1</span> g</span></li>
+        </ul>
+        <p class="how-note"><a href="../prelab/FindThe1.html">🚂 Practice: the Find the 1 game</a></p>
+      </div>
+      <div class="ref-tables-pair">
+        <div class="ref-block">
+          <h4>Direct Conversion Table</h4>
+          <p>1 on the <strong>left</strong>, by a prefix unit</p>
+          <table class="ref-table">
+            <thead><tr><th>Prefix</th><th class="eq">=</th><th>Equivalent</th></tr></thead>
+            <tbody>
+              <tr><td><span class="one1">1</span> kilo<span class="ex" data-sym="k"></span></td><td class="eq">=</td><td>10<sup>3</sup> <span class="bu"></span></td></tr>
+              <tr><td><span class="one1">1</span> Base<span class="ex" data-sym=""></span></td><td class="eq">=</td><td>10<sup>0</sup> <span class="bu"></span></td></tr>
+              <tr><td><span class="one1">1</span> deci<span class="ex" data-sym="d"></span></td><td class="eq">=</td><td>10<sup>-1</sup> <span class="bu"></span></td></tr>
+              <tr><td><span class="one1">1</span> centi<span class="ex" data-sym="c"></span></td><td class="eq">=</td><td>10<sup>-2</sup> <span class="bu"></span></td></tr>
+              <tr><td><span class="one1">1</span> milli<span class="ex" data-sym="m"></span></td><td class="eq">=</td><td>10<sup>-3</sup> <span class="bu"></span></td></tr>
+              <tr><td><span class="one1">1</span> micro<span class="ex" data-sym="µ"></span></td><td class="eq">=</td><td>10<sup>-6</sup> <span class="bu"></span></td></tr>
+              <tr><td><span class="one1">1</span> nano<span class="ex" data-sym="n"></span></td><td class="eq">=</td><td>10<sup>-9</sup> <span class="bu"></span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="ref-block">
+          <h4>Indirect Conversion Table</h4>
+          <p>1 on the <strong>right</strong>, by the base unit</p>
+          <table class="ref-table">
+            <thead><tr><th>Equivalent</th><th class="eq">=</th><th>Base</th></tr></thead>
+            <tbody>
+              <tr><td>10<sup>-3</sup> kilo<span class="ex" data-sym="k"></span></td><td class="eq">=</td><td><span class="one1">1</span> <span class="bu"></span></td></tr>
+              <tr><td>10<sup>0</sup> Base<span class="ex" data-sym=""></span></td><td class="eq">=</td><td><span class="one1">1</span> <span class="bu"></span></td></tr>
+              <tr><td>10<sup>1</sup> deci<span class="ex" data-sym="d"></span></td><td class="eq">=</td><td><span class="one1">1</span> <span class="bu"></span></td></tr>
+              <tr><td>10<sup>2</sup> centi<span class="ex" data-sym="c"></span></td><td class="eq">=</td><td><span class="one1">1</span> <span class="bu"></span></td></tr>
+              <tr><td>10<sup>3</sup> milli<span class="ex" data-sym="m"></span></td><td class="eq">=</td><td><span class="one1">1</span> <span class="bu"></span></td></tr>
+              <tr><td>10<sup>6</sup> micro<span class="ex" data-sym="µ"></span></td><td class="eq">=</td><td><span class="one1">1</span> <span class="bu"></span></td></tr>
+              <tr><td>10<sup>9</sup> nano<span class="ex" data-sym="n"></span></td><td class="eq">=</td><td><span class="one1">1</span> <span class="bu"></span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </details>
+
+  <section class="card" aria-label="Train track">
     <div class="seg" id="parts" role="group" aria-label="Part">
       <button type="button" data-level="easy" aria-pressed="true">Part 1<small>1 unit changes</small></button>
       <button type="button" data-level="medium" aria-pressed="false">Part 2<small>both change</small></button>
@@ -282,46 +463,55 @@ details.drop .howto-jump { margin: 8px 0 4px; font-weight: 700; }
       <button type="button" data-kind="density" aria-pressed="false">Density<small>grams per volume</small></button>
     </div>
     <button type="button" class="btn new" id="new">🔄 New Problem</button>
-  </section>
+    <h2 class="problem-display" id="problem-text" aria-live="polite"></h2>
 
-  <section class="card">
-    <h2 id="problem-text" aria-live="polite"></h2>
-    <p id="read-it"></p>
-  </section>
-
-  <section class="card">
     <p class="lab">Step 1: Set up and cancel</p>
+    <p class="top-check" id="top-check" aria-live="polite"></p>
     <p class="note" id="type-tip"></p>
     <div class="track" id="track1"></div>
     <div id="pick-bar"><button type="button" class="btn" id="pick">📋 Pick conversion</button><p class="note" id="pick-note" role="status"></p></div>
     <p id="left"></p>
     <button type="button" class="btn soft" id="hint">💡 What do I do next?</button>
     <p class="note" id="hint-note" role="status"></p>
-  </section>
 
-  <section class="card">
+    <div class="track-connector" id="go-step2"><span class="go-word">Step 2</span><span class="go-arrow" aria-hidden="true">⬇</span></div>
+
     <p class="lab">Step 2: Move the powers up, flip the signs</p>
-    <div class="track" id="track2"></div>
-    <button type="button" class="btn" id="verify">1. Verify Setup &amp; Signs</button>
+    <div class="verify-row" id="verify-row"><p class="verify-todo" id="verify-todo" aria-live="polite"></p><button type="button" class="btn" id="verify" hidden>Verify Setup &amp; Signs</button><span id="verified-msg" class="verified-msg" aria-live="polite"></span></div>
+    <div class="s2-row" id="s2-row">
+      <div class="track" id="track2"></div>
+      <span class="equals-sign" aria-hidden="true">=</span>
+      <div id="answer-panel">
+        <div id="answer-prompt" class="answer-prompt" aria-live="polite"></div>
+        <div class="answer-boxes">
+          <div class="result-row">
+            <label class="result-label" for="ans-sci">Calculated (Scientific):</label>
+            <div class="result-input-wrapper"><input id="ans-sci" class="answer-input" placeholder="e.g. 1.5e5" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><span class="final-unit tu"></span></div>
+          </div>
+          <div class="result-row hid">
+            <label class="result-label" for="ans-dec">Calculated (Decimal):</label>
+            <div class="result-input-wrapper"><input id="ans-dec" class="answer-input" placeholder="e.g. 150000" autocomplete="off" inputmode="decimal" autocapitalize="off" autocorrect="off" spellcheck="false"><span class="final-unit tu"></span></div>
+          </div>
+        </div>
+        <div id="side-check" hidden>
+          <fieldset id="confidence-box"><legend>Before you check: how sure are you?</legend>
+            <label><input type="radio" name="conf" value="sure"> Sure it is right</label>
+            <label><input type="radio" name="conf" value="unsure"> Not sure</label>
+          </fieldset>
+        </div>
+        <div id="check-row" hidden><button type="button" class="btn" id="check">Check Final Answer</button></div>
+      </div>
+    </div>
     <p class="note" id="setup-feedback" role="status"></p>
   </section>
 
-  <section class="card">
-    <p class="lab">Step 3: Write the answer two ways</p>
-    <div id="size-check"></div>
-    <div class="ans"><label for="ans-sci">Scientific</label><input id="ans-sci" placeholder="e.g. 1.5e5" autocomplete="off" autocapitalize="off" spellcheck="false"><span class="tu"></span></div>
-    <div class="ans"><label for="ans-dec">Decimal</label><input id="ans-dec" placeholder="e.g. 150000" autocomplete="off" inputmode="decimal" autocapitalize="off" autocorrect="off" spellcheck="false"><span class="tu"></span></div>
-    <fieldset id="confidence-box"><legend>Before you check: how sure are you?</legend>
-      <label><input type="radio" name="conf" value="sure"> Sure it is right</label>
-      <label><input type="radio" name="conf" value="unsure"> Not sure</label>
-    </fieldset>
-    <button type="button" class="btn" id="check">2. Check Final Answer</button>
+  <section class="card step3">
+    <h2>Step 3: Solve</h2>
     <p class="note" id="check-status" role="status"></p>
     <div id="diagnosis"></div>
+    <div id="mastery-panel" class="mastery-panel" aria-live="polite"></div>
+    <p class="note">This page is optional practice.</p>
   </section>
-
-  <section class="card"><div id="mastery-panel" aria-live="polite"></div>
-    <p class="note">This page is optional practice.</p></section>
 
   <details class="drop" id="own">
     <summary>🛠 Make your own problem</summary>
@@ -340,7 +530,6 @@ details.drop .howto-jump { margin: 8px 0 4px; font-weight: 700; }
 </main>
 
 <script src="../../shared/bios101-mastery.js"></script>
-<script src="../../shared/bios101-size.js"></script>
 <script>window.BIOS101_NO_TABLES_BUTTON = true;</script>
 <script src="../../shared/bios101-reftables.js"></script>
 <script>
@@ -349,7 +538,7 @@ details.drop .howto-jump { margin: 8px 0 4px; font-weight: 700; }
   var $ = function (id) { return document.getElementById(id); };
   var TOOL = 'traintrack-adv', LABEL = { easy: 'Part 1', medium: 'Part 2', hard: 'Part 3' };
   var PRE = { k: 3, '': 0, d: -1, c: -2, m: -3, 'µ': -6, n: -9 };
-  var level = 'easy', kind = 'concentration', P = null, verified = false, saved = false, cur = 0, size = null;
+  var level = 'easy', kind = 'concentration', P = null, verified = false, saved = false, cur = 0;
 
   /* ---------- units ---------- */
   function norm(s) {
@@ -366,6 +555,7 @@ details.drop .howto-jump { margin: 8px 0 4px; font-weight: 700; }
     var m = u.match(/^([kdcmµn]?)(mol|g|L)$/);
     return m ? { fam: m[2], exp: PRE[m[1]], pre: m[1] } : null;
   }
+  function unitFor(exp, fam) { for (var k in PRE) if (PRE[k] === exp) return k + fam; return ''; }
   // One conversion can do it: a table row (one side is the base unit) or a volume fact.
   function oneStep(a, b) {
     var x = info(a), y = info(b);
@@ -420,15 +610,15 @@ details.drop .howto-jump { margin: 8px 0 4px; font-weight: 700; }
   }
 
   /* ---------- draw ---------- */
-  function unitBox(id, label, value) {
-    return '<input id="' + id + '" class="u" aria-label="' + label + '" placeholder="Unit" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"' + (value ? ' readonly value="' + value + '"' : '') + '>';
+  function unitBox(id, label, value, cls) {
+    return '<input id="' + id + '" class="u' + (cls ? ' ' + cls : '') + '" aria-label="' + label + '" placeholder="Unit" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"' + (value ? ' readonly value="' + value + '"' : '') + '>';
   }
   function render() {
     var n = P.want.length, i, t1, b1 = '', t2, b2 = '';
-    $('problem-text').innerHTML = 'Convert <strong>' + esc(P.val) + ' ' + P.st + '/' + P.sb + '</strong> to <strong>' + P.tt + '/' + P.tb + '</strong>';
-    $('read-it').innerHTML = P.st + ' per ' + P.sb + ': <span class="tt-top">' + P.st + ' on top</span> <span class="tt-bottom">' + P.sb + ' on the bottom</span>';
-    t1 = '<div class="c t"><span class="val">' + esc(P.val) + '</span>' + unitBox('s-top', 'Start, top track', P.st) + '</div>';
-    b1 = '<div class="c b s">' + unitBox('s-bot', 'Start, bottom track', P.sb) + '</div>';
+    $('problem-text').innerHTML = 'Convert <strong class="u-start">' + esc(P.val) + ' ' + P.st + '/' + P.sb + '</strong> to <strong class="u-end">' + P.tt + '/' + P.tb + '</strong>';
+    $('top-check').innerHTML = 'Check your tracks: start with <span class="s">' + esc(P.val) + ' ' + P.st + '</span> on the <span class="tt-top">top track</span> and <span class="s">' + P.sb + '</span> on the <span class="tt-bottom">bottom track</span> (from the problem). You want <span class="e">' + P.tt + '/' + P.tb + '</span>.';
+    t1 = '<div class="c t"><span class="val link-start">' + esc(P.val) + '</span>' + unitBox('s-top', 'Start, top track', P.st, 'link-start') + '</div>';
+    b1 = '<div class="c b s">' + unitBox('s-bot', 'Start, bottom track', P.sb, 'link-start') + '</div>';
     t2 = '<div class="c t"><span class="val">' + esc(P.val) + '</span></div>'; b2 = '<div class="c b s"></div>';
     for (i = 1; i <= n; i++) {
       t1 += '<div class="c t"><span class="one1">1</span>' + unitBox('n' + i, 'Conversion ' + i + ', top unit') + '</div>';
@@ -436,30 +626,54 @@ details.drop .howto-jump { margin: 8px 0 4px; font-weight: 700; }
       t2 += '<div class="c t"><span>× 10</span><input type="number" id="f' + i + '" class="exp" placeholder="?" aria-label="Conversion ' + i + ', flipped power of ten"></div>';
       b2 += '<div class="c b"></div>';
     }
-    t2 += '<div class="c t">' + unitBox('e-top', 'Unit left on the top track') + '</div>';
-    b2 += '<div class="c b">' + unitBox('e-bot', 'Unit left on the bottom track') + '</div>';
+    t2 += '<div class="c t">' + unitBox('e-top', 'Unit left on the top track', '', 'link-end') + '</div>';
+    b2 += '<div class="c b">' + unitBox('e-bot', 'Unit left on the bottom track', '', 'link-end') + '</div>';
     $('track1').innerHTML = t1 + b1; $('track2').innerHTML = t2 + b2;
     $('track1').style.gridTemplateColumns = 'repeat(' + (n + 1) + ',auto)'; $('track2').style.gridTemplateColumns = 'repeat(' + (n + 2) + ',auto)';
     $('track1').className = $('track2').className = 'track n' + n;
     [].forEach.call(document.querySelectorAll('.tu'), function (e) { e.textContent = P.tt + '/' + P.tb; });
-    ['ans-sci', 'ans-dec'].forEach(function (id) { $(id).value = ''; $(id).className = ''; });
+    ['ans-sci', 'ans-dec'].forEach(function (id) { $(id).value = ''; $(id).classList.remove('ok', 'bad'); });
     [].forEach.call(document.querySelectorAll('input[name=conf]'), function (r) { r.checked = false; });
     $('confidence-box').className = '';
     ['setup-feedback', 'check-status', 'pick-note', 'hint-note'].forEach(function (id) { say(id, ''); });
+    $('verified-msg').textContent = ''; $('s2-row').classList.remove('verified');
+    $('side-check').hidden = $('check-row').hidden = true; $('ans-dec').closest('.result-row').classList.add('hid');
     $('diagnosis').style.display = 'none'; $('diagnosis').innerHTML = '';
     $('pick-bar').className = '';
+    $('pick').textContent = '📋 Pick conversion';
     $('facts').hidden = !P.want.some(function (w) { return info(w.n).cubic || info(w.d).cubic; });   // only when the problem needs a volume fact
     var u = [P.st, P.sb, P.tt, P.tb].join(' '), tip = [];
     if (/µ/.test(u)) tip.push('Type <strong>u</strong> for µ.');
     if (/cm³/.test(u)) tip.push('Type <strong>cm3</strong> for cm³.'); else if (/m³/.test(u)) tip.push('Type <strong>m3</strong> for m³.');
     $('type-tip').innerHTML = tip.join('<br>');
-    size = BIOS101Size.mount($('size-check'), P.want.map(function (w) {
-      var top = w.part === 'top', a = top ? P.st : P.sb, b = top ? P.tt : P.tb;
-      return { from: a, to: b, fromExp: info(a).exp, toExp: info(b).exp, where: w.part };
-    }), { same: true, show: esc(P.val) + ' ' + P.st + '/' + P.sb + ' → ' + P.tt + '/' + P.tb });
-    wire(); showLeft();
+    tableUnits();
+    wire(); showLeft(); answerStep(); todo(); arrow(); intro();
   }
   function say(id, text, cls) { $(id).innerHTML = text; $(id).className = 'note ' + (cls || ''); }
+  // The Tables panel shows this problem's units, e.g. (kg, kL) for a density problem in g and L.
+  function tableUnits() {
+    var fams = [P.st, P.sb].map(function (x) { return info(x).fam; }).filter(function (f, i, a) { return a.indexOf(f) === i; });
+    [].forEach.call(document.querySelectorAll('#tables-panel .ex[data-sym]'), function (e) { e.textContent = '(' + fams.map(function (f) { return e.dataset.sym + f; }).join(', ') + ')'; });
+    [].forEach.call(document.querySelectorAll('#tables-panel .bu'), function (e) { e.textContent = fams.length > 1 ? '(' + fams.join(', ') + ')' : fams[0]; });
+  }
+
+  /* ---------- a new problem: it pulses, then the start boxes (blue), then the end boxes (purple) ---------- */
+  function intro() {
+    var pt = $('problem-text');
+    [].forEach.call(document.querySelectorAll('.track .flash'), function (e) { e.classList.remove('flash'); });
+    pt.classList.remove('pulse'); void pt.offsetWidth; pt.classList.add('pulse');
+  }
+  function flash(sel, next) {
+    var els = [].slice.call(document.querySelectorAll(sel)); if (!els.length) { if (next) next(); return; }
+    els.forEach(function (e) { e.classList.remove('flash'); void e.offsetWidth; e.classList.add('flash'); });
+    els[0].addEventListener('animationend', function done() { els[0].removeEventListener('animationend', done); els.forEach(function (e) { e.classList.remove('flash'); }); if (next) next(); });
+  }
+  $('problem-text').addEventListener('animationend', function (e) {
+    if (e.target !== this) return;
+    this.classList.remove('pulse');
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    flash('#track1 .link-start', function () { flash('#track2 .link-end'); });
+  });
 
   /* ---------- the units on the track ---------- */
   function places() {   // every unit on the Step 1 track: where it is and which side of the line
@@ -477,7 +691,7 @@ details.drop .howto-jump { margin: 8px 0 4px; font-weight: 700; }
     if (!q) return;
     var on = !el.classList.contains('cancel');
     say('hint-note', ''); el.classList.toggle('cancel', on); q.el.classList.toggle('cancel', on);
-    showLeft();
+    showLeft(); changed();
   }
   function left() {
     var l = { t: [], b: [] };
@@ -492,10 +706,14 @@ details.drop .howto-jump { margin: 8px 0 4px; font-weight: 700; }
     if (anyPair()) { $('left').innerHTML = 'Tap a unit that is on both tracks. Both get crossed out.'; return; }
     $('left').innerHTML = 'Left on the track: <span class="tt-top">' + (l.t.map(esc).join(' · ') || 'nothing') + '</span> <span class="tt-bottom">' + (l.b.map(esc).join(' · ') || 'nothing') + '</span>';
   }
+  // Any change to the setup after Verify: Verify again before the answer is checked.
   function changed() {
     say('hint-note', '');   // the hint was for the step before this one
     say('check-status', ''); $('diagnosis').style.display = 'none';   // an old result no longer fits a changed setup
-    if (verified) { verified = false; say('setup-feedback', 'You changed the setup. Tap 1. Verify Setup &amp; Signs again.', 'warn'); }
+    if (verified) {
+      verified = false; $('verified-msg').textContent = ''; $('answer-prompt').textContent = '';
+      say('setup-feedback', 'You changed the setup. Tap Verify Setup &amp; Signs again.', 'warn');
+    }
   }
   function wire() {
     [].forEach.call(document.querySelectorAll('#track1 .u'), function (el) {
@@ -515,31 +733,67 @@ details.drop .howto-jump { margin: 8px 0 4px; font-weight: 700; }
       if (el.classList.contains('u')) el.addEventListener('change', function () { el.value = norm(el.value); });
     });
     P.want.forEach(function (w, k) {
-      $('x' + (k + 1)).addEventListener('focus', function () { cur = k + 1; $('pick-bar').className = 'show'; say('pick-note', ''); });
+      $('x' + (k + 1)).addEventListener('focus', function () {
+        cur = k + 1; $('pick-bar').className = 'show'; say('pick-note', '');
+        $('pick').textContent = '📋 Pick conversion ' + (P.want.length > 1 ? cur + ' ' : '') + 'from the tables';
+      });
     });
   }
+  // the green arrow stops bouncing once a Step 2 box is tapped
+  ['focusin', 'pointerdown'].forEach(function (ev) { $('track2').addEventListener(ev, function () { if ($('go-step2').classList.contains('go')) $('go-step2').classList.add('seen'); }); });
 
   /* ---------- pick a conversion from the tables ---------- */
+  // Does a unit on the other side of the line (one that is not crossed out) cancel this one?
+  function cancels(el, side) {
+    return places().some(function (q) { return q.side !== side && q.el !== el && q.el.value && norm(q.el.value) === norm(el.value); });
+  }
   $('pick').addEventListener('click', function () {
-    var n = norm($('n' + cur).value), d = norm($('d' + cur).value), a = info(n), b = info(d);
-    if (!n || !d) { say('pick-note', 'First type the two units in this space: one on the top track, one on the bottom track.', 'warn'); return; }
-    if (!a || !b || a.fam !== b.fam) { say('pick-note', esc(n) + ' and ' + esc(d) + ' do not measure the same thing. Check your units.', 'bad'); return; }
-    if (a.cubic || b.cubic) {
-      $('facts').open = true; say('pick-note', 'This one is a volume fact, not a table row. Find the 1 next to ' + esc(n) + ' in <strong>Volume facts</strong>.', 'warn');
-      $('facts').scrollIntoView({ block: 'center' }); return;
+    var nEl = $('n' + cur), dEl = $('d' + cur), n = norm(nEl.value), d = norm(dEl.value), a = info(n), b = info(d);
+    if (!n && !d) { say('pick-note', 'First type one unit in this space: on the top track or on the bottom track.', 'warn'); return; }
+    if ((n && !a) || (d && !b) || (a && b && a.fam !== b.fam)) { say('pick-note', (n && d ? esc(n) + ' and ' + esc(d) + ' do not measure the same thing.' : '"' + esc(n || d) + '" is not a unit symbol in this problem.') + ' Check your units.', 'bad'); return; }
+    var known = a || b;
+    if (known.cubic || (a && b && (a.cubic || b.cubic))) {
+      $('tables-panel').open = true; say('pick-note', 'This one is a volume fact, not a table row. Find the 1 next to ' + esc(n || d) + ' in <strong>Volume facts</strong>.', 'warn');
+      setTimeout(function () { $('facts').scrollIntoView({ block: 'start' }); }, 50); return;
     }
-    BIOS101RefTables.setBase(a.fam);
+    BIOS101RefTables.setBase(known.fam);
     BIOS101RefTables.pick({
-      hintHTML: '<div class="mt"><span class="t">1 ' + esc(n) + '</span><span class="b">10<sup>?</sup> ' + esc(d) + '</span></div><div>Find the number 1 next to <strong>' + esc(n) + '</strong>. The other side of the row is <strong>' + esc(d) + '</strong>.</div>',
+      hintHTML: '<div><strong>' + esc($('problem-text').textContent) + '</strong></div>' +
+        '<div class="mt"><span class="t">1 ' + (n ? esc(n) : '?') + '</span><span class="b">10<sup>?</sup> ' + (d ? esc(d) : 'unit?') + '</span></div>' +
+        '<div>Tap the matching row: look for the number 1 and the unit in your top track' + (n ? ' (<strong>1 ' + esc(n) + '</strong>)' : '') + ', then the unit in your bottom track' + (d ? ' (<strong>' + esc(d) + '</strong>)' : '') + '.</div>',
       returnFocusTo: $('x' + cur),
-      onPick: function (row) {
-        if (row.top === a.exp && row.bottom === b.exp) {
-          var x = $('x' + cur); x.value = row.exp; x.dispatchEvent(new Event('input', { bubbles: true }));
-          say('pick-note', '✓ 1 ' + esc(n) + ' = ' + pow(row.exp) + ' ' + esc(d), 'ok');
-        } else say('pick-note', 'Not that row. Find the 1 next to ' + esc(n) + '. The table is ' + (a.exp === 0 ? '<strong>Indirect</strong>: ' + esc(n) + ' is a base unit.' : '<strong>Direct</strong>: ' + esc(n) + ' has a prefix.'), 'bad');
-      }
+      onPick: onPick
     });
   });
+  function onPick(row) {
+    var x = $('x' + cur), nEl = $('n' + cur), dEl = $('d' + cur), fam = info(nEl.value || dEl.value).fam, filled = null;
+    function fill(el, v) { el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); }
+    // A tapped row names both units: fill the unit box the student left empty.
+    if (!nEl.value) { fill(nEl, unitFor(row.top, fam)); filled = { el: nEl, side: 't' }; }
+    else if (!dEl.value && info(nEl.value).exp === row.top) { fill(dEl, unitFor(row.bottom, fam)); filled = { el: dEl, side: 'b' }; }
+    var a = info(nEl.value), b = info(dEl.value);
+    if (!b) {   // the bottom box is still empty: the row does not start with the top unit
+      x.value = row.exp; x.classList.remove('ok'); x.classList.add('bad');
+      say('pick-note', 'Not that row. Find the 1 next to ' + esc(norm(nEl.value)) + '. The table is ' + (a.exp === 0 ? '<strong>Indirect</strong>: ' + esc(norm(nEl.value)) + ' is a base unit.' : '<strong>Direct</strong>: ' + esc(norm(nEl.value)) + ' has a prefix.'), 'bad');
+      return;
+    }
+    if (filled && !cancels(filled.el, filled.side)) {
+      // Do not leave a unit on the track that cancels nothing: undo the fill and say what is needed.
+      var u = norm(filled.el.value); fill(filled.el, '');
+      say('pick-note', 'That row puts ' + esc(u) + ' on the ' + (filled.side === 't' ? 'top' : 'bottom') + ' track. Nothing on the ' + (filled.side === 't' ? 'bottom' : 'top') + ' track cancels it. Pick a row with the unit you need to cancel.', 'bad');
+      return;
+    }
+    x.value = row.exp; x.dispatchEvent(new Event('input', { bubbles: true }));
+    if (row.top === a.exp && row.bottom === b.exp) {
+      x.classList.add('ok');
+      say('pick-note', '✓ Good pick: 1 ' + esc(norm(nEl.value)) + ' = ' + pow(row.exp) + ' ' + esc(norm(dEl.value)) + '. The ? box now says&nbsp;' + row.exp + '.', 'ok');
+    } else {
+      x.classList.add('bad');
+      var nn = esc(norm(nEl.value));
+      say('pick-note', 'Not that row. Find the 1 next to ' + nn + '. The table is ' + (a.exp === 0 ? '<strong>Indirect</strong>: ' + nn + ' is a base unit.' : '<strong>Direct</strong>: ' + nn + ' has a prefix.'), 'bad');
+    }
+    arrow();
+  }
 
   /* ---------- hint: the next thing to do ---------- */
   function cellText(w) {
@@ -565,16 +819,47 @@ details.drop .howto-jump { margin: 8px 0 4px; font-weight: 700; }
     if (anyPair()) return 'Cancel. Tap a unit that is on both tracks.';
     for (i = 0; i < m.cells.length; i++) { c = m.cells[i]; if ($('f' + c.i).value === '' || +$('f' + c.i).value !== -c.w.x) return 'Step 2: move ' + pow(c.w.x) + ' up. ' + (c.w.x === 0 ? 'Zero has no sign to flip. Type 0 in box ' : 'Flip its sign and type it in box ') + c.i + '.'; }
     if (norm($('e-top').value) !== P.tt || norm($('e-bot').value) !== P.tb) return 'Step 2: type the two units that are left. One on the top track, one on the bottom track.';
-    if (!verified) return 'Tap 1. Verify Setup &amp; Signs.';
-    if (!size.done) return 'Step 3: do the size check. Does the number get bigger or smaller?';
-    return 'Step 3: add the exponents. Then write the answer two ways.';
+    if (!verified) return 'Tap Verify Setup &amp; Signs.';
+    return 'Add the exponents. Then write the answer two ways, next to the = sign.';
   }
 
-  /* ---------- 1. verify ---------- */
+  /* ---------- Step 1 done: the arrow to Step 2 turns green ---------- */
+  function arrow() {
+    var go = $('go-step2'), m = match();
+    var done = m.cells.every(function (c) { return c.w && $('x' + c.i).value !== '' && +$('x' + c.i).value === c.w.x; });
+    if (done && !go.classList.contains('go')) go.classList.add('go');
+    if (!done) go.classList.remove('go', 'seen');
+  }
+
+  /* ---------- Verify: a checklist until Step 2 is filled in, then the button ---------- */
+  function todo() {
+    if (!P) return;
+    var n = P.want.length, btn = $('verify');
+    var crossed = places().filter(function (p) { return p.el.classList.contains('cancel'); }).length;
+    var items = [
+      [crossed >= 2 * n, 'cross out the units that are on both tracks'],
+      [P.want.every(function (w, i) { return $('f' + (i + 1)).value.trim() !== ''; }), n > 1 ? 'move both powers up, signs flipped' : 'move the power up, sign flipped'],
+      [$('e-top').value.trim() !== '' && $('e-bot').value.trim() !== '', 'enter the units that are left']
+    ];
+    var done = items.every(function (i) { return i[0]; }), was = btn.hidden;
+    btn.hidden = !done;
+    $('verify-todo').innerHTML = done ? '' : 'To verify: ' + items.map(function (i) { return i[0] ? '<span class="d">✓ ' + i[1] + '</span>' : '<span class="n">○ ' + i[1] + '</span>'; }).join(' · ');
+    if (was !== btn.hidden) setTimeout(placeVerify, 0);
+  }
+  ['input', 'change', 'click'].forEach(function (ev) { document.addEventListener(ev, function () { setTimeout(function () { todo(); arrow(); }, 0); }, true); });
+  // Verify sits centered over the units that are left (the last space of the Step 2 track)
+  function placeVerify() {
+    var b = $('verify'), r = $('verify-row'); b.style.marginLeft = ''; if (b.hidden) return;
+    var tops = $('track2').querySelectorAll('.c.t'), q = tops[tops.length - 1]; if (!q) return;
+    var c = q.getBoundingClientRect(), box = r.getBoundingClientRect(), w = b.offsetWidth, mark = 44;   // room for the check mark after it
+    b.style.marginLeft = Math.max(0, Math.min(Math.round(c.left + c.width / 2 - w / 2 - box.left), Math.round(box.width - w - mark))) + 'px';
+  }
+  window.addEventListener('resize', placeVerify);
+
   function mark(id, good) { $(id).classList.remove('ok', 'bad'); $(id).classList.add(good ? 'ok' : 'bad'); }
   function verify() {
-    verified = false; say('check-status', '');
-    var fail = function (t) { say('setup-feedback', t, 'bad'); return false; };
+    verified = false; say('check-status', ''); $('verified-msg').textContent = '';
+    var fail = function (t) { say('setup-feedback', '❌ ' + t, 'bad'); return false; };
     if (!allTyped()) return fail('Type a unit in every Unit box in Step 1.');
     var odd = places().filter(function (p) { return !info(p.el.value); })[0];
     if (odd) { mark(odd.el.id, false); return fail('"' + esc(odd.el.value) + '" is not a unit symbol in this problem. Type the symbol, such as ' + P.st + ' or ' + P.sb + '.'); }
@@ -601,12 +886,24 @@ details.drop .howto-jump { margin: 8px 0 4px; font-weight: 700; }
     mark('e-top', norm($('e-top').value) === P.tt); mark('e-bot', norm($('e-bot').value) === P.tb);
     if (norm($('e-top').value) !== P.tt || norm($('e-bot').value) !== P.tb) return fail('Step 2: type the units that did not cancel. Look at "Left on the track" in Step 1.');
     verified = true;
-    say('setup-feedback', '✅ Setup and signs are right. Now write the answer two ways.', 'ok');
+    say('setup-feedback', '');
+    $('verified-msg').textContent = '✅';
+    $('s2-row').classList.add('verified');
+    answerStep();
     return true;
   }
   $('verify').addEventListener('click', verify);
 
-  /* ---------- 2. check the answer ---------- */
+  /* ---------- the answer boxes: one at a time, then how sure, then Check ---------- */
+  function answerStep() {
+    var sci = $('ans-sci').value.trim() !== '', dec = $('ans-dec').value.trim() !== '', decRow = $('ans-dec').closest('.result-row');
+    if (!$('s2-row').classList.contains('verified')) { $('answer-prompt').textContent = ''; return; }
+    $('side-check').hidden = $('check-row').hidden = !(sci && dec);
+    decRow.classList.toggle('hid', !sci && !dec);
+    $('answer-prompt').textContent = verified && decRow.classList.contains('hid') ? '1 of 2: Calculate.' : '';
+  }
+
+  /* ---------- Check the answer ---------- */
   function worked() {
     var s = ['Start: <strong>' + P.val + ' ' + P.st + '</strong> on the top, <strong>' + P.sb + '</strong> on the bottom.'];
     P.want.forEach(function (w) { s.push('Change the ' + w.part + ' unit: 1 ' + w.n + ' = ' + pow(w.x) + ' ' + w.d + '. Move ' + pow(w.x) + (w.x === 0 ? ' up. Zero has no sign to flip: ' : ' up and flip the sign: ') + pow(-w.x || 0) + '.'); });
@@ -621,43 +918,49 @@ details.drop .howto-jump { margin: 8px 0 4px; font-weight: 700; }
   function reason(type, k) {
     var way = P.N > 0 ? 'The exponent is positive, so move the decimal point ' + P.N + ' places to the right.' : P.N < 0 ? 'The exponent is negative, so move the decimal point ' + -P.N + ' places to the left.' : 'The exponents add up to 0, and ' + pow(0) + ' = 1. The number stays the same.';
     if (type === 'format_mismatch') return 'Your two answers are not the same number. One of them is right. ' + way;
-    if (type === 'direction') return 'The decimal point went the wrong way. In the size check, the number gets ' + size.right + '. ' + way;
+    if (type === 'direction') return 'The decimal point went the wrong way. ' + way;
     if (type === 'no_conversion') return 'That is the number you started with. ' + way;
     if (type === 'off_by_one' || type === 'power_slip') return 'Your answer is off by ' + Math.abs(k) + ' decimal place' + (Math.abs(k) === 1 ? '' : 's') + '. ' + way;
     if (type === 'digits') return 'The power of ten is right. The digits changed. Copy the starting number again: ' + P.val + '.';
-    if (type === 'unreadable') return 'That answer could not be read. Type it like 1.5e5 or 150000.';
     return 'Not yet. ' + way;
   }
+  // Not counted: a message only, and the box is marked
+  function notYet(ids, text) { ids.forEach(function (id) { mark(id, false); }); $('diagnosis').style.display = 'none'; say('check-status', text, 'warn'); }
   $('check').addEventListener('click', function () {
-    if (!verified) { say('check-status', 'First tap <strong>1. Verify Setup &amp; Signs</strong> in Step 2.', 'warn'); return; }
+    if (!verified) { say('check-status', 'First tap <strong>Verify Setup &amp; Signs</strong> in Step 2.', 'warn'); return; }
+    ['ans-sci', 'ans-dec'].forEach(function (id) { $(id).classList.remove('ok', 'bad'); });
     var a = parseAnswer($('ans-sci').value), b = parseAnswer($('ans-dec').value);
-    if (!$('ans-sci').value.trim() || !$('ans-dec').value.trim()) { say('check-status', 'Write the answer both ways first.', 'warn'); return; }
-    if (isNaN(a) || isNaN(b)) { mark('ans-sci', !isNaN(a)); mark('ans-dec', !isNaN(b)); say('check-status', reason('unreadable'), 'bad'); return; }
-    if (a <= 0 || b <= 0) { mark('ans-sci', a > 0); mark('ans-dec', b > 0); say('check-status', 'The answer is larger than 0. A minus sign goes only on the exponent.', 'warn'); return; }
+    if (!$('ans-sci').value.trim() || !$('ans-dec').value.trim()) return notYet([!$('ans-sci').value.trim() ? 'ans-sci' : 'ans-dec'], 'Write the answer both ways first: scientific and decimal.');
+    if (isNaN(a) || isNaN(b)) return notYet(isNaN(a) ? ['ans-sci'] : ['ans-dec'], 'That answer could not be read. Type it like 1.5e5 or 150000.');
+    if (a <= 0 || b <= 0) return notYet(a <= 0 ? ['ans-sci'] : ['ans-dec'], 'The answer is larger than 0. A minus sign goes only on the exponent.');
     // two ways means two ways (a total of 10^0 may stay as it is in both boxes)
-    if (isExp($('ans-dec').value)) { mark('ans-dec', false); say('check-status', 'The decimal box needs a plain number, with no power of ten.', 'warn'); return; }
-    if (!isExp($('ans-sci').value) && P.N !== 0) { mark('ans-sci', false); say('check-status', 'The scientific box needs a power of ten. Type it like 1.5e5 or 1.5 x 10^5.', 'warn'); return; }
+    if (isExp($('ans-dec').value)) return notYet(['ans-dec'], 'The decimal box needs a plain number, with no power of ten.');
+    if (!isExp($('ans-sci').value) && P.N !== 0) return notYet(['ans-sci'], 'The scientific box needs a power of ten. Type it like 1.5e5 or 1.5 x 10^5.');
     var first = parseFloat($('ans-sci').value.replace(/[,\s]/g, '').split(/[ex×*·]/i)[0]);
-    if (isExp($('ans-sci').value) && (first < 1 || first >= 10)) { mark('ans-sci', false); say('check-status', 'The first number in the scientific box must be 1 or more, and less than 10. Type it like 1.5e5.', 'warn'); return; }
-    if (!size.done) { size.need(); say('check-status', 'Do the size check first: does the number get bigger, get smaller, or stay the same?', 'warn'); return; }
+    if (isExp($('ans-sci').value) && (first < 1 || first >= 10)) return notYet(['ans-sci'], 'The first number in the scientific box must be 1 or more, and less than 10. Type it like 1.5e5.');
     var conf = document.querySelector('input[name=conf]:checked');
-    if (!conf) { $('confidence-box').className = 'need'; say('check-status', 'Choose how sure you are first.', 'warn'); return; }
+    if (!conf) { $('confidence-box').className = 'need'; say('check-status', 'Pick “Sure” or “Not sure” first, then check.', 'warn'); return; }
     $('confidence-box').className = '';
     // the digits never change, so they have to match (the tiny margin is only for computer rounding)
     var okA = Math.abs(a - P.truth) <= P.truth * 1e-6, okB = Math.abs(b - P.truth) <= P.truth * 1e-6;
     mark('ans-sci', okA); mark('ans-dec', okB);
     var err = BIOS101Mastery.classify({ value: okA ? b : a, sciOk: okA, decOk: okB, startVal: P.val, startExp: P.N, endExp: 0, truth: P.truth });
     var ok = okA && okB, box = $('diagnosis');
-    say('check-status', ok ? '✅ Both correct! ' + esc(P.val) + ' ' + P.st + '/' + P.sb + ' = ' + decimal(P.truth) + ' ' + P.tt + '/' + P.tb + (/^\s*\./.test($('ans-dec').value) ? '<br>Place a zero before the decimal point: 0.5, not .5.' : '') : reason(err.type, err.k), ok ? 'ok' : 'bad');
+    say('check-status', ok ? '✅ Both correct! ' + esc(P.val) + ' ' + P.st + '/' + P.sb + ' = ' + decimal(P.truth) + ' ' + P.tt + '/' + P.tb + (/^\s*\./.test($('ans-dec').value) ? '<br>Place a zero before the decimal point: 0.5, not .5.' : '')
+      : okA || okB ? '⚠️ Partially correct' : '❌ Incorrect', ok ? 'ok' : 'bad');
     box.style.display = ok ? 'none' : 'block';
-    box.innerHTML = ok ? '' : '<button class="btn soft" type="button" id="show-worked">Show each step</button><ol id="worked-steps" hidden>' + worked().map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ol>';
+    box.innerHTML = ok ? '' : '<strong>What happened:</strong> ' + reason(err.type, err.k) + '<br><button class="btn soft" type="button" id="show-worked">Show the worked solution</button><ol id="worked-steps" hidden>' + worked().map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ol>';
     if (!ok) $('show-worked').onclick = function () { $('worked-steps').hidden = false; this.hidden = true; };
     save(ok, conf.value, err.type, a, b);
   });
 
   ['ans-sci', 'ans-dec'].forEach(function (id) {
-    $(id).addEventListener('keydown', function (e) { if (e.key === 'Enter') $('check').click(); });
-    $(id).addEventListener('input', function () { $(id).className = ''; if ($('check-status').classList.contains('ok')) say('check-status', ''); });
+    $(id).addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      if (id === 'ans-sci') { answerStep(); $('ans-dec').focus(); } else $('check').click();
+    });
+    $(id).addEventListener('input', function () { $(id).classList.remove('ok', 'bad'); if ($('check-status').classList.contains('ok')) say('check-status', ''); answerStep(); });
   });
 
   /* ---------- progress: the first check of each problem counts ---------- */
@@ -702,12 +1005,18 @@ details.drop .howto-jump { margin: 8px 0 4px; font-weight: 700; }
     $('problem-text').scrollIntoView({ block: 'center' });
   });
 
-  /* ---------- video: jump buttons; the part that is playing is green ---------- */
-  [].forEach.call(document.querySelectorAll('.howto-video'), function (f) {
-    var v = f.querySelector('video'), b = [].slice.call(f.querySelectorAll('.howto-parts button'));
-    // one video at a time; closing its box stops it
+  /* ---------- videos: two tabs; jump buttons; the part that is playing is green; one video at a time ---------- */
+  var tabs = [].slice.call(document.querySelectorAll('.howto-tabs button'));
+  function showHowto(k) {
+    tabs.forEach(function (t) {
+      var on = t.dataset.howto === String(k), pane = $(t.getAttribute('aria-controls'));
+      t.setAttribute('aria-pressed', on); pane.hidden = !on; if (!on) pane.querySelector('video').pause();
+    });
+  }
+  tabs.forEach(function (t) { t.addEventListener('click', function () { showHowto(t.dataset.howto); }); });
+  [].forEach.call(document.querySelectorAll('.howto-parts'), function (g) {
+    var v = g.parentNode.querySelector('video'), b = [].slice.call(g.querySelectorAll('button'));
     v.addEventListener('play', function () { [].forEach.call(document.querySelectorAll('.howto-video video'), function (o) { if (o !== v) o.pause(); }); });
-    f.closest('details').addEventListener('toggle', function () { if (!this.open) v.pause(); });
     b.forEach(function (x) {
       x.addEventListener('click', function () {
         var go = function () { v.currentTime = +x.dataset.t; };
@@ -721,9 +1030,132 @@ details.drop .howto-jump { margin: 8px 0 4px; font-weight: 700; }
     });
   });
 
-  window.TTA = { get problem() { return P; }, set: setProblem, next: newProblem, info: info, norm: norm, oneStep: oneStep, decimal: decimal };   // for tests and the video
+  window.TTA = { get problem() { return P; }, set: setProblem, next: newProblem, info: info, norm: norm, oneStep: oneStep, decimal: decimal, showHowto: showHowto };   // for tests and the video
   newProblem(); drawMastery();
-  window.addEventListener('load', function () { syncMastery(); if (window.BIOS101) BIOS101.mountBar(); });
+  window.addEventListener('load', function () { syncMastery(); placeVerify(); if (window.BIOS101) BIOS101.mountBar(); });
+})();
+</script>
+<script>
+// Memorize 5 (same as Levels 1 and 2): 🔊 plays Stephen's recording (../prelab/media/memorize/<prefix>.mp3). Test yourself hides the
+// meanings of the 5 starred rows: type it, or say it into 🎤 (optional; speech-to-text checks the word,
+// so a swallowed "th" comes back as "thousand" and gets the th message).
+(function () {
+  var box = document.querySelector('.memo-box'); if (!box) return;
+  var rows = [].slice.call(box.querySelectorAll('tr[data-say]')), fb = document.getElementById('memo-fb');
+  var qb = document.getElementById('memo-quiz-btn'), panel = box.closest('details'), now = null, nowBtn = null;
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition, rec = null;
+  if (!SR) box.classList.add('no-mic');
+  var WORD = { kilo: 'thousand', centi: 'hundredth', milli: 'thousandth', micro: 'millionth', nano: 'billionth' };
+  var SHOW = { kilo: 'one thousand', centi: 'a hundredth', milli: 'a thousandth', micro: 'a millionth', nano: 'a billionth' };
+  var audio = {};
+  function stop() { if (now) { now.pause(); now.currentTime = 0; } if (nowBtn) nowBtn.classList.remove('playing'); now = nowBtn = null; }
+  function play(n, btn) {
+    stop(); var a = audio[n] || (audio[n] = new Audio('../prelab/media/memorize/' + n + '.mp3'));
+    now = a; nowBtn = btn || null; if (btn) btn.classList.add('playing');
+    a.onended = function () { if (nowBtn) nowBtn.classList.remove('playing'); };
+    a.currentTime = 0; a.play().catch(function () {});
+  }
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function words(t) {
+    t = String(t).toLowerCase().replace(/,/g, '').trim();
+    var NUM = [[/\b1\/1000000000\b|\b0\.000000001\b|\b1000000000th\b/g, 'billionth'], [/\b1\/1000000\b|\b0\.000001\b|\b1000000th\b/g, 'millionth'],
+               [/\b1\/1000\b|(^|\s)0?\.001\b|\b1000th\b/g, ' thousandth'], [/\b1\/100\b|(^|\s)0?\.01\b|\b100th\b/g, ' hundredth'],
+               [/\b1000000000\b/g, 'billion'], [/\b1000000\b/g, 'million'], [/\b1000\b/g, 'thousand'], [/\b100\b/g, 'hundred']];
+    NUM.forEach(function (r) { t = t.replace(r[0], r[1]); });
+    return t.replace(/[^a-z\s]/g, ' ').split(/\s+/).filter(Boolean);
+  }
+  function judge(n, said) {
+    var w = words(said), want = WORD[n];
+    if (w.indexOf(want) > -1) return 'ok';
+    if (n !== 'kilo' && w.indexOf(want.slice(0, -2)) > -1) return 'noth';
+    if (n === 'kilo' && w.indexOf('thousandth') > -1) return 'extrath';
+    return 'no';
+  }
+  function okRow(r) { r.classList.remove('miss'); r.classList.add('ok'); var i = r.querySelector('.memo-in'); i.blur(); }
+  function check(r, said, viaMic) {
+    var n = r.dataset.say, v = judge(n, said), h = '';
+    if (v === 'ok') {
+      okRow(r); play(n);
+      var left = rows.filter(function (x) { return !x.classList.contains('ok'); }).length;
+      fb.innerHTML = '<span class="ok">✓ ' + n + ' = ' + SHOW[n] + '.</span> ' + (left ? 'Say it out loud with the clip. ' + left + ' to go.' : 'All 5! Ready for Word Challenge below.');
+      return;
+    }
+    r.classList.add('miss');
+    var heard = viaMic ? 'I heard "' + esc(said) + '". ' : 'You wrote "' + esc(said) + '". ';
+    if (v === 'noth') h = heard + (n === 'milli' ? 'One thousand is kilo, big. ' : '') + '<b>' + n + '</b> is ' + SHOW[n].replace(/th$/, '<span class="th">th</span>') + ': lean on the <span class="th">th</span>. It means one piece.';
+    else if (v === 'extrath') h = heard + 'A thousand<span class="th">th</span> is milli, tiny. <b>kilo</b> is one thousand: big, no th.';
+    else h = heard + 'Not quite. Try again.';
+    h += '<br>' + (viaMic ? '<button type="button" data-act="again">🎤 Try again</button><button type="button" data-act="right">I said it right</button>' : '') + '<button type="button" data-act="show">Show answer</button>';
+    fb.innerHTML = '<span class="no">✗</span> ' + h; fb.dataset.row = n;
+  }
+  fb.addEventListener('click', function (e) {
+    var act = e.target.dataset && e.target.dataset.act; if (!act) return;
+    var r = box.querySelector('tr[data-say="' + fb.dataset.row + '"]'); if (!r) return;
+    if (act === 'again') listen(r);
+    else { okRow(r); play(r.dataset.say); fb.innerHTML = act === 'right' ? '<span class="ok">✓ Got it.</span> The microphone missed it, not you.' : 'Here it is. Say it out loud with the clip.'; }
+  });
+  function listen(r) {
+    if (!SR) return; stop();
+    if (rec) { try { rec.abort(); } catch (e) {} }
+    var btn = r.querySelector('.mic'); rec = new SR(); rec.lang = 'en-US'; rec.interimResults = false; rec.maxAlternatives = 5;
+    btn.classList.add('listening'); fb.innerHTML = '🎤 Listening… say what <b>' + r.dataset.say + '</b> means.';
+    rec.onresult = function (e) {
+      var alts = [].slice.call(e.results[0]).map(function (x) { return x.transcript; });
+      var hit = alts.filter(function (t) { return judge(r.dataset.say, t) === 'ok'; })[0];
+      check(r, hit || alts[0], true);
+    };
+    rec.onerror = function (e) { fb.innerHTML = e.error === 'no-speech' ? 'I did not hear anything. Tap 🎤 and try again, or type it.' : 'The microphone did not work here (' + esc(e.error) + '). Type it instead.'; };
+    rec.onend = function () { btn.classList.remove('listening'); };
+    try { rec.start(); } catch (e) { btn.classList.remove('listening'); }
+  }
+  rows.forEach(function (r) {
+    var n = r.dataset.say, inp = r.querySelector('.memo-in');
+    r.querySelector('.say').addEventListener('click', function () { play(n, this); });
+    r.querySelector('.mic').addEventListener('click', function () { listen(r); });
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter' && inp.value.trim()) { e.preventDefault(); check(r, inp.value, false); } });
+    inp.addEventListener('change', function () { if (inp.value.trim() && !r.classList.contains('ok')) check(r, inp.value, false); });
+  });
+  function quiz(on) {
+    stop(); if (rec) { try { rec.abort(); } catch (e) {} }
+    box.classList.toggle('quiz', on); qb.setAttribute('aria-pressed', on);
+    qb.textContent = on ? '👀 Show all' : '🙈 Test yourself'; fb.innerHTML = '';
+    rows.forEach(function (r) { r.classList.remove('ok', 'miss'); r.querySelector('.memo-in').value = ''; });
+  }
+  qb.addEventListener('click', function () { quiz(!box.classList.contains('quiz')); });
+  if (panel) panel.addEventListener('toggle', function () { if (!panel.open) { stop(); if (rec) { try { rec.abort(); } catch (e) {} } } });
+})();
+// How to / Memorize / Tables: one row of 3 buttons; each opens a panel over the page (the problem stays underneath)
+(function () {
+  var all = [].slice.call(document.querySelectorAll('details.instructions-dropdown'));
+  if (all.length !== 3) return;
+  var SHORT = ['📋 How to', '⭐ Memorize 5', '📊 Tables'];
+  var row = document.createElement('div'); row.className = 'tt-tools';
+  all[0].parentNode.insertBefore(row, all[0]);
+  var back = document.createElement('div'); back.className = 'tt-backdrop'; document.body.appendChild(back);
+  function sync() { document.body.classList.toggle('tt-sheet', all.some(function (d) { return d.open; })); }
+  function closeAll(except) { all.forEach(function (d) { if (d !== except) d.open = false; }); }
+  all.forEach(function (d, i) {
+    row.appendChild(d);
+    var sum = d.querySelector('summary'), title = sum.textContent.trim();
+    sum.innerHTML = SHORT[i]; sum.setAttribute('aria-label', title);
+    var box = d.querySelector('.instructions-content'), head = document.createElement('div');
+    head.className = 'tt-sheet-head';
+    head.innerHTML = '<span>' + title + '</span><button type="button">✕ Close</button>';
+    box.insertBefore(head, box.firstChild);
+    head.querySelector('button').addEventListener('click', function () { d.open = false; sum.focus({ preventScroll: true }); });
+    d.addEventListener('toggle', function () {
+      if (d.open) closeAll(d);   // one panel at a time
+      sync();
+      if (d.open && document.activeElement === sum) head.querySelector('button').focus({ preventScroll: true });
+      if (!d.open) [].forEach.call(d.querySelectorAll('video'), function (v) { v.pause(); });
+    });
+  });
+  back.addEventListener('click', function () { closeAll(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    var o = all.filter(function (d) { return d.open; })[0];
+    if (o) { o.open = false; o.querySelector('summary').focus({ preventScroll: true }); }
+  });
 })();
 </script>
 <script src="../../shared/bios101-account.js"></script>

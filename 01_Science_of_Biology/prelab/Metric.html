@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
@@ -644,6 +644,37 @@
     border: none;
   }
 }
+        /* MCAT-style practice: one question at a time, A-D, a "why" after each answer */
+        .mcat { margin: 0 20px 20px; padding: 16px; background: #f4f8f5; border: 2px solid #016836; border-radius: 12px; }
+        .mcat h2 { margin: 0 0 8px; font-size: 1.4rem; color: #00502f; }
+        .mcat-rules { margin: 0 0 12px; padding: 8px 12px; background: #fff; border-left: 5px solid #c0392b; border-radius: 6px; }
+        .mcat-rules p { margin: 2px 0; }
+        .mcat-sets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0 0 10px; }
+        .mcat-sets button { min-height: 52px; padding: 4px; border: 2px solid #016836; border-radius: 10px; background: #fff; color: #016836; font-weight: 700; line-height: 1.2; }
+        .mcat-sets button small { display: block; font-weight: 400; font-size: .8em; }
+        .mcat-sets button[aria-pressed="true"] { background: #016836; color: #fff; }
+        .mcat-pace { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: 0 0 8px; cursor: pointer; }
+        .mcat-pace input { width: 22px; height: 22px; }
+        .mcat-passage { margin: 0 0 10px; padding: 10px 12px; background: #fff; border: 1px solid #cfd8dc; border-radius: 8px; }
+        .mcat-passage h3 { margin: 0 0 6px; font-size: 1.05rem; }
+        .mcat-passage p { margin: 0 0 6px; }
+        .mcat-card { padding: 12px; background: #fff; border: 1px solid #cfd8dc; border-radius: 10px; }
+        .mcat-top { display: flex; justify-content: space-between; gap: 10px; margin: 0 0 6px; font-size: .9em; color: #555; }
+        .mcat-clock { font-weight: 700; color: #2c3e50; }
+        .mcat-clock.late { color: #c0392b; }
+        .mcat-q { margin: 0 0 10px; font-size: 1.05em; }
+        .mcat-choices { display: grid; gap: 8px; }
+        .mcat-choices button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 8px 12px; text-align: left; background: #fff; color: #2c3e50; border: 2px solid #b8c4cc; border-radius: 10px; font-size: 1em; font-weight: 400; }
+        .mcat-choices button b { flex: none; width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: #eef2f4; }
+        .mcat-choices button.right { border-color: #1e8449; background: #eafaf1; }
+        .mcat-choices button.wrong { border-color: #c0392b; background: #fdedec; }
+        .mcat-choices button:disabled { cursor: default; opacity: 1; }
+        .mcat-why { margin: 10px 0 0; padding: 10px 12px; background: #fff8e1; border-left: 5px solid #f39c12; border-radius: 6px; }
+        .mcat-why p { margin: 0 0 4px; }
+        .mcat-why .ok { color: #1e8449; font-weight: 700; } .mcat-why .no { color: #a93226; font-weight: 700; }
+        .mcat-next { margin-top: 10px; min-height: 48px; padding: 10px 18px; background: #016836; font-weight: 700; font-size: 1em; }
+        .mcat-note { margin: 8px 0 0; font-size: .85em; color: #555; }
+        @media (max-width: 600px) { .mcat { margin: 0 8px 16px; padding: 10px; } .mcat-sets button { font-size: .9em; } }
 </style>
 </head>
 
@@ -665,29 +696,26 @@
                 They are the stepping stones to these harder conversions.</p>
         </header>
 
-        <div class="controls no-print">
-            <div class="view-toggle">
-                <button id="tableViewBtn" class="active">Table View</button>
-                <button id="cardViewBtn">Card View</button>
-                <button id="ladderViewBtn">Ladder View</button>
+        <section class="mcat" id="mcat" aria-labelledby="mcat-title">
+            <h2 id="mcat-title">MCAT-style practice</h2>
+            <div class="mcat-rules">
+                <p><strong>🚫 No calculator.</strong> Work it out on paper, like the MCAT noteboard.</p>
+                <p><strong>Factors you need are given.</strong> Example: 1 kg = 2.2 lb.</p>
+                <p><strong>Prefixes are not given.</strong> Know them (chart below).</p>
             </div>
-            <div class="search-filter">
-                <input type="text" id="searchInput" placeholder="Search prefixes...">
-                <select id="filterSelect">
-                    <option value="all">All Prefixes</option>
-                    <option value="large">Large Prefixes (Giga to Kilo)</option>
-                    <option value="small">Small Prefixes (Milli to Pico)</option>
-                </select>
-                <button id="printBtn">Print Chart</button>
+            <div class="mcat-sets" role="group" aria-label="Choose a set">
+                <button type="button" data-set="0" aria-pressed="true">Questions<small>12 stand-alone</small></button>
+                <button type="button" data-set="1" aria-pressed="false">Passage 1<small>drug dose · 4</small></button>
+                <button type="button" data-set="2" aria-pressed="false">Passage 2<small>salt solution · 4</small></button>
             </div>
-        </div>
+            <label class="mcat-pace"><input type="checkbox" id="mcat-pace"> ⏱ Test-day pace: about 1.6 min per question</label>
+            <div class="mcat-passage" id="mcat-passage" hidden></div>
+            <div class="mcat-card" id="mcat-card" aria-live="polite"></div>
+            <p class="mcat-note">MCAT-style questions written for BIOS101. They are not AAMC questions.</p>
+        </section>
 
         <div class="main-content">
             <div class="chart-container">
-                <div class="print-only">
-                    <h2>Metric Prefix Reference Chart</h2>
-                    <p>Use this chart for quick reference during your MCAT preparation</p>
-                </div>
 
                 <!-- Table View -->
                 <div id="tableView">
@@ -707,25 +735,7 @@
                     </table>
                 </div>
 
-                <!-- Card View -->
-                <div class="card-view" id="cardView">
-                    <!-- Cards will be populated by JavaScript -->
-                </div>
 
-                <!-- Ladder View -->
-                <div class="ladder-view" id="ladderView">
-                    <!-- Ladder steps will be populated by JavaScript -->
-                </div>
-
-                <div class="visualization no-print">
-                    <h3>Prefix Scale Visualization</h3>
-                    <div class="scale-bar"></div>
-                    <div class="scale-labels">
-                        <span>Giga (10⁹)</span>
-                        <span>Base (10⁰)</span>
-                        <span>Pico (10⁻¹²)</span>
-                    </div>
-                </div>
             </div>
 
             <div class="info-panel no-print">
@@ -786,7 +796,6 @@
                             <tr><td>Pieces</td><td>Pico (p)</td><td>10<sup>-12</sup></td></tr>
                         </tbody>
                     </table>
-                    <button id="customMnemonicBtn">Create Your Own Mnemonic</button>
                 </div>
             </div>
         </div>
@@ -819,8 +828,8 @@
     <script>
         // Metric prefixes data - removed Tera, added deka and hecto
         const prefixes = [
-            { name: "Giga", symbol: "G", power: 9, decimal: "1,000,000,000", example: "Gigabyte (GB)" },
-            { name: "Mega", symbol: "M", power: 6, decimal: "1,000,000", example: "Megagram (Mg)" },
+            { name: "Giga", symbol: "G", power: 9, decimal: "1,000,000,000", example: "Gigabase (Gb) of DNA" },
+            { name: "Mega", symbol: "M", power: 6, decimal: "1,000,000", example: "Megabase (Mb) of DNA" },
             { name: "Kilo", symbol: "k", power: 3, decimal: "1,000", example: "Kilogram (kg)" },
             { name: "Hecto", symbol: "h", power: 2, decimal: "100", example: "Hectoliter (hL)" },
             { name: "Deka", symbol: "da", power: 1, decimal: "10", example: "Dekameter (dam)" },
@@ -835,9 +844,6 @@
 
         // DOM elements
         const tableBody = document.getElementById('prefixTableBody');
-        const cardView = document.getElementById('cardView');
-        const ladderView = document.getElementById('ladderView');
-        const tableView = document.getElementById('tableView');
         const prefixDetails = document.getElementById('prefixDetails');
         const convertFrom = document.getElementById('convertFrom');
         const convertTo = document.getElementById('convertTo');
@@ -845,19 +851,10 @@
         const convertBtn = document.getElementById('convertBtn');
         const conversionResult = document.getElementById('conversionResult');
         const trainTrack = document.getElementById('trainTrack');
-        const searchInput = document.getElementById('searchInput');
-        const filterSelect = document.getElementById('filterSelect');
-        const tableViewBtn = document.getElementById('tableViewBtn');
-        const cardViewBtn = document.getElementById('cardViewBtn');
-        const ladderViewBtn = document.getElementById('ladderViewBtn');
-        const printBtn = document.getElementById('printBtn');
-        const customMnemonicBtn = document.getElementById('customMnemonicBtn');
 
         // Initialize the application
         function init() {
             populateTable();
-            populateCards();
-            populateLadder();
             populateConversionDropdowns();
             showPrefixDetails(prefixes[5]); // Show Base unit details by default
         }
@@ -876,43 +873,6 @@
                 `;
                 row.addEventListener('click', () => showPrefixDetails(prefix));
                 tableBody.appendChild(row);
-            });
-        }
-
-        // Populate the card view
-        function populateCards() {
-            cardView.innerHTML = '';
-            prefixes.forEach(prefix => {
-                const card = document.createElement('div');
-                card.className = 'prefix-card';
-                card.innerHTML = `
-                    <div class="card-name">${prefix.name}</div>
-                    <div class="card-symbol">${prefix.symbol}</div>
-                    <div class="card-power">10${formatPower(prefix.power)}</div>
-                    <div class="card-decimal">${prefix.decimal}</div>
-                `;
-                card.addEventListener('click', () => showPrefixDetails(prefix));
-                cardView.appendChild(card);
-            });
-        }
-
-        // Populate the ladder view
-        function populateLadder() {
-            ladderView.innerHTML = '';
-            // Sort from highest to lowest power
-            const sortedPrefixes = [...prefixes].sort((a, b) => b.power - a.power);
-
-            sortedPrefixes.forEach(prefix => {
-                const step = document.createElement('div');
-                step.className = 'ladder-step';
-                step.innerHTML = `
-                    <div class="ladder-name">${prefix.name}</div>
-                    <div class="ladder-symbol">${prefix.symbol}</div>
-                    <div class="ladder-power">10${formatPower(prefix.power)}</div>
-                    <div class="ladder-decimal">${prefix.decimal}</div>
-                `;
-                step.addEventListener('click', () => showPrefixDetails(prefix));
-                ladderView.appendChild(step);
             });
         }
 
@@ -1033,123 +993,150 @@
             conversionResult.style.backgroundColor = "#e8f5e9";
         }
 
-        // Filter functionality
-        function filterContent() {
-            const searchTerm = searchInput.value.toLowerCase();
-            const filterValue = filterSelect.value;
-
-            const filteredPrefixes = prefixes.filter(prefix => {
-                const matchesSearch = prefix.name.toLowerCase().includes(searchTerm) ||
-                    prefix.symbol.toLowerCase().includes(searchTerm);
-
-                let matchesFilter = true;
-                if (filterValue === "large") {
-                    matchesFilter = prefix.power >= 3;
-                } else if (filterValue === "small") {
-                    matchesFilter = prefix.power <= -3;
-                }
-
-                return matchesSearch && matchesFilter;
-            });
-
-            // Update table view
-            tableBody.innerHTML = '';
-            filteredPrefixes.forEach(prefix => {
-                const row = document.createElement('tr');
-                row.innerHTML = `
-                    <td class="prefix">${prefix.name}</td>
-                    <td class="symbol">${prefix.symbol}</td>
-                    <td class="power">10${formatPower(prefix.power)}</td>
-                    <td class="decimal">${prefix.decimal}</td>
-                    <td>${prefix.example}</td>
-                `;
-                row.addEventListener('click', () => showPrefixDetails(prefix));
-                tableBody.appendChild(row);
-            });
-
-            // Update card view
-            cardView.innerHTML = '';
-            filteredPrefixes.forEach(prefix => {
-                const card = document.createElement('div');
-                card.className = 'prefix-card';
-                card.innerHTML = `
-                    <div class="card-name">${prefix.name}</div>
-                    <div class="card-symbol">${prefix.symbol}</div>
-                    <div class="card-power">10${formatPower(prefix.power)}</div>
-                    <div class="card-decimal">${prefix.decimal}</div>
-                `;
-                card.addEventListener('click', () => showPrefixDetails(prefix));
-                cardView.appendChild(card);
-            });
-
-            // Update ladder view
-            ladderView.innerHTML = '';
-            const sortedPrefixes = [...filteredPrefixes].sort((a, b) => b.power - a.power);
-            sortedPrefixes.forEach(prefix => {
-                const step = document.createElement('div');
-                step.className = 'ladder-step';
-                step.innerHTML = `
-                    <div class="ladder-name">${prefix.name}</div>
-                    <div class="ladder-symbol">${prefix.symbol}</div>
-                    <div class="ladder-power">10${formatPower(prefix.power)}</div>
-                    <div class="ladder-decimal">${prefix.decimal}</div>
-                `;
-                step.addEventListener('click', () => showPrefixDetails(prefix));
-                ladderView.appendChild(step);
-            });
-        }
-
-        // View toggle functionality
-        function setActiveView(viewName) {
-            // Hide all views
-            tableView.style.display = 'none';
-            cardView.style.display = 'none';
-            ladderView.style.display = 'none';
-
-            // Remove active class from all buttons
-            tableViewBtn.classList.remove('active');
-            cardViewBtn.classList.remove('active');
-            ladderViewBtn.classList.remove('active');
-
-            // Show selected view and set active button
-            if (viewName === 'table') {
-                tableView.style.display = 'block';
-                tableViewBtn.classList.add('active');
-            } else if (viewName === 'card') {
-                cardView.style.display = 'grid';
-                cardViewBtn.classList.add('active');
-            } else if (viewName === 'ladder') {
-                ladderView.style.display = 'flex';
-                ladderViewBtn.classList.add('active');
-            }
-        }
-
-        // Print functionality
-        function printChart() {
-            window.print();
-        }
-
-        // Custom mnemonic functionality
-        function createCustomMnemonic() {
-            const customMnemonic = prompt("Create your own mnemonic for the metric prefixes (Giga, Mega, Kilo, Hecto, Deka, Base, Deci, Centi, Milli, Micro, Nano, Pico):");
-            if (customMnemonic) {
-                document.getElementById('mnemonicText').textContent = `"${customMnemonic}"`;
-            }
-        }
-
         // Event listeners
         convertBtn.addEventListener('click', performConversion);
-        searchInput.addEventListener('input', filterContent);
-        filterSelect.addEventListener('change', filterContent);
-        tableViewBtn.addEventListener('click', () => setActiveView('table'));
-        cardViewBtn.addEventListener('click', () => setActiveView('card'));
-        ladderViewBtn.addEventListener('click', () => setActiveView('ladder'));
-        printBtn.addEventListener('click', printChart);
-        customMnemonicBtn.addEventListener('click', createCustomMnemonic);
 
         // Initialize the application
         init();
     </script>
+<script>
+// MCAT-style practice (written for BIOS101, not AAMC questions). Every answer and every wrong choice was checked by hand.
+// Each wrong choice is a real slip; its "miss" line says which one.
+(function () {
+    var X = function (b, e) { return b + ' × 10<sup>' + e + '</sup>'; };
+    var SETS = [
+        { name: 'Questions', items: [
+            { q: 'A protein is 5 nm across. What is that in micrometers?',
+              c: [[X(5, -3) + ' µm', 1], [X(5, 3) + ' µm', 'The sign is flipped. A nm is smaller than a µm, so the number of µm is smaller.'], [X(5, -4) + ' µm', 'Off by one power. 1 nm = 10<sup>-3</sup> µm (10<sup>-9</sup> m ÷ 10<sup>-6</sup> m).'], [X(5, -6) + ' µm', 'That used the size of a µm, not the gap between nm and µm.']],
+              why: ['1 nm = 10<sup>-9</sup> m and 1 µm = 10<sup>-6</sup> m.', 'So 1 nm = 10<sup>-3</sup> µm.', '5 nm × 10<sup>-3</sup> µm/nm = ' + X(5, -3) + ' µm.'] },
+            { q: 'A patient weighs 154 lb. The dose is 2 mg/kg. How much drug is given? (1 kg = 2.2 lb)',
+              c: [['140 mg', 1], ['70 mg', 'That is the mass in kg. Multiply by 2 mg/kg.'], ['308 mg', 'That is 154 × 2: the pounds were not changed to kg first.'], ['0.14 mg', 'The size is right, but in grams: 140 mg = 0.14 g.']],
+              why: ['154 lb ÷ 2.2 lb/kg = 70 kg.', '70 kg × 2 mg/kg = 140 mg.', 'kg cancels kg: mg is left.'] },
+            { q: 'Blood glucose is 90 mg/dL. What is it in mg/L?',
+              c: [['900 mg/L', 1], ['9 mg/L', 'The decimal point went the wrong way. A liter holds 10 dL, so there is more glucose in it.'], ['0.9 mg/L', 'Two places the wrong way.'], ['9,000 mg/L', 'That is 100 dL in a liter. There are 10.']],
+              why: ['1 L = 10 dL.', '90 mg/dL × 10 dL/L = 900 mg/L.', 'dL is on the bottom, so it cancels against dL on the top.'] },
+            { q: 'How many micromoles are in 250 µL of a 4 mM solution?',
+              c: [['1 µmol', 1], ['1,000 µmol', 'Off by 10<sup>3</sup>. 4 mM = 4 mmol/L = 4 µmol/mL.'], ['1 nmol', 'Off by 10<sup>3</sup> the other way.'], ['1 mmol', 'That is 1,000 µmol: too big by 10<sup>3</sup>.']],
+              why: ['4 mM = 4 mmol/L = 4 µmol/mL.', '250 µL = 0.25 mL.', '4 µmol/mL × 0.25 mL = 1 µmol.'] },
+            { q: 'Green light has a wavelength of 520 nm. What is it in meters?',
+              c: [[X(5.2, -7) + ' m', 1], [X(5.2, -9) + ' m', '520 is not 5.2. Write 520 as ' + X(5.2, 2) + ' first.'], [X(5.2, -11) + ' m', 'The decimal point in 520 moved the wrong way: 520 = ' + X(5.2, 2) + '.'], [X(5.2, 7) + ' m', 'The sign is flipped. Light waves are tiny.']],
+              why: ['520 nm = 520 × 10<sup>-9</sup> m.', '520 = ' + X(5.2, 2) + '.', 'Add the exponents: 2 + (-9) = -7, so ' + X(5.2, -7) + ' m.'] },
+            { q: 'Light moves at ' + X('3.0', 8) + ' m/s. About how far does it go in 2.0 ns?',
+              c: [['0.60 m', 1], ['0.060 m', 'Off by one power. 3 × 2 = 6, and 8 + (-9) = -1.'], ['6.0 m', 'The -9 of nano was read as -8.'], ['60 m', 'Off by two powers.']],
+              why: ['2.0 ns = ' + X('2.0', -9) + ' s.', 'Distance = speed × time = (3.0 × 2.0) × 10<sup>8 + (-9)</sup> m.', '= ' + X('6.0', -1) + ' m = 0.60 m.'] },
+            { q: 'A sample has a mass of 0.0450 g. Which is the same mass in mg, with the right number of significant figures?',
+              c: [['45.0 mg', 1], ['45 mg', 'The last zero in 0.0450 is measured. Keep it: 3 significant figures.'], ['45.00 mg', 'One digit too many. 0.0450 has 3 significant figures.'], ['4.50 mg', 'Off by 10. 1 g = 1,000 mg.']],
+              why: ['The zeros before the 4 only place the decimal point. 4, 5 and the last 0 count: 3 significant figures.', '0.0450 g × 1,000 mg/g = 45.0 mg.'] },
+            { q: 'Aluminum has a density of 2.7 g/cm³. What is that in kg/m³?',
+              c: [[X(2.7, 3) + ' kg/m³', 1], [X(2.7, -3) + ' kg/m³', 'Only the grams were changed. Change cm³ to m³ too.'], [X(2.7, 6) + ' kg/m³', 'Only cm³ was changed. Change g to kg too.'], [X(2.7, -1) + ' kg/m³', '1 m = 10<sup>2</sup> cm, but 1 m³ = 10<sup>6</sup> cm³. Cube it.']],
+              why: ['1 kg = 10<sup>3</sup> g, so g → kg: × 10<sup>-3</sup>.', '1 m³ = (10<sup>2</sup> cm)³ = 10<sup>6</sup> cm³, so per cm³ → per m³: × 10<sup>6</sup>.', '2.7 × 10<sup>-3 + 6</sup> = ' + X(2.7, 3) + ' kg/m³.'] },
+            { q: 'A blood vessel has a cross-section of 2.0 cm². Blood moves through it at 30 cm/s. Flow = area × speed. What is the flow in mL/min? (1 cm³ = 1 mL)',
+              c: [[X(3.6, 3) + ' mL/min', 1], ['60 mL/min', 'That is mL per second. There are 60 s in a minute.'], ['1.0 mL/min', 'Divided by 60. A minute is longer than a second, so more flows.'], [X(3.6, 6) + ' mL/min', '1 cm³ is 1 mL, not 1 L.']],
+              why: ['2.0 cm² × 30 cm/s = 60 cm³/s: cm² × cm = cm³.', '60 cm³/s = 60 mL/s.', '60 mL/s × 60 s/min = 3,600 mL/min = ' + X(3.6, 3) + ' mL/min.'] },
+            { q: 'How many 500 nm vesicles fit side by side across 10 µm?',
+              c: [['20', 1], ['2', 'Off by 10. 10 µm = 10,000 nm.'], ['200', 'Off by 10 the other way.'], ['2,000', 'That used 1 µm = 10<sup>5</sup> nm. It is 10<sup>3</sup>.']],
+              why: ['10 µm = 10 × 10<sup>3</sup> nm = 10,000 nm.', '10,000 nm ÷ 500 nm = 20.'] },
+            { q: 'A protein has a mass of 50 kDa. What is the mass of one molecule in grams? (1 Da = ' + X(1.66, -24) + ' g)',
+              c: [[X(8.3, -20) + ' g', 1], [X(8.3, -23) + ' g', 'The kilo was dropped. 50 kDa = ' + X('5.0', 4) + ' Da.'], [X(8.3, -28) + ' g', 'The sign of 10<sup>4</sup> was flipped.'], [X(3.3, -29) + ' g', 'Divided instead of multiplied. Da × g/Da = g.']],
+              why: ['50 kDa = 50 × 10<sup>3</sup> Da = ' + X('5.0', 4) + ' Da.', X('5.0', 4) + ' Da × ' + X(1.66, -24) + ' g/Da.', '5 × 1.66 = 8.3, and 4 + (-24) = -20: ' + X(8.3, -20) + ' g.'] },
+            { q: 'A small molecule spreads a distance x ≈ √(2Dt). D = ' + X('2.0', -9) + ' m²/s and t = 0.10 s. About how far does it go?',
+              c: [['20 µm', 1], ['2 µm', 'Off by 10. The square root of 10<sup>-10</sup> is 10<sup>-5</sup>.'], ['200 µm', 'Off by 10 the other way.'], [X('4.0', -10) + ' m', 'That is 2Dt. Take the square root.']],
+              why: ['2Dt = 2 × ' + X('2.0', -9) + ' × 0.10 = ' + X('4.0', -10) + ' m².', '√(4.0 × 10<sup>-10</sup>) = 2.0 × 10<sup>-5</sup> m: half the exponent.', X('2.0', -5) + ' m = 20 µm, about the size of a cell.'] }
+        ] },
+        { name: 'Passage 1', passage: '<h3>Passage 1: A dose for a child</h3><p>An antibiotic is given into a vein at 15 mg/kg every 8 hours.</p><p>It comes as a solution of 50 mg/mL.</p><p>A child in the study weighs 44 lb (1 kg = 2.2 lb).</p><p>Blood samples are 200 µL. The highest blood level measured was 20 µg/mL.</p>', items: [
+            { q: 'How much drug is in one dose for this child?',
+              c: [['300 mg', 1], ['660 mg', 'That is 44 × 15: the pounds were not changed to kg first.'], ['30 mg', 'Off by 10. 44 lb is 20 kg.'], ['3.0 g', 'Off by 10. 300 mg = 0.30 g.']],
+              why: ['44 lb ÷ 2.2 lb/kg = 20 kg.', '20 kg × 15 mg/kg = 300 mg.'] },
+            { q: 'What volume of the solution holds one dose?',
+              c: [['6.0 mL', 1], ['0.17 mL', 'Upside down: that is 50 ÷ 300. mg must cancel mg: 300 mg × (1 mL / 50 mg).'], ['6.0 µL', 'The number is right; the unit is not. The solution is per mL.'], ['6.0 L', 'The number is right; the unit is not. The solution is per mL.']],
+              why: ['300 mg × (1 mL / 50 mg) = 6.0 mL.', 'mg on the top cancels mg on the bottom.'] },
+            { q: 'How much drug does the child get in one day, in grams?',
+              c: [['0.90 g', 1], ['0.30 g', 'That is one dose. Every 8 hours means 3 doses a day.'], ['2.4 g', 'That is 300 mg × 8. The 8 is hours between doses.'], ['900 g', '900 mg, not 900 g. 1 g = 1,000 mg.']],
+              why: ['24 h ÷ 8 h = 3 doses a day.', '3 × 300 mg = 900 mg = 0.90 g.'] },
+            { q: 'At the highest level, how much drug is in one blood sample?',
+              c: [['4.0 µg', 1], [X('4.0', 3) + ' µg', 'That used 200 mL. The sample is 200 µL = 0.200 mL.'], ['0.10 µg', 'Divided instead of multiplied: µg/mL × mL = µg.'], ['4.0 mg', 'Off by 10<sup>3</sup>. The level is in µg.']],
+              why: ['200 µL = 0.200 mL.', '20 µg/mL × 0.200 mL = 4.0 µg.'] }
+        ] },
+        { name: 'Passage 2', passage: '<h3>Passage 2: Making a salt solution</h3><p>A student makes 500 mL of 0.20 M NaCl. (M = mol/L. NaCl = 58.5 g/mol.)</p><p>Next, the student takes 10.0 mL of it and adds water to make 100.0 mL.</p><p>Then a 50 µL sample of the new solution is tested.</p>', items: [
+            { q: 'How many moles of NaCl are in the 500 mL?',
+              c: [['0.10 mol', 1], ['100 mol', 'That used 500 L. Change 500 mL to 0.500 L first.'], ['0.40 mol', 'Divided by the volume. mol/L × L = mol.'], [X('1.0', -4) + ' mol', 'That used 500 µL. It is 500 mL.']],
+              why: ['500 mL = 0.500 L.', '0.20 mol/L × 0.500 L = 0.10 mol.'] },
+            { q: 'About what mass of NaCl does the student weigh out?',
+              c: [['5.9 g', 1], ['0.59 g', 'Off by 10. 0.10 × 58.5 = 5.85.'], ['59 g', 'Off by 10 the other way.'], ['5.9 kg', 'The number is right; the unit is not. g/mol × mol = g.']],
+              why: ['0.10 mol × 58.5 g/mol = 5.85 g.', '0.20 M has 2 significant figures, so write 5.9 g.'] },
+            { q: 'What is the concentration of the new solution in mM?',
+              c: [['20 mM', 1], ['2.0 mM', 'Diluted twice. 10.0 mL to 100.0 mL is 10 times weaker, once.'], ['200 mM', 'That is 0.20 M in mM: it was not diluted.'], ['0.020 mM', 'That is the value in M, labeled mM.']],
+              why: ['10.0 mL to 100.0 mL: 10 times weaker.', '0.20 M ÷ 10 = 0.020 M.', '0.020 M × 1,000 mM/M = 20 mM.'] },
+            { q: 'How much NaCl is in the 50 µL sample?',
+              c: [['1.0 µmol', 1], ['1.0 mmol', 'Off by 10<sup>3</sup>. 20 mM = 20 µmol/mL.'], ['1.0 nmol', 'Off by 10<sup>3</sup> the other way.'], [X('1.0', 3) + ' µmol', 'That used 50 mL. The sample is 50 µL = 0.050 mL.']],
+              why: ['20 mM = 20 mmol/L = 20 µmol/mL.', '50 µL = 0.050 mL.', '20 µmol/mL × 0.050 mL = 1.0 µmol.'] }
+        ] }
+    ];
+    var KEY = 'bios101.mcatStyle.v1', PACE = 97;   // 95 min ÷ 59 questions = about 97 s
+    var $ = function (id) { return document.getElementById(id); };
+    var card = $('mcat-card'), set = 0, i = 0, score = 0, order = [], timer = null, left = 0;
+    function best() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
+    function keepBest(n) { var b = best(); if (!(b[set] >= n)) { b[set] = n; try { localStorage.setItem(KEY, JSON.stringify(b)); } catch (e) {} } }
+    function shuffle(a) { a = a.slice(); for (var k = a.length - 1; k > 0; k--) { var j = Math.floor(Math.random() * (k + 1)), t = a[k]; a[k] = a[j]; a[j] = t; } return a; }
+    function stopClock() { clearInterval(timer); timer = null; }
+    function clock() {
+        stopClock(); var el = $('mcat-clock'); if (!el) return;
+        if (!$('mcat-pace').checked) { el.textContent = ''; return; }
+        left = PACE;
+        var tick = function () {
+            var m = Math.floor(Math.abs(left) / 60), s = Math.abs(left) % 60;
+            el.textContent = left >= 0 ? '⏱ ' + m + ':' + (s < 10 ? '0' : '') + s : '⏱ Time. On test day, pick one and move on.';
+            el.classList.toggle('late', left < 0);
+            if (left < 0) stopClock(); left--;
+        };
+        tick(); timer = setInterval(tick, 1000);
+    }
+    function start(n) {
+        set = n; i = 0; score = 0;
+        [].forEach.call(document.querySelectorAll('.mcat-sets button'), function (b) { b.setAttribute('aria-pressed', b.dataset.set === String(n)); });
+        var p = SETS[n].passage; $('mcat-passage').innerHTML = p || ''; $('mcat-passage').hidden = !p;
+        show();
+    }
+    function show() {
+        var it = SETS[set].items[i], n = SETS[set].items.length;
+        order = shuffle(it.c);
+        card.innerHTML = '<div class="mcat-top"><span>Question ' + (i + 1) + ' of ' + n + '</span><span class="mcat-clock" id="mcat-clock"></span></div>' +
+            '<p class="mcat-q">' + it.q + '</p><div class="mcat-choices">' +
+            order.map(function (c, k) { return '<button type="button" data-k="' + k + '"><b>' + 'ABCD'[k] + '</b><span>' + c[0] + '</span></button>'; }).join('') + '</div>';
+        [].forEach.call(card.querySelectorAll('.mcat-choices button'), function (b) { b.addEventListener('click', function () { answer(+b.dataset.k); }); });
+        clock();
+    }
+    function answer(k) {
+        stopClock();
+        var it = SETS[set].items[i], picked = order[k], right = picked[1] === 1, n = SETS[set].items.length;
+        if (right) score++;
+        [].forEach.call(card.querySelectorAll('.mcat-choices button'), function (b, j) {
+            b.disabled = true;
+            if (order[j][1] === 1) b.classList.add('right'); else if (j === k) b.classList.add('wrong');
+        });
+        var box = document.createElement('div'); box.className = 'mcat-why';
+        box.innerHTML = (right ? '<p class="ok">✓ Right.</p>' : '<p class="no">✗ Not that one. ' + picked[1] + '</p>') +
+            '<p><strong>Why:</strong></p>' + it.why.map(function (t) { return '<p>' + t + '</p>'; }).join('');
+        var next = document.createElement('button'); next.type = 'button'; next.className = 'mcat-next';
+        next.textContent = i + 1 < n ? 'Next question →' : 'See my score';
+        next.addEventListener('click', function () { if (i + 1 < n) { i++; show(); card.scrollIntoView({ block: 'nearest' }); } else done(); });
+        card.appendChild(box); card.appendChild(next); next.focus({ preventScroll: true });
+    }
+    function done() {
+        var n = SETS[set].items.length; keepBest(score);
+        card.innerHTML = '<p class="mcat-q"><strong>' + score + ' of ' + n + ' right.</strong> Your best on this set: ' + best()[set] + ' of ' + n + '.</p>' +
+            '<p>' + (score === n ? 'All right. Try it with ⏱ test-day pace.' : 'Read the "Why" for each miss, then try again. The choices come in a new order.') + '</p>' +
+            '<button type="button" class="mcat-next" id="mcat-again">Try again</button>' +
+            (set < SETS.length - 1 ? ' <button type="button" class="mcat-next" id="mcat-on">Next: ' + SETS[set + 1].name + ' →</button>' : '');
+        $('mcat-again').addEventListener('click', function () { start(set); });
+        if ($('mcat-on')) $('mcat-on').addEventListener('click', function () { start(set + 1); });
+    }
+    [].forEach.call(document.querySelectorAll('.mcat-sets button'), function (b) { b.addEventListener('click', function () { start(+b.dataset.set); }); });
+    $('mcat-pace').addEventListener('change', function () { if (card.querySelector('.mcat-choices button:not(:disabled)')) clock(); else { stopClock(); var c = $('mcat-clock'); if (c) c.textContent = ''; } });
+    window.MCAT = { sets: SETS, start: start };   // for tests
+    start(0);
+})();
+</script>
 <script src="/101Labs/shared/bios-nav.js"></script>
 <script src="/101Labs/shared/metric-path.js"></script>
 </body>
