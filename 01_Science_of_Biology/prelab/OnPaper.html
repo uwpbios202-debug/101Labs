@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; padding: 12px; background: #f4f7f9; color: #2c3e50; font: 17px/1.45 'Segoe UI', system-ui, sans-serif; }
+.wrap { max-width: 760px; margin: 0 auto; }
+a { color: #016836; }
+button { font: inherit; }
+h1 { margin: 4px 0 2px; font-size: 1.35em; color: #00502f; }
+.intro { margin: 0 0 10px; }
+.intro p { margin: 0; }
+.card { background: #fff; border: 1px solid #d5dbe0; border-radius: 12px; padding: 12px; margin: 0 0 12px; }
+.seg { display: grid; grid-template-columns: 1fr 1fr auto; gap: 6px; margin: 0; }
+.seg button { min-height: 48px; padding: 6px 4px; border: 2px solid #016836; border-radius: 10px; background: #fff; color: #016836; font-weight: 700; line-height: 1.2; cursor: pointer; }
+.seg button small { display: block; font-weight: 400; font-size: .82em; }
+.seg button[aria-pressed="true"] { background: #016836; color: #fff; }
+.btn { min-height: 48px; padding: 10px 18px; border: 0; border-radius: 10px; font-weight: 700; cursor: pointer; background: #016836; color: #fff; }
+.btn.new { padding: 6px 12px; background: #FFD100; color: #2c3e50; line-height: 1.2; }
+.btn.soft { background: #fff; color: #016836; border: 2px solid #016836; }
+button:focus-visible, a:focus-visible { outline: 3px solid #f0a500; outline-offset: 2px; }
+.problem { margin: 8px 0 0; padding: 12px; text-align: center; font-size: 1.25em; font-weight: 700; background: #f8f9fa; border: 2px solid #e9ecef; border-radius: 8px; }
+.two-step { margin: 6px 0 0; text-align: center; font-size: .95em; }
+.two-step:empty { display: none; }
+.one1 { display: inline-flex; align-items: center; justify-content: center; width: 1.3em; height: 1.3em; flex: none; border: 2px solid #c62828; border-radius: 50%; background: #fff; color: #c62828; font-weight: 800; line-height: 1; font-size: .9em; }
+
+/* the notebook page: ruled lines 44 px apart, a red margin, line numbers in the margin */
+.paper-label { margin: 0 0 4px; font-size: .9em; font-weight: 700; color: #a04000; text-transform: uppercase; letter-spacing: 1px; }
+.paper { position: relative; display: grid; grid-auto-rows: 44px; align-items: center; padding: 0 8px 0 0; background: #fffef8 repeating-linear-gradient(to bottom, transparent 0 43px, #c9dcf2 43px 44px); border: 1px solid #d9d4c0; border-radius: 6px; font-size: 18px; overflow: hidden; }
+.paper::before { content: ''; position: absolute; top: 0; bottom: 0; left: 2.1em; width: 2px; background: #f1a7a7; }
+.paper .ln { grid-column: 1; justify-self: center; font-size: 12px; color: #8a97a3; }
+.paper .ln.extra { display: none; }   /* lines 5 and 6: only on a phone, where the answer goes under the track */
+.paper .prob { grid-column: 2 / -1; padding-left: 8px; font-weight: 700; }
+.paper .c { display: flex; align-items: center; justify-content: center; gap: 4px; height: 100%; min-width: 72px; padding: 0 8px; white-space: nowrap; border-right: 3px solid #2c3e50; font-weight: 600; }
+.paper .c.t { border-bottom: 3px solid #2c3e50; }   /* the track: the long line between the two rows */
+.paper .c.fresh { border-color: #e0a800; }
+.paper .ans { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; padding-left: 10px; font-weight: 700; line-height: 44px; }
+.paper .ans span { white-space: nowrap; }
+.paper .c > span .one1 { vertical-align: middle; }
+.paper .x { text-decoration: line-through 3px #c0392b; color: #a93226; }
+.paper .new { background: #fff3a0; box-shadow: 0 0 0 2px #FFD100; border-radius: 4px; }
+.paper .hole { display: inline-block; min-width: 2.2em; }
+
+/* one task at a time */
+.check { margin: 8px 0 0; padding: 6px 10px; font-size: .95em; background: #eafaf1; border-left: 5px solid #1e8449; border-radius: 6px; }
+.check:empty { display: none; }
+.check p { margin: 0 0 2px; }
+.check p:last-child { margin: 0; }
+.check .h { font-weight: 700; color: #1e6b3a; }
+.task { margin: 8px 0 0; padding: 10px 12px; background: #fff8dc; border: 2px solid #FFD100; border-radius: 10px; }
+.task .head { display: flex; align-items: center; gap: 10px; margin: 0 0 2px; }
+.task .num { margin: 0; flex: none; font-size: .85em; font-weight: 700; color: #7d6608; }
+.task .head .dots { flex: 1; margin: 0; }
+.task h2 { margin: 0 0 6px; font-size: 1.15em; }
+.task ol, .task ul { margin: 0; padding-left: 1.3em; }
+.task li { margin: 0 0 4px; }
+.task .tip { margin: 6px 0 0; font-size: .92em; color: #555; }
+.task .go { margin: 10px 0 0; font-size: .92em; color: #555; }
+.nav-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0 0; }
+.tables-btn { min-height: 44px; margin: 6px 0 0; padding: 6px 12px; border: 2px solid #016836; border-radius: 999px; background: #fff; color: #016836; font-weight: 700; cursor: pointer; }
+.nav-row .btn { flex: 1 1 auto; }
+.nav-row .back { flex: 0 0 auto; }
+.done { margin: 10px 0 0; padding: 12px; background: #eafaf1; border: 2px solid #1e8449; border-radius: 10px; }
+.done h2 { margin: 0 0 6px; font-size: 1.15em; color: #1e6b3a; }
+.done p { margin: 0 0 8px; }
+.dots { display: flex; gap: 4px; margin: 0 0 6px; }
+.dots i { flex: 1; height: 6px; border-radius: 3px; background: #e3e7ea; }
+.dots i.on { background: #016836; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+@media (prefers-reduced-motion: no-preference) { .paper .new { animation: glow 1.2s ease-out 2; } @keyframes glow { 50% { box-shadow: 0 0 0 5px #FFD100; } } }
+@media (max-width: 560px) {
+  body { padding: 8px; }
+  .paper { font-size: 16px; grid-auto-rows: 40px; background-image: repeating-linear-gradient(to bottom, transparent 0 39px, #c9dcf2 39px 40px); }
+  .paper .c { padding: 0 5px; min-width: 60px; }
+  .paper .ans { line-height: 40px; }
+  /* on a phone the answer does not fit beside the track: it goes on the next lines of the page */
+  .paper .ln.extra { display: block; }
+  .paper .ans { grid-column: 2 / -1 !important; grid-row: 6 / span 2 !important; padding-left: 8px; }
+}
+.bios-nav { position: sticky; top: 0; z-index: 1000; background: #016836; border-bottom: 2px solid #FFD100; }
+.bios-nav-inner { max-width: 1400px; margin: 0 auto; display: flex; align-items: center; gap: 12px; padding: 4px 8px; }
+.bios-home { color: white; font-weight: 700; text-decoration: none; letter-spacing: .5px; }
+.bios-toggle { display: none; background: none; border: none; color: white; font-size: 1.2rem; cursor: pointer; }
+.bios-menus { display: flex; gap: 10px; flex-wrap: wrap; }
+.bios-menu { position: relative; }
+.bios-trigger { background: none; border: none; color: white; font-weight: 600; cursor: pointer; padding: 2px 4px; }
+.bios-trigger.active { border-bottom: 2px solid #FFD100; }
+.bios-dropdown { display: none; position: absolute; top: 100%; left: 0; background: white; border: 1px solid #ccc; min-width: 160px; z-index: 1001; }
+.bios-dropdown a { display: block; padding: 6px 10px; color: #212721; text-decoration: none; }
+.bios-dropdown a:hover { background: #EFECE2; }
+.bios-menu:hover .bios-dropdown, .bios-menu:focus-within .bios-dropdown { display: block; }
+@media (max-width: 768px) {
+  .bios-toggle { display: block; }
+  .bios-menus { display: none; flex-direction: column; background: #016836; width: 100%; }
+  .bios-menus.open { display: flex; }
+  .bios-dropdown { position: static; border: none; }
+}
+</style>
+<title>BIOS101 | Train Track on paper</title>
+</head>
+<body>
+<nav class="bios-nav">
+  <div class="bios-nav-inner">
+    <a href="/101Labs/index.html" class="bios-home">BIOS101</a>
+    <button class="bios-toggle" aria-label="Toggle menu">☰</button>
+    <div class="bios-menus" id="biosMenus"></div>
+  </div>
+</nav>
+<main class="wrap">
+  <h1>📝 Train Track on paper</h1>
+  <p class="intro">Paper and pencil: do each task on paper, then tap <strong>Continue</strong> to check it.</p>
+
+  <section class="card" aria-label="The problem">
+    <div class="seg" id="levels" role="group" aria-label="Choose a level">
+      <button type="button" data-level="1" aria-pressed="true">Level 1 on paper<small>1 step</small></button>
+      <button type="button" data-level="2" aria-pressed="false">Level 2 on paper<small>2 steps</small></button>
+      <button type="button" class="btn new" id="new">🔄 New</button>
+    </div>
+    <h2 class="problem" id="problem" aria-live="polite"></h2>
+    <p class="two-step" id="two-step"></p>
+  </section>
+
+  <section class="card" aria-label="Your paper and the task">
+    <p class="paper-label">Your paper should look like this</p>
+    <div class="paper" id="paper" role="img" aria-label="The notebook page so far"></div>
+    <div id="step" aria-live="polite"></div>
+  </section>
+</main>
+
+<script>window.BIOS101_NO_TABLES_BUTTON = true;</script>
+<script src="../../shared/bios101-reftables.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ---------- problems: made the same way as Train Track Levels 1 and 2 ---------- */
+  var PREFIXES = [{ sym: 'k', exp: 3 }, { sym: '', exp: 0 }, { sym: 'd', exp: -1 }, { sym: 'c', exp: -2 }, { sym: 'm', exp: -3 }, { sym: 'µ', exp: -6 }, { sym: 'n', exp: -9 }];
+  var BASES = ['m', 'g', 'L'];
+  var NAME = { k: 'kilo', '': 'base', d: 'deci', c: 'centi', m: 'milli', 'µ': 'micro', n: 'nano' };
+  var KEY = 'bios101.onPaper.v1';
+  function any(a) { return a[Math.floor(Math.random() * a.length)]; }
+  function make(level) {
+    var base = any(BASES), s, e, others = PREFIXES.filter(function (p) { return p.exp !== 0; });
+    if (level === 1) {   // one of the two is the base unit
+      if (Math.random() > 0.5) { s = PREFIXES[1]; e = any(others); } else { e = PREFIXES[1]; s = any(others); }
+    } else {             // prefix to prefix with the same sign (kilo has none: any other prefix)
+      s = any(others);
+      var same = others.filter(function (p) { return Math.sign(p.exp) === Math.sign(s.exp) && p !== s; });
+      e = same.length ? any(same) : any(others.filter(function (p) { return p !== s; }));
+    }
+    return build({ level: level, val: (Math.random() * 8.9 + 1).toFixed(1), base: base, s: s, e: e });
+  }
+  // Each conversion: 1 n (top track) = 10^x d (bottom track). Level 2 goes back to the base unit first.
+  function build(p) {
+    var su = p.s.sym + p.base, eu = p.e.sym + p.base, pre = function (u) { return u.slice(0, u.length - p.base.length); };
+    var exp = function (u) { return PREFIXES.filter(function (q) { return q.sym === pre(u); })[0].exp; };
+    p.su = su; p.eu = eu;
+    p.conv = (p.level === 1 ? [[eu, su]] : [[p.base, su], [eu, p.base]]).map(function (c) { return { n: c[0], d: c[1], x: exp(c[0]) - exp(c[1]), direct: pre(c[0]) !== '' }; });
+    p.N = p.conv.reduce(function (t, c) { return t - c.x; }, 0);
+    var v = parseFloat(p.val) * Math.pow(10, p.N);
+    p.dec = parseFloat(v.toPrecision(12)).toLocaleString('en-US', { maximumFractionDigits: 20 });   // as Levels 1 and 2 write it
+    p.tasks = tasks(p);
+    return p;
+  }
+
+  /* ---------- text helpers ---------- */
+  function pw(n) { return '10<sup>' + n + '</sup>'; }
+  var ONE = '<span class="one1">1</span>';
+  function spaces(n) { return n === 2 ? '2 spaces' : '3 spaces'; }
+
+  /* ---------- the tasks: one at a time; Continue shows its answer on the paper and the next task ---------- */
+  // show: what the paper gets when the task is checked. check: what that answer means.
+  function tasks(p) {
+    var n = p.conv.length + 1, T = [], c1 = p.conv[0], c2 = p.conv[1];
+    T.push({ h: 'Write the problem', show: ['prob'],
+      do: ['At the top of your page, write the problem:', '<strong>' + p.val + ' ' + p.su + ' → ' + p.eu + '</strong>'],
+      check: ['The problem is at the top of your page.'] });
+    T.push({ h: 'Draw the track', show: ['track1'],
+      do: ['Use lines 1 and 2 of your paper.', 'Draw 1 long line between them.', 'Draw ' + n + ' short lines down across it. They make ' + spaces(n) + '.'],
+      check: ['Above the line is the <strong>top track</strong>.', 'Below the line is the <strong>bottom track</strong>.'] });
+    T.push({ h: 'Write the problem above the line', show: ['start'],
+      do: ['Space 1, above the line:', 'write the number and unit from the problem.'],
+      check: ['Space 1, above: ' + p.val + ' ' + p.su + '.', 'Space 1, below: nothing.'] });
+    p.conv.forEach(function (c, k) {
+      var sp = k + 2, cancel = k === 0 ? p.su : p.base, first = p.level === 2 && k === 0;
+      T.push({ h: p.level === 2 ? 'Write conversion ' + (k + 1) + ': units' : 'Write the conversion units', show: ['c' + k + 'n', 'c' + k + 'd'],
+        do: (first ? ['<strong>Back to base first.</strong>'] : []).concat([
+          'Space ' + sp + ', above the line: write ' + ONE + ' and ' + (first ? 'the base unit.' : 'the unit you want.'),
+          'Space ' + sp + ', below the line: write the unit to cancel. It is the unit above the line in space ' + (sp - 1) + '.']),
+        check: ['Above: ' + ONE + ' ' + c.n + (first ? ' (the base unit).' : ' (the unit you want).'),
+                'Below: ' + c.d + '. It cancels the ' + cancel + ' above the line.'] });
+      T.push({ h: 'Find the 1' + (p.level === 2 ? ' for conversion ' + (k + 1) : ''), show: ['c' + k + 'x'],
+        do: ['Go to the conversion tables. Find the number 1 and the unit next to your 1 (<strong>' + c.n + '</strong>).',
+             'Write that row’s power of ten below the line, in front of ' + c.d + '.'],
+        tip: 'Tables: lab manual page 1-12.', tables: true, unit: c.n,
+        check: c.direct
+          ? ['<strong>Direct table</strong>: the 1 is on the left, next to the prefix.', 'Row: ' + ONE + ' ' + NAME[c.n.slice(0, c.n.length - p.base.length)] + ' = ' + pw(c.x) + ' base.', 'So ' + ONE + ' ' + c.n + ' = ' + pw(c.x) + ' ' + c.d + '.']
+          : ['<strong>Indirect table</strong>: the 1 is on the right, next to the base unit.', 'Row: ' + pw(c.x) + ' ' + NAME[c.d.slice(0, c.d.length - p.base.length)] + ' = ' + ONE + ' base.', 'So ' + ONE + ' ' + c.n + ' = ' + pw(c.x) + ' ' + c.d + '.'] });
+    });
+    T.push({ h: 'Cancel', show: ['cancel'],
+      do: p.level === 1 ? ['One unit is above the line and below the line.', 'Cross out both.'] : ['Two units are each above the line and below the line.', 'Cross out each pair.'],
+      check: (p.level === 1 ? [p.su + ' cancels ' + p.su + '.'] : [p.su + ' cancels ' + p.su + '.', p.base + ' cancels ' + p.base + '.']).concat([p.eu + ' is left. It is the unit you want.']) });
+    T.push({ h: 'Draw the track again', show: ['track2'],
+      do: ['Use lines 3 and 4.', 'Draw the same track: 1 long line, ' + n + ' short lines.'],
+      check: ['The new track has ' + spaces(n) + ', like the first one.'] });
+    T.push({ h: 'Move the powers above the line', show: ['rval', 'f', 'runit'],
+      do: ['Space 1, above the line: write the number only. Its unit cancelled.',
+           (p.level === 1 ? 'Space 2: write × and the power of ten from below the line. It crosses the line, so its sign changes.' : 'Spaces 2 and 3: write × and each power of ten from below the line. Each crosses the line, so its sign changes.'),
+           'Last space, after the power: write the unit that did not cancel.'],
+      check: p.conv.map(function (c) { return pw(c.x) + ' crossed the line: it is now ' + pw(-c.x) + '.'; }).concat([p.eu + ' did not cancel.']) });
+    T.push({ h: 'Write = and the answer', show: ['sci'],
+      do: ['Line 3, after the track: write =.',
+           p.level === 1 ? 'Then the answer in exponential form: the number × the power of ten, and the unit.' : 'Add the two powers. Then write the answer in exponential form: the number × the power of ten, and the unit.'],
+      check: (p.level === 2 ? ['Add the powers: ' + p.conv.map(function (c) { return String(-c.x); }).join(' + ').replace('+ -', '− ') + ' = ' + p.N + '.'] : [])
+        .concat(['= ' + p.val + ' × ' + pw(p.N) + ' ' + p.eu]) });
+    T.push({ h: 'Write it as a decimal', show: ['dec'],
+      do: ['After it, write = and the same answer as a decimal.', 'Negative power: move the decimal point left. Positive power: move it right.'],
+      tip: 'Lab manual: “Place a zero before a decimal point when the number is less than one (e.g., 0.42 m, not .42 m).”',
+      check: [pw(p.N) + ': the decimal point moves ' + Math.abs(p.N) + ' place' + (Math.abs(p.N) === 1 ? '' : 's') + ' to the ' + (p.N < 0 ? 'left' : 'right') + '.', '= ' + p.dec + ' ' + p.eu] });
+    return T;
+  }
+
+  /* ---------- the paper: draws what the checked tasks put on it ---------- */
+  function paper(p, has, fresh) {
+    var n = p.conv.length + 1, h = [], R = function (r) { return 'grid-row:' + r; };
+    var mark = function (key, html) { return fresh[key] ? '<span class="new">' + html + '</span>' : html; };
+    var X = function (u, crossed) { return crossed ? '<span class="x">' + u + '</span>' : u; };
+    var cancelled = !!has.cancel;
+    $('paper').style.gridTemplateColumns = '2.1em repeat(' + n + ', auto) 1fr';
+    ['', '1', '2', '3', '4'].concat(has.sci ? ['', ''] : []).forEach(function (t, r) { h.push('<span class="ln' + (r > 4 ? ' extra' : '') + '" style="' + R(r + 1) + '">' + t + '</span>'); });
+    if (has.prob) h.push('<span class="prob" style="' + R(1) + '">' + mark('prob', p.val + ' ' + p.su + ' → ' + p.eu) + '</span>');
+    function cell(row, col, cls, html, fr) { h.push('<div class="c ' + cls + (fr ? ' fresh' : '') + '" style="grid-row:' + row + ';grid-column:' + (col + 1) + '">' + (html ? '<span>' + html + '</span>' : '') + '</div>'); }   // one wrapper: the flex box must not split 10 from its power
+    if (has.track1) {
+      for (var i = 1; i <= n; i++) {
+        var top = '', bot = '';
+        if (i === 1 && has.start) top = mark('start', p.val + ' ' + X(p.su, cancelled));
+        if (i > 1) {
+          var k = i - 2, c = p.conv[k];
+          if (has['c' + k + 'n']) top = mark('c' + k + 'n', ONE + ' ' + X(c.n, cancelled && k < p.conv.length - 1));
+          var b = (has['c' + k + 'x'] ? mark('c' + k + 'x', pw(c.x)) : (has['c' + k + 'n'] ? '<span class="hole"></span>' : '')) + ' ' + (has['c' + k + 'd'] ? mark('c' + k + 'd', X(c.d, cancelled)) : '');
+          bot = b.trim();
+        }
+        cell(2, i, 't', top, fresh.track1); cell(3, i, 'b', bot, fresh.track1);
+      }
+    }
+    if (has.track2) {
+      for (var j = 1; j <= n; j++) {
+        var t2 = '';
+        if (j === 1 && has.rval) t2 = mark('rval', p.val);
+        if (j > 1 && has.f) t2 = mark('f', '× ' + pw(-p.conv[j - 2].x)) + (j === n && has.runit ? ' ' + mark('runit', p.eu) : '');
+        cell(4, j, 't', t2, fresh.track2); cell(5, j, 'b', '', fresh.track2);
+      }
+    }
+    if (has.sci) h.push('<div class="ans" style="grid-row:4 / span 2;grid-column:' + (n + 2) + '"><span>' + mark('sci', '= ' + p.val + ' × ' + pw(p.N) + ' ' + p.eu) + '</span>' +
+      (has.dec ? '<span>' + mark('dec', '= ' + p.dec + ' ' + p.eu) + '</span>' : '') + '</div>');
+    $('paper').innerHTML = h.join('');
+    // cross-outs that were just made glow too
+    if (fresh.cancel) [].forEach.call($('paper').querySelectorAll('.x'), function (e) { e.classList.add('new'); });
+  }
+
+  /* ---------- the screens ---------- */
+  var P = null, at = 0;   // at = the task on screen (P.tasks.length = finished)
+  function show() {
+    var T = P.tasks, has = {}, fresh = {}, i;
+    for (i = 0; i < at; i++) T[i].show.forEach(function (k) { has[k] = 1; });
+    if (at > 0) T[at - 1].show.forEach(function (k) { fresh[k] = 1; });
+    paper(P, has, fresh);
+    var last = at > 0 ? T[at - 1] : null, html = '';
+    html += last ? '<div class="check"><p class="h">✓ Check your paper: ' + last.h.toLowerCase() + '</p>' + last.check.map(function (t) { return '<p>' + t + '</p>'; }).join('') + '</div>' : '';
+    if (at < T.length) {
+      var t = T[at];
+      html += '<div class="task" id="task"><div class="head"><p class="num">Task ' + (at + 1) + ' of ' + T.length + '</p><div class="dots" aria-hidden="true">' + T.map(function (x, k) { return '<i' + (k <= at ? ' class="on"' : '') + '></i>'; }).join('') + '</div></div>' +
+        '<h2>' + t.h + '</h2><ul>' + t.do.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' +
+        (t.tip ? '<p class="tip">' + t.tip + '</p>' : '') + (t.tables ? '<button type="button" class="tables-btn" id="tables">📋 Open the tables</button>' : '') +
+        '<div class="nav-row">' + (at > 0 ? '<button type="button" class="btn soft back" id="back">← Back</button>' : '') + '<button type="button" class="btn" id="continue">Continue →</button></div></div>';
+    } else {
+      html += '<div class="done" id="task"><h2>✓ Problem done</h2><p>Check your whole paper against the page above.</p>' +
+        '<div class="nav-row"><button type="button" class="btn soft back" id="back">← Back</button><button type="button" class="btn" id="again">🔄 New problem</button>' +
+        (P.level === 1 ? '<a class="btn soft" href="?level=2" id="to2" style="display:inline-flex;align-items:center;text-decoration:none">Level 2 on paper →</a>' : '') + '</div></div>';
+    }
+    $('step').innerHTML = html;
+    if ($('continue')) $('continue').addEventListener('click', function () { go(at + 1); });
+    if ($('back')) $('back').addEventListener('click', function () { go(at - 1); });
+    if ($('again')) $('again').addEventListener('click', function () { start(P.level); });
+    if ($('tables')) $('tables').addEventListener('click', function () {
+      var u = P.tasks[at].unit;
+      BIOS101RefTables.pick({ hintHTML: 'Find the number <span class="one1">1</span> and <strong>' + u + '</strong> next to it. Then write that row’s power of ten on your paper.', returnFocusTo: $('tables'), onPick: function () {} });
+    });
+  }
+  function go(k) {
+    var wasDone = at === P.tasks.length;
+    at = Math.max(0, Math.min(P.tasks.length, k));
+    if (at === P.tasks.length && !wasDone) count();
+    show();
+    // keep the paper and the next task in view; focus the button so Enter goes on
+    var b = $('continue') || $('again'); if (b) b.focus({ preventScroll: true });
+    var nav = document.querySelector('.bios-nav'), top = (nav ? nav.getBoundingClientRect().bottom : 0) + 4;
+    var dy = $('paper').getBoundingClientRect().top - 28 - top;             // the paper (and its label) right under the bar
+    var end = $('task').getBoundingClientRect().bottom - dy;                // where the task ends after that
+    if (end > window.innerHeight - 8) dy += end - (window.innerHeight - 8); // too tall: keep the task and Continue on screen
+    window.scrollBy(0, dy);
+  }
+  function count() { try { var s = JSON.parse(localStorage.getItem(KEY)) || {}; s[P.level] = (s[P.level] || 0) + 1; localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* private window */ } }
+  function start(level, given) {
+    P = given ? build(Object.assign({ level: level }, given)) : make(level);
+    at = 0;
+    [].forEach.call($('levels').querySelectorAll('[data-level]'), function (b) { b.setAttribute('aria-pressed', b.dataset.level === String(level)); });
+    $('problem').innerHTML = 'Convert ' + P.val + ' ' + P.su + ' to ' + P.eu;
+    $('two-step').innerHTML = level === 2 ? '<strong>2 steps:</strong> ① Back to base: <b>' + P.su + ' → ' + P.base + '</b> ② Base to your unit: <b>' + P.base + ' → ' + P.eu + '</b>' : '';
+    if (window.BIOS101RefTables) BIOS101RefTables.setBase(P.base);
+    try { history.replaceState(null, '', '?level=' + level); } catch (e) { /* file:// */ }
+    show();
+  }
+  [].forEach.call($('levels').querySelectorAll('[data-level]'), function (b) { b.addEventListener('click', function () { start(+b.dataset.level); }); });
+  $('new').addEventListener('click', function () { start(P.level); });
+
+  // for tests: OnPaper.set(1, { val: '2.5', base: 'g', s: 'm', e: '' }) uses prefix symbols
+  window.OnPaper = {
+    get problem() { return P; }, get at() { return at; }, go: go,
+    set: function (level, q) { var f = function (sym) { return PREFIXES.filter(function (x) { return x.sym === sym; })[0]; }; start(level, { val: q.val, base: q.base, s: f(q.s), e: f(q.e) }); }
+  };
+  start(/[?&]level=2\b/.test(location.search) ? 2 : 1);
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>

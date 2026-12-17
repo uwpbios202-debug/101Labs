@@ -69,6 +69,7 @@
       }
       var groups = [], seen = {};
       STEPS.forEach(function (s) { if (!seen[s.group]) { seen[s.group] = []; groups.push(s.group); } seen[s.group].push(s); });
+      var PAPER = { 'Level 1': 1, 'Level 2': 2 };   // the notebook version of each level (prelab/OnPaper.html)
       var NOTE = { Foundations: 'steps 1–2', 'Level 1': 'step 3 · 1 step conversions', 'Level 2': 'step 4 · 2 step conversions', Advanced: 'optional · step 5', MCAT: 'optional · step 6' };
       root.innerHTML = '<p class="kicker">Used in every lab</p><h1>Metric Conversion</h1>' +
         '<div class="bar" aria-hidden="true"><i style="width:' + Math.round(100 * doneReq / REQUIRED.length) + '%"></i></div>' +
@@ -76,7 +77,8 @@
         '<section class="next" aria-live="polite">' + head + '</section>' +
         groups.map(function (g) {
           return (g === 'Advanced' ? '<p class="sub go-further">Go further <span>· optional, after Level 2</span></p>' : '') +
-            '<p class="sub">' + esc(g) + ' <span>· ' + NOTE[g] + '</span></p><ol class="steps" start="' + (STEPS.indexOf(seen[g][0]) + 1) + '">' + seen[g].map(row).join('') + '</ol>';
+            '<p class="sub">' + esc(g) + ' <span>· ' + NOTE[g] + '</span></p><ol class="steps" start="' + (STEPS.indexOf(seen[g][0]) + 1) + '">' + seen[g].map(row).join('') + '</ol>' +
+            (PAPER[g] ? '<p class="paper-link"><a href="' + P + 'prelab/OnPaper.html?level=' + PAPER[g] + '">📝 ' + esc(g) + ' on paper</a> <span>· in your notebook</span></p>' : '');
         }).join('') +
         '<p class="note">Check marks fill in from your practice, saved on this device' +
         (window.BIOS101 && BIOS101.getSession && BIOS101.getSession() ? ' and in your account.' : '. <a href="' + BASE + 'account/index.html">Sign in</a> to keep them on any device.') + '</p>';

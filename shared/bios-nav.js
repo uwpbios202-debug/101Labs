@@ -16,7 +16,9 @@
     ['1 · Memorize the 5 prefixes', '01_Science_of_Biology/prelab/MetricGames.html', 1],
     ['2 · Find the 1', '01_Science_of_Biology/prelab/FindThe1.html', 1],
     ['3 · Level 1', '01_Science_of_Biology/prelab/traintrack.html?level=1', 1],
+    ['📝 Level 1 on paper', '01_Science_of_Biology/prelab/OnPaper.html?level=1', 1],
     ['4 · Level 2', '01_Science_of_Biology/prelab/traintrack.html?level=2', 1],
+    ['📝 Level 2 on paper', '01_Science_of_Biology/prelab/OnPaper.html?level=2', 1],
     ['5 · Advanced (optional)', '01_Science_of_Biology/advanced/TrainTrackAdv.html', 1],
     ['6 · MCAT chart (optional)', '01_Science_of_Biology/prelab/Metric.html', 1]
   ];
