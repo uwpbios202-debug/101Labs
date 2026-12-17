@@ -77,7 +77,7 @@
     N + ' .bios-chip{flex:0 0 auto;display:flex;align-items:center;min-height:34px;margin:5px 0;padding:0 10px;border:1px solid rgba(255,255,255,.45);border-radius:17px;color:#fff;text-decoration:none;white-space:nowrap;font-weight:500}' +
     N + ' .bios-chip:hover{background:rgba(255,255,255,.14)}' +
     N + ' .bios-chip.now{background:#FFD100;border-color:#FFD100;color:#1c2420;font-weight:700}' +
-    '@media (max-width:760px){' + N + ' .bios-sec{display:none}}' +
+    '@media (max-width:900px){' + N + ' .bios-sec{display:none}}' +
     '@media print{' + N + '{display:none}}';
   document.head.appendChild(st);
 
@@ -103,7 +103,11 @@
         if (path !== BASE + pg[0] && !(pg[0] === 'metric/index.html' && path === BASE + 'metric/')) return false;
         return !want || want === lv;
       };
-      menus.innerHTML = '<span class="bios-sec">Metric Conversion</span>' + METRIC.map(function (x) {
+      if (!menus.parentNode.querySelector('.bios-sec')) {   // the section name stays put; only the links scroll
+        var sec = document.createElement('span'); sec.className = 'bios-sec'; sec.textContent = 'Metric Conversion';
+        menus.parentNode.insertBefore(sec, menus);
+      }
+      menus.innerHTML = METRIC.map(function (x) {
         var now = isNow(x);
         return '<a class="bios-chip' + (now ? ' now" aria-current="page' : '') + '" href="' + BASE + x[1] + '">' + esc(x[3]) + '</a>';
       }).join('');
