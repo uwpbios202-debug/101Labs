@@ -220,7 +220,8 @@ button:focus-visible, a:focus-visible { outline: 3px solid #f0a500; outline-offs
       do: ['Space 1, above the line: write the number only. Its unit cancelled.',
            (p.level === 1 ? 'Space 2: write × and the power of ten from below the line. It crosses the line, so its sign changes.' : 'Spaces 2 and 3: write × and each power of ten from below the line. Each crosses the line, so its sign changes.'),
            'Last space, after the power: write the unit that did not cancel.'],
-      check: p.conv.map(function (c) { return pw(c.x) + ' crossed the line: it is now ' + pw(-c.x) + '.'; }).concat([p.eu + ' did not cancel.']) });
+      // the + is said, not written (the manual writes 10³)
+      check: p.conv.map(function (c) { return pw(c.x) + ' crossed the line. ' + (c.x < 0 ? 'The − becomes +.' : 'The + becomes −.') + ' It is now ' + pw(-c.x) + '.'; }).concat([p.eu + ' did not cancel.']) });
     T.push({ h: 'Write = and the answer', show: ['sci'],
       do: ['Line 4, after the track: write =.',
            p.level === 1 ? 'Then the answer in exponential form: the number × the power of ten, and the unit.' : 'Add the two powers. Then write the answer in exponential form: the number × the power of ten, and the unit.'],

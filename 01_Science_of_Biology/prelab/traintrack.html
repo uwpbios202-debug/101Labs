@@ -139,6 +139,16 @@
         .level-pick button { min-height: 44px; padding: 4px 14px; border: 2px solid #016836; border-radius: 8px; background: #fff; color: #016836; font: inherit; font-weight: 700; cursor: pointer; line-height: 1.15; }
         .level-pick button small { display: block; font-weight: 500; font-size: .8em; }
         .level-pick button[aria-pressed="true"] { background: #016836; color: #fff; }
+        /* the on-paper versions sit next to their level; they open another page, so they look different (dashed, 📝) */
+        .level-pick { align-items: stretch; }
+        .level-pick .on-paper { box-sizing: border-box; display: inline-flex; flex-direction: column; justify-content: center; align-items: center; min-height: 44px; padding: 4px 14px; border: 2px dashed #016836; border-radius: 8px; background: #fffdf5; color: #016836; font-weight: 700; line-height: 1.15; text-decoration: none; }
+        .level-pick .on-paper small { display: block; font-weight: 500; font-size: .8em; }
+        .level-pick .on-paper:hover, .level-pick .on-paper:focus-visible { background: #fff3b0; }
+        @media (max-width: 560px) {
+            .controls-group { flex-direction: column; align-items: stretch; }
+            .level-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+            .controls-group .btn-new { width: 100%; }
+        }
         #difficulty-selector.as-buttons { display: none; }
         .ref-table td.mean { text-align: left; white-space: nowrap; }
         @media (max-width: 375px) { .ref-table.means th, .ref-table.means td { padding: 6px 4px !important; font-size: 13px !important; } }
@@ -1193,9 +1203,11 @@
                 <div class="track-header">
                     <!-- Difficulty controls at the top -->
                     <div class="controls-group">
-                        <div class="level-pick" role="group" aria-label="Choose a level"><span>Choose a level:</span>
+                        <div class="level-pick" role="group" aria-label="Choose a level">
                             <button type="button" data-level="easy" aria-pressed="true">Level 1<small>1 step</small></button>
+                            <a class="on-paper" href="OnPaper.html?level=1">Level 1<small>📝 on paper</small></a>
                             <button type="button" data-level="medium" aria-pressed="false">Level 2<small>2 steps</small></button>
+                            <a class="on-paper" href="OnPaper.html?level=2">Level 2<small>📝 on paper</small></a>
                         </div>
                         <select id="difficulty-selector" class="as-buttons" aria-label="Level" onchange="generateProblem(); drawMastery(); syncMastery();">
                             <option value="easy">Level 1: Simple (1 Step: Prefix ↔ Base)</option>
