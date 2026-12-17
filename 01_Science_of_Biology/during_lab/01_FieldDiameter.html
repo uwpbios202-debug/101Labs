@@ -433,6 +433,19 @@
         #fd-big3 h3 { margin: 0 !important; padding: 0 !important; border: 0 !important; color: #fff !important; font-size: 1.05rem !important; font-weight: 800; }
         #fd-big3 h1 { font-size: 2.2rem !important; line-height: 1.1 !important; margin: 2px 0 !important; color: #fff !important; }
         #fd-big3 p { color: #fff !important; font-size: .85rem; }
+        /* slide labels: a spotlight steps through the words that matter (12/17) */
+        .lbl-pic { position: relative; overflow: hidden; border-radius: 8px; line-height: 0; }
+        .lbl-pic img { width: 100%; display: block; }
+        .lbl-spot { position: absolute; border: 3px solid #ffd100; border-radius: 6px; box-shadow: 0 0 0 2000px rgba(20, 30, 40, .55);
+            transition: left .5s ease, top .5s ease, width .5s ease, height .5s ease; animation: lbl-pulse 1.2s ease-in-out 3; }
+        .lbl-spot.again { animation: lbl-pulse2 1.2s ease-in-out 3; }
+        @keyframes lbl-pulse { 50% { border-color: #fff; transform: scale(1.12); } }
+        @keyframes lbl-pulse2 { 50% { border-color: #fff; transform: scale(1.12); } }
+        @media (prefers-reduced-motion: reduce) { .lbl-spot { transition: none; animation: none !important; } }
+        .lbl-fig figcaption { margin: 6px 0 4px; font-size: .92rem; line-height: 1.35; }
+        .lbl-fig figcaption b.k { display: block; color: #016836; font-size: .8rem; }
+        .lbl-nav { display: flex; gap: 6px; }
+        .lbl-nav .fd-btn { margin: 0 !important; min-height: 44px; width: auto !important; padding: 0 16px; font-size: .95rem; }
         .fd-lpd { margin: 6px 0; padding: 8px 10px; background: #f3f2ee; border-radius: 6px; }
         .fd-lpd-name { margin: 0 0 6px; font-size: .92rem; line-height: 1.35; }
         .fd-lpd-line { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; font-weight: 700; font-size: .92rem; }
@@ -1016,13 +1029,13 @@ Choose examples that are intuitive size references for general audiences (e.g., 
                     <h2 class="fd-section-title">Mini-Mastery: Reading Permanent Slide Labels</h2>
 
                     <div style="display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: flex-start;">
-                        <figure style="flex: 1 1 260px; margin: 0;">
-                            <img src="slies.jpg" alt="Example Hydra permanent slides with labels"
-                                style="max-width: 100%; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.12);">
-                            <figcaption class="fd-muted" style="margin-top: 0.5rem; font-size: 0.9rem;">
-                                Sample permanent slides: <em>Hydra wm. budding</em> (whole mount) and <em>Hydra c.s. and
-                                    l.s.</em> (cross and longitudinal sections).
-                            </figcaption>
+                        <figure class="lbl-fig" id="lbl-fig" style="flex: 1 1 260px; margin: 0;">
+                            <div class="lbl-pic">
+                                <img src="slies.jpg" alt="Two Hydra permanent slides. Top label: HYDRA, c.s. and l.s. Bottom label: Hydra, wm. budding.">
+                                <div class="lbl-spot" id="lbl-spot" aria-hidden="true"></div>
+                            </div>
+                            <figcaption id="lbl-cap" aria-live="polite"></figcaption>
+                            <div class="lbl-nav"><button type="button" class="fd-btn fd-btn-secondary" id="lbl-back">← Back</button><button type="button" class="fd-btn" id="lbl-next">Next →</button></div>
                         </figure>
 
                         <div style="flex: 1 1 260px;">
@@ -1796,6 +1809,29 @@ Choose examples that are intuitive size references for general audiences (e.g., 
             function show() { fig.setAttribute('data-step', step); cap.innerHTML = CAP[step - 1]; back.disabled = step === 1; next.disabled = step === 3 || (step === 2 && !solved) || (step === 1 && !lined); }
             back.addEventListener('click', function () { if (step > 1) { step--; show(); } });
             next.addEventListener('click', function () { if (step < 3) { step++; show(); } });
+            show();
+        })();
+    </script>
+    <script>
+        // Slide labels (12/17): dim the photo and spotlight one label word at a time, with the manual's meaning
+        (function () {
+            var spot = document.getElementById('lbl-spot'); if (!spot) return;
+            // boxes in % of the photo: left, top, width, height
+            var S = [
+                [11.7, 6.7, 10.5, 4.7, '<b>HYDRA</b> – the organism on this slide.'],
+                [9.8, 12.9, 5.0, 4.4, '<b>c.s.</b> (or x.s.) – cross section or transverse section; the preparation is a section from the width of the specimen.'],
+                [18.5, 12.9, 4.8, 4.4, '<b>l.s.</b> – longitudinal section; the preparation is a section from the length of the specimen.'],
+                [19.9, 76.2, 8.3, 4.4, '<b>wm.</b> – whole mount; the object is mounted whole and is not sectioned. Do not confuse this with a wet mount.']
+            ];
+            var i = 0, cap = document.getElementById('lbl-cap'), back = document.getElementById('lbl-back'), next = document.getElementById('lbl-next');
+            function show() {
+                var b = S[i]; spot.style.left = b[0] + '%'; spot.style.top = b[1] + '%'; spot.style.width = b[2] + '%'; spot.style.height = b[3] + '%';
+                spot.classList.toggle('again'); spot.setAttribute('data-i', i);
+                cap.innerHTML = '<b class="k">' + (i + 1) + ' of ' + S.length + '</b>' + b[4];
+                back.disabled = i === 0; next.disabled = i === S.length - 1;
+            }
+            back.addEventListener('click', function () { if (i > 0) { i--; show(); } });
+            next.addEventListener('click', function () { if (i < S.length - 1) { i++; show(); } });
             show();
         })();
     </script>
