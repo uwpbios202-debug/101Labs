@@ -834,7 +834,7 @@ Choose examples that are intuitive size references for general audiences (e.g., 
                 </div>
 
                 <h3>Part A: The 10x Objective</h3>
-                <p>You measured the diameter for the 4x objective lens, now it is time to calculate the diameter for the
+                <p>You measured the diameter for the 4x objective lens and determined the diameter to be 5 mm; now it is time to calculate the diameter for the
                     10x lens.</p>
 
                 <div class="formula-builder">
@@ -1819,7 +1819,9 @@ Choose examples that are intuitive size references for general audiences (e.g., 
                     e.classList.toggle('fd-current', k === now); e.classList.toggle('fd-done', k < now);
                     if (k >= now) e.classList.remove('fd-open');
                 });
-                if (ready && now > cur) setTimeout(function () { go(now); }, 50);
+                // a new page, or the step before is now hidden -> back to the very top; otherwise glide to the new step
+                if (ready && now > cur) { var top = cur >= 0 && !shown(els[cur]);
+                    setTimeout(function () { if (top) window.scrollTo({ top: 0, behavior: 'auto' }); else go(now); }, 50); }
                 cur = now; busy = false;
             }
             function go(k) {
