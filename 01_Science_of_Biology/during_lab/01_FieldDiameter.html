@@ -407,16 +407,17 @@
         .fd-hide-nums .fd-num { visibility: hidden; }
         .fd-feedback-box:empty { display: none; }
             /* Field of view drawing (3 taps) and the manual's starred rule */
-        .fov-steps { margin: 1rem auto; max-width: 340px; text-align: center; }
-        .fov-steps svg { width: 100%; max-width: 300px; height: auto; display: block; margin: 0 auto; }
-        .fov-t { font: 700 15px system-ui, sans-serif; }
-        .fov-n { font: 700 22px system-ui, sans-serif; fill: #016836; }
-        .fov-part { font: 700 12px system-ui, sans-serif; fill: #016836; }
-        .fov-big { font: 800 22px system-ui, sans-serif; fill: #1c2420; }
-        .fov-steps figcaption { min-height: 4.2em; margin: .5rem 0; text-align: left; line-height: 1.45; }
-        .fov-steps figcaption b.k { display: block; color: #016836; font-size: .85rem; }
-        .fov-nav { display: flex; gap: .5rem; justify-content: center; }
-        .fov-nav .fd-btn { margin-top: 0; min-height: 44px; flex: 1; }
+        .fov-steps { display: grid; grid-template-columns: 132px minmax(0, 1fr); grid-template-rows: 1fr auto; column-gap: 10px; row-gap: 6px; align-items: center; max-width: 520px; margin: .5rem 0; text-align: left; }
+        .fov-steps svg { grid-row: 1 / span 2; width: 132px; height: 132px; display: block; }
+        .fov-t { font: 700 22px system-ui, sans-serif; }
+        .fov-n { font: 700 26px system-ui, sans-serif; fill: #016836; }
+        .fov-part { font: 700 15px system-ui, sans-serif; fill: #016836; }
+        .fov-big { font: 800 26px system-ui, sans-serif; fill: #1c2420; }
+        .fov-steps figcaption { margin: 0; font-size: .92rem; line-height: 1.35; align-self: end; }
+        .fov-steps figcaption b.k { display: block; color: #016836; font-size: .8rem; }
+        .fov-nav { display: flex; gap: 6px; align-self: start; }
+        .fov-nav { min-width: 0; }
+        .fov-steps .fov-nav .fd-btn { margin: 0; min-height: 44px; min-width: 0; width: auto; padding: 0 8px; font-size: .9rem; flex: 1 1 0; white-space: nowrap; }
         .fov-steps:not([data-step="1"]):not([data-step="2"]):not([data-step="3"]) .fov-s1,
         .fov-steps[data-step="1"] .fov-s2, .fov-steps[data-step="1"] .fov-s3, .fov-steps[data-step="2"] .fov-s3 { display: none; }
         .fov-steps[data-step="3"] .fov-s1 { display: none; }
@@ -1618,7 +1619,7 @@ Choose examples that are intuitive size references for general audiences (e.g., 
             var pt = document.createElementNS(NS, 'text'); pt.setAttribute('x', 302); pt.setAttribute('y', 175); pt.setAttribute('text-anchor', 'middle'); pt.setAttribute('class', 'fov-part'); pt.textContent = 'part'; count.appendChild(pt);
             var CAP = [
                 '<b class="k">1 of 3 · Line up</b>Move the slide until a black millimeter line is lined up with the left side of the field of view,',
-                '<b class="k">2 of 3 · Count</b>then count the white millimeter widths across the diameter of the field.<br>Here: 4 white widths and part of a 5th.',
+                '<b class="k">2 of 3 · Count</b>then count the white millimeter widths across the diameter of the field.',
                 '<b class="k">3 of 3 · Round up ⭐</b>4 white widths and part of a 5th round up to 5 mm.'
             ];
             var step = 1, cap = document.getElementById('fov-cap'), back = document.getElementById('fov-back'), next = document.getElementById('fov-next');
