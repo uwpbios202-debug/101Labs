@@ -10,17 +10,17 @@
     postlab: ['Post-Lab', 'postlab/postlab.html'],
     advanced: ['Optional', 'advanced/optional.html']
   };
-  // [label, page, counts as a Metric Conversion page]
+  // [label, page, counts as a Metric Conversion page, short label for the Metric bar]
   var METRIC = [
-    ['Start / continue', 'metric/index.html', 0],
-    ['1 · Memorize the 5 prefixes', '01_Science_of_Biology/prelab/MetricGames.html', 1],
-    ['2 · Find the 1', '01_Science_of_Biology/prelab/FindThe1.html', 1],
-    ['3 · Level 1', '01_Science_of_Biology/prelab/traintrack.html?level=1', 1],
-    ['📝 Level 1 on paper', '01_Science_of_Biology/prelab/OnPaper.html?level=1', 1],
-    ['4 · Level 2', '01_Science_of_Biology/prelab/traintrack.html?level=2', 1],
-    ['📝 Level 2 on paper', '01_Science_of_Biology/prelab/OnPaper.html?level=2', 1],
-    ['5 · Advanced (optional)', '01_Science_of_Biology/advanced/TrainTrackAdv.html', 1],
-    ['6 · MCAT chart (optional)', '01_Science_of_Biology/prelab/Metric.html', 1]
+    ['Start / continue', 'metric/index.html', 0, 'Start'],
+    ['1 · Memorize the 5 prefixes', '01_Science_of_Biology/prelab/MetricGames.html', 1, '1 · Prefixes'],
+    ['2 · Find the 1', '01_Science_of_Biology/prelab/FindThe1.html', 1, '2 · Find the 1'],
+    ['3 · Level 1', '01_Science_of_Biology/prelab/traintrack.html?level=1', 1, '3 · Level 1'],
+    ['📝 Level 1 on paper', '01_Science_of_Biology/prelab/OnPaper.html?level=1', 1, '📝 On paper'],
+    ['4 · Level 2', '01_Science_of_Biology/prelab/traintrack.html?level=2', 1, '4 · Level 2'],
+    ['📝 Level 2 on paper', '01_Science_of_Biology/prelab/OnPaper.html?level=2', 1, '📝 On paper'],
+    ['5 · Advanced (optional)', '01_Science_of_Biology/advanced/TrainTrackAdv.html', 1, '5 · Advanced'],
+    ['6 · MCAT chart (optional)', '01_Science_of_Biology/prelab/Metric.html', 1, '6 · MCAT chart']
   ];
   function enc(p) { return p.split('/').map(encodeURIComponent).join('/'); }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
@@ -67,6 +67,17 @@
       N + ' .bios-menus{display:none;flex-direction:column;align-items:stretch;width:100%;padding-bottom:6px}' + N + ' .bios-menus.open{display:flex}' +
       N + ' .bios-dropdown{position:static;width:auto;box-shadow:none;border:0;border-radius:8px;margin:0 0 4px}' +
       N + ' .bios-lab .parts a{padding:0 6px}}' +
+    // Metric Conversion pages: the bar holds that section's own links (one row; swipe on a phone) and ← BIOS101 back to the landing page
+    N + '.bios-metric .bios-nav-inner{flex-wrap:nowrap}' +
+    N + '.bios-metric .bios-toggle{display:none!important}' +
+    N + '.bios-metric .bios-home{flex:0 0 auto;margin-right:6px}' +
+    N + '.bios-metric .bios-menus{display:flex!important;flex-direction:row;flex:1 1 auto;min-width:0;width:auto;overflow-x:auto;scrollbar-width:none;padding:0;gap:4px}' +
+    N + '.bios-metric .bios-menus::-webkit-scrollbar{display:none}' +
+    N + ' .bios-sec{flex:0 0 auto;color:#FFD100;font-weight:700;padding:0 6px 0 0;white-space:nowrap}' +
+    N + ' .bios-chip{flex:0 0 auto;display:flex;align-items:center;min-height:34px;margin:5px 0;padding:0 10px;border:1px solid rgba(255,255,255,.45);border-radius:17px;color:#fff;text-decoration:none;white-space:nowrap;font-weight:500}' +
+    N + ' .bios-chip:hover{background:rgba(255,255,255,.14)}' +
+    N + ' .bios-chip.now{background:#FFD100;border-color:#FFD100;color:#1c2420;font-weight:700}' +
+    '@media (max-width:760px){' + N + ' .bios-sec{display:none}}' +
     '@media print{' + N + '{display:none}}';
   document.head.appendChild(st);
 
@@ -82,7 +93,26 @@
     // "Start here" (student/index.html) is off the bar for now (Stephen, 12/17); the page itself stays
     // Metric Conversion: used in every lab
     var onMetric = path.indexOf(BASE + 'metric/') === 0 || METRIC.some(function (x) { return x[2] && path === BASE + x[1].split('?')[0]; });
-    menus.appendChild(menu('Metric Conversion', onMetric, METRIC.map(function (x) { return '<a href="' + BASE + x[1] + '">' + esc(x[0]) + '</a>'; }).join(''), ''));
+    if (onMetric) {
+      // the Metric bar: ← BIOS101 (landing page) · Metric Conversion · its links, the page you are on in gold
+      var nav = document.querySelector('nav.bios-nav'); if (nav) nav.classList.add('bios-metric');
+      if (home) { home.textContent = '← BIOS101'; home.setAttribute('aria-label', 'Back to the BIOS101 home page'); }
+      var lv = new URLSearchParams(location.search).get('level') || '1';
+      var isNow = function (x) {
+        var pg = x[1].split('?'), want = (pg[1] || '').replace('level=', '');
+        if (path !== BASE + pg[0] && !(pg[0] === 'metric/index.html' && path === BASE + 'metric/')) return false;
+        return !want || want === lv;
+      };
+      menus.innerHTML = '<span class="bios-sec">Metric Conversion</span>' + METRIC.map(function (x) {
+        var now = isNow(x);
+        return '<a class="bios-chip' + (now ? ' now" aria-current="page' : '') + '" href="' + BASE + x[1] + '">' + esc(x[3]) + '</a>';
+      }).join('');
+      var cur = menus.querySelector('.now'); if (cur) menus.scrollLeft = Math.max(0, cur.offsetLeft - menus.clientWidth / 2 + cur.offsetWidth / 2);
+      return;
+    }
+    // everywhere else: Metric Conversion is one link into that section
+    var ml = document.createElement('a'); ml.className = 'bios-link'; ml.href = BASE + 'metric/index.html'; ml.textContent = 'Metric Conversion';
+    menus.appendChild(ml);
     // Labs: one panel, each lab with its parts; on a lab page the button names that lab
     var rows = labs.map(function (lab) {
       var name = (lab.n === '0' ? '' : lab.n + ' · ') + lab.title;
