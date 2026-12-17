@@ -407,8 +407,8 @@
         .fd-hide-nums .fd-num { visibility: hidden; }
         .fd-feedback-box:empty { display: none; }
             /* Field of view drawing (3 taps) and the manual's starred rule */
-        .fov-steps { display: grid; grid-template-columns: 132px minmax(0, 1fr); grid-template-rows: 1fr auto; column-gap: 10px; row-gap: 6px; align-items: center; max-width: 520px; margin: .5rem 0; text-align: left; }
-        .fov-steps svg { grid-row: 1 / span 2; width: 132px; height: 132px; display: block; }
+        .fov-steps { display: grid; grid-template-columns: 260px minmax(0, 1fr); grid-template-rows: 1fr auto; column-gap: 10px; row-gap: 6px; align-items: center; max-width: 520px; margin: .5rem 0; text-align: left; }
+        .fov-steps svg { grid-row: 1 / span 2; width: 260px; height: 260px; display: block; }
         .fov-t { font: 700 22px system-ui, sans-serif; }
         .fov-n { font: 700 26px system-ui, sans-serif; fill: #016836; }
         .fov-part { font: 700 15px system-ui, sans-serif; fill: #016836; }
@@ -417,7 +417,7 @@
         .fov-steps figcaption b.k { display: block; color: #016836; font-size: .8rem; }
         .fov-nav { display: flex; gap: 6px; align-self: start; }
         .fov-nav { min-width: 0; }
-        .fov-steps .fov-nav .fd-btn { margin: 0; min-height: 44px; min-width: 0; width: auto; padding: 0 8px; font-size: .9rem; flex: 1 1 0; white-space: nowrap; }
+        .fov-steps .fov-nav .fd-btn { margin: 0; min-height: 44px; width: auto; padding: 0 16px; font-size: .95rem; flex: 0 0 auto; white-space: nowrap; }
         .fov-steps:not([data-step="1"]):not([data-step="2"]):not([data-step="3"]) .fov-s1,
         .fov-steps[data-step="1"] .fov-s2, .fov-steps[data-step="1"] .fov-s3, .fov-steps[data-step="2"] .fov-s3 { display: none; }
         .fov-steps[data-step="3"] .fov-s1 { display: none; }
@@ -440,7 +440,6 @@
         .fd-card p { margin: 4px 0; }
         .fd-card ol, .fd-card ul { margin: 4px 0; padding-left: 1.2rem; }
         .fd-step { margin-bottom: 0; gap: 8px; }
-        .fd-step > label { padding: 4px 0; min-height: 32px; }
         .formula-builder, .formula-container { padding: 8px 10px !important; margin: 6px 0 !important; gap: 6px !important; font-size: 1rem !important; }
         .formula-builder .fd-input, .formula-container .fd-input { min-height: 38px; }
         .fraction { gap: 2px !important; margin: 0 4px !important; }
@@ -459,6 +458,36 @@
             .fd-container { padding: 6px 8px; }
             .fd-card { padding: 8px 10px; }
             .fd-form-row { grid-template-columns: 1fr 110px; }
+        }
+    
+        /* ===== Levels 1-2 sizing + ADHD navigation (12/17) ===== */
+        .fd-card h2, .fd-card h2.fd-section-title { font-size: 1.15rem; color: #2c3e50; border: 0; padding: 0; margin: 0 0 6px; display: block; }
+        .fd-card.fd-current { background: #eef6fc; border-color: #c9dcec; }
+        .fd-step > label { position: relative; display: block; min-height: 44px; box-sizing: border-box; padding: 11px 0 11px 30px; line-height: 1.35; }
+        .fd-step > label input { position: absolute; left: 0; top: 12px; margin: 0; }
+        .fd-fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; min-height: 40px; }
+        .fd-fold > summary::-webkit-details-marker { display: none; }
+        .fd-fold > summary h2 { margin: 0 !important; }
+        .fd-fold > summary::after { content: '▸ show'; margin-left: auto; font-size: .85rem; color: #016836; font-weight: 700; }
+        .fd-fold[open] > summary::after { content: '▾ hide'; }
+        /* finished steps fold to one line; tap the title to open it again */
+        .fd-card.fd-done:not(.fd-open) > :not(h2) { display: none !important; }
+        .fd-card.fd-done { padding-top: 4px; padding-bottom: 4px; }
+        .fd-card.fd-done > h2 { cursor: pointer; margin: 0; min-height: 36px; display: flex; align-items: center; color: #016836; font-size: 1rem; }
+        .fd-card.fd-done > h2::before { content: '✓'; margin-right: 6px; }
+        .fd-card.fd-done > h2::after { content: '▸'; margin-left: auto; }
+        .fd-card.fd-done.fd-open > h2::after { content: '▾'; }
+        /* where am I: one row of steps under the BIOS101 bar */
+        .fd-progress { position: sticky; z-index: 50; display: flex; gap: 4px; overflow-x: auto; margin: 0 0 8px; padding: 6px 0; background: #f4f7f9; scrollbar-width: none; }
+        .fd-progress::-webkit-scrollbar { display: none; }
+        .fd-progress button { flex: 0 0 auto; min-width: 40px; min-height: 36px; padding: 0 8px; border: 2px solid #c9d1d8; border-radius: 18px; background: #fff; color: #5d6d7e; font: 700 .85rem 'Segoe UI', system-ui, sans-serif; cursor: pointer; }
+        .fd-progress button.done { border-color: #016836; color: #016836; }
+        .fd-progress button.now { background: #016836; border-color: #016836; color: #fff; }
+        .fd-progress button:disabled { cursor: default; opacity: .55; }
+        @media (max-width: 560px) {
+            .fov-steps { grid-template-columns: 1fr; }
+            .fov-steps svg { grid-row: auto; width: 100%; max-width: 280px; height: auto; margin: 0 auto; }
+            .fov-steps figcaption { align-self: auto; }
         }
     </style>
 <style>
@@ -582,7 +611,7 @@
             </section>
 
             <section class="metacognition-prompt fd-card">
-                <h2>Metacognitive Reflection</h2>
+                <details class="fd-fold"><summary><h2>Metacognitive Reflection</h2></summary>
                 <ol style="padding-left: 1.5rem;">
                     <li style="margin-bottom: 1rem;">
                         How did you calculate the high-power field diameters (HPD) at 10× and 40× using the
@@ -600,6 +629,7 @@
                         <em class="fd-muted">If not, what would you recheck or revise?</em>
                     </li>
                 </ol>
+            </details>
             </section>
 
             <section id="fd-step-precheck" class="fd-card" aria-label="Pre-use technical checks">
@@ -1053,7 +1083,7 @@ Choose examples that are intuitive size references for general audiences (e.g., 
                 </div>
 
                 <section>
-                    <h2 class="fd-section-title">Step 0: Technical Checks</h2>
+                    <h3>Technical Checks</h3>
                     <p>Confirm these steps (by checking the box) before getting the slide.</p>
 
                     <ol style="list-style: none; padding: 0;">
@@ -1666,6 +1696,55 @@ Choose examples that are intuitive size references for general audiences (e.g., 
             back.addEventListener('click', function () { if (step > 1) { step--; show(); } });
             next.addEventListener('click', function () { if (step < 3) { step++; show(); } });
             show();
+        })();
+    </script>
+    <script>
+        // ADHD navigation (12/17): a step row under the bar, the new step scrolls into view, finished steps fold to one line
+        (function () {
+            var STEPS = [['fd-step-precheck', '0'], ['fd-step-get-ruler', '1A'], ['fd-step-seat-ruler', '1B'], ['fd-step-align', '1C'],
+                ['fd-step-replace-ruler', '1D'], ['fd-step-calculate', '2'], ['fd-step-memorize', '3'], ['fd-step-estimate', '4']];
+            var els = STEPS.map(function (x) { return document.getElementById(x[0]); });
+            if (els.some(function (e) { return !e; })) return;
+            var bar = document.createElement('nav'); bar.className = 'fd-progress'; bar.setAttribute('aria-label', 'Steps');
+            bar.innerHTML = STEPS.map(function (x, k) { return '<button type="button" data-k="' + k + '">' + x[1] + '</button>'; }).join('');
+            var first = document.getElementById('page1'); first.parentNode.insertBefore(bar, first);
+            function shown(e) { return e.style.display !== 'none' && !e.closest('.fd-page-hidden'); }
+            function navH() { var n = document.querySelector('.bios-nav'); return n ? n.getBoundingClientRect().height : 0; }
+            var cur = -1, ready = false, busy = false;
+            function update() {
+                if (busy) return; busy = true;
+                var now = -1; els.forEach(function (e, k) { if (shown(e)) now = k; });   // a step on the hidden page does not count
+                bar.style.top = navH() + 'px';
+                [].forEach.call(bar.children, function (b, k) {
+                    b.classList.toggle('now', k === now); b.classList.toggle('done', k < now);
+                    b.disabled = k > now || !shown(els[k]);
+                    if (k === now) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+                });
+                els.forEach(function (e, k) {
+                    e.classList.toggle('fd-current', k === now); e.classList.toggle('fd-done', k < now);
+                    if (k >= now) e.classList.remove('fd-open');
+                });
+                if (ready && now > cur) setTimeout(function () { go(now); }, 50);
+                cur = now; busy = false;
+            }
+            function go(k) {
+                var e = els[k]; if (!e || !shown(e)) return;
+                var y = e.getBoundingClientRect().top + window.scrollY - navH() - bar.offsetHeight - 6;
+                window.scrollTo({ top: Math.max(0, y), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+            }
+            bar.addEventListener('click', function (ev) {
+                var b = ev.target.closest('button'); if (!b || b.disabled) return;
+                var k = +b.dataset.k; if (k < cur) els[k].classList.add('fd-open'); go(k);
+            });
+            els.forEach(function (e) {
+                var h = e.querySelector('h2'); if (!h) return;
+                h.addEventListener('click', function () { if (e.classList.contains('fd-done')) e.classList.toggle('fd-open'); });
+            });
+            // watch only what the page itself changes: a step's display and which page is shown (not our own classes)
+            var mo = new MutationObserver(function () { if (!busy) update(); });
+            els.forEach(function (e) { mo.observe(e, { attributes: true, attributeFilter: ['style'] }); });
+            ['page1', 'page2'].forEach(function (id) { var p = document.getElementById(id); if (p) mo.observe(p, { attributes: true, attributeFilter: ['class'] }); });
+            update(); setTimeout(function () { ready = true; }, 300);
         })();
     </script>
 </body>
