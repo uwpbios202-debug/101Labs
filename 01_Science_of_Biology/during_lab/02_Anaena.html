@@ -998,7 +998,18 @@ This format allows the quiz to be easily copied, pasted into an email, and share
         }
 
         // Text-to-Speech
+        // recorded voice for some words (12/17); the rest use the browser voice
+        const RECORDED = { Anabaena: 'anabaena.mp3' };
+        let recAudio = null;
         function pronounce(word) {
+            if (RECORDED[word]) {
+                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+                if (recAudio) recAudio.pause();
+                recAudio = new Audio(RECORDED[word]);
+                recAudio.playbackRate = document.getElementById('slowSpeech').checked ? 0.75 : 1;
+                recAudio.play();
+                return;
+            }
             if ('speechSynthesis' in window) {
                 const utterance = new SpeechSynthesisUtterance(word);
                 utterance.lang = 'en-US';
