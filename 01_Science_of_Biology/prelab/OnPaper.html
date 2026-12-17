@@ -62,6 +62,10 @@ button:focus-visible, a:focus-visible { outline: 3px solid #f0a500; outline-offs
 .task .tip { margin: 6px 0 0; font-size: .92em; color: #555; }
 .task .go { margin: 10px 0 0; font-size: .92em; color: #555; }
 .nav-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0 0; }
+/* a new problem pulses 3 times, then stops (the same pulse as Train Track Levels 1 and 2) */
+@keyframes tt-pulse { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(241,196,15,0); } 50% { transform: scale(1.035); box-shadow: 0 0 0 7px rgba(241,196,15,.5); } }
+#problem.pulse { animation: tt-pulse .9s ease-in-out 3; }
+@media (prefers-reduced-motion: reduce) { #problem.pulse { animation: none; box-shadow: 0 0 0 4px rgba(241,196,15,.6); } }
 .found { margin: 8px 0 0; padding: 6px 10px; background: #eafaf1; border-left: 5px solid #1e8449; border-radius: 6px; font-weight: 600; color: #1e6b3a; }
 .miss { margin: 8px 0 0; padding: 6px 10px; background: #fdedec; border-left: 5px solid #c0392b; border-radius: 6px; color: #a93226; }
 .tables-btn { min-height: 44px; margin: 6px 0 0; padding: 6px 12px; border: 2px solid #016836; border-radius: 999px; background: #fff; color: #016836; font-weight: 700; cursor: pointer; }
@@ -350,11 +354,13 @@ button:focus-visible, a:focus-visible { outline: 3px solid #f0a500; outline-offs
     window.scrollBy(0, dy);
   }
   function count() { try { var s = JSON.parse(localStorage.getItem(KEY)) || {}; s[P.level] = (s[P.level] || 0) + 1; localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* private window */ } }
+  $('problem').addEventListener('animationend', function () { this.classList.remove('pulse'); });
   function start(level, given) {
     P = given ? build(Object.assign({ level: level }, given)) : make(level);
     at = 0; found = {}; miss = '';
     [].forEach.call($('levels').querySelectorAll('[data-level]'), function (b) { b.setAttribute('aria-pressed', b.dataset.level === String(level)); });
     $('problem').innerHTML = 'Convert ' + P.val + ' ' + P.su + ' to ' + P.eu;
+    var pt = $('problem'); pt.classList.remove('pulse'); void pt.offsetWidth; pt.classList.add('pulse');   // as in Levels 1 and 2: a new problem pulses 3 times
     $('two-step').innerHTML = level === 2 ? '<strong>2 steps:</strong> ① back to base <b>' + P.su + ' → ' + P.base + '</b> ② <b>' + P.base + ' → ' + P.eu + '</b>' : '';
     if (window.BIOS101RefTables) BIOS101RefTables.setBase(P.base);
     try { history.replaceState(null, '', '?level=' + level); } catch (e) { /* file:// */ }
