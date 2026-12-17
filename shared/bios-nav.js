@@ -170,10 +170,11 @@
         menus.appendChild(sub);
         var c4 = sub.querySelector('.now'); if (c4) sub.scrollLeft = Math.max(0, c4.offsetLeft - sub.offsetLeft - sub.clientWidth / 2 + c4.offsetWidth / 2);
       }
-      // The page's own "← Back to Dashboard · Week N" strip repeats this bar (and its week is out of date): hide it.
+      // The page's own "← Back to Dashboard · Week N" (or "· topic | topic") strip repeats this bar: hide it.
+      // Only a strip of a back button and a short label; a header with a title or controls stays.
       Array.prototype.forEach.call(document.querySelectorAll('header'), function (h) {
         var b = h.querySelector('.back-button');
-        if (b && !h.closest('nav') && h.textContent.replace(b.textContent, '').trim().length <= 12) h.style.display = 'none';
+        if (b && !h.closest('nav') && !h.querySelector('h1,h2,button,input,select') && h.textContent.replace(b.textContent, '').trim().length <= 60) h.style.display = 'none';
       });
       return;
     }

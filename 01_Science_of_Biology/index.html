@@ -517,6 +517,35 @@
     border: none;
   }
 }
+/* Same look as the home page: green band with volvox on top, light paper below, compact rounded cards */
+html:not([data-theme="dark"]) { --bg-primary: #f4f2ea; }
+body { font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif; line-height: 1.5; }
+header.lab-hero { position: relative; overflow: hidden; padding: 0; color: #fff; border: 0;
+  background: radial-gradient(1200px 500px at 80% -10%, #0a8a4a 0%, transparent 60%), linear-gradient(160deg, #014a27, #01311a); }
+.lab-hero .cells { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.lab-hero-in { position: relative; max-width: 1200px; margin: 0 auto; padding: 22px 20px 24px; }
+.lab-hero-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.container > .config-panel { margin-top: 0; }
+@media (max-width: 600px) { .theme-mini span { display: none; } .theme-mini { min-width: 44px; font-size: 1.1rem; } }
+.lab-hero h1 { font-family: inherit; font-size: clamp(1.45rem, 2.6vw, 2rem); line-height: 1.15; margin: 0; letter-spacing: -.01em; color: #fff; text-shadow: none; }
+.lab-hero h1 em { font-style: normal; color: #FFD100; }
+.theme-mini { min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,.35); background: transparent; color: #fff; font: inherit; font-size: .85rem; cursor: pointer; }
+.theme-mini:hover { background: rgba(255,255,255,.12); }
+.stage-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 12px; counter-reset: s; }
+.stage-card { position: relative; display: block; min-height: 44px; padding: 10px 14px; border-radius: 12px; background: rgba(0,0,0,.22); border: 1px solid rgba(255,255,255,.14); color: #fff; text-decoration: none; transition: transform .15s, border-color .15s; }
+.stage-card:hover, .stage-card:focus-visible { transform: translateY(-2px); border-color: #FFD100; }
+.stage-card::before { counter-increment: s; content: counter(s); position: absolute; right: 12px; top: 4px; font-size: 1.6rem; font-weight: 800; color: rgba(255,209,0,.25); }
+.stage-card h2 { font-family: inherit; color: #FFD100; font-size: 1rem; margin: 0 0 2px; }
+.stage-card h2 span { color: #fff; font-weight: 600; font-size: .82rem; margin-left: 6px; padding: 1px 8px; border-radius: 99px; background: rgba(255,255,255,.14); }
+.stage-card p { color: #d4eadb; font-size: .85rem; line-height: 1.4; margin: 0; }
+.container { padding: 18px 20px; }
+.config-panel, .instructions { border-radius: 12px; padding: 14px 18px; margin-bottom: 14px; }
+.config-panel h3, .instructions h3 { font-size: 1.05rem; margin-bottom: 8px; }
+.instructions li { font-size: .92rem; margin-bottom: 2px; }
+.mastery-table { border-radius: 12px; overflow: hidden; }
+.mastery-table th { font-size: .9rem; padding: 10px 12px; }
+.mastery-table td { font-size: .9rem; padding: 10px 12px; }
+footer { font-size: .85rem; }
 /* PHONE-TABLE */
 @media (max-width: 700px) { .mastery-table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; } }
 </style>
@@ -530,14 +559,18 @@
     <div class="bios-menus" id="biosMenus"></div>
   </div>
 </nav>
-    <header>
-        <div class="header-container">
-            <a href="https://uwpbios202-debug.github.io/101Labs/index.html" class="back-button">← Back</a>
-            <div class="header-center">
-                <h1>My Weekly Lab Roadmap</h1>
-                <h2>Learn → Do → Reflect → Master → Retrieve</h2>
+    <header class="lab-hero">
+        <canvas class="cells" aria-hidden="true"></canvas>
+        <div class="lab-hero-in">
+            <div class="lab-hero-top">
+                <h1>Lab 1 · <em>Scientific Process</em></h1>
+                <button class="theme-mini" id="themeToggle" aria-label="Toggle dark mode">◐<span> Dark mode</span></button>
             </div>
-            <button class="theme-toggle-header" id="themeToggle" aria-label="Toggle dark mode">Toggle Dark Mode</button>
+            <div class="stage-cards" id="stageCards">
+                <a class="stage-card" href="prelab/prelab.html" data-st="pre"><h2>Pre-Lab <span>Prime</span></h2><p></p></a>
+                <a class="stage-card" href="during_lab/in-lab.html" data-st="in"><h2>In-Lab <span>Perform</span></h2><p></p></a>
+                <a class="stage-card" href="postlab/postlab.html" data-st="post"><h2>Post-Lab <span>Reflect</span></h2><p></p></a>
+            </div>
         </div>
     </header>
 
@@ -601,7 +634,7 @@
     </div>
 
     <footer>
-        <p><strong>UW–Parkside Biological Sciences – Week 1</strong></p>
+        <p><strong>UW–Parkside Biological Sciences – Lab 1</strong></p>
         <small>Links synced to your Lab Configuration. Progress is stored locally on your device.</small>
     </footer>
 
@@ -630,18 +663,11 @@
                 url: 'postlab/postlab.html'
             },
             {
-                key: 'optional',
-                name: 'Optional: Regulate & Advance',
-                cognitive: 'Extra tasks for skill strengthening',
-                metacognitive: 'Regulating – Modify approaches for future mastery',
-                url: 'advanced/optional.html'
-            },
-            {
                 key: 'retrieval',
                 name: 'Retrieval Hub: Retrieve & Regulate',
                 cognitive: 'Weekly quiz + mock quiz → apply and recall concepts',
                 metacognitive: 'Retrieval & Self-Regulation – Practice recall, identify gaps, and adjust strategies',
-                url: 'retrieval/retrieval.html'
+                url: 'prelab/retrieval.html'
             }
         ];
 
@@ -956,6 +982,34 @@
 
         init();
     </script>
+<script>
+/* Each stage card lists that stage's steps, from labs.json (the same list the navbar shows) */
+fetch('/101Labs/shared/labs.json').then(function (r) { return r.json(); }).then(function (labs) {
+  var lab = labs.filter(function (l) { return l.n === '1'; })[0];
+  if (!lab || !lab.stages) return;
+  [].forEach.call(document.querySelectorAll('.stage-card'), function (c) {
+    var list = lab.stages[c.getAttribute('data-st')] || [];
+    c.querySelector('p').textContent = list.map(function (t) { return t.label; }).join(' · ');
+  });
+}).catch(function () {});
+/* drifting volvox, as on the home page (paused for reduced motion) */
+(function () {
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  [].forEach.call(document.querySelectorAll('canvas.cells'), function (cv) {
+    var cx = cv.getContext('2d'), W, H, P = [];
+    function init() { W = cv.width = cv.offsetWidth; H = cv.height = cv.offsetHeight; P = []; var n = Math.round(W * H / 26000);
+      for (var i = 0; i < n; i++) P.push({ x: Math.random() * W, y: Math.random() * H, r: 6 + Math.random() * 26, vx: (Math.random() - .5) * .25, vy: (Math.random() - .5) * .25, g: Math.random() < .18 }); }
+    function draw() { cx.clearRect(0, 0, W, H);
+      P.forEach(function (p) { p.x += p.vx; p.y += p.vy; if (p.x < -40) p.x = W + 40; if (p.x > W + 40) p.x = -40; if (p.y < -40) p.y = H + 40; if (p.y > H + 40) p.y = -40;
+        cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 6.283); cx.fillStyle = p.g ? 'rgba(255,209,0,.10)' : 'rgba(255,255,255,.05)'; cx.fill();
+        cx.lineWidth = 1.5; cx.strokeStyle = p.g ? 'rgba(255,209,0,.28)' : 'rgba(255,255,255,.14)'; cx.stroke();
+        cx.beginPath(); cx.arc(p.x + p.r * .25, p.y - p.r * .2, p.r * .32, 0, 6.283); cx.stroke(); });
+      if (!reduce) requestAnimationFrame(draw); }
+    init(); draw(); window.addEventListener('resize', function () { init(); if (reduce) draw(); });
+    if (window.ResizeObserver) new ResizeObserver(function () { if (cv.offsetHeight !== H) init(); }).observe(cv.parentNode);
+  });
+})();
+</script>
 <script src="/101Labs/shared/bios-nav.js"></script>
 </body>
 </html>
