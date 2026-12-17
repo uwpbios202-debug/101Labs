@@ -22,6 +22,13 @@
     ['5 · Advanced (optional)', '01_Science_of_Biology/advanced/TrainTrackAdv.html', 1],
     ['6 · MCAT chart (optional)', '01_Science_of_Biology/prelab/Metric.html', 1]
   ];
+  // Size (Lab 1, in lab): field diameter first, then the 3 things students size
+  var SIZE = [
+    ['1 · Field diameter', '01_Science_of_Biology/during_lab/01_FieldDiameter.html'],
+    ['2 · Anabaena size', '01_Science_of_Biology/during_lab/02_Anabaena_Size.html'],
+    ['3 · Cheek cell size', '01_Science_of_Biology/during_lab/03_Cheek.html'],
+    ['4 · Table and coverslip', '01_Science_of_Biology/during_lab/04_Table_CoverSlip.html']
+  ];
   function enc(p) { return p.split('/').map(encodeURIComponent).join('/'); }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
   function menu(label, active, html, cls) {
@@ -35,7 +42,7 @@
     return '<a href="' + BASE + enc(k.href) + '">' + esc(k.label) + '</a>';
   }
 
-  // One slim row on every page: BIOS101 · Start here · Metric Conversion ▾ · Labs ▾ (Inter, 44 px taps).
+  // One slim row on every page: BIOS101 · Metric Conversion ▾ · Size ▾ · Labs ▾ (Inter, 44 px taps).
   if (!document.querySelector('link[href*="family=Inter"]')) {
     var font = document.createElement('link'); font.rel = 'stylesheet';
     font.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap'; document.head.appendChild(font);
@@ -79,19 +86,20 @@
     menus.innerHTML = '';
     var here = null;
     labs.forEach(function (lab) { if (path.indexOf(BASE + lab.folder + '/') === 0) here = lab; });
-    var start = document.createElement('a'); start.className = 'bios-link'; start.href = BASE + 'student/index.html'; start.textContent = 'Start here';
-    if (path.indexOf(BASE + 'student/') === 0) start.classList.add('active');
-    menus.appendChild(start);
+    // "Start here" (student/index.html) is off the bar for now (Stephen, 12/17); the page itself stays
     // Metric Conversion: used in every lab
     var onMetric = path.indexOf(BASE + 'metric/') === 0 || METRIC.some(function (x) { return x[2] && path === BASE + x[1].split('?')[0]; });
     menus.appendChild(menu('Metric Conversion', onMetric, METRIC.map(function (x) { return '<a href="' + BASE + x[1] + '">' + esc(x[0]) + '</a>'; }).join(''), ''));
+    // Size: the Lab 1 sizing pages, in lab order
+    var onSize = SIZE.some(function (x) { return path === BASE + x[1]; });
+    menus.appendChild(menu('Size', onSize, SIZE.map(function (x) { return '<a href="' + BASE + x[1] + '">' + esc(x[0]) + '</a>'; }).join(''), ''));
     // Labs: one panel, each lab with its parts; on a lab page the button names that lab
     var rows = labs.map(function (lab) {
       var name = (lab.n === '0' ? '' : lab.n + ' · ') + lab.title;
       return '<div class="bios-lab' + (lab === here ? ' here' : '') + '"><a href="' + BASE + enc(lab.folder) + '/index.html">' + esc(name) + '</a>' +
         '<span class="parts">' + (lab.links || []).map(function (k) { return link(lab, k); }).join('') + '</span></div>';
     }).join('');
-    menus.appendChild(menu(here && !onMetric ? (here.n === '0' ? here.title : 'Lab ' + here.n + ': ' + here.title) : 'Labs', !!here && !onMetric, rows, 'bios-labs'));
+    menus.appendChild(menu(here && !onMetric && !onSize ? (here.n === '0' ? here.title : 'Lab ' + here.n + ': ' + here.title) : 'Labs', !!here && !onMetric && !onSize, rows, 'bios-labs'));
     var t = document.querySelector('.bios-toggle');
     if (t) t.onclick = function () { t.setAttribute('aria-expanded', menus.classList.toggle('open')); };
   }
