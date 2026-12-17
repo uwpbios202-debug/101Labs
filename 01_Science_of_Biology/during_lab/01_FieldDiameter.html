@@ -407,8 +407,19 @@
         .fd-hide-nums .fd-num { visibility: hidden; }
         .fd-feedback-box:empty { display: none; }
             /* Field of view drawing (3 taps) and the manual's starred rule */
-        .fov-steps { display: grid; grid-template-columns: 260px minmax(0, 1fr); grid-template-rows: 1fr auto; column-gap: 10px; row-gap: 6px; align-items: center; max-width: 520px; margin: .5rem 0; text-align: left; }
-        .fov-steps svg { grid-row: 1 / span 2; width: 260px; height: 260px; display: block; }
+        .fov-steps { display: grid; grid-template-columns: 320px minmax(0, 1fr); grid-template-rows: 1fr auto auto; column-gap: 10px; row-gap: 6px; align-items: center; max-width: 640px; margin: .5rem 0; text-align: left; }
+        .fov-steps svg { grid-row: 1 / span 3; width: 320px; height: 320px; display: block; }
+        /* guess first, then check (12/17): the numbers 1-4 show only after the student picks the right count */
+        .fov-steps:not(.fov-solved) #fov-count { display: none; }
+        .fov-ask { display: none; }
+        .fov-steps[data-step="2"] .fov-ask { display: block; }
+        .fov-ask p { margin: 0 0 4px; font-weight: 700; font-size: .92rem; color: #2c3e50; }
+        .fov-pick { display: flex; flex-wrap: wrap; gap: 6px; }
+        .fov-pick button { min-height: 44px; padding: 0 12px; border: 2px solid #016836; border-radius: 8px; background: #fff; color: #016836; font: 700 .95rem system-ui, sans-serif; cursor: pointer; }
+        .fov-pick button.no { border-color: #c0392b; color: #c0392b; background: #fdf0ee; }
+        .fov-pick button.yes { background: #016836; color: #fff; }
+        .fov-say { margin: 4px 0 0; font-size: .9rem; line-height: 1.35; min-height: 1.2em; }
+        .fov-say.no { color: #c0392b; } .fov-say.yes { color: #016836; font-weight: 700; }
         .fov-t { font: 700 22px system-ui, sans-serif; }
         .fov-n { font: 700 26px system-ui, sans-serif; fill: #016836; }
         .fov-part { font: 700 15px system-ui, sans-serif; fill: #016836; }
@@ -486,7 +497,7 @@
         .fd-progress button:disabled { cursor: default; opacity: .55; }
         @media (max-width: 560px) {
             .fov-steps { grid-template-columns: 1fr; }
-            .fov-steps svg { grid-row: auto; width: 100%; max-width: 280px; height: auto; margin: 0 auto; }
+            .fov-steps svg { grid-row: auto; width: 100%; max-width: 300px; height: auto; margin: 0 auto; }
             .fov-steps figcaption { align-self: auto; }
         }
     </style>
@@ -722,6 +733,7 @@
                             <text x="170" y="279" text-anchor="middle" class="fov-big">→ 5 mm</text></g>
                     </svg>
                     <figcaption id="fov-cap" aria-live="polite"></figcaption>
+                    <div class="fov-ask" id="fov-ask"><p>How many white widths do you see?</p><div class="fov-pick" role="group" aria-label="How many white widths"><button type="button" data-a="3">3</button><button type="button" data-a="4">4</button><button type="button" data-a="4p">4 and a part</button><button type="button" data-a="5">5</button></div><p class="fov-say" id="fov-say" aria-live="polite"></p></div>
                     <div class="fov-nav"><button type="button" class="fd-btn fd-btn-secondary" id="fov-back">← Back</button><button type="button" class="fd-btn" id="fov-next">Next →</button></div>
                 </figure>
                 <div class="fd-note" role="note">
@@ -1698,7 +1710,22 @@ Choose examples that are intuitive size references for general audiences (e.g., 
                 '<b class="k">3 of 3 · Round up ⭐</b>4 mm and a little over ½ mm round up to 5 mm.'
             ];
             var step = 1, cap = document.getElementById('fov-cap'), back = document.getElementById('fov-back'), next = document.getElementById('fov-next');
-            function show() { fig.setAttribute('data-step', step); cap.innerHTML = CAP[step - 1]; back.disabled = step === 1; next.disabled = step === 3; }
+            var solved = false, say = document.getElementById('fov-say');
+            var HINT = { '3': 'Count again, starting at the black line on the left.',
+                         '4': 'Look at the right edge: part of one more white width shows.',
+                         '5': 'Look at the right edge: the 5th white width is not full.' };
+            document.querySelectorAll('#fov-ask .fov-pick button').forEach(function (b) {
+                b.addEventListener('click', function () {
+                    if (solved) return;
+                    var a = b.getAttribute('data-a');
+                    if (a === '4p') {
+                        solved = true; b.className = 'yes'; fig.classList.add('fov-solved');
+                        say.className = 'fov-say yes'; say.textContent = '✓ Yes: 4 white widths and part of a 5th.';
+                    } else { b.className = 'no'; say.className = 'fov-say no'; say.textContent = HINT[a]; }
+                    show();
+                });
+            });
+            function show() { fig.setAttribute('data-step', step); cap.innerHTML = CAP[step - 1]; back.disabled = step === 1; next.disabled = step === 3 || (step === 2 && !solved); }
             back.addEventListener('click', function () { if (step > 1) { step--; show(); } });
             next.addEventListener('click', function () { if (step < 3) { step++; show(); } });
             show();
