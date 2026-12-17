@@ -46,7 +46,7 @@
     N + '{position:sticky;top:0;z-index:1000;align-self:stretch;margin-left:0;margin-right:0;background:#016836;border-bottom:2px solid #FFD100;font:500 14px/1.2 Inter,"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;letter-spacing:-.005em;-webkit-font-smoothing:antialiased}' +
     N + ' .bios-nav-inner{max-width:1200px;margin:0 auto;display:flex;flex-wrap:nowrap;align-items:center;gap:2px;padding:0 10px;min-height:44px;box-sizing:border-box}' +
     N + ' .bios-home{display:flex;align-items:center;min-height:44px;margin-right:10px;color:#fff;font-weight:700;font-size:15px;letter-spacing:.02em;text-decoration:none}' +
-    N + ' .bios-menus{display:flex;flex-wrap:nowrap;align-items:center;gap:2px;margin:0;padding:0}' +
+    N + ' .bios-menus{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:2px;margin:0;padding:0;width:auto}' +
     N + ' .bios-menu{position:relative}' +
     N + ' .bios-trigger,' + N + ' .bios-link{display:flex;align-items:center;gap:4px;min-height:44px;margin:0;padding:0 10px;border:0;border-radius:6px;background:none;color:#fff;font:inherit;font-weight:500;text-decoration:none;cursor:pointer;white-space:nowrap}' +
     N + ' .bios-trigger::after{content:"";width:6px;height:6px;margin-left:2px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg);opacity:.8}' +
@@ -63,7 +63,7 @@
     N + ' .bios-lab .parts a{min-height:40px;padding:0 8px;font-size:12.5px;color:#016836}' +
     N + ' .bios-lab.here>a{color:#016836;font-weight:700}' +
     N + ' .bios-toggle{display:none;min-width:44px;min-height:44px;margin-left:auto;border:0;background:none;color:#fff;font-size:20px;cursor:pointer}' +
-    '@media (max-width:760px){' + N + ' .bios-nav-inner{flex-wrap:wrap}' + N + ' .bios-toggle{display:block}' +
+    '@media (max-width:768px){' + N + ' .bios-nav-inner{flex-wrap:wrap}' + N + ' .bios-toggle{display:block}' +
       N + ' .bios-menus{display:none;flex-direction:column;align-items:stretch;width:100%;padding-bottom:6px}' + N + ' .bios-menus.open{display:flex}' +
       N + ' .bios-dropdown{position:static;width:auto;box-shadow:none;border:0;border-radius:8px;margin:0 0 4px}' +
       N + ' .bios-lab .parts a{padding:0 6px}}' +
