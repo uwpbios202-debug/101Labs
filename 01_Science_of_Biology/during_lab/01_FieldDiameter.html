@@ -406,27 +406,7 @@
         .fd-top .fd-btn { margin: 0; width: auto; }
         .fd-hide-nums .fd-num { visibility: hidden; }
         .fd-feedback-box:empty { display: none; }
-    
-        /* Field of view drawing (3 taps) and the manual's starred rule */
-        .fd-manual { font-family: inherit; }
-        .fd-manual p { margin: .3rem 0; font-family: inherit; }
-        .fov-steps { margin: 1rem auto; max-width: 340px; text-align: center; }
-        .fov-steps svg { width: 100%; max-width: 300px; height: auto; display: block; margin: 0 auto; }
-        .fov-t { font: 700 15px system-ui, sans-serif; }
-        .fov-n { font: 700 22px system-ui, sans-serif; fill: #016836; }
-        .fov-part { font: 700 12px system-ui, sans-serif; fill: #016836; }
-        .fov-big { font: 800 22px system-ui, sans-serif; fill: #1c2420; }
-        .fov-steps figcaption { min-height: 4.2em; margin: .5rem 0; text-align: left; line-height: 1.45; }
-        .fov-steps figcaption b.k { display: block; color: #016836; font-size: .85rem; }
-        .fov-nav { display: flex; gap: .5rem; justify-content: center; }
-        .fov-nav .fd-btn { margin-top: 0; min-height: 44px; flex: 1; }
-        .fov-steps:not([data-step="1"]):not([data-step="2"]):not([data-step="3"]) .fov-s1,
-        .fov-steps[data-step="1"] .fov-s2, .fov-steps[data-step="1"] .fov-s3, .fov-steps[data-step="2"] .fov-s3 { display: none; }
-        .fov-steps[data-step="3"] .fov-s1 { display: none; }
-        .fd-star { margin: 1rem 0; padding: .6rem .9rem; background: #fff8dc; border: 2px solid #d4a017; border-radius: 10px; }
-        .fd-star p { margin: .2rem 0; }
-        .fd-star-tag { display: inline-block; font-weight: 800; color: #7a5a00; font-size: .85rem; }
-</style>
+    </style>
 <style>
 .bios-nav {
   position: sticky;
@@ -631,50 +611,36 @@
                 aria-label="Align field of view & measure">
                 <h2 class="fd-section-title">Step 1C: Align the Field & Measure</h2>
 
-                <!-- The manual's words (p. 1-20), one sentence per line; the drawing builds up one tap at a time -->
-                <div class="fd-math fd-manual">
-                    <p style="margin-top:0;">You should be using the <strong>4X</strong> lens.</p>
-                    <p>Move the slide until a <strong>black millimeter line</strong> is lined up with the <strong>left side</strong> of the field of view,</p>
-                    <p>then count the <strong>white millimeter widths</strong> across the diameter of the field.</p>
+                <div class="fd-math">
+                    <p style="margin-top:0;"><strong>Two critical alignments</strong></p>
+                    <ul>
+                        <li><strong>Left Align</strong>: Move the slide until a <strong>black millimeter line</strong>
+                            sits exactly at the <strong>left edge</strong> of the circular field of view.</li>
+                        <li><strong>Diameter Align</strong>: Count the <strong>white millimeter widths</strong> across
+                            the entire <strong>diameter</strong> of the field.</li>
+                    </ul>
                 </div>
-                <figure class="fov-steps" id="fov-steps" aria-label="How to measure the field of view, in 3 steps">
-                    <svg viewBox="0 0 340 340" role="img" aria-labelledby="fov-cap">
-                        <defs><clipPath id="fov-clip"><circle cx="170" cy="170" r="150"/></clipPath></defs>
-                        <circle cx="170" cy="170" r="150" fill="#fdfdf8"/>
-                        <g clip-path="url(#fov-clip)">
-                            <rect x="0" y="140" width="340" height="60" fill="#ffffff" stroke="#b9b9b0"/>
-                            <g id="fov-lines" fill="#1c2420"></g>
-                            <g id="fov-count" class="fov-s2"></g>
-                        </g>
-                        <circle cx="170" cy="170" r="150" fill="none" stroke="#2c3e50" stroke-width="5"/>
-                        <g class="fov-s1"><path d="M24 70 V128" stroke="#c0392b" stroke-width="3" marker-end="url(#fov-arrow)"/>
-                            <defs><marker id="fov-arrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 0 L5 10 z" fill="#c0392b"/></marker></defs>
-                            <text x="34" y="96" class="fov-t" fill="#c0392b">left side</text></g>
-                        <g class="fov-s3"><rect x="100" y="250" width="140" height="44" rx="8" fill="#fff3b0" stroke="#d4a017" stroke-width="2"/>
-                            <text x="170" y="279" text-anchor="middle" class="fov-big">→ 5 mm</text></g>
-                    </svg>
-                    <figcaption id="fov-cap" aria-live="polite"></figcaption>
-                    <div class="fov-nav"><button type="button" class="fd-btn fd-btn-secondary" id="fov-back">← Back</button><button type="button" class="fd-btn" id="fov-next">Next →</button></div>
-                </figure>
-                <div class="fd-star" role="note">
-                    <span class="fd-star-tag">⭐ Memorize</span>
-                    <p><strong>Round your answer up to the nearest whole number.</strong></p>
-                    <p>(the numbers will be easier to remember)</p>
+
+                <div class="fd-note" role="note">
+                    Use the <strong>4X</strong> objective for this measurement. Round <em>up</em> to the nearest whole
+                    number for memory, but record your actual reading first.
                 </div>
+
                 <form aria-label="Record 4X field diameter" onsubmit="return false">
                     <div class="fd-form-row">
-                        <label for="fd-lpd-actual"><strong>White millimeter widths you counted (4X):</strong></label>
+                        <label for="fd-lpd-actual"><strong>LPD at 4X (Actual):</strong></label>
                         <input id="fd-lpd-actual" class="fd-input" type="number" step="0.1" min="0.1"
-                            placeholder="mm" aria-describedby="fd-lpd-help" />
+                            placeholder="mm (e.g., 4.7)" aria-describedby="fd-lpd-help" />
                     </div>
                     <div class="fd-form-row">
-                        <label for="fd-lpd-rounded"><strong>Rounded up: diameter of field of view for the 4X lens (LPD):</strong></label>
+                        <label for="fd-lpd-rounded"><strong>LPD at 4X (Rounded Up):</strong></label>
                         <input id="fd-lpd-rounded" class="fd-input" type="number" step="1" min="1"
                             placeholder="mm (whole number)" />
                     </div>
 
                     <p id="fd-lpd-help" class="fd-muted">
-                        Check with the instructor to make sure that this diameter is correct.
+                        Record your actual measurement to 0.1 mm, then round up to the nearest whole number for easier
+                        recall.
                     </p>
 
                     <div class="fd-copy-box"
@@ -1348,7 +1314,7 @@ Choose examples that are intuitive size references for general audiences (e.g., 
         // Round-up helper for LPD
         function fdRoundUpLPD() {
             const actual = fdNum('fd-lpd-actual');
-            if (isNaN(actual) || actual <= 0) return fdSay('fd-feedback-lpd', 'error', 'Type the white millimeter widths you counted first.');
+            if (isNaN(actual) || actual <= 0) return fdSay('fd-feedback-lpd', 'error', 'Type your actual LPD first.');
             const rounded = Math.ceil(actual);
             document.getElementById('fd-lpd-rounded').value = rounded;
             fdSay('fd-feedback-lpd', 'success', `${actual} mm rounds up to ${rounded} mm.`);
@@ -1357,7 +1323,7 @@ Choose examples that are intuitive size references for general audiences (e.g., 
         // Confirm LPD
         function fdConfirmLPD() {
             const actual = fdNum('fd-lpd-actual'), rounded = fdNum('fd-lpd-rounded');
-            if (isNaN(actual) || actual <= 0) return fdSay('fd-feedback-lpd', 'error', 'Type the white millimeter widths you counted.');
+            if (isNaN(actual) || actual <= 0) return fdSay('fd-feedback-lpd', 'error', 'Type your actual LPD (to 0.1 mm).');
             if (isNaN(rounded)) return fdSay('fd-feedback-lpd', 'error', 'Now type your LPD rounded up.');
             if (rounded !== Math.ceil(actual)) return fdSay('fd-feedback-lpd', 'error', `Round ${actual} up to the nearest whole number.`);
             if (rounded !== FD_BIG3[4]) return fdSay('fd-feedback-lpd', 'warn', 'Count the white millimeter widths again with the 4X lens. Then check with the instructor to make sure that this diameter is correct.');
@@ -1608,26 +1574,5 @@ Choose examples that are intuitive size references for general audiences (e.g., 
         }
     </script>
 <script src="/101Labs/shared/bios-nav.js"></script>
-    <script>
-        // Field of view drawing: 4X circle, 65 px per mm: 4 white widths and part of a 5th; one tap per manual sentence
-        (function () {
-            var fig = document.getElementById('fov-steps'); if (!fig) return;
-            var NS = 'http://www.w3.org/2000/svg', lines = document.getElementById('fov-lines'), count = document.getElementById('fov-count');
-            function el(tag, a, txt) { var e = document.createElementNS(NS, tag); for (var k in a) e.setAttribute(k, a[k]); if (txt) e.textContent = txt; lines.appendChild(e); return e; }
-            for (var k = 0; k < 6; k++) el('rect', { x: 22 + 65 * k, y: 140, width: 5, height: 60 });   // the first line sits on the left side of the field
-            for (k = 0; k < 4; k++) { var t = document.createElementNS(NS, 'text'); t.setAttribute('x', 57 + 65 * k); t.setAttribute('y', 178); t.setAttribute('text-anchor', 'middle'); t.setAttribute('class', 'fov-n'); t.textContent = k + 1; count.appendChild(t); }
-            var pt = document.createElementNS(NS, 'text'); pt.setAttribute('x', 302); pt.setAttribute('y', 175); pt.setAttribute('text-anchor', 'middle'); pt.setAttribute('class', 'fov-part'); pt.textContent = 'part'; count.appendChild(pt);
-            var CAP = [
-                '<b class="k">1 of 3 · Line up</b>Move the slide until a black millimeter line is lined up with the left side of the field of view,',
-                '<b class="k">2 of 3 · Count</b>then count the white millimeter widths across the diameter of the field.<br>Here: 4 white widths and part of a 5th.',
-                '<b class="k">3 of 3 · Round up ⭐</b>4 white widths and part of a 5th round up to 5 mm.'
-            ];
-            var step = 1, cap = document.getElementById('fov-cap'), back = document.getElementById('fov-back'), next = document.getElementById('fov-next');
-            function show() { fig.setAttribute('data-step', step); cap.innerHTML = CAP[step - 1]; back.disabled = step === 1; next.disabled = step === 3; }
-            back.addEventListener('click', function () { if (step > 1) { step--; show(); } });
-            next.addEventListener('click', function () { if (step < 3) { step++; show(); } });
-            show();
-        })();
-    </script>
 </body>
 </html>
