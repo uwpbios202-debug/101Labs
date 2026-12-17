@@ -415,11 +415,17 @@
         /* move the slide (12/17) */
         .fov-move { display: none; }
         .fov-steps[data-step="1"] .fov-move { display: block; }
-        .fov-knobs { display: flex; flex-wrap: wrap; gap: 6px; }
-        .fov-knobs button { min-height: 44px; padding: 0 12px; border: 2px solid #016836; border-radius: 8px; background: #fff; color: #016836; font: 700 .95rem system-ui, sans-serif; cursor: pointer; }
+        .fov-knobs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+        .fov-knobs span { font-weight: 700; font-size: .9rem; color: #016836; margin-right: 2px; }
+        .fov-checks { list-style: none; margin: 6px 0 0; padding: 0; font-size: .9rem; line-height: 1.4; color: #5d6d7e; }
+        .fov-checks li.yes { color: #016836; font-weight: 700; }
+        .fov-steps:not(.fov-oky) .fov-s1 { display: none; }   /* the red 'left side' arrow shows once the ruler runs across the center */
+        .fov-checks { padding-left: 0 !important; }
+        .fov-steps.fov-dragging #fov-slide { transition: none; cursor: grabbing; }
+        .fov-knobs button { min-height: 44px; min-width: 48px; padding: 0 10px; border: 2px solid #016836; border-radius: 8px; background: #fff; color: #016836; font: 700 .95rem system-ui, sans-serif; cursor: pointer; }
         .fov-steps.fov-lined .fov-knobs, .fov-steps.fov-lined .fov-tip { display: none; }
+        .fov-steps.fov-okx .fov-knobs #fov-left, .fov-steps.fov-okx .fov-knobs #fov-right, .fov-steps.fov-oky .fov-knobs #fov-up, .fov-steps.fov-oky .fov-knobs #fov-down { opacity: .35; pointer-events: none; }
         .fov-tip { margin: 4px 0 0; font-size: .82rem; color: #5d6d7e; }
-        #fov-lined:empty { display: none; }
         /* LPD on one line (12/17) */
         .fd-lpd { margin: 6px 0; padding: 8px 10px; background: #f3f2ee; border-radius: 6px; }
         .fd-lpd-name { margin: 0 0 6px; font-size: .92rem; line-height: 1.35; }
@@ -732,7 +738,7 @@
                             <text x="170" y="279" text-anchor="middle" class="fov-big">→ 5 mm</text></g>
                     </svg>
                     <figcaption id="fov-cap" aria-live="polite"></figcaption>
-                    <div class="fov-move" id="fov-move"><div class="fov-knobs"><button type="button" id="fov-left" aria-label="Move the slide left">◀ move slide</button><button type="button" id="fov-right" aria-label="Move the slide right">move slide ▶</button></div><p class="fov-tip">In the microscope, the view moves the opposite way to the slide.</p><p class="fov-say" id="fov-lined" aria-live="polite"></p></div>
+                    <div class="fov-move" id="fov-move"><div class="fov-knobs" role="group" aria-label="Move the slide"><span>move slide</span><button type="button" id="fov-left" aria-label="Move the slide left">◀</button><button type="button" id="fov-right" aria-label="Move the slide right">▶</button><button type="button" id="fov-up" aria-label="Move the slide up">▲</button><button type="button" id="fov-down" aria-label="Move the slide down">▼</button></div><p class="fov-tip">In the microscope, the view moves the opposite way to the slide.</p><ul class="fov-checks" aria-live="polite"><li id="fov-oky"><b>○ </b>Across the center (the diameter)</li><li id="fov-okx"><b>○ </b>A black millimeter line on the left side</li></ul></div>
                     <div class="fov-ask" id="fov-ask"><p>How many white widths do you see?</p><div class="fov-pick" role="group" aria-label="How many white widths"><button type="button" data-a="3">3</button><button type="button" data-a="4">4</button><button type="button" data-a="4p">4 and a part</button><button type="button" data-a="5">5</button></div><p class="fov-say" id="fov-say" aria-live="polite"></p></div>
                     <div class="fov-nav"><button type="button" class="fd-btn fd-btn-secondary" id="fov-back">← Back</button><button type="button" class="fd-btn" id="fov-next">Next →</button></div>
                 </figure>
@@ -1735,27 +1741,37 @@ Choose examples that are intuitive size references for general audiences (e.g., 
                 '<b class="k">3 of 3 · Round up ⭐</b>4 mm and a little over ½ mm round up to 5 mm.'
             ];
             var step = 1, cap = document.getElementById('fov-cap'), back = document.getElementById('fov-back'), next = document.getElementById('fov-next');
-            // Move the slide (12/17): the ruler starts out of place; the student moves it until a black mm line sits on the left side.
-            // pos = how far the ruler is shifted, in 0.05 mm units (1 mm = 20). In the microscope the view moves opposite to the slide.
-            var slide = document.getElementById('fov-slide'), edge = document.getElementById('fov-edge'), linedSay = document.getElementById('fov-lined');
-            var pos = 12, lined = false, svg = fig.querySelector('svg');
-            function place() { slide.setAttribute('transform', 'translate(' + (pos / 20 * M).toFixed(2) + ' 0)'); }
-            function check(snapUnits) {
-                var off = ((pos % 20) + 20) % 20, d = Math.min(off, 20 - off);
-                if (d <= snapUnits) { pos = Math.round(pos / 20) * 20; lined = true; fig.classList.add('fov-lined');
-                    linedSay.className = 'fov-say yes'; linedSay.textContent = '✓ Lined up: a black millimeter line is on the left side.'; }
+            // Move the slide (12/17): the ruler starts at a random spot (above or below the center, off to the left or right).
+            // The student moves it until it runs across the center (the diameter) AND a black mm line sits on the left side.
+            // px = sideways shift in 0.05 mm units (1 mm = 20); py = up/down shift in drawing units. The view moves opposite to the slide.
+            var slide = document.getElementById('fov-slide'), svg = fig.querySelector('svg');
+            function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+            var px = pick([12, 8, -8, -12]), py = pick([-70, -60, -50, 50, 60, 70]), okX = false, okY = false, lined = false;
+            var sayX = document.getElementById('fov-okx'), sayY = document.getElementById('fov-oky');
+            window.FOV_MOVE = { get: function () { return { px: px, py: py, okX: okX, okY: okY }; } };   // read by the test
+            function place() { slide.setAttribute('transform', 'translate(' + (px / 20 * M).toFixed(2) + ' ' + py + ')'); }
+            function mark(el, ok) { el.className = ok ? 'yes' : ''; el.firstChild.textContent = ok ? '✓ ' : '○ '; }
+            function check(snapX, snapY) {
+                if (!okX) { var off = ((px % 20) + 20) % 20; if (Math.min(off, 20 - off) <= snapX) { px = Math.round(px / 20) * 20; okX = true; } }
+                if (!okY && Math.abs(py) <= snapY) { py = 0; okY = true; }
+                mark(sayX, okX); mark(sayY, okY);
+                if (okX && okY) { lined = true; fig.classList.add('fov-lined'); }
+                fig.classList.toggle('fov-okx', okX); fig.classList.toggle('fov-oky', okY);
                 place(); show();
             }
-            function nudge(units) { if (lined) return; pos = Math.max(-60, Math.min(60, pos + units)); check(1); }
-            document.getElementById('fov-left').addEventListener('click', function () { nudge(3); });    // slide left -> view moves right
-            document.getElementById('fov-right').addEventListener('click', function () { nudge(-3); });  // slide right -> view moves left
+            function nudge(dx, dy) { if (lined) return; if (!okX) px = Math.max(-60, Math.min(60, px + dx)); if (!okY) py = Math.max(-110, Math.min(110, py + dy)); check(1, 4); }
+            document.getElementById('fov-left').addEventListener('click', function () { nudge(3, 0); });    // slide left -> view moves right
+            document.getElementById('fov-right').addEventListener('click', function () { nudge(-3, 0); });  // slide right -> view moves left
+            document.getElementById('fov-up').addEventListener('click', function () { nudge(0, 10); });     // slide up (away) -> view moves down
+            document.getElementById('fov-down').addEventListener('click', function () { nudge(0, -10); });  // slide down -> view moves up
             var drag = null;
-            slide.addEventListener('pointerdown', function (e) { if (lined || step !== 1) return; drag = { x: e.clientX, p: pos }; slide.setPointerCapture(e.pointerId); });
-            slide.addEventListener('pointermove', function (e) { if (!drag) return; var scale = 340 / svg.getBoundingClientRect().width;
-                pos = Math.max(-60, Math.min(60, drag.p + (e.clientX - drag.x) * scale / M * 20)); place(); });
-            function drop() { if (!drag) return; drag = null; check(2.5); }
+            slide.addEventListener('pointerdown', function (e) { if (lined || step !== 1) return; drag = { x: e.clientX, y: e.clientY, px: px, py: py }; slide.setPointerCapture(e.pointerId); fig.classList.add('fov-dragging'); });
+            slide.addEventListener('pointermove', function (e) { if (!drag) return; var k = 340 / svg.getBoundingClientRect().width;
+                if (!okX) px = Math.max(-60, Math.min(60, drag.px + (e.clientX - drag.x) * k / M * 20));
+                if (!okY) py = Math.max(-110, Math.min(110, drag.py + (e.clientY - drag.y) * k)); place(); });
+            function drop() { if (!drag) return; drag = null; fig.classList.remove('fov-dragging'); check(2.5, 10); }
             slide.addEventListener('pointerup', drop); slide.addEventListener('pointercancel', drop);
-            place();
+            check(0, 0);
             var solved = false, say = document.getElementById('fov-say');
             var HINT = { '3': 'Count again, starting at the black line on the left.',
                          '4': 'Look at the right edge: part of one more white width shows.',
