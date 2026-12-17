@@ -177,7 +177,11 @@ footer a{color:var(--gold)}
   var BASE='/101Labs/', labs=[], filter='all';
   var menus=document.getElementById('biosMenus'), grid=document.getElementById('labsGrid');
   var enc=function(f){return f.split('/').map(encodeURIComponent).join('/')};
-  function linkHtml(l,k){return typeof k==='string'?'<a href="'+BASE+enc(l.folder)+'/'+SLOT[k][1]+'">'+SLOT[k][0]+'</a>':'<a href="'+BASE+enc(k.href)+'">'+k.label+'</a>'}
+  var STG={prelab:'pre',during_lab:'in',postlab:'post'};
+  function linkHtml(l,k){
+    if(typeof k!=='string')return '<a href="'+BASE+enc(k.href)+'">'+k.label+'</a>';
+    var st=l.stages&&STG[k]&&l.stages[STG[k]];   // a lab with a step list: open step 1
+    return '<a href="'+BASE+(st&&st.length?enc(st[0].href):enc(l.folder)+'/'+SLOT[k][1])+'">'+SLOT[k][0]+'</a>'}
   var tag={ready:'Ready',building:'In progress',soon:'Coming soon'};
 
   function buildNav(){

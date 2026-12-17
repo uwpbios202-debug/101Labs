@@ -158,7 +158,8 @@
         STAGE.filter(function (g) { return stages[g[0]] || (here.links || []).some(function (k) { return k === { pre: 'prelab', 'in': 'during_lab', post: 'postlab' }[g[0]] || (typeof k !== 'string' && k.label === g[1]); }); }).map(function (g) {
           var on = g === stageNow, hub = path === BASE + F + g[2];
           var nm = g[1].split('-');   // "Pre" + "-Lab": a phone shows Pre / In / Post
-          return '<a class="bios-stage' + (on ? ' now' : '') + '"' + (hub ? ' aria-current="page"' : '') + ' href="' + BASE + enc(F + g[2]) + '">' + nm[0] + '<span class="x">-' + nm[1] + '</span></a>';
+          var first = (stages[g[0]] || [])[0];   // a lab with a step list: the button opens step 1 (no in-between hub page)
+          return '<a class="bios-stage' + (on ? ' now' : '') + '"' + (hub ? ' aria-current="page"' : '') + ' href="' + BASE + enc(first ? first.href : F + g[2]) + '">' + nm[0] + '<span class="x">-' + nm[1] + '</span></a>';
         }).join('');
       var steps = stageNow && stages[stageNow[0]];
       if (steps && steps.length) {

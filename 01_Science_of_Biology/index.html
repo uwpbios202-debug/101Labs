@@ -532,12 +532,25 @@ header.lab-hero { position: relative; overflow: hidden; padding: 0; color: #fff;
 .theme-mini { min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,.35); background: transparent; color: #fff; font: inherit; font-size: .85rem; cursor: pointer; }
 .theme-mini:hover { background: rgba(255,255,255,.12); }
 .stage-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 12px; counter-reset: s; }
-.stage-card { position: relative; display: block; min-height: 44px; padding: 10px 14px; border-radius: 12px; background: rgba(0,0,0,.22); border: 1px solid rgba(255,255,255,.14); color: #fff; text-decoration: none; transition: transform .15s, border-color .15s; }
-.stage-card:hover, .stage-card:focus-visible { transform: translateY(-2px); border-color: #FFD100; }
+.stage-card { position: relative; display: block; min-height: 44px; padding: 10px 10px 6px 14px; border-radius: 12px; background: rgba(0,0,0,.22); border: 1px solid rgba(255,255,255,.14); color: #fff; text-decoration: none; transition: transform .15s, border-color .15s; }
+.stage-card ol { list-style: none; margin: 4px 0 0; padding: 0; counter-reset: k; }
+.stage-card li { counter-increment: k; }
+.stage-card li a { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 6px; margin: 0 -6px; border-radius: 8px; color: #fff; text-decoration: none; font-size: .92rem; font-weight: 600; border-top: 1px solid rgba(255,255,255,.08); }
+.stage-card li:first-child a { border-top: 0; }
+.stage-card li a::before { content: counter(k); flex: none; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.7); font-size: 11.5px; font-weight: 700; }
+.stage-card li a small { margin-left: auto; color: #cfe6d7; font-weight: 400; font-size: .78rem; white-space: nowrap; }
+.stage-card li a:hover, .stage-card li a:focus-visible { background: rgba(255,255,255,.12); color: #FFD100; }
+.stage-note { color: #cfe6d7; font-size: .8rem; margin-top: 2px; }
+.objectives { margin-bottom: 14px; }
+.objectives h3 { color: var(--parkside-green); font-size: 1.05rem; margin-bottom: 8px; }
+.obj-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.obj-grid > div { background: var(--bg-secondary); border: 1px solid var(--cool-grey); border-radius: 12px; padding: 10px 14px; }
+.obj-grid h4 { font-size: .95rem; margin-bottom: 4px; }
+.obj-grid ul { padding-left: 18px; }
+.obj-grid li { font-size: .88rem; margin-bottom: 2px; }
 .stage-card::before { counter-increment: s; content: counter(s); position: absolute; right: 12px; top: 4px; font-size: 1.6rem; font-weight: 800; color: rgba(255,209,0,.25); }
 .stage-card h2 { font-family: inherit; color: #FFD100; font-size: 1rem; margin: 0 0 2px; }
 .stage-card h2 span { color: #fff; font-weight: 600; font-size: .82rem; margin-left: 6px; padding: 1px 8px; border-radius: 99px; background: rgba(255,255,255,.14); }
-.stage-card p { color: #d4eadb; font-size: .85rem; line-height: 1.4; margin: 0; }
 .container { padding: 18px 20px; }
 .config-panel, .instructions { border-radius: 12px; padding: 14px 18px; margin-bottom: 14px; }
 .config-panel h3, .instructions h3 { font-size: 1.05rem; margin-bottom: 8px; }
@@ -567,14 +580,23 @@ footer { font-size: .85rem; }
                 <button class="theme-mini" id="themeToggle" aria-label="Toggle dark mode">◐<span> Dark mode</span></button>
             </div>
             <div class="stage-cards" id="stageCards">
-                <a class="stage-card" href="prelab/prelab.html" data-st="pre"><h2>Pre-Lab <span>Prime</span></h2><p></p></a>
-                <a class="stage-card" href="during_lab/in-lab.html" data-st="in"><h2>In-Lab <span>Perform</span></h2><p></p></a>
-                <a class="stage-card" href="postlab/postlab.html" data-st="post"><h2>Post-Lab <span>Reflect</span></h2><p></p></a>
+                <div class="stage-card" data-st="pre"><h2>Pre-Lab <span>Prime</span></h2><ol></ol></div>
+                <div class="stage-card" data-st="in"><h2>In-Lab <span>Perform</span></h2><ol></ol></div>
+                <div class="stage-card" data-st="post"><h2>Post-Lab <span>Reflect</span></h2><ol></ol></div>
             </div>
         </div>
     </header>
 
     <div class="container">
+        <section class="objectives" aria-labelledby="objh">
+            <h3 id="objh">Your Objectives This Week</h3>
+            <div class="obj-grid">
+                <div><h4>Understand</h4><ul><li>Differentiate science, pseudoscience, and testable claims.</li><li>Define hypothesis, theory, law; identify variables (independent, dependent, controls).</li></ul></div>
+                <div><h4>Measure</h4><ul><li>Use metric prefixes fluently; convert units in exponential form.</li><li>Compute microscope field diameters for (4×, 10×, &amp; 40×) lenses and estimate specimen size.</li></ul></div>
+                <div><h4>Observe</h4><ul><li>Operate a compound LM safely; adjust light and focus appropriately.</li><li>Recognize size differences between prokaryotic and eukaryotic cells.</li></ul></div>
+            </div>
+        </section>
+
         <div class="config-panel">
             <h3>⚙️ Lab Configuration</h3>
             <div class="config-row">
@@ -646,21 +668,21 @@ footer { font-size: .85rem; }
                 name: 'Pre-Lab: Plan & Prime',
                 cognitive: 'Self-study to master key concepts before lab',
                 metacognitive: 'Planning – Prepare for hands-on learning',
-                url: 'prelab/prelab.html'
+                url: 'prelab/Overview.html'
             },
             {
                 key: 'inlab',
                 name: 'In-Lab: Perform & Encode',
                 cognitive: 'Hands-on execution → observation → reasoning',
                 metacognitive: 'Encoding – Engage senses, apply reasoning',
-                url: 'during_lab/in-lab.html'
+                url: 'during_lab/run_sheet.html'
             },
             {
                 key: 'post',
                 name: 'Post-Lab: Reflect & Integrate',
                 cognitive: 'Connect lab experience to theory for deeper mastery',
                 metacognitive: 'Evaluating – Reflect, retrieve, and connect concepts',
-                url: 'postlab/postlab.html'
+                url: 'postlab/mastery_hub.html'
             },
             {
                 key: 'retrieval',
@@ -988,8 +1010,16 @@ fetch('/101Labs/shared/labs.json').then(function (r) { return r.json(); }).then(
   var lab = labs.filter(function (l) { return l.n === '1'; })[0];
   if (!lab || !lab.stages) return;
   [].forEach.call(document.querySelectorAll('.stage-card'), function (c) {
-    var list = lab.stages[c.getAttribute('data-st')] || [];
-    c.querySelector('p').textContent = list.map(function (t) { return t.label; }).join(' · ');
+    var st = c.getAttribute('data-st'), list = lab.stages[st] || [], ol = c.querySelector('ol');
+    var note = (lab.stageNotes || {})[st];
+    if (note) { var nt = document.createElement('div'); nt.className = 'stage-note'; nt.textContent = note; c.insertBefore(nt, ol); }
+    list.forEach(function (t) {
+      var li = document.createElement('li'), a = document.createElement('a');
+      a.href = '/101Labs/' + t.href.split('/').map(encodeURIComponent).join('/');
+      a.textContent = t.label;
+      if (t.time) { var sm = document.createElement('small'); sm.textContent = t.time; a.appendChild(sm); }
+      li.appendChild(a); ol.appendChild(li);
+    });
   });
 }).catch(function () {});
 /* drifting volvox, as on the home page (paused for reduced motion) */
