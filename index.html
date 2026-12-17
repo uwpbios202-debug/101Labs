@@ -48,10 +48,11 @@ a{color:inherit}
 .band .empty{color:#dff0e5}
 .band .chip{background:transparent;border-color:rgba(255,255,255,.55);color:#fff;min-height:44px}
 .band .chip[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#16221b}
-.band .search{border-color:transparent;min-height:40px}
-.band .search:focus{border-color:var(--gold)}
 .hero-in{position:relative;max-width:1280px;margin:0 auto;padding:22px 20px 24px}
-h1{font-size:clamp(1.45rem,2.6vw,2rem);line-height:1.15;margin:0 0 6px;letter-spacing:-.01em}
+.hero-top{display:flex;align-items:center;gap:10px 24px;flex-wrap:wrap}
+.hero-top .search{border-color:transparent;min-height:40px}
+.hero-top .search:focus{border-color:var(--gold)}
+h1{font-size:clamp(1.45rem,2.6vw,2rem);line-height:1.15;margin:0;letter-spacing:-.01em}
 h1 em{font-style:normal;color:var(--gold)}
 .btn{display:inline-flex;align-items:center;gap:8px;padding:13px 22px;border-radius:12px;font-weight:700;text-decoration:none;border:2px solid transparent;transition:transform .15s,box-shadow .15s}
 .btn:hover{transform:translateY(-2px)}
@@ -131,7 +132,10 @@ footer a{color:var(--gold)}
 <header class="hero">
   <canvas class="cells" aria-hidden="true"></canvas>
   <div class="hero-in">
-    <h1>Do the lab. <em>Master</em> the biology.</h1>
+    <div class="hero-top">
+      <h1>Do the lab. <em>Master</em> the biology.</h1>
+      <input class="search" id="q" type="search" placeholder="Search labs (try “DNA”, “cells”, “light”)" aria-label="Search labs">
+    </div>
     <div class="steps" aria-label="How a lab works">
       <div class="step"><h3>Pre-Lab <span>Prime</span></h3><p>Short activities so you arrive knowing the vocabulary and the plan.</p></div>
       <div class="step"><h3>In-Lab <span>Perform</span></h3><p>Follow the guide, collect your data, and check your thinking as you go.</p></div>
@@ -150,11 +154,8 @@ footer a{color:var(--gold)}
 
 <div class="band">
 <canvas class="cells" aria-hidden="true"></canvas>
-<section id="labs" aria-labelledby="labsh">
-  <h2 class="sec" id="labsh">All labs</h2>
-  <p class="sec-sub">Each lab follows the same rhythm: prime in the pre-lab, perform in the lab, then reflect after.</p>
+<section id="labs" aria-label="All labs">
   <div class="bar">
-    <input class="search" id="q" type="search" placeholder="Search labs (try “DNA”, “cells”, “light”)" aria-label="Search labs">
     <button class="chip" data-f="all" aria-pressed="true">All</button>
     <button class="chip" data-f="ready" aria-pressed="false">Ready now</button>
   </div>

@@ -82,20 +82,23 @@
     N + ' .bios-labname small{font-size:11px;color:#fff;opacity:.85}' +
     N + ' .bios-labname:hover{background:rgba(255,255,255,.14)}' +
     N + ' .bios-labname.now{box-shadow:inset 0 -3px 0 #FFD100}' +
-    N + ' .bios-stage{flex:0 0 auto;display:flex;align-items:center;min-height:44px;margin:4px 0;padding:0 14px;border:1px solid rgba(255,255,255,.5);border-radius:22px;color:#fff;text-decoration:none;white-space:nowrap;font-weight:600}' +
+    N + ' .bios-stage{flex:0 0 auto;display:flex;align-items:center;min-height:44px;margin:3px 0;padding:0 12px;border:1px solid rgba(255,255,255,.5);border-radius:22px;font-size:14px;color:#fff;text-decoration:none;white-space:nowrap;font-weight:600}' +
     N + ' .bios-stage:hover{background:rgba(255,255,255,.14)}' +
     N + ' .bios-stage.now{background:#FFD100;border-color:#FFD100;color:#1c2420;font-weight:700}' +
-    N + ' .bios-sub{background:#0b5a33;border-top:1px solid rgba(255,255,255,.15)}' +
-    N + ' .bios-sub-in{max-width:1200px;margin:0 auto;display:flex;gap:4px;padding:0 10px;overflow-x:auto;scrollbar-width:none;box-sizing:border-box}' +
-    N + ' .bios-sub-in::-webkit-scrollbar{display:none}' +
-    N + ' .bios-step{flex:0 0 auto;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 10px;border-radius:6px;color:#fff;text-decoration:none;white-space:nowrap;font-size:13.5px}' +
+    // one line: the lab and its stages stay put; the steps after the divider swipe sideways
+    N + '.bios-inlab .bios-menus{overflow:hidden}' +
+    N + ' .bios-stage .x{display:inline}' +
+    N + ' .bios-steps{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:2px;margin-left:6px;padding-left:8px;border-left:1px solid rgba(255,255,255,.3);overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent)}' +
+    N + ' .bios-steps::-webkit-scrollbar{display:none}' +
+    N + ' .bios-step{flex:0 0 auto;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 8px;border-radius:6px;color:#fff;text-decoration:none;white-space:nowrap;font-size:13.5px}' +
     N + ' .bios-step span{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;border:1.5px solid rgba(255,255,255,.7);font-size:11.5px;font-weight:700}' +
     N + ' .bios-step:hover{background:rgba(255,255,255,.12)}' +
     N + ' .bios-step.now{box-shadow:inset 0 -3px 0 #FFD100;color:#FFD100;font-weight:700}' +
     N + ' .bios-step.now span{background:#FFD100;border-color:#FFD100;color:#1c2420}' +
+    '@media (max-width:640px){' + N + ' .bios-stage .x{display:none}' + N + ' .bios-stage{padding:0 10px}' + N + ' .bios-labname small{display:none}}' +
     '@media (max-width:420px){' + N + '.bios-inlab .bios-nav-inner{padding:0 6px}' + N + '.bios-inlab .bios-home{margin-right:2px;font-size:14px}' + N + '.bios-inlab .bios-menus{gap:3px}' +
-      N + ' .bios-stage{padding:0 9px;font-size:13px}' + N + ' .bios-labname{padding:0 4px;margin-right:0}' + N + ' .bios-labname b{font-size:14px}}' +
-    '@media (max-width:360px){' + N + '.bios-inlab .bios-home{font-size:13px}' + N + ' .bios-labname small{display:none}' + N + ' .bios-stage{padding:0 7px;font-size:12.5px}}' +
+      N + ' .bios-stage{padding:0 9px;font-size:13px}' + N + ' .bios-labname{padding:0 4px;margin-right:0}' + N + ' .bios-labname b{font-size:14px}' + N + ' .bios-steps{margin-left:3px;padding-left:4px}}' +
+    '@media (max-width:360px){' + N + '.bios-inlab .bios-home{font-size:13px}' + N + ' .bios-stage{padding:0 7px;font-size:12.5px}}' +
     '@media print{' + N + '{display:none}}';
   document.head.appendChild(st);
 
@@ -132,9 +135,9 @@
       var cur = menus.querySelector('.now'); if (cur) menus.scrollLeft = Math.max(0, cur.offsetLeft - menus.clientWidth / 2 + cur.offsetWidth / 2);
       return;
     }
-    // Inside a lab, two short rows (one choice each):
-    //   row 1: ← BIOS101 · Lab N (its landing page, with its week) · Pre-Lab · In-Lab · Post-Lab  (the stage you are in is gold)
-    //   row 2: that stage's steps, numbered in order (labs.json "stages"); the page you are on is gold
+    // Inside a lab, ONE line (Stephen, 12/17):
+    //   ← BIOS101 · Lab N (its landing page, with its week) · Pre-Lab · In-Lab · Post-Lab (the stage you are in is gold)
+    //   | that stage's steps, numbered in order (labs.json "stages"; the page you are on is gold); on a phone they swipe
     if (here && here.n !== '0') {
       var nav3 = document.querySelector('nav.bios-nav'); if (nav3) nav3.classList.add('bios-weeks', 'bios-inlab');
       if (home) { home.textContent = '← BIOS101'; home.setAttribute('aria-label', 'Back to the BIOS101 home page (all labs)'); }
@@ -154,19 +157,24 @@
         '<b>Lab ' + esc(here.n) + '</b>' + (span1 ? '<small>' + esc(span1[2]) + '</small>' : '') + '</a>' +
         STAGE.filter(function (g) { return stages[g[0]] || (here.links || []).some(function (k) { return k === { pre: 'prelab', 'in': 'during_lab', post: 'postlab' }[g[0]] || (typeof k !== 'string' && k.label === g[1]); }); }).map(function (g) {
           var on = g === stageNow, hub = path === BASE + F + g[2];
-          return '<a class="bios-stage' + (on ? ' now' : '') + '"' + (hub ? ' aria-current="page"' : '') + ' href="' + BASE + enc(F + g[2]) + '">' + g[1] + '</a>';
+          var nm = g[1].split('-');   // "Pre" + "-Lab": a phone shows Pre / In / Post
+          return '<a class="bios-stage' + (on ? ' now' : '') + '"' + (hub ? ' aria-current="page"' : '') + ' href="' + BASE + enc(F + g[2]) + '">' + nm[0] + '<span class="x">-' + nm[1] + '</span></a>';
         }).join('');
       var steps = stageNow && stages[stageNow[0]];
-      var old = nav3 && nav3.querySelector('.bios-sub'); if (old) old.remove();
-      if (steps && steps.length && nav3) {
-        var sub = document.createElement('div'); sub.className = 'bios-sub'; sub.setAttribute('aria-label', stageNow[1] + ' steps');
-        sub.innerHTML = '<div class="bios-sub-in">' + steps.map(function (t, k) {
+      if (steps && steps.length) {
+        var sub = document.createElement('div'); sub.className = 'bios-steps'; sub.setAttribute('aria-label', stageNow[1] + ' steps');
+        sub.innerHTML = steps.map(function (t, k) {
           var now = t === stepNow;
           return '<a class="bios-step' + (now ? ' now" aria-current="page' : '') + '" href="' + BASE + enc(t.href) + '"><span>' + (k + 1) + '</span>' + esc(t.label) + '</a>';
-        }).join('') + '</div>';
-        nav3.appendChild(sub);
-        var c4 = sub.querySelector('.now'), si = sub.firstChild; if (c4) si.scrollLeft = Math.max(0, c4.offsetLeft - si.clientWidth / 2 + c4.offsetWidth / 2);
+        }).join('');
+        menus.appendChild(sub);
+        var c4 = sub.querySelector('.now'); if (c4) sub.scrollLeft = Math.max(0, c4.offsetLeft - sub.offsetLeft - sub.clientWidth / 2 + c4.offsetWidth / 2);
       }
+      // The page's own "← Back to Dashboard · Week N" strip repeats this bar (and its week is out of date): hide it.
+      Array.prototype.forEach.call(document.querySelectorAll('header'), function (h) {
+        var b = h.querySelector('.back-button');
+        if (b && !h.closest('nav') && h.textContent.replace(b.textContent, '').trim().length <= 12) h.style.display = 'none';
+      });
       return;
     }
     // everywhere else: Metric Conversion is one link into that section
