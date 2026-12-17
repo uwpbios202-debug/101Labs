@@ -420,6 +420,12 @@
         .fov-steps.fov-lined .fov-knobs, .fov-steps.fov-lined .fov-tip { display: none; }
         .fov-tip { margin: 4px 0 0; font-size: .82rem; color: #5d6d7e; }
         #fov-lined:empty { display: none; }
+        /* LPD on one line (12/17) */
+        .fd-lpd { margin: 6px 0; padding: 8px 10px; background: #f3f2ee; border-radius: 6px; }
+        .fd-lpd-name { margin: 0 0 6px; font-size: .92rem; line-height: 1.35; }
+        .fd-lpd-line { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; font-weight: 700; font-size: .92rem; }
+        .fd-lpd-line label { margin: 0; font-weight: 700; }
+        .fd-lpd-line .fd-input { width: 54px !important; flex: 0 0 54px; min-height: 40px; margin: 0 !important; padding: 4px 6px; text-align: center; }
         .fov-steps:not(.fov-lined) #fov-edge { display: none; }
         .fov-steps.fov-lined #fov-slide { cursor: default; }
         #fov-slide { transition: transform .12s ease-out; }
@@ -736,15 +742,16 @@
                 </div>
 
                 <form aria-label="Record 4X field diameter" onsubmit="return false">
-                    <div class="fd-form-row">
-                        <label for="fd-lpd-actual"><strong>LPD at 4X (Actual):</strong></label>
-                        <input id="fd-lpd-actual" class="fd-input" type="number" step="0.1" min="0.1"
-                            placeholder="mm (e.g., 4.7)" aria-describedby="fd-lpd-help" />
-                    </div>
-                    <div class="fd-form-row">
-                        <label for="fd-lpd-rounded"><strong>LPD at 4X (Rounded Up):</strong></label>
-                        <input id="fd-lpd-rounded" class="fd-input" type="number" step="1" min="1"
-                            placeholder="mm (whole number)" />
+                    <div class="fd-lpd">
+                        <p class="fd-lpd-name"><strong>LPD</strong> = Low Power Diameter (the distance that you measured at 4X in mm)</p>
+                        <div class="fd-lpd-line">
+                            <label for="fd-lpd-actual">Actual</label>
+                            <input id="fd-lpd-actual" class="fd-input" type="number" step="0.1" min="0.1" placeholder="4.7" aria-describedby="fd-lpd-help" />
+                            <span aria-hidden="true">→</span>
+                            <label for="fd-lpd-rounded">Rounded up</label>
+                            <input id="fd-lpd-rounded" class="fd-input" type="number" step="1" min="1" placeholder="5" />
+                            <span>mm</span>
+                        </div>
                     </div>
 
                     <p id="fd-lpd-help" class="fd-muted">
