@@ -28,7 +28,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid #f0a500; outline-offs
 
 /* the notebook page: ruled lines 44 px apart, a red margin, line numbers in the margin */
 .paper-label { margin: 0 0 4px; font-size: .9em; font-weight: 700; color: #a04000; text-transform: uppercase; letter-spacing: 1px; }
-.paper { position: relative; display: grid; grid-auto-rows: 44px; align-items: center; padding: 0 8px 0 0; background: #fffef8 repeating-linear-gradient(to bottom, transparent 0 43px, #c9dcf2 43px 44px); border: 1px solid #d9d4c0; border-radius: 6px; font-size: 18px; overflow: hidden; }
+.paper { position: relative; display: grid; grid-auto-rows: 42px; align-items: center; padding: 0 8px 0 0; background: #fffef8 repeating-linear-gradient(to bottom, transparent 0 41px, #c9dcf2 41px 42px); border: 1px solid #d9d4c0; border-radius: 6px; font-size: 18px; overflow: hidden; }
 .paper::before { content: ''; position: absolute; top: 0; bottom: 0; left: 2.1em; width: 2px; background: #f1a7a7; }
 .paper .ln { grid-column: 1; justify-self: center; font-size: 12px; color: #8a97a3; }
 .paper .ln.extra { display: none; }   /* lines 5 and 6: only on a phone, where the answer goes under the track */
@@ -36,8 +36,11 @@ button:focus-visible, a:focus-visible { outline: 3px solid #f0a500; outline-offs
 .paper .c { display: flex; align-items: center; justify-content: center; gap: 4px; height: 100%; min-width: 72px; padding: 0 8px; white-space: nowrap; border-right: 3px solid #2c3e50; font-weight: 600; }
 .paper .c.t { border-bottom: 3px solid #2c3e50; }   /* the track: the long line between the two rows */
 .paper .c.fresh { border-color: #e0a800; }
-.paper .ans { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; padding-left: 10px; font-weight: 700; line-height: 44px; }
+.paper .ans { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; padding-left: 10px; font-weight: 700; line-height: 42px; }
 .paper .ans span { white-space: nowrap; }
+.paper .ans { column-gap: 8px; }
+.paper .ans .box, .paper .ans .nobox { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 10px; white-space: normal; padding: 0 8px; line-height: 1.6; border: 3px solid transparent; }
+.paper .ans .box { border-color: #2c3e50; border-radius: 2px; }
 .paper .c > span .one1 { vertical-align: middle; }
 .paper .x { text-decoration: line-through 3px #c0392b; color: #a93226; }
 .paper .new { background: #fff3a0; box-shadow: 0 0 0 2px #FFD100; border-radius: 4px; }
@@ -72,12 +75,12 @@ button:focus-visible, a:focus-visible { outline: 3px solid #f0a500; outline-offs
 @media (prefers-reduced-motion: no-preference) { .paper .new { animation: glow 1.2s ease-out 2; } @keyframes glow { 50% { box-shadow: 0 0 0 5px #FFD100; } } }
 @media (max-width: 560px) {
   body { padding: 8px; }
-  .paper { font-size: 16px; grid-auto-rows: 40px; background-image: repeating-linear-gradient(to bottom, transparent 0 39px, #c9dcf2 39px 40px); }
+  .paper { font-size: 16px; grid-auto-rows: 38px; background-image: repeating-linear-gradient(to bottom, transparent 0 37px, #c9dcf2 37px 38px); }
   .paper .c { padding: 0 5px; min-width: 60px; }
-  .paper .ans { line-height: 40px; }
+  .paper .ans { line-height: 38px; }
   /* on a phone the answer does not fit beside the track: it goes on the next lines of the page */
   .paper .ln.extra { display: block; }
-  .paper .ans { grid-column: 2 / -1 !important; grid-row: 6 / span 2 !important; padding-left: 8px; }
+  .paper .ans { grid-column: 2 / -1 !important; grid-row: 7 / span 2 !important; padding-left: 8px; }
 }
 .bios-nav { position: sticky; top: 0; z-index: 1000; background: #016836; border-bottom: 2px solid #FFD100; }
 .bios-nav-inner { max-width: 1400px; margin: 0 auto; display: flex; align-items: center; gap: 12px; padding: 4px 8px; }
@@ -204,7 +207,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid #f0a500; outline-offs
       do: p.level === 1 ? ['One unit is above the line and below the line.', 'Cross out both.'] : ['Two units are each above the line and below the line.', 'Cross out each pair.'],
       check: (p.level === 1 ? [p.su + ' cancels ' + p.su + '.'] : [p.su + ' cancels ' + p.su + '.', p.base + ' cancels ' + p.base + '.']).concat([p.eu + ' is left. It is the unit you want.']) });
     T.push({ h: 'Draw the track again', show: ['track2'],
-      do: ['Use lines 3 and 4.', 'Draw the same track: 1 long line, ' + n + ' short lines.'],
+      do: ['Skip line 3. It keeps the two tracks apart.', 'Use lines 4 and 5.', 'Draw the same track: 1 long line, ' + n + ' short lines.'],
       check: ['The new track has ' + spaces(n) + ', like the first one.'] });
     T.push({ h: 'Move the powers above the line', show: ['rval', 'f', 'runit'],
       do: ['Space 1, above the line: write the number only. Its unit cancelled.',
@@ -212,7 +215,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid #f0a500; outline-offs
            'Last space, after the power: write the unit that did not cancel.'],
       check: p.conv.map(function (c) { return pw(c.x) + ' crossed the line: it is now ' + pw(-c.x) + '.'; }).concat([p.eu + ' did not cancel.']) });
     T.push({ h: 'Write = and the answer', show: ['sci'],
-      do: ['Line 3, after the track: write =.',
+      do: ['Line 4, after the track: write =.',
            p.level === 1 ? 'Then the answer in exponential form: the number × the power of ten, and the unit.' : 'Add the two powers. Then write the answer in exponential form: the number × the power of ten, and the unit.'],
       check: (p.level === 2 ? ['Add the powers: ' + p.conv.map(function (c) { return String(-c.x); }).join(' + ').replace('+ -', '− ') + ' = ' + p.N + '.'] : [])
         .concat(['= ' + p.val + ' × ' + pw(p.N) + ' ' + p.eu]) });
@@ -220,6 +223,9 @@ button:focus-visible, a:focus-visible { outline: 3px solid #f0a500; outline-offs
       do: ['After it, write = and the same answer as a decimal.', 'Negative power: move the decimal point left. Positive power: move it right.'],
       tip: 'Lab manual: “Place a zero before a decimal point when the number is less than one (e.g., 0.42 m, not .42 m).”',
       check: [pw(p.N) + ': the decimal point moves ' + Math.abs(p.N) + ' place' + (Math.abs(p.N) === 1 ? '' : 's') + ' to the ' + (p.N < 0 ? 'left' : 'right') + '.', '= ' + p.dec + ' ' + p.eu] });
+    T.push({ h: 'Box the final answer', show: ['box'],
+      do: ['In this lab, the final answer is always boxed.', 'Draw a box around your answer: both forms, with their units.'],
+      check: ['Boxed: ' + p.val + ' × ' + pw(p.N) + ' ' + p.eu + ' = ' + p.dec + ' ' + p.eu] });
     return T;
   }
 
@@ -230,7 +236,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid #f0a500; outline-offs
     var X = function (u, crossed) { return crossed ? '<span class="x">' + u + '</span>' : u; };
     var cancelled = !!has.cancel;
     $('paper').style.gridTemplateColumns = '2.1em repeat(' + n + ', auto) 1fr';
-    ['', '1', '2', '3', '4'].concat(has.sci ? ['', ''] : []).forEach(function (t, r) { h.push('<span class="ln' + (r > 4 ? ' extra' : '') + '" style="' + R(r + 1) + '">' + t + '</span>'); });
+    ['', '1', '2', '3', '4', '5'].concat(has.sci ? ['', ''] : []).forEach(function (t, r) { h.push('<span class="ln' + (r > 5 ? ' extra' : '') + '" style="' + R(r + 1) + '">' + t + '</span>'); });
     if (has.prob) h.push('<span class="prob" style="' + R(1) + '">' + mark('prob', p.val + ' ' + p.su + ' → ' + p.eu) + '</span>');
     function cell(row, col, cls, html, fr) { h.push('<div class="c ' + cls + (fr ? ' fresh' : '') + '" style="grid-row:' + row + ';grid-column:' + (col + 1) + '">' + (html ? '<span>' + html + '</span>' : '') + '</div>'); }   // one wrapper: the flex box must not split 10 from its power
     if (has.track1) {
@@ -251,11 +257,12 @@ button:focus-visible, a:focus-visible { outline: 3px solid #f0a500; outline-offs
         var t2 = '';
         if (j === 1 && has.rval) t2 = mark('rval', p.val);
         if (j > 1 && has.f) t2 = mark('f', '× ' + pw(-p.conv[j - 2].x)) + (j === n && has.runit ? ' ' + mark('runit', p.eu) : '');
-        cell(4, j, 't', t2, fresh.track2); cell(5, j, 'b', '', fresh.track2);
+        cell(5, j, 't', t2, fresh.track2); cell(6, j, 'b', '', fresh.track2);   // line 3 stays empty
       }
     }
-    if (has.sci) h.push('<div class="ans" style="grid-row:4 / span 2;grid-column:' + (n + 2) + '"><span>' + mark('sci', '= ' + p.val + ' × ' + pw(p.N) + ' ' + p.eu) + '</span>' +
-      (has.dec ? '<span>' + mark('dec', '= ' + p.dec + ' ' + p.eu) + '</span>' : '') + '</div>');
+    // = then the answer; the last task draws a box around both forms
+    if (has.sci) h.push('<div class="ans" style="grid-row:5 / span 2;grid-column:' + (n + 2) + '"><span>=</span><span class="' + (has.box ? 'box' + (fresh.box ? ' new' : '') : 'nobox') + '">' +
+      '<span>' + mark('sci', p.val + ' × ' + pw(p.N) + ' ' + p.eu) + '</span>' + (has.dec ? '<span>= ' + mark('dec', p.dec + ' ' + p.eu) + '</span>' : '') + '</span></div>');
     $('paper').innerHTML = h.join('');
     // cross-outs that were just made glow too
     if (fresh.cancel) [].forEach.call($('paper').querySelectorAll('.x'), function (e) { e.classList.add('new'); });
@@ -309,7 +316,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid #f0a500; outline-offs
     at = 0;
     [].forEach.call($('levels').querySelectorAll('[data-level]'), function (b) { b.setAttribute('aria-pressed', b.dataset.level === String(level)); });
     $('problem').innerHTML = 'Convert ' + P.val + ' ' + P.su + ' to ' + P.eu;
-    $('two-step').innerHTML = level === 2 ? '<strong>2 steps:</strong> ① Back to base: <b>' + P.su + ' → ' + P.base + '</b> ② Base to your unit: <b>' + P.base + ' → ' + P.eu + '</b>' : '';
+    $('two-step').innerHTML = level === 2 ? '<strong>2 steps:</strong> ① back to base <b>' + P.su + ' → ' + P.base + '</b> ② <b>' + P.base + ' → ' + P.eu + '</b>' : '';
     if (window.BIOS101RefTables) BIOS101RefTables.setBase(P.base);
     try { history.replaceState(null, '', '?level=' + level); } catch (e) { /* file:// */ }
     show();
