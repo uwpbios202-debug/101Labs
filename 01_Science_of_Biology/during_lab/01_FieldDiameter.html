@@ -1700,8 +1700,8 @@ Choose examples that are intuitive size references for general audiences (e.g., 
             window.FOV_RULER = { pxPerMm: M, zeroX: X0, lineLeftX: X0 - 2.5, innerR: 147.5 };   // read by the test
             function tick(mm, y, h, w) { el('rect', { x: X0 + M * mm - w / 2, y: y, width: w, height: h, 'data-mm': mm }); }
             tick(0, 140, 60, 5);                                        // the black line on the left side (a cm line: full height)
-            for (k = 1; k <= 5; k++) tick(k, k === 5 ? 168 : 182, k === 5 ? 32 : 18, 2.2);      // bottom edge: mm (5 mm longer)
-            for (k = 1; k <= 9; k++) tick(k / 2, 140, k % 2 ? 9 : 13, 1.6);                     // top edge: every 0.5 mm
+            for (k = 1; k <= 5; k++) tick(k, 164, 36, 2.6);                                     // one edge only (the bottom): long mm ticks
+            for (k = 1; k <= 9; k += 2) tick(k / 2, 186, 14, 1.6);                              // short 0.5 mm ticks, same edge
             for (k = 0; k < 4; k++) { var t = document.createElementNS(NS, 'text'); t.setAttribute('x', X0 + M * (k + .5)); t.setAttribute('y', 177); t.setAttribute('text-anchor', 'middle'); t.setAttribute('class', 'fov-n'); t.textContent = k + 1; count.appendChild(t); }
             var pt = document.createElementNS(NS, 'text'); pt.setAttribute('x', X0 + M * 4.3); pt.setAttribute('y', 175); pt.setAttribute('text-anchor', 'middle'); pt.setAttribute('class', 'fov-part'); pt.textContent = 'part'; count.appendChild(pt);
             var CAP = [
