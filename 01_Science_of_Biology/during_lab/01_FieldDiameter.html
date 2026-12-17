@@ -707,17 +707,17 @@
 
                 <figure class="fov-steps" id="fov-steps" aria-label="How to measure the field of view, in 3 steps">
                     <svg viewBox="0 0 340 340" role="img" aria-labelledby="fov-cap">
-                        <defs><clipPath id="fov-clip"><circle cx="170" cy="170" r="150"/></clipPath></defs>
+                        <defs><clipPath id="fov-clip"><circle cx="170" cy="170" r="150"/></clipPath><linearGradient id="fov-steel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f5f6"/><stop offset=".5" stop-color="#d9dee1"/><stop offset="1" stop-color="#eef1f3"/></linearGradient></defs>
                         <circle cx="170" cy="170" r="150" fill="#fdfdf8"/>
                         <g clip-path="url(#fov-clip)">
-                            <rect x="0" y="140" width="340" height="60" fill="#ffffff" stroke="#b9b9b0"/>
+                            <rect x="0" y="140" width="340" height="60" fill="url(#fov-steel)" stroke="#9aa3a9"/><g stroke="#c3c9cd" stroke-width="1" opacity=".6"><path d="M0 150H340M0 163H340M0 177H340M0 190H340"/></g>
                             <g id="fov-lines" fill="#1c2420"></g>
                             <g id="fov-count" class="fov-s2"></g>
                         </g>
                         <circle cx="170" cy="170" r="150" fill="none" stroke="#2c3e50" stroke-width="5"/>
-                        <g class="fov-s1"><path d="M24 70 V128" stroke="#c0392b" stroke-width="3" marker-end="url(#fov-arrow)"/>
+                        <g class="fov-s1"><path d="M25 70 V132" stroke="#c0392b" stroke-width="3" marker-end="url(#fov-arrow)"/>
                             <defs><marker id="fov-arrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 0 L5 10 z" fill="#c0392b"/></marker></defs>
-                            <text x="34" y="96" class="fov-t" fill="#c0392b">left side</text></g>
+                            <text x="30" y="96" class="fov-t" fill="#c0392b">left side</text></g>
                         <g class="fov-s3"><rect x="100" y="250" width="140" height="44" rx="8" fill="#fff3b0" stroke="#d4a017" stroke-width="2"/>
                             <text x="170" y="279" text-anchor="middle" class="fov-big">→ 5 mm</text></g>
                     </svg>
@@ -1683,13 +1683,19 @@ Choose examples that are intuitive size references for general audiences (e.g., 
             var fig = document.getElementById('fov-steps'); if (!fig) return;
             var NS = 'http://www.w3.org/2000/svg', lines = document.getElementById('fov-lines'), count = document.getElementById('fov-count');
             function el(tag, a, txt) { var e = document.createElementNS(NS, tag); for (var k in a) e.setAttribute(k, a[k]); if (txt) e.textContent = txt; lines.appendChild(e); return e; }
-            for (var k = 0; k < 6; k++) el('rect', { x: 22 + 65 * k, y: 140, width: 5, height: 60 });   // the first line sits on the left side of the field
-            for (k = 0; k < 4; k++) { var t = document.createElementNS(NS, 'text'); t.setAttribute('x', 57 + 65 * k); t.setAttribute('y', 178); t.setAttribute('text-anchor', 'middle'); t.setAttribute('class', 'fov-n'); t.textContent = k + 1; count.appendChild(t); }
-            var pt = document.createElementNS(NS, 'text'); pt.setAttribute('x', 302); pt.setAttribute('y', 175); pt.setAttribute('text-anchor', 'middle'); pt.setAttribute('class', 'fov-part'); pt.textContent = 'part'; count.appendChild(pt);
+            // A drawn steel mm ruler: 4X field = 4.6 mm (4 mm and a little over 1/2 mm). M = px per mm; 0 mm sits on the left side of the field.
+            var M = 295 / 4.6, X0 = 25, k;   // the field you see is inside the 5-wide border: x 22.5 to 317.5 (295 px = 4.6 mm); the 5-wide line spans 22.5-27.5
+            window.FOV_RULER = { pxPerMm: M, zeroX: X0, lineLeftX: X0 - 2.5, innerR: 147.5 };   // read by the test
+            function tick(mm, y, h, w) { el('rect', { x: X0 + M * mm - w / 2, y: y, width: w, height: h, 'data-mm': mm }); }
+            tick(0, 140, 60, 5);                                        // the black line on the left side (a cm line: full height)
+            for (k = 1; k <= 5; k++) tick(k, k === 5 ? 168 : 182, k === 5 ? 32 : 18, 2.2);      // bottom edge: mm (5 mm longer)
+            for (k = 1; k <= 9; k++) tick(k / 2, 140, k % 2 ? 9 : 13, 1.6);                     // top edge: every 0.5 mm
+            for (k = 0; k < 4; k++) { var t = document.createElementNS(NS, 'text'); t.setAttribute('x', X0 + M * (k + .5)); t.setAttribute('y', 177); t.setAttribute('text-anchor', 'middle'); t.setAttribute('class', 'fov-n'); t.textContent = k + 1; count.appendChild(t); }
+            var pt = document.createElementNS(NS, 'text'); pt.setAttribute('x', X0 + M * 4.3); pt.setAttribute('y', 175); pt.setAttribute('text-anchor', 'middle'); pt.setAttribute('class', 'fov-part'); pt.textContent = 'part'; count.appendChild(pt);
             var CAP = [
                 '<b class="k">1 of 3 · Line up</b>Move the slide until a black millimeter line is lined up with the left side of the field of view,',
                 '<b class="k">2 of 3 · Count</b>then count the white millimeter widths across the diameter of the field.',
-                '<b class="k">3 of 3 · Round up ⭐</b>4 white widths and part of a 5th round up to 5 mm.'
+                '<b class="k">3 of 3 · Round up ⭐</b>4 mm and a little over ½ mm round up to 5 mm.'
             ];
             var step = 1, cap = document.getElementById('fov-cap'), back = document.getElementById('fov-back'), next = document.getElementById('fov-next');
             function show() { fig.setAttribute('data-step', step); cap.innerHTML = CAP[step - 1]; back.disabled = step === 1; next.disabled = step === 3; }
