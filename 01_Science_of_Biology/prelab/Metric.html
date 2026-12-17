@@ -895,6 +895,13 @@
             return `${sign}${digits} × 10${formatPower(parseInt(parts[1], 10) + shift)}`;
         }
 
+        // The number the student typed, written the way people write it: 0.0001 or 2,500, never 1e-7.
+        // Very small or very large numbers use "a × 10ⁿ".
+        function plain(value) {
+            if (value < 1e-4 || value >= 1e9) return toExponential(value, 0);
+            return value.toLocaleString('en-US', { maximumSignificantDigits: 15 });
+        }
+
         // Show prefix details
         function showPrefixDetails(prefix) {
             prefixDetails.innerHTML = `
@@ -951,8 +958,8 @@
             const toPower = parseInt(convertTo.value);
             const unit = unitType.value;
 
-            if (isNaN(value)) {
-                conversionResult.textContent = "Please enter a valid number";
+            if (isNaN(value) || value <= 0) {
+                conversionResult.textContent = "Type a number larger than 0.";
                 conversionResult.style.display = "block";
                 conversionResult.style.backgroundColor = "#ffebee";
                 trainTrack.style.display = "none";
@@ -974,7 +981,7 @@
 
             // Create the train track visualization (exponential form, never 1e-9)
             let trackHTML = `
-                <div>${value} ${fromPrefix.symbol}${unit}</div>
+                <div>${plain(value)} ${fromPrefix.symbol}${unit}</div>
                 <div class="fraction">
                     <div class="numerator">1 ${toPrefix.symbol}${unit}</div>
                     <div class="denominator">10${formatPower(toPower - fromPower)} ${fromPrefix.symbol}${unit}</div>
@@ -988,7 +995,7 @@
 
             // Show the result
             conversionResult.innerHTML = `
-                ${value} ${fromPrefix.symbol}${unit} = <span style="color: var(--accent);">${toExponential(value, powerDifference)}</span> ${toPrefix.symbol}${unit}
+                ${plain(value)} ${fromPrefix.symbol}${unit} = <span style="color: var(--accent);">${toExponential(value, powerDifference)}</span> ${toPrefix.symbol}${unit}
             `;
             conversionResult.style.display = "block";
             conversionResult.style.backgroundColor = "#e8f5e9";
@@ -1011,7 +1018,7 @@
               c: [[X(5, -3) + ' µm', 1], [X(5, 3) + ' µm', 'The sign is flipped. A nm is smaller than a µm, so the number of µm is smaller.'], [X(5, -4) + ' µm', 'Off by one power. 1 nm = 10<sup>-3</sup> µm (10<sup>-9</sup> m ÷ 10<sup>-6</sup> m).'], [X(5, -6) + ' µm', 'That used the size of a µm, not the gap between nm and µm.']],
               why: ['1 nm = 10<sup>-9</sup> m and 1 µm = 10<sup>-6</sup> m.', 'So 1 nm = 10<sup>-3</sup> µm.', '5 nm × 10<sup>-3</sup> µm/nm = ' + X(5, -3) + ' µm.'] },
             { q: 'A patient weighs 154 lb. The dose is 2 mg/kg. How much drug is given? (1 kg = 2.2 lb)',
-              c: [['140 mg', 1], ['70 mg', 'That is the mass in kg. Multiply by 2 mg/kg.'], ['308 mg', 'That is 154 × 2: the pounds were not changed to kg first.'], ['0.14 mg', 'The size is right, but in grams: 140 mg = 0.14 g.']],
+              c: [['140 mg', 1], ['70 mg', 'That is the mass in kg. Multiply by 2 mg/kg.'], ['308 mg', 'That is 154 × 2: the pounds were not changed to kg first.'], ['0.14 mg', '0.14 is the number in grams. 140 mg = 0.14 g, not 0.14 mg.']],
               why: ['154 lb ÷ 2.2 lb/kg = 70 kg.', '70 kg × 2 mg/kg = 140 mg.', 'kg cancels kg: mg is left.'] },
             { q: 'Blood glucose is 90 mg/dL. What is it in mg/L?',
               c: [['900 mg/L', 1], ['9 mg/L', 'The decimal point went the wrong way. A liter holds 10 dL, so there is more glucose in it.'], ['0.9 mg/L', 'Two places the wrong way.'], ['9,000 mg/L', 'That is 100 dL in a liter. There are 10.']],
@@ -1122,6 +1129,10 @@
         next.textContent = i + 1 < n ? 'Next question →' : 'See my score';
         next.addEventListener('click', function () { if (i + 1 < n) { i++; show(); card.scrollIntoView({ block: 'nearest' }); } else done(); });
         card.appendChild(box); card.appendChild(next); next.focus({ preventScroll: true });
+        // On a phone the Why box lands below the screen: scroll just enough to show it and Next,
+        // but never push the top of the Why box under the sticky bars.
+        var below = next.getBoundingClientRect().bottom + 12 - window.innerHeight;
+        if (below > 0) window.scrollBy(0, Math.min(below, box.getBoundingClientRect().top - 120));
     }
     function done() {
         var n = SETS[set].items.length; keepBest(score);

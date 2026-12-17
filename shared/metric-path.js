@@ -3,7 +3,7 @@
    - Each of the 6 metric pages loads this file too: a slim strip at the top ("← Metric Conversion · Level 1 · step 3 of 6")
      and one at the bottom ("✓ Done. Next: ... →" or "I finished this").
    - Check marks come from what the pages already save on this device (and, when signed in, from the account).
-     A step with nothing saved (the MCAT chart) is checked by the student's own tap, saved as bios101.metricPath. */
+     The MCAT step is checked when one of its question sets is finished, or by the student's own tap, saved as bios101.metricPath. */
 (function () {
   var BASE = '/101Labs/', P = BASE + '01_Science_of_Biology/', KEY = 'bios101.metricPath', GOAL = 5;
 
@@ -32,15 +32,17 @@
     { id: 'advanced', group: 'Advanced', name: 'Advanced Train Track', page: P + 'advanced/TrainTrackAdv.html', match: /advanced\/TrainTrackAdv\.html$/, optional: true,
       what: 'Parts 1, 2 and 3.', why: 'Units with a top and a bottom, such as mg/mL.', size: 'video + practice', goal: GOAL + ' right in each Part',
       count: function () { return Math.min(right('traintrack-adv', 'easy'), right('traintrack-adv', 'medium'), right('traintrack-adv', 'hard')); } },
-    { id: 'mcat', group: 'MCAT', name: 'MCAT Prefix Chart', page: P + 'prelab/Metric.html', match: /prelab\/Metric\.html$/, optional: true,
-      what: 'Giga to Pico, with MCAT examples.', why: 'For students getting ready for the MCAT.', size: 'you choose', goal: 'Tap the circle when you are done' }
+    { id: 'mcat', group: 'MCAT', name: 'MCAT-style practice', page: P + 'prelab/Metric.html', match: /prelab\/Metric\.html$/, optional: true,
+      what: '20 MCAT-style questions, no calculator. Giga to Pico chart.', why: 'For students getting ready for the MCAT.', size: 'about 30 min', goal: 'Finish one question set',
+      // done when one set is finished on this page (it saves the best score of each set), or by the student's own tap
+      finished: function () { var b = read('bios101.mcatStyle.v1'); return !!b && Object.keys(b).length > 0; } }
   ];
   var REQUIRED = STEPS.filter(function (s) { return !s.optional; });
 
   function marks() { var m = read(KEY); return (m && m.marks) || {}; }
   function setMark(id, on) { var m = marks(); if (on) m[id] = 1; else delete m[id]; try { localStorage.setItem(KEY, JSON.stringify({ marks: m })); } catch (e) { /* private window */ } }
   function auto(s) { return !!s.count; }
-  function isDone(s) { return auto(s) ? s.count() >= GOAL : !!marks()[s.id]; }
+  function isDone(s) { return auto(s) ? s.count() >= GOAL : !!marks()[s.id] || !!(s.finished && s.finished()); }
   function nextStep() { return REQUIRED.filter(function (s) { return !isDone(s); })[0] || STEPS.filter(function (s) { return !isDone(s); })[0] || null; }
   function esc(x) { return String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
   function progressText(s) {

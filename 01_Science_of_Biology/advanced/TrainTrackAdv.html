@@ -58,6 +58,7 @@ input.cancel { text-decoration: line-through 3px #c0392b; color: #c0392b; }
 #pick-bar.show { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
 #pick-bar .btn { border: 2px solid #FFD100; border-radius: 999px; }
 #pick-bar .note { margin: 0; flex: 1 1 220px; }
+.track .exp.aim:not(.ok) { box-shadow: 0 0 0 3px #FFD100; }   /* the ? box that Pick conversion will fill */
 fieldset { margin: 0; padding: 2px 10px 4px; border: 1px solid #d5dbe0; border-radius: 8px; }
 fieldset.need { border: 3px solid #c0392b; background: #fdecea; }
 fieldset legend { font-size: .9em; font-weight: 700; padding: 0 6px; }
@@ -179,6 +180,13 @@ body.tt-sheet { overflow: hidden; }
 .ref-table tr.memo td { background: #fff8dc; font-weight: 600; }
 .facts { margin: 0 0 12px; padding: 10px 12px; background: #f3f8fc; border: 1px solid #d5e3ee; border-radius: 8px; }
 .facts p { margin: 0 0 6px; }
+/* a volume fact is plain text until Pick conversion asks for one; then each fact is a big tappable row */
+.facts .fact { all: unset; }
+.facts .fact-tip { display: none; font-weight: 600; color: #8a5a00; }
+.facts .fact-tip:focus { outline: none; }
+.facts.picking .fact-tip { display: block; }
+.facts.picking .fact { display: inline-block; box-sizing: border-box; min-height: 44px; min-width: min(100%, 220px); padding: 6px 12px; line-height: 28px; background: #fff; border: 2px solid #FFD100; border-radius: 10px; cursor: pointer; }
+.facts.picking .fact:hover, .facts.picking .fact:focus-visible { background: #fff3b0; outline: 3px solid #016836; outline-offset: 1px; }
 
 /* Memorize 5 */
 .memo-box { background: #fff8dc; border: 2px solid #FFD100; border-radius: 8px; padding: 10px 12px; margin: 0 0 14px; }
@@ -391,10 +399,11 @@ body.tt-sheet { overflow: hidden; }
     <div class="instructions-content">
       <div class="facts" id="facts" hidden>
         <p class="how-title">🧪 Volume facts: cm³ and m³</p>
-        <p><span class="one1">1</span> mL = 1 cm³ <span style="color:#555">(type 0 in the ? box: 10<sup>0</sup> = 1)</span></p>
-        <p><span class="one1">1</span> cm³ = 1 mL</p>
-        <p><span class="one1">1</span> m³ = 10<sup>3</sup> L</p>
-        <p><span class="one1">1</span> L = 10<sup>-3</sup> m³</p>
+        <p class="fact-tip" id="fact-tip" role="status" tabindex="-1"></p>
+        <p><button type="button" class="fact" data-n="mL" data-d="cm³" data-x="0" disabled><span class="one1">1</span> mL = 1 cm³</button> <span style="color:#555">(type 0 in the ? box: 10<sup>0</sup> = 1)</span></p>
+        <p><button type="button" class="fact" data-n="cm³" data-d="mL" data-x="0" disabled><span class="one1">1</span> cm³ = 1 mL</button></p>
+        <p><button type="button" class="fact" data-n="m³" data-d="L" data-x="3" disabled><span class="one1">1</span> m³ = 10<sup>3</sup> L</button></p>
+        <p><button type="button" class="fact" data-n="L" data-d="m³" data-x="-3" disabled><span class="one1">1</span> L = 10<sup>-3</sup> m³</button></p>
         <p>M means mol/L.</p>
       </div>
       <div class="how-block">
@@ -639,15 +648,15 @@ body.tt-sheet { overflow: hidden; }
     $('verified-msg').textContent = ''; $('s2-row').classList.remove('verified');
     $('side-check').hidden = $('check-row').hidden = true; $('ans-dec').closest('.result-row').classList.add('hid');
     $('diagnosis').style.display = 'none'; $('diagnosis').innerHTML = '';
-    $('pick-bar').className = '';
-    $('pick').textContent = '📋 Pick conversion';
+    $('pick-bar').className = 'show';
+    factDone();
     $('facts').hidden = !P.want.some(function (w) { return info(w.n).cubic || info(w.d).cubic; });   // only when the problem needs a volume fact
     var u = [P.st, P.sb, P.tt, P.tb].join(' '), tip = [];
     if (/µ/.test(u)) tip.push('Type <strong>u</strong> for µ.');
     if (/cm³/.test(u)) tip.push('Type <strong>cm3</strong> for cm³.'); else if (/m³/.test(u)) tip.push('Type <strong>m3</strong> for m³.');
     $('type-tip').innerHTML = tip.join('<br>');
     tableUnits();
-    wire(); showLeft(); answerStep(); todo(); arrow(); intro();
+    wire(); tapped = false; aim(); showLeft(); answerStep(); todo(); arrow(); intro();
   }
   function say(id, text, cls) { $(id).innerHTML = text; $(id).className = 'note ' + (cls || ''); }
   // The Tables panel shows this problem's units, e.g. (kg, kL) for a density problem in g and L.
@@ -734,11 +743,28 @@ body.tt-sheet { overflow: hidden; }
     });
     P.want.forEach(function (w, k) {
       $('x' + (k + 1)).addEventListener('focus', function () {
-        cur = k + 1; $('pick-bar').className = 'show'; say('pick-note', '');
-        $('pick').textContent = '📋 Pick conversion ' + (P.want.length > 1 ? cur + ' ' : '') + 'from the tables';
+        cur = k + 1; tapped = true; say('pick-note', ''); pickLabel();
       });
     });
   }
+  // Pick conversion is always on screen. It fills the ? box the student tapped, or else the first ? box
+  // that still needs a pick; that box gets a yellow ring so the student sees where the pick will go.
+  var tapped = false;
+  function needsPick(k) { var x = $('x' + k); return x.value === '' || x.classList.contains('bad'); }
+  function aim() {
+    if (tapped) return;
+    for (var k = 1; k <= P.want.length; k++) if (needsPick(k)) { cur = k; break; }
+    pickLabel();
+  }
+  function pickLabel() {
+    $('pick').textContent = '📋 Pick conversion ' + (P.want.length > 1 ? cur + ' ' : '') + 'from the tables';
+    for (var k = 1; k <= P.want.length; k++) $('x' + k).classList.toggle('aim', k === cur);
+  }
+  // Working in a space (its unit boxes or its ? box) aims Pick conversion at that space.
+  $('track1').addEventListener('focusin', function (e) {
+    var m = /^[nxd](\d)$/.exec(e.target.id || ''); if (!m || !P) return;
+    cur = +m[1]; tapped = true; pickLabel();
+  });
   // the green arrow stops bouncing once a Step 2 box is tapped
   ['focusin', 'pointerdown'].forEach(function (ev) { $('track2').addEventListener(ev, function () { if ($('go-step2').classList.contains('go')) $('go-step2').classList.add('seen'); }); });
 
@@ -748,14 +774,15 @@ body.tt-sheet { overflow: hidden; }
     return places().some(function (q) { return q.side !== side && q.el !== el && q.el.value && norm(q.el.value) === norm(el.value); });
   }
   $('pick').addEventListener('click', function () {
+    aim();
     var nEl = $('n' + cur), dEl = $('d' + cur), n = norm(nEl.value), d = norm(dEl.value), a = info(n), b = info(d);
     if (!n && !d) { say('pick-note', 'First type one unit in this space: on the top track or on the bottom track.', 'warn'); return; }
     if ((n && !a) || (d && !b) || (a && b && a.fam !== b.fam)) { say('pick-note', (n && d ? esc(n) + ' and ' + esc(d) + ' do not measure the same thing.' : '"' + esc(n || d) + '" is not a unit symbol in this problem.') + ' Check your units.', 'bad'); return; }
     var known = a || b;
-    if (known.cubic || (a && b && (a.cubic || b.cubic))) {
-      $('tables-panel').open = true; say('pick-note', 'This one is a volume fact, not a table row. Find the 1 next to ' + esc(n || d) + ' in <strong>Volume facts</strong>.', 'warn');
-      setTimeout(function () { $('facts').scrollIntoView({ block: 'start' }); }, 50); return;
-    }
+    // The conversion this space needs (matched by the unit the student typed). cm³ and m³ are not in the
+    // prefix tables: a volume-fact space goes to Volume facts even when only L or mL is typed so far.
+    var need = P.want.filter(function (w) { return (n && w.n === n) || (d && w.d === d); })[0];
+    if (known.cubic || (a && b && (a.cubic || b.cubic)) || (need && !(n && d) && (info(need.n).cubic || info(need.d).cubic))) { factPick(n, d); return; }
     BIOS101RefTables.setBase(known.fam);
     BIOS101RefTables.pick({
       hintHTML: '<div><strong>' + esc($('problem-text').textContent) + '</strong></div>' +
@@ -765,35 +792,67 @@ body.tt-sheet { overflow: hidden; }
       onPick: onPick
     });
   });
+  // A table row: 1 (top unit, next to the 1) = 10^exp (bottom unit).
   function onPick(row) {
-    var x = $('x' + cur), nEl = $('n' + cur), dEl = $('d' + cur), fam = info(nEl.value || dEl.value).fam, filled = null;
+    var fam = info($('n' + cur).value || $('d' + cur).value).fam;
+    place(unitFor(row.top, fam), unitFor(row.bottom, fam), row.exp, 'row');
+  }
+  // Where to find the 1 next to unit u.
+  function whereIs(u) {
+    var i = info(u);
+    return i.cubic ? 'It is in <strong>Volume facts</strong>.' : 'The table is ' + (i.exp === 0 ? '<strong>Indirect</strong>: ' + esc(u) + ' is a base unit.' : '<strong>Direct</strong>: ' + esc(u) + ' has a prefix.');
+  }
+  // The student picked "1 rn = 10^ex rd" (a table row or a volume fact) for the conversion in space cur.
+  function place(rn, rd, ex, what) {
+    var x = $('x' + cur), nEl = $('n' + cur), dEl = $('d' + cur), n = norm(nEl.value), d = norm(dEl.value), filled = null;
     function fill(el, v) { el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); }
-    // A tapped row names both units: fill the unit box the student left empty.
-    if (!nEl.value) { fill(nEl, unitFor(row.top, fam)); filled = { el: nEl, side: 't' }; }
-    else if (!dEl.value && info(nEl.value).exp === row.top) { fill(dEl, unitFor(row.bottom, fam)); filled = { el: dEl, side: 'b' }; }
-    var a = info(nEl.value), b = info(dEl.value);
-    if (!b) {   // the bottom box is still empty: the row does not start with the top unit
-      x.value = row.exp; x.classList.remove('ok'); x.classList.add('bad');
-      say('pick-note', 'Not that row. Find the 1 next to ' + esc(norm(nEl.value)) + '. The table is ' + (a.exp === 0 ? '<strong>Indirect</strong>: ' + esc(norm(nEl.value)) + ' is a base unit.' : '<strong>Direct</strong>: ' + esc(norm(nEl.value)) + ' has a prefix.'), 'bad');
+    function mark(cls) { x.value = ex; x.dispatchEvent(new Event('input', { bubbles: true })); x.classList.add(cls); }
+    if ((n && n !== rn) || (d && d !== rd)) {   // the pick does not match a unit the student typed
+      mark('bad');
+      say('pick-note', 'Not that ' + what + '. ' + (n ? 'Find the 1 next to ' + esc(n) + '. ' + whereIs(n) : 'Find the ' + what + ' where ' + esc(d) + ' is NOT next to the 1.'), 'bad');
+      arrow(); return;
+    }
+    // The pick names both units: fill the unit box the student left empty.
+    if (!n) { fill(nEl, rn); filled = { el: nEl, side: 't' }; }
+    else if (!d) { fill(dEl, rd); filled = { el: dEl, side: 'b' }; }
+    // A filled unit must cancel a unit on the other track, or be the unit the answer wants on its own track.
+    if (filled && !cancels(filled.el, filled.side) && norm(filled.el.value) !== (filled.side === 't' ? P.tt : P.tb)) {
+      var u = norm(filled.el.value), top = filled.side === 't'; fill(filled.el, '');
+      say('pick-note', 'That ' + what + ' puts ' + esc(u) + ' on the ' + (top ? 'top' : 'bottom') + ' track. Nothing on the ' + (top ? 'bottom' : 'top') + ' track cancels it, and your answer is in ' + esc(P.tt + '/' + P.tb) + '. Pick again.', 'bad');
       return;
     }
-    if (filled && !cancels(filled.el, filled.side)) {
-      // Do not leave a unit on the track that cancels nothing: undo the fill and say what is needed.
-      var u = norm(filled.el.value); fill(filled.el, '');
-      say('pick-note', 'That row puts ' + esc(u) + ' on the ' + (filled.side === 't' ? 'top' : 'bottom') + ' track. Nothing on the ' + (filled.side === 't' ? 'bottom' : 'top') + ' track cancels it. Pick a row with the unit you need to cancel.', 'bad');
-      return;
-    }
-    x.value = row.exp; x.dispatchEvent(new Event('input', { bubbles: true }));
-    if (row.top === a.exp && row.bottom === b.exp) {
-      x.classList.add('ok');
-      say('pick-note', '✓ Good pick: 1 ' + esc(norm(nEl.value)) + ' = ' + pow(row.exp) + ' ' + esc(norm(dEl.value)) + '. The ? box now says&nbsp;' + row.exp + '.', 'ok');
-    } else {
-      x.classList.add('bad');
-      var nn = esc(norm(nEl.value));
-      say('pick-note', 'Not that row. Find the 1 next to ' + nn + '. The table is ' + (a.exp === 0 ? '<strong>Indirect</strong>: ' + nn + ' is a base unit.' : '<strong>Direct</strong>: ' + nn + ' has a prefix.'), 'bad');
-    }
+    mark('ok');
+    say('pick-note', '✓ Good pick: 1 ' + esc(norm(nEl.value)) + ' = ' + pow(ex) + ' ' + esc(norm(dEl.value)) + '. The ? box now says&nbsp;' + ex + '.', 'ok');
+    tapped = false; aim();   // the next Pick goes to the next ? box that still needs one
     arrow();
   }
+  // Volume facts: open the Tables panel at the facts; each fact becomes a button until one is tapped or the panel closes.
+  function factPick(n, d) {
+    var facts = $('facts');
+    facts.classList.add('picking');
+    [].forEach.call(facts.querySelectorAll('.fact'), function (b) { b.disabled = false; });
+    $('fact-tip').innerHTML = 'Tap the fact you need' + (n ? ': the 1 is next to ' + esc(n) : ': ' + esc(d) + ' is NOT next to the 1') + '.';
+    say('pick-note', 'This one is a volume fact, not a table row. Tap it in <strong>Volume facts</strong>.', 'warn');
+    $('tables-panel').open = true;
+    setTimeout(function () {
+      facts.scrollIntoView({ block: 'start' });
+      var c = facts.closest('.instructions-content'); if (c) c.scrollTop = Math.max(0, c.scrollTop - 56);   // clear the sticky panel title
+      $('fact-tip').focus({ preventScroll: true });   // read the tip first; no fact looks chosen
+    }, 60);
+  }
+  function factDone() {
+    $('facts').classList.remove('picking');
+    [].forEach.call(document.querySelectorAll('#facts .fact'), function (b) { b.disabled = true; });
+  }
+  [].forEach.call(document.querySelectorAll('#facts .fact'), function (b) {
+    b.addEventListener('click', function () {
+      if (b.disabled) return;
+      factDone(); $('tables-panel').open = false;
+      $('x' + cur).focus({ preventScroll: true });   // focus first: focusing a ? box clears the pick message
+      place(b.dataset.n, b.dataset.d, +b.dataset.x, 'fact');
+    });
+  });
+  $('tables-panel').addEventListener('toggle', function () { if (!this.open) factDone(); });
 
   /* ---------- hint: the next thing to do ---------- */
   function cellText(w) {
