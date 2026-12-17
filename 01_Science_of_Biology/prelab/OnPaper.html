@@ -62,6 +62,8 @@ button:focus-visible, a:focus-visible { outline: 3px solid #f0a500; outline-offs
 .task .tip { margin: 6px 0 0; font-size: .92em; color: #555; }
 .task .go { margin: 10px 0 0; font-size: .92em; color: #555; }
 .nav-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0 0; }
+.found { margin: 8px 0 0; padding: 6px 10px; background: #eafaf1; border-left: 5px solid #1e8449; border-radius: 6px; font-weight: 600; color: #1e6b3a; }
+.miss { margin: 8px 0 0; padding: 6px 10px; background: #fdedec; border-left: 5px solid #c0392b; border-radius: 6px; color: #a93226; }
 .tables-btn { min-height: 44px; margin: 6px 0 0; padding: 6px 12px; border: 2px solid #016836; border-radius: 999px; background: #fff; color: #016836; font-weight: 700; cursor: pointer; }
 .nav-row .btn { flex: 1 1 auto; }
 .nav-row .back { flex: 0 0 auto; }
@@ -196,9 +198,10 @@ button:focus-visible, a:focus-visible { outline: 3px solid #f0a500; outline-offs
         check: ['Above: ' + ONE + ' ' + c.n + (first ? ' (the base unit).' : ' (the unit you want).'),
                 'Below: ' + c.d + '. It cancels the ' + cancel + ' above the line.'] });
       T.push({ h: 'Find the 1' + (p.level === 2 ? ' for conversion ' + (k + 1) : ''), show: ['c' + k + 'x'],
-        do: ['Go to the conversion tables. Find the number 1 and the unit next to your 1 (<strong>' + c.n + '</strong>).',
-             'Write that row’s power of ten below the line, in front of ' + c.d + '.'],
-        tip: 'Tables: lab manual page 1-12.', tables: true, unit: c.n,
+        do: ['Go to the conversion chart. Find the number 1 and the unit next to your 1 (<strong>' + c.n + '</strong>).',
+             'Tap that row.',
+             'Then write its power of ten below the line, in front of ' + c.d + '.'],
+        tip: 'In lab, the same chart is on lab manual page 1-12.', chart: c,
         check: c.direct
           ? ['<strong>Direct table</strong>: the 1 is on the left, next to the prefix.', 'Row: ' + ONE + ' ' + NAME[c.n.slice(0, c.n.length - p.base.length)] + ' = ' + pw(c.x) + ' base.', 'So ' + ONE + ' ' + c.n + ' = ' + pw(c.x) + ' ' + c.d + '.']
           : ['<strong>Indirect table</strong>: the 1 is on the right, next to the base unit.', 'Row: ' + pw(c.x) + ' ' + NAME[c.d.slice(0, c.d.length - p.base.length)] + ' = ' + ONE + ' base.', 'So ' + ONE + ' ' + c.n + ' = ' + pw(c.x) + ' ' + c.d + '.'] });
@@ -281,8 +284,9 @@ button:focus-visible, a:focus-visible { outline: 3px solid #f0a500; outline-offs
       var t = T[at];
       html += '<div class="task" id="task"><div class="head"><p class="num">Task ' + (at + 1) + ' of ' + T.length + '</p><div class="dots" aria-hidden="true">' + T.map(function (x, k) { return '<i' + (k <= at ? ' class="on"' : '') + '></i>'; }).join('') + '</div></div>' +
         '<h2>' + t.h + '</h2><ul>' + t.do.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' +
-        (t.tip ? '<p class="tip">' + t.tip + '</p>' : '') + (t.tables ? '<button type="button" class="tables-btn" id="tables">📋 Open the tables</button>' : '') +
-        '<div class="nav-row">' + (at > 0 ? '<button type="button" class="btn soft back" id="back">← Back</button>' : '') + '<button type="button" class="btn" id="continue">Continue →</button></div></div>';
+        (t.tip ? '<p class="tip">' + t.tip + '</p>' : '') + chartPart(t) +
+        '<div class="nav-row">' + (at > 0 ? '<button type="button" class="btn soft back" id="back">← Back</button>' : '') +
+        (t.chart && !found[at] ? '' : '<button type="button" class="btn" id="continue">Continue →</button>') + '</div></div>';
     } else {
       html += '<div class="done" id="task"><h2>✓ Problem done</h2><p>Check your whole paper against the page above.</p>' +
         '<div class="nav-row"><button type="button" class="btn soft back" id="back">← Back</button><button type="button" class="btn" id="again">🔄 New problem</button>' +
@@ -292,18 +296,53 @@ button:focus-visible, a:focus-visible { outline: 3px solid #f0a500; outline-offs
     if ($('continue')) $('continue').addEventListener('click', function () { go(at + 1); });
     if ($('back')) $('back').addEventListener('click', function () { go(at - 1); });
     if ($('again')) $('again').addEventListener('click', function () { start(P.level); });
-    if ($('tables')) $('tables').addEventListener('click', function () {
-      var u = P.tasks[at].unit;
-      BIOS101RefTables.pick({ hintHTML: 'Find the number <span class="one1">1</span> and <strong>' + u + '</strong> next to it. Then write that row’s power of ten on your paper.', returnFocusTo: $('tables'), onPick: function () {} });
+    if ($('chart')) $('chart').addEventListener('click', openChart);
+  }
+
+  /* ---------- Find the 1: the student goes to the chart and taps the row, as in lab with the manual ---------- */
+  var found = {}, miss = '';   // found[task] = the row tapped right; miss = why the last row was wrong
+  function rowText(c) {
+    var pre = function (u) { return NAME[u.slice(0, u.length - P.base.length)]; };
+    return c.direct ? ONE + ' ' + pre(c.n) + ' = ' + pw(c.x) + ' base' : pw(c.x) + ' ' + pre(c.d) + ' = ' + ONE + ' base';
+  }
+  function chartPart(t) {
+    if (!t.chart) return '';
+    if (found[at]) return '<p class="found" role="status">✓ Right row: ' + rowText(t.chart) + '.<br>So ' + ONE + ' ' + t.chart.n + ' = ' + pw(t.chart.x) + ' ' + t.chart.d + '.<br>Write ' + pw(t.chart.x) + ' on your paper, then tap Continue.</p>';
+    return (miss ? '<p class="miss" role="status">' + miss + '</p>' : '') +
+      '<button type="button" class="tables-btn" id="chart">📋 ' + (miss ? 'Open the chart again' : 'Open the conversion chart') + '</button>';
+  }
+  function openChart() {
+    var c = P.tasks[at].chart;
+    BIOS101RefTables.pick({
+      hintHTML: '<div class="mt"><span class="t">1 ' + c.n + '</span><span class="b">10<sup>?</sup> ' + c.d + '</span></div>' +
+        '<div>Find the number <span class="one1">1</span> and <strong>' + c.n + '</strong> next to it. Tap that row.</div>',
+      returnFocusTo: $('chart'), onPick: picked
     });
+  }
+  // a row: 1 (the unit next to the 1) = 10^exp (the other unit), as the chart's rows are read in Train Track
+  function picked(row) {
+    var c = P.tasks[at].chart, ex = function (u) { return PREFIXES.filter(function (q) { return q.sym === u.slice(0, u.length - P.base.length); })[0].exp; };
+    var n = ex(c.n), d = ex(c.d), table = n === 0 ? '<strong>Indirect</strong> table: the 1 is on the right, next to the base unit.' : '<strong>Direct</strong> table: the 1 is on the left, next to the prefix.';
+    if (row.top === n && row.bottom === d) { found[at] = true; miss = ''; }
+    else if (row.top !== n) miss = '✗ Not that row. That 1 is not next to ' + c.n + '. ' + c.n + (n === 0 ? ' is a base unit' : ' has a prefix') + ': ' + table;
+    else miss = '✗ Not that row. The 1 is next to ' + c.n + ', but the other unit is not ' + c.d + '. Find the row with ' + NAME[c.d.slice(0, c.d.length - P.base.length)] + ' in it.';
+    show();
+    var b = $('continue') || $('chart'); if (b) b.focus({ preventScroll: true });
+    keep();
   }
   function go(k) {
     var wasDone = at === P.tasks.length;
     at = Math.max(0, Math.min(P.tasks.length, k));
     if (at === P.tasks.length && !wasDone) count();
+    miss = '';
     show();
+    var t = P.tasks[at];
+    if (t && t.chart && !found[at] && k > 0) { var here = at; setTimeout(function () { if (at === here && !found[here]) openChart(); }, 350); }   // the chart comes up, as the student turns to it in the manual
     // keep the paper and the next task in view; focus the button so Enter goes on
-    var b = $('continue') || $('again'); if (b) b.focus({ preventScroll: true });
+    var b = $('continue') || $('chart') || $('again'); if (b) b.focus({ preventScroll: true });
+    keep();
+  }
+  function keep() {
     var nav = document.querySelector('.bios-nav'), top = (nav ? nav.getBoundingClientRect().bottom : 0) + 4;
     var dy = $('paper').getBoundingClientRect().top - 28 - top;             // the paper (and its label) right under the bar
     var end = $('task').getBoundingClientRect().bottom - dy;                // where the task ends after that
@@ -313,7 +352,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid #f0a500; outline-offs
   function count() { try { var s = JSON.parse(localStorage.getItem(KEY)) || {}; s[P.level] = (s[P.level] || 0) + 1; localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* private window */ } }
   function start(level, given) {
     P = given ? build(Object.assign({ level: level }, given)) : make(level);
-    at = 0;
+    at = 0; found = {}; miss = '';
     [].forEach.call($('levels').querySelectorAll('[data-level]'), function (b) { b.setAttribute('aria-pressed', b.dataset.level === String(level)); });
     $('problem').innerHTML = 'Convert ' + P.val + ' ' + P.su + ' to ' + P.eu;
     $('two-step').innerHTML = level === 2 ? '<strong>2 steps:</strong> ① back to base <b>' + P.su + ' → ' + P.base + '</b> ② <b>' + P.base + ' → ' + P.eu + '</b>' : '';
