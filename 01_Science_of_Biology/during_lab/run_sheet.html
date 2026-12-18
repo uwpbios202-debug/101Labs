@@ -1,16 +1,30 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Run Sheet - Lab 1</title>
-    <link rel="stylesheet" href="../css/style.css">
     <style>
-        .checkbox-item { 
-            display: flex; align-items: center; padding: 0.5rem; 
-            border-bottom: 1px solid #eee; 
-        }
-        .checkbox-item input { width: 20px; height: 20px; margin-right: 1rem; }
+        /* Same look as the home page and the Lab 1 page: green band, dark rounded cards, compact */
+        *, *::before, *::after { box-sizing: border-box; }
+        body { margin: 0; min-height: 100vh; color: #fff; font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif; line-height: 1.4;
+            background: radial-gradient(1200px 500px at 80% -10%, #0a8a4a 0%, transparent 60%), linear-gradient(160deg, #014a27, #01311a); }
+        .sheet { max-width: 1200px; margin: 0 auto; padding: 14px 20px 20px; }
+        .sheet-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        h1 { font-size: clamp(1.45rem, 2.6vw, 2rem); line-height: 1.15; margin: 0; letter-spacing: -.01em; }
+        h1 em { font-style: normal; color: #FFD100; }
+        .sheet-top button { min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,.35); background: transparent; color: #fff; font: inherit; font-size: .85rem; cursor: pointer; white-space: nowrap; }
+        .sheet-top button:hover { background: rgba(255,255,255,.12); }
+        .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 10px; margin-top: 12px; }
+        .card { padding: 10px 14px 6px; border-radius: 12px; background: rgba(0,0,0,.22); border: 1px solid rgba(255,255,255,.14); }
+        .card h2 { font-size: 1rem; margin: 0 0 4px; color: #FFD100; }
+        .card h2 span { color: #fff; font-weight: 600; font-size: .82rem; margin-left: 6px; padding: 1px 8px; border-radius: 99px; background: rgba(255,255,255,.14); }
+        .card p { margin: 6px 0; font-size: .95rem; }
+        .row { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: .95rem; font-weight: 600; cursor: pointer; border-top: 1px solid rgba(255,255,255,.08); }
+        h2 + .row { border-top: 0; }
+        .row input[type="checkbox"] { width: 22px; height: 22px; margin: 0; flex: none; accent-color: #FFD100; }
+        .row input[type="number"] { width: 110px; min-height: 44px; padding: 0 10px; border: 1px solid #fff; border-radius: 8px; background: #fff; color: #212721; font: inherit; font-size: 16px; }
+        :focus-visible { outline: 3px solid #FFD100; outline-offset: 2px; }
     </style>
 <style>
 .bios-nav {
@@ -106,33 +120,52 @@
     <div class="bios-menus" id="biosMenus"></div>
   </div>
 </nav>
-    <header class="global">
-        <a href="../index.html">← Back to Hub</a>
-        <span>🧪 During Lab Run Sheet</span>
-    </header>
-
-    <div class="container">
-        <div class="card">
-            <h3>1. Safety & Setup (4 pts)</h3>
-            <div class="checkbox-item"><label><input type="checkbox"> Carry microscope upright with two hands</label></div>
-            <div class="checkbox-item"><label><input type="checkbox"> Clean ocular & objectives with lens paper</label></div>
-            <div class="checkbox-item"><label><input type="checkbox"> Adjust iris diaphragm for contrast</label></div>
+    <main class="sheet">
+        <div class="sheet-top">
+            <h1>Lab 1 · <em>Run Sheet</em></h1>
+            <button type="button" id="clearSheet">Clear sheet</button>
         </div>
-
-        <div class="card">
-            <h3>2. Field Diameter (4 pts)</h3>
-            <p>Measure <strong>LPD (4X)</strong> with ruler slide.</p>
-            <label>LPD (mm): <input type="number" id="lpd" style="padding:0.3rem; width:80px;"></label>
-            <p>Calculate HPD using: $HPD = LPD \times (LPM / HPM)$</p>
+        <div class="cards">
+            <section class="card">
+                <h2>1. Safety &amp; Setup <span>4 pts</span></h2>
+                <label class="row"><input type="checkbox" data-save="carry"> Carry microscope upright with two hands</label>
+                <label class="row"><input type="checkbox" data-save="clean"> Clean ocular &amp; objectives with lens paper</label>
+                <label class="row"><input type="checkbox" data-save="iris"> Adjust iris diaphragm for contrast</label>
+            </section>
+            <section class="card">
+                <h2>2. Field Diameter <span>4 pts</span></h2>
+                <p>Measure <strong>LPD (4X)</strong> with ruler slide.</p>
+                <label class="row">LPD (mm): <input type="number" id="lpd" data-save="lpd" min="0" step="any" inputmode="decimal"></label>
+                <p>Calculate HPD using:<br><strong>HPD = LPD × (LPM / HPM)</strong></p>
+            </section>
+            <section class="card">
+                <h2>3. Wet Mounts</h2>
+                <label class="row"><input type="checkbox" data-save="anabaena"> Prepare Anabaena wet mount</label>
+                <label class="row"><input type="checkbox" data-save="cheek"> Locate Cheek Cells (stained)</label>
+                <label class="row"><input type="checkbox" data-save="ta"> TA Verification Signature</label>
+            </section>
         </div>
-        
-        <div class="card">
-            <h3>3. Wet Mounts</h3>
-            <div class="checkbox-item"><label><input type="checkbox"> Prepare Anabaena wet mount</label></div>
-            <div class="checkbox-item"><label><input type="checkbox"> Locate Cheek Cells (stained)</label></div>
-            <div class="checkbox-item"><label><input type="checkbox"> TA Verification Signature</label></div>
-        </div>
-    </div>
+    </main>
+<script>
+/* The sheet is saved on this device, so a refresh or a trip to another step keeps it. Clear sheet empties it (shared lab computers). */
+(function () {
+  var KEY = 'lab1.runSheet', boxes = [].slice.call(document.querySelectorAll('[data-save]')), saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+  boxes.forEach(function (b) {
+    var k = b.getAttribute('data-save');
+    if (b.type === 'checkbox') b.checked = !!saved[k]; else b.value = saved[k] || '';
+    b.addEventListener('input', function () {
+      saved[k] = b.type === 'checkbox' ? b.checked : b.value;
+      try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {}
+    });
+  });
+  document.getElementById('clearSheet').addEventListener('click', function () {
+    if (!confirm('Clear every checkmark and number on this sheet?')) return;
+    saved = {}; try { localStorage.removeItem(KEY); } catch (e) {}
+    boxes.forEach(function (b) { if (b.type === 'checkbox') b.checked = false; else b.value = ''; });
+  });
+})();
+</script>
 <script src="/101Labs/shared/bios-nav.js"></script>
 </body>
 </html>
