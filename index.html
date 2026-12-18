@@ -101,6 +101,21 @@ h2.sec{font-size:clamp(1.2rem,2vw,1.5rem);margin:2px 0 4px;letter-spacing:-.01em
 .step::before{counter-increment:s;content:counter(s);position:absolute;right:12px;top:4px;font-size:1.6rem;font-weight:800;color:rgba(255,209,0,.25)}
 .step h3{color:var(--gold);font-size:1rem;margin-bottom:2px}.step h3 span{color:#fff;font-weight:600;font-size:.9rem}.step h3 span::before{content:'· '}.step p{color:#d4eadb;font-size:.85rem;line-height:1.4}
 
+/* Welcome narration: loud for a new student, quiet once Lab 1 is done */
+.hear{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap}
+.hear:not(:has(button:not([hidden]))){display:none}
+.hear button,.say{min-height:44px;font-family:inherit;font-size:.95rem;font-weight:700;cursor:pointer;border-radius:10px;white-space:nowrap}
+.hear .go{background:var(--gold);color:#16221b;border:2px solid var(--gold);padding:6px 16px}
+.hear .plain{background:none;border:0;color:#fff;text-decoration:underline;text-underline-offset:3px;padding:6px 8px;font-weight:600}
+.step-row{display:flex;align-items:flex-end;gap:10px}.step-row p{flex:1}
+.say{flex:none;background:rgba(0,0,0,.25);color:#fff;border:1px solid rgba(255,255,255,.5);padding:4px 12px;font-size:.85rem}
+.step .ask{margin-top:6px;color:#fff;font-size:.9rem}.ask b{color:var(--gold)}
+.step.talking{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold);background:rgba(0,0,0,.4)}
+.say.on,.say.next{border-color:var(--gold);color:var(--gold)}
+.next{animation:hearNext 1s ease-in-out 3}
+@keyframes hearNext{50%{box-shadow:0 0 0 6px rgba(255,209,0,.45)}}
+.hear [hidden],.say[hidden],.ask[hidden]{display:none}
+
 footer{margin-top:32px;background:var(--green-dd);color:#cfe6d7;text-align:center;padding:30px 16px;font-size:.9rem;border-top:3px solid var(--gold)}
 footer a{color:var(--gold)}
 
@@ -135,11 +150,17 @@ footer a{color:var(--gold)}
     <div class="hero-top">
       <h1>Do the lab. <em>Master</em> the biology.</h1>
       <input class="search" id="q" type="search" placeholder="Search labs (try “DNA”, “cells”, “light”)" aria-label="Search labs">
+      <div class="hear" id="hear">
+        <button class="go" data-clip="intro" data-sec="14" data-name="New here? Start" hidden></button>
+        <button class="go" data-clip="process" data-sec="26" data-name="The complete process" hidden></button>
+        <button class="plain" id="hearSkip" hidden>Skip</button>
+        <button class="plain" id="hearReplay" aria-expanded="false" hidden>🔊 Replay</button>
+      </div>
     </div>
     <div class="steps" aria-label="How a lab works">
-      <div class="step"><h3>Pre-Lab <span>Prime</span></h3><p>Short activities so you arrive knowing the vocabulary and the plan.</p></div>
-      <div class="step"><h3>In-Lab <span>Perform</span></h3><p>Follow the guide, collect your data, and check your thinking as you go.</p></div>
-      <div class="step"><h3>Post-Lab <span>Reflect</span></h3><p>Connect what you saw to the big ideas, then test yourself.</p></div>
+      <div class="step"><h3>Pre-Lab <span>Prime</span></h3><div class="step-row"><p>Short activities so you arrive knowing the vocabulary and the plan.</p><button class="say" data-clip="pre" data-sec="28" hidden></button></div><p class="ask" hidden><b>Ask yourself:</b> What am I about to do, and what do I need to know before I begin?</p></div>
+      <div class="step"><h3>In-Lab <span>Perform</span></h3><div class="step-row"><p>Follow the guide, collect your data, and check your thinking as you go.</p><button class="say" data-clip="in" data-sec="31" hidden></button></div><p class="ask" hidden><b>Ask yourself:</b> Do I understand what I am doing, and does the evidence make sense?</p></div>
+      <div class="step"><h3>Post-Lab <span>Reflect</span></h3><div class="step-row"><p>Connect what you saw to the big ideas, then test yourself.</p><button class="say" data-clip="post" data-sec="30" hidden></button></div><p class="ask" hidden><b>Ask yourself:</b> What did I learn? How do I know? And what do I still need to work on?</p></div>
     </div>
   </div>
 </header>
@@ -224,11 +245,59 @@ footer a{color:var(--gold)}
 
   fetch(BASE+'shared/labs.json').then(function(r){return r.json()}).then(function(j){
     /* Metacognition (Lab 0) is set aside for now: its page stays, the card is hidden */
-    labs=j.filter(function(l){return l.n!=='0'}); render();
+    labs=j.filter(function(l){return l.n!=='0'}); render(); welcome(labs);
   });
   document.getElementById('q').addEventListener('input',render);
   document.querySelectorAll('.chip').forEach(function(c){c.onclick=function(){
     filter=c.dataset.f; document.querySelectorAll('.chip').forEach(function(x){x.setAttribute('aria-pressed',x===c)}); render();}});
+
+  /* Welcome narration. New: gold Start button + a play button on each card. Intro heard or skipped: the gold
+     button goes. Every Lab 1 step ticked: only the questions stay, with the audio behind Replay. Never plays by itself. */
+  function welcome(labs){
+    var KEY='bios101.welcome.v1', seen={}, ticks={}, au=new Audio(), cur=null, open=false, offer=false;
+    try{seen=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+    try{ticks=JSON.parse(localStorage.getItem('lab1.stepsDone'))||{}}catch(e){}
+    var one=labs.filter(function(l){return l.n==='1'})[0], steps=[];
+    if(one&&one.stages)['pre','in','post'].forEach(function(k){steps=steps.concat(one.stages[k]||[])});
+    var settled=steps.length>0&&steps.every(function(t){return ticks[t.href]});
+    var btns=[].slice.call(document.querySelectorAll('[data-clip]')), skip=document.getElementById('hearSkip'), replay=document.getElementById('hearReplay');
+    var ORDER=['intro','pre','in','post','process'];
+    function btn(c){return btns.filter(function(b){return b.dataset.clip===c})[0]}
+    function mark(c){seen[c]=1;try{localStorage.setItem(KEY,JSON.stringify(seen))}catch(e){}}
+    function paint(){
+      btns.forEach(function(b){
+        var c=b.dataset.clip, on=c===cur&&!au.paused, name=b.dataset.name, card=b.closest('.step');
+        b.hidden=!(c===cur||(settled?open:c==='intro'?!seen.intro:c==='process'?offer:true));
+        b.textContent=on?'⏸ Pause':'▶ '+(name?(c==='intro'&&settled?'Introduction':name)+' ('+b.dataset.sec+' sec)':b.dataset.sec+' sec');
+        b.classList.toggle('on',on);
+        if(card){
+          b.setAttribute('aria-label',(on?'Pause ':'Listen: ')+card.querySelector('h3').firstChild.data.trim()+(on?'':', '+b.dataset.sec+' seconds'));
+          card.classList.toggle('talking',on);
+          card.querySelector('.ask').hidden=!(settled||seen[c]||c===cur);
+        }
+      });
+      skip.hidden=settled||!!seen.intro||cur==='intro';
+      replay.hidden=!settled; replay.setAttribute('aria-expanded',open);
+    }
+    function stop(){au.pause();cur=null}
+    btns.forEach(function(b){b.onclick=function(){
+      var c=b.dataset.clip;
+      btns.forEach(function(x){x.classList.remove('next')});
+      if(c===cur){if(au.paused)au.play().catch(fail);else au.pause();return}
+      cur=c; au.src=BASE+'audio/welcome/'+c+'.mp3'; au.play().catch(fail); paint();
+    }});
+    function fail(e){if(e&&e.name==='AbortError')return;stop();paint()}
+    au.onplay=au.onpause=paint;
+    au.onended=function(){
+      var c=cur, n=ORDER[ORDER.indexOf(c)+1]; mark(c); cur=null;
+      if(c==='post')offer=true; if(c==='process')offer=false;
+      paint();
+      if(n)btn(n).classList.add('next');   // points at the next clip; the student chooses
+    };
+    skip.onclick=function(){mark('intro');paint();btn('pre').focus()};
+    replay.onclick=function(){open=!open;if(!open)stop();paint()};
+    paint();
+  }
 
   /* signed-in progress strip */
   if(window.BIOS101&&BIOS101.configured()&&BIOS101.getSession()){
