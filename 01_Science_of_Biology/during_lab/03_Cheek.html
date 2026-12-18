@@ -416,6 +416,9 @@
             }
         }
 
+        .field-label { margin: 0; font-weight: 600; }
+        #trackWork .ot-paper { max-width: 420px; border: 1px solid var(--border-color); }
+
         @media print {
             textarea { field-sizing: content; }   /* a long answer prints whole */
 
@@ -602,6 +605,7 @@ header.title-line p { margin: 2px 0 0; color: inherit; font-size: .9rem; text-al
 header.title-line button { flex: none; min-height: 44px; margin: 0; }
 @media (max-width: 600px) { header.title-line h1 { flex: 0 1 auto; font-size: 1.3rem; } }
 </style>
+<link rel="stylesheet" href="own-track.css?v=2">
 </head>
 
 <body>
@@ -840,15 +844,16 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
                     </div>
 
                     <div class="input-field">
-                        <label for="cellSizeUM">Cell diameter converted to micrometers (µm):</label>
-                        <input type="text" id="cellSizeUM" placeholder="µm">
-                        <p class="help-text">Remember: 1 mm = 1000 µm</p>
+                        <p class="field-label">Show your conversion work:</p>
+                        <button type="button" class="check" id="openTrack" aria-haspopup="dialog">Train Track · Level 2: mm → µm</button>
+                        <div id="trackFeedback" class="feedback-box" role="status"></div>
+                        <div id="trackWork"></div>
                     </div>
 
                     <div class="input-field">
-                        <label for="calculationWork">Show your conversion work:</label>
-                        <textarea id="calculationWork"
-                            placeholder="Explain how you converted from mm to µm..."></textarea>
+                        <label for="cellSizeUM">Cell diameter converted to micrometers (µm):</label>
+                        <input type="text" id="cellSizeUM" placeholder="µm">
+                        <p class="help-text">Remember: 1 mm = 1000 µm</p>
                     </div>
 
                     <button class="check" id="checkCalculation">Check My Calculation</button>
@@ -965,6 +970,9 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
         </div>
     </footer>
 
+    <script>window.BIOS101_NO_TABLES_BUTTON = true;</script>
+    <script src="/101Labs/shared/bios101-reftables.js"></script>
+    <script src="own-track.js?v=2"></script>
     <script>
         // ========== STATE MANAGEMENT ==========
         let appState = {
@@ -978,7 +986,8 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
             fieldDiameter: null,
             cellCount: null,
             cellSizeMM: null,
-            cellSizeUM: null
+            cellSizeUM: null,
+            track: null   // the mm number the student took through the train track
         };
 
         let drawingColor = '#000000';
@@ -990,6 +999,7 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
             initializeCanvas();
             setupEventListeners();
             loadSavedState();
+            showTrack();
             updateProgress();
         });
 
@@ -1059,6 +1069,7 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
                 say('measurementFeedback', '', '');
                 recheckCalculation();
             }));
+            document.getElementById('openTrack').addEventListener('click', openTrack);
             ['cellSizeMM', 'cellSizeUM'].forEach(id => document.getElementById(id).addEventListener('input', recheckCalculation));
 
             // Wrap-up
@@ -1222,11 +1233,44 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
         function recheckCalculation() {
             appState.calculationCorrect = false;
             say('calculationFeedback', '', '');
+            showTrack();
             document.getElementById('proceedToAnalysis').style.display = 'none';
             updateProgress();
         }
 
+        // ========== CONVERSION WORK: a train track popup with the student's own mm number (own-track.js) ==========
+        // mm to µm is Level 2: back to base (m) first. A long decimal is rounded to 4 digits so it fits the track.
+        const typedMM = () => readNumber(document.getElementById('cellSizeMM').value.trim());
+        const trackValue = () => typedMM() > 0 ? String(+typedMM().toPrecision(4)) : '';
+        const trackDone = () => !!appState.track && appState.track === trackValue();
+        function showTrack() {
+            say('trackFeedback', '', '');
+            document.getElementById('trackWork').innerHTML = trackDone() ? OwnTrack.picture(appState.track, 'mm', 'um') : '';
+        }
+        function openTrack() {
+            const why = mmProblem(typedMM()), v = trackValue();
+            if (why) return say('trackFeedback', 'incorrect', why);
+            say('trackFeedback', '', '');
+            OwnTrack.open({
+                v, from: 'mm', to: 'um', thing: 'cheek cell' + (+v === typedMM() ? '' : ' (rounded)'),
+                done: () => { appState.track = v; showTrack(); saveState(); },
+                next: () => null,
+                closed: () => document.getElementById(trackDone() ? 'cellSizeUM' : 'openTrack').focus()
+            });
+        }
+
         const misses = { equation: 0, mm: 0 };
+        // what is wrong with the millimeters, or '' when they are right
+        function mmProblem(mmValue) {
+            if (!appState.measurementValid) return 'Your measurements changed. Go back to Step 2 and check them first.';
+            if (isNaN(mmValue)) return 'Type the cell size in millimeters, like 0.0125 or 1.25 x 10^-2.';
+            const right = appState.fieldDiameter / appState.cellCount;
+            // 5% leaves room for rounding
+            if (Math.abs(mmValue - right) <= 0.05 * right) return '';
+            misses.mm++;
+            return misses.mm === 1 ? '<strong>Not yet (mm).</strong> Divide the field diameter by the number of cells.'
+                : `<strong>Not yet (mm).</strong> Work out ${appState.fieldDiameter} ÷ ${appState.cellCount}.`;
+        }
         function checkEquation() {
             const equation = document.getElementById('equationAbbrev').value.trim().replace(/\s+/g, '');
             const feedback = document.getElementById('equationFeedback');
@@ -1257,22 +1301,14 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
         function checkCalculation() {
             const mmValue = readNumber(document.getElementById('cellSizeMM').value.trim());
             const umValue = readNumber(document.getElementById('cellSizeUM').value.trim());
-            const work = document.getElementById('calculationWork').value.trim();
             const feedback = document.getElementById('calculationFeedback');
             const no = html => say('calculationFeedback', 'incorrect', html);
 
-            if (!appState.measurementValid) return no('Your measurements changed. Go back to Step 2 and check them first.');
-            if (isNaN(mmValue)) return no('Type the cell size in millimeters, like 0.0125 or 1.25 x 10^-2.');
-            const right = appState.fieldDiameter / appState.cellCount;
-            // 5% leaves room for rounding
-            if (Math.abs(mmValue - right) > 0.05 * right) {
-                misses.mm++;
-                return no(misses.mm === 1 ? '<strong>Not yet (mm).</strong> Divide the field diameter by the number of cells.'
-                    : `<strong>Not yet (mm).</strong> Work out ${appState.fieldDiameter} ÷ ${appState.cellCount}.`);
-            }
+            const why = mmProblem(mmValue);
+            if (why) return no(why);
             if (isNaN(umValue)) return no('The millimeters are right. Now type the size in micrometers.');
             if (Math.abs(umValue - mmValue * 1000) > 0.05 * mmValue * 1000) return no('<strong>The millimeters are right. Check the micrometers.</strong><br>1 mm = 1000 μm. Micrometers are smaller, so the number gets bigger.');
-            if (work.length < 10) return no('Both sizes are right. Now show how you converted from mm to μm.');
+            if (!trackDone()) return no('Both sizes are right. Now show your conversion work: tap Train Track, above the micrometers.');
 
             appState.calculationCorrect = true;
             appState.cellSizeMM = mmValue;
@@ -1361,7 +1397,7 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
                 canvasData: canvas.toDataURL()
             };
 
-            document.querySelectorAll('input, textarea').forEach(input => {
+            document.querySelectorAll('main input, main textarea').forEach(input => {
                 if (input.value) {
                     state.inputs[input.id] = input.value;
                 }
@@ -1447,12 +1483,13 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
                     fieldDiameter: appState.fieldDiameter,
                     cellCount: appState.cellCount,
                     cellSizeMM: appState.cellSizeMM,
-                    cellSizeUM: appState.cellSizeUM
+                    cellSizeUM: appState.cellSizeUM,
+                    trainTrack: trackDone() ? appState.track + ' mm to µm, Level 2' : ''
                 },
                 responses: {}
             };
 
-            document.querySelectorAll('input, textarea').forEach(input => {
+            document.querySelectorAll('main input, main textarea').forEach(input => {
                 if (input.value && input.id) {
                     exportObj.responses[input.id] = input.value;
                 }

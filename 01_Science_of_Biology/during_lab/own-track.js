@@ -1,4 +1,4 @@
-/* Train track in a popup, filled with the student's own measurement (Table and Coverslip page).
+/* Train track in a popup, filled with the student's own measurement (Table and Coverslip, Cheek Cells).
    OwnTrack.open({ v:'2.2', from:'cm', to:'nm', thing:'coverslip', done: fn, next: fn, closed: fn })   one conversion, one step at a time
    OwnTrack.steps()                                                                                    the steps, with an example for each level
    Level 1 = to or from the base unit (1 conversion). Level 2 = back to base first (2 conversions).
@@ -74,7 +74,7 @@
     if (s.t === 'chart') return ['Find the 1' + of, 'On the conversion chart, find the ' + ONE + ' next to <b>' + show(c.n) + '</b>. Tap that row.', '<button type="button" class="ot-main" data-chart>📋 Open the conversion chart</button>'];
     if (s.t === 'cancel') return ['Cancel' + of, 'On the track, tap the unit to cross out.', ''];
     if (s.t === 'flip') return ['Move up' + of, pw(c.x) + ' moves from the bottom track to the top track. What is it now?', chips([c.x, -c.x].sort(function (a, b) { return a - b; }), 'flip')];
-    return ['Write the answer', (p.lv === 2 ? 'Add the two powers. Then write' : 'Write') + ' it in exponential form, with its unit.',
+    return ['Write the answer', (p.lv === 2 ? 'Add the two powers. Then write' : 'Write') + ' it in exponential form, with its unit.' + (parseFloat(p.v) >= 1 && parseFloat(p.v) < 10 ? '' : ' The first number is 1 or more, and less than 10.'),
       '<form class="ot-form" novalidate><input id="ot-num" type="text" inputmode="decimal" autocomplete="off" maxlength="8" aria-label="The number"><span>× 10</span>' +
       '<span class="ot-pow"><button type="button" data-sign aria-label="Change the sign of the power">+/−</button><input id="ot-pow" type="text" inputmode="numeric" autocomplete="off" maxlength="3" aria-label="The power of ten"></span>' +
       '<select id="ot-unit" aria-label="The unit"><option value="">unit</option>' + UNITS.map(function (u) { return '<option value="' + u + '">' + show(u) + '</option>'; }).join('') + '</select>' +
@@ -218,6 +218,8 @@
   }
   window.OwnTrack = {
     open: open,
+    // the finished track and answer, to show on the page as the student's work
+    picture: function (v, from, to) { var p = build(v, from, to); p.at = p.steps.length; return '<div class="ot-paper">' + track(p) + '</div>'; },
     steps: function () { up(); P = O = null; example(1); box.querySelector('#ot-title').focus({ preventScroll: true }); }
   };
 })();
