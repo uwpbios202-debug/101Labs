@@ -17,7 +17,7 @@
   }
 
   var STEPS = [
-    { id: 'prefixes', group: 'Foundations', name: 'Memorize the 5 prefixes', page: P + 'prelab/MetricGames.html', match: /prelab\/MetricGames\.html$/,
+    { id: 'prefixes', group: 'Foundations', name: 'Memorize the 5 prefixes', page: P + 'prelab/MetricGames.html', match: /prelab\/MetricGames\.html$/, noTop: true,   // the navbar already says where you are (Stephen, 12/18)
       what: 'Metric Games: pick any game. Word Challenge (⭐) counts for this step.', why: 'The lab manual says to memorize these (★).', size: 'about 10 min', goal: GOAL + ' right in Word Challenge',
       count: function () { return right('metric-games', 'words'); } },
     { id: 'find1', group: 'Foundations', name: 'Find the 1', page: P + 'prelab/FindThe1.html', match: /prelab\/FindThe1\.html$/, hideTitle: 'h1',
@@ -130,7 +130,8 @@
     var first = here();
     if (first && first.hideTitle) { var ht = document.querySelector(first.hideTitle); if (ht) ht.style.display = 'none'; }
     var nav = document.querySelector('.bios-nav');
-    if (nav) nav.insertAdjacentElement('afterend', top.host); else document.body.insertBefore(top.host, document.body.firstChild);
+    if (first && first.noTop) { /* no top strip on this page */ }
+    else if (nav) nav.insertAdjacentElement('afterend', top.host); else document.body.insertBefore(top.host, document.body.firstChild);
     document.body.appendChild(end.host);
     function draw() {
       var s = here(); if (!s) return;
