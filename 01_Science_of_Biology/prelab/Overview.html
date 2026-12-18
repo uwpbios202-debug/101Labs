@@ -7,6 +7,11 @@
 <link rel="stylesheet" href="/101Labs/shared/question-page.css">
 <style>
 /* Study: cards side by side; each term shares its line with its buttons */
+.how { display: flex; align-items: center; justify-content: space-between; gap: 6px 12px; margin-top: 6px; }
+.how p { margin: 0; } .how button { flex: none; padding: 0 12px; font-size: .9rem; }
+@media (max-width: 480px) { .how { flex-wrap: wrap; } .how button { width: 100%; } }
+.terms .card.speaking { border-color: #FFD100; box-shadow: 0 0 0 1px #FFD100; }
+.terms .card { scroll-margin: 64px 0 12px; }
 .group { margin: 10px 0 6px; color: #fff; font-size: 1rem; }
 .terms { display: flex; flex-wrap: wrap; gap: 8px; }
 .terms .card { flex: 1 1 min(100%, 340px); max-width: none; margin: 0; padding: 4px 6px 8px 12px; }
@@ -226,7 +231,7 @@ let clock = null;
 function drawTabs() {
     $('tabs').innerHTML = Object.keys(TABS).map(k => '<button type="button" data-tab="' + k + '"' + (k === state.tab ? ' aria-current="true"' : '') + '>' + TABS[k][0] + '<small>' + TABS[k][1]() + '</small></button>').join('');
 }
-function open(tab) { clearInterval(clock); stopRecording(); state.tab = tab; save(); drawTabs(); ({ study, match, scenario, prediction })[tab](); }
+function open(tab) { clearInterval(clock); stopRecording(); stopSound(); state.tab = tab; save(); drawTabs(); ({ study, match, scenario, prediction })[tab](); }
 $('tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) open(b.dataset.tab); };
 function top0() { scrollTo(0, 0); $('view').focus({ preventScroll: true }); }
 function say(kind, html) { const f = $('feedback'); f.className = 'feedback ' + kind; f.innerHTML = html; }
@@ -234,23 +239,65 @@ const FEEDBACK = '<div class="feedback" id="feedback" role="status"></div>';
 
 // ---- Study ----
 let recorder = null;
+// Narration: one clip per term in media/terms/, named after the term. Only one sound at a time.
+const ALL = '▶ Listen to all (3 min)';
+const sound = new Audio();   // one player for every clip: a phone lets it go on to the next clip without a new tap
+let playing = null;
+const clip = i => 'media/terms/' + (i < 0 ? 'intro' : TERMS[i].t.toLowerCase().replace(/[^a-z]+/g, '-')) + '.mp3';
+const sayButton = i => document.querySelector('[data-say="' + i + '"]');
+function mark(i, on) {
+    const b = sayButton(i); if (!b) return;
+    b.textContent = on ? '⏹' : '🔊'; b.title = on ? 'Stop' : 'Listen';
+    b.setAttribute('aria-label', (on ? 'Stop: ' : 'Listen to ') + TERMS[i].t);
+    b.closest('.card').classList.toggle('speaking', on);
+}
+function stopSound() {
+    if (!playing) return;
+    const p = playing; playing = null;
+    p.audio.onended = p.audio.onerror = null; p.audio.pause(); mark(p.i, false);
+    if ($('say-all')) $('say-all').textContent = ALL;
+}
+function playTerm(i, all) {   // i = -1 is the short introduction; all = go on to the next term by itself
+    stopSound();
+    const audio = sound, p = playing = { i, all, audio };
+    audio.src = clip(i);
+    mark(i, true);
+    if (all) { $('say-all').textContent = '⏹ Stop'; if (i >= 0) sayButton(i).closest('.card').scrollIntoView({ block: 'nearest' }); }
+    audio.onended = () => { if (all && i < TERMS.length - 1) playTerm(i + 1, true); else stopSound(); };
+    const failed = () => {
+        if (playing !== p) return;
+        stopSound();
+        const note = i >= 0 && sayButton(i).closest('.card').querySelector('.mic');
+        if (note) note.textContent = 'The sound did not load. Check your connection and tap again.';
+    };
+    audio.onerror = failed;
+    audio.play().catch(failed);
+}
 function study() {
-    const canRecord = !!(navigator.mediaDevices && window.MediaRecorder), canSpeak = 'speechSynthesis' in window;
+    const canRecord = !!(navigator.mediaDevices && window.MediaRecorder);
     const groups = [...new Set(TERMS.map(t => t.g))];
     const card = (t, i) => '<section class="card term"><div class="term-top"><div><h3>' + t.t + '</h3><span class="device">' + t.m + '</span></div>' +
-        (canSpeak ? '<button type="button" class="plain" data-say="' + i + '" title="Listen" aria-label="Listen to ' + t.t + '">🔊</button>' : '') +
+        '<button type="button" class="plain" data-say="' + i + '" title="Listen" aria-label="Listen to ' + t.t + '">🔊</button>' +
         (canRecord ? '<button type="button" class="plain" data-rec="' + i + '" title="Record yourself" aria-label="Record yourself: ' + t.t + '">🎤</button><button type="button" class="plain" data-play="' + i + '" title="Play your recording" aria-label="Play your recording: ' + t.t + '" hidden>▶</button>' : '') +
         '</div><p>' + t.d + '</p><p class="mic" role="status"></p></section>';
-    $('view').innerHTML = '<p>Read each term. Cover the meaning and say it in your own words.' + (canSpeak ? ' 🔊 = listen.' : '') + (canRecord ? ' 🎤 = record yourself.' : '') + '</p>' +
+    $('view').innerHTML = '<div class="how"><p>Read each term. Cover the meaning and say it in your own words. 🔊 = listen.' + (canRecord ? ' 🎤 = record yourself.' : '') + '</p><button type="button" class="plain" id="say-all">' + ALL + '</button></div>' +
         groups.map(g => '<h2 class="group">' + g + '</h2><div class="terms">' + TERMS.map((t, i) => t.g === g ? card(t, i) : '').join('') + '</div>').join('') +
         '<button type="button" id="to-match">Ready? Go to Match →</button>';
+    $('say-all').onclick = () => { if (playing && playing.all) stopSound(); else { stopRecording(); playTerm(-1, true); } };
     $('to-match').onclick = () => { open('match'); top0(); };
 }
 function stopRecording() { if (recorder && recorder.state === 'recording') recorder.stop(); }
 $('view').addEventListener('click', async e => {
     const b = e.target.closest('[data-say],[data-rec],[data-play]');
     if (!b) return;
-    if (b.dataset.say) { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(TERMS[b.dataset.say].t)); return; }
+    if (b.dataset.say) {
+        const i = +b.dataset.say, mine = playing && playing.i === i;
+        b.closest('.card').querySelector('.mic').textContent = '';
+        stopRecording();
+        if (mine) stopSound(); else playTerm(i, false);
+        return;
+    }
+    stopSound();
     if (b.dataset.play) { b.audio.play(); return; }
     const card = b.closest('.card'), note = card.querySelector('.mic'), play = card.querySelector('[data-play]');
     if (b.recording) { stopRecording(); return; }
