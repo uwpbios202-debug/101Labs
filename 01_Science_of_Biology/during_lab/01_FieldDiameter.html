@@ -578,6 +578,18 @@
         details.fd-copy-box { margin: 8px 0; padding: 0 12px; border: 1px solid #c9d1d8; border-radius: 8px; background: #fff; }
         details.fd-copy-box > summary { min-height: 44px; }
         details.fd-copy-box textarea { display: block; width: 100%; margin: 4px 0; font: inherit; font-size: .9rem; }
+        /* Lens colors (Stephen 12/18: 4x red, 10x yellow, 40x blue) */
+        .fd-red { background: #d32f2f; } .fd-yellow { background: #ffd100; } .fd-blue { background: #1e78d6; }
+        .fd-stripe { display: block; height: 10px; margin: 0 4px 6px; border: 1px solid #fff; border-radius: 5px; }
+        .fd-dot { display: inline-block; width: 16px; height: 16px; margin-right: 6px; border: 1px solid #54534A; border-radius: 50%; vertical-align: -2px; }
+        .fd-recall { display: grid; grid-template-columns: 16px 5.6rem auto 1fr; align-items: center; gap: 0 8px; margin: 6px 0 !important; text-align: left; }
+        .fd-recall.fd-store { grid-template-columns: minmax(0, 1fr) auto; }
+        .fd-recall > span { white-space: nowrap; } .fd-recall.fd-store > span:first-child { white-space: normal; }
+        .fd-recall .fd-dot { margin: 0; }
+        .fd-recall .fd-input { width: 60px; min-height: 44px; margin: 0; border: 2px solid #016836; background: #fff; text-align: center; font-size: 16px; }
+        .fd-mem-box { padding: 12px; }
+        @media (max-width: 350px) { .fd-recall { grid-template-columns: 16px 5.4rem auto 1fr; gap: 0 5px; } .fd-recall .fd-input { width: 46px; padding: 4px 2px; } }
+        #fd-mem-test { max-width: 440px; margin: 0 auto; }
     </style>
 <style>
 .bios-nav {
@@ -964,27 +976,30 @@
 
             <div id="fd-step-memorize" class="fd-card" style="display: none;">
                 <h2>Step 3: The "Big Three"</h2>
-                <p>You must memorize these three numbers. You will use them constantly in BIOS101.</p>
+                <p>You must memorize these: the color, the lens and the field diameter. You will use them constantly in BIOS101.</p>
 
                 <div id="fd-big3" style="display: flex; justify-content: space-around; flex-wrap: wrap; gap: 1rem; margin: 2rem 0;">
                     <div
                         style="background: #006938; color: white; padding: 2rem; border-radius: 8px; text-align: center; flex: 1; min-width: 150px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+                        <span class="fd-num fd-stripe fd-red"></span>
                         <h3>4x</h3>
                         <h1 style="font-size: 3rem; color: #fff; margin:0;"><span class="fd-num">5</span> <span style="font-size:1rem">mm</span></h1>
-                        <p style="margin:0;">Scanning</p>
+                        <p style="margin:0;"><b class="fd-num">Red lens</b><br>Scanning<span class="fd-num"><br>storage lens</span></p>
                     </div>
                     <div
                         style="background: #006938; color: white; padding: 2rem; border-radius: 8px; text-align: center; flex: 1; min-width: 150px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+                        <span class="fd-num fd-stripe fd-yellow"></span>
                         <h3>10x</h3>
                         <h1 style="font-size: 3rem; color: #fff; margin:0;"><span class="fd-num">2</span> <span style="font-size:1rem">mm</span></h1>
-                        <p style="margin:0;">Low Power</p>
+                        <p style="margin:0;"><b class="fd-num">Yellow lens</b><br>Low Power</p>
                     </div>
                     <div
                         style="background: #006938; color: white; padding: 2rem; border-radius: 8px; text-align: center; flex: 1; min-width: 150px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+                        <span class="fd-num fd-stripe fd-blue"></span>
                         <h3>40x</h3>
                         <h1 style="font-size: 3rem; color: #fff; margin:0;"><span class="fd-num">0.5</span> <span style="font-size:1rem">mm</span>
                         </h1>
-                        <p style="margin:0;">High Power</p>
+                        <p style="margin:0;"><b class="fd-num">Blue lens</b><br>High Power</p>
                     </div>
                 </div>
 
@@ -1006,26 +1021,20 @@ Choose examples that are intuitive size references for general audiences (e.g., 
                 </details>
 
                 <div
-                    style="background: var(--uwp-white-birch); padding: 1.5rem; text-align: center; border-radius: 8px; border: 1px solid var(--uwp-border);">
+                    class="fd-mem-box" style="background: var(--uwp-white-birch); text-align: center; border-radius: 8px; border: 1px solid var(--uwp-border);">
                     <h3>Spaced Repetition Check</h3>
-                    <p>Say the three numbers out loud. Then hide them and type them from memory.</p>
-                    <button type="button" class="fd-btn" id="fd-mem-hide">Hide the numbers</button>
+                    <p>Say them out loud. Then hide them and type them from memory.</p>
+                    <button type="button" class="fd-btn" id="fd-mem-hide">Hide the answers</button>
                     <div id="fd-mem-test" style="display: none;">
-                    <div
-                        style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; max-width: 320px; margin: 0 auto; align-items: center;">
-                        <label style="text-align:right;">4x Diameter:</label>
-                        <input type="number" class="fd-input" id="fd-mem-4" placeholder="mm">
-
-                        <label style="text-align:right;">10x Diameter:</label>
-                        <input type="number" class="fd-input" id="fd-mem-10" placeholder="mm">
-
-                        <label style="text-align:right;">40x Diameter:</label>
-                        <input type="number" class="fd-input" id="fd-mem-40" step="0.1" placeholder="mm">
+                        <p>For each color, type the lens (x) and its field diameter (mm).</p>
+                        <p class="fd-recall"><span class="fd-dot fd-red"></span><b>Red lens</b><span><input type="number" class="fd-input" id="fd-lens-4" data-recall aria-label="Red lens: magnification"> x</span><span><input type="number" class="fd-input" id="fd-mem-4" step="0.1" data-recall aria-label="Red lens: field diameter in mm"> mm</span></p>
+                        <p class="fd-recall"><span class="fd-dot fd-yellow"></span><b>Yellow lens</b><span><input type="number" class="fd-input" id="fd-lens-10" data-recall aria-label="Yellow lens: magnification"> x</span><span><input type="number" class="fd-input" id="fd-mem-10" step="0.1" data-recall aria-label="Yellow lens: field diameter in mm"> mm</span></p>
+                        <p class="fd-recall"><span class="fd-dot fd-blue"></span><b>Blue lens</b><span><input type="number" class="fd-input" id="fd-lens-40" data-recall aria-label="Blue lens: magnification"> x</span><span><input type="number" class="fd-input" id="fd-mem-40" step="0.1" data-recall aria-label="Blue lens: field diameter in mm"> mm</span></p>
+                        <p class="fd-recall fd-store"><span><b>Storage lens:</b> which lens must be in place when you store the microscope?</span> <span><input type="number" class="fd-input" id="fd-mem-store" data-recall aria-label="Storage lens: magnification"> x</span></p>
+                        <div id="fd-feedback-mem" class="fd-feedback-box" aria-live="polite"></div>
+                        <button class="fd-btn" onclick="fdCheckMemorization()">Check from memory</button>
+                        <button type="button" class="fd-btn fd-btn-secondary" id="fd-mem-show">Show the answers again</button>
                     </div>
-                    <button class="fd-btn" onclick="fdCheckMemorization()">Check from memory</button>
-                    <button type="button" class="fd-btn fd-btn-secondary" id="fd-mem-show">Show the numbers again</button>
-                    </div>
-                    <div id="fd-feedback-mem" class="fd-feedback-box"></div>
                 </div>
 
                 <div id="fd-slide-abbrev"
@@ -1340,6 +1349,13 @@ Choose examples that are intuitive size references for general audiences (e.g., 
                     <ul id="validation-list" style="margin: 0.5rem 0; padding-left: 1.5rem;"></ul>
                 </div>
 
+                <div class="fd-lpd">
+                    <h3>One more time, from memory</h3>
+                    <p class="fd-lpd-name">Type the lens (x) and its field diameter (mm).</p>
+                    <p class="fd-recall"><span class="fd-dot fd-red"></span><b>Red lens</b><span><input type="number" class="fd-input" id="fd-red-lens" data-recall aria-label="Red lens: magnification"> x</span><span><input type="number" class="fd-input" id="fd-red-size" step="0.1" data-recall aria-label="Red lens: field diameter in mm"> mm</span></p>
+                    <div id="fd-feedback-red" class="fd-feedback-box" aria-live="polite"></div>
+                    <button type="button" class="fd-btn" onclick="fdCheckRedLens()">Check the red lens</button>
+                </div>
                 <button id="fd-btn-complete" class="fd-btn" disabled>Complete Assignment</button>
                 <div id="fd-feedback-complete" class="fd-feedback-box"></div>
             </section>
@@ -1434,7 +1450,7 @@ Choose examples that are intuitive size references for general audiences (e.g., 
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             });
 
-            document.getElementById('fd-mem-hide').addEventListener('click', () => { fdMemHide(true); document.getElementById('fd-mem-4').focus(); });
+            document.getElementById('fd-mem-hide').addEventListener('click', () => { fdMemHide(true); document.getElementById('fd-lens-4').focus(); });
             document.getElementById('fd-mem-show').addEventListener('click', () => fdMemHide(false));
             ['fd-objective', 'fd-field', 'fd-count', 'fd-hydra-length'].forEach(id =>
                 document.getElementById(id).addEventListener('input', fdHydraChanged));
@@ -1563,17 +1579,28 @@ Choose examples that are intuitive size references for general audiences (e.g., 
             document.getElementById('fd-big3').setAttribute('aria-hidden', hide);
             document.getElementById('fd-mem-test').style.display = hide ? 'block' : 'none';
             document.getElementById('fd-mem-hide').style.display = hide ? 'none' : 'inline-block';
-            Object.values(fdMemIds).forEach(id => { document.getElementById(id).value = ''; });
+            document.querySelectorAll('#fd-mem-test [data-recall]').forEach(el => { el.value = ''; });
             fdSay('fd-feedback-mem', '', '');
         }
+        const FD_COLOR = { 4: 'red lens', 10: 'yellow lens', 40: 'blue lens' };
         function fdCheckMemorization() {
-            if (Object.values(fdMemIds).some(id => isNaN(fdNum(id)))) return fdSay('fd-feedback-mem', 'error', 'Type all three numbers.');
-            const wrong = Object.keys(fdMemIds).filter(lens => fdNum(fdMemIds[lens]) !== FD_BIG3[lens]);
+            const empty = [...document.querySelectorAll('#fd-mem-test [data-recall]')].find(el => el.value === '');
+            if (empty) { empty.focus(); return fdSay('fd-feedback-mem', 'error', 'Fill in every box.'); }
+            const wrong = Object.keys(fdMemIds).filter(lens => fdNum(fdMemIds[lens]) !== FD_BIG3[lens] || fdNum('fd-lens-' + lens) !== +lens).map(lens => FD_COLOR[lens]);
+            if (fdNum('fd-mem-store') !== 4) wrong.push('storage lens');
             if (wrong.length) return fdSay('fd-feedback-mem', 'error',
-                'Not yet: ' + wrong.map(l => l + 'X').join(' and ') + '. Try again, or tap "Show the numbers again."');
-            fdSay('fd-feedback-mem', 'success', 'All three from memory. Set an alarm for 24 hours from now and say them out loud again.');
+                'Not yet: ' + wrong.join(', ') + '. Try again, or tap "Show the answers again."');
+            fdSay('fd-feedback-mem', 'success', '✓ All from memory. Set an alarm for 24 hours from now and say them out loud again.');
             validationState.memorizationCorrect = true;
             document.getElementById('fd-btn-to-est').style.display = 'inline-block';
+        }
+
+        // One more recall at the end of Step 4. It does not block the Complete button.
+        function fdCheckRedLens() {
+            const lens = fdNum('fd-red-lens'), size = fdNum('fd-red-size'), fb = 'fd-feedback-red';
+            if (isNaN(lens) || isNaN(size)) return fdSay(fb, 'error', 'Fill in both boxes.');
+            if (lens !== 4 || size !== FD_BIG3[4]) return fdSay(fb, 'error', 'Not yet. Check the ' + [lens !== 4 && 'lens', size !== FD_BIG3[4] && 'field diameter'].filter(Boolean).join(' and the ') + '. Think back to Step 3.');
+            fdSay(fb, 'success', '✓ Yes, from memory.');
         }
 
         // Hydra length: field diameter ÷ how many fit across
@@ -1621,7 +1648,7 @@ Choose examples that are intuitive size references for general audiences (e.g., 
         const FD_SHOWN = ['fd-step-get-ruler', 'fd-step-seat-ruler', 'fd-step-align', 'fd-step-replace-ruler', 'fd-calc-input-10x', 'fd-section-40x',
             'fd-step-calculate', 'fd-step-memorize', 'fd-step-estimate', 'fd-btn-to-ruler', 'fd-btn-to-seat', 'fd-btn-to-align', 'fd-btn-to-mem', 'fd-btn-to-est'];
         const fdFields = () => [...document.querySelectorAll('.fd-container input, .fd-container select, .fd-container textarea:not([readonly])')]
-            .filter(el => !Object.values(fdMemIds).includes(el.id));
+            .filter(el => !el.hasAttribute('data-recall'));
         function fdSave() {
             try {
                 localStorage.setItem(FD_SAVE, JSON.stringify({
