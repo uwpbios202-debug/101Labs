@@ -1239,9 +1239,10 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
         }
 
         // ========== CONVERSION WORK: a train track popup with the student's own mm number (own-track.js) ==========
-        // mm to µm is Level 2: back to base (m) first. A long decimal is rounded to 4 digits so it fits the track.
+        // mm to µm is Level 2: back to base (m) first. The number is rounded to 3 decimal places at most (Stephen, 12/18).
         const typedMM = () => readNumber(document.getElementById('cellSizeMM').value.trim());
-        const trackValue = () => typedMM() > 0 ? String(+typedMM().toPrecision(4)) : '';
+        const round3 = x => Math.round((x + 1e-12) * 1000) / 1000 || +x.toPrecision(1);   // under 0.0005 mm: one digit, never 0
+        const trackValue = () => typedMM() > 0 ? String(round3(typedMM())) : '';
         const trackDone = () => !!appState.track && appState.track === trackValue();
         function showTrack() {
             say('trackFeedback', '', '');
@@ -1265,8 +1266,8 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
             if (!appState.measurementValid) return 'Your measurements changed. Go back to Step 2 and check them first.';
             if (isNaN(mmValue)) return 'Type the cell size in millimeters, like 0.0125 or 1.25 x 10^-2.';
             const right = appState.fieldDiameter / appState.cellCount;
-            // 5% leaves room for rounding
-            if (Math.abs(mmValue - right) <= 0.05 * right) return '';
+            // 5% leaves room for rounding; the size rounded to 3 decimal places is right too
+            if (Math.abs(mmValue - right) <= 0.05 * right || mmValue === round3(right)) return '';
             misses.mm++;
             return misses.mm === 1 ? '<strong>Not yet (mm).</strong> Divide the field diameter by the number of cells.'
                 : `<strong>Not yet (mm).</strong> Work out ${appState.fieldDiameter} ÷ ${appState.cellCount}.`;
@@ -1307,7 +1308,8 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
             const why = mmProblem(mmValue);
             if (why) return no(why);
             if (isNaN(umValue)) return no('The millimeters are right. Now type the size in micrometers.');
-            if (Math.abs(umValue - mmValue * 1000) > 0.05 * mmValue * 1000) return no('<strong>The millimeters are right. Check the micrometers.</strong><br>1 mm = 1000 μm. Micrometers are smaller, so the number gets bigger.');
+            // right for the typed mm, or for the rounded mm on the train track
+            if (![mmValue, round3(mmValue)].some(mm => Math.abs(umValue - mm * 1000) <= 0.05 * mm * 1000)) return no('<strong>The millimeters are right. Check the micrometers.</strong><br>1 mm = 1000 μm. Micrometers are smaller, so the number gets bigger.');
             if (!trackDone()) return no('Both sizes are right. Now show your conversion work: tap Train Track, above the micrometers.');
 
             appState.calculationCorrect = true;
@@ -1322,7 +1324,7 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
 
             // Update results summary in analysis section
             document.getElementById('displayResults').innerHTML = `
-                <strong>${mmValue.toFixed(4)} mm</strong> = <strong>${umValue.toFixed(2)} μm</strong>
+                <strong>${round3(mmValue)} mm</strong> = <strong>${+umValue.toFixed(3)} μm</strong>
             `;
 
             document.getElementById('proceedToAnalysis').style.display = 'inline-block';
@@ -1461,7 +1463,7 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
                 unlockSection('analysis');
                 if (appState.cellSizeMM && appState.cellSizeUM) {
                     document.getElementById('displayResults').innerHTML = `
-                        <strong>${appState.cellSizeMM.toFixed(4)} mm</strong> = <strong>${appState.cellSizeUM.toFixed(2)} μm</strong>
+                        <strong>${round3(appState.cellSizeMM)} mm</strong> = <strong>${+appState.cellSizeUM.toFixed(3)} μm</strong>
                     `;
                 }
             }
