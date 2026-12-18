@@ -1,0 +1,58 @@
+/* The three Pseudoscience exercises (Astrology, Emily Rosa, Crystal Healing). Load after question-page.css. */
+main .card { max-width: none; margin: 0 0 6px; padding: 6px 12px; }
+.card > .story, .card > .ask { margin: 2px 0; } .card > .story { padding: 4px 12px; } .card > ul:last-child, .card > p:last-child { margin-bottom: 0; } .card > h3:first-child { margin-top: 0; }
+.steps { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; margin-bottom: 8px; }
+main .steps button { min-width: 0; padding: 0; background: rgba(0,0,0,.22); color: #fff; border-color: rgba(255,255,255,.35); }
+main .steps button.done { background: #1e7a42; }
+main .steps button[aria-current] { background: #FFD100; color: #01311a; border-color: #FFD100; }
+main .steps button:disabled { opacity: .55; cursor: default; }
+.step > h2 { margin: 0 0 6px; color: #FFD100; }
+.goal { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-bottom: 8px; }
+.goal span { flex: none; max-width: 100%; }
+main textarea { field-sizing: content; width: 100%; min-height: 44px; padding: 8px 10px; border: 1px solid #fff; border-radius: 8px; background: #fff; color: #212721; font: inherit; font-weight: 400; }
+main textarea { display: block; resize: vertical; }
+main textarea:not([rows]) { min-height: 70px; }
+.goal textarea { flex: 1 1 280px; width: auto; min-width: 0; }
+main textarea:focus-visible, main summary:focus-visible { outline: 3px solid #FFD100; outline-offset: 2px; }
+::placeholder { color: #5c645e; }
+main ul { margin: 0 0 6px; padding-left: 20px; } main ol { margin: 0 0 6px; }
+.story h4, .more h4 { margin: 6px 0 2px; color: #FFD100; font-size: 1rem; }
+.story h3:first-child { margin-top: 0; }
+.box { margin: 0 0 6px; padding: 6px 10px; border-radius: 8px; background: rgba(0,0,0,.25); }
+.box > :last-child, .ask > :last-child { margin-bottom: 0; }
+.ask h3 { margin: 0 0 8px; color: #fff; font-size: 1.08rem; line-height: 1.3; }
+.ask + .ask { margin-top: 10px; }
+main .option { margin-bottom: 6px; }
+main .option b { margin-right: 6px; color: #FFD100; }
+main .option[aria-pressed="true"]::before { content: none; }
+main .option.right::before { content: "✓ "; } main .option.wrong::before { content: "✗ "; }
+.feedback mark { background: none; color: inherit; font-weight: 700; } mark { background: none; color: #FFD100; font-weight: 700; }
+.more { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 8px; margin-bottom: 8px; align-items: start; }
+main details { padding: 0 12px; border: 1px solid rgba(255,255,255,.14); border-radius: 12px; background: rgba(0,0,0,.22); }
+main details[open] { padding-bottom: 6px; } details > :last-child { margin-bottom: 0; }
+main summary { min-height: 44px; padding: 10px 0; color: #FFD100; font-weight: 700; line-height: 1.35; cursor: pointer; }
+details p { margin-bottom: 6px; } details > p + textarea { margin-bottom: 6px; }
+.bars { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-items: center; margin: 0 0 8px; font-size: .95rem; }
+.bars i { display: block; height: 26px; border-radius: 0 4px 4px 0; background: #FFD100; } .bars i.chance { background: #9fc9b0; }
+.bars div { display: flex; align-items: center; gap: 8px; }
+table { width: 100%; margin: 0 0 8px; border-collapse: collapse; font-size: .93rem; }
+th, td { padding: 6px 8px; border-bottom: 1px solid rgba(255,255,255,.25); text-align: left; vertical-align: top; } th { color: #FFD100; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 6px; font-size: .88rem; } .chips span { padding: 2px 8px; border-radius: 8px; background: rgba(255,255,255,.12); }
+.note { color: #cfe6d7; font-size: .9rem; }
+.nav { align-items: center; } .nav p { margin: 0 0 0 auto; color: #cfe6d7; font-size: .9rem; text-align: right; } .nav p + button, .nav [data-go=next] { flex: none; }
+.nav p:empty { display: block; }
+.lessons { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 8px; } main .lessons .card { margin: 0; }
+main .go { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 16px; border-radius: 10px; background: #FFD100; color: #01311a; text-decoration: none; }
+.done-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-top: 8px; }
+@media (min-width: 900px) {
+  .pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 18px; align-items: start; }
+  .pair.even { grid-template-columns: 1fr 1fr; } .pair .ask + .ask { margin-top: 0; }
+}
+/* Five boxes: three, then two that fill the row (a table gets the wider one) */
+@media (min-width: 1000px) {
+  .more:has(> :nth-child(5)) { grid-template-columns: repeat(6, 1fr); } .more:has(> :nth-child(5)) > * { grid-column: span 2; }
+  .more > :nth-child(4), .more > :nth-child(5) { grid-column: span 3 !important; } .more > :has(table) { grid-column: span 4 !important; } .more > :has(table) + * { grid-column: span 2 !important; }
+}
+@media (max-width: 600px) {
+  thead { display: none; } tr { display: block; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,.25); } td { display: block; padding: 1px 0; border: 0; } td::before { content: attr(data-l) ": "; color: #FFD100; font-weight: 700; }
+}
