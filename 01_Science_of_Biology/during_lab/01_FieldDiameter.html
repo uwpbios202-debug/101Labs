@@ -465,6 +465,7 @@
         .fov-pick button { min-height: 44px; padding: 0 12px; border: 2px solid #016836; border-radius: 8px; background: #fff; color: #016836; font: 700 .95rem system-ui, sans-serif; cursor: pointer; }
         .fov-pick button.no { border-color: #c0392b; color: #c0392b; background: #fdf0ee; }
         .fov-pick button.yes { background: #016836; color: #fff; }
+        .fov-ask .fov-key { font-weight: 400; }
         .fov-say { margin: 4px 0 0; font-size: .9rem; line-height: 1.35; min-height: 1.2em; }
         .fov-say.no { color: #c0392b; } .fov-say.yes { color: #016836; font-weight: 700; }
         .fov-t { font: 700 22px system-ui, sans-serif; }
@@ -725,7 +726,7 @@
                     </li>
                 </ol>
 
-                <button id="fd-btn-to-ruler" class="fd-btn" disabled>Next: Get Ruler Slide</button>
+                <button id="fd-btn-to-ruler" class="fd-btn" disabled>Next: Step 1A, Get the Ruler Slide</button>
             </section>
 
             <section id="fd-step-get-ruler" class="fd-card" style="display: none;" aria-label="Retrieve ruler slide">
@@ -738,7 +739,7 @@
                     <label><input type="checkbox" class="fd-check" />Place the millimeter ruler on the microscope
                         stage.</label>
                 </li>
-                <button class="fd-btn" id="fd-btn-to-seat">Next: Seat the Ruler Slide</button>
+                <button class="fd-btn" id="fd-btn-to-seat">Next: Step 1B, Seat the Ruler Slide</button>
             </section>
 
             <section id="fd-step-seat-ruler" class="fd-card" style="display: none;" aria-label="Seat the ruler slide">
@@ -753,7 +754,7 @@
                             ruler over the condenser lens.</label>
                     </li>
                 </ol>
-                <button id="fd-btn-to-align" class="fd-btn" disabled>Next: Align the Field</button>
+                <button id="fd-btn-to-align" class="fd-btn" disabled>Next: Step 1C, Align the Field</button>
             </section>
 
             <section id="fd-step-align" class="fd-card" style="display: none;"
@@ -784,12 +785,14 @@
                         <g class="fov-s1"><path d="M25 70 V132" stroke="#c0392b" stroke-width="3" marker-end="url(#fov-arrow)"/>
                             <defs><marker id="fov-arrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 0 L5 10 z" fill="#c0392b"/></marker></defs>
                             <text x="30" y="96" class="fov-t" fill="#c0392b">left side</text></g>
+                        <g class="fov-s2" id="fov-one"><path d="M25 204 V214 H89.1 V204" fill="none" stroke="#c0392b" stroke-width="3"/>
+                            <text x="66" y="238" text-anchor="middle" class="fov-t" fill="#c0392b">1 mm</text></g>
                         <g class="fov-s3"><rect x="100" y="250" width="140" height="44" rx="8" fill="#fff3b0" stroke="#d4a017" stroke-width="2"/>
                             <text x="170" y="279" text-anchor="middle" class="fov-big">→ 5 mm</text></g>
                     </svg>
                     <figcaption id="fov-cap" aria-live="polite"></figcaption>
                     <div class="fov-move" id="fov-move"><div class="fov-knobs" role="group" aria-label="Move the slide"><span>move slide</span><button type="button" id="fov-left" aria-label="Move the slide left">◀</button><button type="button" id="fov-right" aria-label="Move the slide right">▶</button><button type="button" id="fov-up" aria-label="Move the slide up">▲</button><button type="button" id="fov-down" aria-label="Move the slide down">▼</button></div><p class="fov-tip">In the microscope, the view moves the opposite way to the slide.</p><ul class="fov-checks" aria-live="polite"><li id="fov-oky"><b>○ </b>Across the center (the diameter)</li><li id="fov-okx"><b>○ </b>A black millimeter line on the left side</li></ul></div>
-                    <div class="fov-ask" id="fov-ask"><p>How many white widths do you see?</p><div class="fov-pick" role="group" aria-label="How many white widths"><button type="button" data-a="3">3</button><button type="button" data-a="4">4</button><button type="button" data-a="4p">4 and a part</button><button type="button" data-a="5">5</button></div><p class="fov-say" id="fov-say" aria-live="polite"></p></div>
+                    <div class="fov-ask" id="fov-ask"><p class="fov-key"><b>1 white millimeter width</b> = from one long black line to the next = <b>1 mm</b>. The short lines mark half a millimeter.</p><p>How many white millimeter widths do you count across the field?</p><div class="fov-pick" role="group" aria-label="How many white millimeter widths"><button type="button" data-a="3">3</button><button type="button" data-a="4">4</button><button type="button" data-a="4p">4 and a part</button><button type="button" data-a="5">5</button></div><p class="fov-say" id="fov-say" aria-live="polite"></p></div>
                     <div class="fov-nav"><button type="button" class="fd-btn fd-btn-secondary" id="fov-back">← Back</button><button type="button" class="fd-btn" id="fov-next">Next →</button></div>
                 </figure>
                 <form aria-label="Record 4X field diameter" onsubmit="return false">
@@ -801,8 +804,8 @@
                             <li><label for="fd-lpd-actual">Type your actual measurement, to 0.1 mm.</label> <span><input id="fd-lpd-actual" class="fd-input" type="number" step="0.1" min="0.1" inputmode="decimal" /> mm</span></li>
                             <li><label for="fd-lpd-rounded">Round it <em>up</em> to the nearest whole number. It is easier to remember.</label> <span><input id="fd-lpd-rounded" class="fd-input" type="number" step="1" min="1" inputmode="numeric" /> mm</span></li>
                         </ol>
-                        <button type="button" class="fd-btn" onclick="fdConfirmLPD()">Check my LPD</button>
                         <div id="fd-feedback-lpd" class="fd-feedback-box" aria-live="polite"></div>
+                        <button type="button" class="fd-btn" onclick="fdConfirmLPD()">Check my LPD</button>
                     </div>
                 </form>
             </section>
@@ -811,7 +814,7 @@
                 <h2 class="fd-section-title">Step 1D: Replace the Ruler Slide</h2>
                 <p>Return the ruler slide to its tray. You will now calculate the field diameters for higher
                     magnifications using the formula.</p>
-                <button id="fd-btn-to-calc" class="fd-btn">Proceed to Step 2</button>
+                <button id="fd-btn-to-calc" class="fd-btn">Next: Step 2, Calculate</button>
             </section>
 
             <section class="fd-card" aria-label="Help and notes">
@@ -956,7 +959,7 @@
                     <div id="fd-feedback-math-40x" class="fd-feedback-box"></div>
                 </div>
 
-                <button id="fd-btn-to-mem" class="fd-btn" style="display: none;">Next: Memorization</button>
+                <button id="fd-btn-to-mem" class="fd-btn" style="display: none;">Next: Step 3, Memorize</button>
             </div>
 
             <div id="fd-step-memorize" class="fd-card" style="display: none;">
@@ -1109,8 +1112,7 @@ Choose examples that are intuitive size references for general audiences (e.g., 
                         </p>
                     </div>
                 </div>
-                <button id="fd-btn-to-est" class="fd-btn" style="display: none; margin-top: 2rem; width: 100%;">Next:
-                    Estimation</button>
+                <button id="fd-btn-to-est" class="fd-btn" style="display: none; margin-top: 2rem; width: 100%;">Next: Step 4, Estimate</button>
             </div>
 
             <section id="fd-step-estimate" class="fd-card" style="display: none;" aria-label="Estimate specimen size">
@@ -1493,10 +1495,10 @@ Choose examples that are intuitive size references for general audiences (e.g., 
             window.fdLPDActual = actual;
             window.fdLPDRounded = rounded;
             validationState.lpdRecorded = true;
-            fdSay('fd-feedback-lpd', 'success', 'LPD recorded. Use the rounded number in Step 2.');
+            fdSay('fd-feedback-lpd', 'success', `✓ LPD recorded: ${rounded} mm. You will use it in Step 2.`);
 
             const confirmBtn = document.querySelector('button[onclick="fdConfirmLPD()"]');
-            confirmBtn.textContent = 'Next: Replace the Ruler Slide';
+            confirmBtn.textContent = 'Next: Step 1D, Replace the Ruler Slide';
             confirmBtn.onclick = function() {
                 document.getElementById('fd-step-replace-ruler').style.display = 'block';
                 document.getElementById('fd-step-align').style.display = 'none';
@@ -1750,7 +1752,7 @@ Choose examples that are intuitive size references for general audiences (e.g., 
             for (k = 0; k < 4; k++) { var t = document.createElementNS(NS, 'text'); t.setAttribute('x', X0 + M * (k + .5)); t.setAttribute('y', 177); t.setAttribute('text-anchor', 'middle'); t.setAttribute('class', 'fov-n'); t.textContent = k + 1; count.appendChild(t); }
             var pt = document.createElementNS(NS, 'text'); pt.setAttribute('x', X0 + M * 4.3); pt.setAttribute('y', 175); pt.setAttribute('text-anchor', 'middle'); pt.setAttribute('class', 'fov-part'); pt.textContent = 'part'; count.appendChild(pt);
             var CAP = [
-                '<b class="k">1 of 3 · Line up</b>Move the slide until a black millimeter line is lined up with the left side of the field of view,',
+                '<b class="k">1 of 3 · Line up</b>This is a piece of millimeter ruler. Move the slide until a black millimeter line is lined up with the left side of the field of view,',
                 '<b class="k">2 of 3 · Count</b>then count the white millimeter widths across the diameter of the field.',
                 '<b class="k">3 of 3 · Round up ⭐</b>4 mm and a little over ½ mm round up to 5 mm.'
             ];
@@ -1787,16 +1789,16 @@ Choose examples that are intuitive size references for general audiences (e.g., 
             slide.addEventListener('pointerup', drop); slide.addEventListener('pointercancel', drop);
             check(0, 0);
             var solved = false, say = document.getElementById('fov-say');
-            var HINT = { '3': 'Count again, starting at the black line on the left.',
-                         '4': 'Look at the right edge: part of one more white width shows.',
-                         '5': 'Look at the right edge: the 5th white width is not full.' };
+            var HINT = { '3': 'Count again. Start at the black line on the left. Count from one long line to the next.',
+                         '4': 'Look at the right edge: part of one more white millimeter width shows.',
+                         '5': 'Look at the right edge: the 5th white millimeter width is not full.' };
             document.querySelectorAll('#fov-ask .fov-pick button').forEach(function (b) {
                 b.addEventListener('click', function () {
                     if (solved) return;
                     var a = b.getAttribute('data-a');
                     if (a === '4p') {
                         solved = true; b.className = 'yes'; fig.classList.add('fov-solved');
-                        say.className = 'fov-say yes'; say.textContent = '✓ Yes: 4 white widths and part of a 5th.';
+                        say.className = 'fov-say yes'; say.textContent = '✓ Yes: 4 white millimeter widths and part of a 5th.';
                     } else { b.className = 'no'; say.className = 'fov-say no'; say.textContent = HINT[a]; }
                     show();
                 });
