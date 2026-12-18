@@ -1649,10 +1649,23 @@ Choose examples that are intuitive size references for general audiences (e.g., 
             'fd-step-calculate', 'fd-step-memorize', 'fd-step-estimate', 'fd-btn-to-ruler', 'fd-btn-to-seat', 'fd-btn-to-align', 'fd-btn-to-mem', 'fd-btn-to-est'];
         const fdFields = () => [...document.querySelectorAll('.fd-container input, .fd-container select, .fd-container textarea:not([readonly])')]
             .filter(el => !el.hasAttribute('data-recall'));
+        // Each box is saved under its own name (boxes with no id: their number among the boxes with no id), so moving a box never mixes up saved work
+        const fdNamed = () => { let n = 0; return fdFields().map(el => [el.id || 'box' + n++, el]); };
+        // Saves from before 12/18 are a plain list in page order. Before that morning the Copilot box came just ahead of the formula boxes.
+        function fdFromList(list) {
+            const names = fdNamed().map(x => x[0]), formula = /^(LPD|LPM|HPM)$/;
+            if (list.length !== names.length) return null;
+            const at = names.indexOf('fd-f1-lpd'), here = list[at];
+            if (formula.test(list[at + 3]) || (here && !formula.test(here))) {
+                names.splice(names.indexOf('fd-copilot-text'), 1);
+                names.splice(at, 0, 'fd-copilot-text');
+            }
+            return Object.fromEntries(names.map((k, i) => [k, list[i]]));
+        }
         function fdSave() {
             try {
                 localStorage.setItem(FD_SAVE, JSON.stringify({
-                    fields: fdFields().map(el => el.type === 'checkbox' ? el.checked : el.value),
+                    fields: Object.fromEntries(fdNamed().map(([k, el]) => [k, el.type === 'checkbox' ? el.checked : el.value])),
                     shown: FD_SHOWN.map(id => document.getElementById(id).style.display),
                     page2: document.getElementById('page1').classList.contains('fd-page-hidden'),
                     state: validationState
@@ -1662,9 +1675,9 @@ Choose examples that are intuitive size references for general audiences (e.g., 
         function fdRestore() {
             let d = null;
             try { d = JSON.parse(localStorage.getItem(FD_SAVE)); } catch (e) { }
-            const fields = fdFields();
-            if (!d || !d.fields || d.fields.length !== fields.length) return;
-            fields.forEach((el, i) => { if (el.type === 'checkbox') el.checked = d.fields[i]; else el.value = d.fields[i]; });
+            const saved = d && d.fields && (Array.isArray(d.fields) ? fdFromList(d.fields) : d.fields);
+            if (!saved || !d.shown || !d.state) return;
+            fdNamed().forEach(([k, el]) => { if (!(k in saved)) return; if (el.type === 'checkbox') el.checked = saved[k]; else el.value = saved[k]; });
             FD_SHOWN.forEach((id, i) => { document.getElementById(id).style.display = d.shown[i]; });
             document.getElementById('page1').classList.toggle('fd-page-hidden', d.page2);
             document.getElementById('page2').classList.toggle('fd-page-hidden', !d.page2);
