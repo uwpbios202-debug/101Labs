@@ -1,5 +1,5 @@
 /* BIOS101 Metric Conversion (metric/ page, "Metric Path" in code): one front door for metric conversion, used in every lab.
-   - metric/index.html has <main id="metric-path">: the 6 steps, check marks and one "Your next step" button.
+   - metric/index.html has <main id="metric-path">: the 6 steps, check marks and the next step highlighted.
    - Each of the 6 metric pages loads this file too: a slim strip at the top ("← Metric Conversion · Level 1 · step 3 of 6")
      and one at the bottom ("✓ Done. Next: ... →" or "I finished this").
    - Check marks come from what the pages already save on this device (and, when signed in, from the account).
@@ -54,18 +54,15 @@
   /* ---------- the Metric Path page ---------- */
   function pathPage(root) {
     function draw() {
-      var nx = nextStep(), doneReq = REQUIRED.filter(isDone).length, i = nx ? STEPS.indexOf(nx) : -1;
-      var head = nx
-        ? '<p class="label">Your next step' + (nx.optional ? ' · optional' : '') + '</p><h2>' + (i + 1) + '. ' + esc(nx.name) + '</h2>' +
-          '<p>' + esc(nx.what.replace(/\.$/, '')) + ' · ' + esc(nx.size.charAt(0).toUpperCase() + nx.size.slice(1)) + ' · Done when: ' + esc(nx.goal) + '</p>' +
-          '<a class="go" href="' + nx.page + '">' + (doneReq || i ? 'Continue' : 'Start') + ' →</a>'
-        : '<p class="label">✓ All 6 steps</p><h2>You finished Metric Conversion.</h2><p>Come back any time to practice.</p>';
+      var nx = nextStep(), doneReq = REQUIRED.filter(isDone).length;
+      // no card for the next step: its row is highlighted and says Start (Stephen, 12/18)
+      var finished = nx ? '' : '<section class="next"><p class="label">✓ All 6 steps</p><h2>You finished Metric Conversion.</h2><p>Come back any time to practice.</p></section>';
       function row(s) {
         var n = STEPS.indexOf(s) + 1, d = isDone(s), a = auto(s), st = progressText(s);
         return '<li' + (s === nx ? ' class="now"' : '') + '>' +
           (a ? '<span class="check" aria-hidden="true" data-n="' + n + '" data-done="' + d + '"></span>'
              : '<button type="button" class="check" data-n="' + n + '" data-mark="' + s.id + '" aria-pressed="' + d + '" aria-label="' + esc(s.name) + (d ? ': done' : ': mark done') + '"></button>') +
-          '<a href="' + s.page + '"><span><b>' + esc(s.name) + '</b><small>' + esc(s.why) + '</small></span><span class="state' + (d ? ' done' : '') + '">' + esc(st ? st.replace(' right', '') : s.size) + '</span></a></li>';
+          '<a href="' + s.page + '"><span><b>' + esc(s.name) + '</b><small>' + esc(s.why) + '</small></span><span class="state' + (d ? ' done' : '') + '">' + esc(st ? st.replace(' right', '') : s.size) + (s === nx ? ' <em>' + (s.count && s.count() ? 'Continue' : 'Start') + ' →</em>' : '') + '</span></a></li>';
       }
       var groups = [], seen = {};
       STEPS.forEach(function (s) { if (!seen[s.group]) { seen[s.group] = []; groups.push(s.group); } seen[s.group].push(s); });
@@ -74,7 +71,7 @@
       root.innerHTML = '<p class="kicker">Used in every lab</p><h1>Metric Conversion</h1>' +
         '<div class="bar" aria-hidden="true"><i style="width:' + Math.round(100 * doneReq / REQUIRED.length) + '%"></i></div>' +
         '<p class="muted">' + doneReq + ' of ' + REQUIRED.length + ' required steps done</p>' +
-        '<section class="next" aria-live="polite">' + head + '</section>' +
+        finished +
         groups.map(function (g) {
           return (g === 'Advanced' ? '<p class="sub go-further">Go further <span>· optional, after Level 2</span></p>' : '') +
             '<p class="sub">' + esc(g) + ' <span>· ' + NOTE[g] + '</span></p><ol class="steps" start="' + (STEPS.indexOf(seen[g][0]) + 1) + '">' + seen[g].map(row).join('') + '</ol>' +
