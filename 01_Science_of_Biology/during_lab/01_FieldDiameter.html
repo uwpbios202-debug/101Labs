@@ -511,7 +511,6 @@
         .fd-btn { margin-top: 6px; padding: 6px 14px; }
         .fd-muted { font-size: .85rem; margin: 4px 0; }
         .fd-feedback-box { margin: 6px 0 !important; padding: 6px 10px !important; }
-        .fd-top { margin-bottom: 6px; }
         @media (max-width: 560px) {
             .fd-container { padding: 6px 8px; }
             .fd-card { padding: 8px 10px; }
@@ -546,6 +545,26 @@
             .fov-steps { grid-template-columns: 1fr; }
             .fov-steps svg { grid-row: auto; width: 100%; max-width: 300px; height: auto; margin: 0 auto; }
             .fov-steps figcaption { align-self: auto; }
+        }
+
+        /* ===== Title and Start over share one line; less empty space (Stephen 12/18) ===== */
+        .fd-top { flex-wrap: nowrap; justify-content: space-between; gap: 12px; margin: 0; }
+        .fd-top .fd-btn { flex: none; white-space: nowrap; }
+        .fd-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 14px; min-width: 0; }
+        .fd-title h1 { margin: 0; }
+        .fd-title p { margin: 0; color: #016836; font-weight: 600; font-size: .95rem; line-height: 1.3; }
+        .fd-progress { margin: 0 0 4px; padding: 4px 0; }
+        .fd-card { margin-bottom: 8px; }
+        #page1 > .learning-goal { padding-top: 8px; padding-bottom: 8px; }
+        #page1 > .learning-goal h2, #page1 > .learning-goal h2 + p { display: inline; }
+        #page1 > .learning-goal h2 { margin-right: 6px; }
+        #fd-safety { margin: 2px 0; padding-left: 1.2rem; }
+        #fd-step-precheck .fd-step > label { min-height: 44px; }
+        @media (min-width: 760px) {
+            .fd-container { max-width: 1200px; }
+            #fd-safety { display: flex; flex-wrap: wrap; gap: 0 2.2rem; }
+            #fd-step-precheck ol { columns: 2; column-gap: 24px; }
+            #fd-step-precheck .fd-step { break-inside: avoid; }
         }
     </style>
 <style>
@@ -646,15 +665,12 @@
     <div class="fd-container">
         <a href="#main" class="sr-only" style="position:absolute; left:-9999px;">Skip to content</a>
 
-        <div class="fd-top">
+        <header class="fd-top">
+            <div class="fd-title">
+                <h1>Measure &amp; Master</h1>
+                <p>Use low-power measurement to calculate high-power estimates.</p>
+            </div>
             <button type="button" class="fd-btn fd-btn-secondary" id="fd-start-over">Start over</button>
-        </div>
-
-        <header class="fd-header" role="banner">
-            <h1>Measure & Master</h1>
-            <p class="fd-subtitle" style="color: var(--uwp-green); font-weight: 600;">
-                Use low-power measurement to calculate high-power estimates.
-            </p>
         </header>
 
         <main id="page1" class="fd-page">
@@ -667,12 +683,12 @@
 
             <section id="fd-step-precheck" class="fd-card" aria-label="Pre-use technical checks">
                 <h2 class="fd-section-title">Step 0: Technical Checks</h2>
-                <ul id="fd-safety" style="margin: 4px 0 8px; padding-left: 1.2rem;">
+                <ul id="fd-safety">
                     <li>Carry microscope upright with two hands</li>
                     <li>Clean ocular &amp; objectives with lens paper</li>
                     <li>Adjust iris diaphragm for contrast</li>
                 </ul>
-                <p class="fd-muted" style="margin-bottom: 1.5rem;">Confirm these steps (by checking the box) before
+                <p class="fd-muted">Confirm these steps (by checking the box) before
                     getting the slide.</p>
 
                 <ol style="list-style: none; padding: 0;">
