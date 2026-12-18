@@ -417,6 +417,7 @@
         }
 
         @media print {
+            textarea { field-sizing: content; }   /* a long answer prints whole */
 
             header,
             nav,
@@ -1040,16 +1041,16 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
 
             // Measurement
             document.getElementById('checkMeasurements').addEventListener('click', checkMeasurements);
-            document.getElementById('proceedToCalculation').addEventListener('click', () => unlockSection('calculation'));
+            document.getElementById('proceedToCalculation').addEventListener('click', () => { unlockSection('calculation'); saveState(); });
 
             // Calculation
             document.getElementById('checkEquation').addEventListener('click', checkEquation);
             document.getElementById('checkCalculation').addEventListener('click', checkCalculation);
-            document.getElementById('proceedToAnalysis').addEventListener('click', () => unlockSection('analysis'));
+            document.getElementById('proceedToAnalysis').addEventListener('click', () => { unlockSection('analysis'); saveState(); });
 
             // Analysis
             document.getElementById('checkAnalysis').addEventListener('click', checkAnalysis);
-            document.getElementById('proceedToWrapup').addEventListener('click', () => unlockSection('wrap-up'));
+            document.getElementById('proceedToWrapup').addEventListener('click', () => { unlockSection('wrap-up'); saveState(); });
 
             document.getElementById('startOver').addEventListener('click', startOver);
             // A changed number must be checked again
@@ -1350,11 +1351,13 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
         }
 
         // ========== DATA PERSISTENCE ==========
+        const STEPS = ['observation', 'measurement', 'calculation', 'analysis', 'wrap-up'];
         function saveState() {
             if (clearing) return;
             const state = {
                 appState: appState,
                 inputs: {},
+                open: STEPS.filter(id => !document.getElementById(id).classList.contains('locked-section')).length,
                 canvasData: canvas.toDataURL()
             };
 
@@ -1395,6 +1398,12 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
 
                 updateProgress();
                 updateUIBasedOnState();
+                // a step that was open stays open, and so does every step before it, even when a changed number must be checked again
+                const last = Math.max(state.open || 0, ...STEPS.map((id, i) => document.getElementById(id).classList.contains('locked-section') ? 0 : i + 1));
+                STEPS.slice(0, last).forEach(id => {
+                    if (id === 'observation' && document.getElementById(id).classList.contains('locked-section')) { document.getElementById(id).classList.remove('locked-section'); initializeCanvas(); }
+                    document.getElementById(id).classList.remove('locked-section');
+                });
             } catch (error) {
                 console.error('Error loading saved state:', error);
             }
@@ -1424,7 +1433,7 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
                 document.getElementById('proceedToWrapup').style.display = 'inline-block';
                 unlockSection('wrap-up');
             }
-            if (appState.labComplete) {
+            if (appState.analysisComplete) {
                 document.getElementById('completionBadge').style.display = 'block';
             }
         }
