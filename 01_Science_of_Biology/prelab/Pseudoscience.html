@@ -1,435 +1,33 @@
 ﻿<!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pseudoscience Investigation Hub</title>
-    <style>
-        /* UWP & OVERVIEW.HTML COMPATIBLE VARIABLES */
-        :root {
-            --primary: #00693C;   /* UWP Ranger Green */
-            --dark-green: #004d2c;
-            --secondary: #10b981;
-            --accent: #f59e0b;
-            --dark: #1e293b;
-            --light: #f8fafc;
-            --shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            line-height: 1.6;
-            color: #333;
-            background-color: #f9f9f9;
-            min-height: 100vh;
-            padding-bottom: 3rem;
-        }
-
-        /* --- NEW HEADER STYLE (Matched to oerview.html) --- */
-        header {
-            /* Matches oerview.html gradient style but using UWP #00693C */
-            background: linear-gradient(135deg, var(--primary), var(--dark-green));
-            color: white;
-            padding: 1rem;
-            box-shadow: var(--shadow);
-            margin-bottom: 2rem;
-        }
-
-        .header-container {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-
-        .back-link {
-            color: white;
-            text-decoration: none;
-            font-size: 0.9rem;
-            flex: 1;
-            text-align: left;
-            transition: opacity 0.2s;
-            font-weight: 600;
-        }
-
-        .back-link:hover {
-            opacity: 0.8;
-            text-decoration: underline;
-        }
-
-        header h1 {
-            margin: 0;
-            font-size: 1.4rem;
-            flex: 2;
-            text-align: center;
-            color: white;
-            font-weight: 700;
-        }
-
-        .spacer {
-            flex: 1; /* Balances the back-link so title stays centered */
-        }
-
-        .header-subtitle {
-            font-size: 0.85rem;
-            opacity: 0.9;
-            margin-top: 0.3rem;
-            text-align: center;
-            color: #e0e7ff;
-        }
-
-        /* --- MAIN LAYOUT --- */
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 0 20px;
-        }
-
-        /* Landing Page Styles */
-        .landing-page {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-        }
-
-        /* Subtitle appearing below header in main body */
-        .page-intro {
-            font-size: 1.1em;
-            color: #555;
-            margin-bottom: 40px;
-            max-width: 800px;
-            text-align: center;
-            font-style: italic;
-        }
-
-        /* Exercise Cards Grid */
-        .exercises-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-            gap: 30px;
-            width: 100%;
-            margin-bottom: 40px;
-        }
-
-        .exercise-card {
-            background: white;
-            border-radius: 12px;
-            padding: 30px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-            cursor: pointer;
-            transition: all 0.3s ease;
-            text-decoration: none;
-            display: flex;
-            flex-direction: column;
-            animation: fadeInUp 0.8s ease-out;
-            border-top: 5px solid var(--primary); 
-        }
-
-        .exercise-card:hover {
-            transform: translateY(-8px);
-            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.12);
-        }
-
-        .card-icon {
-            font-size: 3em;
-            margin-bottom: 15px;
-        }
-
-        .card-number {
-            display: inline-block;
-            background: #f0f0f0;
-            padding: 5px 12px;
-            border-radius: 20px;
-            font-size: 0.85em;
-            color: #555;
-            margin-bottom: 10px;
-            align-self: flex-start;
-        }
-
-        .exercise-card h3 {
-            font-size: 1.5em;
-            margin-bottom: 12px;
-            color: #000000;
-            text-align: left;
-        }
-
-        .exercise-card p {
-            color: #444;
-            margin-bottom: 15px;
-            font-size: 0.95em;
-            text-align: left;
-            flex-grow: 1;
-        }
-
-        .learning-objective {
-            background: #f9f9f9;
-            padding: 12px;
-            border-left: 3px solid #ccc;
-            margin: 15px 0;
-            text-align: left;
-            font-size: 0.9em;
-            color: #555;
-            border-radius: 4px;
-        }
-
-        .card-footer {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            margin-top: auto;
-        }
-
-        .start-button {
-            background: var(--primary);
-            color: white;
-            padding: 12px 24px;
-            border: none;
-            border-radius: 6px;
-            font-size: 1em;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .start-button:hover {
-            transform: scale(1.02);
-            background: var(--dark-green);
-            box-shadow: 0 4px 12px rgba(0, 105, 60, 0.3);
-        }
-
-        /* AI Prompt Expandable Box */
-        .ai-prompt-container {
-            background: white;
-            border: 1px solid #ddd;
-            border-radius: 6px;
-            overflow: hidden;
-            font-size: 0.85em;
-        }
-
-        .ai-prompt-header {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            padding: 12px;
-            cursor: pointer;
-            background: #f4f4f4;
-            transition: background 0.3s ease;
-            user-select: none;
-            border-bottom: 1px solid #eee;
-        }
-
-        .ai-prompt-header:hover {
-            background: #e9e9e9;
-        }
-
-        .ai-prompt-toggle {
-            display: inline-block;
-            width: 16px;
-            height: 16px;
-            text-align: center;
-            line-height: 16px;
-            font-size: 0.9em;
-            transition: transform 0.3s ease;
-            font-weight: bold;
-            color: var(--primary);
-        }
-
-        .ai-prompt-toggle.open {
-            transform: rotate(90deg);
-        }
-
-        .ai-prompt-label {
-            color: var(--primary);
-            font-weight: 600;
-        }
-
-        .ai-prompt-content {
-            display: none;
-            padding: 12px;
-            color: #555;
-            border-top: 1px solid #ddd;
-            line-height: 1.6;
-            background: white;
-        }
-
-        .ai-prompt-content.open {
-            display: block;
-        }
-
-        .ai-prompt-text {
-            background: #f9f9f9;
-            padding: 12px;
-            border-radius: 4px;
-            border-left: 3px solid var(--primary);
-            margin-top: 8px;
-            font-family: 'Courier New', monospace;
-            font-size: 0.85em;
-            color: #333;
-            white-space: pre-wrap;
-            word-wrap: break-word;
-            line-height: 1.5;
-        }
-
-        /* Task Input Boxes */
-        .task-box {
-            background: white;
-            padding: 12px;
-            border-radius: 6px;
-            border: 1px solid #ddd;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .task-box-title {
-            font-size: 0.85em;
-            color: #333;
-            margin: 0 0 8px 0;
-            font-weight: 600;
-        }
-
-        .task-box-subtitle {
-            font-size: 0.75em;
-            color: #777;
-            margin: 0;
-        }
-
-        .task-input {
-            margin-top: 8px;
-            padding: 8px;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            font-family: inherit;
-            font-size: 0.85em;
-            resize: vertical;
-            min-height: 60px;
-        }
-
-        .task-input:focus {
-            outline: none;
-            border-color: var(--primary);
-            box-shadow: 0 0 0 2px rgba(0, 105, 60, 0.1);
-        }
-
-        /* Exercise Page Styles */
-        .exercise-page {
-            display: none;
-            background: white;
-            border-radius: 12px;
-            padding: 40px;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
-        }
-
-        .exercise-page.active {
-            display: block;
-            animation: fadeIn 0.4s ease-out;
-        }
-
-        .exercise-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 30px;
-            padding-bottom: 20px;
-            border-bottom: 2px solid #eee;
-        }
-
-        .exercise-header h2 {
-            font-size: 2em;
-            color: #000000;
-            margin: 0;
-        }
-
-        .back-button {
-            background: #f0f0f0;
-            color: #333;
-            padding: 10px 20px;
-            border: none;
-            border-radius: 6px;
-            font-size: 0.95em;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .back-button:hover {
-            background: #e0e0e0;
-            transform: translateX(-4px);
-        }
-
-        .exercise-content {
-            font-size: 1em;
-            line-height: 1.8;
-            color: #444;
-        }
-
-        .exercise-content iframe {
-            width: 100%;
-            height: 800px;
-            border: 1px solid #ddd;
-            border-radius: 8px;
-            margin-top: 20px;
-        }
-
-        /* Animations */
-        @keyframes fadeInDown {
-            from { opacity: 0; transform: translateY(-30px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        @keyframes fadeInUp {
-            from { opacity: 0; transform: translateY(30px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
-
-        /* Responsive Design */
-        @media (max-width: 768px) {
-            .exercises-grid {
-                grid-template-columns: 1fr;
-                gap: 20px;
-            }
-            .exercise-card {
-                padding: 20px;
-            }
-            .exercise-page {
-                padding: 20px;
-            }
-            .exercise-header {
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 15px;
-            }
-            .exercise-header h2 {
-                font-size: 1.5em;
-            }
-            .exercise-content iframe {
-                height: 600px;
-            }
-            .header-container {
-                flex-direction: column;
-                gap: 10px;
-            }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pseudoscience Investigation Hub</title>
+<link rel="stylesheet" href="/101Labs/shared/question-page.css">
+<style>
+.intro { margin: -4px 0 0; color: #cfe6d7; }
+main .card { max-width: none; }
+.ask { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.ask p { margin: 0; flex: 1 1 260px; }
+#prompt { margin: 8px 0 0; padding: 8px 12px; border-left: 4px solid #FFD100; border-radius: 0 8px 8px 0; background: rgba(255,255,255,.09); font-size: .95rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.boxes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 8px 10px; margin-top: 8px; }
+.boxes label { font-weight: 700; }
+.boxes label small { font-size: .9rem; font-weight: 400; color: #cfe6d7; }
+textarea { display: block; width: 100%; min-height: 70px; margin-top: 4px; padding: 8px 10px; border: 1px solid #fff; border-radius: 8px; background: #fff; color: #212721; font: inherit; font-weight: 400; resize: vertical; }
+textarea:focus-visible { outline: 3px solid #FFD100; outline-offset: 2px; }
+.saved { min-height: 0; margin: 4px 0 0; color: #cfe6d7; font-size: .85rem; } .saved:empty { display: none; }
+.exercises { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 10px; }
+.exercises .card { display: flex; flex-direction: column; margin: 0; padding: 8px 12px 8px; }
+.name { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.name span { font-size: 1.7rem; line-height: 1; }
+.name h2 { margin: 0; color: #FFD100; font-size: 1.1rem; line-height: 1.2; }
+.name small { display: block; color: #cfe6d7; font-size: .82rem; font-weight: 400; }
+.exercises p { font-size: .95rem; }
+.exercises .go { display: flex; align-items: center; justify-content: center; min-height: 44px; margin-top: auto; border-radius: 10px; background: #FFD100; color: #01311a; text-decoration: none; }
+.exercises .go:hover { background: #ffe04d; }
+footer.end { justify-content: flex-end; margin-top: 0; }
+</style>
 <style>
 .bios-nav {
   position: sticky;
@@ -515,16 +113,6 @@
   }
 }
 </style>
-<style>
-.prompt-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 15px; }
-@media (max-width: 700px) { .prompt-grid { grid-template-columns: minmax(0, 1fr); } }
-/* One plain title line; the shared navbar is the only bar on the page */
-header.title-line { position: static; display: flex; align-items: center; justify-content: space-between; gap: 4px 12px; max-width: 1200px; min-height: 0; margin: 0 auto 8px; padding: 8px 20px 0; background: none; border: 0; box-shadow: none; color: inherit; text-align: left; }
-header.title-line h1 { flex: none; margin: 0; padding: 0; border: 0; color: #016836; font-size: 1.45rem; line-height: 1.2; text-align: left; }
-header.title-line p { margin: 2px 0 0; color: inherit; font-size: .9rem; text-align: left; opacity: .85; }
-header.title-line button { flex: none; min-height: 44px; margin: 0; }
-@media (max-width: 600px) { header.title-line h1 { flex: 0 1 auto; font-size: 1.3rem; } }
-</style>
 </head>
 <body>
 <nav class="bios-nav">
@@ -534,27 +122,16 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
     <div class="bios-menus" id="biosMenus"></div>
   </div>
 </nav>
-    <header class="title-line">
-        <div>
-            <h1>🔬 Pseudoscience Investigation Hub</h1>
-            <p>Master Critical Thinking Through Real Scientific Studies</p>
+<main>
+    <div class="top"><h1>Lab 1 · <em>Pseudoscience Investigation Hub</em></h1></div>
+    <p class="intro">Test extraordinary claims. Distinguish fact from fiction. Think like a scientist.</p>
+    <section class="card">
+        <div class="ask">
+            <p><strong>Copy and paste this AI prompt into Copilot:</strong></p>
+            <button type="button" id="copy">📋 Copy the AI prompt</button>
+            <button type="button" class="plain" id="see" aria-expanded="false" aria-controls="prompt">See the prompt</button>
         </div>
-    </header>
-
-    <div class="container">
-        <div id="landingPage" class="landing-page active">
-            <p class="page-intro">Test extraordinary claims. Distinguish fact from fiction. Think like a scientist.</p>
-
-            <div style="background: white; border: 1px solid #ddd; border-radius: 8px; padding: 20px; margin-bottom: 40px; width: 100%; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
-                <div class="prompt-grid">
-                    <div class="ai-prompt-container">
-                        <div class="ai-prompt-header" onclick="togglePrompt(this)">
-                            <span class="ai-prompt-toggle">▶</span>
-                            <span class="ai-prompt-label">📋 Click to view AI prompt</span>
-                        </div>
-                        <div class="ai-prompt-content">
-                            <p style="font-size: 0.85em; color: #555; margin: 0 0 8px 0;"><strong>Copy and paste this AI prompt into Copilot:</strong></p>
-                            <div class="ai-prompt-text">Please provide a comprehensive linguistic and conceptual breakdown of the word [INSERT WORD HERE].
+        <div id="prompt" hidden>Please provide a comprehensive linguistic and conceptual breakdown of the word [INSERT WORD HERE].
 
 Your response must include the following four sections:
 
@@ -565,165 +142,58 @@ Etymology: Provide a detailed history of the word's origins, including the origi
 Standard Definition: Provide a clear, academic definition of the concept as it is understood today.
 
 Scholarly Verification: For every major claim made in the definition and etymology, provide a direct link to a scholarly article, academic database (like JSTOR or Google Scholar), or an authoritative dictionary (like the OED or Merriam-Webster) so that a student can verify the information.</div>
-                        </div>
-                    </div>
-                    <div class="task-box">
-                        <p class="task-box-title">In your own words:</p>
-                        <p class="task-box-subtitle">Explain the morpheme and etymology</p>
-                        <textarea class="task-input" placeholder="Type your response here..."></textarea>
-                    </div>
-                    <div class="task-box">
-                        <p class="task-box-title">Then provide:</p>
-                        <p class="task-box-subtitle">Examples of pseudoscience</p>
-                        <textarea class="task-input" placeholder="Type your response here..."></textarea>
-                    </div>
-                </div>
-            </div>
-
-            <div class="exercises-grid">
-                <div class="exercise-card">
-                    <div class="card-number">Exercise 1</div>
-                    <div class="card-icon">♈</div>
-                    <h3>Astrology Under Test</h3>
-                    <p>Explore Shawn Carlson's landmark 1985 study published in <em>Nature</em> that tested whether professional astrologers could match birth charts to personality profiles.</p>
-                    <div class="learning-objective">
-                        <strong>Master:</strong> How to design controlled experiments to test extraordinary claims
-                    </div>
-                    <div class="card-footer">
-                        <a href="01astrology.html" class="start-button">Begin Exercise →</a>
-                    </div>
-                </div>
-
-                <div class="exercise-card">
-                    <div class="card-number">Exercise 2</div>
-                    <div class="card-icon">🧑‍🔬</div>
-                    <h3>Emily Rosa's Breakthrough</h3>
-                    <p>Follow the story of an 11-year-old who became the youngest person to publish in <em>JAMA</em> by testing whether Therapeutic Touch practitioners could detect a human energy field.</p>
-                    <div class="learning-objective">
-                        <strong>Master:</strong> Testing fundamental claims before complex outcomes
-                    </div>
-                    <div class="card-footer">
-                        <a href="02EmilyRosa.html" class="start-button">Begin Exercise →</a>
-                    </div>
-                </div>
-
-                <div class="exercise-card">
-                    <div class="card-number">Exercise 3</div>
-                    <div class="card-icon">💎</div>
-                    <h3>Crystal Healing Claims</h3>
-                    <p>Investigate the claims of gemstone therapy: Do crystals "balance energy"? Is this an empirical observation or an anecdote? Develop your ability to distinguish testable from untestable claims.</p>
-                    <div class="learning-objective">
-                        <strong>Master:</strong> Identifying pseudoscientific patterns and goalpost-moving
-                    </div>
-                    <div class="card-footer">
-                        <a href="03CrystalHealing.html" class="start-button">Begin Exercise →</a>
-                    </div>
-                </div>
-            </div>
+        <div class="boxes">
+            <label>In your own words: <small>Explain the morpheme and etymology</small><textarea data-save="words" placeholder="Type your response here..."></textarea></label>
+            <label>Then provide: <small>Examples of pseudoscience</small><textarea data-save="examples" placeholder="Type your response here..."></textarea></label>
         </div>
-
-        <div id="astrologyPage" class="exercise-page">
-            <div class="exercise-header">
-                <div>
-                    <h2>♈ Astrology Under Test</h2>
-                    <p style="color: #666; margin-top: 8px;">Shawn Carlson's Double-Blind Study (1985)</p>
-                </div>
-                <button class="back-button" onclick="showLanding()">← Back to Hub</button>
-            </div>
-            <div class="exercise-content">
-                <p><strong>Loading exercise...</strong></p>
-                <p>This exercise embeds the full Astrology investigation. To use this with your students, you have two options:</p>
-                <ol style="margin: 20px 0 20px 20px;">
-                    <li><strong>Option A (Recommended):</strong> Save the original <code>01astrology.html</code> file and replace this section with an iframe pointing to it, or embed its content directly.</li>
-                    <li><strong>Option B:</strong> Copy the complete content from <code>01astrology.html</code> and paste it into this div.</li>
-                </ol>
-                <p style="color: #999; font-size: 0.9em;">For now, you can test the landing page navigation. The exercise content will load when you integrate the full HTML files.</p>
-            </div>
-        </div>
-
-        <div id="emilyPage" class="exercise-page">
-            <div class="exercise-header">
-                <div>
-                    <h2>🧑‍🔬 Emily Rosa's Breakthrough</h2>
-                    <p style="color: #666; margin-top: 8px;">Testing Therapeutic Touch (1998)</p>
-                </div>
-                <button class="back-button" onclick="showLanding()">← Back to Hub</button>
-            </div>
-            <div class="exercise-content">
-                <p><strong>Loading exercise...</strong></p>
-                <p>This exercise embeds the full Emily Rosa investigation. To use this with your students, you have two options:</p>
-                <ol style="margin: 20px 0 20px 20px;">
-                    <li><strong>Option A (Recommended):</strong> Save the original <code>02EmilyRosa.html</code> file and replace this section with an iframe pointing to it, or embed its content directly.</li>
-                    <li><strong>Option B:</strong> Copy the complete content from <code>02EmilyRosa.html</code> and paste it into this div.</li>
-                </ol>
-                <p style="color: #999; font-size: 0.9em;">For now, you can test the landing page navigation. The exercise content will load when you integrate the full HTML files.</p>
-            </div>
-        </div>
-
-        <div id="crystalsPage" class="exercise-page">
-            <div class="exercise-header">
-                <div>
-                    <h2>💎 Crystal Healing Claims</h2>
-                    <p style="color: #666; margin-top: 8px;">Investigating Gemstone Therapy</p>
-                </div>
-                <button class="back-button" onclick="showLanding()">← Back to Hub</button>
-            </div>
-            <div class="exercise-content">
-                <p><strong>Loading exercise...</strong></p>
-                <p>This exercise embeds the full Crystal Healing investigation. To use this with your students, you have two options:</p>
-                <ol style="margin: 20px 0 20px 20px;">
-                    <li><strong>Option A (Recommended):</strong> Save the original <code>03CrystalHealing.html</code> file and replace this section with an iframe pointing to it, or embed its content directly.</li>
-                    <li><strong>Option B:</strong> Copy the complete content from <code>03CrystalHealing.html</code> and paste it into this div.</li>
-                </ol>
-                <p style="color: #999; font-size: 0.9em;">For now, you can test the landing page navigation. The exercise content will load when you integrate the full HTML files.</p>
-            </div>
-        </div>
+        <p class="saved" id="saved" role="status"></p>
+    </section>
+    <div class="exercises">
+        <section class="card">
+            <div class="name"><span aria-hidden="true">♈</span><h2><small>Exercise 1</small>Astrology Under Test</h2></div>
+            <p>Explore Shawn Carlson's landmark 1985 study published in <em>Nature</em> that tested whether professional astrologers could match birth charts to personality profiles.</p>
+            <p><strong>Master:</strong> How to design controlled experiments to test extraordinary claims</p>
+            <a class="go" href="01astrology.html">Begin Exercise →</a>
+        </section>
+        <section class="card">
+            <div class="name"><span aria-hidden="true">🧑‍🔬</span><h2><small>Exercise 2</small>Emily Rosa's Breakthrough</h2></div>
+            <p>Follow the story of an 11-year-old who became the youngest person to publish in <em>JAMA</em> by testing whether Therapeutic Touch practitioners could detect a human energy field.</p>
+            <p><strong>Master:</strong> Testing fundamental claims before complex outcomes</p>
+            <a class="go" href="02EmilyRosa.html">Begin Exercise →</a>
+        </section>
+        <section class="card">
+            <div class="name"><span aria-hidden="true">💎</span><h2><small>Exercise 3</small>Crystal Healing Claims</h2></div>
+            <p>Investigate the claims of gemstone therapy: Do crystals "balance energy"? Is this an empirical observation or an anecdote? Develop your ability to distinguish testable from untestable claims.</p>
+            <p><strong>Master:</strong> Identifying pseudoscientific patterns and goalpost-moving</p>
+            <a class="go" href="03CrystalHealing.html">Begin Exercise →</a>
+        </section>
     </div>
-
-    <script>
-        function showExercise(exerciseName) {
-            // Hide landing page
-            document.getElementById('landingPage').classList.remove('active');
-            
-            // Hide all exercise pages
-            document.getElementById('astrologyPage').classList.remove('active');
-            document.getElementById('emilyPage').classList.remove('active');
-            document.getElementById('crystalsPage').classList.remove('active');
-            
-            // Show selected exercise
-            if (exerciseName === 'astrology') {
-                document.getElementById('astrologyPage').classList.add('active');
-            } else if (exerciseName === 'emily') {
-                document.getElementById('emilyPage').classList.add('active');
-            } else if (exerciseName === 'crystals') {
-                document.getElementById('crystalsPage').classList.add('active');
-            }
-            
-            // Scroll to top
-            window.scrollTo(0, 0);
-        }
-
-        function showLanding() {
-            // Show landing page
-            document.getElementById('landingPage').classList.add('active');
-            
-            // Hide all exercise pages
-            document.getElementById('astrologyPage').classList.remove('active');
-            document.getElementById('emilyPage').classList.remove('active');
-            document.getElementById('crystalsPage').classList.remove('active');
-            
-            // Scroll to top
-            window.scrollTo(0, 0);
-        }
-
-        function togglePrompt(header) {
-            const toggle = header.querySelector('.ai-prompt-toggle');
-            const content = header.nextElementSibling;
-            
-            toggle.classList.toggle('open');
-            content.classList.toggle('open');
-        }
-    </script>
+    <footer class="end"><a href="/101Labs/metric/index.html">Next: Metric Conversion →</a></footer>
+</main>
+<script>
+const $ = id => document.getElementById(id), KEY = 'bios101.pseudoscience.v1';
+function showPrompt(on) { $('prompt').hidden = !on; $('see').textContent = on ? 'Hide the prompt' : 'See the prompt'; $('see').setAttribute('aria-expanded', on); }
+$('see').onclick = () => showPrompt($('prompt').hidden);
+let back;
+$('copy').onclick = async () => {
+    clearTimeout(back);
+    try { await navigator.clipboard.writeText($('prompt').textContent); $('copy').textContent = '✓ Copied'; }
+    catch (e) {   // the browser said no: show the prompt, already selected
+        showPrompt(true); getSelection().selectAllChildren($('prompt')); $('copy').textContent = 'Selected: now copy it';
+    }
+    back = setTimeout(() => { $('copy').textContent = '📋 Copy the AI prompt'; }, 4000);
+};
+// What the student types stays on this device, so opening an exercise does not erase it
+let typed = {};
+try { typed = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { /* nothing saved */ }
+document.querySelectorAll('[data-save]').forEach(t => {
+    t.value = typed[t.dataset.save] || '';
+    t.oninput = () => {
+        typed[t.dataset.save] = t.value;
+        try { localStorage.setItem(KEY, JSON.stringify(typed)); $('saved').textContent = '✓ Saved on this device.'; } catch (e) { $('saved').textContent = 'Not saved: this browser blocks saving.'; }
+    };
+});
+</script>
 <script src="/101Labs/shared/bios-nav.js"></script>
 </body>
 </html>
