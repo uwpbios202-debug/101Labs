@@ -1017,8 +1017,6 @@ header.title-line { margin-bottom: 2px; padding: 6px 0 0; }
 
     // Recorded clips (media/words). One player for every clip: a phone lets it go on to the next clip without a new tap.
     const sound = new Audio();
-    // Not recorded yet: these still use the computer voice. Empty this list when their clips are added.
-    const NO_CLIP = ['Macronucleus', 'Protist', 'Epithelium', 'Neutrophil', 'Leukocyte', 'Parenchyma', 'Homeostasis'];
     const wordBtns = {};
     let playing = null; // the button whose sound is on
     const slow = () => document.getElementById('slowSpeech').checked ? 0.7 : 1;
@@ -1054,7 +1052,7 @@ header.title-line { margin-bottom: 2px; padding: 6px 0 0; }
       };
       next(0);
     }
-    // Computer voice, for a word without a clip
+    // Computer voice, only when a clip cannot load
     function speak(btn, word) {
       if (!('speechSynthesis' in window)) return;
       const same = playing === btn;
@@ -1070,8 +1068,7 @@ header.title-line { margin-bottom: 2px; padding: 6px 0 0; }
     }
     function pronounce(word) {
       const btn = wordBtns[word];
-      if (NO_CLIP.includes(word)) speak(btn, word);
-      else play(btn, [word.toLowerCase().replace(/[^a-z]+/g, '-')], word);
+      play(btn, [word.toLowerCase().replace(/[^a-z]+/g, '-')], word);
     }
     document.querySelectorAll('.word-card').forEach(card => {
       const btn = card.querySelector('.pronounce-btn'), word = card.querySelector('strong').textContent;
