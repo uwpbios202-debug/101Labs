@@ -900,32 +900,32 @@ header.title-line { margin-bottom: 2px; padding: 6px 0 0; }
       <div class="compare-grid">
         <div>
           <h3 style="color:var(--uwp-red)">Chunk 2: Plant Cell Specialization</h3>
-          <textarea placeholder=""></textarea>
+          <textarea placeholder="" data-compare="chunk2" aria-label="Chunk 2: Plant Cell Specialization"></textarea>
         </div>
 
         <div>
           <h3 style="color:var(--uwp-red)">Chunk 3: Movement - Flagella</h3>
-          <textarea placeholder=""></textarea>
+          <textarea placeholder="" data-compare="chunk3" aria-label="Chunk 3: Movement - Flagella"></textarea>
         </div>
 
         <div>
           <h3 style="color:var(--uwp-red)">Chunk 4: Movement - Cilia</h3>
-          <textarea placeholder=""></textarea>
+          <textarea placeholder="" data-compare="chunk4" aria-label="Chunk 4: Movement - Cilia"></textarea>
         </div>
 
         <div>
           <h3 style="color:var(--uwp-red)">Chunk 5: Movement - Pseudopodia</h3>
-          <textarea placeholder=""></textarea>
+          <textarea placeholder="" data-compare="chunk5" aria-label="Chunk 5: Movement - Pseudopodia"></textarea>
         </div>
 
         <div>
           <h3 style="color:var(--uwp-red)">Chunk 6: Freshwater Protist Adaptations</h3>
-          <textarea placeholder=""></textarea>
+          <textarea placeholder="" data-compare="chunk6" aria-label="Chunk 6: Freshwater Protist Adaptations"></textarea>
         </div>
 
         <div>
           <h3 style="color:var(--uwp-red)">Chunk 7: Unity & Diversity Theme</h3>
-          <textarea placeholder=""></textarea>
+          <textarea placeholder="" data-compare="chunk7" aria-label="Chunk 7: Unity & Diversity Theme"></textarea>
         </div>
       </div>
 
@@ -978,6 +978,7 @@ header.title-line { margin-bottom: 2px; padding: 6px 0 0; }
 
       <button class="btn-primary" onclick="nextStep(9)">Continue to Mastery Check →</button>
       <button class="btn-secondary" onclick="nextStep(7)">← Back to Compare & Contrast</button>
+      <button class="btn-secondary" id="recallClear" type="button" hidden>Clear and try again</button>
     </section>
 
     <!-- Step 9: Mastery Check -->
@@ -1018,7 +1019,7 @@ header.title-line { margin-bottom: 2px; padding: 6px 0 0; }
       document.getElementById('step' + step).classList.add('active');
       currentStep = step;
       updateProgress();
-      if (step === 8) recallBoxes.forEach(fitRecall);
+      fitOpenStep();
       window.scrollTo({ top: 0, behavior: 'smooth' });
 
       // Generate annotated passage when step 4 is loaded
@@ -1108,25 +1109,51 @@ header.title-line { margin-bottom: 2px; padding: 6px 0 0; }
       document.getElementById('annotatedPassage').innerHTML = passage;
     }
 
-    // Step 8: typed answers are saved on this device
-    const RECALL_KEY = 'lab2.eukRecall.v1';
+    // Steps 7 and 8: typed answers are saved on this device
+    const compareBoxes = document.querySelectorAll('[data-compare]');
     const recallBoxes = document.querySelectorAll('[data-recall]');
-    function fitRecall(box) {
+    function fitBox(box) {
       box.style.height = 'auto';
       box.style.height = (box.scrollHeight + box.offsetHeight - box.clientHeight) + 'px';
     }
-    let recallSaved = {};
-    try { recallSaved = JSON.parse(localStorage.getItem(RECALL_KEY)) || {}; } catch (e) { /* nothing saved, or damaged */ }
-    recallBoxes.forEach(box => {
-      if (typeof recallSaved[box.dataset.recall] === 'string') box.value = recallSaved[box.dataset.recall];
-      box.addEventListener('input', () => {
-        fitRecall(box);
+    function fitOpenStep() {
+      if (currentStep === 7) compareBoxes.forEach(fitBox);
+      if (currentStep === 8) recallBoxes.forEach(fitBox);
+    }
+    window.addEventListener('resize', fitOpenStep);
+    // Puts saved answers back, saves on every change. Returns the save function.
+    function keepBoxes(boxes, key, name, changed) {
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem(key)) || {}; } catch (e) { /* nothing saved, or damaged */ }
+      const save = () => {
         const all = {};
-        recallBoxes.forEach(b => { if (b.value) all[b.dataset.recall] = b.value; });
-        try { localStorage.setItem(RECALL_KEY, JSON.stringify(all)); } catch (e) { /* storage is off: typing still works */ }
+        boxes.forEach(b => { if (b.value) all[b.dataset[name]] = b.value; });
+        try { localStorage.setItem(key, JSON.stringify(all)); } catch (e) { /* storage is off: typing still works */ }
+      };
+      boxes.forEach(box => {
+        if (typeof saved[box.dataset[name]] === 'string') box.value = saved[box.dataset[name]];
+        box.addEventListener('input', () => { fitBox(box); save(); if (changed) changed(); });
       });
+      return save;
+    }
+    keepBoxes(compareBoxes, 'lab2.eukCompare.v1', 'compare');
+
+    // Step 8: clear the boxes; the same button brings the answers back until the student types again
+    const clearBtn = document.getElementById('recallClear');
+    let cleared = null;
+    function showClear() {
+      clearBtn.textContent = cleared ? 'Undo clear' : 'Clear and try again';
+      clearBtn.hidden = !cleared && ![...recallBoxes].some(b => b.value);
+    }
+    const saveRecall = keepBoxes(recallBoxes, 'lab2.eukRecall.v1', 'recall', () => { cleared = null; showClear(); });
+    clearBtn.addEventListener('click', () => {
+      const back = cleared;
+      cleared = back ? null : [...recallBoxes].map(b => b.value);
+      recallBoxes.forEach((b, i) => { b.value = back ? back[i] : ''; fitBox(b); });
+      saveRecall();
+      showClear();
     });
-    window.addEventListener('resize', () => { if (currentStep === 8) recallBoxes.forEach(fitRecall); });
+    showClear();
 
     // Initialize progress bar
     updateProgress();
