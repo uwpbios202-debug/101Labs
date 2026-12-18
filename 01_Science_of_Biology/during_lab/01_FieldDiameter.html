@@ -566,6 +566,17 @@
             #fd-step-precheck ol { columns: 2; column-gap: 24px; }
             #fd-step-precheck .fd-step { break-inside: avoid; }
         }
+        /* Record your LPD: why, two boxes, one button, message (Stephen 12/18) */
+        .fd-lpd h3 { margin: 0 0 4px; }
+        .fd-lpd-name { margin: 0 0 4px; }
+        .fd-lpd .fd-lpd-do { margin: 6px 0; padding-left: 1.3rem; }
+        .fd-lpd-do li { margin-bottom: 6px; font-weight: 700; }
+        .fd-lpd-do li > span { white-space: nowrap; }
+        .fd-lpd-do label { font-weight: 400; margin-right: 6px; }
+        .fd-lpd-do .fd-input { width: 84px; min-height: 44px; margin: 0; border: 2px solid #016836; background: #fff; text-align: center; font-size: 16px; }
+        details.fd-copy-box { margin: 8px 0; padding: 0 12px; border: 1px solid #c9d1d8; border-radius: 8px; background: #fff; }
+        details.fd-copy-box > summary { min-height: 44px; }
+        details.fd-copy-box textarea { display: block; width: 100%; margin: 4px 0; font: inherit; font-size: .9rem; }
     </style>
 <style>
 .bios-nav {
@@ -781,65 +792,18 @@
                     <div class="fov-ask" id="fov-ask"><p>How many white widths do you see?</p><div class="fov-pick" role="group" aria-label="How many white widths"><button type="button" data-a="3">3</button><button type="button" data-a="4">4</button><button type="button" data-a="4p">4 and a part</button><button type="button" data-a="5">5</button></div><p class="fov-say" id="fov-say" aria-live="polite"></p></div>
                     <div class="fov-nav"><button type="button" class="fd-btn fd-btn-secondary" id="fov-back">← Back</button><button type="button" class="fd-btn" id="fov-next">Next →</button></div>
                 </figure>
-                <div class="fd-note" role="note">
-                    Use the <strong>4X</strong> objective for this measurement. Round <em>up</em> to the nearest whole
-                    number for memory, but record your actual reading first.
-                </div>
-
                 <form aria-label="Record 4X field diameter" onsubmit="return false">
                     <div class="fd-lpd">
+                        <h3>Record your LPD</h3>
                         <p class="fd-lpd-name"><strong>LPD</strong> = Low Power Diameter (the distance that you measured at 4X in mm)</p>
-                        <div class="fd-lpd-line">
-                            <label for="fd-lpd-actual">Actual</label>
-                            <input id="fd-lpd-actual" class="fd-input" type="number" step="0.1" min="0.1" placeholder="4.7" aria-describedby="fd-lpd-help" />
-                            <span aria-hidden="true">→</span>
-                            <label for="fd-lpd-rounded">Rounded up</label>
-                            <input id="fd-lpd-rounded" class="fd-input" type="number" step="1" min="1" placeholder="5" />
-                            <span>mm</span>
-                        </div>
+                        <p class="fd-lpd-name"><strong>Why?</strong> In Step 2, you use this number to calculate the 10x and 40x diameters.</p>
+                        <ol class="fd-lpd-do">
+                            <li><label for="fd-lpd-actual">Type your actual measurement, to 0.1 mm.</label> <span><input id="fd-lpd-actual" class="fd-input" type="number" step="0.1" min="0.1" inputmode="decimal" /> mm</span></li>
+                            <li><label for="fd-lpd-rounded">Round it <em>up</em> to the nearest whole number. It is easier to remember.</label> <span><input id="fd-lpd-rounded" class="fd-input" type="number" step="1" min="1" inputmode="numeric" /> mm</span></li>
+                        </ol>
+                        <button type="button" class="fd-btn" onclick="fdConfirmLPD()">Check my LPD</button>
+                        <div id="fd-feedback-lpd" class="fd-feedback-box" aria-live="polite"></div>
                     </div>
-
-                    <p id="fd-lpd-help" class="fd-muted">
-                        Record your actual measurement to 0.1 mm, then round up to the nearest whole number for easier
-                        recall.
-                    </p>
-
-                    <div class="fd-copy-box"
-                        style="margin-top:1rem; padding:0.75rem; border:1px solid #ccc; border-radius:6px; background:#f9f9f9;">
-                        <p class="fd-muted" style="margin-bottom:0.25rem;">
-                            <strong>Copy & paste into Copilot:</strong>
-                        </p>
-
-                        <textarea readonly rows="6" style="width:100%; font-family:inherit; font-size:0.9rem;">
-List everyday, highly recognizable objects that most people can easily visualize, each with a maximum size of 5 millimeters or smaller.
-
-The items should be common, non-technical, and culturally familiar, avoiding specialized tools, scientific terms, or obscure objects.
-
-Choose examples that are intuitive size references for general audiences (e.g., students), ensure each item is clearly within or below the 5 mm range, and favor objects that remain recognizable without magnification.
-                        </textarea>
-
-                        <button type="button" class="fd-btn" style="margin-top:0.5rem;"
-                            onclick="copyPrompt()">
-                            Copy Prompt
-                        </button>
-                    </div>
-
-                    <div id="fd-copilot-results" style="display: none; margin-top: 1.5rem;">
-                        <div class="fd-form-row">
-                            <label for="fd-copilot-text"><strong>Paste Copilot Results:</strong></label>
-                            <textarea id="fd-copilot-text" class="fd-input"
-                                placeholder="Paste the list of objects from Copilot here..."></textarea>
-                        </div>
-                    </div>
-
-                    <div style="display:flex; gap:.5rem; flex-wrap:wrap; align-items:center; margin-top:.75rem;">
-                        <button type="button" class="fd-btn fd-btn-secondary" onclick="fdRoundUpLPD()">Calculate Rounded
-                            Value</button>
-                        <button type="button" class="fd-btn" onclick="fdConfirmLPD()">Confirm LPD & Return
-                            Ruler</button>
-                    </div>
-
-                    <div id="fd-feedback-lpd" class="fd-feedback-box"></div>
                 </form>
             </section>
 
@@ -1020,6 +984,23 @@ Choose examples that are intuitive size references for general audiences (e.g., 
                         <p style="margin:0;">High Power</p>
                     </div>
                 </div>
+
+                <details class="fd-fold fd-copy-box">
+                    <summary><strong>Optional: picture 5 mm with everyday objects</strong></summary>
+                    <ol>
+                        <li>Copy this prompt and paste it into Copilot.
+                            <textarea readonly rows="5" class="fd-input" aria-label="Prompt for Copilot">
+List everyday, highly recognizable objects that most people can easily visualize, each with a maximum size of 5 millimeters or smaller.
+
+The items should be common, non-technical, and culturally familiar, avoiding specialized tools, scientific terms, or obscure objects.
+
+Choose examples that are intuitive size references for general audiences (e.g., students), ensure each item is clearly within or below the 5 mm range, and favor objects that remain recognizable without magnification.
+                            </textarea>
+                            <button type="button" class="fd-btn" id="fd-copy-prompt" onclick="copyPrompt()">Copy Prompt</button></li>
+                        <li><label for="fd-copilot-text">Paste the list of objects from Copilot here.</label>
+                            <textarea id="fd-copilot-text" class="fd-input" rows="3"></textarea></li>
+                    </ol>
+                </details>
 
                 <div
                     style="background: var(--uwp-white-birch); padding: 1.5rem; text-align: center; border-radius: 8px; border: 1px solid var(--uwp-border);">
@@ -1485,7 +1466,9 @@ Choose examples that are intuitive size references for general audiences (e.g., 
             const textarea = document.querySelector('.fd-copy-box textarea');
             textarea.select();
             document.execCommand('copy');
-            alert('Prompt copied to clipboard!');
+            const btn = document.getElementById('fd-copy-prompt');
+            btn.textContent = '✓ Copied';
+            setTimeout(() => { btn.textContent = 'Copy Prompt'; }, 2000);
         }
 
         // The three field diameters students memorize
@@ -1498,30 +1481,22 @@ Choose examples that are intuitive size references for general audiences (e.g., 
         }
 
         // Round-up helper for LPD
-        function fdRoundUpLPD() {
-            const actual = fdNum('fd-lpd-actual');
-            if (isNaN(actual) || actual <= 0) return fdSay('fd-feedback-lpd', 'error', 'Type your actual LPD first.');
-            const rounded = Math.ceil(actual);
-            document.getElementById('fd-lpd-rounded').value = rounded;
-            fdSay('fd-feedback-lpd', 'success', `${actual} mm rounds up to ${rounded} mm.`);
-        }
 
         // Confirm LPD
         function fdConfirmLPD() {
             const actual = fdNum('fd-lpd-actual'), rounded = fdNum('fd-lpd-rounded');
-            if (isNaN(actual) || actual <= 0) return fdSay('fd-feedback-lpd', 'error', 'Type your actual LPD (to 0.1 mm).');
-            if (isNaN(rounded)) return fdSay('fd-feedback-lpd', 'error', 'Now type your LPD rounded up.');
+            if (isNaN(actual) || actual <= 0) { document.getElementById('fd-lpd-actual').focus(); return fdSay('fd-feedback-lpd', 'error', 'Box 1 is empty. Type your actual LPD (to 0.1 mm).'); }
+            if (isNaN(rounded)) { document.getElementById('fd-lpd-rounded').focus(); return fdSay('fd-feedback-lpd', 'error', 'Box 2 is empty. Now type your LPD rounded up.'); }
             if (rounded !== Math.ceil(actual)) return fdSay('fd-feedback-lpd', 'error', `Round ${actual} up to the nearest whole number.`);
             if (rounded !== FD_BIG3[4]) return fdSay('fd-feedback-lpd', 'warn', 'Count the white millimeter widths again with the 4X lens. Then check with the instructor to make sure that this diameter is correct.');
 
             window.fdLPDActual = actual;
             window.fdLPDRounded = rounded;
             validationState.lpdRecorded = true;
-            document.getElementById('fd-copilot-results').style.display = 'block';
-            fdSay('fd-feedback-lpd', 'success', 'LPD recorded. You can paste your Copilot results above.');
+            fdSay('fd-feedback-lpd', 'success', 'LPD recorded. Use the rounded number in Step 2.');
 
             const confirmBtn = document.querySelector('button[onclick="fdConfirmLPD()"]');
-            confirmBtn.textContent = 'Proceed to Step 1D';
+            confirmBtn.textContent = 'Next: Replace the Ruler Slide';
             confirmBtn.onclick = function() {
                 document.getElementById('fd-step-replace-ruler').style.display = 'block';
                 document.getElementById('fd-step-align').style.display = 'none';
