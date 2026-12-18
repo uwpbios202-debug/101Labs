@@ -194,6 +194,7 @@ const CELLS = {
   sperm: { name: 'Bull sperm cell', page: 'Sperm', art: `<path d="M15 24q5-9 10 0t10 0 10-3" fill="none" stroke="#fff" stroke-width="2"/><ellipse cx="10" cy="24" rx="8" ry="5.5" fill="${p}"/>` },
   paramecium: { name: 'Paramecium', page: 'Paramecium', art: `<ellipse cx="24" cy="24" rx="20" ry="12" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="1.2 2.4"/><ellipse cx="24" cy="24" rx="18.5" ry="10.5" fill="#f5b5c8"/><ellipse cx="26" cy="25" rx="6" ry="4" fill="#8d2f5a"/>` },
   stentor: { name: 'Stentor', page: 'Stentor', art: `<path d="M9 8h30" stroke="#fff" stroke-width="8" stroke-dasharray="1.2 2.4"/><path d="M8 10h32Q30 22 26 45h-4Q18 22 8 10z" fill="#7fd0d8"/><g fill="#1d5f78"><circle cx="20" cy="17" r="2.4"/><circle cx="23" cy="22" r="2.4"/><circle cx="24" cy="28" r="2.4"/><circle cx="24" cy="34" r="2.2"/></g>` },
+  vorticella: { name: 'Vorticella', art: `<path d="M24 25q-5 4 0 7t0 7 0 7" fill="none" stroke="#fff" stroke-width="2"/><path d="M12 6h24" stroke="#fff" stroke-width="7" stroke-dasharray="1.2 2.4"/><path d="M10 8h28q-3 4-4 9-2 9-10 9t-10-9q-1-5-4-9z" fill="#b9e08a"/><path d="M18 13q0 8 6 8t6-5" fill="none" stroke="#4f7a1e" stroke-width="3" stroke-linecap="round"/>` },
   epithelium: { name: 'Ciliated pseudostratified columnar epithelium', page: 'CPCE', art: `<path d="M4 11h40" stroke="#fff" stroke-width="9" stroke-dasharray="1.2 2.4"/><path d="M4 14h40v28H4z" fill="#f7b7b2"/><path d="M14 14v28M24 14v28M34 14v28" stroke="#b5544d" stroke-width="1.5"/><g fill="${p}"><ellipse cx="9" cy="33" rx="3" ry="5"/><ellipse cx="19" cy="25" rx="3" ry="5"/><ellipse cx="29" cy="34" rx="3" ry="5"/><ellipse cx="39" cy="27" rx="3" ry="5"/></g>` },
   neutrophil: { name: 'Neutrophil', page: 'Neutrophil', art: `<circle cx="24" cy="24" r="20" fill="#f9d7df"/><path d="M16 17l8 6 8-5M24 23l1 9" stroke="#6b3fa0" stroke-width="3"/><g fill="#6b3fa0"><circle cx="15" cy="17" r="6"/><circle cx="33" cy="17" r="6"/><circle cx="25" cy="33" r="6"/></g>` },
   amoeba: { name: 'Amoeba', page: 'Amoeba', art: `<path d="M7 5q6-3 8 8 5 3 9-2 3-9 8-6 4 4-2 11 4 5 12 3 6 2 1 7-9 1-11 6 5 8 0 11-6 2-9-9-5-2-9 4-6 8-10 4-2-5 6-12-1-5-6-6-4-4 1-6 6 0 7-3Q5 9 7 5z" fill="${l}"/><circle cx="20" cy="21" r="4.5" fill="${p}"/><circle cx="27" cy="26" r="3" fill="#5fb4ea"/>` }
@@ -212,14 +213,15 @@ const WHO = [
   ['epithelium', M('is not a wide layer.'), M('Inhaled dirt, bacteria, and other foreign particles are trapped in the stream of mucus'), M('These cilia are located next to the inside space of the trachea (windpipe) where air passes through.')],
   ['paramecium', M('able to move very fast, it is frustrating to try to slow them down'), M('are motile (like ___ and Stentor) and use their cilia for very fast locomotion.'), M('you will observe the cilia of a ___ from a stained, permanent w.m. slide.')],
   ['sperm', M('The flagellum is usually attached to the posterior end'), M('to the vicinity of the egg cell'), M('These flagella are necessary to move the ___ cells through the uterus')],
-  ['leaf', M('you may see a phenomenon called cytoplasmic streaming'), M('the primary function of these cells is photosynthesis.'), M('The parenchyma cells in a ___ contain chloroplasts')]
+  ['leaf', M('you may see a phenomenon called cytoplasmic streaming'), M('the primary function of these cells is photosynthesis.'), M('The parenchyma cells in a ___ contain chloroplasts')],
+  ['vorticella', M('use their cilia to create water currents that draw food particles toward them.'), M('attach themselves by their contractile stalk to plant/algae material in the water instead of swimming freely.'), M('___ are totally sessile while Stentor can swim freely')]
 ];
 // Case 2. In every choice question the right answer is written first; the page moves it.
-const PARTS = ['euglena', 'sperm', 'paramecium', 'stentor', 'epithelium', 'neutrophil', 'amoeba'];
+const PARTS = ['euglena', 'sperm', 'paramecium', 'stentor', 'vorticella', 'epithelium', 'neutrophil', 'amoeba'];
 const SAME = [
   { t: 'multi', q: 'Tap every cell that has a <em>flagellum</em>.', ans: ['euglena', 'sperm'], clue: M('if there is only one or only a few and if it is long in proportion to the size of the cell, it is called a flagellum'), why: M('These flagella are necessary to move the sperm cells through the uterus') },
   { t: 'mc', q: 'Where is the flagellum on each cell?', opts: ['Euglena: anterior end. Sperm: posterior end.', 'Euglena: posterior end. Sperm: anterior end.', 'Both: posterior end.'], hint: 'Anterior is the front. Euglena pulls itself forward.', why: M('The flagellum is usually attached to the posterior end instead of the anterior end as in some protists, like Euglena.') },
-  { t: 'multi', q: 'Tap every cell that has <em>cilia</em>.', ans: ['paramecium', 'stentor', 'epithelium'], clue: M('if the appendages are short and numerous, they are called cilia'), why: M('The same type of cilia structures commonly occur on the surfaces of cells of animal tissues that line internal ducts of the body') },
+  { t: 'multi', q: 'Tap every cell that has <em>cilia</em>.', ans: ['paramecium', 'stentor', 'vorticella', 'epithelium'], clue: M('if the appendages are short and numerous, they are called cilia'), why: M('The same type of cilia structures commonly occur on the surfaces of cells of animal tissues that line internal ducts of the body') },
   { t: 'mc', q: 'Paramecium use their cilia to swim. What do the cilia in the trachea move?', opts: ['Mucus and trapped debris, up and out of the airway', 'The whole cell, through the airway', 'Air, down into the lungs'], hint: 'What gets trapped in the layer on top of these cilia?', why: M('The cilia constantly move the mucus and trapped debris up and out of the airway.') },
   { t: 'multi', q: 'Tap every cell that uses <em>pseudopodia</em>.', ans: ['neutrophil', 'amoeba'], clue: M('finger like projections, may bulge from anywhere on the cell surface.'), why: M('neutrophils are able to change their shape and reach out using pseudopodia like amoeba') },
   { t: 'mc', q: 'Protists and animal cells share flagella, cilia and pseudopodia. What is this evidence for?', opts: ['The underlying unity of all living things', 'Protists are small animals', 'Every cell moves the same way'], hint: 'Read the first lines of Exercise 2 (page 2-1).', why: M('Cells provide strong evidence for the underlying unity of all living things.') }
@@ -243,12 +245,12 @@ const TABLE = [
   ['mitochondrion', 2, 'Read page 2-3: which organelles do plant and animal cells share?', SHARED],
   ['nucleus', 2, 'Plant cells and animal cells are both eukaryotic.', M('all eukaryotic cells contain a nucleus')],
   ['chloroplast', 0, 'It is a plastid.', LACK],
-  ['lysosome', 1, 'Look it up in the textbook, pages 100-101.', ''],
+  ['lysosome', 1, 'Look it up in the textbook, pages 100-101.', '', 'Most plant cells do not have lysosomes. Textbook: pages 100-101.'],
   ['chromatin', 2, 'It is inside the nucleus.', M('you labeled the nucleus which contains chromatin and the nucleolus.')],
   ['pseudopodia', 1, 'Which cell in the blood smear uses them?', M('neutrophils are able to change their shape and reach out using pseudopodia')],
   ['cilia', 1, 'Think of the trachea.', M('mucous membrane containing ciliated cells')],
   ['ribosome', 2, 'Read page 2-3: which organelles do plant and animal cells share?', SHARED]
-].map(([n, a, hint, why]) => ({ t: 'kind', q: `<em>${n[0].toUpperCase() + n.slice(1)}</em>: which cells have it?`, name: n, a, hint, why }));
+].map(([n, a, hint, why, note]) => ({ t: 'kind', q: `<em>${n[0].toUpperCase() + n.slice(1)}</em>: which cells have it?`, name: n, a, hint, why, note }));
 // Case 5: the manual's cubes, pages 2-1 and 2-2
 const cube = (n, side) => ({ t: 'cube', name: n + ' cube', q: `${n} cube: each side is ${side} cm`, side, want: [6 * side * side, side ** 3, 6 / side] });
 const SIZE = [
@@ -272,16 +274,17 @@ const GAME = 5, REPORT = 6;
 // Case 6: question, yes, no, every cell that gets a yes
 const ASK = [
   ['Is it a plant cell?', 'It is a plant cell.', 'It is not a plant cell.', ['onion', 'carrot', 'leaf']],
-  ['Is it a protist?', 'It is a protist.', 'It is not a protist.', ['euglena', 'paramecium', 'stentor', 'amoeba']],
+  ['Is it a protist?', 'It is a protist.', 'It is not a protist.', ['euglena', 'paramecium', 'stentor', 'vorticella', 'amoeba']],
   ['Is it an animal cell?', 'It is an animal cell.', 'It is not an animal cell.', ['sperm', 'epithelium', 'neutrophil']],
-  ['Does it have cilia?', 'It has cilia.', 'It has no cilia.', ['paramecium', 'stentor', 'epithelium']],
+  ['Does it have cilia?', 'It has cilia.', 'It has no cilia.', ['paramecium', 'stentor', 'vorticella', 'epithelium']],
   ['Does it have a flagellum?', 'It has a flagellum.', 'It has no flagellum.', ['euglena', 'sperm']],
   ['Does it use pseudopodia?', 'It uses pseudopodia.', 'It does not use pseudopodia.', ['neutrophil', 'amoeba']],
   ['Does it have chloroplasts?', 'It has chloroplasts.', 'It has no chloroplasts.', ['leaf', 'euglena']],
   ['Does it have chromoplasts?', 'It has chromoplasts.', 'It has no chromoplasts.', ['carrot']],
-  ['Does it have a macronucleus?', 'It has a macronucleus.', 'It has no macronucleus.', ['paramecium', 'stentor']],
+  ['Does it have a macronucleus?', 'It has a macronucleus.', 'It has no macronucleus.', ['paramecium', 'stentor', 'vorticella']],
   ['Is its nucleus lobed?', 'Its nucleus is lobed.', 'Its nucleus is not lobed.', ['neutrophil']],
-  ['Is it funnel-shaped when attached?', 'It is funnel-shaped when attached.', 'It is not funnel-shaped.', ['stentor']]
+  ['Is it funnel-shaped when attached?', 'It is funnel-shaped when attached.', 'It is not funnel-shaped.', ['stentor']],
+  ['Does it attach by a contractile stalk?', 'It attaches by a contractile stalk.', 'It has no contractile stalk.', ['vorticella']]
 ];
 
 /* ---------- saved work ---------- */
@@ -384,7 +387,7 @@ function mc(it, count) {
   const list = opts.map((_, n) => (n + turn) % opts.length);
   $('card').innerHTML = `${count}${title(it.q)}<div class="${kinds ? 'three' : ''}">${list.map(n => `<button type="button" class="option" data-n="${n}">${opts[n]}</button>`).join('')}</div>${tail}`;
   buttons('.option').forEach(b => b.onclick = () => {
-    if (+b.dataset.n === right) { b.classList.add('right'); return finish(!misses, manual(it.why)); }
+    if (+b.dataset.n === right) { b.classList.add('right'); return finish(!misses, it.note ? `<p>${it.note}</p>` : manual(it.why)); }
     misses++; b.disabled = true; b.classList.add('wrong'); say('Not that one. ' + esc(it.hint));
   });
 }
