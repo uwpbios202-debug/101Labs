@@ -17,6 +17,8 @@
         .sheet-top button { min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,.35); background: transparent; color: #fff; font: inherit; font-size: .85rem; cursor: pointer; white-space: nowrap; }
         .sheet-top button:hover { background: rgba(255,255,255,.12); }
         .why { margin: 4px 0 0; }
+        .card .check-lpd { margin: 2px 0 4px; color: #FFD100; font-weight: 600; }
+        .card .check-lpd:empty { display: none; }
         .line { display: flex; align-items: center; gap: 8px; border-top: 1px solid rgba(255,255,255,.08); }
         .line .row { flex: 1; border-top: 0; }
         .line a { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; color: #FFD100; font-size: .88rem; font-weight: 600; }
@@ -145,7 +147,8 @@
             <section class="card">
                 <h2>2. Field Diameter <span>4 pts</span></h2>
                 <p>Measure <strong>LPD (4X)</strong> with ruler slide.</p>
-                <div class="line"><label class="row">LPD (mm): <input type="number" id="lpd" data-save="lpd" min="0" step="any" inputmode="decimal"></label><a href="01_FieldDiameter.html" aria-label="Open Field Diameter">Open →</a></div>
+                <div class="line"><label class="row">LPD (mm): <input type="number" id="lpd" data-save="lpd" min="0" step="any" inputmode="decimal" aria-describedby="lpdNote"></label><a href="01_FieldDiameter.html" aria-label="Open Field Diameter">Open →</a></div>
+                <p class="check-lpd" id="lpdNote" role="status"></p>
                 <p>Calculate HPD using:<br><strong>HPD = LPD × (LPM / HPM)</strong></p>
             </section>
             <section class="card">
@@ -163,9 +166,12 @@
   var KEY = 'lab1.runSheet', boxes = [].slice.call(document.querySelectorAll('[data-save]')), saved = {};
   try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
   /* an unfinished task shows a link to its page; when every task is done, the way on to Post-Lab appears */
-  function filled(b) { return b.type === 'checkbox' ? b.checked : parseFloat(b.value) > 0; }
+  /* LPD is 5 mm on every room microscope; 4 to 6 leaves room for a student's reading. The note never gives the number. */
+  function filled(b) { return b.type === 'checkbox' ? b.checked : +b.value >= 4 && +b.value <= 6; }
   function show() {
     boxes.forEach(function (b) { var l = b.closest('.line'); if (l) l.classList.toggle('done', filled(b)); });
+    var lpd = document.getElementById('lpd');
+    document.getElementById('lpdNote').textContent = (lpd.value || lpd.validity.badInput) && !filled(lpd) ? 'Check your LPD with the ruler slide.' : '';
     document.getElementById('allDone').hidden = !boxes.every(filled);
   }
   boxes.forEach(function (b) {
