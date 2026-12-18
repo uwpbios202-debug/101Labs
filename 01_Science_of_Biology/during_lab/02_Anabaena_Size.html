@@ -224,27 +224,8 @@
             background-color: #083d52;
         }
 
-        .locked-section {
-            opacity: 0.6;
-            pointer-events: none;
-            position: relative;
-        }
-
-        .locked-overlay {
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background-color: rgba(255, 255, 255, 0.9);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 600;
-            color: var(--uwp-warm-grey);
-            border-radius: 8px;
-            font-size: 1.2rem;
-        }
+        /* a step is not on the page until it is ready, like a feed (Stephen, 12/18) */
+        .locked-section { display: none; }
 
         .feedback-box {
             padding: 1rem;
@@ -448,15 +429,6 @@
             body {
                 padding-top: 0;
             }
-
-            .locked-section {
-                opacity: 1;
-                pointer-events: auto;
-            }
-
-            .locked-overlay {
-                display: none;
-            }
         }
 
         /* Only the BIOS101 bar sticks; the title and step links scroll away */
@@ -466,7 +438,6 @@
         nav.bios-nav { padding: 0; box-shadow: none; }
         .bios-nav button { margin: 0; }
         section { scroll-margin-top: 70px; }
-        section:not(.locked-section) > .locked-overlay { display: none; }
         .header-content a, .nav-container a { display: inline-flex; align-items: center; min-height: 44px; }
         main button { min-height: 44px; }
         .sketch-canvas { touch-action: none; }
@@ -603,6 +574,14 @@
   }
 }
 </style>
+<style>
+/* One plain title line; the shared navbar is the only bar on the page */
+header.title-line { position: static; display: flex; align-items: center; justify-content: space-between; gap: 4px 12px; max-width: 1200px; min-height: 0; margin: 0 auto 8px; padding: 8px 12px 0; background: none; border: 0; box-shadow: none; color: inherit; text-align: left; }
+header.title-line h1 { flex: none; margin: 0; padding: 0; border: 0; color: #016836; font-size: 1.45rem; line-height: 1.2; text-align: left; }
+header.title-line p { margin: 2px 0 0; color: inherit; font-size: .9rem; text-align: left; opacity: .85; }
+header.title-line button { flex: none; min-height: 44px; margin: 0; }
+@media (max-width: 600px) { header.title-line h1 { flex: 0 1 auto; font-size: 1.3rem; } }
+</style>
 </head>
 
 <body>
@@ -613,24 +592,10 @@
     <div class="bios-menus" id="biosMenus"></div>
   </div>
 </nav>
-    <header>
-        <div class="header-content" style="display: flex; align-items: center; justify-content: space-between;">
-            <h3 style="color: white; margin: 0; flex-grow: 1; text-align: center;">Seeing & Sizing the Invisible!</h3>
-            <button type="button" id="startOver" class="secondary" style="margin: 0; min-height: 44px;">Start over</button>
-        </div>
+    <header class="title-line">
+        <h1>Seeing &amp; Sizing the Invisible!</h1>
+        <button type="button" id="startOver" class="secondary">Start over</button>
     </header>
-
-    <nav>
-        <div class="nav-container">
-            <a href="#goal" class="active">Goal</a>
-            <a href="#reflection">Reflection</a>
-            <a href="#observation">Observation</a>
-            <a href="#measurement">Measurement</a>
-            <a href="#calculation">Calculation</a>
-            <a href="#analysis">Analysis</a>
-            <a href="#wrap-up">Wrap-Up</a>
-        </div>
-    </nav>
 
     <main id="main-content">
         <div class="progress-indicator">
@@ -705,7 +670,6 @@
         </section>
 
         <section id="observation" class="locked-section">
-            <div class="locked-overlay">Complete Reflection to Unlock</div>
             <h2>Step 1: Prepare and Observe <em>Anabaena</em></h2>
 
             <div class="panel">
@@ -760,7 +724,6 @@
         </section>
 
         <section id="measurement" class="locked-section">
-            <div class="locked-overlay">Complete Observation to Unlock</div>
             <h2>Step 2: Measurement & Data Collection</h2>
 
             <div class="panel">
@@ -816,7 +779,6 @@
         </section>
 
         <section id="calculation" class="locked-section">
-            <div class="locked-overlay">Complete Measurement to Unlock</div>
             <h2>Step 3: Calculation & Equation Application</h2>
 
             <div class="panel">
@@ -884,7 +846,6 @@
         </section>
 
         <section id="analysis" class="locked-section">
-            <div class="locked-overlay">Complete Calculation to Unlock</div>
             <h2>Step 4: Biological Sense-Making & Analysis</h2>
 
             <div class="panel">
@@ -936,7 +897,6 @@
         </section>
 
         <section id="wrap-up" class="locked-section">
-            <div class="locked-overlay">Complete Analysis to Unlock</div>
             <h2>Wrap-Up & Metacognitive Reflection</h2>
 
             <div class="panel">
@@ -1098,7 +1058,6 @@
             });
 
             // Navigation
-            setupNavigation();
         }
 
         // Two taps, so one slip does not clear the work
@@ -1195,7 +1154,7 @@
             appState.reflectionComplete = true;
             feedback.className = 'feedback-box correct';
             feedback.style.display = 'block';
-            feedback.innerHTML = '<strong>✓ Reflection Complete!</strong><br>Your thoughtful responses show you\'re ready to begin. The observation section is now unlocked.';
+            feedback.innerHTML = '<strong>✓ Reflection Complete!</strong><br>Your thoughtful responses show you\'re ready to begin. The observation section is now open.';
 
             unlockSection('observation');
             updateProgress();
@@ -1216,7 +1175,7 @@
             appState.observationComplete = true;
             feedback.className = 'feedback-box correct';
             feedback.style.display = 'block';
-            feedback.innerHTML = '<strong>✓ Observation Complete!</strong><br>Your sketch and labels demonstrate careful observation. The measurement section is now unlocked.';
+            feedback.innerHTML = '<strong>✓ Observation Complete!</strong><br>Your sketch and labels demonstrate careful observation. The measurement section is now open.';
 
             unlockSection('measurement');
             updateProgress();
@@ -1355,47 +1314,11 @@
         }
 
         // ========== NAVIGATION & UI ==========
-        function setupNavigation() {
-            const navLinks = document.querySelectorAll('.nav-container a');
-            navLinks.forEach(link => {
-                link.addEventListener('click', function (e) {
-                    e.preventDefault();
-                    const targetId = this.getAttribute('href').substring(1);
-                    const targetElement = document.getElementById(targetId);
-
-                    if (targetElement) {
-                        navLinks.forEach(l => l.classList.remove('active'));
-                        this.classList.add('active');
-                        targetElement.scrollIntoView({ behavior: 'smooth' });
-                    }
-                });
-            });
-
-            // Update active nav on scroll
-            window.addEventListener('scroll', () => {
-                const sections = document.querySelectorAll('section');
-                let currentSection = '';
-
-                sections.forEach(section => {
-                    const sectionTop = section.offsetTop - 150;
-                    const sectionHeight = section.clientHeight;
-                    if (window.scrollY >= sectionTop && window.scrollY < sectionTop + sectionHeight) {
-                        currentSection = section.getAttribute('id');
-                    }
-                });
-
-                navLinks.forEach(link => {
-                    link.classList.remove('active');
-                    if (link.getAttribute('href') === `#${currentSection}`) {
-                        link.classList.add('active');
-                    }
-                });
-            });
-        }
-
         function unlockSection(sectionId) {
             const section = document.getElementById(sectionId);
+            const opening = section.classList.contains('locked-section');
             section.classList.remove('locked-section');
+            if (opening && sectionId === 'observation') initializeCanvas();   // the sketch box has a width only now
             setTimeout(() => {
                 section.scrollIntoView({ behavior: 'smooth' });
             }, 300);
