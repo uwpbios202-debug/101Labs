@@ -401,6 +401,7 @@ header.title-line { margin-bottom: 2px; padding: 6px 0 0; }
           <li><strong>Synthesize:</strong> Rebuild the word with its meaning in mind.</li>
           <li><strong>Speak:</strong> Say it aloud until fluent while <strong>visualizing</strong> the concept.</li>
         </ul>
+        <button type="button" class="pronounce-btn" id="introBtn">🔊 Listen</button>
       </div>
       <h2>Step 1 – Listen&rarr;<wbr>Deconstruct&rarr;<wbr>Synthesize&rarr;<wbr>Speak</h2>
       <div class="metacog">
@@ -997,6 +998,7 @@ header.title-line { margin-bottom: 2px; padding: 6px 0 0; }
 
     // Navigation function
     function nextStep(step) {
+      stopSound();
       // Hide all sections
       document.querySelectorAll('.section').forEach(section => {
         section.classList.remove('active');
@@ -1013,20 +1015,73 @@ header.title-line { margin-bottom: 2px; padding: 6px 0 0; }
       }
     }
 
-    // Text-to-Speech function
-    function pronounce(word) {
-      if ('speechSynthesis' in window) {
-        const utterance = new SpeechSynthesisUtterance(word);
-        utterance.lang = 'en-US';
-        // Check if slow speech mode is enabled
-        const slowMode = document.getElementById('slowSpeech');
-        utterance.rate = slowMode && slowMode.checked ? 0.7 : 1;
-        window.speechSynthesis.cancel();
-        window.speechSynthesis.speak(utterance);
-      } else {
-        alert('Text-to-speech is not supported in your browser.');
-      }
+    // Recorded clips (media/words). One player for every clip: a phone lets it go on to the next clip without a new tap.
+    const sound = new Audio();
+    // Not recorded yet: these still use the computer voice. Empty this list when their clips are added.
+    const NO_CLIP = ['Macronucleus', 'Protist', 'Epithelium', 'Neutrophil', 'Leukocyte', 'Parenchyma', 'Homeostasis'];
+    const wordBtns = {};
+    let playing = null; // the button whose sound is on
+    const slow = () => document.getElementById('slowSpeech').checked ? 0.7 : 1;
+
+    function mark(btn, on) {
+      if (!btn) return;
+      btn.textContent = on ? '⏹ Stop' : btn.dataset.label;
+      btn.setAttribute('aria-label', (on ? 'Stop: ' : '') + btn.dataset.name);
     }
+    function stopSound() {
+      sound.onended = sound.onerror = null;
+      sound.pause();
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      mark(playing, false);
+      playing = null;
+    }
+    // Plays the clips one after the other; a second tap on the same button stops
+    function play(btn, files, word) {
+      const same = playing === btn;
+      stopSound();
+      if (same) return;
+      playing = btn;
+      mark(btn, true);
+      const next = i => {
+        if (i === files.length) return stopSound();
+        let failed = false;
+        const fail = () => { if (failed || playing !== btn) return; failed = true; stopSound(); if (word) speak(btn, word); };
+        sound.onended = () => next(i + 1);
+        sound.onerror = fail;
+        sound.src = 'media/words/' + files[i] + '.mp3';
+        sound.defaultPlaybackRate = sound.playbackRate = slow();
+        sound.play().catch(e => { if (e.name !== 'AbortError') fail(); });
+      };
+      next(0);
+    }
+    // Computer voice, for a word without a clip
+    function speak(btn, word) {
+      if (!('speechSynthesis' in window)) return;
+      const same = playing === btn;
+      stopSound();
+      if (same) return;
+      const utterance = new SpeechSynthesisUtterance(word);
+      utterance.lang = 'en-US';
+      utterance.rate = slow();
+      playing = btn;
+      mark(btn, true);
+      utterance.onend = utterance.onerror = () => { if (playing === btn) { mark(btn, false); playing = null; } };
+      window.speechSynthesis.speak(utterance);
+    }
+    function pronounce(word) {
+      const btn = wordBtns[word];
+      if (NO_CLIP.includes(word)) speak(btn, word);
+      else play(btn, [word.toLowerCase().replace(/[^a-z]+/g, '-')], word);
+    }
+    document.querySelectorAll('.word-card').forEach(card => {
+      const btn = card.querySelector('.pronounce-btn'), word = card.querySelector('strong').textContent;
+      wordBtns[word] = btn;
+      btn.dataset.name = 'Pronounce ' + word;
+    });
+    document.getElementById('introBtn').dataset.name = 'Listen to the introduction';
+    document.querySelectorAll('.pronounce-btn').forEach(btn => { btn.dataset.label = btn.textContent; mark(btn, false); });
+    document.getElementById('introBtn').addEventListener('click', e => play(e.currentTarget, ['intro', 'how-to-study']));
+    document.getElementById('slowSpeech').addEventListener('change', () => { sound.defaultPlaybackRate = sound.playbackRate = slow(); });
 
     // Interactive reading functionality
     document.addEventListener('DOMContentLoaded', function () {
