@@ -4,47 +4,48 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Size: Table and Coverslip | BIOS101</title>
+<link rel="stylesheet" href="/101Labs/shared/question-page.css">
 <style>
-* { box-sizing: border-box; }
 html { scroll-padding-top: 60px; }
-body { margin: 0; font: 17px/1.5 "Open Sans", "Segoe UI", system-ui, sans-serif; color: #2b2b27; background: #F3F2EE; }
-main { max-width: 1200px; margin: 0 auto; padding: 10px 12px 14px; }
-main a { color: #006938; font-weight: 700; }
-h1 { margin: 0; color: #006938; font-size: 1.45rem; line-height: 1.2; }
-h2 { margin: 0 0 6px; font-size: 1.15rem; line-height: 1.3; border-bottom: 2px solid #FFB71B; padding-bottom: 3px; }
-p { margin: 0 0 6px; }
-.top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-.top p { margin: 0; }
-.top button { flex: none; }
-.top a { display: inline-flex; align-items: center; min-height: 44px; }
-.card { background: #fff; border: 1px solid #D1D3D4; border-radius: 8px; padding: 8px 12px; margin: 10px 0 0; }
+.top p { margin: 2px 0 0; }
+.card { max-width: none; margin: 8px 0; padding: 8px 14px 10px; }
+.card h2 { margin: 0 0 4px; color: #FFD100; }
+.card p { margin: 0 0 6px; }
 .card > :last-child { margin-bottom: 0; }
-/* a computer has room for two side by side (no extra empty space, Stephen 12/18) */
-@media (min-width: 900px) {
-  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; align-items: start; }
-  .pair .ask { display: flex; flex-direction: column; justify-content: space-between; align-self: stretch; }
-}
-main button { min-height: 44px; padding: 8px 16px; border: 0; border-radius: 6px; background: #54534A; color: #fff; font-family: inherit; font-size: 1rem; font-weight: 600; cursor: pointer; }
-:focus-visible { outline: 3px solid #C65C2D; outline-offset: 2px; }
-.ask { display: block; font-weight: 600; line-height: 1.35; margin-bottom: 8px; }
-textarea { display: block; width: 100%; min-height: 76px; margin-top: 4px; padding: 8px 10px; border: 1px solid #8a8a82; border-radius: 6px; font: inherit; font-weight: 400; }
-.measure { display: flex; justify-content: space-between; align-items: center; gap: 8px 14px; background: #F3F2EE; border-radius: 6px; padding: 6px 10px; margin-bottom: 4px; font-weight: 600; }
+.pair { display: grid; gap: 8px 18px; }
+.ask { display: flex; flex-direction: column; justify-content: space-between; font-weight: 600; line-height: 1.35; }
+textarea { display: block; width: 100%; min-height: 76px; margin-top: 4px; padding: 8px 10px; border: 1px solid #fff; border-radius: 8px; background: #fff; color: #212721; font: inherit; font-weight: 400; }
+.levels { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 8px; }
+.levels a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 1px solid #FFD100; border-radius: 10px; text-decoration: none; }
+.levels a:hover, .list a:hover { background: rgba(255,255,255,.12); }
+.measure { display: flex; justify-content: space-between; align-items: center; gap: 4px 14px; font-weight: 600; }
 .measure > :last-child { flex: none; }
-.measure input { width: 110px; min-height: 44px; padding: 6px 10px; border: 2px solid #8a8a82; border-radius: 6px; font: inherit; }
-.note { padding: 10px 12px; border-radius: 6px; background: #fff8e1; color: #6f4b00; }
+.measure input { width: 100px; min-height: 44px; padding: 6px 10px; border: 1px solid #fff; border-radius: 8px; background: #fff; color: #212721; font: inherit; }
+.card .note { margin: 6px 0 0; padding: 8px 12px; border-radius: 8px; background: #fff8e1; color: #6f4b00; }
 .note:empty { display: none; }
-.list { list-style: none; margin: 0 0 8px; padding: 0; }
-.list li { border-top: 1px solid #D1D3D4; }
-.list li:last-child { border-bottom: 1px solid #D1D3D4; }
-.list a { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 2px 4px; text-decoration: none; }
-.list a:hover { background: #F3F2EE; }
-.list .unit { flex: 0 0 92px; }
-.list .steps { color: #54534A; font-weight: 400; }
-.list .go { margin-left: auto; text-decoration: underline; white-space: nowrap; }
-.list .done { color: #00502f; }
-footer.end { display: flex; flex-wrap: wrap; gap: 0 10px; align-items: center; justify-content: space-between; }
-footer.end a { display: inline-flex; align-items: center; min-height: 44px; }
-@media print { textarea { field-sizing: content; } .bios-nav, .top button, #print, footer.end, .go { display: none !important; } }
+.work { margin-top: 8px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,.2); }
+/* one box per unit: rows on a phone, five side by side on a computer */
+.list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; list-style: none; margin: 0 0 6px; padding: 0; }
+.list a { display: flex; align-items: center; gap: 0 10px; height: 100%; min-height: 44px; padding: 2px 10px; border: 1px solid rgba(255,255,255,.35); border-radius: 10px; background: rgba(255,255,255,.06); text-decoration: none; }
+.list .next a { border: 2px solid #FFD100; }
+.list .unit { flex: 0 0 76px; color: #fff; white-space: nowrap; }
+.list .level { padding: 1px 8px; border-radius: 99px; background: rgba(255,255,255,.16); color: #fff; font-size: .82rem; font-weight: 600; white-space: nowrap; }
+.list .go { margin-left: auto; white-space: nowrap; }
+.list .done { color: #fff; white-space: nowrap; }
+.wrap-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 4px; }
+.wrap-head h2 { margin: 0; }
+textarea:focus-visible, input:focus-visible { outline: 3px solid #FFD100; outline-offset: 2px; }
+@media (max-width: 480px) { .levels strong { flex: 1 0 100%; } .levels a { flex: 1; justify-content: center; padding: 0 6px; white-space: nowrap; } }
+@media (max-width: 380px) { .level span { display: none; } .list a { padding: 2px 8px; gap: 0 6px; font-size: .86rem; } .list .unit { flex-basis: 64px; } .levels { gap: 6px; } .levels a { font-size: .82rem; padding: 0 2px; } }
+@media (min-width: 700px) { .pair { grid-template-columns: 1fr 1fr; } .measure { justify-content: flex-start; } }
+@media (min-width: 1100px) {
+  .list { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .list a { flex-wrap: wrap; padding: 6px 12px; } .list .unit { flex: 0 0 auto; }
+  .list .level { margin-left: auto; }
+  .list .go { margin-left: 0; } .list .level + .go { flex: 1 0 100%; } .list .done { flex: 1 0 100%; order: 3; } .list .done + .go { margin-left: auto; }
+}
+@media print { textarea { field-sizing: content; } body { background: #fff; color: #000; } h1, h1 em, .card h2, .list .unit, .list .done { color: #000 !important; }
+  .card { border: 0; background: none; } .list a { border-color: #999; } .bios-nav, .top button, #print, .levels, footer.end, .go, .level { display: none !important; } }
 </style>
 <style>
 .bios-nav {
@@ -142,32 +143,29 @@ footer.end a { display: inline-flex; align-items: center; min-height: 44px; }
 </nav>
 <main>
     <div class="top">
-        <div><h1>Table and Coverslip</h1><p>More metric conversion practice</p></div>
+        <div><h1>Lab 1 · <em>Table and Coverslip</em></h1><p>Measure two real things. Then convert each number with the train track.</p></div>
         <button type="button" id="start-over">Start over</button>
     </div>
 
-    <section class="card">
-        <h2>Goal</h2>
-        <p>Measure two real things. Convert each number with the <strong>train track</strong>.</p>
-        <p>Tap a unit on the list. Train Track opens with <strong>your number</strong> in it. When your answer is right, it is saved here.</p>
-    </section>
-
-    <section class="card">
-        <h2>Before you start</h2>
+    <section class="card" id="memory">
+        <h2>Memory challenge</h2>
+        <p>Answer from memory first.</p>
         <div class="pair">
         <label class="ask">1. What steps will you follow to set up units so they cancel correctly?<textarea id="reflection-1"></textarea></label>
         <label class="ask">2. How will you keep exponent signs consistent when you move powers from the bottom track to the top track?<textarea id="reflection-2"></textarea></label>
         </div>
+        <div class="levels"><strong>Check yourself:</strong>
+            <a href="../prelab/traintrack.html?level=1" target="_blank" rel="noopener" aria-label="Level 1, 1 step, opens in a new tab">Level 1 · 1 step ↗</a>
+            <a href="../prelab/traintrack.html?level=2" target="_blank" rel="noopener" aria-label="Level 2, 2 steps, opens in a new tab">Level 2 · 2 steps ↗</a></div>
     </section>
 
-    <div class="pair">
     <section class="card" id="table">
         <h2>1. Lab table</h2>
         <p>Using a meter stick, measure the diameter of the lab table.</p>
         <label class="measure" for="table-value"><span>Diameter of the lab table</span>
             <span><input type="text" inputmode="decimal" autocomplete="off" id="table-value" aria-describedby="table-note"> meters</span></label>
         <p class="note" id="table-note" role="status"></p>
-        <div id="table-work" hidden>
+        <div class="work" id="table-work" hidden>
             <p><strong>Now, convert this number to the other metric units listed below (use exponential form):</strong></p>
             <ul class="list" id="table-list"></ul>
             <label class="measure" for="initials-table"><span>Have the instructor check and initial when you are done:</span>
@@ -181,22 +179,20 @@ footer.end a { display: inline-flex; align-items: center; min-height: 44px; }
         <label class="measure" for="coverslip-value"><span>Side of the coverslip</span>
             <span><input type="text" inputmode="decimal" autocomplete="off" id="coverslip-value" aria-describedby="coverslip-note"> cm</span></label>
         <p class="note" id="coverslip-note" role="status"></p>
-        <div id="coverslip-work" hidden>
+        <div class="work" id="coverslip-work" hidden>
             <p><strong>Now, convert this number to the other metric units listed below (use exponential form):</strong></p>
             <ul class="list" id="coverslip-list"></ul>
             <label class="measure" for="initials-coverslip"><span>Have the instructor check and initial when you are done:</span>
                 <input type="text" maxlength="4" autocomplete="off" id="initials-coverslip"></label>
         </div>
     </section>
-    </div>
 
     <section class="card">
-        <h2>Wrap-up</h2>
+        <div class="wrap-head"><h2>Wrap-up</h2><button type="button" class="plain" id="print">Print my work</button></div>
         <div class="pair">
         <label class="ask">What I know now about metric conversions:<textarea id="wrapup-1"></textarea></label>
         <label class="ask">One thing I'll do differently next time:<textarea id="wrapup-2"></textarea></label>
         </div>
-        <button type="button" id="print">Print my work</button>
     </section>
 
     <footer class="end">
@@ -208,6 +204,7 @@ footer.end a { display: inline-flex; align-items: center; min-height: 44px; }
 // Measurements, notes and finished conversions stay on this device. Train Track (prelab/traintrack.html) writes
 // done['m-km'] = the measured number it was solved for, so a changed measurement has to be converted again.
 const KEY = 'bios101.tableCoverslip.v1', OLD_KEY = 'uwp_metric_train_tracks';
+// Lab manual, Exercise 1 Questions, number 1: the same units in the same order
 const THINGS = {
     table: { from: 'm', to: ['km', 'nm', 'um', 'mm', 'cm'] },
     coverslip: { from: 'cm', to: ['m', 'nm', 'um', 'mm', 'km'] }
@@ -261,11 +258,13 @@ function draw(thing) {
     $(thing + '-note').textContent = m.why || '';
     $(thing + '-work').hidden = !m.v;
     if (!m.v) return;
+    // to or from meters is 1 step (Level 1); cm to another prefix goes back to meters first, 2 steps (Level 2)
+    const isDone = u => state.done[from + '-' + u] === m.v, next = to.find(u => !isDone(u));
     $(thing + '-list').innerHTML = to.map(u => {
-        const done = state.done[from + '-' + u] === m.v, two = from !== 'm' && u !== 'm';
-        return '<li><a href="../prelab/traintrack.html?v=' + m.v + '&from=' + from + '&to=' + u + '"><span class="unit">' + from + ' → ' + show(u) + '</span>' +
-            (done ? '<span class="done">✓ ' + answer(m.v, from, u) + '</span><span class="go">Again</span>'
-                  : '<span class="steps">' + (two ? '2 steps' : '1 step') + '</span><span class="go">Open Train Track</span>') + '</a></li>';
+        const two = from !== 'm' && u !== 'm';
+        return '<li' + (u === next ? ' class="next"' : '') + '><a href="../prelab/traintrack.html?v=' + m.v + '&from=' + from + '&to=' + u + '"><span class="unit">' + from + ' → ' + show(u) + '</span>' +
+            (isDone(u) ? '<span class="done">✓ ' + answer(m.v, from, u) + '</span><span class="go">Again</span>'
+                       : '<span class="level">' + (two ? 'Level 2<span> · 2 steps</span>' : 'Level 1<span> · 1 step</span>') + '</span><span class="go">Convert →</span>') + '</a></li>';
     }).join('');
 }
 
