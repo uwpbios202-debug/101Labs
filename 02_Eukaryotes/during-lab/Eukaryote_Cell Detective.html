@@ -1,278 +1,79 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Eukaryotic Cell Detective Challenge</title>
-    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Open Sans', sans-serif;
-            background: linear-gradient(135deg, #1a237e 0%, #283593 50%, #3949ab 100%);
-            color: #333;
-            line-height: 1.6;
-            padding: 20px;
-            min-height: 100vh;
-        }
-
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-
-        header {
-            background: linear-gradient(135deg, #ff6f00 0%, #ff8f00 100%);
-            color: white;
-            padding: 40px;
-            border-radius: 12px;
-            margin-bottom: 30px;
-            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
-            text-align: center;
-        }
-
-        header h1 {
-            font-size: 36px;
-            margin-bottom: 15px;
-            font-weight: 700;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
-        }
-
-        header p {
-            font-size: 18px;
-            opacity: 0.95;
-        }
-
-        .challenge-card {
-            background: white;
-            border-radius: 12px;
-            padding: 30px;
-            margin-bottom: 25px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-            transition: all 0.3s ease;
-        }
-
-        .challenge-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
-        }
-
-        .challenge-number {
-            background: linear-gradient(135deg, #ff6f00 0%, #ff8f00 100%);
-            color: white;
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 24px;
-            font-weight: bold;
-            float: left;
-            margin-right: 20px;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-        }
-
-        h2 {
-            color: #ff6f00;
-            font-size: 26px;
-            margin-bottom: 15px;
-            font-weight: 700;
-        }
-
-        h3 {
-            color: #1a237e;
-            font-size: 20px;
-            margin-top: 20px;
-            margin-bottom: 12px;
-            font-weight: 600;
-        }
-
-        .clue-box {
-            background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
-            border-left: 4px solid #ff6f00;
-            padding: 20px;
-            margin: 20px 0;
-            border-radius: 6px;
-        }
-
-        .mystery-box {
-            background: linear-gradient(135deg, #e8eaf6 0%, #c5cae9 100%);
-            border-left: 4px solid #3949ab;
-            padding: 20px;
-            margin: 20px 0;
-            border-radius: 6px;
-        }
-
-        .evidence-box {
-            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
-            border-left: 4px solid #4caf50;
-            padding: 20px;
-            margin: 20px 0;
-            border-radius: 6px;
-        }
-
-        .answer-area {
-            background: #f5f5f5;
-            border: 2px dashed #ff6f00;
-            border-radius: 8px;
-            padding: 20px;
-            margin: 20px 0;
-            min-height: 100px;
-        }
-
-        textarea {
-            width: 100%;
-            padding: 15px;
-            border: 2px solid #ff6f00;
-            border-radius: 6px;
-            font-family: inherit;
-            font-size: 16px;
-            min-height: 80px;
-            resize: vertical;
-        }
-
-        input[type="text"] {
-            width: 100%;
-            padding: 12px;
-            border: 2px solid #ff6f00;
-            border-radius: 6px;
-            font-family: inherit;
-            font-size: 16px;
-            margin: 10px 0;
-        }
-
-        .checkbox-group {
-            margin: 15px 0;
-        }
-
-        .checkbox-item {
-            display: flex;
-            align-items: center;
-            padding: 10px;
-            margin: 8px 0;
-            background: #f9f9f9;
-            border-radius: 6px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-
-        .checkbox-item:hover {
-            background: #fff3e0;
-        }
-
-        .checkbox-item input[type="checkbox"] {
-            width: 20px;
-            height: 20px;
-            margin-right: 12px;
-            cursor: pointer;
-        }
-
-        .table-container {
-            overflow-x: auto;
-            margin: 20px 0;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            background: white;
-            border-radius: 8px;
-            overflow: hidden;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-        }
-
-        th {
-            background: linear-gradient(135deg, #ff6f00 0%, #ff8f00 100%);
-            color: white;
-            padding: 15px;
-            text-align: left;
-            font-weight: 600;
-        }
-
-        td {
-            padding: 12px 15px;
-            border-bottom: 1px solid #e0e0e0;
-        }
-
-        tr:hover {
-            background: #fff3e0;
-        }
-
-        .diagram-space {
-            background: white;
-            border: 3px solid #ff6f00;
-            border-radius: 8px;
-            padding: 30px;
-            margin: 20px 0;
-            min-height: 300px;
-            text-align: center;
-            color: #999;
-            font-style: italic;
-        }
-
-        .btn {
-            background: linear-gradient(135deg, #ff6f00 0%, #ff8f00 100%);
-            color: white;
-            padding: 15px 30px;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: 600;
-            font-size: 16px;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-            margin: 10px 5px;
-        }
-
-        .btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
-        }
-
-        .scoring-box {
-            background: linear-gradient(135deg, #f3e5f5 0%, #e1bee7 100%);
-            border: 2px solid #ab47bc;
-            border-radius: 8px;
-            padding: 20px;
-            margin: 20px 0;
-        }
-
-        .points {
-            color: #6a1b9a;
-            font-weight: bold;
-            font-size: 18px;
-        }
-
-        ul, ol {
-            margin-left: 25px;
-            margin-bottom: 15px;
-        }
-
-        li {
-            margin-bottom: 10px;
-        }
-
-        .clear {
-            clear: both;
-        }
-
-        @media (max-width: 768px) {
-            header h1 {
-                font-size: 28px;
-            }
-            
-            .challenge-number {
-                float: none;
-                margin: 0 auto 20px;
-            }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cell Detective | BIOS101</title>
+<link rel="stylesheet" href="/101Labs/shared/question-page.css">
+<style>
+main .pick { grid-template-columns: repeat(6, 1fr); }
+.card { max-width: none; }
+main button { touch-action: manipulation; }
+.bar { height: 6px; margin: 8px 0 0; border-radius: 4px; background: rgba(255,255,255,.2); overflow: hidden; }
+.bar div { height: 100%; width: 0; background: #FFD100; transition: width .3s; }
+/* two sides on a computer (clues | cells), one column on a phone */
+.sides { display: grid; gap: 10px; }
+.sides > div { min-width: 0; }
+.clue { margin: 0 0 6px; padding: 8px 12px; border-left: 4px solid #FFD100; border-radius: 0 8px 8px 0; background: rgba(255,255,255,.09); }
+.clue b, main h2 em { color: #FFD100; font-style: normal; }
+main .card > h2:first-child, .sides h2 { margin-top: 0; }
+.said { font-size: 1.1rem; font-weight: 700; }
+/* the ten cells */
+.cells { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+main .cells button { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 3px 8px; text-align: left; line-height: 1.15; font-size: .95rem; background: rgba(0,0,0,.25); color: #fff; border-color: rgba(255,255,255,.4); font-weight: 600; }
+.cells span { min-width: 0; overflow-wrap: anywhere; }
+.cells svg { flex: none; width: 40px; height: 40px; }
+main .cells button[aria-pressed="true"] { background: #FFD100; color: #01311a; border-color: #FFD100; }
+main .cells.rule button[aria-pressed="true"] { background: #b83227; color: #fff; border-color: #ffb3a7; text-decoration: line-through; }
+main .cells button.right { background: #1e7a42; color: #fff; border-color: #fff; }
+main .cells button:disabled { cursor: default; }
+main .cells button.out { color: #c3d3c9; background: transparent; border-style: dashed; text-decoration: line-through; }
+.cells button.out svg { opacity: .35; }
+.asks { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+main .asks button { padding: 4px 8px; line-height: 1.2; font-size: .95rem; background: rgba(255,255,255,.09); color: #fff; font-weight: 600; }
+.asks button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+@media (max-width: 639px), (min-width: 900px) { .cells button:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+.three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+main .three .option { text-align: center; margin: 0; padding: 6px 4px; }
+.option .num { display: inline-block; min-width: 1.6em; font-weight: 700; color: #FFD100; }
+/* cubes */
+.cube { display: flex; align-items: center; justify-content: center; }
+.cube svg { display: block; max-width: 100%; height: auto; }
+.blank { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0 0 8px; }
+.blank label { flex: 1 1 150px; font-weight: 600; }
+.blank span { min-width: 2.2em; }
+.blank input { width: 110px; min-height: 44px; padding: 4px 10px; border: 2px solid #fff; border-radius: 8px; background: #fff; color: #212721; font: inherit; font-weight: 700; }
+.blank input.right { background: #e6f4ea; border-color: #7be0a0; }
+.blank input.wrong { background: #fdecea; border-color: #ffb3a7; }
+input:focus-visible, textarea:focus-visible { outline: 3px solid #FFD100; outline-offset: 2px; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 5px 8px; text-align: left; vertical-align: top; border-bottom: 1px solid rgba(255,255,255,.25); }
+th { color: #FFD100; }
+textarea { display: block; width: 100%; min-height: 92px; margin-bottom: 8px; padding: 8px 10px; border: 1px solid #fff; border-radius: 8px; background: #fff; color: #212721; font: inherit; field-sizing: content; }
+.ask { display: block; margin: 0 0 6px; }
+.again { margin: 0 0 8px; padding-left: 22px; }
+.feedback p { margin: 0 0 4px; }
+.feedback p:last-child { margin: 0; }
+main .feedback a { color: inherit; display: inline-block; padding: 4px 0; }
+@media (min-width: 640px) { .cells { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 900px) {
+  .sides { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 16px; }
+  .sides .cells { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 480px) {
+  main .pick { grid-template-columns: repeat(3, 1fr); }
+  .cells svg { width: 34px; height: 34px; }
+  main .cells button { font-size: .88rem; padding: 3px 6px; gap: 6px; }
+}
+@media print {
+  body { background: #fff; color: #000; }
+  h1, h1 em, h2, h3, th { color: #000 !important; }
+  .bios-nav, .top button, .pick, .bar, .nav, .row, footer.end { display: none !important; }
+  .card { border: 0; background: none; }
+  textarea { border-color: #000; }
+  th, td { border-color: #999; }
+}
+</style>
 <style>
 .bios-nav {
   position: sticky;
@@ -358,66 +159,6 @@
   }
 }
 </style>
-<style>
-/* Space rule: gaps 10px or less, small margins, side by side on a computer, nothing wider than a phone */
-body { padding: 0 10px 10px; line-height: 1.45; }
-header { padding: 10px 14px; margin: 10px 0; }
-header h1 { font-size: 1.5rem; margin-bottom: 2px; line-height: 1.2; }
-header p { font-size: 1rem; margin: 0 !important; }
-.challenge-card { padding: 10px 14px; margin-bottom: 8px; }
-.challenge-card:hover { transform: none; }
-.challenge-number { width: 36px; height: 36px; font-size: 18px; margin: 0 10px 0 0; float: left; }
-h2 { font-size: 1.35rem; line-height: 1.3; margin-bottom: 6px; }
-h3 { font-size: 1.1rem; margin: 8px 0 4px; }
-.clue-box > h3:first-child, .mystery-box > h3:first-child, .evidence-box > h3:first-child, .answer-area > h3:first-child { margin-top: 0; }
-.clue-box, .mystery-box, .evidence-box, .answer-area, .scoring-box, .diagram-space { padding: 8px 12px; margin: 8px 0; min-height: 0; }
-.table-container { margin: 8px 0; }
-ul, ol { margin: 0 0 6px 22px; }
-li { margin-bottom: 4px; }
-li:last-child { margin-bottom: 0; }
-.clue-box > :last-child, .mystery-box > :last-child, .evidence-box > :last-child, .challenge-card > div > :last-child { margin-bottom: 0; }
-.challenge-card > [style*="margin-top: 20px"] { margin-top: 8px !important; }
-th, td { padding: 6px 10px; }
-td input[type="text"] { margin: 0; padding: 8px; }
-/* the question is inside the box, so the box grows to show all of it */
-textarea { display: block; margin-top: 8px; padding: 10px; field-sizing: content; }
-.diagram-space ul { margin: 6px auto !important; padding-left: 20px; }
-input[type="number"] { min-height: 36px; padding: 4px 6px; font: inherit; }
-.btn { margin: 4px; padding: 10px 18px; min-height: 44px; }
-.checkbox-item { padding: 0 10px; margin: 0; }
-.checkbox-item label { flex: 1; min-height: 44px; display: flex; align-items: center; cursor: pointer; }
-.tick-grid, .clue-grid { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); }
-.clue-grid .clue-box { margin: 0; }
-.clue-grid li { margin-bottom: 4px !important; }
-#crossword-grid { margin: 10px auto !important; }
-#crossword-result, #total-score-display { margin-top: 8px !important; }
-#crossword-result:empty, #total-score-display:empty { display: none; }
-.challenge-card [style*="margin-top: 30px"], .challenge-card [style*="margin-top: 40px"], .grade-scale > div { margin-top: 8px !important; }
-.grade-scale > div > div, .challenge-card [style*="padding: 20px"] { padding: 8px 12px !important; }
-body > footer { padding: 10px !important; margin-top: 0 !important; }
-body > footer p { margin-top: 0 !important; }
-@media (min-width: 900px) {
-  .cross { display: flex; gap: 14px; align-items: flex-start; }
-  .cross #crossword-grid { flex: 0 1 577px; margin: 0 !important; }
-  .cross .clue-grid { flex: 1; grid-template-columns: 1fr; }
-  .mysteries { display: flex; flex-wrap: wrap; gap: 10px; }
-  .mysteries .mystery-box { flex: 1 1 30%; margin: 0; display: flex; flex-direction: column; }
-  .mysteries .mystery-box input { margin-top: auto; }
-}
-@media (max-width: 700px) {
-  /* the two tables you type in become one box per row, with the column name over each blank */
-  .stack thead { display: none; }
-  .stack, .stack tbody, .stack tr, .stack td { display: block; }
-  .stack td { padding: 4px 10px; border: 0; }
-  .stack tr { border-bottom: 1px solid #e0e0e0; padding: 4px 0; }
-  .stack td[data-col]::before { content: attr(data-col); display: block; font-size: .9rem; font-weight: 600; }
-  th, td { padding: 6px 4px; overflow-wrap: anywhere; }
-  body { padding: 0 5px 5px; }
-  textarea { min-height: 130px; }
-  .challenge-card { padding: 8px; }
-  .clue-box, .mystery-box, .evidence-box, .answer-area, .scoring-box, .diagram-space { padding: 8px; margin: 6px 0; }
-}
-</style>
 </head>
 <body>
 <nav class="bios-nav">
@@ -427,870 +168,337 @@ body > footer p { margin-top: 0 !important; }
     <div class="bios-menus" id="biosMenus"></div>
   </div>
 </nav>
-    <div class="container">
-        <header>
-            <h1>🔬 The Eukaryotic Cell Detective Challenge</h1>
-            <p>Can you solve these mysteries using evidence from your lab observations?</p>
-            <p style="margin-top: 10px; font-size: 16px;">⏱️ Time Limit: 45-60 minutes | 🎯 Total Points: 100</p>
-        </header>
+<main>
+  <div class="top"><h1>Cell <em>Detective</em></h1><button type="button" id="start-over">Start over</button></div>
+  <div class="pick" id="pick" role="group" aria-label="Cases"></div>
+  <div class="bar" aria-hidden="true"><div id="bar"></div></div>
+  <section class="card" id="card" tabindex="-1" aria-label="Case"></section>
+  <footer class="end"><a href="../index.html">← Lab 2</a><a href="#report" id="to-report">My case report</a><a href="inlab_quiz.html">In-Lab Quiz →</a></footer>
+</main>
+<script>
+// Cell Detective (Lab 2). Goal, from the manual: see "the unity of all life" in
+// "similarities of cell structure between very diverse organisms".
+// M('...') marks words quoted from Exercise 2 of the lab manual; ___ stands for the cell's name.
+// .claude-tools/test-cell-detective.mjs checks every quote against the manual.
+const M = s => s;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const KEY = 'lab2.cellDetective.v1';
 
-        <!-- CHALLENGE 1: WHO AM I? -->
-        <div class="challenge-card">
-            <div class="challenge-number">1</div>
-            <div>
-                <h2>Mystery Cell Identity Game</h2>
-                <div class="clear"></div>
-                
-                <div class="scoring-box">
-                    <span class="points">⭐ 15 Points</span> - Identify 5 mystery cells based on visual clues
-                </div>
+const g = '#8fe3a8', o = '#ff9a2e', p = '#a878e8', l = '#f3ead0';
+const CELLS = {
+  onion: { name: 'Onion epidermal cell', page: 'Onion', art: `<rect x="3" y="6" width="42" height="17" rx="2" fill="${l}"/><rect x="3" y="25" width="42" height="17" rx="2" fill="${l}"/><circle cx="14" cy="14" r="5" fill="${p}"/><circle cx="33" cy="34" r="5" fill="${p}"/>` },
+  carrot: { name: 'Carrot root parenchyma cell', page: 'Carrot', art: `<path d="M12 4h24l9 20-9 20H12L3 24z" fill="${l}"/><g fill="${o}"><path d="M13 12l8 3-7 3zM27 10l8 5-9 1z"/><ellipse cx="14" cy="28" rx="5" ry="2.5"/><path d="M26 24l10 2-8 4zM20 35l11 1-6 4z"/></g>` },
+  leaf: { name: 'Leaf parenchyma cell', art: `<rect x="5" y="3" width="38" height="42" rx="5" fill="${l}"/><g fill="#2fa65a"><ellipse cx="13" cy="10" rx="5" ry="3"/><ellipse cx="25" cy="9" rx="5" ry="3"/><ellipse cx="36" cy="14" rx="3" ry="5"/><ellipse cx="36" cy="27" rx="3" ry="5"/><ellipse cx="32" cy="39" rx="5" ry="3"/><ellipse cx="19" cy="39" rx="5" ry="3"/><ellipse cx="11" cy="31" rx="3" ry="5"/><ellipse cx="11" cy="20" rx="3" ry="5"/></g>` },
+  euglena: { name: 'Euglena', page: 'Euglena', art: `<path d="M33 24q5-9 8-3t6-8" fill="none" stroke="#fff" stroke-width="2"/><path d="M2 24Q12 12 24 14q9 2 11 10-3 8-12 10Q12 36 2 24z" fill="${g}"/><g fill="#1d7a3e"><circle cx="13" cy="22" r="3"/><circle cx="20" cy="29" r="3"/><circle cx="21" cy="19" r="3"/><circle cx="28" cy="25" r="3"/></g>` },
+  sperm: { name: 'Bull sperm cell', page: 'Sperm', art: `<path d="M15 24q5-9 10 0t10 0 10-3" fill="none" stroke="#fff" stroke-width="2"/><ellipse cx="10" cy="24" rx="8" ry="5.5" fill="${p}"/>` },
+  paramecium: { name: 'Paramecium', page: 'Paramecium', art: `<ellipse cx="24" cy="24" rx="20" ry="12" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="1.2 2.4"/><ellipse cx="24" cy="24" rx="18.5" ry="10.5" fill="#f5b5c8"/><ellipse cx="26" cy="25" rx="6" ry="4" fill="#8d2f5a"/>` },
+  stentor: { name: 'Stentor', page: 'Stentor', art: `<path d="M9 8h30" stroke="#fff" stroke-width="8" stroke-dasharray="1.2 2.4"/><path d="M8 10h32Q30 22 26 45h-4Q18 22 8 10z" fill="#7fd0d8"/><g fill="#1d5f78"><circle cx="20" cy="17" r="2.4"/><circle cx="23" cy="22" r="2.4"/><circle cx="24" cy="28" r="2.4"/><circle cx="24" cy="34" r="2.2"/></g>` },
+  epithelium: { name: 'Ciliated pseudostratified columnar epithelium', page: 'CPCE', art: `<path d="M4 11h40" stroke="#fff" stroke-width="9" stroke-dasharray="1.2 2.4"/><path d="M4 14h40v28H4z" fill="#f7b7b2"/><path d="M14 14v28M24 14v28M34 14v28" stroke="#b5544d" stroke-width="1.5"/><g fill="${p}"><ellipse cx="9" cy="33" rx="3" ry="5"/><ellipse cx="19" cy="25" rx="3" ry="5"/><ellipse cx="29" cy="34" rx="3" ry="5"/><ellipse cx="39" cy="27" rx="3" ry="5"/></g>` },
+  neutrophil: { name: 'Neutrophil', page: 'Neutrophil', art: `<circle cx="24" cy="24" r="20" fill="#f9d7df"/><path d="M16 17l8 6 8-5M24 23l1 9" stroke="#6b3fa0" stroke-width="3"/><g fill="#6b3fa0"><circle cx="15" cy="17" r="6"/><circle cx="33" cy="17" r="6"/><circle cx="25" cy="33" r="6"/></g>` },
+  amoeba: { name: 'Amoeba', page: 'Amoeba', art: `<path d="M7 5q6-3 8 8 5 3 9-2 3-9 8-6 4 4-2 11 4 5 12 3 6 2 1 7-9 1-11 6 5 8 0 11-6 2-9-9-5-2-9 4-6 8-10 4-2-5 6-12-1-5-6-6-4-4 1-6 6 0 7-3Q5 9 7 5z" fill="${l}"/><circle cx="20" cy="21" r="4.5" fill="${p}"/><circle cx="27" cy="26" r="3" fill="#5fb4ea"/>` }
+};
+const ids = Object.keys(CELLS);
+const link = id => CELLS[id].page ? ` <a href="Eukaryote_${CELLS[id].page}.html" target="_blank" rel="noopener">Open its page</a>` : '';
 
-                <p><strong>Instructions:</strong> Read each set of clues and identify which cell/organism from your lab matches the description. Be as specific as possible!</p>
+// Case 1: the hardest clue comes first
+const WHO = [
+  ['amoeba', M('___ have no definite body form and continually change shape as they move'), M('___ demonstrate directed movement as they creep toward a food source.'), M('___ use pseudopodia (“false feet”) to move and to feed')],
+  ['onion', M('Stain is added so that the nuclei of these cells will be more visible.'), M('___ cells store some of their food in the form of oil droplets in the cytoplasm'), M('use forceps to pull off the delicate, transparent epidermis or “skin” from the inner curved side')],
+  ['stentor', M('This protist is capable of being motile and sessile.'), M('If it is attached to a surface, it becomes long and funnel-shaped while if it is actively swimming, it becomes short and round.'), M('This organism has a large macronucleus that is in the shape of a long string of beads.')],
+  ['neutrophil', M('When they encounter a solid particle such as a bacterium, they are capable of ingesting the whole thing by phagocytosis'), M('its nucleus has many lobes instead of being a circular shape.'), M('reach out using pseudopodia like amoeba as they move about in the blood.')],
+  ['carrot', M('Ideally, the section has only a couple of cell layers so that the light can pass through.'), M('plastids with pigments other than chlorophyll'), M('What color are these ___ root chromoplasts?')],
+  ['euglena', M('if you are patient and a little lucky, you can sometimes see it rapidly whipping about.'), M('The small green organisms should be swimming fast with the use of their flagella.'), M('it has chloroplasts like plant leaf cells and flagella like certain animal and plant sperm cells.')],
+  ['epithelium', M('is not a wide layer.'), M('Inhaled dirt, bacteria, and other foreign particles are trapped in the stream of mucus'), M('These cilia are located next to the inside space of the trachea (windpipe) where air passes through.')],
+  ['paramecium', M('able to move very fast, it is frustrating to try to slow them down'), M('are motile (like ___ and Stentor) and use their cilia for very fast locomotion.'), M('you will observe the cilia of a ___ from a stained, permanent w.m. slide.')],
+  ['sperm', M('The flagellum is usually attached to the posterior end'), M('to the vicinity of the egg cell'), M('These flagella are necessary to move the ___ cells through the uterus')],
+  ['leaf', M('you may see a phenomenon called cytoplasmic streaming'), M('the primary function of these cells is photosynthesis.'), M('The parenchyma cells in a ___ contain chloroplasts')]
+];
+// Case 2. In every choice question the right answer is written first; the page moves it.
+const PARTS = ['euglena', 'sperm', 'paramecium', 'stentor', 'epithelium', 'neutrophil', 'amoeba'];
+const SAME = [
+  { t: 'multi', q: 'Tap every cell that has a <em>flagellum</em>.', ans: ['euglena', 'sperm'], clue: M('if there is only one or only a few and if it is long in proportion to the size of the cell, it is called a flagellum'), why: M('These flagella are necessary to move the sperm cells through the uterus') },
+  { t: 'mc', q: 'Where is the flagellum on each cell?', opts: ['Euglena: anterior end. Sperm: posterior end.', 'Euglena: posterior end. Sperm: anterior end.', 'Both: posterior end.'], hint: 'Anterior is the front. Euglena pulls itself forward.', why: M('The flagellum is usually attached to the posterior end instead of the anterior end as in some protists, like Euglena.') },
+  { t: 'multi', q: 'Tap every cell that has <em>cilia</em>.', ans: ['paramecium', 'stentor', 'epithelium'], clue: M('if the appendages are short and numerous, they are called cilia'), why: M('The same type of cilia structures commonly occur on the surfaces of cells of animal tissues that line internal ducts of the body') },
+  { t: 'mc', q: 'Paramecium use their cilia to swim. What do the cilia in the trachea move?', opts: ['Mucus and trapped debris, up and out of the airway', 'The whole cell, through the airway', 'Air, down into the lungs'], hint: 'What gets trapped in the layer on top of these cilia?', why: M('The cilia constantly move the mucus and trapped debris up and out of the airway.') },
+  { t: 'multi', q: 'Tap every cell that uses <em>pseudopodia</em>.', ans: ['neutrophil', 'amoeba'], clue: M('finger like projections, may bulge from anywhere on the cell surface.'), why: M('neutrophils are able to change their shape and reach out using pseudopodia like amoeba') },
+  { t: 'mc', q: 'Protists and animal cells share flagella, cilia and pseudopodia. What is this evidence for?', opts: ['The underlying unity of all living things', 'Protists are small animals', 'Every cell moves the same way'], hint: 'Read the first lines of Exercise 2 (page 2-1).', why: M('Cells provide strong evidence for the underlying unity of all living things.') }
+];
+// Case 3
+const EAT = [
+  { t: 'order', q: 'An amoeba crawls. Tap the steps in order.', show: ['Extends a pseudopodium', 'Anchors its tip', 'Cytoplasm streams into the projection'], mix: [2, 0, 1], hint: 'What has to reach out before anything else can happen?', why: M('An amoeba extends a pseudopodium (singular), anchors its tip and then cytoplasm streams into the projection.') },
+  { t: 'mc', q: 'Which proteins are involved in this crawling movement?', opts: ['Actin and myosin', 'Chlorophyll and carotene', 'Chromatin and mucus'], hint: 'These proteins bring about localized contractions.', why: M('Localized contractions brought about by actin and myosin proteins are involved in this crawling movement.') },
+  { t: 'order', q: 'Now the amoeba eats. Tap the steps in order.', show: ['Pseudopodia engulf the food', 'A vacuole forms around it', 'The food vacuole fuses with a lysosome', 'Enzymes digest the food'], mix: [2, 1, 3, 0], hint: 'The food has to be caught before it can be digested.', why: M('This food vacuole then fuses with a lysosome, whose enzymes digest the food') },
+  { t: 'mc', q: 'What is this process called? The word literally means “cell eating.”', opts: ['Phagocytosis', 'Photosynthesis', 'Osmoregulation'], hint: 'Photosynthesis uses light. Osmoregulation is about water balance.', why: M('they are capable of ingesting the whole thing by phagocytosis (literally, “cell eating”).') },
+  { t: 'mc', q: 'An amoeba does this to get food. Why does a neutrophil do it?', opts: ['To destroy solid particles such as bacteria', 'To get food for the red blood cells', 'To store oil droplets'], hint: 'A neutrophil is a white blood cell. What might it meet in the blood?', why: M('use amoeboid motion and pseudopodia to phagocytize and then destroy solid particles such as bacteria') }
+];
+// Case 4: the manual's table on page 2-12, same order
+const KINDS = ['Plant cells only', 'Animal cells only', 'Both'];
+const SHARED = M('They contain many of the same organelles as animal cells like mitochondria, endoplasmic reticulum, ribosomes, and Golgi apparatus.');
+const LACK = M('Plant cells also contain some organelles and structures that animal cells lack such as plastids (chloroplasts, amyloplasts, chromoplasts), central vacuole, and a cell wall');
+const TABLE = [
+  ['plasma membrane', 2, 'What do nutrients pass through to get into a cell?', M('A cell must take in nutrients and other materials through its plasma membrane')],
+  ['cell wall', 0, 'You outlined it on the onion cell.', LACK],
+  ['central vacuole / tonoplast', 0, 'Read page 2-3: what do plant cells have that animal cells lack?', LACK],
+  ['mitochondrion', 2, 'Read page 2-3: which organelles do plant and animal cells share?', SHARED],
+  ['nucleus', 2, 'Plant cells and animal cells are both eukaryotic.', M('all eukaryotic cells contain a nucleus')],
+  ['chloroplast', 0, 'It is a plastid.', LACK],
+  ['lysosome', 1, 'Look it up in the textbook, pages 100-101.', ''],
+  ['chromatin', 2, 'It is inside the nucleus.', M('you labeled the nucleus which contains chromatin and the nucleolus.')],
+  ['pseudopodia', 1, 'Which cell in the blood smear uses them?', M('neutrophils are able to change their shape and reach out using pseudopodia')],
+  ['cilia', 1, 'Think of the trachea.', M('mucous membrane containing ciliated cells')],
+  ['ribosome', 2, 'Read page 2-3: which organelles do plant and animal cells share?', SHARED]
+].map(([n, a, hint, why]) => ({ t: 'kind', q: `<em>${n[0].toUpperCase() + n.slice(1)}</em>: which cells have it?`, name: n, a, hint, why }));
+// Case 5: the manual's cubes, pages 2-1 and 2-2
+const cube = (n, side) => ({ t: 'cube', name: n + ' cube', q: `${n} cube: each side is ${side} cm`, side, want: [6 * side * side, side ** 3, 6 / side] });
+const SIZE = [
+  cube('Smallest', 2), cube('Medium', 4), cube('Largest', 8),
+  { t: 'num', q: 'When the cube was doubled in size, the surface area increased by a factor of four. What about the volume?', want: 8, hint: 'Divide the medium volume by the smallest volume.', why: M('as a cell becomes larger its volume increases more rapidly than its surface area') },
+  { t: 'mc', q: 'A large cell has a ______ surface area to volume ratio compared to a small cell.', opts: ['smaller', 'larger'], hint: 'Compare your ratios: largest cube and smallest cube.', why: M('a critical factor in determining cell size is the ratio of its surface area to its volume.') },
+  { t: 'mc', q: 'A smaller surface area to volume ratio is ______ for a cell.', opts: ['disadvantageous', 'advantageous'], hint: 'Molecules come in through the plasma membrane. Is there enough of it?', why: M('the number of molecules required by the cell could not be transported into the cell fast enough to sustain its needs.') },
+  { t: 'mc', q: 'How are large eukaryotic organisms different from smaller ones?', opts: ['They have more small cells', 'They have larger cells'], hint: 'Which size of cell has the better ratio?', why: M('Large eukaryotic organisms do not have larger cells than smaller organisms, instead they have more small cells.') },
+  { t: 'mc', q: 'Small chloroplasts have a ______ surface area to volume ratio compared to one very large chloroplast.', opts: ['larger', 'smaller'], hint: 'Think back to the cubes.', why: M('the more surface area the cell has, the faster a given quantity of molecules can pass through it.') }
+];
+const CASES = [
+  { tab: 'Name the cell', items: WHO.map(([id, ...clues]) => ({ t: 'who', id, clues })) },
+  { tab: 'Same part', items: SAME },
+  { tab: 'Cell eating', items: EAT },
+  { tab: 'Plant or animal', items: TABLE },
+  { tab: 'Cell size', items: SIZE },
+  { tab: 'Mystery slide' }
+];
+const GAME = 5, REPORT = 6;
 
-                <div class="mysteries">
-                <div class="mystery-box">
-                    <h3>Mystery Cell #1</h3>
-                    <p><strong>Clues:</strong></p>
-                    <ul>
-                        <li>I'm a single-celled organism living in freshwater</li>
-                        <li>I have NO fixed shape—I'm constantly changing</li>
-                        <li>I move by extending "false feet" from my cell surface</li>
-                        <li>I can capture food by surrounding it with these extensions</li>
-                        <li>I have a contractile vacuole to pump out excess water</li>
-                    </ul>
-                    <input type="text" placeholder="Your answer: This cell is...">
-                </div>
+// Case 6: question, yes, no, every cell that gets a yes
+const ASK = [
+  ['Is it a plant cell?', 'It is a plant cell.', 'It is not a plant cell.', ['onion', 'carrot', 'leaf']],
+  ['Is it a protist?', 'It is a protist.', 'It is not a protist.', ['euglena', 'paramecium', 'stentor', 'amoeba']],
+  ['Is it an animal cell?', 'It is an animal cell.', 'It is not an animal cell.', ['sperm', 'epithelium', 'neutrophil']],
+  ['Does it have cilia?', 'It has cilia.', 'It has no cilia.', ['paramecium', 'stentor', 'epithelium']],
+  ['Does it have a flagellum?', 'It has a flagellum.', 'It has no flagellum.', ['euglena', 'sperm']],
+  ['Does it use pseudopodia?', 'It uses pseudopodia.', 'It does not use pseudopodia.', ['neutrophil', 'amoeba']],
+  ['Does it have chloroplasts?', 'It has chloroplasts.', 'It has no chloroplasts.', ['leaf', 'euglena']],
+  ['Does it have chromoplasts?', 'It has chromoplasts.', 'It has no chromoplasts.', ['carrot']],
+  ['Does it have a macronucleus?', 'It has a macronucleus.', 'It has no macronucleus.', ['paramecium', 'stentor']],
+  ['Is its nucleus lobed?', 'Its nucleus is lobed.', 'Its nucleus is not lobed.', ['neutrophil']],
+  ['Is it funnel-shaped when attached?', 'It is funnel-shaped when attached.', 'It is not funnel-shaped.', ['stentor']]
+];
 
-                <div class="mystery-box">
-                    <h3>Mystery Cell #2</h3>
-                    <p><strong>Clues:</strong></p>
-                    <ul>
-                        <li>I'm a specialized animal cell in your blood</li>
-                        <li>My nucleus has 3-5 distinct lobes</li>
-                        <li>I use the same movement mechanism as amoeba</li>
-                        <li>I'm the first responder when you get an infection</li>
-                        <li>I can squeeze between blood vessel cells to reach tissues</li>
-                    </ul>
-                    <input type="text" placeholder="Your answer: This cell is...">
-                </div>
+/* ---------- saved work ---------- */
+const fresh = () => ({ c: 0, r: [[], [], [], [], []], solved: 0, best: 0, text: ['', ''] });
+function load() {
+  const s = fresh();
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY)) || {};
+    s.r = s.r.map((_, i) => Array.isArray(d.r?.[i]) ? d.r[i].slice(0, CASES[i].items.length).map(x => x ? 1 : 0) : []);
+    if (Number.isInteger(d.c) && d.c >= 0 && d.c <= REPORT) s.c = d.c;
+    for (const n of ['solved', 'best']) if (Number.isInteger(d[n]) && d[n] > 0) s[n] = d[n];
+    for (const i of [0, 1]) if (typeof d.text?.[i] === 'string') s.text[i] = d.text[i];
+  } catch {}
+  return s;
+}
+let S = load();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 
-                <div class="mystery-box">
-                    <h3>Mystery Cell #3</h3>
-                    <p><strong>Clues:</strong></p>
-                    <ul>
-                        <li>I'm a unicellular protist that swims VERY fast</li>
-                        <li>I have both plant-like AND animal-like features</li>
-                        <li>My chloroplasts make me look green</li>
-                        <li>I have a long whip-like structure at my anterior end</li>
-                        <li>You needed methyl cellulose to slow me down</li>
-                    </ul>
-                    <input type="text" placeholder="Your answer: This cell is...">
-                </div>
+/* ---------- shared pieces ---------- */
+const sum = a => a.reduce((x, y) => x + y, 0);
+const done = i => i === GAME ? S.solved > 0 : S.r[i].length === CASES[i].items.length;
+const pic = id => `<svg viewBox="0 0 48 48" aria-hidden="true">${CELLS[id].art}</svg>`;
+const cells = (list, cls = '') => `<div class="cells ${cls}">${list.map(id => `<button type="button" data-id="${id}">${pic(id)}<span>${CELLS[id].name}</span></button>`).join('')}</div>`;
+const title = s => `<h2 id="question" tabindex="-1">${s}</h2>`;
+const check = '<div class="nav" id="checks"><button type="button" id="check">Check</button></div>';
+const tail = '<div class="feedback" id="fb" role="status"></div><div class="nav"><button type="button" id="next" hidden>Next</button></div>';
+const manual = s => s ? `<p>Lab manual: “${esc(s)}”</p>` : '';
+const buttons = sel => [...$('card').querySelectorAll(sel)];
+function say(html, good) {
+  const f = $('fb'); f.className = 'feedback ' + (good ? 'good' : 'hint'); f.innerHTML = html;
+  f.scrollIntoView({ block: 'nearest' });
+}
+function shell() {
+  $('pick').innerHTML = CASES.map((c, i) => `<button type="button" data-c="${i}"${i === S.c ? ' aria-current="true"' : ''}>${c.tab}<small>${i === GAME ? (S.solved ? 'Solved: ' + S.solved : 'Game') : done(i) ? '✓ Done' : S.r[i].length + ' of ' + c.items.length}</small></button>`).join('');
+  const all = sum(CASES.slice(0, GAME).map(c => c.items.length)) + 1;
+  $('bar').style.width = 100 * (S.r.flat().length + (S.solved ? 1 : 0)) / all + '%';
+}
+const toTop = () => { scrollTo(0, 0); $('question').focus({ preventScroll: true }); };
+function draw(move) {
+  shell();
+  if (S.c === REPORT) report();
+  else if (S.c === GAME) newSlide();
+  else {
+    const items = CASES[S.c].items, i = S.r[S.c].length;
+    if (i >= items.length) closed();
+    else ({ who, multi, mc, kind: mc, order, cube: cubes, num })[items[i].t](items[i], `<div class="count">${i + 1} of ${items.length}</div>`);
+  }
+  if (move) toTop();
+}
+const go = c => { S.c = c; save(); draw(true); };
+// one question is finished. first = right on the first try
+function finish(first, html) {
+  buttons('.option, .cells button').forEach(b => b.disabled = true);
+  if ($('checks')) $('checks').hidden = true;
+  S.r[S.c].push(first ? 1 : 0); save(); shell();
+  const n = $('next'); n.hidden = false; n.textContent = done(S.c) ? 'Finish this case' : 'Next'; n.onclick = () => draw(true);
+  say(`<p><b>${first ? 'Right, first try.' : 'Right.'}</b></p>` + html, true);
+  n.scrollIntoView({ block: 'nearest' }); n.focus({ preventScroll: true });
+}
+const pickable = bs => bs.forEach(b => { b.setAttribute('aria-pressed', false); b.onclick = () => b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); });
+const picked = bs => bs.filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.dataset.id);
+const names = list => list.map(x => CELLS[x].name).join(' or ');
 
-                <div class="mystery-box">
-                    <h3>Mystery Cell #4</h3>
-                    <p><strong>Clues:</strong></p>
-                    <ul>
-                        <li>I'm part of an animal tissue lining the trachea</li>
-                        <li>I have tiny hair-like projections on my surface</li>
-                        <li>These projections beat in coordinated waves</li>
-                        <li>I help trap and move mucus upward</li>
-                        <li>I protect your lungs from inhaled particles</li>
-                    </ul>
-                    <input type="text" placeholder="Your answer: This cell is...">
-                </div>
+/* ---------- the kinds of question ---------- */
+function who(it, count) {
+  let shown = 1, misses = 0;
+  $('card').innerHTML = `${count}<div class="sides"><div>${title('Which cell is this?')}<div id="clues" aria-live="polite"></div><div class="nav" id="checks"><button type="button" class="plain" id="more">Next clue</button></div></div><div>${cells(ids)}${tail}</div></div>`;
+  const clues = () => {
+    $('clues').innerHTML = it.clues.slice(0, shown).map((c, n) => `<p class="clue"><b>Clue ${n + 1}</b> “${esc(c).replace(/___/g, '______')}”</p>`).join('');
+    $('checks').hidden = shown === it.clues.length;
+  };
+  clues();
+  $('more').onclick = () => { shown++; clues(); };
+  buttons('.cells button').forEach(b => b.onclick = () => {
+    if (b.dataset.id === it.id) {
+      b.classList.add('right'); shown = it.clues.length; clues();
+      return finish(!misses, `<p>${CELLS[it.id].name}.${link(it.id)}</p>`);
+    }
+    misses++; b.disabled = true; b.classList.add('out');
+    const more = shown < it.clues.length;
+    if (more) { shown++; clues(); }
+    say(`Not the ${CELLS[b.dataset.id].name}. ${more ? `Read clue ${shown}: “${esc(it.clues[shown - 1]).replace(/___/g, '______')}”` : 'Read all the clues again.'}`);
+  });
+}
+function multi(it, count) {
+  let misses = 0;
+  $('card').innerHTML = `${count}<div class="sides"><div>${title(it.q)}<p class="clue"><b>Lab manual</b> “${esc(it.clue)}”</p></div><div>${cells(PARTS)}${check}${tail}</div></div>`;
+  const bs = buttons('.cells button'); pickable(bs);
+  $('check').onclick = () => {
+    const got = picked(bs), bad = got.filter(x => !it.ans.includes(x)), miss = it.ans.filter(x => !got.includes(x)).length;
+    if (!got.length) return say('Tap the cells first, then Check.');
+    if (!bad.length && !miss) { bs.forEach(b => b.classList.toggle('right', it.ans.includes(b.dataset.id))); return finish(!misses, manual(it.why)); }
+    misses++;
+    say((bad.length ? `Not ${names(bad)}. ` : 'Right so far. ') + (miss ? `${miss} more to find.` : 'Take that off, then Check.'));
+  };
+}
+function mc(it, count) {
+  const kinds = it.t === 'kind', opts = kinds ? KINDS : it.opts, right = kinds ? it.a : 0, turn = kinds ? 0 : it.q.length % opts.length;
+  let misses = 0;
+  const list = opts.map((_, n) => (n + turn) % opts.length);
+  $('card').innerHTML = `${count}${title(it.q)}<div class="${kinds ? 'three' : ''}">${list.map(n => `<button type="button" class="option" data-n="${n}">${opts[n]}</button>`).join('')}</div>${tail}`;
+  buttons('.option').forEach(b => b.onclick = () => {
+    if (+b.dataset.n === right) { b.classList.add('right'); return finish(!misses, manual(it.why)); }
+    misses++; b.disabled = true; b.classList.add('wrong'); say('Not that one. ' + esc(it.hint));
+  });
+}
+function order(it, count) {
+  let at = 0, misses = 0;
+  $('card').innerHTML = `${count}${title(it.q)}${it.mix.map(n => `<button type="button" class="option" data-n="${n}"><span class="num">__</span>${it.show[n]}</button>`).join('')}${tail}`;
+  buttons('.option').forEach(b => b.onclick = () => {
+    if (+b.dataset.n !== at) { misses++; return say(`Not step ${at + 1}. ${at ? `What comes right after “${it.show[at - 1]}”?` : it.hint}`); }
+    b.disabled = true; b.classList.add('right'); b.querySelector('.num').textContent = ++at;
+    $('fb').innerHTML = '';
+    if (at === it.show.length) finish(!misses, manual(it.why));
+  });
+}
+const drawCube = s => { const a = s * 16, d = Math.round(a * .35), w = a + d + 4; return `<svg width="${w}" height="${w}" viewBox="-2 -2 ${w} ${w}" role="img" aria-label="Cube with ${s} cm sides"><g stroke="#fff" stroke-width="1.5"><path d="M0 ${d}h${a}v${a}h-${a}z" fill="#0a8a4a"/><path d="M0 ${d}l${d}-${d}h${a}l-${d} ${d}z" fill="#3fb573"/><path d="M${a} ${d}l${d}-${d}v${a}l-${d} ${d}z" fill="#066437"/></g></svg>`; };
+const read = v => { const t = v.trim().replace(',', '.').replace(/\s*(:\s*1|cm\S*)\s*$/i, ''); return t === '' ? null : Number(t); };
+const PARTSOF = [['Surface area', 'cm²', '6 sides. Find the area of one side, then multiply by 6.'], ['Volume', 'cm³', 'Length × width × height.'], ['Surface area to volume ratio', ': 1', 'Divide the surface area by the volume.']];
+function cubes(it, count) {
+  let misses = 0;
+  $('card').innerHTML = `${count}${title(it.q)}<div class="sides"><div class="cube">${drawCube(it.side)}</div><div>${PARTSOF.map((x, n) => `<div class="blank"><label for="b${n}">${x[0]}</label><input id="b${n}" inputmode="decimal" autocomplete="off"><span>${x[1]}</span></div>`).join('')}${check}${tail}</div></div>`;
+  const ins = [0, 1, 2].map(n => $('b' + n));
+  const test = () => {
+    const got = ins.map(e => read(e.value)), ok = got.map((v, n) => v !== null && Math.abs(v - it.want[n]) < .006);
+    ins.forEach((e, n) => e.className = got[n] === null ? '' : ok[n] ? 'right' : 'wrong');
+    if (ok.every(Boolean)) { ins.forEach(e => e.readOnly = true); return finish(!misses, '<p>All three are right.</p>'); }
+    const n = ok.indexOf(false);
+    if (got[n] !== null) misses++;
+    ins[n].focus({ preventScroll: true });
+    say(`<b>${PARTSOF[n][0]}:</b> ${PARTSOF[n][2]}`);
+  };
+  $('check').onclick = test;
+  ins.forEach((e, n) => e.onkeydown = x => { if (x.key !== 'Enter' || e.readOnly) return; x.preventDefault(); if (n < 2 && read(ins[n + 1].value) === null) ins[n + 1].focus(); else test(); });
+}
+function num(it, count) {
+  let misses = 0;
+  $('card').innerHTML = `${count}${title(it.q)}<table><tr><th>Cube</th><th>Surface area</th><th>Volume</th></tr>${SIZE.slice(0, 3).map(c => `<tr><td>${c.name}</td><td>${c.want[0]} cm²</td><td>${c.want[1]} cm³</td></tr>`).join('')}</table><div class="blank" style="margin-top:8px"><label for="b0">Volume: factor of increase</label><input id="b0" inputmode="decimal" autocomplete="off"></div>${check}${tail}`;
+  const e = $('b0');
+  $('check').onclick = () => {
+    const v = read(e.value);
+    if (v === null) return say('Type a number first.');
+    if (v === it.want) { e.className = 'right'; e.readOnly = true; return finish(!misses, manual(it.why)); }
+    misses++; e.className = 'wrong'; say('Not yet. ' + it.hint);
+  };
+  e.onkeydown = x => { if (x.key === 'Enter' && !e.readOnly) { x.preventDefault(); $('check').click(); } };
+}
+const label = it => it.t === 'who' ? CELLS[it.id].name : it.name || it.q.replace(/<[^>]+>/g, '');
+const missed = c => S.r[c].map((x, n) => x ? '' : label(CASES[c].items[n])).filter(Boolean);
+function closed() {
+  const r = S.r[S.c], m = missed(S.c), next = S.c + 1;
+  $('card').innerHTML = `${title('Case closed: ' + CASES[S.c].tab)}<p>${sum(r)} of ${r.length} right on the first try.</p>${m.length ? `<h3>Look at these again</h3><ul class="again">${m.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}<div class="row"><button type="button" id="on">Next: ${CASES[next].tab}</button><button type="button" class="plain" id="redo">Do this case again</button></div>`;
+  $('on').onclick = () => go(next);
+  $('redo').onclick = () => { S.r[S.c] = []; go(S.c); };
+}
 
-                <div class="mystery-box">
-                    <h3>Mystery Cell #5</h3>
-                    <p><strong>Clues:</strong></p>
-                    <ul>
-                        <li>I'm a protist that can be both sessile AND motile</li>
-                        <li>When attached, I look like a long funnel</li>
-                        <li>I have a macronucleus shaped like a string of beads</li>
-                        <li>My cilia are easiest to see at my funnel-shaped end</li>
-                        <li>You observed me with a dual-viewing microscope</li>
-                    </ul>
-                    <input type="text" placeholder="Your answer: This cell is...">
-                </div>
-                </div>
-            </div>
-        </div>
+/* ---------- case 6: the game ---------- */
+let G = null;
+const log = () => `<p class="clue">${G.log.map(x => `<b>${x}</b>`).join('<br>')}</p>`;
+const crossOut = () => buttons('.cells button').forEach(b => { if (!G.left.includes(b.dataset.id)) { b.disabled = true; b.classList.add('out'); } });
+function newSlide() {
+  if (!G || G.over) {
+    let x; do x = ids[Math.floor(Math.random() * ids.length)]; while (G && x === G.id);
+    G = { id: x, left: [...ids], log: [], asked: [], over: false };
+  }
+  slide();
+}
+function slide(msg) {
+  const n = G.log.length;
+  $('card').innerHTML = `<div class="count">Questions asked: ${n}${S.best ? ` · Your best: ${S.best}` : ''}</div><div class="sides"><div>${title('The label fell off this slide. Which cell is it?')}${n ? log() : '<p>1. Ask a question.<br>2. Cross out the cells that do not fit.<br>3. Use as few questions as you can.</p>'}${msg ? `<p>${msg}</p>` : ''}<div class="asks">${ASK.map((a, i) => G.asked.includes(i) ? '' : `<button type="button" data-a="${i}">${a[0]}</button>`).join('')}</div></div><div>${cells(ids)}</div></div>`;
+  buttons('.cells button').forEach(b => b.disabled = true); crossOut();
+  buttons('.asks button').forEach(b => b.onclick = () => ask(+b.dataset.a));
+}
+function ask(i) {
+  const a = ASK[i], yes = a[3].includes(G.id), said = yes ? a[1] : a[2], out = G.left.filter(x => a[3].includes(x) !== yes);
+  G.log.push(said); G.asked.push(i);
+  if (!out.length) { slide('That question ruled out no one. Try one that splits the cells that are left.'); return toTop(); }
+  $('card').innerHTML = `<div class="count">Questions asked: ${G.log.length}</div><div class="sides"><div>${title(a[0])}<p class="clue said">${yes ? 'Yes' : 'No'}. ${said}</p><p>Tap every cell this rules out. Then Check.</p></div><div>${cells(ids, 'rule')}${check}<div class="feedback" id="fb" role="status"></div></div></div>`;
+  crossOut(); toTop();
+  const bs = buttons('.cells button:not(.out)'); pickable(bs);
+  $('check').onclick = () => {
+    const got = picked(bs), bad = got.filter(x => !out.includes(x)), miss = out.length - got.length + bad.length;
+    if (bad.length) return say(`Do not cross out the ${names(bad)}. The answer was: “${said}”`);
+    if (miss) return say(`${miss} more to rule out.`);
+    G.left = G.left.filter(x => !got.includes(x));
+    if (G.left.length === 1) return solved();
+    slide(`${G.left.length} cells left.`); toTop();
+  };
+}
+function solved() {
+  const n = G.log.length, best = !S.best || n < S.best;
+  G.over = true; S.solved++; if (best) S.best = n; save(); shell();
+  $('card').innerHTML = `<div class="sides"><div>${title('Solved: ' + CELLS[G.id].name)}<p>${n} question${n > 1 ? 's' : ''}. ${best ? 'Your best so far.' : `Your best is ${S.best}.`}</p><p>Tip: a good question rules out about half of the cells that are left.</p><div class="row"><button type="button" id="on">New slide</button><button type="button" class="plain" id="rep">My case report</button></div></div><div>${log()}${cells([G.id])}</div></div>`;
+  const b = buttons('.cells button')[0]; b.disabled = true; b.classList.add('right'); b.parentNode.style.gridTemplateColumns = '1fr';
+  $('on').onclick = () => draw(true); $('rep').onclick = () => go(REPORT);
+  toTop();
+}
 
-        <!-- CHALLENGE 2: BUILD A PHYLOGENETIC MOVEMENT TREE -->
-        <div class="challenge-card">
-            <div class="challenge-number">2</div>
-            <div>
-                <h2>The Locomotion Evolution Map</h2>
-                <div class="clear"></div>
-                
-                <div class="scoring-box">
-                    <span class="points">⭐ 20 Points</span> - Create an evolutionary tree showing how three types of movement are distributed across kingdoms
-                </div>
-
-                <p><strong>Challenge:</strong> Create a diagram showing the evolutionary relationships between organisms based on their movement mechanisms. Your tree should show which organisms use flagella, cilia, or pseudopodia.</p>
-
-                <div class="clue-box">
-                    <h3>Organisms to Include:</h3>
-                    <ul>
-                        <li><strong>Protists:</strong> Euglena, Paramecium, Stentor, Amoeba</li>
-                        <li><strong>Animal Cells:</strong> Bull sperm, Ciliated columnar epithelium, Neutrophils</li>
-                    </ul>
-                </div>
-
-                <div class="diagram-space">
-                    <p>Draw your evolutionary tree here showing:</p>
-                    <ul style="text-align: left; max-width: 600px; margin: 20px auto;">
-                        <li>Which organisms share flagella</li>
-                        <li>Which organisms share cilia</li>
-                        <li>Which organisms share pseudopodia</li>
-                        <li>Label the molecular basis (actin-myosin vs. microtubules-dynein)</li>
-                        <li>Indicate which structures are homologous (same evolutionary origin)</li>
-                    </ul>
-                </div>
-
-                <h3>Key Questions to Answer:</h3>
-                <textarea placeholder="1. Which movement mechanism appears in BOTH protists and animal cells? What does this tell you about evolution?"></textarea>
-                <textarea placeholder="2. Do flagella in Euglena and sperm cells have the same internal structure? Explain the significance."></textarea>
-                <textarea placeholder="3. Why is it remarkable that neutrophils and amoeba use the same movement mechanism despite being in different kingdoms?"></textarea>
-            </div>
-        </div>
-
-        <!-- CHALLENGE 3: CELL SIZE DETECTIVE -->
-        <div class="challenge-card">
-            <div class="challenge-number">3</div>
-            <div>
-                <h2>The Surface Area Mystery</h2>
-                <div class="clear"></div>
-                
-                <div class="scoring-box">
-                    <span class="points">⭐ 15 Points</span> - Apply surface area to volume principles to real cell observations
-                </div>
-
-                <p><strong>Scenario:</strong> You're a cell biologist studying why different cells have different sizes. Use what you learned about surface area to volume ratios to solve these problems.</p>
-
-                <div class="evidence-box">
-                    <h3>Cell Size Data from Your Observations:</h3>
-                    <ul>
-                        <li><strong>Onion epidermal cell:</strong> ~300-500 μm length</li>
-                        <li><strong>Amoeba:</strong> 200-600 μm diameter (large!)</li>
-                        <li><strong>Neutrophil:</strong> 10-12 μm diameter (small)</li>
-                        <li><strong>Red blood cell:</strong> 7-8 μm diameter (smaller)</li>
-                        <li><strong>Chloroplast in leaf cell:</strong> ~5 μm (tiny organelle)</li>
-                    </ul>
-                </div>
-
-                <h3>Problem 1: Why Multiple Chloroplasts?</h3>
-                <p>You observed that leaf parenchyma cells contain 30-40 SMALL chloroplasts instead of one HUGE chloroplast.</p>
-                <textarea placeholder="Explain why having many small chloroplasts is more advantageous than one large chloroplast. Use surface area to volume ratio in your answer."></textarea>
-
-                <h3>Problem 2: Amoeba vs. Neutrophil Size</h3>
-                <p>Amoeba are 50 times larger than neutrophils, yet both use amoeboid motion.</p>
-                <textarea placeholder="How can amoeba function despite being so large? (Hint: Consider their environment, movement speed, and metabolic needs compared to neutrophils)"></textarea>
-
-                <h3>Problem 3: Cytoplasmic Streaming Advantage</h3>
-                <p>You observed cytoplasmic streaming in large plant cells and in amoeba.</p>
-                <textarea placeholder="Explain why cytoplasmic streaming is especially important for large cells. What problem does it solve?"></textarea>
-            </div>
-        </div>
-
-        <!-- CHALLENGE 4: STRUCTURE FUNCTION MATCHING -->
-        <div class="challenge-card">
-            <div class="challenge-number">4</div>
-            <div>
-                <h2>The Organelle Function Mystery</h2>
-                <div class="clear"></div>
-                
-                <div class="scoring-box">
-                    <span class="points">⭐ 15 Points</span> - Match structures to their functions across different organisms
-                </div>
-
-                <p><strong>Challenge:</strong> Complete this comparative organelle table based on your lab observations.</p>
-
-                <div class="table-container">
-                    <table class="stack">
-                        <thead>
-                            <tr>
-                                <th>Organelle/Structure</th>
-                                <th>Found in Which Cells?</th>
-                                <th>Primary Function</th>
-                                <th>Why Unique/Important?</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td><strong>Contractile Vacuole</strong></td>
-                                <td data-col="Found in Which Cells?"><input type="text" placeholder="List cells..."></td>
-                                <td data-col="Primary Function"><input type="text" placeholder="Function..."></td>
-                                <td data-col="Why Unique/Important?"><input type="text" placeholder="Why important..."></td>
-                            </tr>
-                            <tr>
-                                <td><strong>Chromoplasts</strong></td>
-                                <td data-col="Found in Which Cells?"><input type="text" placeholder="List cells..."></td>
-                                <td data-col="Primary Function"><input type="text" placeholder="Function..."></td>
-                                <td data-col="Why Unique/Important?"><input type="text" placeholder="Contains what pigment..."></td>
-                            </tr>
-                            <tr>
-                                <td><strong>Macronucleus</strong></td>
-                                <td data-col="Found in Which Cells?"><input type="text" placeholder="List cells..."></td>
-                                <td data-col="Primary Function"><input type="text" placeholder="Function..."></td>
-                                <td data-col="Why Unique/Important?"><input type="text" placeholder="Shape/appearance..."></td>
-                            </tr>
-                            <tr>
-                                <td><strong>Lobed Nucleus</strong></td>
-                                <td data-col="Found in Which Cells?"><input type="text" placeholder="List cells..."></td>
-                                <td data-col="Primary Function"><input type="text" placeholder="Function..."></td>
-                                <td data-col="Why Unique/Important?"><input type="text" placeholder="How many lobes..."></td>
-                            </tr>
-                            <tr>
-                                <td><strong>Cell Wall</strong></td>
-                                <td data-col="Found in Which Cells?"><input type="text" placeholder="List cells..."></td>
-                                <td data-col="Primary Function"><input type="text" placeholder="Function..."></td>
-                                <td data-col="Why Unique/Important?"><input type="text" placeholder="Made of what..."></td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-
-                <h3>Critical Thinking Question:</h3>
-                <textarea placeholder="Why do freshwater protists (Paramecium, Stentor, Amoeba) all need contractile vacuoles, but neutrophils (which also move by amoeboid motion) do NOT need them? Explain in terms of their environments."></textarea>
-            </div>
-        </div>
-
-        <!-- CHALLENGE 5: PHAGOCYTOSIS COMPARISON -->
-        <div class="challenge-card">
-            <div class="challenge-number">5</div>
-            <div>
-                <h2>Phagocytosis: Feeding vs. Fighting</h2>
-                <div class="clear"></div>
-                
-                <div class="scoring-box">
-                    <span class="points">⭐ 15 Points</span> - Compare phagocytosis in amoeba and neutrophils
-                </div>
-
-                <p><strong>Scenario:</strong> Both amoeba and neutrophils use phagocytosis, but for completely different purposes. Create a detailed comparison.</p>
-
-                <div class="table-container">
-                    <table class="stack">
-                        <thead>
-                            <tr>
-                                <th>Feature</th>
-                                <th>Amoeba Phagocytosis</th>
-                                <th>Neutrophil Phagocytosis</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td><strong>Primary Purpose</strong></td>
-                                <td data-col="Amoeba Phagocytosis"><input type="text" placeholder="Why does amoeba do it?"></td>
-                                <td data-col="Neutrophil Phagocytosis"><input type="text" placeholder="Why does neutrophil do it?"></td>
-                            </tr>
-                            <tr>
-                                <td><strong>What Gets Engulfed?</strong></td>
-                                <td data-col="Amoeba Phagocytosis"><input type="text" placeholder="Types of particles..."></td>
-                                <td data-col="Neutrophil Phagocytosis"><input type="text" placeholder="Types of particles..."></td>
-                            </tr>
-                            <tr>
-                                <td><strong>Molecular Mechanism</strong></td>
-                                <td data-col="Amoeba Phagocytosis"><input type="text" placeholder="What proteins are involved?"></td>
-                                <td data-col="Neutrophil Phagocytosis"><input type="text" placeholder="Same or different?"></td>
-                            </tr>
-                            <tr>
-                                <td><strong>What Happens After?</strong></td>
-                                <td data-col="Amoeba Phagocytosis"><input type="text" placeholder="Digestion process..."></td>
-                                <td data-col="Neutrophil Phagocytosis"><input type="text" placeholder="Destruction process..."></td>
-                            </tr>
-                            <tr>
-                                <td><strong>Benefit to Organism</strong></td>
-                                <td data-col="Amoeba Phagocytosis"><input type="text" placeholder="How does it help?"></td>
-                                <td data-col="Neutrophil Phagocytosis"><input type="text" placeholder="How does it help?"></td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-
-                <h3>Unity of Life Connection:</h3>
-                <textarea placeholder="The fact that a pond-dwelling single-celled protist and a human immune cell use the EXACT SAME cellular mechanism (actin-myosin-based pseudopodia) demonstrates what principle of evolutionary biology? Explain fully."></textarea>
-            </div>
-        </div>
-
-        <!-- CHALLENGE 6: THE ULTIMATE CLASSIFICATION CHALLENGE -->
-        <div class="challenge-card">
-            <div class="challenge-number">6</div>
-            <div>
-                <h2>Create Your Own Classification System</h2>
-                <div class="clear"></div>
-                
-                <div class="scoring-box">
-                    <span class="points">⭐ 20 Points</span> - Design a classification key for all cells observed in lab
-                </div>
-
-                <p><strong>Challenge:</strong> Create a dichotomous key (a series of yes/no questions) that would allow someone to identify ANY of the cells you observed in lab. Your key should be logical and based on observable features.</p>
-
-                <div class="clue-box">
-                    <h3>Cells to Include in Your Key:</h3>
-                    <div class="tick-grid">
-                        <div class="checkbox-item">
-                            <input type="checkbox" id="onion">
-                            <label for="onion">Onion epidermal cells</label>
-                        </div>
-                        <div class="checkbox-item">
-                            <input type="checkbox" id="carrot">
-                            <label for="carrot">Carrot parenchyma cells</label>
-                        </div>
-                        <div class="checkbox-item">
-                            <input type="checkbox" id="leaf">
-                            <label for="leaf">Leaf parenchyma cells</label>
-                        </div>
-                        <div class="checkbox-item">
-                            <input type="checkbox" id="euglena">
-                            <label for="euglena">Euglena</label>
-                        </div>
-                        <div class="checkbox-item">
-                            <input type="checkbox" id="paramecium">
-                            <label for="paramecium">Paramecium</label>
-                        </div>
-                        <div class="checkbox-item">
-                            <input type="checkbox" id="stentor">
-                            <label for="stentor">Stentor</label>
-                        </div>
-                        <div class="checkbox-item">
-                            <input type="checkbox" id="amoeba">
-                            <label for="amoeba">Amoeba</label>
-                        </div>
-                        <div class="checkbox-item">
-                            <input type="checkbox" id="sperm">
-                            <label for="sperm">Bull sperm cells</label>
-                        </div>
-                        <div class="checkbox-item">
-                            <input type="checkbox" id="neutrophil">
-                            <label for="neutrophil">Neutrophils</label>
-                        </div>
-                        <div class="checkbox-item">
-                            <input type="checkbox" id="ciliated">
-                            <label for="ciliated">Ciliated epithelium</label>
-                        </div>
-                    </div>
-                </div>
-
-                <h3>Example Dichotomous Key Format:</h3>
-                <div class="evidence-box">
-                    <p><strong>1a.</strong> Cell has a cell wall → Go to 2</p>
-                    <p><strong>1b.</strong> Cell does NOT have a cell wall → Go to 5</p>
-                    <p><strong>2a.</strong> Cell contains chloroplasts → Go to 3</p>
-                    <p><strong>2b.</strong> Cell does NOT contain chloroplasts → Go to 4</p>
-                    <p style="margin-top: 15px; font-style: italic;">Continue this pattern until all cells are identified...</p>
-                </div>
-
-                <div class="answer-area">
-                    <h3>Your Dichotomous Key:</h3>
-                    <textarea placeholder="Create your complete dichotomous key here. Start with broad categories and narrow down to specific cell types. Use observable features like: presence of cell wall, color, movement type, organelles present, nuclear shape, etc." style="min-height: 300px;"></textarea>
-                </div>
-
-                <h3>Justification:</h3>
-                <textarea placeholder="Explain why you chose to organize your key in this way. What features did you prioritize and why?"></textarea>
-            </div>
-        </div>
-
-        <!-- BONUS CHALLENGE -->
-        <div class="challenge-card" style="background: linear-gradient(135deg, #f3e5f5 0%, #e1bee7 100%); border: 3px solid #ab47bc;">
-            <div class="challenge-number" style="background: linear-gradient(135deg, #ab47bc 0%, #8e24aa 100%);">💎</div>
-            <div>
-                <h2>BONUS: The Medical Mystery Challenge</h2>
-                <div class="clear"></div>
-                
-                <div class="scoring-box">
-                    <span class="points">⭐ +10 Bonus Points</span> - Apply lab knowledge to solve a medical case
-                </div>
-
-                <div class="mystery-box" style="background: linear-gradient(135deg, #ffebee 0%, #ffcdd2 100%);">
-                    <h3>Patient Case Study:</h3>
-                    <p><strong>Patient:</strong> 45-year-old male</p>
-                    <p><strong>Symptoms:</strong> Recurring bacterial infections, slow wound healing, frequent pneumonia</p>
-                    <p><strong>Lab Results:</strong> Blood test shows normal red blood cell count, but white blood cell analysis reveals:</p>
-                    <ul>
-                        <li>Normal total WBC count</li>
-                        <li>Neutrophils present in correct numbers (60% of WBCs)</li>
-                        <li>BUT: Time-lapse microscopy shows neutrophils cannot form pseudopodia properly</li>
-                        <li>Further testing reveals defective actin polymerization in these cells</li>
-                    </ul>
-                </div>
-
-                <h3>Questions to Answer:</h3>
-                <textarea placeholder="1. Based on what you learned about neutrophils in lab, explain WHY this patient gets frequent bacterial infections. Be specific about what neutrophils normally do."></textarea>
-                
-                <textarea placeholder="2. The defect is in actin polymerization. Explain the connection between actin, pseudopodia, and the neutrophil's ability to fight infection."></textarea>
-                
-                <textarea placeholder="3. Would this patient also have problems with viral infections? Why or why not? (Hint: Think about what type of immune response neutrophils are part of)"></textarea>
-                
-                <textarea placeholder="4. If you observed this patient's neutrophils under the microscope, what would you expect to see differently compared to normal neutrophils? What would you NOT see?"></textarea>
-
-                <div class="evidence-box">
-                    <h3>Connection to Lab:</h3>
-                    <p>This bonus challenge tests your understanding of:</p>
-                    <ul>
-                        <li>Neutrophil structure and function from your blood smear observations</li>
-                        <li>The role of actin-myosin in amoeboid motion from amoeba observations</li>
-                        <li>Phagocytosis mechanism from comparing amoeba and neutrophils</li>
-                        <li>The importance of pseudopodia for immune function</li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-
-        <!-- CROSSWORD CHALLENGE -->
-        <div class="challenge-card">
-        <div class="challenge-number">🧩</div>
-    <div>
-        <h2>Bonus Crossword Puzzle</h2>
-        <div class="clear"></div>
-        
-        <div class="scoring-box">
-            <span class="points">⭐ +10 Bonus Points</span> - Complete the crossword using terms from the lab
-        </div>
-
-        <div class="cross">
-        <div id="crossword-grid" style="margin: 20px auto; display: flex; justify-content: center;"></div>
-        
-        <div class="clue-grid">
-            <div class="clue-box">
-                <h3>Across</h3>
-                <ol id="across-clues"></ol>
-            </div>
-            <div class="clue-box">
-                <h3>Down</h3>
-                <ol id="down-clues"></ol>
-            </div>
-        </div>
-        </div>
-
-        <div style="text-align: center; margin-top: 8px;">
-            <button class="btn" onclick="checkCrossword()">Check Answers</button>
-            <button class="btn" onclick="revealCrossword()">Reveal Answers</button>
-            <button class="btn" style="background: linear-gradient(135deg, #757575 0%, #616161 100%);" onclick="resetCrossword()">Reset</button>
-        </div>
-
-        <div id="crossword-result" style="margin-top: 20px; text-align: center; font-size: 18px; font-weight: bold;"></div>
-    </div>
-</div>
-        
-        <!-- SCORING AND SUBMISSION -->
-        <div class="challenge-card" style="background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);">
-            <h2 style="text-align: center;">📊 Scoring Summary</h2>
-            
-            <div class="table-container">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Challenge</th>
-                            <th>Points</th>
-                            <th>Self-Score</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>Challenge 1: Mystery Cell Identity</td>
-                            <td>15</td>
-                            <td><input type="number" min="0" max="15" style="width: 80px;" placeholder="0-15"></td>
-                        </tr>
-                        <tr>
-                            <td>Challenge 2: Locomotion Evolution Map</td>
-                            <td>20</td>
-                            <td><input type="number" min="0" max="20" style="width: 80px;" placeholder="0-20"></td>
-                        </tr>
-                        <tr>
-                            <td>Challenge 3: Surface Area Mystery</td>
-                            <td>15</td>
-                            <td><input type="number" min="0" max="15" style="width: 80px;" placeholder="0-15"></td>
-                        </tr>
-                        <tr>
-                            <td>Challenge 4: Organelle Function Mystery</td>
-                            <td>15</td>
-                            <td><input type="number" min="0" max="15" style="width: 80px;" placeholder="0-15"></td>
-                        </tr>
-                        <tr>
-                            <td>Challenge 5: Phagocytosis Comparison</td>
-                            <td>15</td>
-                            <td><input type="number" min="0" max="15" style="width: 80px;" placeholder="0-15"></td>
-                        </tr>
-                        <tr>
-                            <td>Challenge 6: Classification System</td>
-                            <td>20</td>
-                            <td><input type="number" min="0" max="20" style="width: 80px;" placeholder="0-20"></td>
-                        </tr>
-                        <tr>
-                            <td><strong>BONUS: Medical Mystery</strong></td>
-                            <td>10</td>
-                            <td><input type="number" min="0" max="10" style="width: 80px;" placeholder="0-10"></td>
-                        </tr>
-                        <tr>
-                            <td><strong>BONUS: Crossword Puzzle</strong></td>
-                            <td>10</td>
-                            <td><input type="number" min="0" max="10" style="width: 80px;" placeholder="0-10"></td>
-                        </tr>
-                        <tr style="background: #fff3e0; font-weight: bold; font-size: 18px;">
-                            <td>TOTAL SCORE</td>
-                            <td>100 (+20)</td>
-                            <td><input type="number" min="0" max="120" style="width: 80px; font-weight: bold;" placeholder="Total"></td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-
-            <div class="grade-scale">
-                <h3>Grading Scale:</h3>
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 20px;">
-                    <div style="background: #c8e6c9; padding: 15px; border-radius: 8px; text-align: center; border-left: 4px solid #4caf50;">
-                        <strong style="font-size: 24px; color: #2e7d32;">A</strong>
-                        <p style="margin-top: 5px; color: #2e7d32;">90-100+ points</p>
-                        <p style="font-size: 14px; margin-top: 5px;">Excellent!</p>
-                    </div>
-                    <div style="background: #bbdefb; padding: 15px; border-radius: 8px; text-align: center; border-left: 4px solid #2196f3;">
-                        <strong style="font-size: 24px; color: #1565c0;">B</strong>
-                        <p style="margin-top: 5px; color: #1565c0;">80-89 points</p>
-                        <p style="font-size: 14px; margin-top: 5px;">Very Good!</p>
-                    </div>
-                    <div style="background: #fff9c4; padding: 15px; border-radius: 8px; text-align: center; border-left: 4px solid #fbc02d;">
-                        <strong style="font-size: 24px; color: #f57c00;">C</strong>
-                        <p style="margin-top: 5px; color: #f57c00;">70-79 points</p>
-                        <p style="font-size: 14px; margin-top: 5px;">Good</p>
-                    </div>
-                    <div style="background: #ffccbc; padding: 15px; border-radius: 8px; text-align: center; border-left: 4px solid #ff5722;">
-                        <strong style="font-size: 24px; color: #d84315;">D/F</strong>
-                        <p style="margin-top: 5px; color: #d84315;">&lt;70 points</p>
-                        <p style="font-size: 14px; margin-top: 5px;">Review Needed</p>
-                    </div>
-                </div>
-            </div>
-
-            <div style="margin-top: 40px; padding: 20px; background: white; border-radius: 8px; border: 2px solid #ff6f00;">
-                <h3 style="text-align: center; color: #ff6f00;">Final Reflection</h3>
-                <textarea placeholder="What was the most challenging part of this activity? What did you learn about the unity of life across different kingdoms?" style="min-height: 120px;"></textarea>
-            </div>
-
-            <div style="text-align: center; margin-top: 30px;">
-                <button class="btn" onclick="calculateTotal()">Calculate My Total Score</button>
-                <button class="btn" onclick="window.print()">Print My Answers</button>
-                <button class="btn" onclick="alert('Great work, Detective! Review your answers with your instructor.')">Submit Challenge</button>
-                <button class="btn" style="background: linear-gradient(135deg, #757575 0%, #616161 100%);" onclick="if(confirm('Are you sure you want to reset all answers?')) location.reload();">Reset All</button>
-            </div>
-
-            <div id="total-score-display" style="margin-top: 20px; text-align: center; font-size: 24px; font-weight: bold; color: #ff6f00;"></div>
-        </div>
-    </div>
-
-    <footer style="text-align: center; padding: 30px; color: white; margin-top: 40px;">
-        <p style="font-size: 18px; font-weight: 600;">University of Wisconsin-Parkside</p>
-        <p style="font-size: 14px; margin-top: 10px;">Eukaryotic Cell Detective Challenge</p>
-        <p style="font-size: 12px; margin-top: 10px; opacity: 0.8;">Testing comprehensive understanding through multi-modal problem-solving</p>
-    </footer>
-
-    <script>
-        // Crossword puzzle data
-        const crosswordData = {
-            grid: [
-                ['', '', '', '', '', 'P', 'S', 'E', 'U', 'D', 'O', 'P', 'O', 'D', 'I', 'A'],
-                ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', ''],
-                ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', ''],
-                ['N', 'E', 'U', 'T', 'R', 'O', 'P', 'H', 'I', 'L', 'S', '', '', '', '', ''],
-                ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', ''],
-                ['', '', 'P', 'H', 'A', 'G', 'O', 'C', 'Y', 'T', 'O', 'S', 'I', 'S', '', ''],
-                ['', '', '', '', 'C', '', '', '', '', '', '', '', '', '', '', ''],
-                ['', '', '', '', 'T', '', '', '', '', '', '', '', '', '', '', ''],
-                ['', '', '', '', 'I', '', '', '', '', '', '', '', '', '', '', ''],
-                ['', '', '', '', 'N', '', '', '', '', '', '', '', '', '', '', ''],
-                ['', '', '', 'M', 'Y', 'O', 'S', 'I', 'N', '', '', '', '', '', '', ''],
-                ['', '', '', '', 'O', '', '', '', '', '', '', '', '', '', '', ''],
-                ['', '', '', '', 'F', '', '', '', '', '', '', '', '', '', '', ''],
-                ['', '', '', '', 'I', '', '', '', '', '', '', '', '', '', '', ''],
-                ['', '', '', '', 'L', '', '', '', '', '', '', '', '', '', '', ''],
-                ['C', 'H', 'E', 'M', 'O', 'T', 'A', 'X', 'I', 'S', '', '', '', '', '', ''],
-                ['', '', '', '', 'N', '', '', '', '', '', '', '', '', '', '', ''],
-                ['', '', '', '', 'T', '', '', '', '', '', '', '', '', '', '', ''],
-                ['', '', '', '', 'R', '', '', '', '', '', '', '', '', '', '', ''],
-                ['C', 'O', 'N', 'T', 'R', 'A', 'C', 'T', 'I', 'L', 'E', '', '', '', '', ''],
-                ['', '', '', '', 'A', '', '', '', '', '', '', '', '', '', '', ''],
-                ['', '', '', '', 'C', '', '', '', '', '', '', '', '', '', '', ''],
-                ['', '', '', '', 'T', '', '', '', '', '', '', '', '', '', '', ''],
-                ['', '', '', '', 'I', '', '', '', '', '', '', '', '', '', '', ''],
-                ['', '', 'A', 'M', 'O', 'E', 'B', 'A', '', '', '', '', '', '', '', ''],
-                ['', '', '', '', 'N', '', '', '', '', '', '', '', '', '', '', '']
-            ],
-            acrossClues: [
-                {num: 1, clue: 'Temporary "false feet" projections used for movement and feeding'},
-                {num: 2, clue: 'White blood cells that use amoeboid motion to fight infection'},
-                {num: 3, clue: 'Process of engulfing solid particles like bacteria (cell eating)'},
-                {num: 4, clue: 'Motor protein that pulls on actin filaments to generate movement'},
-                {num: 5, clue: 'Directed movement toward chemical signals'},
-                {num: 6, clue: 'Type of vacuole that pumps excess water out of freshwater protists'},
-                {num: 7, clue: 'Single-celled protist that uses pseudopodia for locomotion'}
-            ],
-            downClues: [
-                {num: 1, clue: 'Protein filaments forming the cytoskeleton network (starts with ACTIN)'}
-            ]
-        };
-
-        let userAnswers = {};
-
-        function initCrossword() {
-            const grid = document.getElementById('crossword-grid');
-            if (grid.hasChildNodes()) return; // Already initialized
-            
-            grid.innerHTML = '';
-            
-            const cellSize = 35;
-            const gridDiv = document.createElement('div');
-            gridDiv.style.display = 'grid';
-            gridDiv.style.gridTemplateColumns = `repeat(${crosswordData.grid[0].length}, minmax(0, ${cellSize}px))`;
-            gridDiv.style.gap = '1px';
-            gridDiv.style.background = '#ddd';
-            gridDiv.style.padding = '1px';
-            gridDiv.style.width = '100%';
-            gridDiv.style.maxWidth = (crosswordData.grid[0].length * (cellSize + 1) + 1) + 'px';
-            
-            crosswordData.grid.forEach((row, i) => {
-                row.forEach((cell, j) => {
-                    const cellDiv = document.createElement('div');
-                    cellDiv.style.aspectRatio = '1';
-                    cellDiv.style.display = 'flex';
-                    cellDiv.style.alignItems = 'center';
-                    cellDiv.style.justifyContent = 'center';
-                    cellDiv.style.position = 'relative';
-                    cellDiv.dataset.row = i;
-                    cellDiv.dataset.col = j;
-                    
-                    if (cell === '') {
-                        cellDiv.style.background = '#333';
-                    } else {
-                        cellDiv.style.background = 'white';
-                        cellDiv.style.cursor = 'pointer';
-                        cellDiv.style.border = '1px solid #ccc';
-                        
-                        const input = document.createElement('input');
-                        input.type = 'text';
-                        input.maxLength = 1;
-                        input.style.width = '100%';
-                        input.style.height = '100%';
-                        input.style.border = 'none';
-                        input.style.textAlign = 'center';
-                        input.style.padding = '0';
-                        input.style.margin = '0';
-                        input.style.fontSize = '16px';
-                        input.style.fontWeight = 'bold';
-                        input.style.textTransform = 'uppercase';
-                        input.style.background = 'transparent';
-                        input.dataset.row = i;
-                        input.dataset.col = j;
-                        
-                        input.addEventListener('input', function(e) {
-                            if (e.target.value) {
-                                const key = `${i}-${j}`;
-                                userAnswers[key] = e.target.value.toUpperCase();
-                                moveToNextCell(i, j);
-                            }
-                        });
-                        
-                        input.addEventListener('keydown', function(e) {
-                            if (e.key === 'Backspace' && !e.target.value) {
-                                moveToPrevCell(i, j);
-                            }
-                        });
-                        
-                        cellDiv.appendChild(input);
-                    }
-                    
-                    gridDiv.appendChild(cellDiv);
-                });
-            });
-            
-            grid.appendChild(gridDiv);
-            
-            // Populate clues
-            const acrossCluesList = document.getElementById('across-clues');
-            const downCluesList = document.getElementById('down-clues');
-            
-            acrossCluesList.innerHTML = crosswordData.acrossClues.map(c => 
-                `<li style="margin-bottom: 12px; line-height: 1.5;"><strong>${c.num}.</strong> ${c.clue}</li>`
-            ).join('');
-            
-            downCluesList.innerHTML = crosswordData.downClues.map(c => 
-                `<li style="margin-bottom: 12px; line-height: 1.5;"><strong>${c.num}.</strong> ${c.clue}</li>`
-            ).join('');
-        }
-
-        function moveToNextCell(row, col) {
-            const inputs = document.querySelectorAll('#crossword-grid input');
-            let nextInput = null;
-            
-            for (let input of inputs) {
-                const r = parseInt(input.dataset.row);
-                const c = parseInt(input.dataset.col);
-                if (r === row && c > col) {
-                    nextInput = input;
-                    break;
-                }
-            }
-            
-            if (!nextInput) {
-                for (let input of inputs) {
-                    const r = parseInt(input.dataset.row);
-                    if (r > row) {
-                        nextInput = input;
-                        break;
-                    }
-                }
-            }
-            
-            if (nextInput) nextInput.focus();
-        }
-
-        function moveToPrevCell(row, col) {
-            const inputs = Array.from(document.querySelectorAll('#crossword-grid input')).reverse();
-            let prevInput = null;
-            
-            for (let input of inputs) {
-                const r = parseInt(input.dataset.row);
-                const c = parseInt(input.dataset.col);
-                if (r === row && c < col) {
-                    prevInput = input;
-                    break;
-                }
-            }
-            
-            if (!prevInput) {
-                for (let input of inputs) {
-                    const r = parseInt(input.dataset.row);
-                    if (r < row) {
-                        prevInput = input;
-                        break;
-                    }
-                }
-            }
-            
-            if (prevInput) prevInput.focus();
-        }
-
-        function checkCrossword() {
-            let correct = 0;
-            let total = 0;
-            
-            const inputs = document.querySelectorAll('#crossword-grid input');
-            inputs.forEach(input => {
-                const row = parseInt(input.dataset.row);
-                const col = parseInt(input.dataset.col);
-                const correctLetter = crosswordData.grid[row][col];
-                const userLetter = input.value.toUpperCase();
-                
-                if (correctLetter !== '') {
-                    total++;
-                    if (userLetter === correctLetter) {
-                        correct++;
-                        input.style.background = '#c8e6c9';
-                    } else if (userLetter !== '') {
-                        input.style.background = '#ffcdd2';
-                    }
-                }
-            });
-            
-            const result = document.getElementById('crossword-result');
-            const percentage = Math.round((correct / total) * 100);
-            
-            if (percentage === 100) {
-                result.innerHTML = '🎉 Perfect! You got all answers correct! Add 10 bonus points to your score.';
-                result.style.color = '#2e7d32';
-            } else if (percentage >= 70) {
-                result.innerHTML = `Great job! You got ${correct} out of ${total} correct (${percentage}%). Add ${Math.round(percentage/10)} bonus points.`;
-                result.style.color = '#ff6f00';
-            } else {
-                result.innerHTML = `Keep trying! You got ${correct} out of ${total} correct (${percentage}%)`;
-                result.style.color = '#c62828';
-            }
-        }
-
-        function resetCrossword() {
-            userAnswers = {};
-            const inputs = document.querySelectorAll('#crossword-grid input');
-            inputs.forEach(input => {
-                input.value = '';
-                input.style.background = 'transparent';
-            });
-            document.getElementById('crossword-result').innerHTML = '';
-        }
-
-        function revealCrossword() {
-            const inputs = document.querySelectorAll('#crossword-grid input');
-            inputs.forEach(input => {
-                const row = parseInt(input.dataset.row);
-                const col = parseInt(input.dataset.col);
-                const correctLetter = crosswordData.grid[row][col];
-                if (correctLetter !== '') {
-                    input.value = correctLetter;
-                    input.style.background = '#fff9c4';
-                }
-            });
-            document.getElementById('crossword-result').innerHTML = '💡 All answers revealed!';
-            document.getElementById('crossword-result').style.color = '#f57c00';
-        }
-
-        // Initialize crossword when page loads
-        window.addEventListener('DOMContentLoaded', function() {
-            initCrossword();
-        });
-
-        function calculateTotal() {
-            const inputs = document.querySelectorAll('input[type="number"]:not([max="120"])');
-            let total = 0;
-            let hasValues = false;
-            
-            inputs.forEach(input => {
-                const value = parseInt(input.value) || 0;
-                if (value > 0) hasValues = true;
-                total += value;
-            });
-            
-            const display = document.getElementById('total-score-display');
-            
-            if (!hasValues) {
-                display.innerHTML = '⚠️ Please enter your scores in the table above first!';
-                display.style.color = '#f57c00';
-                return;
-            }
-            
-            let grade = '';
-            let color = '';
-            let message = '';
-            
-            if (total >= 100) {
-                grade = 'A+';
-                color = '#2e7d32';
-                message = 'Outstanding work, Detective! 🎉🏆';
-            } else if (total >= 90) {
-                grade = 'A';
-                color = '#2e7d32';
-                message = 'Excellent work, Detective! 🎉';
-            } else if (total >= 80) {
-                grade = 'B';
-                color = '#1565c0';
-                message = 'Very good work! 👍';
-            } else if (total >= 70) {
-                grade = 'C';
-                color = '#f57c00';
-                message = 'Good effort! Keep studying! 📚';
-            } else {
-                grade = 'D/F';
-                color = '#d84315';
-                message = 'Review the material and try again. 💪';
-            }
-            
-            display.innerHTML = `
-                <div style="background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); display: inline-block; margin-top: 20px;">
-                    <div style="font-size: 48px; color: ${color}; margin-bottom: 10px;">${grade}</div>
-                    <div style="font-size: 32px; color: ${color}; margin-bottom: 10px;">${total} / 120 points</div>
-                    <div style="font-size: 20px; color: #333;">${message}</div>
-                </div>
-            `;
-            display.style.color = color;
-        }
-    </script>
+/* ---------- report ---------- */
+const WRITE = [M('Unicellular protist organisms are examples of ( eukaryotic or prokaryotic ) cells. Describe evidence (observations from the lab) that supports your answer.'), M('Explain why it is advantageous for this plant cell to contain numerous small chloroplasts instead of one huge chloroplast that fills most of the cell')];
+function report() {
+  const row = (i, a, b) => `<tr><td>${done(i) ? '✓ ' : ''}${CASES[i].tab}</td><td>${a}</td><td>${b}</td></tr>`;
+  $('card').innerHTML = `${title('My case report')}<div class="sides"><div><table><tr><th>Case</th><th>First try</th><th>Look again</th></tr>${S.r.map((r, i) => row(i, r.length ? `${sum(r)} of ${CASES[i].items.length}` : 'Not started', missed(i).map(x => `<div>${esc(x)}</div>`).join(''))).join('')}${row(GAME, S.solved ? 'Solved: ' + S.solved : 'Not started', S.best ? `Fewest questions: ${S.best}` : '')}</table></div><div>${WRITE.map((q, n) => `<label class="ask" for="t${n}">${n + 1}. ${q}</label><textarea id="t${n}">${esc(S.text[n])}</textarea>`).join('')}<div class="row"><button type="button" id="print">Print my report</button></div></div></div>`;
+  [0, 1].forEach(n => $('t' + n).oninput = e => { S.text[n] = e.target.value; save(); });
+  $('print').onclick = () => print();
+}
+$('pick').onclick = e => { const b = e.target.closest('button'); if (b) go(+b.dataset.c); };
+$('to-report').onclick = e => { e.preventDefault(); go(REPORT); };
+// two taps, so one slip does not erase the work
+let sure = 0;
+$('start-over').onclick = e => {
+  const b = e.currentTarget;
+  if (!sure) { b.textContent = 'Erase everything?'; sure = setTimeout(() => { sure = 0; b.textContent = 'Start over'; }, 4000); return; }
+  clearTimeout(sure); sure = 0; b.textContent = 'Start over'; S = fresh(); G = null; save(); draw(true);
+};
+draw();
+</script>
 <script src="/101Labs/shared/bios-nav.js"></script>
 </body>
 </html>
