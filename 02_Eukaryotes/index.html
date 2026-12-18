@@ -223,6 +223,14 @@ footer { font-size: .85rem; margin-top: 8px; padding: 14px 20px; }
 .terms button { min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid #8a8a80; background: var(--bg-primary); color: var(--text-primary); font: inherit; cursor: pointer; }
 .terms button.know { background: #dff0e5; border-color: #016836; color: #01401f; }
 .terms button.study { background: #fde8df; border-color: #b33000; color: #7a2100; }
+.zones { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 8px; margin-top: 8px; }
+.zone { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--cool-grey); border-left: 4px solid #016836; background: rgba(1,104,54,.06); }
+.zone h4 { display: flex; justify-content: space-between; gap: 8px; font-size: .98rem; line-height: 1.3; }
+.zone h4 small { flex: none; font-weight: 600; color: var(--text-secondary); }
+.zone .terms { margin-top: 6px; gap: 6px; }
+.zone .terms button { padding: 0 11px; }
+.study-list { border-left-color: #b33000; }
+[data-theme="dark"] .zone { border-left-color: #FABA31; background: rgba(255,255,255,.04); }
 .more a { display: flex; align-items: center; min-height: 44px; color: var(--text-primary); border-top: 1px solid var(--cool-grey); }
 /* Lab 2 only: 11 In-Lab steps, so Pre-Lab and Post-Lab share the left side and In-Lab fills the right */
 .lab-hero-in { padding: 12px 14px 10px; }
@@ -284,8 +292,19 @@ footer { font-size: .85rem; margin-top: 8px; padding: 14px 20px; }
         <details class="more" id="selfCheck">
             <summary>Pre-Lab Self-Check: 26 words</summary>
             <div>
+                <p>Start outside the cell and work in. Say the answer first, then tap.</p>
                 <p>Tap once: ✓ you know it. Tap again: ✗ you need to study it.</p>
-                <div class="terms"><button type="button">cell wall</button><button type="button">plasma membrane</button><button type="button">mitochondrion</button><button type="button">plastid</button><button type="button">chloroplast</button><button type="button">chromoplast</button><button type="button">amyloplast</button><button type="button">nitroplast</button><button type="button">tonoplast</button><button type="button">contractile vacuole</button><button type="button">food vacuole</button><button type="button">central vacuole</button><button type="button">lysosome</button><button type="button">Golgi apparatus</button><button type="button">endoplasmic reticulum</button><button type="button">ribosome</button><button type="button">nuclear membrane</button><button type="button">macronucleus</button><button type="button">chromatin</button><button type="button">nucleolus</button><button type="button">flagella</button><button type="button">cilia</button><button type="button">pseudopodia</button><button type="button">homeostasis</button><button type="button">chlorophyll</button><button type="button">carotene</button></div>
+                <div class="zones">
+                    <section class="zone"><h4>1. Sticking out <small></small></h4><p>How does it move the cell?</p><div class="terms"><button type="button">flagella</button><button type="button">cilia</button><button type="button">pseudopodia</button></div></section>
+                    <section class="zone"><h4>2. The edge <small></small></h4><p>What holds the cell in?</p><div class="terms"><button type="button">cell wall</button><button type="button">plasma membrane</button></div></section>
+                    <section class="zone"><h4>3. Vacuoles <small></small></h4><p>What does each one hold?</p><div class="terms"><button type="button">contractile vacuole</button><button type="button">food vacuole</button><button type="button">central vacuole</button><button type="button">tonoplast</button></div></section>
+                    <section class="zone"><h4>4. Plastids and their pigments <small></small></h4><p>What does each one make or store?</p><div class="terms"><button type="button">plastid</button><button type="button">chloroplast</button><button type="button">chlorophyll</button><button type="button">chromoplast</button><button type="button">carotene</button><button type="button">amyloplast</button></div></section>
+                    <section class="zone"><h4>5. Energy and nitrogen <small></small></h4><p>What does each one supply?</p><div class="terms"><button type="button">mitochondrion</button><button type="button">nitroplast</button></div></section>
+                    <section class="zone"><h4>6. Make, ship, recycle <small></small></h4><p>Which one does which job?</p><div class="terms"><button type="button">ribosome</button><button type="button">endoplasmic reticulum</button><button type="button">Golgi apparatus</button><button type="button">lysosome</button></div></section>
+                    <section class="zone"><h4>7. The nucleus <small></small></h4><p>What is each part for?</p><div class="terms"><button type="button">macronucleus</button><button type="button">nuclear membrane</button><button type="button">chromatin</button><button type="button">nucleolus</button></div></section>
+                    <section class="zone"><h4>8. The whole cell <small></small></h4><p>How does it stay in balance?</p><div class="terms"><button type="button">homeostasis</button></div></section>
+                    <section class="zone study-list" aria-live="polite"><h4>Study these first</h4><p id="studyWords"></p></section>
+                </div>
             </div>
         </details>
         <details class="more" id="moreVideos">
@@ -375,16 +394,37 @@ fetch('/101Labs/shared/labs.json').then(function (r) { return r.json(); }).then(
 })();
 </script>
 <script>
-/* Self-check: plain, then know, then study, then plain again */
-[].forEach.call(document.querySelectorAll('.terms button'), function (b) {
-  var word = b.textContent;
-  b.addEventListener('click', function () {
-    var s = b.className === '' ? 'know' : b.className === 'know' ? 'study' : '';
-    b.className = s;
-    b.textContent = (s === 'know' ? '✓ ' : s === 'study' ? '✗ ' : '') + word;
-    b.setAttribute('aria-label', word + (s === 'know' ? ': I know it' : s === 'study' ? ': I need to study it' : ''));
+/* Self-check, from outside the cell in: plain, then know, then study, then plain again. Saved on this device. */
+(function () {
+  var KEY = 'lab2.selfCheck', marks = {};
+  try { marks = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+  if (typeof marks !== 'object') marks = {};
+  var all = [].slice.call(document.querySelectorAll('.terms button'));
+  all.forEach(function (b) { b.dataset.word = b.textContent; });
+  function show() {
+    all.forEach(function (b) {
+      var w = b.dataset.word, s = marks[w] === 'know' || marks[w] === 'study' ? marks[w] : '';
+      b.className = s;
+      b.textContent = (s === 'know' ? '✓ ' : s === 'study' ? '✗ ' : '') + w;
+      b.setAttribute('aria-label', w + (s === 'know' ? ': I know it' : s === 'study' ? ': I need to study it' : ''));
+    });
+    [].forEach.call(document.querySelectorAll('.zone:not(.study-list)'), function (z) {
+      z.querySelector('small').textContent = '✓ ' + z.querySelectorAll('.know').length + ' of ' + z.querySelectorAll('button').length;
+    });
+    var study = all.filter(function (b) { return b.className === 'study'; }).map(function (b) { return b.dataset.word; });
+    var known = all.filter(function (b) { return b.className === 'know'; }).length;
+    document.getElementById('studyWords').textContent = study.length ? study.join(', ') : known === all.length ? 'You marked all ' + all.length + ' words ✓.' : 'Words you mark ✗ show up here.';
+  }
+  all.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var w = b.dataset.word, s = b.className;
+      if (s === '') marks[w] = 'know'; else if (s === 'know') marks[w] = 'study'; else delete marks[w];
+      try { localStorage.setItem(KEY, JSON.stringify(marks)); } catch (e) {}
+      show();
+    });
   });
-});
+  show();
+})();
 </script>
 <script src="/101Labs/shared/bios-nav.js"></script>
 </body>
