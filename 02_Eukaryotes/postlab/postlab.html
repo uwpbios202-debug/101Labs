@@ -583,7 +583,7 @@
         <h1>Eukaryotic Cell Row Challenge</h1>
         
         <div class="controls-container">
-            <div class="score-display" id="score-display">Score: 0 / 45</div>
+            <div class="score-display" id="score-display">Score: 0 / 50</div>
             
             <div class="progress-container">
                 <div class="progress-bar">
@@ -767,7 +767,7 @@
         // Game state
         let gameState = {
             score: 0,
-            totalPossible: 45, // 10 rows * (name + 4 scored columns) = 10 * 4.5 = 45 (notes not scored)
+            totalPossible: 50, // 10 rows * (name + 4 scored columns) = 10 * 5 = 50 (notes not scored)
             mode: "one-word", // or "multi-word"
             audioEnabled: false,
             rows: [],
@@ -864,10 +864,10 @@
                 
                 if (savedRow.name.correct) {
                     nameInput.classList.add("valid");
-                    nameCell.innerHTML += '<span class="status-icon valid-icon">✓</span>';
+                    nameCell.insertAdjacentHTML('beforeend', '<span class="status-icon valid-icon">✓</span>');
                 } else if (savedRow.name.value && !savedRow.name.correct) {
                     nameInput.classList.add("invalid");
-                    nameCell.innerHTML += '<span class="status-icon invalid-icon">✗</span>';
+                    nameCell.insertAdjacentHTML('beforeend', '<span class="status-icon invalid-icon">✗</span>');
                 }
                 
                 nameCell.appendChild(nameInput);
@@ -939,10 +939,10 @@
             // Set validation state
             if (savedState.correct && isScored) {
                 input.classList.add("valid");
-                cell.innerHTML += '<span class="status-icon valid-icon">✓</span>';
+                cell.insertAdjacentHTML('beforeend', '<span class="status-icon valid-icon">✓</span>');
             } else if (savedState.value && !savedState.correct && isScored) {
                 input.classList.add("invalid");
-                cell.innerHTML += '<span class="status-icon invalid-icon">✗</span>';
+                cell.insertAdjacentHTML('beforeend', '<span class="status-icon invalid-icon">✗</span>');
             }
             
             cell.appendChild(input);
@@ -1057,7 +1057,7 @@
             // Update UI
             if (isCorrect) {
                 input.classList.add("valid");
-                parent.innerHTML += '<span class="status-icon valid-icon">✓</span>';
+                parent.insertAdjacentHTML('beforeend', '<span class="status-icon valid-icon">✓</span>');
                 
                 // Update game state
                 gameState.rows[index][column].value = value;
@@ -1067,7 +1067,7 @@
                 checkRowCompletion(index);
             } else {
                 input.classList.add("invalid");
-                parent.innerHTML += '<span class="status-icon invalid-icon">✗</span>';
+                parent.insertAdjacentHTML('beforeend', '<span class="status-icon invalid-icon">✗</span>');
                 
                 // Update game state
                 gameState.rows[index][column].value = value;
@@ -1087,7 +1087,7 @@
             // Check for exact match
             if (normalizedInput === cellName) {
                 input.classList.add("valid");
-                input.parentElement.innerHTML += '<span class="status-icon valid-icon">✓</span>';
+                input.parentElement.insertAdjacentHTML('beforeend', '<span class="status-icon valid-icon">✓</span>');
                 
                 // Update game state
                 gameState.rows[index].name.value = value;
@@ -1120,7 +1120,7 @@
                 calculateScore();
             } else {
                 input.classList.add("invalid");
-                input.parentElement.innerHTML += '<span class="status-icon invalid-icon">✗</span>';
+                input.parentElement.insertAdjacentHTML('beforeend', '<span class="status-icon invalid-icon">✗</span>');
                 showToast("Check spelling. Cell name must match exactly.");
                 
                 // Update game state
@@ -1136,7 +1136,7 @@
             
             if (wordCount >= 1 && wordCount <= 5) {
                 input.classList.add("valid");
-                input.parentElement.innerHTML += '<span class="status-icon valid-icon">✓</span>';
+                input.parentElement.insertAdjacentHTML('beforeend', '<span class="status-icon valid-icon">✓</span>');
                 
                 // Update game state
                 gameState.rows[index].notes.value = value;
@@ -1146,7 +1146,7 @@
                 checkRowCompletion(index);
             } else {
                 input.classList.add("invalid");
-                input.parentElement.innerHTML += '<span class="status-icon invalid-icon">✗</span>';
+                input.parentElement.insertAdjacentHTML('beforeend', '<span class="status-icon invalid-icon">✗</span>');
                 showToast("Notes must be 1-5 words long.");
                 
                 // Update game state
@@ -1483,7 +1483,7 @@
             // Reset game state
             gameState = {
                 score: 0,
-                totalPossible: 45,
+                totalPossible: 50,
                 mode: "one-word",
                 audioEnabled: false,
                 rows: [],
