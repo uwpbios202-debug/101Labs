@@ -88,7 +88,7 @@
     // one line: the lab and its stages stay put; the steps after the divider swipe sideways
     N + '.bios-inlab .bios-menus{overflow:hidden}' +
     N + ' .bios-stage .x{display:inline}' +
-    N + ' .bios-steps{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:2px;margin-left:6px;padding-left:8px;border-left:1px solid rgba(255,255,255,.3);overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent)}' +
+    N + ' .bios-steps{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:2px;margin-left:6px;padding-left:8px;border-left:1px solid rgba(255,255,255,.3);overflow-x:auto;scrollbar-width:none}' +
     N + ' .bios-steps::-webkit-scrollbar{display:none}' +
     N + ' .bios-step{flex:0 0 auto;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 8px;border-radius:6px;color:#fff;text-decoration:none;white-space:nowrap;font-size:13.5px}' +
     N + ' .bios-step span{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;border:1.5px solid rgba(255,255,255,.7);font-size:11.5px;font-weight:700}' +
@@ -130,9 +130,9 @@
       }
       menus.innerHTML = METRIC.map(function (x) {
         var now = isNow(x);
-        return '<a class="bios-chip' + (now ? ' now" aria-current="page' : '') + '" href="' + BASE + x[1] + '">' + esc(x[3]) + '</a>';
+        return '<a class="bios-chip' + (now ? ' now" aria-current="page' : '') + '" href="' + BASE + x[1] + '" aria-label="' + esc(x[3]) + '">' + esc(x[3]).replace(/^(\d) · /, '$1<i> ·</i> ').replace(/ On paper$/, '<i> On paper</i>') + '</a>';
       }).join('');
-      var cur = menus.querySelector('.now'); if (cur) menus.scrollLeft = Math.max(0, cur.offsetLeft - menus.clientWidth / 2 + cur.offsetWidth / 2);
+      fitRow();
       return;
     }
     // Inside a lab, ONE line (Stephen, 12/17):
@@ -169,7 +169,6 @@
           return '<a class="bios-step' + (now ? ' now" aria-current="page' : '') + '" href="' + BASE + enc(t.href) + '"><span>' + (k + 1) + '</span>' + esc(t.label) + '</a>';
         }).join('');
         menus.appendChild(sub);
-        var c4 = sub.querySelector('.now'); if (c4) sub.scrollLeft = Math.max(0, c4.offsetLeft - sub.offsetLeft - sub.clientWidth / 2 + c4.offsetWidth / 2);
       }
       // The page's own "← Back to Dashboard · Week N" (or "· topic | topic") strip repeats this bar: hide it.
       // Only a strip of a back button and a short label; a header with a title or controls stays.
@@ -177,6 +176,7 @@
         var b = h.querySelector('.back-button');
         if (b && !h.closest('nav') && !h.querySelector('h1,h2,button,input,select') && h.textContent.replace(b.textContent, '').trim().length <= 60) h.style.display = 'none';
       });
+      fitRow();
       return;
     }
     // everywhere else: Metric Conversion is one link into that section
@@ -197,8 +197,7 @@
       a.innerHTML = '<b>Lab ' + esc(lab.n) + '</b>' + (span ? '<small>' + esc(span[2]) + '</small>' : '');
       menus.appendChild(a);
     });
-    var cur = menus.querySelector('.here') || menus.querySelector('.now');
-    if (cur) menus.scrollLeft = Math.max(0, cur.offsetLeft - menus.clientWidth / 2 + cur.offsetWidth / 2);
+    fitRow();
   }
   // "2027-02-08" -> [Monday, Sunday, "Feb 8–12"] (Monday to Friday)
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -239,7 +238,28 @@
     if (L > 0.5) nav.style.marginLeft = (parseFloat(getComputedStyle(nav).marginLeft) - L) + 'px';
     if (R > 0.5) nav.style.marginRight = (parseFloat(getComputedStyle(nav).marginRight) - R) + 'px';
   }
-  window.addEventListener('resize', fullBleed);
+  // Fit the row to the window, one step at a time and only as far as needed: the whole window, tighter links, the section name off,
+  // an instructor's two links in one list, short names. If it still does not fit it swipes: the page you are on is
+  // in the middle, and a faded edge shows there is more on that side.
+  var FIT = ['bios-fit0', 'bios-fit1', 'bios-fit2', 'bios-fit3', 'bios-fit4'], fitted = null;
+  function fitRow() {
+    var nav = document.querySelector('nav.bios-nav'), row = nav && (nav.querySelector('.bios-steps') || nav.querySelector('.bios-menus'));
+    if (!row || !row.children.length) return;
+    FIT.forEach(function (f) { nav.classList.remove(f); });
+    for (var i = 0; i < FIT.length && row.scrollWidth > row.clientWidth + 1; i++) nav.classList.add(FIT[i]);
+    if (row.scrollWidth > row.clientWidth + 1) nav.classList.remove(FIT[4]);   // it swipes anyway: full names
+    var cur = row.querySelector('[aria-current], .here') || row.querySelector('.now');
+    if (cur) { var a = cur.getBoundingClientRect(), b = row.getBoundingClientRect(); row.scrollLeft += a.left - b.left - (b.width - a.width) / 2; }
+    if (fitted !== row) { fitted = row; row.addEventListener('scroll', edges, { passive: true }); }
+    edges();
+  }
+  function edges() {
+    if (!fitted) return;
+    fitted.classList.toggle('more-l', fitted.scrollLeft > 2);
+    fitted.classList.toggle('more-r', fitted.scrollLeft + fitted.clientWidth < fitted.scrollWidth - 2);
+  }
+  window.addEventListener('resize', function () { fullBleed(); fitRow(); });
+  window.addEventListener('load', fitRow);   // the page's own font can change the widths
 
   // ---- Sign-in: "Sign in", or the first name (opens My Dashboard). Instructors also get "Instructor". ----
   // The name comes from this device at once; the server confirms it afterwards. If the server or
@@ -249,6 +269,12 @@
   var DASH = BASE + 'student/index.html', TEACH = BASE + 'instructor/index.html', BOUNCE = 'bios101.bounce';
   var HERE = location.pathname; try { HERE = decodeURIComponent(HERE); } catch (e) { /* keep it as it is */ }
   var NEVER = HERE === BASE || HERE === BASE + 'index.html' || HERE.indexOf(BASE + 'account/') === 0;
+  // an instructor's name opens a short list, so the row keeps its steps
+  function oneList(P) {
+    return P + ' .bios-me{display:flex}' + P + ' .bios-acct .wd{display:none}' + P + ' .bios-acct .ph{display:block}' +
+      P + ' .bios-acct-list{display:none;position:absolute;top:100%;right:4px;z-index:1001;flex-direction:column;min-width:170px;padding:6px;background:#fff;border:1px solid #e4e2da;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.15)}' +
+      P + ' .bios-acct.open .bios-acct-list{display:flex}' + P + ' .bios-acct-list a{justify-content:flex-start;color:#016836}';
+  }
   var ast = document.createElement('style');
   ast.textContent =
     N + ' .bios-acct{flex:0 0 auto;display:flex;align-items:center;margin-left:auto;padding-left:4px}' +
@@ -260,11 +286,15 @@
     N + ' .bios-acct .ph,' + N + ' .bios-me{display:none}' +
     N + ' .bios-acct-list{display:flex}' +
     '.bios-bounce{margin:0;padding:8px 12px;background:#FFF6CC;color:#212721;font:600 15px/1.4 Inter,"Segoe UI",system-ui,sans-serif;text-align:center}' +
-    '@media (max-width:640px){' + N + ' .bios-acct{padding-left:2px}' + N + ' .bios-acct>a,' + N + ' .bios-me{padding:0 2px;font-size:12.5px}' + N + ' .bios-acct .nm{max-width:52px}' +
-      // an instructor on a phone: the name opens a short list, so the row keeps its steps
-      N + ' .bios-me{display:flex}' + N + ' .bios-acct .wd{display:none}' + N + ' .bios-acct .ph{display:block}' +
-      N + ' .bios-acct-list{display:none;position:absolute;top:100%;right:4px;z-index:1001;flex-direction:column;min-width:170px;padding:6px;background:#fff;border:1px solid #e4e2da;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.15)}' +
-      N + ' .bios-acct.open .bios-acct-list{display:flex}' + N + ' .bios-acct-list a{justify-content:flex-start;color:#016836}}' +
+    '@media (max-width:640px){' + N + ' .bios-acct{padding-left:2px}' + N + ' .bios-acct>a,' + N + ' .bios-me{padding:0 2px;font-size:12.5px}' + N + ' .bios-acct .nm{max-width:52px}' + oneList(N) + '}' +
+    oneList(N + '.bios-fit3') +
+    // tight rows
+    N + '.bios-fit0 .bios-nav-inner{max-width:none}' + N + '.bios-fit1 .bios-chip{padding:0 8px;font-size:14px}' + N + '.bios-fit1.bios-metric .bios-menus{gap:3px}' + N + '.bios-fit1 .bios-wk{min-width:0;padding:0 6px}' +
+    N + '.bios-fit2 .bios-sec{display:none}' +
+    N + '.bios-fit4 .bios-chip i{display:none}' + N + ' .bios-chip{white-space:pre}' + N + ' .bios-chip i{font-style:normal}' +
+    N + ' .more-l.more-l{-webkit-mask-image:linear-gradient(90deg,transparent,#000 24px);mask-image:linear-gradient(90deg,transparent,#000 24px)}' +
+    N + ' .more-r.more-r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent)}' +
+    N + ' .more-l.more-r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent)}' +
     '@media (max-width:420px){' + N + '.bios-inlab .bios-home .long{display:none}}';
   document.head.appendChild(ast);
 
@@ -294,6 +324,7 @@
     }
     if (box.getAttribute('data-html') === html) return;
     box.setAttribute('data-html', html); box.innerHTML = html; box.classList.remove('open');
+    fitRow();
   }
   document.addEventListener('click', function (e) {
     var box = document.querySelector('nav.bios-nav .bios-acct'), me = box && box.querySelector('.bios-me');
