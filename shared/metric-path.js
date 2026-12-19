@@ -32,7 +32,7 @@
     { id: 'advanced', group: 'Advanced', name: 'Advanced Train Track', page: P + 'advanced/TrainTrackAdv.html', match: /advanced\/TrainTrackAdv\.html$/, optional: true,
       what: 'Parts 1, 2 and 3.', why: 'Units with a top and a bottom, such as mg/mL.', size: 'video + practice', goal: GOAL + ' right in each Part',
       count: function () { return Math.min(right('traintrack-adv', 'easy'), right('traintrack-adv', 'medium'), right('traintrack-adv', 'hard')); } },
-    { id: 'mcat', group: 'MCAT', name: 'MCAT-style practice', page: P + 'prelab/Metric.html', match: /prelab\/Metric\.html$/, optional: true,
+    { id: 'mcat', group: 'MCAT', name: 'MCAT-style practice', page: P + 'prelab/Metric.html', match: /prelab\/Metric\.html$/, noTop: true, dark: true, optional: true,
       what: '20 MCAT-style questions, no calculator. Giga to Pico chart.', why: 'For students getting ready for the MCAT.', size: 'about 30 min', goal: 'Finish one question set',
       // done when one set is finished on this page (it saves the best score of each set), or by the student's own tap
       finished: function () { var b = read('bios101.mcatStyle.v1'); return !!b && Object.keys(b).length > 0; } }
@@ -102,6 +102,7 @@
     '.one{display:inline-grid;place-items:center;width:1.35em;height:1.35em;margin-left:3px;border:2px solid #c0392b;border-radius:50%;color:#c0392b;line-height:1}' +
     '.n{display:none}@media (max-width:560px){.w{display:none}.n{display:inline}}' +
     '.end{background:none;border-top:1px solid #e4e2da}.end .in{padding:4px 12px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:flex-end}.end p{margin-right:auto;font-size:13px}' +
+    '.dark{border-color:rgba(255,255,255,.2)}.dark .in{max-width:1200px;padding:4px 20px;color:#fff}.dark p{font-size:15px}.dark a{color:#FFD100}.dark .go.go{background:#FFD100;color:#01311a}' +
     'p{margin:0}a,button{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:44px;font:inherit;font-weight:600;color:#016836;text-decoration:none}' +
     '.go{padding:0 14px;border:0;border-radius:8px;background:#016836;color:#fff;cursor:pointer;font-size:14px}' +
     'a:focus-visible,button:focus-visible{outline:2px solid #C65C2D;outline-offset:2px}small{font-size:.8rem;color:#5f6b64;text-align:right}@media print{:host{display:none}}';
@@ -125,6 +126,7 @@
     // Metric Games: the strips step aside while another game is played; Word Challenge (this step's own game) keeps them
     var st = document.createElement('style'); st.textContent = 'body.in-game:not(:has(#wordsGame.open)) .metric-path-strip{display:none}'; document.head.appendChild(st);
     var first = here();
+    if (first && first.dark) end.box.parentNode.className = 'end dark';   // a page on the green background
     if (first && first.hideTitle) { var ht = document.querySelector(first.hideTitle); if (ht) ht.style.display = 'none'; }
     var nav = document.querySelector('.bios-nav');
     if (first && first.noTop) { /* no top strip on this page */ }

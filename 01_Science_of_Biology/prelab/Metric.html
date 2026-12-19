@@ -5,728 +5,137 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Interactive Metric Prefix Chart</title>
-    <style>
-        :root {
-            --primary: #2c3e50;
-            --secondary: #3498db;
-            --accent: #e74c3c;
-            --light: #ecf0f1;
-            --dark: #34495e;
-            --success: #2ecc71;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-
-        body {
-            background-color: #f5f7fa;
-            color: var(--dark);
-            line-height: 1.6;
-            padding: 20px;
-        }
-
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            background: white;
-            border-radius: 10px;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
-            overflow: hidden;
-        }
-
-            {
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
-            color: white;
-            padding: 25px;
-            text-align: center;
-        }
-
-        h1 {
-            font-size: 2.2rem;
-            margin-bottom: 10px;
-        }
-
-        .subtitle {
-            font-size: 1.1rem;
-            opacity: 0.9;
-            max-width: 800px;
-            margin: 0 auto;
-        }
-
-        .controls {
-            display: flex;
-            justify-content: space-between;
-            padding: 15px 20px;
-            background: var(--light);
-            border-bottom: 1px solid #ddd;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-
-        .view-toggle {
-            display: flex;
-            gap: 10px;
-        }
-
-        button {
-            padding: 8px 15px;
-            border: none;
-            border-radius: 5px;
-            background: var(--secondary);
-            color: white;
-            cursor: pointer;
-            transition: all 0.3s;
-            font-weight: 500;
-        }
-
-        button:hover {
-            background: var(--primary);
-            transform: translateY(-2px);
-        }
-
-        button.active {
-            background: var(--accent);
-        }
-
-        .search-filter {
-            display: flex;
-            gap: 10px;
-        }
-
-        input,
-        select {
-            padding: 8px 12px;
-            border: 1px solid #ddd;
-            border-radius: 5px;
-        }
-
-        .main-content {
-            display: flex;
-            flex-wrap: wrap;
-            padding: 20px;
-            gap: 20px;
-        }
-
-        .chart-container {
-            flex: 1;
-            min-width: 300px;
-        }
-
-        .info-panel {
-            flex: 1;
-            min-width: 300px;
-            background: var(--light);
-            padding: 20px;
-            border-radius: 8px;
-        }
-
-        .chart {
-            width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 20px;
-        }
-
-        .chart th {
-            background: var(--primary);
-            color: white;
-            padding: 12px 15px;
-            text-align: left;
-        }
-
-        .chart td {
-            padding: 12px 15px;
-            border-bottom: 1px solid #ddd;
-        }
-
-        .chart tr:nth-child(even) {
-            background-color: #f8f9fa;
-        }
-
-        .chart tr:hover {
-            background-color: #e3f2fd;
-        }
-
-        .prefix {
-            font-weight: bold;
-            color: var(--primary);
-        }
-
-        .symbol {
-            font-weight: bold;
-            color: var(--secondary);
-        }
-
-        .power {
-            color: var(--accent);
-            font-family: 'Courier New', monospace;
-        }
-
-        .decimal {
-            font-family: 'Courier New', monospace;
-        }
-
-        .visualization {
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-            margin-top: 20px;
-        }
-
-        .scale-bar {
-            height: 30px;
-            background: linear-gradient(to right, #e74c3c, #3498db, #2ecc71);
-            border-radius: 5px;
-            position: relative;
-        }
-
-        .scale-labels {
-            display: flex;
-            justify-content: space-between;
-            margin-top: 5px;
-            font-size: 0.9rem;
-        }
-
-        .example-section {
-            margin-top: 30px;
-            padding: 20px;
-            background: #f8f9fa;
-            border-radius: 8px;
-        }
-
-        .example {
-            margin: 15px 0;
-            padding: 15px;
-            background: white;
-            border-left: 4px solid var(--secondary);
-            border-radius: 4px;
-        }
-
-        .interactive-tool {
-            margin-top: 30px;
-            padding: 20px;
-            background: #e8f4fc;
-            border-radius: 8px;
-        }
-
-        .converter {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            align-items: center;
-            margin-top: 15px;
-        }
-
-        .converter input,
-        .converter select {
-            flex: 1;
-            min-width: 120px;
-        }
-
-        .result {
-            margin-top: 15px;
-            padding: 15px;
-            background: white;
-            border-radius: 5px;
-            font-weight: bold;
-        }
-
-        .memory-aid {
-            margin-top: 30px;
-            padding: 20px;
-            background: #fff8e1;
-            border-radius: 8px;
-        }
-
-        .mnemonic {
-            font-style: italic;
-            text-align: center;
-            margin: 15px 0;
-            padding: 15px;
-            background: white;
-            border-radius: 5px;
-            font-size: 1.1rem;
-        }
-
-        .print-only {
-            display: none;
-        }
-
-        /* Card View Styles */
-        .card-view {
-            display: none;
-            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-            gap: 15px;
-            margin-top: 20px;
-        }
-
-        .prefix-card {
-            background: white;
-            border-radius: 8px;
-            padding: 15px;
-            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
-            text-align: center;
-            transition: transform 0.3s;
-            cursor: pointer;
-        }
-
-        .prefix-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
-        }
-
-        .card-name {
-            font-size: 1.2rem;
-            font-weight: bold;
-            color: var(--primary);
-            margin-bottom: 5px;
-        }
-
-        .card-symbol {
-            font-size: 1.5rem;
-            font-weight: bold;
-            color: var(--secondary);
-            margin-bottom: 10px;
-        }
-
-        .card-power {
-            color: var(--accent);
-            font-family: 'Courier New', monospace;
-            margin-bottom: 5px;
-        }
-
-        /* Ladder View Styles */
-        .ladder-view {
-            display: none;
-            flex-direction: column;
-            margin-top: 20px;
-        }
-
-        .ladder-step {
-            display: flex;
-            align-items: center;
-            padding: 10px 15px;
-            border-left: 4px solid var(--secondary);
-            margin-bottom: 5px;
-            background: white;
-            border-radius: 0 5px 5px 0;
-        }
-
-        .ladder-step:nth-child(even) {
-            background: #f8f9fa;
-        }
-
-        .ladder-name {
-            font-weight: bold;
-            color: var(--primary);
-            width: 80px;
-        }
-
-        .ladder-symbol {
-            font-weight: bold;
-            color: var(--secondary);
-            width: 40px;
-        }
-
-        .ladder-power {
-            color: var(--accent);
-            font-family: 'Courier New', monospace;
-            width: 80px;
-        }
-
-        /* Train Track Conversion Styles */
-        .train-track {
-            margin-top: 15px;
-            padding: 15px;
-            background: white;
-            border-radius: 5px;
-            font-family: 'Courier New', monospace;
-            display: none;
-        }
-
-        .conversion-step {
-            display: flex;
-            align-items: center;
-            margin-bottom: 10px;
-            justify-content: center;
-        }
-
-        .fraction {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            margin: 0 10px;
-        }
-
-        .numerator,
-        .denominator {
-            padding: 5px 10px;
-            border: 1px solid #ddd;
-        }
-
-        .numerator {
-            border-bottom: none;
-            border-radius: 5px 5px 0 0;
-        }
-
-        .denominator {
-            border-top: none;
-            border-radius: 0 0 5px 5px;
-        }
-
-        .equals {
-            margin: 0 10px;
-            font-weight: bold;
-        }
-
-        @media (max-width: 768px) {
-            .main-content {
-                flex-direction: column;
-            }
-
-            .controls {
-                flex-direction: column;
-            }
-
-            .view-toggle,
-            .search-filter {
-                justify-content: center;
-            }
-        }
-
-        /* Header */
-        .page-head {
-            padding: 16px 20px;
-            text-align: center;
-        }
-
-        .back-link {
-            display: inline-flex;
-            align-items: center;
-            min-height: 44px;
-            color: var(--primary);
-            text-decoration: none;
-            font-weight: 600;
-            float: left;
-        }
-
-        .page-head h1 {
-            clear: both;
-            color: var(--primary);
-        }
-
-        .optional-note a {
-            display: inline-flex;
-            align-items: center;
-            min-height: 44px;
-            font-weight: 700;
-            color: #1a5fb4;
-        }
-
-        .optional-note {
-            max-width: 520px;
-            margin: 12px auto 0;
-            padding: 10px 14px;
-            background: #fff8e1;
-            border-left: 4px solid #f39c12;
-            border-radius: 5px;
-            text-align: left;
-        }
-
-        /* Fingers need 44 px */
-        .container button,
-        .container input,
-        .container select {
-            min-height: 44px;
-            font-size: 16px;
-        }
-
-        .view-toggle,
-        .search-filter {
-            flex-wrap: wrap;
-        }
-
-        .conversion-step {
-            flex-wrap: wrap;
-            gap: 6px;
-        }
-
-        /* 12-word mnemonic table */
-        .mnemonic-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 10px 0 15px;
-            background: white;
-        }
-
-        .mnemonic-table th,
-        .mnemonic-table td {
-            padding: 6px 8px;
-            border-bottom: 1px solid #eee;
-            text-align: left;
-        }
-
-        .mnemonic-table td:first-child {
-            font-weight: bold;
-        }
-
-        @media (max-width: 600px) {
-            body {
-                padding: 6px;
-            }
-
-            h1 {
-                font-size: 1.6rem;
-            }
-
-            .main-content,
-            .page-head,
-            .example-section {
-                padding: 12px;
-            }
-
-            .controls {
-                padding: 12px;
-            }
-
-            .chart-container,
-            .info-panel {
-                min-width: 0;
-                width: 100%;
-            }
-
-            .info-panel,
-            .interactive-tool,
-            .memory-aid {
-                padding: 12px;
-            }
-
-            /* Example column moves to Prefix Details (tap a row) */
-            .chart th:nth-child(5),
-            .chart td:nth-child(5) {
-                display: none;
-            }
-
-            .chart th,
-            .chart td {
-                padding: 10px 6px;
-            }
-
-            .decimal {
-                word-break: break-all;
-            }
-
-            .search-filter input,
-            .search-filter select {
-                flex: 1 1 100%;
-            }
-
-            .converter input,
-            .converter select {
-                min-width: 0;
-                flex: 1 1 40%;
-            }
-
-            .converter button {
-                flex: 1 1 100%;
-            }
-
-            .train-track {
-                padding: 10px 4px;
-            }
-        }
-
-        @media print {
-            .no-print {
-                display: none;
-            }
-
-            .print-only {
-                display: block;
-                text-align: center;
-                margin-bottom: 20px;
-            }
-
-            body {
-                background: white;
-                padding: 0;
-            }
-
-            .container {
-                box-shadow: none;
-            }
-        }
-    </style>
+<link rel="stylesheet" href="/101Labs/shared/question-page.css">
 <style>
-.bios-nav {
-  position: sticky;
-  top: 0;
-  z-index: 1000;
-  background: #016836;
-  border-bottom: 2px solid #FFD100;
+/* Optional MCAT level page. Look and space rules come from shared/question-page.css. */
+h2, h3 { margin: 0 0 6px; font-size: 1.15rem; line-height: 1.25; color: #FFD100; }
+h4 { margin: 0 0 2px; font-size: 1rem; }
+.container .card { max-width: none; margin: 0; min-width: 0; }
+.container p:last-child { margin-bottom: 0; }
+.page-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 16px; margin-bottom: 8px; }
+.optional-note { margin: 0; }
+.optional-note a { display: inline-flex; align-items: center; min-height: 44px; }
+/* practice: what to know on the left, the question on the right */
+.mcat { display: grid; gap: 8px; margin-bottom: 10px; }
+.mcat-side { display: grid; gap: 8px; align-content: start; min-width: 0; }
+.mcat-sets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+main .mcat-sets button { padding: 3px 2px; background: rgba(0,0,0,.22); color: #fff; border-color: rgba(255,255,255,.35); line-height: 1.2; }
+main .mcat-sets button[aria-pressed="true"] { background: #FFD100; color: #01311a; border-color: #FFD100; }
+.mcat-sets small { display: block; font-size: .78rem; font-weight: 400; }
+.mcat-rules p { margin: 0 0 4px; }
+.mcat-pace { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
+.mcat-pace input { width: 24px; height: 24px; margin: 0; accent-color: #FFD100; }
+.mcat-passage { padding: 8px 12px; background: rgba(255,255,255,.09); border-left: 4px solid #FFD100; border-radius: 0 8px 8px 0; }
+.mcat-passage p { margin: 0 0 4px; }
+.mcat-note { margin: 0; color: #cfe6d7; font-size: .85rem; }
+.mcat-top { display: flex; justify-content: space-between; gap: 10px; color: #cfe6d7; font-size: .9rem; }
+.mcat-clock { font-weight: 700; color: #fff; }
+.mcat-clock.late { color: #ffb3a7; }
+.mcat-q { margin: 2px 0 8px; font-size: 1.08rem; }
+.mcat-choices { display: grid; gap: 6px; }
+main .mcat-choices button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 4px 10px; text-align: left; background: rgba(255,255,255,.09); color: #fff; border-color: rgba(255,255,255,.45); font-weight: 400; }
+main .mcat-choices button:hover:enabled { background: rgba(255,255,255,.18); }
+.mcat-choices button b { flex: none; width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: rgba(255,255,255,.18); }
+main .mcat-choices button.right { border-color: #fff; background: #1e7a42; font-weight: 600; }
+main .mcat-choices button.wrong { border-color: #ffb3a7; background: #b83227; }
+.mcat-choices button:disabled { cursor: default; }
+.mcat-why { margin-top: 8px; padding: 8px 12px; background: #fff8e1; color: #2b2b2b; border-radius: 8px; }
+.mcat-why p { margin: 0 0 3px; }
+.mcat-why .ok { color: #17693a; font-weight: 700; } .mcat-why .no { color: #a1281b; font-weight: 700; }
+.mcat-next { margin-top: 8px; }
+/* chart on the left; details, converter and memory sentence on the right */
+.main-content { display: grid; gap: 10px; margin-bottom: 10px; }
+.info-panel { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.chart { width: 100%; border-collapse: collapse; line-height: 1.2; }
+.chart th { padding: 4px 8px; color: #FFD100; text-align: left; font-size: .9rem; }
+.chart td { height: 41px; padding: 3px 8px; border-top: 1px solid rgba(255,255,255,.16); }
+.chart tbody tr { cursor: pointer; }
+.chart tbody tr:hover { background: rgba(255,255,255,.12); }
+.chart .word, .chart .prefix, .chart .symbol { font-weight: 700; }
+.chart .symbol { color: #FFD100; }
+.chart .power { white-space: nowrap; }
+.chart .decimal { font-family: Consolas, "Courier New", monospace; font-size: .92em; }
+#prefixDetails { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 14px; }
+#prefixDetails p { margin: 0; }
+#prefixDetails h4, #prefixDetails p:nth-of-type(n+3) { grid-column: 1 / -1; }
+.converter { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.converter input, .converter select { flex: 1 1 110px; min-width: 0; min-height: 44px; padding: 4px 8px; border: 1px solid #fff; border-radius: 8px; background: #fff; color: #16221b; font: inherit; }
+.train-track { display: none; margin-top: 8px; padding: 8px; background: #fff; color: #16221b; border-radius: 8px; }
+.conversion-step { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 8px; }
+.fraction { text-align: center; }
+.numerator, .denominator { padding: 2px 10px; }
+.numerator { border-bottom: 2px solid #16221b; }
+.equals { font-weight: 700; }
+.result { --accent: #a1281b; margin-top: 8px; padding: 8px 12px; border-radius: 8px; color: #16221b; font-weight: 700; }
+.result:empty { display: none; }
+.mnemonic { margin-bottom: 4px; font-size: 1.08rem; font-style: italic; font-weight: 600; }
+.examples { display: grid; gap: 10px; }
+.examples p { margin: 0 0 4px; }
+@media (min-width: 700px) { .examples { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 900px) {
+  .mcat { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); }
+  .mcat > h2 { grid-column: 1 / -1; margin: 0; }
+  .main-content { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+  .chart-container { display: grid; grid-template-rows: auto 1fr; } .chart { height: 100%; }   /* rows stretch to the end of the card */
 }
-.bios-nav-inner {
-  max-width: 1400px;
-  margin: 0 auto;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 4px 8px;
+@media (min-width: 1100px) { .examples { grid-template-columns: 1fr 1fr 1fr 1.7fr; } }
+@media (max-width: 899px) { .mcat-side { display: contents; } .mcat-note { order: 1; } }
+@media (max-width: 600px) {
+  .optional-note { font-size: .95rem; } .optional-note strong { display: block; } .optional-note { line-height: 1; }
+  .chart th:nth-child(6), .chart td:nth-child(6) { display: none; }   /* the example is in Prefix Details: tap a row */
+  .chart th, .chart td { padding: 3px 4px; font-size: .9rem; }
+  .chart td { height: 40px; }
+  .chart-container { padding-bottom: 6px; }
+  .chart .decimal { word-break: break-all; font-size: .8rem; }
+  .info-panel > .details { order: -1; }
 }
-.bios-home {
-  color: white;
-  font-weight: 700;
-  text-decoration: none;
-  letter-spacing: .5px;
+@media print {
+  body { background: #fff; color: #000; } main *, h1 em { color: #000 !important; background: none !important; }
+  .bios-nav, .no-print, .mcat { display: none !important; } .main-content { display: block; }
 }
-.bios-toggle {
-  display: none;
-  background: none;
-  border: none;
-  color: white;
-  font-size: 1.2rem;
-  cursor: pointer;
-}
-.bios-menus {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-.bios-menu { position: relative; }
-.bios-trigger {
-  background: none;
-  border: none;
-  color: white;
-  font-weight: 600;
-  cursor: pointer;
-  padding: 2px 4px;
-}
-.bios-trigger.active {
-  border-bottom: 2px solid #FFD100;
-}
-.bios-dropdown {
-  display: none;
-  position: absolute;
-  top: 100%;
-  left: 0;
-  background: white;
-  border: 1px solid #ccc;
-  min-width: 160px;
-  z-index: 1001;
-}
-.bios-dropdown a {
-  display: block;
-  padding: 6px 10px;
-  color: #212721;
-  text-decoration: none;
-}
-.bios-dropdown a:hover {
-  background: #EFECE2;
-}
-.bios-menu:hover .bios-dropdown,
-.bios-menu:focus-within .bios-dropdown {
-  display: block;
-}
-@media (max-width: 768px) {
-  .bios-toggle { display: block; }
-  .bios-menus {
-    display: none;
-    flex-direction: column;
-    background: #016836;
-    width: 100%;
-  }
-  .bios-menus.open { display: flex; }
-  .bios-dropdown {
-    position: static;
-    border: none;
-  }
-}
-        /* MCAT-style practice: one question at a time, A-D, a "why" after each answer */
-        .mcat { margin: 0 20px 20px; padding: 16px; background: #f4f8f5; border: 2px solid #016836; border-radius: 12px; }
-        .mcat h2 { margin: 0 0 8px; font-size: 1.4rem; color: #00502f; }
-        .mcat-rules { margin: 0 0 12px; padding: 8px 12px; background: #fff; border-left: 5px solid #c0392b; border-radius: 6px; }
-        .mcat-rules p { margin: 2px 0; }
-        .mcat-sets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0 0 10px; }
-        .mcat-sets button { min-height: 52px; padding: 4px; border: 2px solid #016836; border-radius: 10px; background: #fff; color: #016836; font-weight: 700; line-height: 1.2; }
-        .mcat-sets button small { display: block; font-weight: 400; font-size: .8em; }
-        .mcat-sets button[aria-pressed="true"] { background: #016836; color: #fff; }
-        .mcat-pace { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: 0 0 8px; cursor: pointer; }
-        .mcat-pace input { width: 22px; height: 22px; }
-        .mcat-passage { margin: 0 0 10px; padding: 10px 12px; background: #fff; border: 1px solid #cfd8dc; border-radius: 8px; }
-        .mcat-passage h3 { margin: 0 0 6px; font-size: 1.05rem; }
-        .mcat-passage p { margin: 0 0 6px; }
-        .mcat-card { padding: 12px; background: #fff; border: 1px solid #cfd8dc; border-radius: 10px; }
-        .mcat-top { display: flex; justify-content: space-between; gap: 10px; margin: 0 0 6px; font-size: .9em; color: #555; }
-        .mcat-clock { font-weight: 700; color: #2c3e50; }
-        .mcat-clock.late { color: #c0392b; }
-        .mcat-q { margin: 0 0 10px; font-size: 1.05em; }
-        .mcat-choices { display: grid; gap: 8px; }
-        .mcat-choices button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 8px 12px; text-align: left; background: #fff; color: #2c3e50; border: 2px solid #b8c4cc; border-radius: 10px; font-size: 1em; font-weight: 400; }
-        .mcat-choices button b { flex: none; width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: #eef2f4; }
-        .mcat-choices button.right { border-color: #1e8449; background: #eafaf1; }
-        .mcat-choices button.wrong { border-color: #c0392b; background: #fdedec; }
-        .mcat-choices button:disabled { cursor: default; opacity: 1; }
-        .mcat-why { margin: 10px 0 0; padding: 10px 12px; background: #fff8e1; border-left: 5px solid #f39c12; border-radius: 6px; }
-        .mcat-why p { margin: 0 0 4px; }
-        .mcat-why .ok { color: #1e8449; font-weight: 700; } .mcat-why .no { color: #a93226; font-weight: 700; }
-        .mcat-next { margin-top: 10px; min-height: 48px; padding: 10px 18px; background: #016836; font-weight: 700; font-size: 1em; }
-        .mcat-note { margin: 8px 0 0; font-size: .85em; color: #555; }
-        @media (max-width: 600px) { .mcat { margin: 0 8px 16px; padding: 10px; } .mcat-sets button { font-size: .9em; } }
 </style>
 <script src="/101Labs/shared/bios101-sync.js" data-work="bios101.mcatStyle.v1 bios101.metricPath"></script>
 </head>
 
 <body>
-<nav class="bios-nav">
-  <div class="bios-nav-inner">
-    <a href="/101Labs/index.html" class="bios-home">BIOS101</a>
-    <button class="bios-toggle" aria-label="Toggle menu">☰</button>
-    <div class="bios-menus" id="biosMenus"></div>
-  </div>
-</nav>
-    <div class="container">
-        <header class="page-head">
-            <a href="prelab.html" class="back-link">← Back to Pre-Lab</a>
-            <h1>Interactive Metric Prefix Chart</h1>
-            <p class="optional-note"><strong>Optional: MCAT level.</strong><br>
-                Finish Train Track <a href="traintrack.html?level=1">Level 1</a> and
-                <a href="traintrack.html?level=2">Level 2</a> first.<br>
-                They are the stepping stones to these harder conversions.</p>
-        </header>
+<main class="container">
+    <header class="page-head">
+        <h1>Interactive Metric <em>Prefix Chart</em></h1>
+        <p class="optional-note"><strong>Optional: MCAT level.</strong> Finish Train Track
+            <a href="traintrack.html?level=1">Level 1</a> and <a href="traintrack.html?level=2">Level 2</a> first.</p>
+    </header>
 
         <section class="mcat" id="mcat" aria-labelledby="mcat-title">
             <h2 id="mcat-title">MCAT-style practice</h2>
-            <div class="mcat-rules">
-                <p><strong>🚫 No calculator.</strong> Work it out on paper, like the MCAT noteboard.</p>
-                <p><strong>Factors you need are given.</strong> Example: 1 kg = 2.2 lb.</p>
-                <p><strong>Prefixes are not given.</strong> Know them (chart below).</p>
-            </div>
+            <div class="mcat-side">
             <div class="mcat-sets" role="group" aria-label="Choose a set">
                 <button type="button" data-set="0" aria-pressed="true">Questions<small>12 stand-alone</small></button>
                 <button type="button" data-set="1" aria-pressed="false">Passage 1<small>drug dose · 4</small></button>
                 <button type="button" data-set="2" aria-pressed="false">Passage 2<small>salt solution · 4</small></button>
             </div>
-            <label class="mcat-pace"><input type="checkbox" id="mcat-pace"> ⏱ Test-day pace: about 1.6 min per question</label>
             <div class="mcat-passage" id="mcat-passage" hidden></div>
-            <div class="mcat-card" id="mcat-card" aria-live="polite"></div>
+            <div class="mcat-rules card">
+                <p><strong>🚫 No calculator.</strong> Work it out on paper, like the MCAT noteboard.</p>
+                <p><strong>Factors you need are given.</strong> Example: 1 kg = 2.2 lb.</p>
+                <p><strong>Prefixes are not given.</strong> Know them (chart below).</p>
+            </div>
+            <label class="mcat-pace"><input type="checkbox" id="mcat-pace"> ⏱ Test-day pace: about 1.6 min per question</label>
             <p class="mcat-note">MCAT-style questions written for BIOS101. They are not AAMC questions.</p>
+            </div>
+            <div class="mcat-card card" id="mcat-card" aria-live="polite"></div>
         </section>
 
         <div class="main-content">
-            <div class="chart-container">
-
-                <!-- Table View -->
-                <div id="tableView">
+            <div class="chart-container card">
+                <h2>The 12 prefixes</h2>
                     <table class="chart" id="prefixTable">
                         <thead>
                             <tr>
+                                <th>Word</th>
                                 <th>Prefix</th>
                                 <th>Symbol</th>
-                                <th>Power of 10</th>
-                                <th>Decimal Equivalent</th>
+                                <th>Power</th>
+                                <th>Decimal</th>
                                 <th>Example</th>
                             </tr>
                         </thead>
@@ -734,20 +143,19 @@
                             <!-- Table rows will be populated by JavaScript -->
                         </tbody>
                     </table>
-                </div>
-
-
             </div>
 
             <div class="info-panel no-print">
+              <div class="card details">
                 <h3>Prefix Details</h3>
                 <div id="prefixDetails">
-                    <p>Select a prefix from the table to see detailed information and examples.</p>
+                    <p>Tap a prefix in the chart.</p>
                 </div>
+              </div>
 
-                <div class="interactive-tool">
+                <div class="interactive-tool card">
                     <h3>Conversion Tool</h3>
-                    <p>Practice converting between different metric prefixes using the "train track" method:</p>
+                    <p>Type a number, pick the prefixes, tap Convert. It shows the train track.</p>
                     <div class="converter">
                         <input type="number" id="convertValue" placeholder="Value" value="1" step="any">
                         <select id="unitType">
@@ -770,78 +178,58 @@
                     <div class="result" id="conversionResult"></div>
                 </div>
 
-                <div class="memory-aid">
+                <div class="memory-aid card">
                     <h3>Memory Aid</h3>
-                    <p>Remember the order of prefixes with this mnemonic:</p>
                     <div class="mnemonic" id="mnemonicText">
                         "Giant Monkeys Keep Hiding Dates Beneath Dusty Cupboards; Mice Might Nibble Pieces"
                     </div>
-                    <p>One word for each of the 12 prefixes, biggest to smallest.<br>
-                        Two letters repeat (D and M), so use the table.</p>
-                    <table class="mnemonic-table">
-                        <thead>
-                            <tr><th>Word</th><th>Prefix</th><th>Power</th></tr>
-                        </thead>
-                        <tbody>
-                            <tr><td>Giant</td><td>Giga (G)</td><td>10<sup>9</sup></td></tr>
-                            <tr><td>Monkeys</td><td>Mega (M)</td><td>10<sup>6</sup></td></tr>
-                            <tr><td>Keep</td><td>Kilo (k)</td><td>10<sup>3</sup></td></tr>
-                            <tr><td>Hiding</td><td>Hecto (h)</td><td>10<sup>2</sup></td></tr>
-                            <tr><td>Dates</td><td>Deka (da)</td><td>10<sup>1</sup></td></tr>
-                            <tr><td>Beneath</td><td>Base</td><td>10<sup>0</sup></td></tr>
-                            <tr><td>Dusty</td><td>Deci (d)</td><td>10<sup>-1</sup></td></tr>
-                            <tr><td>Cupboards</td><td>Centi (c)</td><td>10<sup>-2</sup></td></tr>
-                            <tr><td>Mice</td><td>Milli (m)</td><td>10<sup>-3</sup></td></tr>
-                            <tr><td>Might</td><td>Micro (μ)</td><td>10<sup>-6</sup></td></tr>
-                            <tr><td>Nibble</td><td>Nano (n)</td><td>10<sup>-9</sup></td></tr>
-                            <tr><td>Pieces</td><td>Pico (p)</td><td>10<sup>-12</sup></td></tr>
-                        </tbody>
-                    </table>
+                    <p>One word for each prefix, biggest to smallest.<br>
+                        D and M start more than one word, so use the Word column in the chart.</p>
                 </div>
             </div>
         </div>
 
-        <div class="example-section no-print">
-            <h3>MCAT-Relevant Examples</h3>
-            <div class="example">
+        <h2>MCAT-Relevant Examples</h2>
+        <div class="examples no-print">
+            <div class="example card">
                 <h4>Cell Biology</h4>
                 <p>A typical eukaryotic cell is about 10-100 <strong>micrometers (μm)</strong> in diameter.</p>
                 <p>10 μm = 10 × 10⁻⁶ m = 1 × 10⁻⁵ m</p>
             </div>
-            <div class="example">
+            <div class="example card">
                 <h4>Biochemistry</h4>
                 <p>DNA base pairs are approximately 0.34 <strong>nanometers (nm)</strong> apart.</p>
                 <p>0.34 nm = 0.34 × 10⁻⁹ m = 3.4 × 10⁻¹⁰ m</p>
             </div>
-            <div class="example">
+            <div class="example card">
                 <h4>Pharmacology</h4>
                 <p>Drug concentrations are often measured in <strong>milligrams per milliliter (mg/mL)</strong>.</p>
                 <p>5 mg/mL = 5 × 10⁻³ g / 10⁻³ L = 5 g/L</p>
             </div>
-            <div class="example">
+            <div class="example card">
                 <h4>Microscopy</h4>
                 <p>Light microscopes can resolve objects as small as 200 <strong>nanometers (nm)</strong>.</p>
                 <p>Electron microscopes can resolve about 2 <strong>nanometers (nm)</strong> in biological samples.</p>
                 <p>200 nm ÷ 2 nm = 100: about 100 times finer than a light microscope.</p>
             </div>
         </div>
-    </div>
+</main>
 
     <script>
         // Metric prefixes data - removed Tera, added deka and hecto
         const prefixes = [
-            { name: "Giga", symbol: "G", power: 9, decimal: "1,000,000,000", example: "Gigabase (Gb) of DNA" },
-            { name: "Mega", symbol: "M", power: 6, decimal: "1,000,000", example: "Megabase (Mb) of DNA" },
-            { name: "Kilo", symbol: "k", power: 3, decimal: "1,000", example: "Kilogram (kg)" },
-            { name: "Hecto", symbol: "h", power: 2, decimal: "100", example: "Hectoliter (hL)" },
-            { name: "Deka", symbol: "da", power: 1, decimal: "10", example: "Dekameter (dam)" },
-            { name: "Base", symbol: "", power: 0, decimal: "1", example: "Meter (m), Gram (g), Liter (L)" },
-            { name: "Deci", symbol: "d", power: -1, decimal: "0.1", example: "Deciliter (dL)" },
-            { name: "Centi", symbol: "c", power: -2, decimal: "0.01", example: "Centimeter (cm)" },
-            { name: "Milli", symbol: "m", power: -3, decimal: "0.001", example: "Milligram (mg)" },
-            { name: "Micro", symbol: "μ", power: -6, decimal: "0.000001", example: "Micrometer (μm)" },
-            { name: "Nano", symbol: "n", power: -9, decimal: "0.000000001", example: "Nanometer (nm)" },
-            { name: "Pico", symbol: "p", power: -12, decimal: "0.000000000001", example: "Picogram (pg)" }
+            { word: "Giant", name: "Giga", symbol: "G", power: 9, decimal: "1,000,000,000", example: "Gigabase (Gb) of DNA" },
+            { word: "Monkeys", name: "Mega", symbol: "M", power: 6, decimal: "1,000,000", example: "Megabase (Mb) of DNA" },
+            { word: "Keep", name: "Kilo", symbol: "k", power: 3, decimal: "1,000", example: "Kilogram (kg)" },
+            { word: "Hiding", name: "Hecto", symbol: "h", power: 2, decimal: "100", example: "Hectoliter (hL)" },
+            { word: "Dates", name: "Deka", symbol: "da", power: 1, decimal: "10", example: "Dekameter (dam)" },
+            { word: "Beneath", name: "Base", symbol: "", power: 0, decimal: "1", example: "Meter (m), Gram (g), Liter (L)" },
+            { word: "Dusty", name: "Deci", symbol: "d", power: -1, decimal: "0.1", example: "Deciliter (dL)" },
+            { word: "Cupboards", name: "Centi", symbol: "c", power: -2, decimal: "0.01", example: "Centimeter (cm)" },
+            { word: "Mice", name: "Milli", symbol: "m", power: -3, decimal: "0.001", example: "Milligram (mg)" },
+            { word: "Might", name: "Micro", symbol: "μ", power: -6, decimal: "0.000001", example: "Micrometer (μm)" },
+            { word: "Nibble", name: "Nano", symbol: "n", power: -9, decimal: "0.000000001", example: "Nanometer (nm)" },
+            { word: "Pieces", name: "Pico", symbol: "p", power: -12, decimal: "0.000000000001", example: "Picogram (pg)" }
         ];
 
         // DOM elements
@@ -867,6 +255,7 @@
             prefixes.forEach(prefix => {
                 const row = document.createElement('tr');
                 row.innerHTML = `
+                    <td class="word">${prefix.word}</td>
                     <td class="prefix">${prefix.name}</td>
                     <td class="symbol">${prefix.symbol}</td>
                     <td class="power">10${formatPower(prefix.power)}</td>
