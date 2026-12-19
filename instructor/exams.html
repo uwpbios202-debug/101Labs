@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Mock exams (instructor) | BIOS101 Labs</title>
+<style>
+  :root { --green: #016836; --green-d: #014a27; --green-dd: #01311a; --gold: #FFD100; --soft: #d4eadb; --bad: #ffb4a8; }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; background: var(--green-dd); }
+  body { margin: 0; min-height: 100vh; font: 400 16px/1.45 Inter, "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; color: #fff; background: linear-gradient(160deg, var(--green-d), var(--green-dd)); }
+  main { max-width: 1200px; margin: 0 auto; padding: 8px 10px 14px; }
+  h1, h2, h3, p { margin: 0; }
+  h1 { font-size: 1.4rem; line-height: 1.2; color: var(--gold); }
+  h2 { font-size: 1.1rem; line-height: 1.25; color: var(--gold); overflow-wrap: anywhere; }
+  a { color: var(--gold); }
+  .soft { color: var(--soft); font-size: .92rem; }
+  .grid { display: grid; gap: 8px; margin-top: 8px; }
+  .card { min-width: 0; padding: 10px 12px; background: rgba(0, 0, 0, .28); border: 1px solid rgba(255, 255, 255, .16); border-radius: 12px; }
+  .card > * + * { margin-top: 6px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 4px 14px; border: 1px solid rgba(255, 255, 255, .6); border-radius: 10px; background: rgba(0, 0, 0, .25); color: #fff; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+  .btn.go { background: var(--gold); border-color: var(--gold); color: #16221b; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .msg { padding: 8px 12px; border: 1px solid var(--gold); border-radius: 10px; background: rgba(0, 0, 0, .35); }
+  .msg.bad { border-color: var(--bad); }
+  .msg:empty { display: none; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  label { display: block; font-weight: 600; font-size: .92rem; }
+  input, select, textarea { display: block; width: 100%; min-width: 0; min-height: 44px; margin-top: 2px; padding: 6px 10px; border: 1px solid rgba(255, 255, 255, .5); border-radius: 8px; background: #fff; color: #16221b; font: inherit; font-size: 16px; }
+  .soft > a { display: inline-flex; align-items: center; min-height: 44px; }
+  textarea { resize: vertical; font-size: 16px; line-height: 1.4; }
+  .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 8px; }
+  details > summary { display: flex; align-items: center; min-height: 44px; color: var(--gold); font-weight: 600; cursor: pointer; }
+  pre { margin: 0; padding: 8px 10px; border-radius: 8px; background: rgba(0, 0, 0, .35); white-space: pre-wrap; font: 14px/1.45 Consolas, monospace; }
+  .two { grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 900px) { .two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
+  table { width: 100%; border-collapse: collapse; font-size: .94rem; }
+  th, td { padding: 4px 6px 4px 0; border-top: 1px solid rgba(255, 255, 255, .16); text-align: left; overflow-wrap: anywhere; }
+  thead th { border: 0; color: var(--gold); font-size: .85rem; }
+  td input { width: 4.6em; padding: 4px 6px; }
+  td .btn { padding: 2px 8px; font-size: .88rem; white-space: nowrap; }
+  ol { margin: 0; padding-left: 1.6em; } li { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Mock exams</h1>
+  <p class="soft">Practice only. Scores never go into the gradebook. <a href="/101Labs/instructor/index.html">Instructor page</a></p>
+  <p class="msg" id="msg" role="status"></p>
+  <div class="grid two" id="page" hidden>
+    <section class="card">
+      <label for="pick">Which exam?<select id="pick"></select></label>
+      <form id="form" novalidate>
+        <div class="fields"><label>Name<input id="name" maxlength="120" autocomplete="off"></label><label>Minutes to finish<input id="mins" type="number" inputmode="numeric" min="1" max="600" value="30"></label></div>
+        <div class="fields" style="margin-top:8px"><label>Opens (Central)<input id="opens" type="datetime-local"></label><label>Closes (Central)<input id="closes" type="datetime-local"></label></div>
+        <label for="qs" style="margin-top:8px">Questions, with a blank line between them</label>
+        <textarea id="qs" rows="12" spellcheck="true"></textarea>
+        <p class="soft" id="check" role="status"></p>
+        <div class="row" style="margin-top:6px"><button class="btn go" id="save">Save</button><button type="button" class="btn" id="del">Delete</button></div>
+      </form>
+      <details><summary>How to type the questions</summary>
+<pre>Which part of the cell makes most of its ATP?
+- Nucleus
+* Mitochondrion
+- Ribosome
+Note: See Lab 2.
+
+What is 5 mm in micrometers?
+= 5000 µm | 5000 um</pre>
+        <p class="soft">* is the right choice. - is a wrong choice.</p><p class="soft">= is a typed answer. Put | between spellings you accept.</p><p class="soft">Note is optional. Students see it after they hand in.</p>
+      </details>
+    </section>
+    <div class="grid" style="margin:0">
+      <section class="card" id="results"><h2>Results</h2><p>Save an exam first. Then each student's score shows here.</p></section>
+      <section class="card" id="hard" hidden></section>
+    </div>
+  </div>
+</main>
+<script src="/101Labs/shared/bios101-account.js?v=2"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (x) { return String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+  var plain = function (e) {   // what went wrong, in plain words
+    return /could not find the function|schema cache/i.test(e.message) ? 'This is not switched on yet. Try again later.' : e.message;
+  };
+  var when = function (t) { return new Date(t).toLocaleString('en-US', { timeZone: 'America/Chicago', weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); };
+  var exams = [], cur = null, dirty = false;
+  function say(text, bad) { var m = $('msg'); m.textContent = text || ''; m.className = 'msg' + (bad ? ' bad' : ''); }
+  function oops(e) { say(plain(e), true); }
+  function call(fn, args) { return BIOS101.call(fn, args).then(function (r) { if (!BIOS101.getSession()) throw new Error('Your sign-in has ended. Copy anything you typed, then sign in again.'); return r; }); }
+
+  // ---- Typed questions <-> saved questions ----
+  function parse(text) {
+    var list = [], bad = [], q = null, done = true;
+    text.replace(/\r/g, '').split('\n').forEach(function (line) {
+      var t = line.trim(), m;
+      if (!t) { if (q && (q.choices || q.accept)) done = true; return; }
+      if ((m = /^([*\-=])\s+(.+)$/.exec(t)) && q) {
+        done = false;
+        if (m[1] === '=') q.accept = (q.accept || []).concat(m[2].split('|').map(function (s) { return s.trim(); }).filter(Boolean));
+        else { q.choices = q.choices || []; if (m[1] === '*') { q.stars = (q.stars || 0) + 1; q.a = q.choices.length; } q.choices.push(m[2]); }
+      } else if (q && (m = /^note:\s*(.*)$/i.exec(t))) { q.note = m[1]; }
+      else if (done || !q || q.choices || q.accept) { q = { q: t.replace(/^\d{1,3}[.)]\s+/, '') }; list.push(q); done = false; }
+      else q.q += '\n' + t;
+    });
+    list.forEach(function (x, i) {
+      var n = 'Question ' + (i + 1) + ' ';
+      if (x.choices && x.accept) bad.push(n + 'mixes choices and a typed answer. Use one kind.');
+      else if (x.choices && x.choices.length < 2) bad.push(n + 'needs at least 2 choices.');
+      else if (x.choices && x.choices.length > 8) bad.push(n + 'has more than 8 choices.');
+      else if (x.choices && x.stars !== 1) bad.push(n + (x.stars ? 'has more than one right answer. Keep one *.' : 'has no right answer. Put * in front of it.'));
+      else if (!x.choices && !(x.accept && x.accept.length)) bad.push(n + 'has no answers under it.');
+      delete x.stars;
+    });
+    return { list: list, bad: bad };
+  }
+  function unparse(list) {
+    return list.map(function (x) {
+      return x.q + '\n' + (x.choices ? x.choices.map(function (c, i) { return (i === x.a ? '* ' : '- ') + c; }).join('\n') : '= ' + x.accept.join(' | ')) + (x.note ? '\nNote: ' + x.note : '');
+    }).join('\n\n');
+  }
+  function check() {
+    var p = parse($('qs').value);
+    $('check').textContent = p.bad.length ? p.bad[0] : p.list.length ? p.list.length + ' question' + (p.list.length === 1 ? '' : 's') + ', each with an answer.' : 'No questions yet.';
+    return p;
+  }
+
+  // ---- Choose, save, delete ----
+  function fill() {
+    var sel = $('pick');
+    sel.innerHTML = '<option value="">New mock exam</option>' + exams.map(function (x) { return '<option value="' + x.id + '">' + esc(x.title) + ' · opens ' + when(x.opens_at) + '</option>'; }).join('');
+    sel.value = cur ? cur.id : '';
+    $('name').value = cur ? cur.title : ''; $('mins').value = cur ? cur.minutes : 30; $('opens').value = cur ? cur.opens : ''; $('closes').value = cur ? cur.closes : '';
+    $('qs').value = cur ? unparse(cur.questions) : ''; $('qs').readOnly = !!(cur && cur.started); $('del').hidden = !cur || cur.started > 0;
+    check(); if (cur && cur.started) $('check').textContent += ' Students have started, so the questions are locked.';
+    dirty = false; results();
+  }
+  function load(id) { return call('bios101_exam_admin').then(function (d) { exams = d; cur = exams.filter(function (x) { return x.id === id; })[0] || null; $('page').hidden = false; fill(); }); }
+  $('pick').onchange = function () {
+    if (dirty && !confirm('Leave without saving what you typed?')) { this.value = cur ? cur.id : ''; return; }
+    var v = Number(this.value); cur = exams.filter(function (x) { return x.id === v; })[0] || null; say(''); fill();
+  };
+  $('form').oninput = function () { dirty = true; }; $('qs').oninput = check;
+  addEventListener('beforeunload', function (e) { if (dirty) e.preventDefault(); });
+  $('form').onsubmit = function (e) {
+    e.preventDefault(); var p = check();
+    if (p.bad.length || !p.list.length) { say(p.bad[0] || 'Type at least one question.', true); return; }
+    $('save').disabled = true; say('Saving…');
+    call('bios101_exam_put', { p_id: cur ? cur.id : null, p_title: $('name').value, p_opens: $('opens').value.slice(0, 16), p_closes: $('closes').value.slice(0, 16), p_minutes: parseInt($('mins').value, 10) || 0, p_questions: cur && cur.started ? cur.questions : p.list })
+      .then(function (id) { dirty = false; return load(id).then(function () { say('Saved. Opens ' + when(cur.opens_at) + ' Central.'); }); })
+      .catch(function (e) { say('Not saved. ' + plain(e) + ' What you typed is still here.', true); }).then(function () { $('save').disabled = false; });
+  };
+  $('del').onclick = function () {
+    if (!confirm('Delete "' + cur.title + '"? Its questions go too.')) return;
+    call('bios101_exam_delete', { p_id: cur.id }).then(function () { return load(null); }).then(function () { say('Deleted.'); }).catch(oops);
+  };
+
+  // ---- Results, extra time, start again ----
+  function results() {
+    var box = $('results'), x = cur; $('hard').hidden = true;
+    if (!x) { box.innerHTML = '<h2>Results</h2><p>Save an exam first. Then each student\'s score shows here.</p>'; return; }
+    box.innerHTML = '<h2>Results</h2><p>Loading…</p>';
+    call('bios101_exam_results', { p_id: x.id }).then(function (d) {
+      if (cur !== x) return;
+      var did = d.students.filter(function (s) { return s.handed_in_at; }).length;
+      box.innerHTML = '<div class="row" style="justify-content:space-between"><h2>Results</h2><button type="button" class="btn" id="again">Refresh</button></div><p>' + did + ' of ' + d.students.length + ' handed in. Extra minutes count on every mock exam.</p>' +
+        (d.students.length ? '<table><thead><tr><th>Student</th><th>Score</th><th>Extra min</th></tr></thead><tbody></tbody></table>' : '<p>No students on the class list yet.</p>');
+      $('again').onclick = results;
+      d.students.forEach(function (s) {
+        var tr = document.createElement('tr');
+        tr.innerHTML = '<td>' + esc(s.name) + (s.section ? ' <span class="soft">· ' + esc(s.section) + '</span>' : '') + '</td><td>' + (s.handed_in_at ? '<b>' + s.score + '/' + s.total + '</b> ' : s.started_at ? 'Working ' : '–') +
+          (s.started_at ? '<button type="button" class="btn">Start again</button>' : '') + '</td><td><input type="number" inputmode="numeric" min="0" max="600" value="' + s.extra + '" aria-label="Extra minutes for ' + esc(s.name) + '"></td>';
+        var b = tr.querySelector('button'), i = tr.querySelector('input');
+        if (b) b.onclick = function () {
+          if (!confirm('Let ' + s.name + ' start again? This removes their answers and score for this exam.')) return;
+          call('bios101_exam_reset', { p_id: x.id, p_email: s.email }).then(function () { say(s.name + ' can start again.'); results(); }).catch(oops);
+        };
+        i.onchange = function () {
+          call('bios101_exam_set_extra', { p_email: s.email, p_minutes: parseInt(i.value, 10) || 0 }).then(function () { i.value = parseInt(i.value, 10) || 0; say(s.name + ': ' + i.value + ' extra minutes saved.'); }).catch(function (e) { say('Extra minutes not saved. ' + plain(e), true); });
+        };
+        box.querySelector('tbody').appendChild(tr);
+      });
+      if (d.questions.length) { $('hard').hidden = false; $('hard').innerHTML = '<h2>Right answers, by question</h2><ol>' + d.questions.map(function (q) { return '<li><b>' + q.right + ' of ' + q.of + '</b> · ' + esc(q.q) + '</li>'; }).join('') + '</ol>'; }
+    }).catch(function (e) { if (cur === x) box.innerHTML = '<h2>Results</h2><p>' + esc(plain(e)) + '</p>'; });
+  }
+
+  function start() { say(''); BIOS101.requireInstructor().then(function () { return load(null); }).catch(function (e) { oops(e); var b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = 'Try again'; b.style.marginLeft = '8px'; b.onclick = start; $('msg').appendChild(b); }); }
+  BIOS101.guardPage();
+  start();
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>

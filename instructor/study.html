@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Study sessions (instructor) | BIOS101 Labs</title>
+<style>
+  :root { --green: #016836; --green-d: #014a27; --green-dd: #01311a; --gold: #FFD100; --soft: #d4eadb; --bad: #ffb4a8; }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; background: var(--green-dd); }
+  body { margin: 0; min-height: 100vh; font: 400 16px/1.45 Inter, "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; color: #fff; background: linear-gradient(160deg, var(--green-d), var(--green-dd)); }
+  main { max-width: 1200px; margin: 0 auto; padding: 8px 10px 14px; }
+  h1, h2, h3, p { margin: 0; }
+  h1 { font-size: 1.4rem; line-height: 1.2; color: var(--gold); }
+  h2 { font-size: 1.1rem; line-height: 1.25; color: var(--gold); overflow-wrap: anywhere; }
+  a { color: var(--gold); }
+  .soft { color: var(--soft); font-size: .92rem; }
+  .grid { display: grid; gap: 8px; margin-top: 8px; }
+  .card { min-width: 0; padding: 10px 12px; background: rgba(0, 0, 0, .28); border: 1px solid rgba(255, 255, 255, .16); border-radius: 12px; }
+  .card > * + * { margin-top: 6px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 4px 14px; border: 1px solid rgba(255, 255, 255, .6); border-radius: 10px; background: rgba(0, 0, 0, .25); color: #fff; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+  .btn.go { background: var(--gold); border-color: var(--gold); color: #16221b; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .msg { padding: 8px 12px; border: 1px solid var(--gold); border-radius: 10px; background: rgba(0, 0, 0, .35); }
+  .msg.bad { border-color: var(--bad); }
+  .msg:empty { display: none; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  label { display: block; font-weight: 600; font-size: .92rem; }
+  input, select, textarea { display: block; width: 100%; min-width: 0; min-height: 44px; margin-top: 2px; padding: 6px 10px; border: 1px solid rgba(255, 255, 255, .5); border-radius: 8px; background: #fff; color: #16221b; font: inherit; font-size: 16px; }
+  .soft > a { display: inline-flex; align-items: center; min-height: 44px; }
+  textarea { resize: vertical; font-size: 16px; line-height: 1.4; }
+  .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 8px; }
+  details > summary { display: flex; align-items: center; min-height: 44px; color: var(--gold); font-weight: 600; cursor: pointer; }
+  pre { margin: 0; padding: 8px 10px; border-radius: 8px; background: rgba(0, 0, 0, .35); white-space: pre-wrap; font: 14px/1.45 Consolas, monospace; }
+  .list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+  .two { grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 900px) { .two { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } }
+  .on { border-color: var(--gold); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Study sessions</h1>
+  <p class="soft">Add times. Students pick. You confirm. <a href="/101Labs/instructor/index.html">Instructor page</a></p>
+  <p class="msg" id="msg" role="status"></p>
+  <div id="page" hidden>
+    <div class="grid two">
+      <form class="card" id="form" novalidate>
+        <h2>Add a time</h2>
+        <div class="fields"><label>Starts (Central)<input id="at" type="datetime-local"></label><label>Minutes<input id="mins" type="number" inputmode="numeric" min="10" max="480" value="60"></label><label>Place<input id="place" maxlength="120" autocomplete="off" placeholder="Room or link"></label></div>
+        <button class="btn go" id="add">Add this time</button>
+      </form>
+      <section class="card">
+        <h2>Emailed report</h2>
+        <p id="rep"></p>
+        <button type="button" class="btn" id="repb"></button>
+      </section>
+    </div>
+    <div class="grid list" id="out"></div>
+  </div>
+</main>
+<script src="/101Labs/shared/bios101-account.js?v=2"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (x) { return String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+  var plain = function (e) {   // what went wrong, in plain words
+    return /could not find the function|schema cache/i.test(e.message) ? 'This is not switched on yet. Try again later.' : e.message;
+  };
+  var when = function (t) { return new Date(t).toLocaleString('en-US', { timeZone: 'America/Chicago', weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); };
+  var report = false;
+  function say(text, bad) { var m = $('msg'); m.textContent = text || ''; m.className = 'msg' + (bad ? ' bad' : ''); }
+  function oops(e) { say('Not saved. ' + plain(e), true); }
+  function call(fn, args) { return BIOS101.call(fn, args).then(function (r) { if (!BIOS101.getSession()) throw new Error('Your sign-in has ended. Sign in again.'); return r; }); }
+  function load() {
+    return call('bios101_study_admin').then(function (d) {
+      report = d.report; $('page').hidden = false;
+      $('rep').textContent = report ? 'You get the class report: practice, mock exam scores and study times. Students never get it.' : 'Get the class report by email: practice, mock exam scores and study times.';
+      $('repb').textContent = report ? 'Stop my report' : 'Send it to me';
+      $('out').innerHTML = d.slots.length ? '' : '<div class="card"><h2>No times yet</h2><p>Add one above. Students see it right away.</p></div>';
+      d.slots.forEach(function (s) {
+        var c = document.createElement('section'); c.className = 'card' + (s.status === 'confirmed' ? ' on' : '');
+        c.innerHTML = '<h2>' + when(s.starts_at) + '</h2><p>' + s.minutes + ' minutes' + (s.place ? ' · ' + esc(s.place) : '') + ' · <b>' + { open: 'Not confirmed', confirmed: 'Confirmed', canceled: 'Canceled' }[s.status] + '</b></p>' +
+          '<p>' + (s.names.length ? s.names.length + ' can come: ' + esc(s.names.join(', ')) : 'Nobody has picked it yet.') + '</p><div class="row"></div>';
+        (s.status === 'open' ? ['confirmed', 'canceled'] : s.status === 'confirmed' ? ['canceled'] : ['open']).concat(s.picked ? [] : ['remove']).forEach(function (to) {
+          var b = document.createElement('button'); b.type = 'button'; b.className = 'btn' + (to === 'confirmed' ? ' go' : ''); b.textContent = { confirmed: 'Confirm', canceled: 'Cancel it', open: 'Offer it again', remove: 'Remove' }[to];
+          b.setAttribute('aria-label', b.textContent + ', ' + when(s.starts_at));
+          b.onclick = function () { b.disabled = true; call('bios101_study_set', { p_slot: s.id, p_status: to }).then(function () { say(''); return load(); }).catch(function (e) { b.disabled = false; oops(e); }); };
+          c.lastChild.appendChild(b);
+        });
+        $('out').appendChild(c);
+      });
+    });
+  }
+  $('form').onsubmit = function (e) {
+    e.preventDefault(); $('add').disabled = true;
+    call('bios101_study_add', { p_starts: $('at').value.slice(0, 16), p_minutes: parseInt($('mins').value, 10) || 0, p_place: $('place').value })
+      .then(function () { say('Added. Students can pick it now.'); $('at').value = ''; return load(); }).catch(function (e) { say('Not added. ' + plain(e), true); }).then(function () { $('add').disabled = false; });
+  };
+  $('repb').onclick = function () { var b = this; b.disabled = true; call('bios101_report_set', { p_on: !report }).then(function () { say(''); return load(); }).catch(oops).then(function () { b.disabled = false; }); };
+  function start() { say(''); BIOS101.requireInstructor().then(load).catch(function (e) { say(plain(e), true); var b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = 'Try again'; b.style.marginLeft = '8px'; b.onclick = start; $('msg').appendChild(b); }); }
+  BIOS101.guardPage();
+  start();
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>

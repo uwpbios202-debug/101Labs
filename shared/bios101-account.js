@@ -4,6 +4,12 @@
  * Usage on a page:  <script src="/101Labs/shared/bios101-account.js"></script>
  *   BIOS101.mountBar();                                   // small "signed in / sign in to save" strip
  *   BIOS101.recordAttempt('traintrack', 'easy', {...}, {...}, true);
+ * A page that needs sign-in:
+ *   BIOS101.requireSignIn().then(function (me) { ... }).catch(showMessage);      // or requireInstructor()
+ *     then  = allowed in. Signed out or not allowed: the visitor is sent on or told why, and nothing more runs.
+ *     catch = the server could not be reached; the visitor stays signed in.
+ *   BIOS101.call('bios101_some_function', { p_x: 1 });   // adds p_session; null when signed out
+ *   BIOS101.beforeSignOut(function () { return savePromise; });   // if it fails, sign-out stops
  */
 (function () {
   'use strict';
@@ -17,18 +23,32 @@
     try { return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch (e) { return null; }
   }
   function setSession(s) { localStorage.setItem(SESSION_KEY, JSON.stringify(s)); }
-  function clearSession() { localStorage.removeItem(SESSION_KEY); }
+  function clearSession() {
+    localStorage.removeItem(SESSION_KEY);
+    try { sessionStorage.removeItem('bios101.try'); } catch (e) { /* nothing kept */ }   // the what-if numbers of My Grades
+  }
+  function emailOf(s) { return s && s.email ? String(s.email).trim().toLowerCase() : ''; }
+  // A short mark in place of an email, for names stored on this device
+  function mark(email) {
+    var t = String(email || '').trim().toLowerCase(), a = 0xdeadbeef, b = 0x41c6ce57;
+    for (var i = 0; i < t.length; i++) { var c = t.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
+    return (a >>> 0).toString(36) + (b >>> 0).toString(36);
+  }
 
   function rpc(fn, args) {
     return fetch(SUPABASE_URL + '/rest/v1/rpc/' + fn, {
       method: 'POST',
       headers: { 'apikey': PUBLISHABLE_KEY, 'Content-Type': 'application/json' },
       body: JSON.stringify(args || {})
+    }).catch(function () {
+      var err = new Error('Could not reach the server. Check your connection and try again.'); err.offline = true; throw err;
     }).then(function (r) {
       return r.text().then(function (t) {
-        var body = t ? JSON.parse(t) : null;
+        var body = null;
+        try { body = t ? JSON.parse(t) : null; } catch (e) { if (r.ok) throw new Error('The server sent an answer this page could not read. Try again.'); }
         if (!r.ok) {
           var msg = (body && (body.message || body.error)) || ('Request failed (' + r.status + ')');
+          if (/could not find the function|schema cache/i.test(msg)) msg = 'This is not switched on yet. Try again later.';
           var err = new Error(msg); err.status = r.status; throw err;
         }
         return body;
@@ -54,11 +74,19 @@
     });
   }
 
+  // The person may sign out, or someone else sign in, while an answer is on its way: then leave the session alone.
+  function isCurrent(s) { var now = getSession(); return !!(now && now.token === s.token); }
+  function clearIf(s) { if (isCurrent(s)) clearSession(); }
+
+  var pageWho = null;   // set by requireSignIn
   function withSession(fn) {
     var s = getSession();
     if (!s || !s.token) return Promise.resolve(null);
+    // This page belongs to the person it was opened for: never act for someone who signed in later in another tab.
+    if (pageWho !== null && emailOf(s) !== pageWho) return Promise.reject(new Error('Someone else is signed in now, so nothing was sent. Open this page again.'));
     return fn(s).catch(function (e) {
-      if (/sign-in has ended/i.test(e.message)) clearSession();
+      if (/invalid input syntax for type uuid/i.test(e.message)) e = new Error('Your sign-in has ended. Please sign in again.');   // a damaged copy
+      if (/sign-in has ended/i.test(e.message)) clearIf(s);
       throw e;
     });
   }
@@ -66,10 +94,76 @@
   function me() {
     return withSession(function (s) {
       return rpc('bios101_me', { p_session: s.token }).then(function (m) {
+        if (!isCurrent(s)) return null;
         if (!m) { clearSession(); return null; }
-        s.name = m.display_name; s.instructor = !!m.instructor; s.expiresAt = m.expires_at; setSession(s);
+        m.owner = !!m.owner;
+        m.allowed_pages = m.allowed_pages && m.allowed_pages.length ? m.allowed_pages : null;
+        s.name = m.display_name; s.instructor = !!m.instructor; s.owner = m.owner; s.allowedPages = m.allowed_pages; s.expiresAt = m.expires_at; setSession(s);
         return m;
       });
+    });
+  }
+
+  function call(fn, args) {
+    return withSession(function (s) {
+      var a = { p_session: s.token };
+      Object.keys(args || {}).forEach(function (k) { if (k !== 'p_session') a[k] = args[k]; });
+      return rpc(fn, a);
+    });
+  }
+
+  // ---- Who may open what ----
+  function cleanPath(p) {
+    var path = new URL(p || location.href, location.origin).pathname;
+    try { path = decodeURIComponent(path); } catch (e) { /* keep it as it is */ }
+    return path.replace(/\/index\.html$/, '/');
+  }
+  // True unless the signed-in student is limited to other pages. Uses what the last me() said.
+  function canOpen(path) {
+    var s = getSession(), list = s && s.allowedPages;
+    if (!list || !list.length) return true;
+    var want = cleanPath(path);
+    return list.some(function (p) { return cleanPath(p) === want; });
+  }
+  // The first page after sign-in
+  function homePage() {
+    var s = getSession() || {};
+    if (s.allowedPages && s.allowedPages.length) return s.allowedPages[0];
+    return SITE_ROOT + (s.instructor ? '/instructor/index.html' : '/student/index.html');
+  }
+  function never() { return new Promise(function () {}); }
+
+  // Shared computers: after a sign-out or a change of person, nothing of the last person stays on this page,
+  // also not behind the Back button or in another tab. Signing in again as the same person keeps the page.
+  function guardPage() {
+    function leave() {
+      document.documentElement.style.visibility = 'hidden';
+      var main = document.querySelector('main'); if (main) main.textContent = '';
+      location.reload();
+    }
+    var opened = emailOf(getSession());
+    addEventListener('pageshow', function (e) { if (e.persisted) leave(); });
+    addEventListener('storage', function () { if (emailOf(getSession()) !== opened) leave(); });
+  }
+
+  function requireSignIn() {
+    pageWho = null;
+    return me().catch(function (e) {
+      if (getSession()) throw e;   // server trouble: still signed in
+      return null;                 // the sign-in has ended
+    }).then(function (m) {
+      if (!m) { location.replace(accountUrl()); return never(); }
+      pageWho = emailOf(getSession());
+      if (!canOpen(location.href)) { location.replace(homePage()); return never(); }
+      return m;
+    });
+  }
+  function requireInstructor() {
+    return requireSignIn().then(function (m) {
+      if (m.instructor) return m;
+      var main = document.querySelector('main') || document.body;
+      main.innerHTML = '<div class="card" role="alert" style="padding:16px"><h1>This page is for instructors.</h1><p><a href="' + SITE_ROOT + '/student/index.html" style="display:inline-block;padding:10px 0">Go to my page</a></p></div>';
+      return never();
     });
   }
 
@@ -115,11 +209,51 @@
     return withSession(function (s) { return rpc('bios101_class_report', { p_session: s.token }); });
   }
 
-  function signOut() {
-    var s = getSession();
-    clearSession();
-    if (!s || !s.token) return Promise.resolve();
-    return rpc('bios101_sign_out', { p_session: s.token }).catch(function () {});
+  // A sign-out made while offline has not reached the server yet. The code waits here and is ended at the next chance.
+  var DUE = 'bios101_signout_due', dueTimer = 0;
+  function due() { try { var l = JSON.parse(localStorage.getItem(DUE) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
+  function setDue(l) { try { if (l.length) localStorage.setItem(DUE, JSON.stringify(l)); else localStorage.removeItem(DUE); } catch (e) { /* storage is off */ } }
+  function endOnServer(token) {
+    return rpc('bios101_sign_out', { p_session: token }).then(function () { return true; }, function (e) { return !(e.offline || e.status >= 500); })
+      .then(function (ended) {
+        setDue(due().filter(function (t) { return t !== token; }).concat(ended ? [] : [token]));
+        if (!ended) { clearTimeout(dueTimer); dueTimer = setTimeout(endDue, 20000); }
+        return ended;
+      });
+  }
+  function endDue() {
+    var l = due(); if (!l.length) return Promise.resolve(true);
+    return Promise.all(l.map(endOnServer)).then(function (r) {
+      var all = r.every(Boolean); if (all) document.dispatchEvent(new CustomEvent('bios101:signed-out'));
+      return all;
+    });
+  }
+  endDue();
+  addEventListener('online', endDue);
+
+  // Mock exam answers of this person that the server does not have yet
+  function unsentExam(s) {
+    var end = '.' + mark(emailOf(s));
+    try {
+      for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k.indexOf('bios101.exam.') === 0 && k.slice(-end.length) === end) return true; }
+    } catch (e) { /* storage is off */ }
+    return false;
+  }
+
+  var signOutJobs = [];
+  function beforeSignOut(fn) { signOutJobs.push(fn); }
+  // Runs the beforeSignOut jobs first (saving work). If one fails the student stays signed in and the promise
+  // fails with the reason; signOut({ force: true }) signs out anyway.
+  function signOut(opts) {
+    var s = getSession(), force = !!(opts && opts.force);
+    if (!s || !s.token) { clearSession(); return Promise.resolve(); }
+    return signOutJobs.reduce(function (p, job) {
+      return p.then(job).catch(function (e) { if (!force) throw e; });
+    }, Promise.resolve()).then(function () {
+      if (!force && unsentExam(s)) throw new Error('Some mock exam answers have not been sent yet. Open Mock exams and tap Keep going.');
+      clearIf(s);
+      return endOnServer(s.token);   // false = offline: it is ended at the next chance
+    });
   }
 
   function accountUrl() {
@@ -166,6 +300,7 @@
   window.BIOS101 = {
     getSession: getSession, clearSession: clearSession, requestLink: requestLink, verify: verify, me: me,
     progress: progress, recent: recent, myErrors: myErrors, classErrors: classErrors, recordAttempt: recordAttempt, classReport: classReport, signOut: signOut,
+    call: call, canOpen: canOpen, homePage: homePage, requireSignIn: requireSignIn, requireInstructor: requireInstructor, guardPage: guardPage, mark: mark, signOutDue: function () { return due().length > 0; }, beforeSignOut: beforeSignOut,
     mountBar: mountBar, accountUrl: accountUrl, configured: function () { return PUBLISHABLE_KEY.indexOf('REPLACE') === -1; }
   };
 })();

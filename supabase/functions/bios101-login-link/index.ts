@@ -47,16 +47,17 @@ Deno.serve(async (req) => {
   // Only pages on our own site may be returned to after sign-in.
   if (!returnTo.startsWith(SITE + '/') && !returnTo.startsWith('http://localhost:8101/101Labs/')) returnTo = '';
 
-  const generic = { ok: true, message: `If ${email} is on the BIOS101 class list, a sign-in link is on its way (use the school email from Canvas). Check your inbox (and junk folder).` };
+  const generic = { ok: true, message: `If ${email} is on the BIOS101 class list, a sign-in link is on its way (use the school email from Canvas). Check your inbox (and junk folder). Nothing after 5 tries? Wait an hour, then ask again.` };
 
   const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
+
+  // Asked before the class list, so the answer is the same for every email.
+  const { data: alive } = await db.rpc('bios101_sessions_alive');
+  if (alive === false) return json({ ok: false, error: 'BIOS101 sign-in is closed for this term.' }, 403, origin);
 
   const { data: student, error: sErr } = await db.from('bios101_students').select('email, display_name').eq('email', email).maybeSingle();
   if (sErr) return json({ ok: false, error: 'Could not check the class list. Try again in a minute.' }, 500, origin);
   if (!student) return json(generic, 200, origin);
-
-  const { data: alive } = await db.rpc('bios101_sessions_alive');
-  if (alive === false) return json({ ok: false, error: 'BIOS101 sign-in is closed for this term.' }, 403, origin);
 
   const since = new Date(Date.now() - 60 * 60 * 1000).toISOString();
   const { count } = await db.from('bios101_login_links').select('id', { count: 'exact', head: true })

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Study sessions | BIOS101 Labs</title>
+<style>
+  :root { --green: #016836; --green-d: #014a27; --green-dd: #01311a; --gold: #FFD100; --soft: #d4eadb; --bad: #ffb4a8; }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; background: var(--green-dd); }
+  body { margin: 0; min-height: 100vh; font: 400 16px/1.45 Inter, "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; color: #fff; background: linear-gradient(160deg, var(--green-d), var(--green-dd)); }
+  main { max-width: 1200px; margin: 0 auto; padding: 8px 10px 14px; }
+  h1, h2, h3, p { margin: 0; }
+  h1 { font-size: 1.4rem; line-height: 1.2; color: var(--gold); }
+  h2 { font-size: 1.1rem; line-height: 1.25; color: var(--gold); overflow-wrap: anywhere; }
+  a { color: var(--gold); }
+  .soft { color: var(--soft); font-size: .92rem; }
+  .grid { display: grid; gap: 8px; margin-top: 8px; }
+  .card { min-width: 0; padding: 10px 12px; background: rgba(0, 0, 0, .28); border: 1px solid rgba(255, 255, 255, .16); border-radius: 12px; }
+  .card > * + * { margin-top: 6px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 4px 14px; border: 1px solid rgba(255, 255, 255, .6); border-radius: 10px; background: rgba(0, 0, 0, .25); color: #fff; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+  .btn.go { background: var(--gold); border-color: var(--gold); color: #16221b; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .msg { padding: 8px 12px; border: 1px solid var(--gold); border-radius: 10px; background: rgba(0, 0, 0, .35); }
+  .msg.bad { border-color: var(--bad); }
+  .msg:empty { display: none; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+  .mine { border-color: var(--gold); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Study sessions</h1>
+  <p class="soft">Tap every time you can come. Your instructor confirms them here. Times are Central.</p>
+  <p class="msg" id="msg" role="status"></p>
+  <div class="grid list" id="out"><p class="card">Loading…</p></div>
+</main>
+<script src="/101Labs/shared/bios101-account.js?v=2"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (x) { return String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+  var plain = function (e) {   // what went wrong, in plain words
+    return /could not find the function|schema cache/i.test(e.message) ? 'This is not switched on yet. Try again later.' : e.message;
+  };
+  var when = function (t) { return new Date(t).toLocaleString('en-US', { timeZone: 'America/Chicago', weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); };
+  var out = $('out'), teach = false;
+  function say(text, bad, retry) {
+    var m = $('msg'); m.textContent = text || ''; m.className = 'msg' + (bad ? ' bad' : '');
+    if (retry) { var b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.style.marginLeft = '8px'; b.textContent = 'Try again'; b.onclick = function () { say(''); retry(); }; m.appendChild(b); }
+  }
+  function load() {
+    return BIOS101.call('bios101_study_list').then(function (d) {
+      if (!d) { location.replace(BIOS101.accountUrl()); return; }
+      out.innerHTML = d.length ? '' : '<div class="card"><h2>No study times yet</h2><p>When your instructor adds some, they show up here.</p><p><a class="btn" href="/101Labs/student/index.html">Back to my page</a></p></div>';
+      d.forEach(function (s) {
+        var c = document.createElement('section'); c.className = 'card' + (s.mine ? ' mine' : '');
+        c.innerHTML = '<h2>' + when(s.starts_at) + '</h2><p>' + s.minutes + ' minutes' + (s.place ? ' · ' + esc(s.place) : '') + '</p><p>' +
+          { open: s.mine ? '✓ You picked this. Not confirmed yet.' : 'Not confirmed yet.', confirmed: s.mine ? '✓ <b>Confirmed. See you there.</b>' : '<b>Confirmed.</b> You can still join.', canceled: '<b>Canceled.</b> Pick another time.' }[s.status] + '</p>';
+        if (!teach && s.status !== 'canceled' && (s.mine || Date.parse(s.starts_at) > Date.now())) {
+          var b = document.createElement('button'); b.type = 'button'; b.className = 'btn' + (s.mine ? '' : ' go'); b.textContent = s.mine ? 'I can\'t come' : 'I can come'; b.setAttribute('aria-label', b.textContent + ', ' + when(s.starts_at));
+          b.onclick = function () {
+            b.disabled = true;
+            BIOS101.call('bios101_study_pick', { p_slot: s.id, p_on: !s.mine }).then(function () { say(''); return load(); })
+              .catch(function (e) { b.disabled = false; if (!BIOS101.getSession()) { location.replace(BIOS101.accountUrl()); return; } say('Not saved. ' + plain(e), true, load); });
+          };
+          c.appendChild(b);
+        }
+        out.appendChild(c);
+      });
+    }).catch(function (e) { if (!BIOS101.getSession()) { location.replace(BIOS101.accountUrl()); return; } if (!out.querySelector('section')) out.innerHTML = ''; say(plain(e), true, load); });
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && BIOS101.getSession() && out.querySelector('section')) load(); });
+  function start() {
+    BIOS101.requireSignIn().then(function (me) { teach = me.instructor; if (teach) { say('Students pick times here. You add and confirm them on the instructor page. '); var a = document.createElement('a'); a.href = '/101Labs/instructor/study.html'; a.textContent = 'Open it'; $('msg').appendChild(a); } return load(); })
+      .catch(function (e) { out.innerHTML = ''; say(plain(e), true, start); });
+  }
+  BIOS101.guardPage();
+  start();
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>

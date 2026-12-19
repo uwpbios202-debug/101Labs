@@ -140,7 +140,7 @@
     //   | that stage's steps, numbered in order (labs.json "stages"; the page you are on is gold); on a phone they swipe
     if (here && here.n !== '0') {
       var nav3 = document.querySelector('nav.bios-nav'); if (nav3) nav3.classList.add('bios-weeks', 'bios-inlab');
-      if (home) { home.textContent = '← BIOS101'; home.setAttribute('aria-label', 'Back to the BIOS101 home page (all labs)'); }
+      if (home) { home.innerHTML = '<span>← <span class="long">BIOS</span>101</span>'; home.setAttribute('aria-label', 'Back to the BIOS101 home page (all labs)'); }
       var F = here.folder + '/', onLanding = path === BASE + F + 'index.html' || path === BASE + F;
       var STAGE = [['pre', 'Pre-Lab', 'prelab/prelab.html', ['prelab/', 'microscpy/']], ['in', 'In-Lab', 'during_lab/in-lab.html', ['during_lab/']], ['post', 'Post-Lab', 'postlab/postlab.html', ['postlab/']]];
       (here.links || []).forEach(function (k) {   // a lab whose hub is at its own address (Lab 2 In-Lab)
@@ -241,9 +241,133 @@
   }
   window.addEventListener('resize', fullBleed);
 
+  // ---- Sign-in: "Sign in", or the first name (opens My Dashboard). Instructors also get "Instructor". ----
+  // The name comes from this device at once; the server confirms it afterwards. If the server or
+  // shared/access.json cannot be reached, the page stays open.
+  // shared/access.json: "labsNeedSignIn": true makes every page under "labPages" ask for sign-in.
+  // The home page and account/ are never blocked.
+  var DASH = BASE + 'student/index.html', TEACH = BASE + 'instructor/index.html', BOUNCE = 'bios101.bounce';
+  var HERE = location.pathname; try { HERE = decodeURIComponent(HERE); } catch (e) { /* keep it as it is */ }
+  var NEVER = HERE === BASE || HERE === BASE + 'index.html' || HERE.indexOf(BASE + 'account/') === 0;
+  var ast = document.createElement('style');
+  ast.textContent =
+    N + ' .bios-acct{flex:0 0 auto;display:flex;align-items:center;margin-left:auto;padding-left:4px}' +
+    N + ' .bios-acct:empty{display:none}' +
+    N + ' .bios-acct a,' + N + ' .bios-me{display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:44px;min-height:44px;margin:0;padding:0 10px;border:0;border-radius:6px;background:none;color:#FFD100;font:inherit;font-weight:700;text-decoration:none;white-space:nowrap;cursor:pointer}' +
+    N + ' .bios-acct a:hover,' + N + ' .bios-me:hover{background:rgba(255,255,255,.14)}' +
+    N + ' .bios-acct a[aria-current]{box-shadow:inset 0 -3px 0 #FFD100}' +
+    N + ' .bios-acct .nm{display:block;max-width:120px;overflow:hidden;text-overflow:ellipsis}' +
+    N + ' .bios-acct .ph,' + N + ' .bios-me{display:none}' +
+    N + ' .bios-acct-list{display:flex}' +
+    '.bios-bounce{margin:0;padding:8px 12px;background:#FFF6CC;color:#212721;font:600 15px/1.4 Inter,"Segoe UI",system-ui,sans-serif;text-align:center}' +
+    '@media (max-width:640px){' + N + ' .bios-acct{padding-left:2px}' + N + ' .bios-acct>a,' + N + ' .bios-me{padding:0 2px;font-size:12.5px}' + N + ' .bios-acct .nm{max-width:52px}' +
+      // an instructor on a phone: the name opens a short list, so the row keeps its steps
+      N + ' .bios-me{display:flex}' + N + ' .bios-acct .wd{display:none}' + N + ' .bios-acct .ph{display:block}' +
+      N + ' .bios-acct-list{display:none;position:absolute;top:100%;right:4px;z-index:1001;flex-direction:column;min-width:170px;padding:6px;background:#fff;border:1px solid #e4e2da;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.15)}' +
+      N + ' .bios-acct.open .bios-acct-list{display:flex}' + N + ' .bios-acct-list a{justify-content:flex-start;color:#016836}}' +
+    '@media (max-width:420px){' + N + '.bios-inlab .bios-home .long{display:none}}';
+  document.head.appendChild(ast);
+
+  function session() {
+    try { var s = JSON.parse(localStorage.getItem('bios101_session') || 'null'); return s && s.token ? s : null; } catch (e) { return null; }
+  }
+  function firstName(s) {
+    var n = String(s.name || '').trim();
+    if (n.indexOf(',') > 0) n = n.split(',')[1].trim() || n.split(',')[0];   // "Lovelace, Ada"
+    return n.split(/\s+/)[0] || String(s.email || '').split('@')[0] || 'Me';
+  }
+  function drawAccount() {
+    var inner = document.querySelector('nav.bios-nav .bios-nav-inner');
+    if (!inner || inner.querySelector('.bios-signin')) return;   // the home page has its own button
+    var box = inner.querySelector('.bios-acct');
+    if (!box) { box = document.createElement('div'); box.className = 'bios-acct'; inner.appendChild(box); }
+    var s = session(), html;
+    if (!s) html = HERE === BASE + 'account/' || HERE === BASE + 'account/index.html' ? '' : '<a href="' + BASE + 'account/index.html?next=' + encodeURIComponent(location.href) + '">Sign in</a>';
+    else {
+      var nm = esc(firstName(s)), limited = s.allowedPages && s.allowedPages.length;
+      // a limited student may not have the dashboard: the account page always opens
+      var to = limited && !(window.BIOS101 && BIOS101.canOpen && BIOS101.canOpen(DASH)) ? BASE + 'account/index.html' : DASH;
+      var what = to === DASH ? 'My Dashboard' : 'My account', cur = function (p) { return HERE === p || HERE + 'index.html' === p ? ' aria-current="page"' : ''; };
+      if (s.instructor) html = '<button type="button" class="bios-me" aria-expanded="false" aria-label="' + nm + ': my pages"><span class="nm">' + nm + '</span>▾</button>' +
+        '<div class="bios-acct-list"><a href="' + to + '" title="' + what + '"' + cur(to) + '><span class="nm wd">' + nm + '</span><span class="ph">' + what + '</span></a><a href="' + TEACH + '"' + cur(TEACH) + '>Instructor</a></div>';
+      else html = '<a href="' + to + '" title="' + what + '" aria-label="' + nm + ': ' + what + '"' + cur(to) + '><span class="nm">' + nm + '</span></a>';
+    }
+    if (box.getAttribute('data-html') === html) return;
+    box.setAttribute('data-html', html); box.innerHTML = html; box.classList.remove('open');
+  }
+  document.addEventListener('click', function (e) {
+    var box = document.querySelector('nav.bios-nav .bios-acct'), me = box && box.querySelector('.bios-me');
+    if (!me) return;
+    var open = me.contains(e.target) && !box.classList.contains('open');
+    box.classList.toggle('open', open); me.setAttribute('aria-expanded', String(open));
+  });
+  document.addEventListener('keydown', function (e) {
+    var box = e.key === 'Escape' && document.querySelector('nav.bios-nav .bios-acct.open');
+    if (box) { box.classList.remove('open'); box.querySelector('.bios-me').setAttribute('aria-expanded', 'false'); box.querySelector('.bios-me').focus(); }
+  });
+  window.addEventListener('storage', drawAccount);    // signed in or out in another tab
+  window.addEventListener('pageshow', drawAccount);   // came back with the Back button
+
+  // The sign-in helper: use the page's copy, or load it once.
+  function helper() {
+    if (window.BIOS101) return Promise.resolve();
+    return new Promise(function (ok, no) {
+      var sc = document.querySelector('script[src*="shared/bios101-account.js"]'), mine = !sc;
+      if (mine) { sc = document.createElement('script'); sc.src = BASE + 'shared/bios101-account.js?v=2'; }
+      sc.addEventListener('load', ok); sc.addEventListener('error', no);
+      if (mine) document.head.appendChild(sc);
+    });
+  }
+  function toSignIn() { location.replace(BASE + 'account/index.html?next=' + encodeURIComponent(location.href)); }
+  // A limited student on a page that is not theirs goes to their first page. If that page only
+  // leads back here, they go to the home page instead, so it can never go round in circles.
+  function checkLimit() {
+    var was = 0, s = session();
+    try { was = +sessionStorage.getItem(BOUNCE) || 0; } catch (e) { /* private window */ }
+    if (!NEVER && s && window.BIOS101 && BIOS101.canOpen && !BIOS101.canOpen(location.href)) {
+      var first = new URL(BIOS101.homePage(), location.origin + '/'), saved = false;
+      try { sessionStorage.setItem(BOUNCE, Date.now()); saved = true; } catch (e) { /* cannot count: use the home page */ }
+      location.replace(saved && Date.now() - was > 30000 && first.origin === location.origin && first.pathname.indexOf(BASE) === 0 ? first.href : BASE + 'index.html');
+      return;
+    }
+    if (!was) return;
+    try { sessionStorage.removeItem(BOUNCE); } catch (e) { /* nothing to clear */ }
+    var nav = document.querySelector('nav.bios-nav'); if (!nav || Date.now() - was > 30000) return;
+    var p = document.createElement('p'); p.className = 'bios-bounce'; p.setAttribute('role', 'status');
+    p.textContent = NEVER ? 'That page is not open for you yet. Ask your instructor.' : 'That page is not open for you yet. This one is.';
+    nav.parentNode.insertBefore(p, nav.nextSibling);
+  }
+  // A few pages use one element for the whole row and for its menu. Building the menu would wipe the
+  // sign-in link, so give them the normal row: BIOS101, menu, sign-in.
+  function splitRow() {
+    var m = document.getElementById('biosMenus'); if (!m || !m.classList.contains('bios-nav-inner')) return;
+    var row = document.createElement('div'), h = m.querySelector('.bios-home') || document.createElement('a');
+    row.className = 'bios-nav-inner'; m.className = 'bios-menus';
+    if (!h.className) { h.className = 'bios-home'; h.href = BASE + 'index.html'; h.textContent = 'BIOS101'; }
+    m.parentNode.insertBefore(row, m); row.appendChild(h); row.appendChild(m);
+  }
+  function account() {
+    splitRow();
+    drawAccount();
+    var asked = session() ? helper().then(function () {
+      var out = window.BIOS101.signOut;   // signed out on this page: take the name off the bar
+      window.BIOS101.signOut = function (o) { return out(o).then(drawAccount); };
+      return window.BIOS101.me();
+    }).catch(function () { /* server down, or the sign-in ended */ }).then(function () {
+      drawAccount(); checkLimit();
+    }) : Promise.resolve();
+    if (NEVER) return;
+    fetch(BASE + 'shared/access.json').then(function (r) { return r.json(); }).then(function (a) {
+      if (a.labsNeedSignIn !== true || !(a.labPages || []).some(function (d) { return HERE.indexOf(BASE + d) === 0; })) return;
+      if (!session()) return toSignIn();
+      return asked.then(function () { if (!session()) toSignIn(); });
+    }).catch(function () { /* no list: the page stays open */ });
+  }
+
   function start() {
     ensureBar();
     fullBleed();
+    account();
     var home = document.querySelector('.bios-home');
     if (home) home.href = BASE + 'index.html';
     fetch(BASE + 'shared/labs.json').then(function (r) { return r.json(); }).then(build).catch(function () {});

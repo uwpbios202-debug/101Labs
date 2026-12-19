@@ -169,7 +169,7 @@ footer a{color:var(--gold)}
   <div class="me-card">
     <div class="ring" id="ring" style="--p:0"><i id="ringTxt">0%</i></div>
     <div><h2 id="meHello">Welcome back</h2><p id="meSub">Your practice is being saved.</p></div>
-    <a class="btn" href="/101Labs/account/index.html">My progress</a>
+    <a class="btn" href="/101Labs/student/index.html">My progress</a>
   </div>
 </div>
 
@@ -190,7 +190,8 @@ footer a{color:var(--gold)}
   <p style="margin-top:6px"><a href="/101Labs/account/index.html">My account</a> · <a href="/101Labs/instructor/index.html">Instructors</a></p>
 </footer>
 
-<script src="/101Labs/shared/bios101-account.js"></script>
+<script src="/101Labs/shared/bios101-account.js?v=2"></script>
+<script src="/101Labs/shared/bios101-sync.js"></script>
 <script src="/101Labs/shared/bios-nav.js"></script>
 <script>
 (function(){
@@ -302,7 +303,7 @@ footer a{color:var(--gold)}
   /* signed-in progress strip */
   if(window.BIOS101&&BIOS101.configured()&&BIOS101.getSession()){
     BIOS101.mountBar();
-    document.getElementById('signinBtn').textContent='My progress';
+    var mine=document.getElementById('signinBtn');mine.textContent=BIOS101.getSession().instructor?'Instructor page':'My Dashboard';mine.href=BIOS101.homePage();
     BIOS101.me().then(function(m){
       document.getElementById('meHello').textContent='Welcome back, '+((m&&m.display_name)||'student');
       return BIOS101.progress();

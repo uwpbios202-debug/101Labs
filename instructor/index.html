@@ -5,98 +5,255 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Instructors | BIOS101 Labs</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="/101Labs/shared/entry.css">
+<style>
+:root { --green: #014a27; --green-dd: #01311a; --gold: #FFD100; --ink: #16221b; --soft: #d4eadb; --line: rgba(255, 255, 255, .18); }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; font: 400 16px/1.45 Inter, "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; color: #fff;
+  background: radial-gradient(1200px 500px at 80% -10%, #0a7a42 0%, transparent 60%) no-repeat, linear-gradient(160deg, var(--green), var(--green-dd)); }
+main { max-width: 1200px; margin: 0 auto; padding: 10px 12px 16px; }
+[hidden] { display: none !important; }
+h1, h2, h3, p, ul, ol { margin: 0; }
+h1 { font-size: 1.5rem; line-height: 1.2; }
+h2 { font-size: 1.1rem; line-height: 1.3; color: var(--gold); }
+h3 { font-size: 1rem; line-height: 1.3; }
+a { color: var(--gold); text-underline-offset: 3px; }
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 14px; margin-bottom: 8px; }
+.link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+.grid { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 760px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .wide { grid-column: 1 / -1; } }
+.card { display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 8px 14px; background: rgba(0, 0, 0, .3); border: 1px solid var(--line); border-radius: 12px; overflow-wrap: anywhere; }
+.card h1 a { display: inline-block; padding: 10px 0; }
+.soft { color: var(--soft); font-size: .92rem; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 6px 16px; border: 1px solid rgba(255, 255, 255, .6); border-radius: 10px; background: none; color: #fff; font: inherit; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer; }
+.btn:hover { background: rgba(255, 255, 255, .14); }
+.btn.go { background: var(--gold); border-color: var(--gold); color: var(--ink); }
+.btn.go:hover { background: #ffdf4d; }
+.btn:disabled { opacity: .6; cursor: default; }
+input:not([type=checkbox]):not([type=radio]), select { width: 100%; min-width: 0; min-height: 44px; padding: 6px 10px; border: 2px solid #fff; border-radius: 10px; background: #fff; color: var(--ink); font: inherit; }
+.err { font-weight: 600; color: #ffd9c9; }
+.good { font-weight: 600; color: var(--gold); }
+.ask { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border: 2px solid #ffb59a; border-radius: 10px; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 6px; }
+.labs { display: grid; gap: 0 18px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); list-style: none; padding: 0; }
+.labs li { padding: 4px 0 6px; border-top: 1px solid var(--line); }
+.labs .t { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; font-weight: 600; }
+.labs .t a { display: flex; align-items: center; min-height: 44px; color: #fff; }
+.labs .t span { flex: none; font-size: .85rem; color: var(--gold); }
+.parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(68px, 1fr)); gap: 6px; }
+.parts a { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 4px; border: 1px solid var(--line); border-radius: 8px; color: #fff; font-size: .85rem; font-weight: 600; text-align: center; text-decoration: none; }
+.parts a:hover { background: rgba(255, 255, 255, .14); }
+</style>
 </head>
 <body>
-<main class="wide">
-  <p class="kicker">BIOS101 Labs · Instructors</p>
-  <h1>Instructor page</h1>
-  <p class="lede">Where students start, how the site is built, and where to see progress.</p>
+<main>
+  <p id="wait" role="status">Opening the page…</p>
+  <section class="card" id="trouble" role="alert" hidden>
+    <h2>The page did not open</h2>
+    <p id="trouble-msg"></p>
+    <p>You are still signed in.</p>
+    <div class="row"><button type="button" class="btn go" id="trouble-again">Try again</button></div>
+  </section>
+  <div id="page" hidden>
+    <div class="top"><h1>Instructor page</h1><a class="link" href="/101Labs/student/index.html">My student page</a></div>
+    <div class="grid">
+      <section class="card">
+        <h2>Class list</h2>
+        <p id="list-what">See who is in each section.</p>
+        <div class="row"><a class="btn go" href="/101Labs/instructor/class-list.html">Open the class list</a></div>
+      </section>
 
-  <div class="grid2">
-  <section class="next" aria-labelledby="h-share">
-    <p class="label">Send students here</p>
-    <h2 id="h-share">One link. It shows each student their next step.</h2>
-    <div class="row" style="margin-top:6px">
-      <input class="share" id="share" readonly aria-label="Student start link" value="https://uwpbios202-debug.github.io/101Labs/student/">
-      <button type="button" class="btn solid" id="copy">Copy</button>
-      <a class="btn" href="/101Labs/student/index.html">See it</a>
+      <section class="card">
+        <h2>Class view</h2>
+        <p>See where the class is stuck. Practice only, not graded.</p>
+        <div class="row"><a class="btn go" href="/101Labs/account/instructor.html">Open the class view</a></div>
+      </section>
+
+      <section class="card">
+        <h2>View as student</h2>
+        <p>See what one student sees. Each look is logged.</p>
+        <div class="row"><a class="btn go" href="/101Labs/account/instructor.html#student">Pick a student</a></div>
+      </section>
+
+      <section class="card">
+        <h2>Privacy check</h2>
+        <p>Confirm that no student gets another student's name, email or work.</p>
+        <div class="row"><a class="btn go" href="/101Labs/account/instructor.html#privacy">Open the privacy check</a></div>
+      </section>
+
+      <section class="card">
+        <h2>Gradebook</h2>
+        <p class="soft">Every lab score, the Canvas import, a class summary and a CSV download.</p>
+        <div class="row"><a class="btn go" href="/101Labs/instructor/grades.html">Open the gradebook</a></div>
+      </section>
+      <section class="card">
+        <h2>Mock exams</h2>
+        <p>Add questions, set the dates, see scores, give extra time.</p>
+        <div class="row"><a class="btn go" href="/101Labs/instructor/exams.html">Open mock exams</a></div>
+      </section>
+      <section class="card">
+        <h2>Live slides</h2>
+        <p>Students' screens follow yours.</p>
+        <div class="row"><a class="btn go" href="/101Labs/instructor/live.html">Open live slides</a></div>
+      </section>
+      <section class="card">
+        <h2>Study sessions and report</h2>
+        <p>Offer times, confirm them, and turn on your emailed report.</p>
+        <div class="row"><a class="btn go" href="/101Labs/instructor/study.html">Open study sessions</a></div>
+      </section>
+
+      <section class="card">
+        <h2>When sign-in ends</h2>
+        <p>Everyone is signed out after <b id="ends"></b>, 11:59 pm Central.</p>
+        <form id="end-form" novalidate hidden>
+          <label for="end-date">Last day to be signed in</label>
+          <div class="row"><input type="date" id="end-date" style="flex:1 1 150px;width:auto"><button type="submit" class="btn" id="end-save">Save the date</button></div>
+        </form>
+        <div class="ask" id="end-ask" role="alert" hidden>
+          <p><b id="end-past"></b></p>
+          <p>Saving it signs everyone out now. You too.</p>
+          <p>You cannot undo it on this page, because nobody can sign in.</p>
+          <div class="row"><button type="button" class="btn go" id="end-no">Keep the old date</button><button type="button" class="btn" id="end-yes">Sign everyone out</button></div>
+        </div>
+        <p id="end-msg" role="status" hidden></p>
+        <p class="soft" id="end-look" hidden>Only the owner can change this date.</p>
+      </section>
+
+      <section class="card">
+        <h2>Send students here</h2>
+        <p>They sign in with their school email. No password.</p>
+        <input id="share" readonly aria-label="Student start link" value="https://uwpbios202-debug.github.io/101Labs/student/index.html">
+        <div class="row"><button type="button" class="btn" id="copy">Copy the link</button><a class="btn" href="/101Labs/student/index.html">See it</a></div>
+        <p class="soft" id="copied" role="status" hidden></p>
+      </section>
+
+      <section class="card wide">
+        <h2>The labs</h2>
+        <ul class="labs" id="labs"><li>Loading…</li></ul>
+        <p class="soft">In progress = still being filled from the lab manual.</p>
+      </section>
+
+      <section class="card">
+        <h2>Metric Conversion</h2>
+        <p>Used in every lab. Six steps, one door.</p>
+        <ol class="soft" id="steps" style="padding-left:20px"></ol>
+        <div class="row"><a class="btn" href="/101Labs/metric/index.html">Open Metric Conversion</a></div>
+      </section>
+
+      <section class="card">
+        <h2>More</h2>
+        <div class="row">
+          <a class="btn" href="/101Labs/LabManual/index.html">Lab Manual topics</a>
+          <a class="btn" href="/101Labs/bios101-learning/index.html">Metacognition</a>
+        </div>
+        <h2>Sign out</h2>
+        <p class="soft" id="who"></p>
+        <p class="err" id="out-msg" role="alert" hidden></p>
+        <div class="row"><button type="button" class="btn" id="out">Sign out</button><button type="button" class="btn" id="out-force" hidden>Sign out anyway</button></div>
+      </section>
     </div>
-    <p class="muted" id="copied" role="status"></p>
-  </section>
-
-  <section class="card" aria-labelledby="h-class">
-    <h2 id="h-class">Class progress</h2>
-    <p class="muted">Where the class is stuck, from problems checked while signed in. Mastery = 8 of the last 10 right, on 2+ days. Practice only, not graded.</p>
-    <div class="row">
-      <a class="btn solid" href="/101Labs/account/instructor.html">Open the class view</a>
-      <a class="btn" href="/101Labs/account/index.html">Sign in</a>
-    </div>
-  </section>
-
-  <section class="card" aria-labelledby="h-metric">
-    <h2 id="h-metric">Metric Conversion <small>· used in every lab</small></h2>
-    <p class="muted">One door for metric conversion: <a href="/101Labs/metric/index.html">the Metric Conversion</a>. Each metric page shows "Step N of 6" and a Next button. Check marks fill in from the students' own practice.</p>
-    <div class="scroll"><table>
-      <thead><tr><th>Step</th><th>Page</th><th>Done when</th></tr></thead>
-      <tbody id="steps"></tbody>
-    </table></div>
-  </section>
-
-  <section class="card" aria-labelledby="h-save">
-    <h2 id="h-save">How saving works</h2>
-    <ul class="plain muted">
-      <li>Without signing in, practice is saved on that device only.</li>
-      <li>Students on the class list sign in with their school email: an emailed link, no password.</li>
-      <li>The link works for 30 minutes; they stay signed in on that device until June 13, 2027.</li>
-    </ul>
-    <h2 style="margin-top:8px">Other resources</h2>
-    <div class="row">
-      <a class="btn" href="/101Labs/LabManual/index.html">Lab Manual topics</a>
-      <a class="btn" href="/101Labs/bios101-learning/index.html">Metacognition</a>
-      <a class="btn" href="/101Labs/index.html">Home page</a>
-    </div>
-  </section>
-
-  <section class="card span" aria-labelledby="h-labs">
-    <h2 id="h-labs">The labs <small>· each has Pre-Lab, In-Lab, Post-Lab and Optional</small></h2>
-    <div class="scroll"><table>
-      <thead><tr><th>Lab</th><th>Status</th><th>Parts</th></tr></thead>
-      <tbody id="labs"><tr><td colspan="3" class="muted">Loading…</td></tr></tbody>
-    </table></div>
-    <p class="muted">Ready = students can use all of it. In progress = pages are still being filled from the lab manual.</p>
-  </section>
   </div>
 </main>
+<script src="/101Labs/shared/bios101-account.js?v=2"></script>
+<script src="/101Labs/shared/bios101-sync.js"></script>
 <script src="/101Labs/shared/metric-path.js"></script>
 <script>
 (function () {
-  var BASE = '/101Labs/', esc = function (x) { return String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); };
-  var SLOT = { prelab: ['Pre-Lab', 'prelab/prelab.html'], during_lab: ['In-Lab', 'during_lab/in-lab.html'], postlab: ['Post-Lab', 'postlab/postlab.html'], advanced: ['Optional', 'advanced/optional.html'] };
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
+  var SIGNIN = '/101Labs/account/index.html';
+  var ENDED = 'Your sign-in has ended. <a href="' + SIGNIN + '" target="_blank" rel="noopener">Sign in again in a new tab</a>, then come back here. Nothing on this page is lost.';
+  // Every database call. fail(html) gets the reason in plain words; what is typed stays on the page.
+  function ask(fn, args, done, fail) {
+    BIOS101.call(fn, args).then(function (d) { if (d === null) fail(ENDED); else done(d); }, function (e) {
+      if (!/^(Instructor|Owner) only\.$/.test(e.message)) { fail(/sign-in has ended/i.test(e.message) ? ENDED : esc(e.message), e); return; }
+      BIOS101.me().then(function (m) { fail(m ? (/^Owner/.test(e.message) ? 'Only the owner can change this.' : 'This page is for instructors.') : ENDED); }, function (x) { fail(esc(x.message)); });
+    });
+  }
+  function say(el, html, kind) { el.className = kind === undefined ? 'soft' : kind; el.innerHTML = html; el.hidden = !html; }
+  // Opens the page for instructors only. Server trouble: say so, and offer to try again.
+  function openPage(start) {
+    $('trouble').hidden = true; $('wait').hidden = false;
+    $('trouble-again').onclick = function () { openPage(start); };
+    BIOS101.requireInstructor().then(function (m) {
+      var mail = m.email, leave = function () { $('page').hidden = true; location.reload(); };
+      $('wait').hidden = true; $('page').hidden = false;
+      // Names must not stay on screen after signing out: Back button, or another tab.
+      addEventListener('pageshow', function (e) { if (e.persisted) leave(); });
+      addEventListener('storage', function () { var s = BIOS101.getSession(); if (!s || s.email !== mail) leave(); });
+      start(m);
+    }, function (e) { $('wait').hidden = true; $('trouble').hidden = false; $('trouble-msg').textContent = e.message; });
+  }
+  var BASE = '/101Labs/', CT = 'America/Chicago';
   var enc = function (f) { return f.split('/').map(encodeURIComponent).join('/'); };
+
+  /* ---------- the labs ---------- */
+  var SLOT = { prelab: ['Pre-Lab', 'prelab/prelab.html'], during_lab: ['In-Lab', 'during_lab/in-lab.html'], postlab: ['Post-Lab', 'postlab/postlab.html'], advanced: ['Optional', 'advanced/optional.html'] };
   var TAG = { ready: 'Ready', building: 'In progress', soon: 'Coming soon' };
+  function drawLabs() {
+    $('steps').innerHTML = BIOS101MetricPath.steps.map(function (s) { return '<li>' + esc(s.name) + (s.optional ? ' (optional)' : '') + '</li>'; }).join('');
+    fetch(BASE + 'shared/labs.json').then(function (r) { return r.json(); }).then(function (labs) {
+      $('labs').innerHTML = labs.filter(function (l) { return l.n !== '0'; }).map(function (l) {
+        return '<li><div class="t"><a href="' + BASE + enc(l.folder) + '/index.html">Lab ' + esc(l.n) + ': ' + esc(l.title) + '</a><span>' + esc(TAG[l.status]) + '</span></div><div class="parts">' +
+          (l.links || []).map(function (k) {
+            return typeof k === 'string' ? '<a href="' + BASE + enc(l.folder) + '/' + SLOT[k][1] + '">' + SLOT[k][0] + '</a>' : '<a href="' + BASE + enc(k.href) + '">' + esc(k.label) + '</a>';
+          }).join('') + '</div></li>';
+      }).join('');
+    }).catch(function () { $('labs').innerHTML = '<li>The list of labs did not load. <a class="link" href="' + BASE + 'index.html#labs">See all labs</a></li>'; });
+  }
 
-  document.getElementById('steps').innerHTML = BIOS101MetricPath.steps.map(function (s, i) {
-    return '<tr><td>' + (i + 1) + (s.optional ? ' <span class="opt">optional</span>' : '') + '</td><td><a href="' + s.page + '">' + esc(s.name) + '</a></td><td>' + esc(s.goal) + '</td></tr>';
-  }).join('');
-
-  fetch(BASE + 'shared/labs.json').then(function (r) { return r.json(); }).then(function (labs) {
-    document.getElementById('labs').innerHTML = labs.filter(function (l) { return l.n !== '0'; }).map(function (l) {
-      var parts = (l.links || []).map(function (k) {
-        return typeof k === 'string' ? '<a href="' + BASE + enc(l.folder) + '/' + SLOT[k][1] + '">' + SLOT[k][0] + '</a>' : '<a href="' + BASE + enc(k.href) + '">' + esc(k.label) + '</a>';
-      }).join(' · ');
-      return '<tr><td><a href="' + BASE + enc(l.folder) + '/index.html">' + esc(l.n) + '. ' + esc(l.title) + '</a></td><td><span class="tag ' + l.status + '">' + TAG[l.status] + '</span></td><td>' + parts + '</td></tr>';
-    }).join('');
+  /* ---------- the date sign-in ends (Central time) ---------- */
+  var ends = '';   // "2027-06-13"
+  function long(iso) { var p = iso.split('-'), d = new Date(0); d.setUTCFullYear(+p[0], p[1] - 1, +p[2]); return d.toLocaleDateString('en-US', { timeZone: 'UTC', month: 'long', day: 'numeric', year: 'numeric' }); }
+  function central(t) {   // the Central day of a moment, as 2027-06-13
+    var p = {}; new Intl.DateTimeFormat('en-US', { timeZone: CT, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date(t)).forEach(function (x) { p[x.type] = x.value; });
+    return p.year + '-' + p.month + '-' + p.day;
+  }
+  function showEnd(t) { ends = central(t); $('ends').textContent = long(ends); $('end-date').value = ends; }
+  function askPast(d) { $('end-past').textContent = long(d) + ' has passed.'; $('end-ask').hidden = false; $('end-no').focus(); }
+  function saveEnd(d, pastOk) {
+    $('end-save').disabled = $('end-yes').disabled = true; say($('end-msg'), 'Saving…');
+    ask('bios101_set_end_date', { p_date: d, p_past_ok: pastOk }, function (r) {
+      $('end-save').disabled = $('end-yes').disabled = false; $('end-ask').hidden = true; showEnd(r.expires_at);
+      say($('end-msg'), pastOk ? 'Saved. Everyone is signed out.' : 'Saved. Sign-in ends ' + esc(long(ends)) + '.', 'good');
+    }, function (why, e) {
+      $('end-save').disabled = $('end-yes').disabled = false;
+      if (e && /signs everyone out/.test(e.message)) { say($('end-msg'), ''); askPast(d); return; }
+      say($('end-msg'), 'Not saved. ' + why, 'err');
+    });
+  }
+  $('end-form').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var d = $('end-date').value; $('end-ask').hidden = true; say($('end-msg'), '');
+    if (!d) { say($('end-msg'), 'Pick a full date first. It cannot be blank.', 'err'); return; }
+    if (d === ends) { say($('end-msg'), 'That is already the date.'); return; }
+    if (d < central(Date.now())) askPast(d); else saveEnd(d, false);
   });
+  $('end-date').addEventListener('input', function () { $('end-ask').hidden = true; });
+  $('end-no').onclick = function () { $('end-ask').hidden = true; $('end-date').value = ends; say($('end-msg'), 'Not changed.'); };
+  $('end-yes').onclick = function () { saveEnd($('end-date').value, true); };
 
-  document.getElementById('copy').addEventListener('click', function () {
-    var box = document.getElementById('share'), msg = document.getElementById('copied');
-    var ok = function () { msg.textContent = 'Copied. Paste it into Canvas or an email.'; };
-    if (navigator.clipboard) navigator.clipboard.writeText(box.value).then(ok, function () { box.select(); msg.textContent = 'Press Ctrl+C to copy.'; });
-    else { box.select(); msg.textContent = 'Press Ctrl+C to copy.'; }
+  /* ---------- the student link, sign out ---------- */
+  $('copy').onclick = function () {
+    var box = $('share'), ok = function () { say($('copied'), 'Copied. Paste it into Canvas or an email.'); }, no = function () { box.select(); say($('copied'), 'Press Ctrl+C to copy.'); };
+    if (navigator.clipboard) navigator.clipboard.writeText(box.value).then(ok, no); else no();
+  };
+  function signOut(force) {
+    var b = $('out'), f = $('out-force');
+    b.disabled = f.disabled = true; $('out-msg').hidden = true;
+    BIOS101.signOut({ force: force }).then(function () { location.replace(SIGNIN); }, function (e) {
+      b.disabled = f.disabled = false; f.hidden = false;
+      $('out-msg').hidden = false; $('out-msg').textContent = 'You are still signed in. Your work was not saved: ' + e.message;
+    });
+  }
+  $('out').onclick = function () { signOut(false); };
+  $('out-force').onclick = function () { signOut(true); };
+
+  openPage(function (m) {
+    $('who').textContent = 'Signed in as ' + m.email + '.';
+    if (m.owner) $('list-what').textContent = 'Add, change or remove people. Load a Canvas file.';
+    $('end-form').hidden = !m.owner; $('end-look').hidden = m.owner;
+    showEnd(m.expires_at); drawLabs();
   });
 })();
 </script>

@@ -81,7 +81,7 @@ returns jsonb language sql stable security definer set search_path = public as $
                  from (select st.display_name, st.section, st.email, g.activity, g.level, g.attempts, g.correct, g.last_at,
                               coalesce(m.n, 0) as n, coalesce(m.ok, 0) as ok, coalesce(m.days, 0) as days, coalesce(m.mastered, false) as mastered,
                               (select coalesce(t.result ->> 'error_type', 'unclassified')
-                               from att t where t.email = st.email and t.activity = g.activity and t.level = g.level and not t.correct
+                               from bios101_attempts t where t.email = st.email and t.activity = g.activity and t.level = g.level and not t.correct
                                group by coalesce(t.result ->> 'error_type', 'unclassified') order by count(*) desc limit 1) as top_error
                        from st
                        join (select email, activity, level, count(*) as attempts, count(*) filter (where correct) as correct, max(created_at) as last_at

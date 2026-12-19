@@ -170,7 +170,7 @@
     (d.students || []).forEach(function (s) {
       rows.push([s.name, s.section, s.email, act(s.activity), lvl(s.level, s.activity), s.attempts, s.correct, s.last10_ok, s.last10_n, s.days, s.mastered ? 'yes' : 'no', s.top_error ? err(s.top_error) : '', s.last_at || '']);
     });
-    return rows.map(function (r) { return r.map(function (c) { c = String(c == null ? '' : c); return /[",\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(','); }).join('\n');
+    return rows.map(function (r) { return r.map(function (c) { c = String(c == null ? '' : c); if (/^[=+\-@\t\r]/.test(c)) c = "'" + c; return /[",\r\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(','); }).join('\n');
   }
 
   return { renderStudent: renderStudent, renderClass: renderClass, csv: csv, labels: ERR, tips: TEACH_TIP, studentTips: STUDENT_TIP, activityName: act, levelName: lvl };

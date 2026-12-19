@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Live slides | BIOS101 Labs</title>
+<style>
+  :root { --green: #016836; --green-d: #014a27; --green-dd: #01311a; --gold: #FFD100; --soft: #d4eadb; --bad: #ffb4a8; }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; background: var(--green-dd); }
+  body { margin: 0; min-height: 100vh; font: 400 16px/1.45 Inter, "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; color: #fff; background: linear-gradient(160deg, var(--green-d), var(--green-dd)); }
+  main { max-width: 1200px; margin: 0 auto; padding: 8px 10px 14px; }
+  h1, h2, h3, p { margin: 0; }
+  h1 { font-size: 1.4rem; line-height: 1.2; color: var(--gold); }
+  h2 { font-size: 1.1rem; line-height: 1.25; color: var(--gold); overflow-wrap: anywhere; }
+  a { color: var(--gold); }
+  .soft { color: var(--soft); font-size: .92rem; }
+  .grid { display: grid; gap: 8px; margin-top: 8px; }
+  .card { min-width: 0; padding: 10px 12px; background: rgba(0, 0, 0, .28); border: 1px solid rgba(255, 255, 255, .16); border-radius: 12px; }
+  .card > * + * { margin-top: 6px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 4px 14px; border: 1px solid rgba(255, 255, 255, .6); border-radius: 10px; background: rgba(0, 0, 0, .25); color: #fff; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+  .btn.go { background: var(--gold); border-color: var(--gold); color: #16221b; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .msg { padding: 8px 12px; border: 1px solid var(--gold); border-radius: 10px; background: rgba(0, 0, 0, .35); }
+  .msg.bad { border-color: var(--bad); }
+  .msg:empty { display: none; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .slide { display: grid; gap: 10px; padding: 8px 12px; background: rgba(0, 0, 0, .35); border: 1px solid rgba(255, 255, 255, .2); border-radius: 14px; overflow-wrap: anywhere; }
+  .slide h2 { font-size: clamp(1.5rem, 4vw, 2.8rem); }
+  .slide ul { margin: 0; padding-left: 1.1em; font-size: clamp(1.15rem, 2.4vw, 1.8rem); line-height: 1.35; }
+  .slide li + li { margin-top: 6px; }
+  .slide img { display: block; max-width: 100%; max-height: 60vh; margin: 0 auto; border-radius: 8px; background: #fff; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+  .bar .where { margin-left: auto; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title">Live slides</h1>
+  <p class="soft" id="status" role="status">Loading…</p>
+  <div id="show" hidden>
+    <div class="bar"><button type="button" class="btn" id="back">← Back</button><button type="button" class="btn" id="next">Next →</button><button type="button" class="btn go" id="follow" hidden>Follow the instructor</button><span class="where" id="where"></span></div>
+    <div class="slide" id="slide" aria-live="polite"></div>
+  </div>
+  <div class="grid" id="none" hidden><div class="card"><h2>No slides right now</h2><p>Keep this page open. They show up when your instructor starts.</p></div></div>
+</main>
+<script src="/101Labs/shared/bios101-account.js?v=2"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (x) { return String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+  var plain = function (e) {   // what went wrong, in plain words
+    return /could not find the function|schema cache/i.test(e.message) ? 'This is not switched on yet. Try again later.' : e.message;
+  };
+  function slideHtml(s) {
+    return '<h2>' + esc(s.t) + '</h2>' + (s.img ? '<img src="' + esc(s.img) + '" alt="' + esc(s.alt || '') + '">' : '') +
+      (s.lines.length ? '<ul>' + s.lines.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' : '');
+  }
+  // Asks the server for one small line: every 5 seconds while slides are live, every 15 while waiting, every 60 when this tab is hidden.
+  var LIVE = 5000, WAIT = 15000, HIDDEN = 60000;
+  var deck = null, at = 0, live = { on: false }, following = true, timer = 0, misses = 0, asking = false;
+
+  function draw() {
+    $('show').hidden = !deck; $('none').hidden = !!deck;
+    $('title').textContent = deck ? deck.title : 'Live slides';
+    if (!deck) { bar(); return; }
+    at = Math.max(0, Math.min(deck.slides.length - 1, at));
+    $('slide').innerHTML = slideHtml(deck.slides[at]);
+    bar();
+  }
+  function bar() {
+    if (deck) { $('where').textContent = (at + 1) + ' of ' + deck.slides.length; $('back').disabled = at === 0; $('next').disabled = at === deck.slides.length - 1; $('follow').hidden = !live.on || following; }
+    $('status').textContent = misses ? 'Connection lost. We keep trying.' + (deck ? ' You can still look through the slides.' : '')
+      : live.on ? (following ? 'Live. Your screen follows your instructor.' : 'You are looking on your own. Your instructor is on slide ' + (live.slide + 1) + '.')
+      : deck ? 'The slides have ended. You can still look through them.' : 'Waiting for your instructor.';
+  }
+  function step(by) { following = false; at += by; draw(); }
+  $('back').onclick = function () { step(-1); }; $('next').onclick = function () { step(1); };
+  $('follow').onclick = function () { following = true; at = live.slide; draw(); };
+  document.addEventListener('keydown', function (e) { if (!deck) return; if (e.key === 'ArrowRight') $('next').click(); else if (e.key === 'ArrowLeft') $('back').click(); });
+
+  function poll() {
+    clearTimeout(timer); if (asking) return; asking = true;
+    BIOS101.call('bios101_live_get').then(function (r) {
+      if (!r) { location.replace(BIOS101.accountUrl()); return; }
+      if (!r.on || (deck && deck.v === r.v)) return r;
+      return BIOS101.call('bios101_live_deck').then(function (d) { if (!d) return { on: false }; following = following || !live.on; deck = d; $('slide').innerHTML = ''; return r; });
+    }).then(function (r) {
+      if (!r) return;
+      var old = live.on; live = r; misses = 0;
+      if (r.on && !old) following = true;   // a new start: follow again
+      if (r.on && following && (at !== r.slide || !$('slide').innerHTML)) { at = r.slide; draw(); } else if (!$('slide').innerHTML) draw(); else bar();
+    }).catch(function (e) {
+      misses++;
+      if (!BIOS101.getSession()) { location.replace(BIOS101.accountUrl()); return; }
+      bar(); if (e.status === 404) $('status').textContent = plain(e);
+    }).then(function () {
+      asking = false;   // after errors wait longer, so a struggling server is not hit harder
+      timer = setTimeout(poll, document.hidden ? HIDDEN : Math.min(HIDDEN, (live.on ? LIVE : WAIT) * Math.pow(2, Math.min(misses, 4))));
+    });
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && started) poll(); });
+  var started = false;
+  function start() {
+    $('status').textContent = 'Loading…';
+    BIOS101.requireSignIn().then(function () { started = true; poll(); }).catch(function (e) {
+      $('status').textContent = plain(e) + ' '; var b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = 'Try again'; b.onclick = start; $('status').appendChild(b);
+    });
+  }
+  BIOS101.guardPage();
+  start();
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>

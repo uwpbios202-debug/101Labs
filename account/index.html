@@ -1,161 +1,191 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="robots" content="noindex, nofollow">
-  <title>BIOS101 Labs | My account</title>
-  <style>
-    body { margin: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f7f9; color: #212721; }
-    header { background: #016836; border-bottom: 3px solid #FFD100; color: #fff; padding: 10px 16px; display: flex; align-items: center; gap: 16px; }
-    header a { color: #fff; font-weight: 700; text-decoration: none; letter-spacing: .5px; }
-    main { max-width: 860px; margin: 28px auto; padding: 0 16px; }
-    .card { background: #fff; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,.08); padding: 22px 24px; margin-bottom: 20px; }
-    h1 { margin: 0 0 6px; font-size: 1.6em; color: #2c3e50; }
-    h2 { margin: 0 0 12px; font-size: 1.2em; color: #2c3e50; }
-    p { line-height: 1.5; }
-    label { display: block; font-weight: 600; margin-bottom: 6px; }
-    input[type=email] { width: 100%; box-sizing: border-box; padding: 10px 12px; font-size: 1.05em; border: 2px solid #bdc3c7; border-radius: 6px; }
-    input[type=email]:focus { outline: none; border-color: #016836; }
-    button { margin-top: 12px; padding: 10px 18px; font-size: 1em; font-weight: 600; border: none; border-radius: 6px; background: #016836; color: #fff; cursor: pointer; }
-    button.secondary { background: #e0e0e0; color: #212721; }
-    button:disabled { opacity: .6; cursor: default; }
-    .msg { margin-top: 12px; font-weight: 600; min-height: 1.2em; }
-    .msg.ok { color: #1e7e34; } .msg.err { color: #c0392b; }
-    table { width: 100%; border-collapse: collapse; font-size: .95em; }
-    th, td { border-bottom: 1px solid #e3e3e3; padding: 8px 6px; text-align: left; }
-    th { background: #f2f2f2; }
-    .muted { color: #666; font-size: .9em; }
-    .hidden { display: none; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Sign in | BIOS101 Labs</title>
+<style>
+:root { --green: #014a27; --green-dd: #01311a; --gold: #FFD100; --ink: #16221b; --soft: #d4eadb; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; font: 400 16px/1.45 Inter, "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; color: #fff;
+  background: radial-gradient(1200px 500px at 80% -10%, #0a7a42 0%, transparent 60%) no-repeat, linear-gradient(160deg, var(--green), var(--green-dd)); }
+main { max-width: 1200px; margin: 0 auto; padding: 10px 12px 16px; }
+[hidden] { display: none !important; }
+h1, h2, p, ol { margin: 0; }
+h1 { margin-bottom: 8px; font-size: 1.5rem; line-height: 1.2; }
+h2 { font-size: 1.1rem; line-height: 1.3; color: var(--gold); }
+.grid { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 760px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.card { display: flex; flex-direction: column; gap: 8px; padding: 8px 12px; background: rgba(0, 0, 0, .3); border: 1px solid rgba(255, 255, 255, .18); border-radius: 12px; overflow-wrap: anywhere; }
+.main { border: 2px solid var(--gold); }
+form { display: flex; flex-direction: column; gap: 8px; }
+label { font-weight: 600; }
+input { width: 100%; min-height: 48px; padding: 8px 12px; border: 2px solid #fff; border-radius: 10px; background: #fff; color: var(--ink); font: inherit; }
+.btn { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 6px 16px; border: 1px solid rgba(255, 255, 255, .6); border-radius: 10px; background: none; color: #fff; font: inherit; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer; }
+.btn:hover { background: rgba(255, 255, 255, .14); }
+.btn.go { background: var(--gold); border-color: var(--gold); color: var(--ink); }
+.btn.go:hover { background: #ffdf4d; }
+.btn:disabled { opacity: .6; cursor: default; }
+ol { padding-left: 22px; }
+li { margin: 2px 0; }
+.soft { color: var(--soft); font-size: .92rem; }
+.err { font-weight: 600; color: #ffd9c9; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 6px; }
+</style>
 </head>
 <body>
-  <header><a href="../index.html">BIOS101</a><span>My account</span></header>
-  <main>
-    <div class="card hidden" id="not-ready">
-      <h1>Sign-in is being set up</h1>
-      <p>Practice pages work as usual. Saving progress will be available soon.</p>
-    </div>
+<main>
+  <h1>Sign in</h1>
+  <div class="grid">
+    <section class="card main">
+      <div class="card" id="wait" role="status" style="border:0;background:none;padding:0">Checking your sign-in…</div>
 
-    <div class="card hidden" id="signin">
-      <h1>Sign in to save your practice</h1>
-      <p>Type the school email address you use in Canvas. We email you a sign-in button; no password needed.</p>
-      <form id="signin-form" novalidate>
-        <label for="email">Your school email</label>
-        <input type="email" id="email" autocomplete="email" required>
-        <button type="submit" id="send-btn">Email me a sign-in link</button>
+      <form id="ask" novalidate hidden>
+        <h2>We email you a sign-in button</h2>
+        <p>No password needed.</p>
+        <label for="email">Your school email (the one in Canvas)</label>
+        <input type="email" id="email" name="email" autocomplete="email" autocapitalize="none" spellcheck="false" required aria-describedby="msg">
+        <button type="submit" class="btn go" id="send">Email me a sign-in link</button>
       </form>
-      <div class="msg" id="signin-msg" role="status" aria-live="polite"></div>
-      <p class="muted">The link works for 30 minutes. After you click it you stay signed in on that device until the end of the term (June 13, 2027).</p>
-    </div>
 
-    <div class="hidden" id="account">
-      <div class="card">
-        <h1 id="hello">Hello</h1>
-        <p class="muted" id="who"></p>
-        <p id="back-wrap" class="hidden"><a id="back-link" href="#">&larr; Back to where you were</a></p>
-        <button class="secondary" id="signout-btn" type="button">Sign out on this device</button>
+      <div id="sent" hidden style="display:flex;flex-direction:column;gap:8px">
+        <h2 id="sent-title" tabindex="-1">Check your email</h2>
+        <p id="sent-msg"></p>
+        <p><b>Emails can take a few minutes, check junk mail.</b></p>
+        <p class="soft">Open the newest email on the device you want to use.</p>
+        <button type="button" class="btn" id="again">Send it again</button>
+        <button type="button" class="btn" id="other">Use a different email</button>
       </div>
-      <div class="card">
-        <h2>My practice progress</h2>
-        <div id="progress" class="muted">Loading&hellip;</div>
-      </div>
-      <div class="card">
-        <h2>What trips me up</h2>
-        <div id="insights" class="muted">Loading&hellip;</div>
-      </div>
-      <div class="card hidden" id="insight-link-card">
-        <h2>Where the class is stuck (instructors)</h2>
-        <p>Error types across the class, mastery by level, and the students to check in with.</p>
-        <p><a href="instructor.html"><strong>Open the instructor view &rarr;</strong></a></p>
-      </div>
-      <div class="card hidden" id="report-card">
-        <h2>Class report (instructors)</h2>
-        <div id="report" class="muted">Loading&hellip;</div>
-      </div>
-    </div>
-  </main>
 
-  <script src="../shared/bios101-account.js"></script>
-  <script src="../shared/bios101-insights.js"></script>
-  <script>
-    (function () {
-      var NAMES = { traintrack: 'Metric train track', 'traintrack-adv': 'Train track (advanced)', 'metric-games': 'Metric games' };
-      var LEVELS = { easy: 'Level 1', medium: 'Level 2', hard: 'Level 3' };
-      function levelOf(r) { var n = LEVELS[r.level] || r.level; return r.activity === 'traintrack-adv' ? n.replace('Level', 'Part') : n; }   // the Advanced page has Parts
-      var params = new URLSearchParams(location.search);
-      var next = params.get('next') || '';
-      if (next && !/^https?:\/\/(uwpbios202-debug\.github\.io|localhost:8101)\/101Labs\//.test(next)) next = '';
-      function show(id) { ['not-ready', 'signin', 'account'].forEach(function (x) { document.getElementById(x).classList.toggle('hidden', x !== id); }); }
-      function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-      function when(t) { return t ? new Date(t).toLocaleString() : ''; }
+      <p id="msg" role="alert" class="err" hidden></p>
 
-      if (!BIOS101.configured()) { show('not-ready'); return; }
+      <div id="here" hidden style="display:flex;flex-direction:column;gap:8px">
+        <h2 id="here-title"></h2>
+        <p id="here-msg" hidden></p>
+        <button type="button" class="btn go" id="retry" hidden>Try again</button>
+        <a class="btn go" id="mine" hidden>Go to my page</a>
+        <p class="err" id="out-msg" role="alert" hidden></p>
+        <button type="button" class="btn" id="out">Sign out</button>
+        <button type="button" class="btn" id="out-force" hidden>Sign out anyway</button>
+      </div>
 
-      function renderProgress(rows) {
-        var el = document.getElementById('progress');
-        if (!rows || !rows.length) { el.textContent = 'Nothing yet. Problems you check while signed in show up here.'; return; }
-        el.className = '';
-        el.innerHTML = '<table><thead><tr><th>Activity</th><th>Level</th><th>Checked</th><th>Correct</th><th>Current streak</th><th>Last</th></tr></thead><tbody>' +
-          rows.map(function (r) {
-            return '<tr><td>' + esc(NAMES[r.activity] || r.activity) + '</td><td>' + esc(levelOf(r)) + '</td><td>' + r.attempts +
-              '</td><td>' + r.correct + ' (' + Math.round(100 * r.correct / Math.max(1, r.attempts)) + '%)</td><td>' + r.streak + '</td><td>' + esc(when(r.last_at)) + '</td></tr>';
-          }).join('') + '</tbody></table>';
+      <!-- shown to everyone after they ask for a link, so it says nothing about who is on the class list -->
+      <div id="contact" hidden style="display:flex;flex-direction:column;gap:8px">
+        <p class="soft">No email after 10 minutes? You may not be on the class list yet.</p>
+        <a class="btn" id="mail" href="#">Email your instructor to get added</a>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>You can do the labs without signing in</h2>
+      <p>Your work is then saved on this device only.</p>
+      <a class="btn" href="/101Labs/index.html#labs">Go to the labs</a>
+      <h2>What signing in gives you</h2>
+      <ol>
+        <li>Your next step.</li>
+        <li>This week's lab.</li>
+        <li>Your practice, on any device.</li>
+      </ol>
+      <p class="soft">The emailed link works for 30 minutes. Then you stay signed in on that device until the end of the term.</p>
+      <a class="btn" href="/101Labs/instructor/index.html">Instructors: go to the instructor page</a>
+    </section>
+  </div>
+</main>
+
+<script src="/101Labs/shared/bios101-account.js?v=2"></script>
+<script src="/101Labs/shared/bios101-sync.js"></script>
+<script>
+(function () {
+  var INSTRUCTOR_EMAIL = 'harria01@uwp.edu';   // the same address the BIOS102 sign-in page shows
+  var $ = function (id) { return document.getElementById(id); };
+  function show(ids) { ['wait', 'ask', 'sent', 'here', 'contact'].forEach(function (x) { $(x).hidden = ids.indexOf(x) < 0; }); $('msg').hidden = true; }
+  function problem(t) { $('msg').textContent = t; $('msg').hidden = false; }
+
+  // Back to the page they came from: our own pages only, and never this page again
+  var next = new URLSearchParams(location.search).get('next') || '';
+  try { var u = new URL(next); next = u.origin === location.origin && u.pathname.indexOf('/101Labs/') === 0 && !/^\/101Labs\/account\/(index\.html|verify\.html)?$/.test(u.pathname) ? u.href : ''; } catch (e) { next = ''; }
+
+  /* ---------- ask for a link ---------- */
+  var sentTo = '';
+  function send(email) {
+    ['send', 'again', 'other'].forEach(function (b) { $(b).disabled = true; });
+    $('msg').hidden = true;
+    $('send').textContent = $('again').textContent = 'Sending…';
+    BIOS101.requestLink(email, next).then(function (r) {
+      if (!r || !r.ok) throw { shown: (r && r.error) || 'The email could not be sent. Wait a minute, then try again.' };
+      var twice = sentTo === email; sentTo = email;
+      show(['sent', 'contact']);
+      $('sent-title').textContent = twice ? 'Sent again' : 'Check your email';
+      $('sent-msg').textContent = r.message;
+      $('mail').href = 'mailto:' + INSTRUCTOR_EMAIL + '?subject=' + encodeURIComponent('BIOS101 Labs: please add me to the class list') +
+        '&body=' + encodeURIComponent('Hi Professor Harris,\n\nPlease add me to the BIOS101 Labs class list.\n\nMy school email: ' + email + '\nMy name: \nMy lab section: \n\nThank you!');
+      $('sent-title').focus({ preventScroll: true });
+    }).catch(function (e) {   // the typed email stays where it is
+      problem(e.shown || 'Could not reach the server. Check your connection and try again.');
+    }).then(function () {
+      ['send', 'again', 'other'].forEach(function (b) { $(b).disabled = false; });
+      $('send').textContent = 'Email me a sign-in link'; $('again').textContent = 'Send it again';
+    });
+  }
+  $('ask').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var email = $('email').value.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { problem('Type your full school email, like name@example.edu.'); $('email').focus(); return; }
+    send(email);
+  });
+  $('again').onclick = function () { send(sentTo); };
+  $('other').onclick = function () { show(['ask']); $('email').focus(); };
+
+  /* ---------- signed out while offline ---------- */
+  var closing = false;
+  function stillClosing() {
+    if (!BIOS101.signOutDue()) return;
+    closing = true;
+    problem('You are signed out on this device. This computer is offline, so one step is left: your sign-in closes fully when it is back online. Keep this page open until this message goes away.');
+  }
+  document.addEventListener('bios101:signed-out', function () { if (closing) { closing = false; $('msg').hidden = true; } });
+
+  /* ---------- already signed in ---------- */
+  function start() {
+    if (!BIOS101.getSession()) { show(['ask']); stillClosing(); return; }
+    show(['wait']);
+    BIOS101.me().then(function (m) {
+      if (!m) { show(['ask']); return; }
+      // A student limited to certain pages has no dashboard, so this is where they sign out
+      if (m.allowed_pages) {
+        show(['here']);
+        $('here-title').textContent = 'Hi, ' + m.display_name;
+        $('mine').href = next && BIOS101.canOpen(next) ? next : BIOS101.homePage();
+        $('mine').hidden = false; $('retry').hidden = $('here-msg').hidden = true;
+        return;
       }
+      location.replace(next || BIOS101.homePage());
+    }).catch(function (e) {
+      if (!BIOS101.getSession()) { show(['ask']); problem('Your sign-in has ended. Please sign in again.'); return; }
+      show(['here']);   // server trouble: still signed in
+      $('here-title').textContent = 'You are still signed in';
+      $('here-msg').textContent = e.message; $('here-msg').hidden = false;
+      $('retry').hidden = false; $('mine').hidden = true;
+    });
+  }
+  $('retry').onclick = start;
 
-      function renderReport(rows) {
-        var el = document.getElementById('report');
-        if (!rows || !rows.length) { el.textContent = 'No students on the class list yet.'; return; }
-        el.className = '';
-        el.innerHTML = '<table><thead><tr><th>Student</th><th>Section</th><th>Activity</th><th>Level</th><th>Checked</th><th>Correct</th><th>Last</th></tr></thead><tbody>' +
-          rows.map(function (r) {
-            return '<tr><td>' + esc(r.display_name) + '</td><td>' + esc(r.section) + '</td><td>' + esc(r.activity ? (NAMES[r.activity] || r.activity) : 'not started') +
-              '</td><td>' + esc(r.level ? levelOf(r) : '') + '</td><td>' + r.attempts + '</td><td>' + r.correct + '</td><td>' + esc(when(r.last_at)) + '</td></tr>';
-          }).join('') + '</tbody></table>';
-      }
+  function signOut(force) {
+    var b = $('out'), f = $('out-force');
+    b.disabled = f.disabled = true; $('out-msg').hidden = true;
+    BIOS101.signOut({ force: force }).then(function () { f.hidden = true; b.textContent = 'Sign out'; next = ''; show(['ask']); stillClosing(); }, function (e) {
+      $('out-msg').textContent = 'You are still signed in. Your work was not saved to your account: ' + e.message + ' If you sign out anyway, that work stays put away on this device until you sign in here again.';
+      $('out-msg').hidden = false; f.hidden = false; b.textContent = 'Try again';
+    }).then(function () { b.disabled = f.disabled = false; });
+  }
+  $('out').onclick = function () { signOut(false); };
+  $('out-force').onclick = function () { signOut(true); };
+  addEventListener('pageshow', function (e) { if (e.persisted) start(); });
 
-      function loadAccount() {
-        BIOS101.me().then(function (m) {
-          if (!m) { show('signin'); return; }
-          show('account');
-          document.getElementById('hello').textContent = 'Hello, ' + m.display_name;
-          document.getElementById('who').textContent = 'Signed in as ' + m.email + '. Sign-in lasts until ' + new Date(m.expires_at).toLocaleDateString() + '.';
-          if (next) { document.getElementById('back-wrap').classList.remove('hidden'); document.getElementById('back-link').href = next; }
-          BIOS101.progress().then(renderProgress).catch(function (e) { document.getElementById('progress').textContent = e.message; });
-          BIOS101.myErrors().then(function (d) { BIOS101Insights.renderStudent(document.getElementById('insights'), d); })
-            .catch(function (e) { document.getElementById('insights').textContent = e.message; });
-          if (m.instructor) {
-            document.getElementById('report-card').classList.remove('hidden');
-            document.getElementById('insight-link-card').classList.remove('hidden');
-            BIOS101.classReport().then(renderReport).catch(function (e) { document.getElementById('report').textContent = e.message; });
-          }
-        }).catch(function (e) {
-          show('signin');
-          var msg = document.getElementById('signin-msg'); msg.className = 'msg err'; msg.textContent = e.message;
-        });
-      }
-
-      document.getElementById('signin-form').addEventListener('submit', function (ev) {
-        ev.preventDefault();
-        var email = document.getElementById('email').value.trim();
-        var msg = document.getElementById('signin-msg');
-        var btn = document.getElementById('send-btn');
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.className = 'msg err'; msg.textContent = 'Please type your full email address.'; return; }
-        btn.disabled = true; msg.className = 'msg'; msg.textContent = 'Sending…';
-        BIOS101.requestLink(email, next).then(function (r) {
-          msg.className = r.ok ? 'msg ok' : 'msg err';
-          msg.textContent = r.ok ? r.message : (r.error || 'Something went wrong. Try again.');
-        }).catch(function () {
-          msg.className = 'msg err'; msg.textContent = 'Could not reach the server. Check your connection and try again.';
-        }).then(function () { btn.disabled = false; });
-      });
-
-      document.getElementById('signout-btn').addEventListener('click', function () {
-        BIOS101.signOut().then(function () { show('signin'); });
-      });
-
-      if (BIOS101.getSession()) loadAccount(); else show('signin');
-    })();
-  </script>
+  start();
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
 </body>
 </html>

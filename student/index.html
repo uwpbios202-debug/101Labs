@@ -3,99 +3,241 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Start here | BIOS101 Labs</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="/101Labs/shared/entry.css">
+<meta name="robots" content="noindex, nofollow">
+<title>My Dashboard | BIOS101 Labs</title>
+<style>
+:root { --green: #014a27; --green-dd: #01311a; --gold: #FFD100; --ink: #16221b; --soft: #d4eadb; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; font: 400 16px/1.45 Inter, "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; color: #fff;
+  background: radial-gradient(1200px 500px at 80% -10%, #0a7a42 0%, transparent 60%) no-repeat, linear-gradient(160deg, var(--green), var(--green-dd)); }
+main { max-width: 1200px; margin: 0 auto; padding: 10px 12px 16px; }
+[hidden] { display: none !important; }
+h1, h2, h3, p, ul { margin: 0; }
+h1 { font-size: 1.5rem; line-height: 1.2; }
+h2 { font-size: 1.1rem; line-height: 1.3; color: var(--gold); }
+h3 { font-size: 1.1rem; line-height: 1.3; }
+a { color: var(--gold); }
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 14px; margin-bottom: 8px; }
+.link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-underline-offset: 3px; }
+.grid { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 760px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.card { display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 8px 12px; background: rgba(0, 0, 0, .3); border: 1px solid rgba(255, 255, 255, .18); border-radius: 12px; overflow-wrap: anywhere; }
+.card.next { border: 2px solid var(--gold); }
+.soft { color: var(--soft); font-size: .92rem; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 6px 16px; border: 1px solid rgba(255, 255, 255, .6); border-radius: 10px; background: none; color: #fff; font: inherit; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer; }
+.btn:hover { background: rgba(255, 255, 255, .14); }
+.btn.go { background: var(--gold); border-color: var(--gold); color: var(--ink); }
+.btn.go:hover { background: #ffdf4d; }
+.btn:disabled { opacity: .6; cursor: default; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.stages { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 8px; }
+.stages .btn { padding: 6px 4px; }
+.bar { height: 8px; margin: 4px 0; background: rgba(255, 255, 255, .2); border-radius: 4px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--gold); }
+.rows { list-style: none; padding: 0; }
+.rows li { padding: 6px 0; border-top: 1px solid rgba(255, 255, 255, .15); }
+.rows li:first-child { border-top: 0; padding-top: 0; }
+.rows .name { display: flex; justify-content: space-between; gap: 10px; font-weight: 600; }
+.rows .name span { flex: none; color: var(--gold); }
+.err { font-weight: 600; color: #ffd9c9; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 6px; }
+/* "What trips me up" is drawn by shared/bios101-insights.js: fit it to a dark card and a phone */
+#trips .ins-h { margin: 8px 0 2px; font-size: 1rem; color: #fff; }
+#trips .ins-h:first-child { display: none; }
+#trips .ins-row { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 28px; gap: 8px; margin: 6px 0; }
+#trips .ins-bar { min-width: 0; background: rgba(255, 255, 255, .2); }
+#trips .ins-bar span { background: var(--gold) !important; }
+#trips .ins-note { margin: 8px 0 0; padding: 8px 12px; color: var(--ink); }
+#trips table, #trips tbody { display: block; width: 100%; }
+#trips thead { display: none; }
+#trips tr { display: flex; flex-wrap: wrap; gap: 0 10px; padding: 6px 0; border-top: 1px solid rgba(255, 255, 255, .15); font-size: .92rem; }
+#trips td { padding: 0; }
+#trips td:nth-child(3) { font-weight: 600; }
+#trips td:last-child:not(:empty)::before { content: "I was: "; color: var(--soft); }
+</style>
 </head>
 <body>
 <main>
-  <p class="kicker">BIOS101 Labs · Students</p>
-  <h1>Start here</h1>
-  <p class="lede">Three steps, in order.</p>
+  <p id="wait" role="status">Opening your page…</p>
 
-  <section class="next" id="next" aria-live="polite"><p class="label">Your next step</p><h2>Loading…</h2></section>
-
-  <section class="card" aria-labelledby="s1">
-    <h2 id="s1"><span class="num">1</span>Metric Conversion <small>· used in every lab, learn it once</small></h2>
-    <div class="bar" aria-hidden="true"><i id="mbar" style="width:0"></i></div>
-    <div class="row" style="justify-content:space-between"><span class="muted" id="mcount"></span><a class="btn" href="/101Labs/metric/index.html">Open →</a></div>
+  <section class="card" id="trouble" role="alert" hidden>
+    <h2>Your page did not open</h2>
+    <p id="trouble-msg"></p>
+    <p>You are still signed in.</p>
+    <div class="row"><button type="button" class="btn go" id="trouble-again">Try again</button><a class="btn" href="/101Labs/index.html#labs">Go to the labs</a></div>
   </section>
 
-  <section class="card" aria-labelledby="s2">
-    <h2 id="s2"><span class="num">2</span>This week's lab</h2>
-    <ul class="rhythm">
-      <li><b>Pre-Lab</b> · before lab</li>
-      <li><b>In-Lab</b> · during lab</li>
-      <li><b>Post-Lab</b> · after lab</li>
-      <li><b>Optional</b> · extra practice</li>
-    </ul>
-    <ul class="labs" id="labs"><li class="muted">Loading the labs…</li></ul>
-    <details id="soon-box" hidden><summary>Labs still being built</summary><ul class="labs" id="soon"></ul></details>
-  </section>
+  <div id="dash" hidden>
+    <div class="top">
+      <h1 id="hello">My Dashboard</h1>
+      <a class="link" id="teach" href="/101Labs/instructor/index.html" hidden>Instructor page</a>
+    </div>
 
-  <section class="card" aria-labelledby="s3">
-    <h2 id="s3"><span class="num">3</span>Save your progress</h2>
-    <div class="row" style="justify-content:space-between"><span class="muted" id="who">Without signing in, practice is saved on this device only.</span>
-      <a class="btn" id="acct" href="/101Labs/account/index.html">Sign in</a></div>
-  </section>
+    <div class="grid">
+      <section class="card next" id="next" aria-live="polite"><h2>Your next step</h2><p>Loading…</p></section>
 
-  <details>
-    <summary>Learn how you learn (optional)</summary>
-    <div class="row" style="justify-content:space-between"><span class="muted">Short experiments on studying: spacing, recall and more.</span><a class="btn" href="/101Labs/bios101-learning/index.html">Open</a></div>
-  </details>
+      <section class="card" id="week"><h2>This week's lab</h2><p>Loading…</p></section>
 
-  <p class="foot">Instructor? <a href="/101Labs/instructor/index.html">Instructor page</a></p>
+      <section class="card">
+        <h2>My progress</h2>
+        <ul class="rows" id="progress"><li>Loading…</li></ul>
+      </section>
+
+      <section class="card">
+        <h2>What trips me up</h2>
+        <div id="trips">Loading…</div>
+      </section>
+
+      <section class="card">
+        <h2>My Grades</h2>
+        <p class="soft">Your lab scores, your grade so far, and a what-if planner.</p>
+        <div class="row"><a class="btn" href="/101Labs/student/my-grades.html">Open My Grades</a></div>
+      </section>
+      <section class="card">
+        <h2>Mock exams</h2>
+        <p class="soft">Timed practice. It never changes your grade.</p>
+        <div class="row"><a class="btn" href="/101Labs/student/exam.html">Open mock exams</a></div>
+      </section>
+      <section class="card">
+        <h2>Live slides</h2>
+        <p class="soft">Follow your instructor's slides in class.</p>
+        <div class="row"><a class="btn" href="/101Labs/student/live.html">Open live slides</a></div>
+      </section>
+      <section class="card">
+        <h2>Study sessions</h2>
+        <p class="soft">Pick the times you can come.</p>
+        <div class="row"><a class="btn" href="/101Labs/student/study.html">Pick a time</a></div>
+      </section>
+
+      <section class="card">
+        <h2>Sign out</h2>
+        <p class="soft" id="who"></p>
+        <p class="soft">On a shared computer? Sign out when you finish.</p>
+        <p class="err" id="out-msg" role="alert" hidden></p>
+        <div class="row"><button type="button" class="btn" id="out">Sign out</button><button type="button" class="btn" id="out-force" hidden>Sign out anyway</button></div>
+      </section>
+    </div>
+  </div>
 </main>
-<script src="/101Labs/shared/bios101-account.js"></script>
+<script src="/101Labs/shared/bios101-account.js?v=2"></script>
+<script src="/101Labs/shared/bios101-sync.js"></script>
 <script src="/101Labs/shared/bios101-mastery.js"></script>
 <script src="/101Labs/shared/metric-path.js"></script>
+<script src="/101Labs/shared/bios101-insights.js?v=2"></script>
 <script>
 (function () {
-  var BASE = '/101Labs/', MP = window.BIOS101MetricPath;
-  var SLOT = { prelab: ['Pre-Lab', 'prelab/prelab.html'], during_lab: ['In-Lab', 'during_lab/in-lab.html'], postlab: ['Post-Lab', 'postlab/postlab.html'], advanced: ['Optional', 'advanced/optional.html'] };
-  var enc = function (f) { return f.split('/').map(encodeURIComponent).join('/'); };
-  var esc = function (x) { return String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); };
-  function part(l, k) {
-    return typeof k === 'string' ? '<a href="' + BASE + enc(l.folder) + '/' + SLOT[k][1] + '">' + SLOT[k][0] + '</a>'
-                                 : '<a href="' + BASE + enc(k.href) + '">' + esc(k.label) + '</a>';
+  var BASE = '/101Labs/', MP = window.BIOS101MetricPath, INS = window.BIOS101Insights;
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
+  var enc = function (p) { return BASE + p.split('/').map(encodeURIComponent).join('/'); };
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var day = function (d) { return MON[d.getMonth()] + ' ' + d.getDate(); };
+
+  /* ---------- this week's lab (labs.json "week" is that lab's Monday) ---------- */
+  function pickLab(labs) {
+    var now = new Date(), list = labs.filter(function (l) { return /^\d{4}-\d\d-\d\d$/.test(l.week || ''); }).map(function (l) {
+      var p = l.week.split('-');
+      return { lab: l, from: new Date(+p[0], p[1] - 1, +p[2]), to: new Date(+p[0], p[1] - 1, +p[2] + 7) };
+    }).sort(function (a, b) { return a.from - b.from; });
+    var hit = list.filter(function (x) { return now < x.to; })[0];   // this week's lab, or the next one
+    if (hit) hit.now = now >= hit.from;
+    return hit || null;
   }
-  function labRow(l) {
-    return '<li><a class="t" href="' + BASE + enc(l.folder) + '/index.html">Lab ' + esc(l.n) + ': ' + esc(l.title) + '</a>' +
-      '<div class="parts">' + (l.links || []).map(function (k) { return part(l, k); }).join('') + '</div></li>';
+  // The same first pages the navbar opens
+  function stages(l) {
+    var HUB = { prelab: ['pre', 'Pre-Lab', 'prelab/prelab.html'], during_lab: ['in', 'In-Lab', 'during_lab/in-lab.html'], postlab: ['post', 'Post-Lab', 'postlab/postlab.html'], advanced: ['', 'Optional', 'advanced/optional.html'] };
+    return (l.links || []).map(function (k) {
+      var h = typeof k === 'string' ? HUB[k] : [/^in-lab$/i.test(k.label) ? 'in' : '', k.label, ''];
+      var first = ((l.stages || {})[h[0]] || [])[0];
+      return { name: h[1], href: enc(first ? first.href : typeof k === 'string' ? l.folder + '/' + h[2] : k.href) };
+    });
+  }
+  function drawWeek(pick) {
+    var all = '<a class="link" href="' + BASE + 'index.html#labs">See all labs</a>';
+    if (!pick) { $('week').innerHTML = '<h2>This week\'s lab</h2><p>No more labs this term.</p>' + all; return; }
+    var l = pick.lab;
+    $('week').innerHTML = '<h2>' + (pick.now ? 'This week\'s lab' : 'Your next lab') + '</h2>' +
+      (pick.now ? '' : '<p>No lab this week.</p>') +
+      '<h3>Lab ' + esc(l.n) + ': ' + esc(l.title) + '</h3><p class="soft">Week of ' + day(pick.from) + (l.status === 'ready' ? '' : ' · still being built') + '</p>' +
+      '<div class="stages">' + stages(l).map(function (s) { return '<a class="btn" href="' + s.href + '">' + esc(s.name) + '</a>'; }).join('') + '</div>' + all;
   }
 
-  function drawMetric() {
-    var req = MP.required, done = req.filter(MP.isDone).length, nx = MP.next(), box = document.getElementById('next');
-    document.getElementById('mbar').style.width = Math.round(100 * done / req.length) + '%';
-    document.getElementById('mcount').textContent = done + ' of ' + req.length + ' required steps done';
+  /* ---------- the one next step ---------- */
+  function drawNext(pick) {
+    var nx = MP.next(), t, what, href, go;
     if (nx && !nx.optional) {
-      var i = MP.steps.indexOf(nx) + 1;
-      box.innerHTML = '<p class="label">Your next step</p><h2>Metric Conversion · ' + i + '. ' + esc(nx.name) + '</h2><p>' + esc(nx.what) + '</p>' +
-        '<a class="go" href="' + nx.page + '">' + (done ? 'Continue' : 'Start') + ' →</a>';
-    } else {
-      box.innerHTML = '<p class="label">✓ Metric Conversion done</p><h2>Go to this week\'s lab</h2><p>Open its Pre-Lab before lab.</p>' +
-        '<a class="go" href="#s2">Pick your lab ↓</a>';
-    }
+      t = 'Metric Conversion: ' + nx.name; what = nx.what; href = nx.page; go = MP.required.some(MP.isDone) ? 'Continue' : 'Start';
+    } else if (pick) {
+      var s = stages(pick.lab)[0];
+      t = 'Lab ' + pick.lab.n + ': ' + (s ? s.name : pick.lab.title); what = 'Do this before your lab, the week of ' + day(pick.from) + '.';
+      href = s ? s.href : enc(pick.lab.folder + '/index.html'); go = 'Open';
+    } else { t = 'Practice any lab'; what = 'Pick one you want to review.'; href = BASE + 'index.html#labs'; go = 'See all labs'; }
+    $('next').innerHTML = '<h2>Your next step</h2><h3>' + esc(t) + '</h3><p>' + esc(what) + '</p><a class="btn go" href="' + esc(href) + '">' + go + ' →</a>';
   }
-  drawMetric();
-  addEventListener('pageshow', function (e) { if (e.persisted) drawMetric(); });
 
-  fetch(BASE + 'shared/labs.json').then(function (r) { return r.json(); }).then(function (labs) {
-    var course = labs.filter(function (l) { return l.n !== '0'; });
-    var ready = course.filter(function (l) { return l.status === 'ready'; }), soon = course.filter(function (l) { return l.status !== 'ready'; });
-    document.getElementById('labs').innerHTML = ready.map(labRow).join('');
-    if (soon.length) { document.getElementById('soon').innerHTML = soon.map(labRow).join(''); document.getElementById('soon-box').hidden = false; }
-  }).catch(function () { document.getElementById('labs').innerHTML = '<li><a class="t" href="' + BASE + 'index.html#labs">See all labs</a></li>'; });
-
-  if (window.BIOS101 && BIOS101.configured() && BIOS101.getSession()) {
-    var s = BIOS101.getSession();
-    document.getElementById('who').textContent = 'Signed in' + (s.name ? ' as ' + s.name : '') + '. Practice is saved to your account.';
-    document.getElementById('acct').textContent = 'My progress';
-    var jobs = [['metric-games', 'words'], ['traintrack', 'easy'], ['traintrack', 'medium']];
-    Promise.all(jobs.map(function (j) { return BIOS101Mastery.loadRemote(j[0], j[1]); })).then(drawMetric, function () {});
+  /* ---------- my progress ---------- */
+  function row(name, right, pct, note) {
+    return '<li><div class="name">' + esc(name) + '<span>' + esc(right) + '</span></div><div class="bar" aria-hidden="true"><i style="width:' + pct + '%"></i></div>' + (note ? '<p class="soft">' + esc(note) + '</p>' : '') + '</li>';
   }
+  function drawProgress(rows, mastery) {
+    var req = MP.required, done = req.filter(MP.isDone).length;
+    var h = row('Metric Conversion', done + ' of ' + req.length + ' steps', Math.round(100 * done / req.length));
+    rows.forEach(function (r) {
+      var m = mastery.filter(function (x) { return x.activity === r.activity && x.level === r.level; })[0];
+      h += row(INS.activityName(r.activity) + (r.level === 'words' ? '' : ' · ' + INS.levelName(r.level, r.activity)), m ? (m.mastered ? 'Mastered' : 'Not yet') : '',
+        Math.round(100 * r.correct / Math.max(1, r.attempts)), r.correct + ' of ' + r.attempts + ' right' + (r.last_at ? ' · last on ' + day(new Date(r.last_at)) : ''));
+    });
+    h += rows.length ? (mastery.length ? '<li class="soft">Mastered = 8 of your last 10 right, on 2 different days.</li>' : '') : '<li>No problems checked yet. They show up here after you practice.</li>';
+    $('progress').innerHTML = h;
+  }
+  // One part did not load: say why, and offer one button. The rest of the page still works.
+  function failed(el, tag, e) {
+    el.innerHTML = '<' + tag + '><p class="err">' + esc(e.message) + '</p><button type="button" class="btn" data-reload>Try again</button></' + tag + '>';
+  }
+
+  /* ---------- start ---------- */
+  function load() {
+    $('trouble').hidden = true; $('wait').hidden = false;
+    BIOS101.requireSignIn().then(function (me) {
+      $('wait').hidden = true; $('dash').hidden = false;
+      $('hello').textContent = 'Hi, ' + me.display_name;
+      $('who').textContent = 'Signed in as ' + me.email;
+      $('teach').hidden = !me.instructor;
+
+      var marks = Promise.all([['metric-games', 'words'], ['traintrack', 'easy'], ['traintrack', 'medium']].map(function (j) { return BIOS101Mastery.loadRemote(j[0], j[1]); }));
+      var labs = fetch(BASE + 'shared/labs.json').then(function (r) { return r.json(); }).then(function (list) { var p = pickLab(list); drawWeek(p); return p; })
+        .catch(function () { $('week').innerHTML = '<h2>This week\'s lab</h2><p>The list of labs did not load.</p><a class="link" href="' + BASE + 'index.html#labs">See all labs</a>'; return null; });
+      Promise.all([labs, marks]).then(function (a) { drawNext(a[0]); });
+
+      var errors = BIOS101.myErrors(), mastery = errors.then(function (d) { return (d && d.mastery) || []; }, function () { return []; });
+      Promise.all([BIOS101.progress(), mastery, marks]).then(function (a) { drawProgress(a[0] || [], a[1]); }).catch(function (e) { failed($('progress'), 'li', e); });
+      errors.then(function (d) { INS.renderStudent($('trips'), Object.assign({}, d, { mastery: [] })); }).catch(function (e) { failed($('trips'), 'div', e); });   // mastery is in My progress
+    }).catch(function (e) {
+      $('wait').hidden = true; $('trouble').hidden = false; $('trouble-msg').textContent = e.message;
+    });
+  }
+  $('trouble-again').onclick = load;
+  document.addEventListener('click', function (e) { if (e.target.closest('[data-reload]')) location.reload(); });
+
+  /* ---------- sign out ---------- */
+  function signOut(force) {
+    var b = $('out'), f = $('out-force');
+    b.disabled = f.disabled = true; b.textContent = 'Signing out…'; $('out-msg').hidden = true;
+    BIOS101.signOut({ force: force }).then(function () { location.replace(BASE + 'account/index.html'); }, function (e) {
+      $('out-msg').textContent = 'You are still signed in. Your work was not saved to your account: ' + e.message + ' If you sign out anyway, that work stays put away on this device until you sign in here again.';
+      $('out-msg').hidden = false; f.hidden = false; b.disabled = f.disabled = false; b.textContent = 'Try again';
+    });
+  }
+  $('out').onclick = function () { signOut(false); };
+  $('out-force').onclick = function () { signOut(true); };
+
+  // Never leave one student's page on screen after they sign out: Back button, or another tab.
+  var token = (BIOS101.getSession() || {}).token;
+  function check() { if ((BIOS101.getSession() || {}).token !== token) location.reload(); }
+  addEventListener('pageshow', function (e) { if (e.persisted) location.reload(); });
+  addEventListener('storage', check);
+
+  load();
 })();
 </script>
 <script src="/101Labs/shared/bios-nav.js"></script>

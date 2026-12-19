@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Class list | BIOS101 Labs</title>
+<style>
+:root { --green: #014a27; --green-dd: #01311a; --gold: #FFD100; --ink: #16221b; --soft: #d4eadb; --line: rgba(255, 255, 255, .18); }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; font: 400 16px/1.45 Inter, "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; color: #fff;
+  background: radial-gradient(1200px 500px at 80% -10%, #0a7a42 0%, transparent 60%) no-repeat, linear-gradient(160deg, var(--green), var(--green-dd)); }
+main { max-width: 1200px; margin: 0 auto; padding: 10px 12px 16px; }
+[hidden] { display: none !important; }
+h1, h2, h3, p, ul, ol { margin: 0; }
+h1 { font-size: 1.5rem; line-height: 1.2; }
+h2 { font-size: 1.1rem; line-height: 1.3; color: var(--gold); }
+h3 { font-size: 1rem; line-height: 1.3; }
+a { color: var(--gold); text-underline-offset: 3px; }
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 14px; margin-bottom: 8px; }
+.link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+.grid { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 760px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .wide { grid-column: 1 / -1; } }
+.card { display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 8px 14px; background: rgba(0, 0, 0, .3); border: 1px solid var(--line); border-radius: 12px; overflow-wrap: anywhere; }
+.card h1 a { display: inline-block; padding: 10px 0; }
+.soft { color: var(--soft); font-size: .92rem; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 6px 16px; border: 1px solid rgba(255, 255, 255, .6); border-radius: 10px; background: none; color: #fff; font: inherit; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer; }
+.btn:hover { background: rgba(255, 255, 255, .14); }
+.btn.go { background: var(--gold); border-color: var(--gold); color: var(--ink); }
+.btn.go:hover { background: #ffdf4d; }
+.btn:disabled { opacity: .6; cursor: default; }
+input:not([type=checkbox]):not([type=radio]), select { width: 100%; min-width: 0; min-height: 44px; padding: 6px 10px; border: 2px solid #fff; border-radius: 10px; background: #fff; color: var(--ink); font: inherit; }
+.err { font-weight: 600; color: #ffd9c9; }
+.good { font-weight: 600; color: var(--gold); }
+.ask { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border: 2px solid #ffb59a; border-radius: 10px; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 6px; }
+form { display: flex; flex-direction: column; gap: 8px; }
+label { font-weight: 600; }
+.fields { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
+.tick { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 400; cursor: pointer; }
+.tick input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--gold); }
+.ticks { display: grid; gap: 0 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); }
+details > summary { display: flex; align-items: center; min-height: 44px; font-weight: 600; cursor: pointer; list-style: none; }
+details > summary::before { content: "+"; flex: none; width: 20px; color: var(--gold); }
+details[open] > summary::before { content: "−"; }
+details > summary::-webkit-details-marker { display: none; }
+.people { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); list-style: none; padding: 0; }
+.people .btn { flex: 1 1 auto; padding: 6px 12px; }
+.people li > .row { margin-top: auto; }
+.tag { display: inline-block; padding: 0 8px; border-radius: 6px; background: var(--gold); color: var(--ink); font-size: .85rem; font-weight: 700; }
+.diff { display: grid; gap: 0 18px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); list-style: none; padding: 0; }
+.diff li { padding: 6px 0; border-top: 1px solid var(--line); }
+</style>
+</head>
+<body>
+<main>
+  <p id="wait" role="status">Opening the page…</p>
+  <section class="card" id="trouble" role="alert" hidden>
+    <h2>The page did not open</h2>
+    <p id="trouble-msg"></p>
+    <p>You are still signed in.</p>
+    <div class="row"><button type="button" class="btn go" id="trouble-again">Try again</button></div>
+  </section>
+  <div id="page" hidden>
+    <div class="top"><h1>Class list</h1><a class="link" href="/101Labs/instructor/index.html">← Instructor page</a></div>
+    <p id="look-only" class="soft" style="margin-bottom:8px" hidden>You can look at the list. Only the owner can change it.</p>
+    <p id="msg" role="status" style="margin-bottom:8px" hidden></p>
+
+    <div class="grid" id="tools" style="margin-bottom:8px" hidden>
+      <section class="card">
+        <h2 id="form-title" tabindex="-1">Add a person</h2>
+        <form id="form" novalidate>
+          <div class="fields">
+            <div><label for="f-name">Name</label><input id="f-name" maxlength="120" autocomplete="off"></div>
+            <div><label for="f-email">School email</label><input type="email" id="f-email" maxlength="254" autocomplete="off" autocapitalize="none" spellcheck="false"></div>
+            <div><label for="f-section">Section</label><input id="f-section" maxlength="120" autocomplete="off"></div>
+          </div>
+          <p class="soft" id="email-note" hidden>The email is the sign-in, so it cannot be changed. Wrong email? Remove this person and add them again.</p>
+          <div role="radiogroup" aria-label="Which pages can they open?" class="row" id="which" style="gap:0 18px">
+            <label class="tick"><input type="radio" name="which" value="all" checked>Every page</label>
+            <label class="tick"><input type="radio" name="which" value="some">Only some pages</label>
+          </div>
+          <p id="first" class="soft" role="status" hidden></p>
+          <div id="pages" hidden></div>
+          <p id="form-msg" role="alert" hidden></p>
+          <div class="row"><button type="submit" class="btn go" id="save">Add this person</button><button type="button" class="btn" id="cancel" hidden>Cancel</button></div>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Load a Canvas file</h2>
+        <p>Pick the CSV file. You see every change before it is saved.</p>
+        <p class="soft">The file stays on this computer. Only names, emails and sections are saved. Nobody is removed.</p>
+        <label for="file">CSV file</label>
+        <input type="file" id="file" accept=".csv,text/csv">
+        <div id="csv-msg" role="status" hidden></div>
+        <div id="cols" class="fields" hidden>
+          <div><label for="c-email">Email column</label><select id="c-email"></select></div>
+          <div><label for="c-name">Name column</label><select id="c-name"></select></div>
+          <div><label for="c-section">Section column</label><select id="c-section"></select></div>
+        </div>
+      </section>
+
+      <section class="card wide" id="preview" hidden>
+        <h2 id="pre-title" tabindex="-1">Check before you save</h2>
+        <div id="pre"></div>
+        <p id="pre-msg" role="alert" hidden></p>
+        <div class="row"><button type="button" class="btn go" id="pre-save"></button><button type="button" class="btn" id="pre-drop">Close this file</button></div>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2 id="count">The list</h2>
+      <div class="fields">
+        <div><label for="find">Find a name or email</label><input type="search" id="find" autocomplete="off"></div>
+        <div><label for="sec">Section</label><select id="sec"><option value="">All sections</option></select></div>
+      </div>
+      <p id="list-msg" role="status">Loading…</p>
+      <div class="row" id="list-again-row" hidden><button type="button" class="btn go" id="list-again">Try again</button></div>
+      <ul class="people" id="people"></ul>
+    </section>
+  </div>
+</main>
+<script src="/101Labs/shared/bios101-account.js?v=2"></script>
+<script src="/101Labs/shared/metric-path.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
+  var SIGNIN = '/101Labs/account/index.html';
+  var ENDED = 'Your sign-in has ended. <a href="' + SIGNIN + '" target="_blank" rel="noopener">Sign in again in a new tab</a>, then come back here. Nothing on this page is lost.';
+  // Every database call. fail(html) gets the reason in plain words; what is typed stays on the page.
+  function ask(fn, args, done, fail) {
+    BIOS101.call(fn, args).then(function (d) { if (d === null) fail(ENDED); else done(d); }, function (e) {
+      if (!/^(Instructor|Owner) only\.$/.test(e.message)) { fail(/sign-in has ended/i.test(e.message) ? ENDED : esc(e.message), e); return; }
+      BIOS101.me().then(function (m) { fail(m ? (/^Owner/.test(e.message) ? 'Only the owner can change this.' : 'This page is for instructors.') : ENDED); }, function (x) { fail(esc(x.message)); });
+    });
+  }
+  function say(el, html, kind) { el.className = kind === undefined ? 'soft' : kind; el.innerHTML = html; el.hidden = !html; }
+  // Opens the page for instructors only. Server trouble: say so, and offer to try again.
+  function openPage(start) {
+    $('trouble').hidden = true; $('wait').hidden = false;
+    $('trouble-again').onclick = function () { openPage(start); };
+    BIOS101.requireInstructor().then(function (m) {
+      var mail = m.email, leave = function () { $('page').hidden = true; location.reload(); };
+      $('wait').hidden = true; $('page').hidden = false;
+      // Names must not stay on screen after signing out: Back button, or another tab.
+      addEventListener('pageshow', function (e) { if (e.persisted) leave(); });
+      addEventListener('storage', function () { var s = BIOS101.getSession(); if (!s || s.email !== mail) leave(); });
+      start(m);
+    }, function (e) { $('wait').hidden = true; $('trouble').hidden = false; $('trouble-msg').textContent = e.message; });
+  }
+  var owner = false, loaded = false, people = [], asking = '', NONE = '(no section)';
+  function find(mail) { return people.filter(function (p) { return p.email === mail; })[0]; }
+  function setPeople(d) { people = d.people; loaded = true; asking = ''; drawList(); if (file) preview(); }
+
+  /* ---------- the list ---------- */
+  function loadList() {
+    $('list-again-row').hidden = true; say($('list-msg'), 'Loading…');
+    ask('bios101_class_list', {}, setPeople, function (why) { say($('list-msg'), why, 'err'); $('list-again-row').hidden = false; });
+  }
+  $('list-again').onclick = loadList;
+  function drawList() {
+    if (!loaded) return;
+    var sel = $('sec'), was = sel.value, sections = [];
+    people.forEach(function (p) { var s = p.section || NONE; if (sections.indexOf(s) < 0) sections.push(s); });
+    sel.length = 1; sections.sort().forEach(function (s) { sel.add(new Option(s, s)); });
+    sel.value = sections.indexOf(was) < 0 ? '' : was;
+    var students = people.filter(function (p) { return !p.instructor; }).length, staff = people.length - students;
+    $('count').textContent = students + (students === 1 ? ' student' : ' students') + ', ' + staff + (staff === 1 ? ' instructor' : ' instructors');
+    var q = $('find').value.trim().toLowerCase(), s = sel.value;
+    var list = people.filter(function (p) { return (!s || (p.section || NONE) === s) && (!q || (p.name + ' ' + p.email).toLowerCase().indexOf(q) >= 0); });
+    say($('list-msg'), list.length ? '' : 'Nobody matches. Clear the search to see everyone.');
+    $('people').innerHTML = list.map(function (p) {
+      var n = (p.allowed_pages || []).length, tag = p.owner ? 'Owner' : p.instructor ? 'Instructor' : n ? (n === 1 ? '1 page only' : n + ' pages only') : '';
+      var h = '<li class="card" data-mail="' + esc(p.email) + '"><h3>' + esc(p.name) + (tag ? ' <span class="tag">' + tag + '</span>' : '') + '</h3><p class="soft">' + esc(p.email) + (p.section ? '<br>Section: ' + esc(p.section) : '') + '</p>';
+      if (asking === p.email) return h + '<div class="ask"><p><b>Remove ' + esc(p.name) + '?</b></p><p>Their sign-in stops now. Their work is kept.' + (p.instructor ? ' They also stop being an instructor.' : '') + '</p><p class="err" role="alert" data-msg hidden></p>' +
+        '<div class="row"><button type="button" class="btn go" data-do="keep">Keep</button><button type="button" class="btn" data-do="remove">Yes, remove</button></div></div></li>';
+      var b = (p.instructor ? '' : '<button type="button" class="btn" data-do="view" aria-label="View as ' + esc(p.name) + '">View as</button>') +
+        (owner ? '<button type="button" class="btn" data-do="edit" aria-label="Edit ' + esc(p.name) + '">Edit</button>' + (p.owner ? '' : '<button type="button" class="btn" data-do="ask" aria-label="Remove ' + esc(p.name) + '">Remove</button>') : '');
+      return h + (b ? '<div class="row">' + b + '</div>' : '') + '</li>';
+    }).join('');
+  }
+  $('find').oninput = $('sec').onchange = drawList;
+  function focusIn(mail, what) { [].forEach.call(document.querySelectorAll('#people li'), function (li) { if (li.dataset.mail === mail) { var b = li.querySelector('[data-do="' + what + '"]'); if (b) b.focus(); } }); }
+  $('people').onclick = function (ev) {
+    var b = ev.target.closest('[data-do]'); if (!b) return;
+    var li = b.closest('li'), mail = li.dataset.mail, p = find(mail), act = b.dataset.do;
+    if (act === 'view') { try { sessionStorage.setItem('bios101.viewas', mail); } catch (e) { /* pick them by hand */ } location.href = '/101Labs/account/instructor.html#student'; }
+    if (act === 'edit') edit(p);
+    if (act === 'ask') { asking = mail; drawList(); focusIn(mail, 'keep'); }
+    if (act === 'keep') { asking = ''; drawList(); focusIn(mail, 'ask'); }
+    if (act === 'remove') {
+      b.disabled = true;
+      ask('bios101_class_remove', { p_email: mail }, function (d) {
+        if (editing === mail) clearForm();
+        setPeople(d); say($('list-msg'), esc(p.name) + ' is removed. Their work is kept. To bring them back, add the same email.', 'good'); $('count').scrollIntoView({ block: 'center' });
+      }, function (why) { b.disabled = false; say(li.querySelector('[data-msg]'), 'Not removed. ' + why, 'err'); });
+    }
+  };
+
+  /* ---------- add or change one person ---------- */
+  var editing = '', clean = '', groups = [];
+  function formNow() { return JSON.stringify([$('f-name').value, $('f-email').value, $('f-section').value, pagesNow()]); }
+  function pagesNow() {   // null = every page
+    if (!document.querySelector('[name=which][value=some]').checked) return null;
+    var out = []; [].forEach.call(document.querySelectorAll('#pages input:checked'), function (c) { JSON.parse(c.value).forEach(function (p) { if (out.indexOf(p) < 0) out.push(p); }); });
+    return out;
+  }
+  function fill(p) {
+    editing = p ? p.email : '';
+    $('form-title').textContent = p ? 'Change ' + p.name : 'Add a person'; $('save').textContent = p ? 'Save the change' : 'Add this person';
+    $('f-name').value = p ? p.name : ''; $('f-email').value = editing; $('f-section').value = p && p.section || '';
+    $('f-email').readOnly = !!p; $('email-note').hidden = !p; $('cancel').hidden = !p; $('which').hidden = !!(p && p.instructor);
+    var on = p && p.allowed_pages || []; document.querySelector('[name=which][value=' + (on.length ? 'some' : 'all') + ']').checked = true;
+    drawPages(on); showFirst(); say($('form-msg'), ''); clean = formNow();
+  }
+  function clearForm() { fill(null); }
+  function edit(p) {
+    $('form-title').scrollIntoView({ block: 'center' });
+    if (formNow() !== clean) { say($('form-msg'), 'Save or cancel this first. Then tap Edit again.', 'err'); $('cancel').hidden = false; return; }
+    fill(p); $('form-title').focus({ preventScroll: true });
+  }
+  $('cancel').onclick = clearForm;
+  // The first ticked page is the one they see after they sign in.
+  function showFirst() {
+    var on = pagesNow(), c = document.querySelector('#pages input:checked');
+    $('pages').hidden = on === null;
+    say($('first'), on === null ? '' : on.length ? 'After sign-in they land on: <b>' + esc(c.parentNode.textContent) + '</b> (the first tick).' : 'After sign-in they land on the first page you tick.');
+  }
+  // A page that only sends people on, or is not built yet, would send them away from every page: not as the first one.
+  function checkFirst(page) {
+    return fetch(page).then(function (r) { return !r.ok ? 'is not built yet' : r.text().then(function (t) { return /http-equiv=["']?refresh/i.test(t) ? 'only sends people on to another page' : ''; }); }, function () { return ''; });
+  }
+  $('which').onchange = $('pages').onchange = showFirst;
+  $('form').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var name = $('f-name').value.trim(), mail = $('f-email').value.trim().toLowerCase(), pages = pagesNow(), isNew = !editing, old = find(mail);
+    if (!name) { say($('form-msg'), 'Type a name.', 'err'); $('f-name').focus(); return; }
+    if (!EMAIL.test(mail)) { say($('form-msg'), 'Type the full email address, such as ada@example.edu.', 'err'); $('f-email').focus(); return; }
+    if (pages && !pages.length) { say($('form-msg'), 'Tick at least one page, or pick Every page.', 'err'); return; }
+    if (isNew && old) { say($('form-msg'), esc(old.name) + ' already has that email. Find them below and tap Edit.', 'err'); return; }
+    $('save').disabled = true; say($('form-msg'), 'Saving…');
+    var sent = formNow(), section = $('f-section').value;
+    (pages ? checkFirst(pages[0]) : Promise.resolve('')).then(function (bad) {
+    if (bad) { $('save').disabled = false; say($('form-msg'), 'Not saved. Their first page ' + bad + '. Tick a page that comes before it, such as My Dashboard.', 'err'); return; }
+    ask('bios101_class_save', { p_email: mail, p_name: name, p_section: section, p_pages: pages, p_new: isNew }, function (d) {
+      $('save').disabled = false;
+      if (formNow() === sent) clearForm(); else say($('form-msg'), '');   // typed more while it was saving: keep it
+      setPeople(d); say($('msg'), esc(name) + (isNew ? ' is added. They can sign in now.' : ' is saved.'), 'good'); $('msg').scrollIntoView({ block: 'center' });
+    }, function (why) { $('save').disabled = false; say($('form-msg'), 'Not saved. What you typed is still here. ' + why, 'err'); });
+    });
+  });
+
+  // Pages to tick. One tick can stand for several pages (a step and the pages inside it).
+  function drawPages(on) {
+    var known = []; groups.forEach(function (g) { g.items.forEach(function (x) { known = known.concat(x.paths); }); });
+    var extra = on.filter(function (p) { return known.indexOf(p) < 0; });
+    var list = groups.concat(extra.length ? [{ name: 'Other pages', items: extra.map(function (p) { return { name: p.replace('/101Labs/', ''), paths: [p] }; }) }] : []);
+    $('pages').innerHTML = (groups.length ? '' : '<p class="err">The list of labs did not load. Reload the page to pick pages.</p>') + list.map(function (g) {
+      var n = g.items.filter(function (x) { return on.indexOf(x.paths[0]) >= 0; }).length;
+      return '<details' + (n ? ' open' : '') + '><summary>' + esc(g.name) + '</summary><div class="ticks">' + g.items.map(function (x) {
+        return '<label class="tick"><input type="checkbox" value="' + esc(JSON.stringify(x.paths)) + '"' + (on.indexOf(x.paths[0]) >= 0 ? ' checked' : '') + '>' + esc(x.name) + '</label>';
+      }).join('') + '</div></details>';
+    }).join('');
+  }
+  function loadPages() {
+    var B = '/101Labs/', SLOT = { prelab: ['Pre-Lab', 'prelab/prelab.html'], during_lab: ['In-Lab', 'during_lab/in-lab.html'], postlab: ['Post-Lab', 'postlab/postlab.html'], advanced: ['Optional', 'advanced/optional.html'] };
+    return fetch(B + 'shared/labs.json').then(function (r) { return r.json(); }).then(function (labs) {
+      var metric = [B + 'metric/index.html'];
+      BIOS101MetricPath.steps.forEach(function (s) { var p = s.page.split('?')[0]; if (metric.indexOf(p) < 0) metric.push(p); });
+      metric.push(B + '01_Science_of_Biology/prelab/OnPaper.html');
+      var out = [{ name: 'Student pages', items: [['My Dashboard', 'index'], ['My Grades', 'my-grades'], ['Mock exams', 'exam'], ['Live slides', 'live'], ['Study sessions', 'study']].map(function (x) { return { name: x[0], paths: [B + 'student/' + x[1] + '.html'] }; }) },
+        { name: 'Metric Conversion', items: [{ name: 'All metric pages', paths: metric }] }];
+      labs.filter(function (l) { return l.n !== '0'; }).forEach(function (l) {
+        var items = [{ name: 'Lab ' + l.n + ' front page', paths: [B + l.folder + '/index.html'] }];
+        function add(name, paths) { paths = paths.map(function (p) { return B + p.split('?')[0]; }); if (metric.indexOf(paths[0]) < 0 && !items.some(function (x) { return x.paths[0] === paths[0]; })) items.push({ name: name, paths: paths }); }
+        (l.links || []).forEach(function (k) {   // a stage with its own steps has a front page that only sends people on: leave it out
+          var st = { prelab: 'pre', during_lab: 'in', postlab: 'post' }[k] || (/^in-lab$/i.test(k.label) ? 'in' : '');
+          if (((l.stages || {})[st] || []).length) return;
+          if (typeof k === 'string') add(SLOT[k][0] + ' page', [l.folder + '/' + SLOT[k][1]]); else add(k.label + ' page', [k.href]);
+        });
+        ['pre', 'in', 'post'].forEach(function (st) { ((l.stages || {})[st] || []).forEach(function (t) { add(t.label, [t.href].concat((t.match || []).filter(function (m) { return /\.html$/.test(m) && m !== t.href; }))); }); });
+        out.push({ name: 'Lab ' + l.n + ': ' + l.title, items: items });
+      });
+      groups = out;
+    }).catch(function () { groups = []; });
+  }
+
+  /* ---------- Canvas CSV: read here, never uploaded ---------- */
+  var EMAIL = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/, file = null, ready = null;   // file = { head, rows: [{ line, cells }] }
+  function parse(t) {   // quotes, commas and line breaks inside quotes
+    var rows = [], row = [], cell = '', q = false, i = 0, c;
+    for (; i < t.length; i++) {
+      c = t[i];
+      if (q) { if (c !== '"') cell += c; else if (t[i + 1] === '"') { cell += '"'; i++; } else q = false; }
+      else if (c === '"' && cell.trim() === '') { q = true; cell = ''; }
+      else if (c === ',') { row.push(cell); cell = ''; }
+      else if (c === '\n' || c === '\r') { if (c === '\r' && t[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+      else cell += c;
+    }
+    if (cell || row.length) { row.push(cell); rows.push(row); }
+    if (q) throw new Error('A quote mark in the file is never closed. Download the file from Canvas again.');
+    return rows;
+  }
+  function read(buf) {
+    var b = new Uint8Array(buf), t;
+    if (b[0] === 0x50 && b[1] === 0x4B) throw new Error('This is an Excel file. In Excel, pick Save As, then CSV. Load that file.');
+    try { t = new TextDecoder('utf-8', { fatal: true }).decode(b); } catch (e) { t = new TextDecoder('windows-1252').decode(b); }   // Excel's older CSV
+    var rows = parse(t.replace(/^\ufeff/, '')).map(function (cells, i) { return { line: i + 1, cells: cells.map(function (x) { return x.trim(); }) }; })
+      .filter(function (r) { return r.cells.some(Boolean); });
+    if (!rows.length) throw new Error('The file is empty.');
+    var head = rows.shift().cells;
+    if (head.length < 2) throw new Error('This does not look like a CSV file with columns. Download it from Canvas again.');
+    if (!rows.length) throw new Error('The file has column names but no people.');
+    return { head: head, rows: rows };
+  }
+  function setCols() {   // finds the columns by name; returns how many columns hold emails
+    var H = file.head.map(function (h) { return h.toLowerCase().replace(/[\s_-]+/g, ' '); });
+    var by = function (names, good) { for (var i = 0; i < names.length; i++) for (var j = 0; j < H.length; j++) if (H[j] === names[i] && (!good || good[j])) return j; return -1; };
+    var has = file.head.map(function (h, j) { return file.rows.some(function (r) { return EMAIL.test(r.cells[j] || ''); }); });
+    var withMail = has.map(function (x, j) { return x ? j : -1; }).filter(function (j) { return j >= 0; });
+    var mail = by(['email', 'e mail', 'email address', 'e mail address', 'student email', 'school email', 'sis login id', 'login id', 'sis user id'], has);
+    if (mail < 0 && withMail.length === 1) mail = withMail[0];
+    var first = by(['first name', 'first', 'given name']), last = by(['last name', 'last', 'surname', 'family name']), name = by(['student', 'student name', 'name', 'full name', 'display name', 'sortable name']);
+    var sec = by(['section', 'sections', 'section name', 'course section']), both = first >= 0 && last >= 0 ? first + '+' + last : '';
+    var opts = function (sel, none, list, pick) { sel.length = 0; sel.add(new Option(none, '')); list.forEach(function (x) { sel.add(new Option(x[0], x[1])); }); sel.value = pick; };
+    var all = file.head.map(function (h, j) { return [h || 'Column ' + (j + 1), j]; });
+    opts($('c-email'), 'Pick one', all.filter(function (x) { return has[x[1]]; }), mail < 0 ? '' : mail);
+    opts($('c-name'), 'Pick one', (both ? [[file.head[first] + ' + ' + file.head[last], both]] : []).concat(all), name >= 0 ? name : both);
+    opts($('c-section'), 'None (sections stay as they are)', all, sec < 0 ? '' : sec);
+    return withMail.length;
+  }
+  function person(text) {   // "Lee, Ada" -> "Ada Lee"; "King, Martin, Jr." -> "Martin King, Jr."
+    var p = text.split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+    if (p.length < 2) return p[0] || '';
+    if (p.length > 2 && /^(jr|sr|ii|iii|iv)\.?$/i.test(p[p.length - 1])) return p[1] + ' ' + p[0] + ', ' + p[p.length - 1];
+    return p[p.length - 1] + ' ' + p.slice(0, -1).join(', ');
+  }
+  function compare() {
+    var cm = $('c-email').value, cn = $('c-name').value, cs = $('c-section').value, two = cn.indexOf('+') > 0, seen = new Map(), out = { add: [], change: [], same: 0, skip: [], missing: [] };
+    var squash = function (x) { return x.replace(/\s+/g, ' ').trim(); };
+    file.rows.forEach(function (r) {
+      var get = function (j) { return squash(r.cells[j] || ''); }, raw = two ? squash(cn.split('+').map(get).join(' ')) : get(cn);
+      var mail = get(cm).toLowerCase(), name = two ? raw : person(raw), section = cs === '' ? '' : get(cs);
+      var skip = function (why) { out.skip.push({ line: r.line, name: raw || mail || '(no name)', why: why }); };
+      if (r.cells.some(function (x) { return /^points possible$/i.test(x); })) return skip('This is Canvas\'s points row, not a person.');
+      if (/^(student, test|test student)$/i.test(raw)) return skip('This is Canvas\'s test student.');
+      if (!mail) return skip('No email in this row.');
+      if (!EMAIL.test(mail) || mail.length > 254) return skip('"' + mail + '" is not a full email address.');
+      if (!name) return skip('No name in this row.');
+      if (name.length > 120 || section.length > 120) return skip('The name or section is too long.');
+      if (seen.has(mail)) return skip('Same email as row ' + seen.get(mail) + '.');
+      seen.set(mail, r.line);
+      var old = find(mail), row = { email: mail, name: name, section: section };
+      if (!old) out.add.push(row);
+      else if (old.instructor) skip('An instructor. Left alone.');
+      else {
+        var diff = []; if (old.name !== name) diff.push('Name: ' + old.name + ' → ' + name);
+        if (section && (old.section || '') !== section) diff.push('Section: ' + (old.section || 'none') + ' → ' + section);
+        if (diff.length) { row.diff = diff; out.change.push(row); } else out.same++;
+      }
+    });
+    out.missing = people.filter(function (p) { return !p.instructor && !seen.has(p.email); });
+    return out;
+  }
+  function preview() {
+    ready = null;
+    if (!loaded) { $('preview').hidden = true; say($('csv-msg'), 'The class list below has not loaded yet. Tap Try again there. Your file is kept.', 'err'); return; }
+    if ($('c-email').value === '' || $('c-name').value === '') {
+      $('preview').hidden = true;
+      say($('csv-msg'), $('c-email').value === '' ? 'More than one column has emails. Pick the email column.' : 'No column is named Student or Name. Pick the name column.', 'err'); return;
+    }
+    say($('csv-msg'), 'Check the changes, then save.', 'good');
+    var d = ready = compare(), n = d.add.length + d.change.length;
+    var part = function (title, list, fn, shut) { return list.length ? '<details' + (shut ? '' : ' open') + '><summary>' + title + ': ' + list.length + '</summary><ul class="diff">' + list.map(function (x) { return '<li>' + fn(x) + '</li>'; }).join('') + '</ul></details>' : '<p style="padding:6px 0">' + title + ': 0</p>'; };
+    $('pre').innerHTML = part('New', d.add, function (x) { return '<b>' + esc(x.name) + '</b><br>' + esc(x.email) + (x.section ? '<br>Section: ' + esc(x.section) : ''); }) +
+      part('Changed', d.change, function (x) { return '<b>' + esc(x.email) + '</b><br>' + x.diff.map(esc).join('<br>'); }) +
+      part('Skipped', d.skip, function (x) { return '<b>Row ' + x.line + ': ' + esc(x.name) + '</b><br>' + esc(x.why); }) +
+      '<p style="padding:6px 0">Already right: ' + d.same + '</p>' +
+      (d.missing.length ? part('On the list but not in this file (they stay)', d.missing, function (x) { return esc(x.name) + '<br>' + esc(x.email); }, true) : '');
+    $('pre-save').hidden = !n; $('pre-save').textContent = 'Save ' + [d.add.length ? d.add.length + ' new' : '', d.change.length ? d.change.length + ' changed' : ''].filter(Boolean).join(' and ');
+    say($('pre-msg'), n ? '' : 'Nothing to save from this file.'); $('preview').hidden = false;
+  }
+  function dropFile() { file = ready = null; $('file').value = ''; $('preview').hidden = $('cols').hidden = true; say($('csv-msg'), ''); }
+  $('file').onchange = function () {
+    var f = $('file').files[0]; file = ready = null; $('preview').hidden = $('cols').hidden = true; say($('msg'), ''); say($('csv-msg'), ''); if (!f) return;
+    if (f.size > 5e6) { say($('csv-msg'), 'This file is too big for a class list (5 MB at most).', 'err'); return; }
+    f.arrayBuffer().then(function (b) {
+      if ($('file').files[0] !== f) return;
+      file = read(b);
+      if (!setCols()) {
+        var head = file.head.filter(Boolean); file = null;
+        say($('csv-msg'), '<p><b>This file has no emails, so nothing was loaded.</b></p><p>Students sign in with their email. Canvas often leaves it out.</p>' +
+          '<p>What to do:</p><ol style="padding-left:22px"><li>Open the file in Excel.</li><li>Add a column named Email.</li><li>Fill in the school emails.</li><li>Save as CSV. Load it here again.</li></ol>' +
+          '<p class="soft" style="margin-top:6px">Columns found: ' + esc(head.slice(0, 8).join(', ')) + (head.length > 8 ? ', and more' : '') + '</p>', 'err'); return;
+      }
+      $('cols').hidden = false; preview(); if (ready) { $('preview').scrollIntoView({ block: 'start' }); scrollBy(0, -60); $('pre-title').focus({ preventScroll: true }); }
+    }).catch(function (e) { if ($('file').files[0] === f) { file = null; say($('csv-msg'), esc(e.message), 'err'); } });
+  };
+  $('c-email').onchange = $('c-name').onchange = $('c-section').onchange = preview;
+  $('pre-drop').onclick = dropFile;
+  $('pre-save').onclick = function () {
+    var b = $('pre-save'), lock = function (x) { b.disabled = $('file').disabled = $('pre-drop').disabled = $('c-email').disabled = $('c-name').disabled = $('c-section').disabled = x; };
+    var rows = ready.add.concat(ready.change).map(function (x) { return { email: x.email, name: x.name, section: x.section }; });
+    lock(true); say($('pre-msg'), 'Saving…');
+    ask('bios101_class_import', { p_rows: rows }, function (d) {
+      lock(false); dropFile(); setPeople(d);
+      say($('msg'), 'Saved: ' + d.added + ' new and ' + d.changed + ' changed.', 'good'); scrollTo(0, 0);
+    }, function (why) { lock(false); say($('pre-msg'), 'Not saved. Your file is still here. Tap Save to try again. ' + why, 'err'); });
+  };
+
+  addEventListener('beforeunload', function (e) { if (owner && (formNow() !== clean || (ready && ready.add.length + ready.change.length))) e.preventDefault(); });
+
+  openPage(function (m) {
+    owner = m.owner; $('tools').hidden = !owner; $('look-only').hidden = owner;
+    if (owner) {
+      clearForm();
+      loadPages().then(function () { if (formNow() === clean) fill(editing ? find(editing) : null); else { drawPages(pagesNow() || []); showFirst(); } });   // typing already started: keep it
+    }
+    loadList();
+  });
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>

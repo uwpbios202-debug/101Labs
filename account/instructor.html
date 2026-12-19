@@ -1,77 +1,289 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="robots" content="noindex, nofollow">
-  <title>BIOS101 Labs | Instructor view</title>
-  <style>
-    body { margin: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f7f9; color: #212721; }
-    header { background: #016836; border-bottom: 3px solid #FFD100; color: #fff; padding: 10px 16px; display: flex; align-items: center; gap: 16px; }
-    header a { color: #fff; font-weight: 700; text-decoration: none; letter-spacing: .5px; }
-    main { max-width: 1100px; margin: 28px auto; padding: 0 16px; }
-    .card { background: #fff; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,.08); padding: 22px 24px; margin-bottom: 20px; }
-    h1 { margin: 0 0 6px; font-size: 1.6em; color: #2c3e50; }
-    p { line-height: 1.5; }
-    table { width: 100%; border-collapse: collapse; font-size: .95em; }
-    th, td { border-bottom: 1px solid #e3e3e3; padding: 8px 6px; text-align: left; }
-    th { background: #f2f2f2; }
-    .muted { color: #666; font-size: .9em; }
-    .hidden { display: none; }
-    .tools { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 10px 0 4px; }
-    select, button { font: inherit; padding: 8px 12px; border-radius: 6px; border: 2px solid #bdc3c7; background: #fff; }
-    button { background: #016836; border-color: #016836; color: #fff; font-weight: 600; cursor: pointer; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Class view | BIOS101 Labs</title>
+<style>
+:root { --green: #014a27; --green-dd: #01311a; --gold: #FFD100; --ink: #16221b; --soft: #d4eadb; --line: rgba(255, 255, 255, .18); }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; font: 400 16px/1.45 Inter, "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; color: #fff;
+  background: radial-gradient(1200px 500px at 80% -10%, #0a7a42 0%, transparent 60%) no-repeat, linear-gradient(160deg, var(--green), var(--green-dd)); }
+main { max-width: 1200px; margin: 0 auto; padding: 10px 12px 16px; }
+[hidden] { display: none !important; }
+h1, h2, h3, p, ul, ol { margin: 0; }
+h1 { font-size: 1.5rem; line-height: 1.2; }
+h2 { font-size: 1.1rem; line-height: 1.3; color: var(--gold); }
+h3 { font-size: 1rem; line-height: 1.3; }
+a { color: var(--gold); text-underline-offset: 3px; }
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 14px; margin-bottom: 8px; }
+.link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+.grid { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 760px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .wide { grid-column: 1 / -1; } }
+.card { display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 8px 14px; background: rgba(0, 0, 0, .3); border: 1px solid var(--line); border-radius: 12px; overflow-wrap: anywhere; }
+.card h1 a { display: inline-block; padding: 10px 0; }
+.soft { color: var(--soft); font-size: .92rem; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 6px 16px; border: 1px solid rgba(255, 255, 255, .6); border-radius: 10px; background: none; color: #fff; font: inherit; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer; }
+.btn:hover { background: rgba(255, 255, 255, .14); }
+.btn.go { background: var(--gold); border-color: var(--gold); color: var(--ink); }
+.btn.go:hover { background: #ffdf4d; }
+.btn:disabled { opacity: .6; cursor: default; }
+input:not([type=checkbox]):not([type=radio]), select { width: 100%; min-width: 0; min-height: 44px; padding: 6px 10px; border: 2px solid #fff; border-radius: 10px; background: #fff; color: var(--ink); font: inherit; }
+.err { font-weight: 600; color: #ffd9c9; }
+.good { font-weight: 600; color: var(--gold); }
+.ask { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border: 2px solid #ffb59a; border-radius: 10px; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 6px; }
+.tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+.tabs .btn { padding: 6px 4px; }
+.tabs .btn[aria-current] { background: var(--gold); border-color: var(--gold); color: var(--ink); }
+.bar { height: 8px; margin: 4px 0; background: rgba(255, 255, 255, .2); border-radius: 4px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--gold); }
+.rows { list-style: none; padding: 0; }
+.rows li { padding: 6px 0; border-top: 1px solid var(--line); }
+.rows li:first-child { border-top: 0; padding-top: 0; }
+.rows .name { display: flex; justify-content: space-between; gap: 10px; font-weight: 600; }
+.rows .name span { flex: none; color: var(--gold); }
+.seen { border: 2px solid var(--gold); }
+details > summary { display: flex; align-items: center; min-height: 44px; font-weight: 600; cursor: pointer; }
+.work { margin: 0; padding-left: 12px; border-left: 2px solid var(--line); list-style: none; }
+.work img { display: block; max-width: 100%; background: #fff; border-radius: 8px; }
+.work b { color: var(--soft); font-weight: 600; }
+/* drawn by shared/bios101-insights.js: fit it to a dark card and a phone */
+.ins .muted, .ins [style*="color:#555"] { color: var(--soft) !important; }
+.ins .ins-h { margin: 10px 0 2px; font-size: 1rem; color: var(--gold); }
+.ins .ins-h:first-child { margin-top: 0; }
+#trips .ins-h:first-child { display: none; }
+.ins .ins-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0; }
+.ins .ins-stat { padding: 8px 10px; background: rgba(255, 255, 255, .08); border-color: var(--line); font-size: .9rem; overflow-wrap: normal; }
+.ins .ins-stat b { color: var(--gold); }
+.ins .ins-row { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.6fr) auto; gap: 8px; margin: 6px 0; }
+.ins .ins-bar { min-width: 0; background: rgba(255, 255, 255, .2); }
+.ins .ins-bar span { background: var(--gold) !important; }
+.ins .ins-note { margin: 8px 0 0; padding: 8px 12px; color: var(--ink); }
+.ins table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.ins th, .ins td { padding: 6px 8px 6px 0; border-top: 1px solid var(--line); text-align: left; vertical-align: top; }
+.ins th { color: var(--soft); }
+@media (max-width: 759px) {
+  .ins table, .ins tbody { display: block; }
+  .ins thead { display: none; }
+  .ins tr { display: flex; flex-wrap: wrap; gap: 0 12px; padding: 6px 0; border-top: 1px solid var(--line); }
+  .ins td { padding: 0; border: 0; }
+  .ins td:empty { display: none; }
+  #out td:nth-child(1) { font-weight: 600; }
+  #out td:nth-child(2)::before { content: "Section "; }
+  #out td:nth-child(5)::before { content: "Days: "; }
+  #out td:nth-child(6)::before { content: "Slip: "; }
+  #out td:nth-child(7)::before { content: "Last: "; }
+  #trips td:nth-child(5)::before { content: "I was: "; }
+}
+</style>
 </head>
 <body>
-  <header><a href="../index.html">BIOS101</a><span>Instructor view</span><span style="margin-left:auto"><a href="index.html" style="font-weight:400">My account</a></span></header>
-  <main>
-    <div class="card hidden" id="gate"><h1>Instructor view</h1><p id="gate-msg">Checking your sign-in&hellip;</p></div>
-    <div class="card hidden" id="view">
-      <h1>Where the class is stuck</h1>
-      <p class="muted">Built from every problem students have checked while signed in. Mastery = 8 of the last 10 correct on at least 2 different days.</p>
-      <div class="tools">
-        <label for="flt">Show:</label>
-        <select id="flt"><option value="all">Everything</option></select>
-        <button type="button" id="csv-btn">Download student table (CSV)</button>
-        <span class="muted" id="stamp"></span>
+<main>
+  <p id="wait" role="status">Opening the page…</p>
+  <section class="card" id="trouble" role="alert" hidden>
+    <h2>The page did not open</h2>
+    <p id="trouble-msg"></p>
+    <p>You are still signed in.</p>
+    <div class="row"><button type="button" class="btn go" id="trouble-again">Try again</button></div>
+  </section>
+  <div id="page" hidden>
+    <div class="top"><h1 id="title">Class view</h1><a class="link" href="/101Labs/instructor/index.html">← Instructor page</a></div>
+    <nav class="tabs" aria-label="Class tools"><a class="btn" href="#class">Whole class</a><a class="btn" href="#student">One student</a><a class="btn" href="#privacy">Privacy check</a></nav>
+
+    <section class="card" id="tab-class" hidden>
+      <h2>Where the class is stuck</h2>
+      <p class="soft">From every problem checked while signed in. Mastery = 8 of the last 10 right, on 2 different days.</p>
+      <div class="row">
+        <label for="flt">Show</label>
+        <select id="flt" style="flex:1 1 180px;width:auto"><option value="all">Everything</option></select>
+        <button type="button" class="btn" id="csv-btn" disabled>Download student table (CSV)</button>
+        <span class="soft" id="stamp"></span>
       </div>
-      <div id="out" class="muted">Loading&hellip;</div>
+      <div class="ins"><div id="out" role="status">Loading…</div></div>
+      <div class="row" id="class-again-row" hidden><button type="button" class="btn go" id="class-again">Try again</button></div>
+    </section>
+
+    <div id="tab-student" hidden>
+      <section class="card">
+        <h2>Pick a student</h2>
+        <p>You cannot change anything here. Each look is logged.</p>
+        <form class="row" id="pick-form">
+          <label for="pick">Student</label>
+          <select id="pick" style="flex:1 1 200px;width:auto"><option value="">Loading…</option></select>
+          <button type="submit" class="btn go" id="look">Look</button>
+        </form>
+        <p id="pick-msg" role="status" hidden></p>
+      </section>
+      <div class="grid" id="seen" style="margin-top:8px" hidden>
+        <section class="card seen wide"><h2 id="seen-name" tabindex="-1"></h2><p id="seen-what"></p><ul id="seen-pages" class="soft" style="padding-left:20px" hidden></ul><div class="row"><a class="btn" id="seen-grades">See their grades</a></div></section>
+        <section class="card"><h2>My progress</h2><ul class="rows" id="progress"></ul></section>
+        <section class="card"><h2>What trips me up</h2><div class="ins"><div id="trips"></div></div></section>
+        <section class="card wide" id="work-card" hidden><h2>Saved lab work</h2><div id="work"></div></section>
+      </div>
     </div>
-  </main>
-  <script src="../shared/bios101-account.js"></script>
-  <script src="../shared/bios101-insights.js"></script>
-  <script>
-    (function () {
-      var gate = document.getElementById('gate'), view = document.getElementById('view'), data = null;
-      function stop(msg, link) {
-        gate.classList.remove('hidden'); view.classList.add('hidden');
-        document.getElementById('gate-msg').innerHTML = msg + (link ? ' <a href="index.html">Sign in</a>' : '');
-      }
-      if (!BIOS101.configured()) { stop('Sign-in is not set up yet.'); return; }
-      function draw() { BIOS101Insights.renderClass(document.getElementById('out'), data, { filter: document.getElementById('flt').value }); }
-      BIOS101.me().then(function (m) {
-        if (!m) { stop('Please sign in first.', true); return; }
-        if (!m.instructor) { stop('This page is for instructors.'); return; }
-        return BIOS101.classErrors().then(function (d) {
-          data = d; gate.classList.add('hidden'); view.classList.remove('hidden');
-          var seen = {}, sel = document.getElementById('flt');
-          (d.levels || []).forEach(function (l) {
-            var k = l.activity + '|' + l.level; if (seen[k]) return; seen[k] = 1;
-            var o = document.createElement('option'); o.value = k; o.textContent = BIOS101Insights.activityName(l.activity) + ' · ' + BIOS101Insights.levelName(l.level, l.activity); sel.appendChild(o);
-          });
-          document.getElementById('stamp').textContent = 'Updated ' + new Date().toLocaleTimeString();
-          draw();
-        });
-      }).catch(function (e) { stop(e.message, /sign-in has ended/i.test(e.message)); });
-      document.getElementById('flt').addEventListener('change', draw);
-      document.getElementById('csv-btn').addEventListener('click', function () {
-        if (!data) return;
-        var a = document.createElement('a');
-        a.href = URL.createObjectURL(new Blob([BIOS101Insights.csv(data)], { type: 'text/csv' }));
-        a.download = 'bios101-class-' + new Date().toISOString().slice(0, 10) + '.csv'; a.click();
+
+    <section class="card" id="tab-privacy" hidden>
+      <h2>Does each student get only their own work?</h2>
+      <p>This looks at what every student receives. It searches for any other student's name, email or work.</p>
+      <div class="row"><button type="button" class="btn go" id="check">Run the privacy check</button></div>
+      <div id="checked" role="status"></div>
+    </section>
+  </div>
+</main>
+<script src="/101Labs/shared/bios101-account.js?v=2"></script>
+<script src="/101Labs/shared/bios101-insights.js?v=2"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
+  var SIGNIN = '/101Labs/account/index.html';
+  var ENDED = 'Your sign-in has ended. <a href="' + SIGNIN + '" target="_blank" rel="noopener">Sign in again in a new tab</a>, then come back here. Nothing on this page is lost.';
+  // Every database call. fail(html) gets the reason in plain words; what is typed stays on the page.
+  function ask(fn, args, done, fail) {
+    BIOS101.call(fn, args).then(function (d) { if (d === null) fail(ENDED); else done(d); }, function (e) {
+      if (!/^(Instructor|Owner) only\.$/.test(e.message)) { fail(/sign-in has ended/i.test(e.message) ? ENDED : esc(e.message), e); return; }
+      BIOS101.me().then(function (m) { fail(m ? (/^Owner/.test(e.message) ? 'Only the owner can change this.' : 'This page is for instructors.') : ENDED); }, function (x) { fail(esc(x.message)); });
+    });
+  }
+  function say(el, html, kind) { el.className = kind === undefined ? 'soft' : kind; el.innerHTML = html; el.hidden = !html; }
+  // Opens the page for instructors only. Server trouble: say so, and offer to try again.
+  function openPage(start) {
+    $('trouble').hidden = true; $('wait').hidden = false;
+    $('trouble-again').onclick = function () { openPage(start); };
+    BIOS101.requireInstructor().then(function (m) {
+      var mail = m.email, leave = function () { $('page').hidden = true; location.reload(); };
+      $('wait').hidden = true; $('page').hidden = false;
+      // Names must not stay on screen after signing out: Back button, or another tab.
+      addEventListener('pageshow', function (e) { if (e.persisted) leave(); });
+      addEventListener('storage', function () { var s = BIOS101.getSession(); if (!s || s.email !== mail) leave(); });
+      start(m);
+    }, function (e) { $('wait').hidden = true; $('trouble').hidden = false; $('trouble-msg').textContent = e.message; });
+  }
+  var INS = BIOS101Insights, TABS = { 'class': 'Class view', student: 'View as student', privacy: 'Privacy check' }, started = {};
+  function tab() {
+    var now = TABS[location.hash.slice(1)] ? location.hash.slice(1) : 'class';
+    Object.keys(TABS).forEach(function (t) {
+      $('tab-' + t).hidden = t !== now;
+      var a = document.querySelector('.tabs a[href="#' + t + '"]'); if (t === now) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    $('title').textContent = TABS[now]; scrollTo(0, 0);
+    if (!started[now]) { started[now] = true; if (now === 'class') loadClass(); if (now === 'student') loadPeople(); }
+  }
+
+  /* ---------- whole class ---------- */
+  var data = null;
+  function draw() { INS.renderClass($('out'), data, { filter: $('flt').value }); }
+  function loadClass() {
+    $('class-again-row').hidden = true; say($('out'), 'Loading…');
+    ask('bios101_class_errors', {}, function (d) {
+      data = d; $('csv-btn').disabled = false;
+      var seen = {}, sel = $('flt'); sel.length = 1;
+      (d.levels || []).forEach(function (l) {
+        var k = l.activity + '|' + l.level; if (seen[k]) return; seen[k] = 1;
+        sel.add(new Option(INS.activityName(l.activity) + ' · ' + INS.levelName(l.level, l.activity), k));
       });
-    })();
-  </script>
+      $('stamp').textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      draw();
+    }, function (why) { say($('out'), why, 'err'); $('class-again-row').hidden = false; });
+  }
+  $('class-again').onclick = loadClass;
+  $('flt').onchange = function () { if (data) draw(); };
+  $('csv-btn').onclick = function () {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['\ufeff' + INS.csv(data)], { type: 'text/csv' }));   // the mark makes Excel show accents
+    a.download = 'bios101-class-' + new Date().toISOString().slice(0, 10) + '.csv'; a.click();
+  };
+
+  /* ---------- view as student ---------- */
+  function loadPeople() {
+    say($('pick-msg'), '');
+    ask('bios101_class_list', {}, function (d) {
+      var list = d.people.filter(function (p) { return !p.instructor; }), sel = $('pick'), want = null;
+      try { want = sessionStorage.getItem('bios101.viewas'); sessionStorage.removeItem('bios101.viewas'); } catch (e) { /* private window */ }
+      sel.length = 0; sel.add(new Option(list.length ? 'Pick a student' : 'No students yet', ''));
+      list.forEach(function (p) { sel.add(new Option(p.name + (p.section ? ' · ' + p.section : '') + ' · ' + p.email, p.email)); });
+      if (want && list.some(function (p) { return p.email === want; })) { sel.value = want; look(); }
+    }, function (why) { $('pick').length = 0; $('pick').add(new Option('Not loaded', '')); started.student = false; say($('pick-msg'), 'The class list did not load. ' + why + ' Then tap Look to try again.', 'err'); });
+  }
+  var turn = 0;
+  function look() {
+    var mail = $('pick').value, mine = ++turn;
+    if (!started.student) { started.student = true; loadPeople(); return; }
+    $('seen').hidden = true;
+    if (!mail) { say($('pick-msg'), 'Pick a student first.', 'err'); return; }
+    say($('pick-msg'), 'Opening…');
+    ask('bios101_view_as', { p_email: mail }, function (d) { if (mine === turn) { say($('pick-msg'), ''); show(d); } }, function (why) { if (mine === turn) say($('pick-msg'), why, 'err'); });
+  }
+  $('pick-form').addEventListener('submit', function (e) { e.preventDefault(); look(); });
+  $('pick').onchange = function () { turn++; $('seen').hidden = true; say($('pick-msg'), ''); };
+  function row(name, right, pct, note) {
+    return '<li><div class="name">' + esc(name) + '<span>' + esc(right) + '</span></div><div class="bar" aria-hidden="true"><i style="width:' + pct + '%"></i></div><p class="soft">' + esc(note) + '</p></li>';
+  }
+  function show(d) {
+    var pages = d.me.allowed_pages || [], errors = d.errors || {}, rows = d.progress || [];
+    $('seen-name').textContent = 'You are seeing what ' + d.me.display_name + ' sees';
+    $('seen-what').textContent = d.me.email + (pages.length ? ' can open only these pages:' : ' can open every page.');
+    $('seen-pages').hidden = !pages.length; $('seen-pages').innerHTML = pages.map(function (p) { return '<li>' + esc(p.replace('/101Labs/', '')) + '</li>'; }).join('');
+    $('seen-grades').href = '/101Labs/student/my-grades.html#as=' + encodeURIComponent(d.me.email);
+    $('progress').innerHTML = rows.map(function (r) {
+      var m = (errors.mastery || []).filter(function (x) { return x.activity === r.activity && x.level === r.level; })[0];
+      return row(INS.activityName(r.activity) + (r.level === 'words' ? '' : ' · ' + INS.levelName(r.level, r.activity)), m ? (m.mastered ? 'Mastered' : 'Not yet') : '',
+        Math.round(100 * r.correct / Math.max(1, r.attempts)), r.correct + ' of ' + r.attempts + ' right' + (r.last_at ? ' · last on ' + new Date(r.last_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : ''));
+    }).join('') || '<li>No problems checked yet.</li>';
+    INS.renderStudent($('trips'), Object.assign({}, errors, { mastery: [] }));
+    $('work-card').hidden = !('work' in d); if ('work' in d) $('work').innerHTML = work(d.work);
+    $('seen').hidden = false; $('seen-name').focus();
+  }
+  // Saved lab work, as plain text: any shape, with the field names the lab page saved.
+  function tree(v, depth) {
+    if (typeof v === 'string' && /^\s*[[{]/.test(v)) { try { v = JSON.parse(v); } catch (e) { /* plain text */ } }
+    if (typeof v === 'string' && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(v)) return '<img alt="Drawing" src="' + v + '">';
+    if (typeof v === 'string' && v.length > 3000) v = v.slice(0, 3000) + ' … (cut short here)';
+    if (v === null || typeof v !== 'object') return esc(v === true ? 'yes' : v === false ? 'no' : v);
+    var keys = Object.keys(v).filter(function (k) { return v[k] !== '' && v[k] !== null; });
+    if (!keys.length) return '(empty)';
+    if (depth > 6) return esc(JSON.stringify(v));
+    return '<ul class="work">' + keys.map(function (k) { return '<li><b>' + esc(Array.isArray(v) ? +k + 1 : k) + ':</b> ' + tree(v[k], depth + 1) + '</li>'; }).join('') + '</ul>';
+  }
+  function work(w) {
+    var list = (w || []).filter(function (x) { return x.value !== null; });   // null = the student cleared that page
+    if (!list.length) return '<p>No saved lab work yet.</p>';
+    return list.map(function (x) {
+      return '<details><summary>' + esc(x.name) + ' · ' + esc(new Date(x.updated_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })) + '</summary><div class="work">' + tree(x.value, 0) + '</div></details>';
+    }).join('');
+  }
+
+  /* ---------- privacy check: the database works in short turns ---------- */
+  $('check').onclick = function () {
+    var all = [], box = $('checked'); $('check').disabled = true; say(box, 'Checking…', '');
+    (function next(after) {
+      ask('bios101_privacy_check', { p_after: after }, function (d) {
+        all = all.concat(d.students);
+        if (d.next) { say(box, 'Checked ' + all.length + ' students so far…', ''); next(d.next); return; }
+        $('check').disabled = false; result(all);
+      }, function (why) { $('check').disabled = false; say(box, 'The check did not finish. ' + why, 'err'); });
+    })('');
+  };
+  function result(all) {
+    var bad = all.filter(function (s) { return !s.ok; }), typed = all.filter(function (s) { return s.typed_names || s.typed_emails; });
+    var who = function (s, what) { return '<li><b>' + esc(s.name) + '</b><br>' + what + '</li>'; };
+    var n = all.length + (all.length === 1 ? ' student' : ' students');
+    var h = !all.length ? '<p>No students are on the class list yet.</p>' :
+      !bad.length ? '<p class="good">Clean. ' + n + ' checked.</p><p>Each one gets only their own name, email and work.</p>' :
+      '<p class="err">Look at this: ' + bad.length + ' of ' + n + '.</p><p>Do not add more students until this is fixed.</p><ul class="rows">' + bad.map(function (s) {
+        return who(s, [s.other_names ? 'Gets another student\'s name.' : '', s.other_emails ? 'Gets another student\'s email.' : '', s.own_rows_only ? '' : 'Gets rows that are not their own.'].join(' '));
+      }).join('') + '</ul>';
+    if (typed.length) h += '<h3 style="margin-top:8px">Names inside saved lab work</h3><p>Their own saved work has a classmate\'s name or email in it. It may be a lab partner they typed. Use One student to look.</p><ul class="rows">' +
+      typed.map(function (s) { return who(s, esc(s.email)); }).join('') + '</ul>';
+    say($('checked'), h, '');
+  }
+
+  openPage(function () { addEventListener('hashchange', tab); tab(); });
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
 </body>
 </html>

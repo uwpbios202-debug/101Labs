@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Mock exams | BIOS101 Labs</title>
+<style>
+  :root { --green: #016836; --green-d: #014a27; --green-dd: #01311a; --gold: #FFD100; --soft: #d4eadb; --bad: #ffb4a8; }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; background: var(--green-dd); }
+  body { margin: 0; min-height: 100vh; font: 400 16px/1.45 Inter, "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; color: #fff; background: linear-gradient(160deg, var(--green-d), var(--green-dd)); }
+  main { max-width: 1200px; margin: 0 auto; padding: 8px 10px 14px; }
+  h1, h2, h3, p { margin: 0; }
+  h1 { font-size: 1.4rem; line-height: 1.2; color: var(--gold); }
+  h2 { font-size: 1.1rem; line-height: 1.25; color: var(--gold); overflow-wrap: anywhere; }
+  a { color: var(--gold); }
+  .soft { color: var(--soft); font-size: .92rem; }
+  .grid { display: grid; gap: 8px; margin-top: 8px; }
+  .card { min-width: 0; padding: 10px 12px; background: rgba(0, 0, 0, .28); border: 1px solid rgba(255, 255, 255, .16); border-radius: 12px; }
+  .card > * + * { margin-top: 6px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 4px 14px; border: 1px solid rgba(255, 255, 255, .6); border-radius: 10px; background: rgba(0, 0, 0, .25); color: #fff; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+  .btn.go { background: var(--gold); border-color: var(--gold); color: #16221b; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .msg { padding: 8px 12px; border: 1px solid var(--gold); border-radius: 10px; background: rgba(0, 0, 0, .35); }
+  .msg.bad { border-color: var(--bad); }
+  .msg:empty { display: none; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  label { display: block; font-weight: 600; font-size: .92rem; }
+  input, select, textarea { display: block; width: 100%; min-width: 0; min-height: 44px; margin-top: 2px; padding: 6px 10px; border: 1px solid rgba(255, 255, 255, .5); border-radius: 8px; background: #fff; color: #16221b; font: inherit; }
+  textarea { resize: vertical; font-size: 16px; line-height: 1.4; }
+  .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 8px; }
+  details > summary { display: flex; align-items: center; min-height: 44px; color: var(--gold); font-weight: 600; cursor: pointer; }
+  pre { margin: 0; padding: 8px 10px; border-radius: 8px; background: rgba(0, 0, 0, .35); white-space: pre-wrap; font: 14px/1.45 Consolas, monospace; }
+  .list, .qs { grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+  .bar { position: sticky; top: 46px; z-index: 5; display: flex; flex-wrap: wrap; gap: 2px 14px; align-items: center; margin-top: 8px; padding: 8px 12px; background: var(--green-dd); border: 1px solid var(--gold); border-radius: 10px; }
+  .bar b { color: var(--gold); font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+  .bar .note { flex: 1 1 200px; font-size: .9rem; }
+  fieldset.card { margin: 0; padding-bottom: 8px; border: 1px solid rgba(255, 255, 255, .16); }
+  legend { float: left; width: 100%; padding: 0; font-weight: 600; white-space: pre-line; overflow-wrap: anywhere; }
+  legend + * { clear: both; }
+  .opt { display: flex; gap: 10px; align-items: center; min-height: 44px; margin-top: 6px; padding: 6px 10px; border: 1px solid rgba(255, 255, 255, .3); border-radius: 8px; font-weight: 400; font-size: 1rem; cursor: pointer; overflow-wrap: anywhere; }
+  .opt input { flex: none; width: 22px; min-height: 22px; height: 22px; margin: 0; accent-color: var(--gold); }
+  .opt:has(input:checked) { border-color: var(--gold); background: rgba(255, 209, 0, .16); }
+  .right { border-color: #7ee0a3; } .wrong { border-color: var(--bad); }
+  .q { white-space: pre-line; overflow-wrap: anywhere; font-weight: 600; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title" tabindex="-1">Mock exams</h1>
+  <p class="soft" id="lead">Practice only. Your score never changes your grade.</p>
+  <p class="msg" id="msg" role="status"></p>
+  <div class="bar" id="bar" hidden><span>Time left <b id="left"></b></span><span id="count"></span><span class="note" id="saved" role="status"></span></div>
+  <div class="grid list" id="out"><p class="card">Loading…</p></div>
+  <div class="grid" id="end" hidden><div class="card"><p id="blank"></p><div class="row"><button type="button" class="btn go" id="hand">Hand in</button><button type="button" class="btn" id="keep" hidden>Keep working</button></div></div></div>
+</main>
+<script src="/101Labs/shared/bios101-account.js?v=2"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (x) { return String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+  var plain = function (e) {   // what went wrong, in plain words
+    return /could not find the function|schema cache/i.test(e.message) ? 'This is not switched on yet. Try again later.' : e.message;
+  };
+  var when = function (t) { return new Date(t).toLocaleString('en-US', { timeZone: 'America/Chicago', weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); };
+  var email = '', exam = null;   // exam: the one being taken {id, n, answers, pending, endsAt}
+  var out = $('out'), busy = false, saveTimer = 0, listTimer = 0;
+
+  function say(text, bad, retry) {
+    var m = $('msg'); m.textContent = text || ''; m.className = 'msg' + (bad ? ' bad' : '');
+    if (retry) { var b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.style.marginLeft = '8px'; b.textContent = 'Try again'; b.onclick = function () { say(''); retry(); }; m.appendChild(b); }
+  }
+  function signedOut() {   // the sign-in ended: typed answers stay on this device
+    if (BIOS101.getSession()) return false;
+    $('saved').textContent = '';
+    say('Your sign-in has ended. Your answers are safe on this device. ', true);
+    var a = document.createElement('a'); a.href = BIOS101.accountUrl(); a.textContent = 'Sign in again'; a.className = 'btn'; $('msg').appendChild(a);
+    return true;
+  }
+
+  // ---- The list ----
+  function list() {
+    exam = null; clearTimeout(saveTimer); clearTimeout(listTimer);
+    $('bar').hidden = $('end').hidden = true; $('title').textContent = 'Mock exams'; $('lead').hidden = false; out.className = 'grid list';
+    return BIOS101.call('bios101_exam_list').then(function (d) {
+      if (!d) { location.replace(BIOS101.accountUrl()); return; }
+      tidy(d.exams);
+      var soonest = Infinity, now = Date.parse(d.now);
+      out.innerHTML = d.exams.length ? '' : '<div class="card"><h2>No mock exams yet</h2><p>When your instructor adds one, it shows up here.</p><p><a class="btn" href="/101Labs/student/index.html">Back to my page</a></p></div>';
+      var order = { going: 0, open: 1, soon: 2, done: 3, closed: 4 };
+      d.exams.sort(function (a, b) { return order[a.status] - order[b.status]; }).forEach(function (x) {
+        var c = document.createElement('section'); c.className = 'card';
+        var time = x.minutes + (d.extra ? ' + ' + d.extra + ' extra' : '') + ' minutes';
+        c.innerHTML = '<h2>' + esc(x.title) + '</h2>' + {
+          soon: '<p>Opens ' + when(x.opens_at) + ' Central.</p>', open: '<p>Open until ' + when(x.closes_at) + ' Central.</p>',
+          going: '<p><b>You have started. The clock is running.</b></p>', done: '<p>Your score: <b>' + x.score + ' of ' + x.total + '</b></p>', closed: '<p>Closed ' + when(x.closes_at) + ' Central.</p>'
+        }[x.status] + (x.status === 'done' || x.status === 'closed' ? '' : '<p class="soft">' + x.count + ' question' + (x.count === 1 ? '' : 's') + ' · ' + time + ' · one try</p>');
+        if (x.status === 'open' || x.status === 'going' || x.status === 'done') {
+          var b = document.createElement('button'); b.type = 'button'; b.className = 'btn' + (x.status === 'done' ? '' : ' go');
+          b.textContent = { open: 'Start the clock', going: 'Keep going', done: 'See my answers' }[x.status];
+          b.onclick = function () { open(x.id, b); };
+          c.appendChild(b);
+        }
+        if (x.status === 'soon') soonest = Math.min(soonest, Date.parse(x.opens_at) - now);
+        out.appendChild(c);
+      });
+      if (soonest < 36e5) listTimer = setTimeout(function () { if (!exam) list(); }, soonest + 1000);   // opens within the hour: show it then
+    }).catch(function (e) { if (!signedOut()) { out.innerHTML = ''; say(plain(e), true, list); } });
+  }
+
+  // ---- Taking it. Every answer is kept on this device until the server says it is saved. ----
+  function key() { return 'bios101.exam.' + exam.id + '.' + BIOS101.mark(email); }
+  // Answers kept for an exam that is over can no longer be sent
+  function tidy(list) {
+    var going = list.filter(function (x) { return x.status === 'going'; }).map(function (x) { return 'bios101.exam.' + x.id + '.' + BIOS101.mark(email); });
+    try {
+      Object.keys(localStorage).forEach(function (k) { if (k.indexOf('bios101.exam.') === 0 && k.slice(-BIOS101.mark(email).length - 1) === '.' + BIOS101.mark(email) && going.indexOf(k) < 0) localStorage.removeItem(k); });
+    } catch (e) { /* storage is off */ }
+  }
+  function keep() {
+    try { if (Object.keys(exam.pending).length) localStorage.setItem(key(), JSON.stringify(exam.pending)); else localStorage.removeItem(key()); } catch (e) { /* no room: the server copy still works */ }
+  }
+  function open(id, b) {
+    b.disabled = true; say(''); clearTimeout(listTimer);
+    BIOS101.call('bios101_exam_open', { p_exam: id }).then(function (d) {
+      if (!d) { location.replace(BIOS101.accountUrl()); return; }
+      if (d.done) { exam = { id: id, pending: {} }; keep(); results(d); return; }
+      exam = { id: id, n: d.questions.length, questions: d.questions, answers: d.answers, pending: {}, sent: 0, endsAt: Date.now() + d.seconds_left * 1000 };
+      try { exam.pending = JSON.parse(localStorage.getItem(key()) || '{}') || {}; } catch (e) { exam.pending = {}; }
+      Object.keys(exam.pending).forEach(function (k) { exam.answers[k] = exam.pending[k]; });
+      draw(d); tick(); if (Object.keys(exam.pending).length) save(0);
+    }).catch(function (e) { b.disabled = false; if (!signedOut()) say(plain(e), true, /not open|closed|not here/.test(e.message) ? list : null); });
+  }
+  function draw(d) {
+    $('title').textContent = d.title; $('lead').hidden = true; $('bar').hidden = $('end').hidden = false; out.className = 'grid qs'; out.innerHTML = '';
+    d.questions.forEach(function (q, i) {
+      var f = document.createElement('fieldset'); f.className = 'card';
+      f.innerHTML = '<legend>' + (i + 1) + '. ' + esc(q.q) + '</legend>' + (q.choices ? q.choices.map(function (c, k) {
+        return '<label class="opt"><input type="radio" name="q' + i + '" value="' + k + '"><span>' + esc(c) + '</span></label>';
+      }).join('') : '<input type="text" name="q' + i + '" maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Answer to question ' + (i + 1) + '">');
+      var have = exam.answers[i];
+      f.querySelectorAll('input').forEach(function (el) {
+        if (el.type === 'radio') { el.checked = el.value === have; el.onchange = function () { set(i, el.value, 0); }; }
+        else { el.value = have || ''; el.oninput = function () { set(i, el.value, 800); }; el.onblur = function () { if (i in exam.pending) save(0); }; }
+      });
+      out.appendChild(f);
+    });
+    $('saved').textContent = 'Each answer saves as you go.'; counted(); scrollTo(0, 0); $('title').focus({ preventScroll: true });
+  }
+  function counted() {
+    var n = Object.keys(exam.answers).filter(function (k) { return String(exam.answers[k]).trim(); }).length;
+    $('count').textContent = n + ' of ' + exam.n + ' answered'; $('blank').textContent = n === exam.n ? 'Every question has an answer.' : (exam.n - n) + ' without an answer.'; asking(false);
+  }
+  function set(i, v, wait) { exam.answers[i] = v; exam.pending[i] = v; exam.sent++; keep(); counted(); $('saved').textContent = 'Saving…'; save(wait); }
+  function save(wait) { clearTimeout(saveTimer); saveTimer = setTimeout(function () { send().catch(function () {}); }, wait); }
+  // One save at a time; only answers that have not changed since are ticked off.
+  function send() {
+    var x = exam; if (!x || busy) return Promise.resolve();
+    var out = Object.assign({}, x.pending), mark = x.sent; busy = true; clearTimeout(saveTimer);
+    return BIOS101.call('bios101_exam_save', { p_exam: x.id, p_answers: out }).then(function (left) {
+      busy = false; if (exam !== x) return;
+      if (left === null) { signedOut(); return; }
+      Object.keys(out).forEach(function (k) { if (x.pending[k] === out[k]) delete x.pending[k]; });
+      keep(); x.endsAt = Date.now() + left * 1000; x.over = false;
+      if (x.sent !== mark) save(300); else $('saved').textContent = 'Saved.';
+      return left;
+    }, function (e) {
+      busy = false; if (exam !== x) return;
+      if (signedOut()) return;
+      if (/Time is up|already handed in/.test(e.message)) return 0;
+      $('saved').textContent = e.offline || e.status >= 500 ? 'Not saved yet. Keep going: your answers are safe on this device, and we keep trying.' : plain(e);
+      save(5000);
+      throw e;
+    });
+  }
+  // The clock. At zero, ask the server: extra time may have been added.
+  function tick() {
+    var x = exam; if (!x || x.done) return;
+    var s = Math.max(0, Math.ceil((x.endsAt - Date.now()) / 1000)), m = Math.floor(s / 60);
+    $('left').textContent = (m >= 60 ? Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0') : m) + ':' + String(s % 60).padStart(2, '0');
+    if (s === 0 && !x.over && !busy) { x.over = true; send().then(function (left) { if (exam === x && BIOS101.getSession() && !(left > 0)) handIn(); }).catch(function () { setTimeout(function () { x.over = false; }, 4000); }); }
+    setTimeout(function () { if (exam === x) tick(); }, 500);
+  }
+  function asking(on) { $('keep').hidden = !on; $('hand').textContent = on ? 'Yes, hand in now' : 'Hand in'; }
+  $('keep').onclick = function () { asking(false); };
+  $('hand').onclick = function () { if ($('keep').hidden) asking(true); else handIn(); };
+  function handIn() {
+    var x = exam; if (!x || x.handing) return; x.handing = true; $('hand').disabled = true; clearTimeout(saveTimer); $('saved').textContent = 'Handing in…';
+    BIOS101.call('bios101_exam_hand_in', { p_exam: x.id, p_answers: x.answers }).then(function (d) {
+      x.handing = false; $('hand').disabled = false; if (!d) { signedOut(); return; }
+      // Anything the server did not get in time?
+      var lost = Object.keys(x.pending).filter(function (k) { var c = x.questions[k].choices, v = c ? c[x.pending[k]] : x.pending[k].trim(); return v && v !== d.results[k].given; }).length;
+      x.pending = {}; keep(); results(d);
+      if (lost) say(lost + ' answer' + (lost === 1 ? '' : 's') + ' did not reach us before time ran out. Tell your instructor.', true);
+    }).catch(function (e) {
+      x.handing = false; $('hand').disabled = false; if (signedOut()) return;
+      $('saved').textContent = 'Not handed in yet. ' + plain(e) + ' Your answers are safe on this device.';
+      if (x.over) setTimeout(function () { if (exam === x) handIn(); }, 5000);
+    });
+  }
+
+  // ---- After handing in ----
+  function results(d) {
+    if (exam) exam.done = true; exam = null;
+    $('bar').hidden = $('end').hidden = true; $('lead').hidden = false; $('title').textContent = d.title; out.className = 'grid qs';
+    out.innerHTML = '<section class="card"><h2>Your score: ' + d.score + ' of ' + d.total + '</h2><p>Next step: read the ones you missed.</p><p><button type="button" class="btn" id="back">All mock exams</button></p></section>' +
+      d.results.map(function (r, i) {
+        return '<section class="card ' + (r.ok ? 'right' : 'wrong') + '"><p class="q">' + (i + 1) + '. ' + esc(r.q) + '</p><p>' + (r.ok ? '✓ Right: ' : '✗ You: ') + (r.given ? esc(r.given) : 'no answer') + '</p>' +
+          (r.ok ? '' : '<p>Answer: <b>' + esc(r.answer) + '</b></p>') + (r.note ? '<p class="soft">' + esc(r.note) + '</p>' : '') + '</section>';
+      }).join('');
+    $('back').onclick = list; scrollTo(0, 0); $('title').focus({ preventScroll: true });
+  }
+
+  addEventListener('online', function () { if (exam && Object.keys(exam.pending).length) save(0); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { if (exam && Object.keys(exam.pending).length) send().catch(function () {}); } else if (exam) save(0); });
+  function flush() { return busy ? new Promise(function (r) { setTimeout(r, 200); }).then(flush) : exam && Object.keys(exam.pending).length ? send() : null; }
+  BIOS101.beforeSignOut(flush);
+  function start() {
+    BIOS101.requireSignIn().then(function (me) { email = me.email; return list(); }).catch(function (e) { out.innerHTML = ''; say(plain(e), true, start); });
+  }
+  BIOS101.guardPage();
+  start();
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>

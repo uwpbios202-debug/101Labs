@@ -23,23 +23,28 @@
       <a class="btn hidden" id="retry" href="index.html">Ask for a new link</a>
     </div>
   </main>
-  <script src="../shared/bios101-account.js"></script>
+  <script src="../shared/bios101-account.js?v=2"></script>
   <script>
     (function () {
       var params = new URLSearchParams(location.search);
       var token = params.get('token');
       var next = params.get('next') || '';
-      if (next && !/^https?:\/\/(uwpbios202-debug\.github\.io|localhost:8101)\/101Labs\//.test(next)) next = '';
+      try { var u = new URL(next); next = u.origin === location.origin && u.pathname.indexOf('/101Labs/') === 0 && u.pathname.indexOf('/101Labs/account/') !== 0 ? u.href : ''; } catch (e) { next = ''; }   // our own pages only
       var status = document.getElementById('status');
       var retry = document.getElementById('retry');
       // Take the token out of the address bar right away.
       history.replaceState(null, '', location.pathname);
       function fail(t) { status.textContent = t; retry.classList.remove('hidden'); }
       if (!token || !/^[0-9a-f-]{36}$/i.test(token)) { fail('This sign-in link is missing its code.'); return; }
+      try { localStorage.setItem('bios101_test', '1'); localStorage.removeItem('bios101_test'); }   // before the link is used up
+      catch (e) { fail('This browser is blocking storage, so it cannot keep you signed in. Turn off private browsing or allow site data, then tap the link in the email again.'); return; }
       BIOS101.verify(token).then(function (s) {
         if (!s) { fail('This link has expired or was already replaced. Ask for a new one; it works for 30 minutes.'); return; }
         status.textContent = 'Welcome, ' + s.name + '! Your practice will be saved from now on.';
-        setTimeout(function () { location.replace(next || 'index.html'); }, 1200);
+        // me() says who this is: back to the page they came from, or the student or instructor page
+        return BIOS101.me().catch(function () {}).then(function () {
+          setTimeout(function () { location.replace(next && BIOS101.canOpen(next) ? next : BIOS101.homePage()); }, 1200);
+        });
       }).catch(function () { fail('Something went wrong signing you in. Please try again.'); });
     })();
   </script>

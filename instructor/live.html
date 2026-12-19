@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Live slides (instructor) | BIOS101 Labs</title>
+<style>
+  :root { --green: #016836; --green-d: #014a27; --green-dd: #01311a; --gold: #FFD100; --soft: #d4eadb; --bad: #ffb4a8; }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; background: var(--green-dd); }
+  body { margin: 0; min-height: 100vh; font: 400 16px/1.45 Inter, "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; color: #fff; background: linear-gradient(160deg, var(--green-d), var(--green-dd)); }
+  main { max-width: 1200px; margin: 0 auto; padding: 8px 10px 14px; }
+  h1, h2, h3, p { margin: 0; }
+  h1 { font-size: 1.4rem; line-height: 1.2; color: var(--gold); }
+  h2 { font-size: 1.1rem; line-height: 1.25; color: var(--gold); overflow-wrap: anywhere; }
+  a { color: var(--gold); }
+  .soft { color: var(--soft); font-size: .92rem; }
+  .grid { display: grid; gap: 8px; margin-top: 8px; }
+  .card { min-width: 0; padding: 10px 12px; background: rgba(0, 0, 0, .28); border: 1px solid rgba(255, 255, 255, .16); border-radius: 12px; }
+  .card > * + * { margin-top: 6px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 4px 14px; border: 1px solid rgba(255, 255, 255, .6); border-radius: 10px; background: rgba(0, 0, 0, .25); color: #fff; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+  .btn.go { background: var(--gold); border-color: var(--gold); color: #16221b; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .msg { padding: 8px 12px; border: 1px solid var(--gold); border-radius: 10px; background: rgba(0, 0, 0, .35); }
+  .msg.bad { border-color: var(--bad); }
+  .msg:empty { display: none; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  label { display: block; font-weight: 600; font-size: .92rem; }
+  input, select, textarea { display: block; width: 100%; min-width: 0; min-height: 44px; margin-top: 2px; padding: 6px 10px; border: 1px solid rgba(255, 255, 255, .5); border-radius: 8px; background: #fff; color: #16221b; font: inherit; font-size: 16px; }
+  .soft > a { display: inline-flex; align-items: center; min-height: 44px; }
+  textarea { resize: vertical; font-size: 16px; line-height: 1.4; }
+  .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 8px; }
+  details > summary { display: flex; align-items: center; min-height: 44px; color: var(--gold); font-weight: 600; cursor: pointer; }
+  pre { margin: 0; padding: 8px 10px; border-radius: 8px; background: rgba(0, 0, 0, .35); white-space: pre-wrap; font: 14px/1.45 Consolas, monospace; }
+  .slide { display: grid; gap: 10px; padding: 8px 12px; background: rgba(0, 0, 0, .35); border: 1px solid rgba(255, 255, 255, .2); border-radius: 14px; overflow-wrap: anywhere; }
+  .slide h2 { font-size: clamp(1.5rem, 4vw, 2.8rem); }
+  .slide ul { margin: 0; padding-left: 1.1em; font-size: clamp(1.15rem, 2.4vw, 1.8rem); line-height: 1.35; }
+  .slide li + li { margin-top: 6px; }
+  .slide img { display: block; max-width: 100%; max-height: 60vh; margin: 0 auto; border-radius: 8px; background: #fff; }
+  .two { grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 900px) { .two { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; } }
+  .where { margin-left: auto; font-variant-numeric: tabular-nums; }
+  .slide:empty { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Live slides</h1>
+  <p class="soft">Only instructors can move the slides. <a href="/101Labs/instructor/index.html">Instructor page</a></p>
+  <p class="msg" id="msg" role="status"></p>
+  <div class="grid two" id="page" hidden>
+    <section class="card">
+      <div class="row"><button type="button" class="btn go" id="go">Start</button><button type="button" class="btn" id="back">← Back</button><button type="button" class="btn" id="next">Next →</button><span class="where" id="where"></span></div>
+      <p id="status" role="status"></p>
+      <div class="slide" id="slide"></div>
+    </section>
+    <section class="card">
+      <label for="pick">Which slides?<select id="pick"></select></label>
+      <form id="form" novalidate>
+        <label>Name<input id="name" maxlength="120" autocomplete="off"></label>
+        <label for="text" style="margin-top:8px">Slides, with a blank line between them</label>
+        <textarea id="text" rows="10"></textarea>
+        <div class="row" style="margin-top:8px"><button class="btn go" id="save">Save</button><button type="button" class="btn" id="del">Delete</button><span class="soft" id="check"></span></div>
+      </form>
+      <details><summary>How to type the slides</summary>
+<pre>Title of slide 1
+First point
+Second point
+
+Title of slide 2
+Picture: https://example.edu/cell.png | A plant cell</pre>
+        <p class="soft">The first line is the title. Each line under it is a point.</p><p class="soft">For a picture, paste its web link. The words after | describe it.</p>
+      </details>
+    </section>
+  </div>
+</main>
+<script src="/101Labs/shared/bios101-account.js?v=2"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (x) { return String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+  var plain = function (e) {   // what went wrong, in plain words
+    return /could not find the function|schema cache/i.test(e.message) ? 'This is not switched on yet. Try again later.' : e.message;
+  };
+  function slideHtml(s) {
+    return '<h2>' + esc(s.t) + '</h2>' + (s.img ? '<img src="' + esc(s.img) + '" alt="' + esc(s.alt || '') + '">' : '') +
+      (s.lines.length ? '<ul>' + s.lines.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' : '');
+  }
+  var decks = [], cur = null, live = null, at = 0, dirty = false, sending = false, want = null;
+  function say(text, bad) { var m = $('msg'); m.textContent = text || ''; m.className = 'msg' + (bad ? ' bad' : ''); }
+  function oops(e) { say(plain(e), true); }
+  function call(fn, args) { return BIOS101.call(fn, args).then(function (r) { if (!BIOS101.getSession()) throw new Error('Your sign-in has ended. Copy anything you typed, then sign in again.'); return r; }); }
+
+  // ---- Typed slides <-> saved slides ----
+  function parse(text) {
+    return text.replace(/\r/g, '').split(/\n\s*\n/).map(function (b) { return b.split('\n').map(function (l) { return l.trim(); }).filter(Boolean); }).filter(function (b) { return b.length; }).map(function (b) {
+      var s = { t: b[0], lines: [] };
+      b.slice(1).forEach(function (l) {
+        var m = /^picture:\s*(\S+)\s*(?:\|\s*(.*))?$/i.exec(l);
+        if (m) { s.img = m[1]; s.alt = m[2] || ''; } else s.lines.push(l);
+      });
+      return s;
+    });
+  }
+  function unparse(list) { return list.map(function (s) { return [s.t].concat(s.lines, s.img ? ['Picture: ' + s.img + (s.alt ? ' | ' + s.alt : '')] : []).join('\n'); }).join('\n\n'); }
+  function count() { var n = parse($('text').value).length; $('check').textContent = n + ' slide' + (n === 1 ? '' : 's'); }
+
+  // ---- The screen ----
+  function mine() { return !!(live && live.mine && cur && live.deck === cur.id); }
+  function draw() {
+    var n = cur ? cur.slides.length : 0; at = Math.max(0, Math.min(n - 1, at));
+    $('slide').innerHTML = cur ? slideHtml(cur.slides[at]) : '';
+    $('where').textContent = cur ? (at + 1) + ' of ' + n : '';
+    $('back').disabled = !cur || at === 0; $('next').disabled = !cur || at === n - 1; $('go').disabled = !cur;
+    $('go').textContent = mine() ? 'Stop' : 'Start'; $('go').className = 'btn' + (mine() ? '' : ' go');
+    $('status').textContent = !cur ? 'Pick your slides, or type and save new ones.' : mine() ? 'Live. Students see this slide.' : live ? (live.mine ? 'Your other slides are live now.' : live.name + ' is live now.') : 'Not live. Only you see this.';
+  }
+  function fill() {
+    $('pick').innerHTML = '<option value="">New slides</option>' + decks.map(function (d) { return '<option value="' + d.id + '">' + esc(d.title) + '</option>'; }).join('');
+    $('pick').value = cur ? cur.id : ''; $('name').value = cur ? cur.title : ''; $('text').value = cur ? unparse(cur.slides) : ''; $('del').hidden = !cur; dirty = false; count(); draw();
+  }
+  function load(id) {
+    return call('bios101_live_admin').then(function (d) {
+      decks = d.decks; live = d.live; var find = id === undefined ? live && live.mine && live.deck : id;
+      cur = decks.filter(function (x) { return x.id === find; })[0] || null; if (mine()) at = live.slide;
+      $('page').hidden = false; fill();
+    });
+  }
+  $('pick').onchange = function () {
+    if (dirty && !confirm('Leave without saving what you typed?')) { this.value = cur ? cur.id : ''; return; }
+    var v = Number(this.value); cur = decks.filter(function (x) { return x.id === v; })[0] || null; at = mine() ? live.slide : 0; say(''); fill();
+  };
+
+  // ---- Going live. Only the newest move matters: one request at a time, then the latest. ----
+  function move(by) { at += by; draw(); if (mine()) { live.slide = at; want = at; push(); } }
+  function push() {
+    if (sending || want === null) return; var n = want; want = null; sending = true;
+    call('bios101_live_move', { p_slide: n }).then(function () { sending = false; say(''); push(); }, function (e) {
+      sending = false;
+      if (e.offline || e.status >= 500) { if (want === null) want = n; say('Students do not see this slide yet. We keep trying.', true); setTimeout(push, 2000); }
+      else { oops(e); if (/not live any more/.test(e.message)) { want = null; live = null; draw(); } }
+    });
+  }
+  $('back').onclick = function () { move(-1); }; $('next').onclick = function () { move(1); };
+  document.addEventListener('keydown', function (e) {
+    if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') $('next').click(); else if (e.key === 'ArrowLeft' || e.key === 'PageUp') $('back').click();
+  });
+  $('go').onclick = function () {
+    var b = this; b.disabled = true; say('');
+    if (mine()) { want = null; call('bios101_live_stop').then(function () { live = null; draw(); }).catch(function (e) { say('Not stopped. ' + plain(e), true); draw(); }); return; }
+    var deck = cur;
+    call('bios101_live_admin').then(function (d) {
+      live = d.live;
+      if (live && !live.mine && !confirm(live.name + ' is live now. Stop theirs and start yours?')) { draw(); return; }
+      return call('bios101_live_start', { p_id: deck.id, p_slide: at }).then(function () { live = { deck: deck.id, slide: at, mine: true }; draw(); });
+    }).catch(function (e) { say('Not live yet. ' + plain(e), true); draw(); });
+  };
+
+  // ---- Save and delete ----
+  $('form').oninput = function () { dirty = true; count(); };
+  addEventListener('beforeunload', function (e) { if (dirty) e.preventDefault(); });
+  $('form').onsubmit = function (e) {
+    e.preventDefault(); var s = parse($('text').value);
+    if (!s.length) { say('Type at least one slide.', true); return; }
+    $('save').disabled = true; say('Saving…');
+    call('bios101_live_put', { p_id: cur ? cur.id : null, p_title: $('name').value, p_slides: s }).then(function (id) { dirty = false; return load(id).then(function () { say('Saved.'); }); })
+      .catch(function (e) { say('Not saved. ' + plain(e) + ' What you typed is still here.', true); }).then(function () { $('save').disabled = false; });
+  };
+  $('del').onclick = function () { if (confirm('Delete "' + cur.title + '"?')) call('bios101_live_delete', { p_id: cur.id }).then(function () { at = 0; return load(null); }).then(function () { say('Deleted.'); }).catch(oops); };
+
+  function start() { say(''); BIOS101.requireInstructor().then(function () { return load(); }).catch(function (e) { oops(e); var b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = 'Try again'; b.style.marginLeft = '8px'; b.onclick = start; $('msg').appendChild(b); }); }
+  BIOS101.guardPage();
+  start();
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>

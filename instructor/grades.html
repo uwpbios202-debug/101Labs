@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Gradebook | BIOS101 Labs</title>
+<link rel="stylesheet" href="/101Labs/shared/question-page.css">
+<style>
+  .card { max-width: none; margin: 10px 0 0; }
+  .card > h2 { margin: 0 0 4px; color: #FFD100; }
+  .card p { margin: 0 0 6px; }
+  .soft { color: #cfe6d7; font-size: .9rem; }
+  .pick { grid-template-columns: repeat(6, 1fr); }
+  .tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+  .tools label { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  select, .in { min-height: 44px; max-width: 100%; border: 1px solid #fff; border-radius: 8px; background: #fff; color: #1c2420; font: inherit; padding: 0 8px; }
+  .in.pts { width: 76px; }
+  .in:disabled { background: #cdd6d0; }
+  .in[aria-invalid=true] { outline: 3px solid #ffb3a7; }
+  .goto { display: inline-flex; align-items: center; min-height: 44px; }
+  .scroll { overflow: auto; max-height: 72vh; border-radius: 8px; }
+  table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: .9rem; font-variant-numeric: tabular-nums; }
+  th, td { padding: 4px 8px; border-bottom: 1px solid rgba(255,255,255,.16); text-align: right; white-space: nowrap; }
+  th { color: #FFD100; background: #01311a; position: sticky; top: 0; z-index: 1; font-size: .82rem; }
+  th:first-child, td:first-child, .l { text-align: left; }
+  .grade td:first-child { position: sticky; left: 0; background: #023b20; z-index: 1; }
+  .grade th:first-child { left: 0; z-index: 2; }
+  main table button { min-width: 44px; min-height: 44px; padding: 0 2px; border: 0; background: none; color: inherit; font-weight: 600; text-decoration: underline; text-align: left; }
+  .grade td:first-child button { max-width: 38vw; white-space: normal; line-height: 1.15; color: #fff; }
+  .out { text-decoration: line-through; opacity: .8; }
+  .cells { display: grid; gap: 0 24px; }
+  .cell { display: grid; grid-template-columns: minmax(0, 1fr) 76px 44px auto; gap: 2px 8px; align-items: center; padding: 3px 0; border-bottom: 1px solid rgba(255,255,255,.14); }
+  .cell .ex { display: flex; align-items: center; gap: 6px; min-height: 44px; font-size: .88rem; }
+  .cell .ex input { width: 22px; height: 22px; accent-color: #FFD100; }
+  .cell em { grid-column: 1 / -1; font-style: normal; font-size: .86rem; color: #FFD100; }
+  .cell em:empty { display: none; }
+  .cell.bad em { color: #ffb3a7; }
+  #bar { position: sticky; bottom: 0; z-index: 5; margin-top: 10px; padding: 8px 12px; border-radius: 12px 12px 0 0; background: #FFD100; color: #01311a; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-weight: 600; }
+  main #bar button { background: #01311a; color: #fff; border-color: #01311a; }
+  main #bar button.plain { background: transparent; color: #01311a; }
+  #msg { margin-top: 8px; padding: 8px 12px; border-radius: 8px; background: #e6f4ea; color: #00502f; }
+  #msg.bad { background: #fff8e1; color: #6f2b00; font-weight: 600; }
+  .side { display: grid; gap: 0 10px; }
+  .meter { height: 12px; border-radius: 6px; background: #FFD100; min-width: 2px; display: inline-block; vertical-align: middle; }
+  .set { display: grid; gap: 0 20px; }
+  .set > div { display: flex; gap: 8px; align-items: center; padding: 3px 0; }
+  .set .in.name { flex: 1; min-width: 0; }
+  input:focus-visible, select:focus-visible { outline: 3px solid #FFD100; outline-offset: 2px; }
+  ul.tight { margin: 0 0 6px; padding-left: 20px; }
+  @media (max-width: 600px) { .pick { grid-template-columns: repeat(3, 1fr); } .tools label { flex: 1 1 100%; } .tools select { flex: 1; min-width: 0; } }
+  @media (max-width: 360px) { .cell { grid-template-columns: minmax(0, 1fr) 70px 36px; } .cell .ex { grid-column: 1 / -1; min-height: 44px; } }
+  @media (min-width: 900px) { .cells { grid-template-columns: 1fr 1fr; } .side { grid-template-columns: 1fr 1fr; } .side > .span { grid-column: 1 / -1; } .set.many { grid-template-columns: 1fr 1fr 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><h1>Grade<em>book</em></h1><a class="goto" href="/101Labs/instructor/index.html">Instructor page</a></div>
+  <div id="app"><div class="card">Loading the gradebook…</div></div>
+</main>
+<script src="/101Labs/shared/bios101-account.js?v=2"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var num = function (v) { return String(Math.round(v * 100) / 100); };
+  var plural = function (n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); };
+  var D = null, TAB = 'scores', SECTION = '', OPEN = '', IMP = null, busy = false, setupDirty = false;
+  var PEND = {};   // typed but not saved: 'email|item' -> {raw, ex}
+
+  /* ---- Data ---- */
+  // call() answers null when nobody is signed in; that must never look like a save
+  function api(fn, args) {
+    return BIOS101.call(fn, args).then(function (r) {
+      if (r == null) throw new Error('You are signed out. What you typed is still on this page. Sign in on another tab, then try again here.');
+      return r;
+    });
+  }
+  function why(e) {
+    if (/sign-in has ended|^Instructor only|^Owner only/i.test(e.message)) return 'The server no longer sees you signed in with permission for this. What you typed is still on this page. Sign in on another tab, then try again here.';
+    if (e.status === 404) return 'The gradebook is not set up in the database yet.';
+    if (e.status >= 500) return 'The server had a problem. Nothing is lost here. Try again in a minute.';
+    return e.message;
+  }
+  function items() { return D.items.filter(function (i) { return i.points > 0; }); }
+  function item(k) { return D.items.filter(function (i) { return i.key === k; })[0]; }
+  function student(e) { return D.students.filter(function (s) { return s.email === e; })[0]; }
+  // Two people with one name are always shown with their sign-in, so a score never goes to the wrong one
+  function who(s) {
+    var twin = D.students.some(function (o) { return o !== s && o.name.trim().toLowerCase() === s.name.trim().toLowerCase(); });
+    return twin ? s.name + ' (' + s.email.split('@')[0] + ')' : s.name;
+  }
+  function students() { return D.students.filter(function (s) { return !SECTION || (s.section || '') === SECTION; }); }
+  function saved(email, key) { var s = student(email), c = s && s.scores[key]; return c ? { score: c.score, excused: !!c.excused } : { score: null, excused: false }; }
+  function split(k) { var n = k.lastIndexOf('|'); return { email: k.slice(0, n), item: k.slice(n + 1) }; }
+  function asText(c) { return c.excused ? 'excused' : c.score == null ? 'blank' : num(c.score); }
+  // Turns what was typed into {score, excused}, or {bad: reason}
+  function read(p, it) {
+    if (p.ex) return { score: null, excused: true };
+    var t = p.raw.trim();
+    if (!t) return { score: null, excused: false };
+    if (!/^(\d+(\.\d{1,2})?|\.\d{1,2})$/.test(t)) return { bad: 'Type a number, such as 8.5. Two decimals at most.' };
+    if (Number(t) > it.points) return { bad: 'The most is ' + num(it.points) + '.' };
+    return { score: Number(t), excused: false };
+  }
+  function same(a, b) { return a.score === b.score && a.excused === b.excused; }
+
+  /* ---- Frame ---- */
+  function frame() {
+    var tabs = [['scores', 'Scores'], ['enter', D.can_edit ? 'Enter scores' : 'One at a time']].concat(D.can_edit ? [['import', 'Canvas file']] : []).concat([['summary', 'Summary'], ['setup', 'Points, letters'], ['history', 'Changes']]);
+    var secs = D.students.map(function (s) { return s.section || ''; }).filter(function (s, i, a) { return s && a.indexOf(s) === i; }).sort();
+    if (SECTION && secs.indexOf(SECTION) < 0) SECTION = '';
+    $('app').innerHTML = '<div class="pick" role="group" aria-label="Gradebook parts">' + tabs.map(function (t) { return '<button type="button" data-tab="' + t[0] + '"' + (TAB === t[0] ? ' aria-current="page"' : '') + '>' + t[1] + '</button>'; }).join('') + '</div>' +
+      '<div class="tools"><label>Section <select id="section"><option value="">All sections</option>' + secs.map(function (s) { return '<option value="' + esc(s) + '"' + (s === SECTION ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join('') + '</select></label>' +
+      '<button type="button" class="plain" id="csv">Download CSV</button><span class="soft" id="state"></span></div>' +
+      '<div id="msg" role="status" hidden></div><div id="view"></div><div id="bar" hidden></div>';
+    state(); view();
+  }
+  function state() {
+    $('state').textContent = (D.final_at ? 'Marked final ' + day(D.final_at) + '. ' : 'Not marked final. ') + (D.can_edit ? '' : 'You can look. Only the owner changes scores.');
+  }
+  function say(text, bad) { var m = $('msg'); if (!m) return; m.hidden = !text; m.className = bad ? 'bad' : ''; m.textContent = text || ''; if (text && m.scrollIntoView) m.scrollIntoView({ block: 'nearest' }); }
+  function day(t) { return new Date(t).toLocaleString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }); }
+  function view() {
+    setupDirty = false;
+    [].forEach.call(document.querySelectorAll('[data-tab]'), function (b) { if (b.dataset.tab === TAB) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    ({ scores: vScores, enter: vEnter, import: vImport, summary: vSummary, setup: vSetup, history: vHistory })[TAB]();
+    bar();
+  }
+
+  /* ---- Scores: the whole table ---- */
+  function cellText(s, i) {
+    var c = s.scores[i.key];
+    if (!c) return '–';
+    if (c.excused) return 'EX';
+    return s.totals.dropped === i.key ? '<span class="out">' + num(c.score) + '</span>' : num(c.score);
+  }
+  function vScores() {
+    var list = students(), its = items();
+    if (!list.length) { $('view').innerHTML = '<div class="card"><h2>No students</h2><p>Add students on the <a href="/101Labs/instructor/class-list.html">class list</a> first.</p></div>'; return; }
+    $('view').innerHTML = '<div class="card"><p class="soft">– not graded yet, not counted · EX excused, left out · 0 counts as zero · crossed out = dropped quiz. Percent and letter are for lab, so far.</p>' +
+      '<div class="scroll"><table class="grade"><thead><tr><th scope="col">Student</th><th scope="col">Percent</th><th scope="col">Letter</th><th scope="col">Points</th><th scope="col">Extra</th>' +
+      its.map(function (i) { return '<th scope="col"><button type="button" data-open="i:' + i.key + '">' + esc(i.label) + '</button><br>' + num(i.points) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      list.map(function (s) {
+        var t = s.totals;
+        return '<tr><td><button type="button" data-open="s:' + esc(s.email) + '">' + esc(who(s)) + '</button></td><td>' + (t.percent == null ? '–' : esc(t.percent) + '%') + '</td><td>' + esc(t.letter || '–') + '</td><td>' + num(t.earned) + ' / ' + num(t.graded) + '</td><td>' + (t.extra ? '+' + num(t.extra) : '–') + '</td>' +
+          its.map(function (i) { return '<td>' + cellText(s, i) + '</td>'; }).join('') + '</tr>';
+      }).join('') + '</tbody></table></div></div>';
+  }
+
+  /* ---- Enter scores: one item for the class, or one student ---- */
+  function vEnter() {
+    var its = items(), list = students();
+    if (OPEN.slice(0, 2) === 's:' && !list.some(function (s) { return 's:' + s.email === OPEN; })) OPEN = '';
+    if (OPEN.slice(0, 2) === 'i:' && !its.some(function (i) { return 'i:' + i.key === OPEN; })) OPEN = '';
+    var opt = function (v, t) { return '<option value="' + esc(v) + '"' + (v === OPEN ? ' selected' : '') + '>' + esc(t) + '</option>'; };
+    var h = '<div class="card"><div class="tools" style="margin:0 0 6px"><label>Open <select id="open"><option value="">Pick an item or a student</option><optgroup label="One item, whole class">' + its.map(function (i) { return opt('i:' + i.key, i.label); }).join('') +
+      '</optgroup><optgroup label="One student, every item">' + list.map(function (s) { return opt('s:' + s.email, who(s)); }).join('') + '</optgroup></select></label>';
+    var id = OPEN.slice(2), cells = [];
+    if (OPEN[0] === 'i') { var it = item(id); cells = list.map(function (s) { return [s.email, id, who(s), it]; }); }
+    if (OPEN[0] === 's') {
+      var s = student(id), t = s.totals;
+      cells = its.map(function (i) { return [id, i.key, i.label, i]; });
+      h += '<a class="goto" target="_blank" rel="noopener" href="/101Labs/student/my-grades.html#as=' + encodeURIComponent(id) + '">View as student</a></div><p><b>' + (t.percent == null ? 'No scores yet' : esc(t.percent) + '% ' + esc(t.letter)) + '</b> ' +
+        (t.percent == null ? '' : 'lab grade' + (t.blanks ? ' so far' : '') + ', saved scores: ' + num(t.earned) + ' of ' + num(t.graded) + (t.extra ? ', plus ' + num(t.extra) + ' extra credit' : '') + '. ') +
+        (t.dropped ? 'Dropped quiz' + (t.quizzes_left ? ' so far' : '') + ': ' + esc(item(t.dropped).label) + '.' : '') + '</p>';
+    } else h += '</div>';
+    if (cells.length) h += (D.can_edit ? '<p class="soft">Blank = not graded yet. Type 0 for a zero. Enter moves to the next box.</p>' : '') + '<div class="cells">' + cells.map(cellHTML).join('') + '</div>';
+    $('view').innerHTML = h + '</div>';
+    [].forEach.call(document.querySelectorAll('.cell[data-k]'), mark);
+  }
+  function cellHTML(c) {
+    var k = c[0] + '|' + c[1], now = saved(c[0], c[1]), p = PEND[k] || { raw: now.score == null ? '' : num(now.score), ex: now.excused }, id = 'c-' + esc(k);
+    if (!D.can_edit) return '<div class="cell" style="grid-template-columns:1fr auto"><span>' + esc(c[2]) + '</span><b>' + (now.excused ? 'Excused' : now.score == null ? 'Not graded yet' : num(now.score) + ' / ' + num(c[3].points)) + '</b></div>';
+    return '<div class="cell" data-k="' + esc(k) + '"><label for="' + id + '">' + esc(c[2]) + '</label><input class="in pts" id="' + id + '" inputmode="decimal" autocomplete="off" maxlength="7" value="' + esc(p.raw) + '"' + (p.ex ? ' disabled' : '') + '><span>/ ' + num(c[3].points) + '</span>' +
+      (c[3].kind === 'extra' ? '<span></span>' : '<label class="ex"><input type="checkbox"' + (p.ex ? ' checked' : '') + ' aria-label="Excused: ' + esc(c[2]) + '">Excused</label>') + '<em></em></div>';
+  }
+  function mark(div) {
+    var k = div.dataset.k, x = split(k), p = PEND[k], r = p && read(p, item(x.item)), box = div.querySelector('.in'), bad = !!(r && r.bad);
+    div.classList.toggle('bad', bad); box.setAttribute('aria-invalid', bad);
+    div.querySelector('em').textContent = !p ? '' : bad ? r.bad : 'Not saved yet. Saved now: ' + asText(saved(x.email, x.item)) + '.';
+  }
+  function typed(div, fromBox) {
+    var k = div.dataset.k, x = split(k), box = div.querySelector('.in'), chk = div.querySelector('.ex input'), now = saved(x.email, x.item);
+    if (!fromBox) { box.disabled = chk.checked; box.value = chk.checked || now.score == null ? '' : num(now.score); }
+    var p = { raw: box.value, ex: !!(chk && chk.checked) }, r = read(p, item(x.item));
+    if (!r.bad && same(r, now)) delete PEND[k]; else PEND[k] = p;
+    mark(div); bar();
+  }
+  function bar() {
+    var n = Object.keys(PEND).length, b = $('bar');
+    b.hidden = !n;
+    if (n && !busy) b.innerHTML = '<span>' + plural(n, 'score') + ' not saved' + (D.final_at ? '. The scores are marked final' : '') + '</span><button type="button" id="save">Save</button><button type="button" class="plain" id="undo">Undo all</button><button type="button" class="plain" id="fresh">Load the latest scores</button>';
+    if (n && busy) b.innerHTML = '<span>Saving…</span>';
+  }
+  function save(list, sent) {   // list = changes for the database; sent = the typed entries they came from
+    if (busy) return Promise.resolve(false);
+    busy = true; bar(); say('');
+    return api('bios101_grades_save', { p_changes: list }).then(function (d) {
+      D = d;
+      Object.keys(sent || {}).forEach(function (k) { if (PEND[k] && PEND[k].raw === sent[k].raw && PEND[k].ex === sent[k].ex) delete PEND[k]; });
+      busy = false; state(); view(); say(plural(d.saved, 'score') + ' saved.');
+      return true;
+    }).catch(function (e) { busy = false; bar(); say('Not saved. ' + why(e), true); return false; });
+  }
+  function change(email, key, to) { var o = saved(email, key); return { email: email, item: key, score: to.score, excused: to.excused, old_score: o.score, old_excused: o.excused }; }
+  function saveTyped() {
+    var bad = null, sent = {}, list = Object.keys(PEND).map(function (k) {
+      var x = split(k), it = item(x.item), p = student(x.email), r = it && read(PEND[k], it);
+      if (!p || !r || r.bad) { bad = bad || { t: (p ? who(p) : x.email) + ', ' + (it ? it.label : x.item) + ': ' + (!p ? 'no longer on the class list. Press Undo all.' : r ? r.bad : 'not in the gradebook.') }; return null; }
+      sent[k] = { raw: PEND[k].raw, ex: PEND[k].ex };
+      return change(x.email, x.item, r);
+    });
+    if (bad) { say('Nothing was saved. Fix this one first: ' + bad.t, true); return; }
+    save(list, sent);
+  }
+
+  /* ---- CSV ---- */
+  function csvCell(v) {
+    v = v == null ? '' : String(v);
+    if (/^[=+\-@\t\r]/.test(v)) v = "'" + v;   // a name must never run as a formula in Excel
+    return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+  }
+  function csvText() {
+    var its = items(), rows = [['Student', 'Email', 'Section'].concat(its.map(function (i) { return i.label; }), ['Points earned', 'Extra points', 'Points graded', 'Lab percent', 'Lab letter', 'Dropped quiz'])];
+    students().forEach(function (s) {
+      var t = s.totals;
+      rows.push([s.name, s.email, s.section].concat(its.map(function (i) { var c = s.scores[i.key]; return !c ? '' : c.excused ? 'EX' : c.score; }), [t.earned, t.extra, t.graded, t.percent, t.letter, t.dropped ? item(t.dropped).label : '']));
+    });
+    return '\uFEFF' + rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n') + '\r\n';
+  }
+  function parseCsv(t) {
+    var rows = [], row = [], v = '', q = false;
+    t = t.replace(/^\uFEFF/, '');
+    for (var i = 0; i < t.length; i++) {
+      var c = t[i];
+      if (q) { if (c === '"') { if (t[i + 1] === '"') { v += '"'; i++; } else q = false; } else v += c; }
+      else if (c === '"') q = true;
+      else if (c === ',') { row.push(v); v = ''; }
+      else if (c === '\n' || c === '\r') { if (c === '\r' && t[i + 1] === '\n') i++; row.push(v); rows.push(row); row = []; v = ''; }
+      else v += c;
+    }
+    if (q) throw new Error('The file is cut off or damaged. Export it from Canvas again.');
+    if (v || row.length) { row.push(v); rows.push(row); }
+    return rows;
+  }
+
+  /* ---- Canvas file: read here in the browser, shown first, saved only when the owner says so ---- */
+  var plain = function (s) { return String(s || '').toLowerCase().replace(/\s*\(\d+\)\s*$/, '').replace(/[^a-z0-9]/g, ''); };
+  var nameKey = function (s) {
+    s = String(s || '').normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim();
+    var m = /^([^,]+),\s*([^,]+)$/.exec(s);
+    return m ? m[2].trim() + ' ' + m[1].trim() : s;
+  };
+  function readCanvas(text, name) {
+    var rows = parseCsv(text), h = -1;
+    for (var i = 0; i < Math.min(rows.length, 5) && h < 0; i++) if (rows[i].some(function (c) { return /^student( name)?$/i.test(c.trim()); })) h = i;
+    if (h < 0) throw new Error('This does not look like a Canvas gradebook file. It has no "Student" column.');
+    var head = rows[h].map(function (c) { return c.trim(); }), find = function (re) { for (var j = 0; j < head.length; j++) if (re.test(head[j])) return j; return -1; };
+    var f = { name: name, sCol: find(/^student( name)?$/i), lCol: find(/^sis login id$/i), tCol: find(/^current score$/i), rows: [], cols: [], points: null, hidden: 0 };
+    if (f.lCol < 0) f.lCol = find(/^(login id|email)$/i);
+    rows.slice(h + 1).forEach(function (r) {
+      var n = (r[f.sCol] || '').trim();
+      if (/^points possible$/i.test(n)) { f.points = r; return; }
+      if (n) f.rows.push({ name: n, login: f.lCol < 0 ? '' : (r[f.lCol] || '').trim().toLowerCase(), v: r, pick: '' });
+    });
+    if (!f.rows.length) throw new Error('The file has no students in it.');
+    // Students: by sign-in, or by exactly the same full name when the file has no sign-in. Anything less certain is left for the owner.
+    f.rows.forEach(function (r) {
+      var hit = [];
+      if (/[a-z]/.test(r.login)) { hit = D.students.filter(function (s) { return s.email === r.login || (r.login.indexOf('@') < 0 && s.email.split('@')[0] === r.login); }); r.how = 'login'; }
+      else if (f.rows.filter(function (o) { return nameKey(o.name) === nameKey(r.name); }).length === 1) { hit = D.students.filter(function (s) { return nameKey(s.name) === nameKey(r.name); }); r.how = 'name'; }
+      if (hit.length === 1) r.pick = hit[0].email; else r.how = '';
+    });
+    head.forEach(function (t, j) {
+      if (!t || j === f.sCol || j === f.lCol || /^(id|email|section|root account|integration id|sis user id|sis login id|login id)$/i.test(t)) return;
+      if (!/\(\d+\)$/.test(t) && /((current|final|unposted|override) (score|points|grade)|status)$/i.test(t)) { f.hidden++; return; }
+      f.cols.push({ i: j, title: t, pick: '' });
+    });
+    f.cols.forEach(function (c) {
+      var hit = items().filter(function (i) { return plain(i.label) === plain(c.title); });
+      if (hit.length === 1 && f.cols.filter(function (o) { return plain(o.title) === plain(c.title); }).length === 1) c.pick = hit[0].key;
+    });
+    return f;
+  }
+  // What would change. Nothing is saved here.
+  function plan(f) {
+    var out = { list: [], stop: [], notes: [], same: 0, blank: 0 }, seenS = {}, seenI = {};
+    f.rows.forEach(function (r) { if (!student(r.pick)) r.pick = ''; });   // removed from the class list since the file was opened
+    f.rows.forEach(function (r) { if (r.pick) { if (seenS[r.pick]) out.stop.push('Two rows point to ' + who(student(r.pick)) + '. Pick one.'); seenS[r.pick] = 1; } });
+    f.cols.forEach(function (c) {
+      if (!c.pick) return;
+      var it = item(c.pick), pp = f.points ? (f.points[c.i] || '').trim() : '';
+      if (seenI[c.pick]) out.stop.push('Two columns point to ' + it.label + '. Pick one.');
+      seenI[c.pick] = 1;
+      if (/^\d+(\.\d+)?$/.test(pp) && Number(pp) !== it.points && !(it.kind === 'extra' && Number(pp) === 0))
+        out.stop.push(it.label + ' is worth ' + num(pp) + ' points in Canvas and ' + num(it.points) + ' here. Make them the same, or leave this column out.');
+    });
+    if (out.stop.length) return out;
+    f.rows.forEach(function (r) {
+      if (!r.pick) return;
+      f.cols.forEach(function (c) {
+        if (!c.pick) return;
+        var t = (r.v[c.i] || '').trim(), it = item(c.pick), now = saved(r.pick, c.pick), to, where = who(student(r.pick)) + ', ' + it.label + ': ';
+        if (!t || t === '-') { out.blank++; return; }
+        if (/^(ex|excused)$/i.test(t)) { if (it.kind === 'extra') { out.notes.push(where + 'excused in Canvas; extra credit stays blank.'); return; } to = { score: null, excused: true }; }
+        else if (/^\d*\.?\d+$/.test(t)) {
+          to = { score: Math.round(Number(t) * 100) / 100, excused: false };
+          if (to.score > it.points) { out.notes.push(where + t + ' is more than ' + num(it.points) + '. Not used. Type it by hand if it is right.'); return; }
+          if (Math.abs(to.score - Number(t)) > 1e-9) out.notes.push(where + t + ' becomes ' + num(to.score) + ' (2 decimals).');
+        } else { out.notes.push(where + '"' + t.slice(0, 20) + '" is not a score. Not used.'); return; }
+        if (same(to, now)) { out.same++; return; }
+        out.list.push({ email: r.pick, item: c.pick, to: to, now: now, over: now.score != null || now.excused });
+      });
+    });
+    out.list.sort(function (a, b) { return b.over - a.over; });
+    return out;
+  }
+  function vImport() {
+    var h = '<div class="card"><h2>Load scores from Canvas</h2><p class="soft">In Canvas: Grades, then Export, then Export Entire Gradebook. Pick that file here. You see every change before anything is saved.</p>' +
+      '<div class="tools" style="margin:0"><label>Canvas CSV file <input type="file" id="file" accept=".csv,text/csv" style="min-height:44px;max-width:100%;padding-top:8px"></label></div></div>';
+    if (!IMP) { $('view').innerHTML = h; return; }
+    var f = IMP, p = plan(f), all = function (cur, none, opts) { return '<option value="">' + none + '</option>' + opts.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (o[0] === cur ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join(''); };
+    var sure = f.rows.filter(function (r) { return r.how === 'login'; }).length, ask = f.rows.map(function (r, i) { return [r, i]; }).filter(function (x) { return x[0].how !== 'login'; });
+    var people = D.students.map(function (s) { return [s.email, s.name + ' (' + s.email + ')']; }), its = items().map(function (i) { return [i.key, i.label]; });
+    h += '<div class="side"><div class="card"><h2>1. Students</h2><p>' + plural(sure, 'student') + ' matched by sign-in.</p>';
+    if (ask.length) h += '<p>Check ' + (ask.length === 1 ? 'this one' : 'these ' + ask.length) + '. A row left on "Skip" is not loaded.</p>' + ask.map(function (x) {
+      return '<div class="set"><div><label style="flex:1" for="r' + x[1] + '">' + esc(x[0].name) + '<br><span class="soft">' + (x[0].how === 'name' ? 'same full name' : x[0].login ? 'sign-in "' + esc(x[0].login) + '" is not on the class list' : 'no sure match') + '</span></label><select id="r' + x[1] + '" data-row="' + x[1] + '" style="flex:1;min-width:0">' + all(x[0].pick, 'Skip', people) + '</select></div></div>';
+    }).join('');
+    h += '</div><div class="card"><h2>2. Columns</h2><p>' + f.cols.filter(function (c) { return c.pick; }).length + ' of ' + plural(f.cols.length, 'column') + ' go to the gradebook.' + (f.hidden ? ' Canvas totals are not loaded.' : '') + '</p>' + f.cols.map(function (c, i) {
+      return '<div class="set"><div><label style="flex:1;overflow-wrap:anywhere" for="k' + i + '">' + esc(c.title) + '</label><select id="k' + i + '" data-col="' + i + '" style="flex:1;min-width:0">' + all(c.pick, 'Do not load', its) + '</select></div></div>';
+    }).join('') + '</div><div class="card span"><h2>3. Check, then save</h2>';
+    if (p.stop.length) h += '<ul class="tight">' + p.stop.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul><p><b>Fix this first. Nothing can be saved yet.</b></p>';
+    else {
+      var over = p.list.filter(function (x) { return x.over; }).length;
+      h += '<p><b>' + (p.list.length ? plural(p.list.length, 'score') + ' will change: ' + (p.list.length - over) + ' new, ' + over + ' replace a score that is already here.' : 'There is nothing to change. Scores already here: ' + p.same + '.') + '</b>' + (p.list.length ? ' Already the same: ' + p.same + '.' : '') + ' Blank in the file, left as they are: ' + p.blank + '.</p>';
+      if (p.notes.length) h += '<p><b>Look at these:</b></p><ul class="tight">' + p.notes.slice(0, 100).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + (p.notes.length > 100 ? '<li>and ' + (p.notes.length - 100) + ' more</li>' : '') + '</ul>';
+      if (p.list.length) h += '<div class="scroll" style="max-height:46vh"><table><thead><tr><th>Student</th><th class="l">Item</th><th>Now</th><th>New</th></tr></thead><tbody>' + p.list.map(function (x) { return '<tr><td>' + esc(who(student(x.email))) + '</td><td class="l">' + esc(item(x.item).label) + '</td><td>' + (x.over ? '<b>' + asText(x.now) + '</b>' : 'blank') + '</td><td><b>' + asText(x.to) + '</b></td></tr>'; }).join('') + '</tbody></table></div>' +
+        '<div class="tools"><button type="button" id="imp-save">Save ' + plural(p.list.length, 'score') + '</button><button type="button" class="plain" id="imp-no">Cancel</button></div>';
+      else h += compare(f) + '<div class="tools"><button type="button" class="plain" id="imp-no">Close this file</button></div>';
+    }
+    $('view').innerHTML = h + '</div></div>';
+  }
+  // Canvas "Current Score" beside our percent, once every score in the file is in
+  function compare(f) {
+    if (f.tCol < 0) return '';
+    var n = 0, off = [];
+    f.rows.forEach(function (r) {
+      var t = (r.v[f.tCol] || '').trim(), s = r.pick && student(r.pick);
+      if (!s || !/^\d*\.?\d+$/.test(t)) return;
+      n++;
+      if (s.totals.exact == null || Math.abs(s.totals.exact - Number(t)) > 0.0101) off.push([who(s), t, s.totals.exact == null ? 'none' : num(s.totals.exact)]);
+    });
+    if (!n) return '';
+    return '<p><b>Check against Canvas:</b> ' + (n - off.length) + ' of ' + n + ' totals match.</p>' + (off.length ? '<p>These do not. Look at them before you share grades.</p><div class="scroll"><table><thead><tr><th>Student</th><th>Canvas %</th><th>Here %</th></tr></thead><tbody>' +
+      off.map(function (o) { return '<tr><td>' + esc(o[0]) + '</td><td>' + esc(o[1]) + '</td><td>' + esc(o[2]) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '');
+  }
+
+  /* ---- Summary ---- */
+  function vSummary() {
+    var list = students(), got = list.filter(function (s) { return s.totals.exact != null; }), v = got.map(function (s) { return s.totals.exact; }).sort(function (a, b) { return a - b; }), n = v.length;
+    var avg = n ? v.reduce(function (a, b) { return a + b; }, 0) / n : null, mid = n ? (n % 2 ? v[(n - 1) / 2] : (v[n / 2 - 1] + v[n / 2]) / 2) : null;
+    var counts = D.letters.map(function (l) { return [l.letter, got.filter(function (s) { return s.totals.letter === l.letter; }).length]; }), top = Math.max.apply(null, [1].concat(counts.map(function (c) { return c[1]; })));
+    $('view').innerHTML = '<div class="side"><div class="card"><h2>Lab grades so far</h2><p>' + plural(list.length, 'student') + ', ' + n + ' with a grade.</p>' + (n ? '<p>Average <b>' + avg.toFixed(1) + '%</b> · Middle <b>' + mid.toFixed(1) + '%</b></p>' +
+      '<table><tbody>' + counts.map(function (c) { return '<tr><td style="width:44px">' + esc(c[0]) + '</td><td style="width:44px">' + c[1] + '</td><td class="l"><span class="meter" style="width:' + Math.round(c[1] / top * 100) + '%"></span></td></tr>'; }).join('') + '</tbody></table>' : '') +
+      '</div><div class="card"><h2>Each item</h2><p class="soft">Averages use graded work only. Blank and excused are not counted.</p><div class="scroll"><table><thead><tr><th>Item</th><th>Graded</th><th>Average</th><th>Blank</th><th>Excused</th></tr></thead><tbody>' +
+      items().map(function (i) {
+        var s = list.map(function (x) { return x.scores[i.key]; }), g = s.filter(function (c) { return c && c.score != null; }), ex = s.filter(function (c) { return c && c.excused; }).length;
+        var a = g.length ? g.reduce(function (t, c) { return t + c.score; }, 0) / g.length : null;
+        return '<tr><td>' + esc(i.label) + '</td><td>' + g.length + '</td><td>' + (a == null ? '–' : a.toFixed(1) + ' / ' + num(i.points)) + '</td><td>' + (s.length - g.length - ex) + '</td><td>' + ex + '</td></tr>';
+      }).join('') + '</tbody></table></div></div></div>';
+  }
+
+  /* ---- Points, letters, late date, final ---- */
+  function vSetup() {
+    var sum = 0, quiz = 0; D.items.forEach(function (i) { if (i.kind !== 'extra') sum += i.points; if (i.kind === 'quiz') quiz = Math.max(quiz, i.points); });
+    var blanks = D.students.reduce(function (t, s) { return t + s.totals.blanks; }, 0), e = D.can_edit;
+    var h = '<div class="side"><div class="card span" id="set-items"><h2>Points</h2><p>The course is <b>' + num(sum - quiz) + '</b> points: ' + num(sum) + ', minus one quiz (' + num(quiz) + ') because the lowest is dropped. Extra credit is on top.' + (e ? ' <span class="soft">0 points = not used this term.</span>' : '') + '</p><div class="set many">' +
+      D.items.map(function (i) {
+        return e ? '<div data-item="' + i.key + '"><input class="in name" maxlength="60" aria-label="Name of ' + esc(i.label) + '" value="' + esc(i.label) + '"><input class="in pts" inputmode="decimal" maxlength="7" aria-label="Points for ' + esc(i.label) + '" value="' + num(i.points) + '"></div>'
+          : '<div><span style="flex:1">' + esc(i.label) + (i.kind === 'extra' ? ' <span class="soft">extra credit</span>' : '') + '</span><b>' + num(i.points) + '</b></div>';
+      }).join('') + '</div>' + (e ? '<div class="tools"><button type="button" id="save-items">Save points</button></div>' : '') + '</div>';
+    h += '<div class="card"><h2>Letters</h2><p class="soft">The lowest percent for each letter.</p><div class="set" style="grid-template-columns:1fr 1fr">' + D.letters.map(function (l) {
+      return e ? '<div data-letter="' + esc(l.letter) + '"><b style="width:32px">' + esc(l.letter) + '</b><input class="in pts" inputmode="decimal" maxlength="6" aria-label="Lowest percent for ' + esc(l.letter) + '" value="' + num(l.min) + '"></div>' : '<div><b style="width:32px">' + esc(l.letter) + '</b><span>' + num(l.min) + '</span></div>';
+    }).join('') + '</div>' + (e ? '<div class="tools"><button type="button" id="save-letters">Save letters</button></div>' : '') + '</div>';
+    h += '<div class="card"><h2>Late work</h2><p>' + (D.late_until ? 'Accepted until <b>' + esc(day(D.late_until)) + '</b>, Chicago time. Students see this.' : 'No date is set. Students see nothing about late work.') + '</p>' +
+      (e ? '<div class="tools" style="margin:0"><input class="in" type="datetime-local" id="late" aria-label="Late work accepted until, Chicago time" value="' + esc(D.late_local || '') + '"><button type="button" id="save-late">Save date</button>' + (D.late_until ? '<button type="button" class="plain" id="no-late">No date</button>' : '') + '</div>' : '') +
+      '<h2 style="margin:10px 0 4px;color:#FFD100">Scores are final</h2><p>' + (D.final_at ? 'Marked final ' + esc(day(D.final_at)) + '. Students and instructors see this.' : 'Not marked final yet.') + (blanks ? ' <b>' + plural(blanks, 'score') + '</b> still blank. A blank is not a zero: it is left out of that student’s grade.' : '') + '</p>' +
+      (e ? '<button type="button" id="final"' + (D.final_at ? ' class="plain">Not final any more' : '>Mark scores final') + '</button>' : '') + '</div></div>';
+    $('view').innerHTML = h;
+  }
+  // own = the boxes this save covers. Anything else typed on this page part stays typed.
+  function saveSetup(fn, args, done, own) {
+    if (busy) return;
+    busy = true; say('');
+    api(fn, args).then(function (d) { 
+      var kept = [].filter.call(document.querySelectorAll('#view .in'), function (i) { return i.value !== i.defaultValue && !(own && i.closest(own)); }).map(function (i) { return [i.getAttribute('aria-label'), i.value]; });
+      D = d; busy = false; state(); view();
+      if (TAB === 'setup') [].forEach.call(document.querySelectorAll('#view .in'), function (i) { kept.forEach(function (k) { if (k[0] === i.getAttribute('aria-label')) { i.value = k[1]; setupDirty = true; } }); });
+      say(done + (setupDirty ? ' Other boxes you changed are not saved yet.' : ''));
+    }).catch(function (e) { busy = false; say('Not saved. ' + why(e), true); });
+  }
+  function numbers(sel, what) {   // reads number boxes; null when one is not a number
+    var out = [], bad = null;
+    [].forEach.call(document.querySelectorAll(sel), function (d) {
+      var b = d.querySelector('.pts'), t = b.value.trim(), ok = /^(\d+(\.\d{1,2})?|\.\d{1,2})$/.test(t);
+      b.setAttribute('aria-invalid', !ok);
+      if (!ok) bad = bad || b;
+      out.push([d, Number(t)]);
+    });
+    if (bad) { say('Not saved. ' + what, true); bad.focus(); return null; }
+    return out;
+  }
+
+  /* ---- Changes ---- */
+  function vHistory() {
+    $('view').innerHTML = '<div class="card"><h2>Changes</h2><p class="soft">The last 200 changes: who, when, old and new.</p><div id="hist">Loading…</div></div>';
+    var show = function (v) {
+      if (v == null) return 'none';
+      if (Array.isArray(v)) return v.map(function (l) { return l.letter + ' ' + num(l.min); }).join(', ');
+      if (typeof v === 'string') return day(v);
+      return 'points' in v ? v.label + ', ' + num(v.points) + ' points' : asText(v);
+    };
+    api('bios101_grades_history', { p_student: null }).then(function (l) {
+      if (!$('hist')) return;
+      $('hist').innerHTML = l.length ? '<div class="scroll"><table><thead><tr><th>When</th><th class="l">Who</th><th class="l">Student</th><th class="l">What</th><th class="l">Old</th><th class="l">New</th></tr></thead><tbody>' + l.map(function (c) {
+        return '<tr><td>' + esc(day(c.at)) + '</td><td class="l">' + esc(c.by) + '</td><td class="l">' + esc(c.student || '') + '</td><td class="l">' + esc(c.what) + '</td><td class="l" style="white-space:normal">' + esc(show(c.old)) + '</td><td class="l" style="white-space:normal"><b>' + esc(show(c.new)) + '</b></td></tr>';
+      }).join('') + '</tbody></table></div>' : 'No changes yet.';
+    }).catch(function (e) { if ($('hist')) $('hist').textContent = why(e); });
+  }
+
+  /* ---- Buttons and boxes ---- */
+  var leaving = function () { return !setupDirty || confirm('Leave this page part? The points, letters or date you typed are not saved.'); };
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('button');
+    if (!t) return;
+    if (t.id === 'again') { load(); return; }
+    if (!D) return;
+    if (t.dataset.tab) { if (!leaving()) return; TAB = t.dataset.tab; say(''); view(); }
+    else if (t.dataset.open) { OPEN = t.dataset.open; TAB = 'enter'; say(''); view(); scrollTo(0, 0); }
+    else if (t.id === 'save') saveTyped();
+    else if (t.id === 'undo') { if (confirm('Undo every score that is not saved?')) { PEND = {}; say(''); view(); } }
+    else if (t.id === 'fresh') { if (busy) return; busy = true; api('bios101_grades_load').then(function (d) { D = d; busy = false; state(); view(); say('These are the latest scores. What you typed is still here, not saved yet.'); }).catch(function (x) { busy = false; bar(); say(why(x), true); }); }
+    else if (t.id === 'csv') {
+      var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csvText()], { type: 'text/csv;charset=utf-8' }));
+      a.download = 'bios101-grades-' + new Date().toISOString().slice(0, 10) + '.csv'; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+      say('The file has names and grades in it. Keep it private.');
+    }
+    else if (t.id === 'imp-no') { IMP = null; say(''); view(); }
+    else if (t.id === 'imp-save') {
+      if (Object.keys(PEND).length) { say('Save or undo the scores you typed first. Then save the file.', true); return; }
+      save(plan(IMP).list.map(function (x) { return change(x.email, x.item, x.to); }));
+    }
+    else if (t.id === 'save-items') { var n = numbers('[data-item]', 'Points must be a number, such as 10.'); if (n) saveSetup('bios101_grades_items_set', { p_items: n.map(function (x) { return { key: x[0].dataset.item, label: x[0].querySelector('.name').value, points: x[1] }; }) }, 'Points saved.', '[data-item]'); }
+    else if (t.id === 'save-letters') { var l = numbers('[data-letter]', 'Each letter needs a number from 0 to 100.'); if (l) saveSetup('bios101_grades_letters_set', { p_letters: l.map(function (x) { return { letter: x[0].dataset.letter, min: x[1] }; }) }, 'Letters saved.', '[data-letter]'); }
+    else if (t.id === 'save-late') { if (!$('late').value) { say('Pick a date and a time first.', true); return; } saveSetup('bios101_grades_setting_set', { p_what: 'late_until', p_value: $('late').value.slice(0, 16) }, 'Late date saved.', '#late'); }
+    else if (t.id === 'no-late') saveSetup('bios101_grades_setting_set', { p_what: 'late_until', p_value: null }, 'Late date removed.', '#late');
+    else if (t.id === 'final') saveSetup('bios101_grades_setting_set', { p_what: 'final', p_value: D.final_at ? null : 'yes' }, D.final_at ? 'The scores are not marked final any more.' : 'The scores are marked final.');
+  });
+  document.addEventListener('input', function (e) {
+    var c = e.target.closest('.cell[data-k]');
+    if (c) typed(c, e.target.classList.contains('in'));
+    else if (TAB === 'setup' && e.target.closest('#view')) setupDirty = true;
+  });
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (t.id === 'section') { if (TAB === 'setup' && !leaving()) { t.value = SECTION; return; } SECTION = t.value; view(); }
+    else if (t.id === 'open') { OPEN = t.value; view(); }
+    else if (t.dataset.row) { IMP.rows[t.dataset.row].pick = t.value; view(); $(t.id).focus(); }
+    else if (t.dataset.col) { IMP.cols[t.dataset.col].pick = t.value; view(); $(t.id).focus(); }
+    else if (t.id === 'file' && t.files[0]) {
+      var f = t.files[0]; IMP = null;
+      if (f.size > 5e6) { view(); say('That file is too big to be a Canvas gradebook.', true); return; }
+      f.text().then(function (x) { IMP = readCanvas(x, f.name); say(''); view(); }).catch(function (x) { IMP = null; view(); say(x.message, true); });
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' || !e.target.closest('.cell[data-k]')) return;
+    e.preventDefault();
+    var all = [].slice.call(document.querySelectorAll('.cell .in:not(:disabled)')), n = all[all.indexOf(e.target) + 1];
+    if (n) { n.focus(); n.select(); }
+  });
+  addEventListener('beforeunload', function (e) { if (Object.keys(PEND).length || setupDirty) { e.preventDefault(); e.returnValue = ''; } });
+  // Shared computers: no grades left on the screen after a sign-out
+  var token = function () { var s = BIOS101.getSession(); return s ? s.token : null; }, mine = token();
+  addEventListener('pageshow', function (e) { if (e.persisted) { $('app') && ($('app').innerHTML = ''); location.reload(); } });
+  addEventListener('storage', function (e) { if ((e.key === 'bios101_session' || e.key === null) && token() !== mine) { if (Object.keys(PEND).length || setupDirty) { mine = token(); say('The sign-in changed on another tab. What you typed is still here, not saved.', true); } else { $('app').innerHTML = ''; location.reload(); } } });
+
+  function load() {
+    $('app').innerHTML = '<div class="card">Loading the gradebook…</div>';
+    BIOS101.requireInstructor().then(function () { return BIOS101.call('bios101_grades_load'); }).then(function (d) {
+      if (!d) { location.replace(BIOS101.accountUrl()); return; }
+      D = d; frame();
+    }).catch(function (e) {
+      $('app').innerHTML = '<div class="card" role="alert"><h2>The gradebook could not be loaded</h2><p>' + esc(/sign-in has ended|Instructor only/i.test(e.message) ? 'Your sign-in has ended. Sign in again from the instructor page.' : why(e)) + '</p><button type="button" id="again">Try again</button></div>';
+    });
+  }
+  window.BIOS101Grades = { parseCsv: parseCsv, csvText: csvText };   // for the tests
+  load();
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>
