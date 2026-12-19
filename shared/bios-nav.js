@@ -10,12 +10,13 @@
     ['1 · Memorize the 5 prefixes', '01_Science_of_Biology/prelab/MetricGames.html', 1, '1 · Prefixes'],
     ['2 · Find the 1', '01_Science_of_Biology/prelab/FindThe1.html', 1, '2 · Find the 1'],
     ['3 · Level 1', '01_Science_of_Biology/prelab/traintrack.html?level=1', 1, '3 · Level 1'],
-    ['📝 Level 1 on paper', '01_Science_of_Biology/prelab/OnPaper.html?level=1', 1, '📝 On paper'],
     ['4 · Level 2', '01_Science_of_Biology/prelab/traintrack.html?level=2', 1, '4 · Level 2'],
-    ['📝 Level 2 on paper', '01_Science_of_Biology/prelab/OnPaper.html?level=2', 1, '📝 On paper'],
     ['5 · Advanced (optional)', '01_Science_of_Biology/advanced/TrainTrackAdv.html', 1, '5 · Advanced'],
     ['6 · MCAT chart (optional)', '01_Science_of_Biology/prelab/Metric.html', 1, '6 · MCAT chart']
   ];
+  // Not on the bar (Stephen, 12/19): these open from the Train Track page and the Metric start page, next to their level.
+  // While one is open, the bar lights up that level.
+  var PAPER = '01_Science_of_Biology/prelab/OnPaper.html', TRACK = '01_Science_of_Biology/prelab/traintrack.html';
   function enc(p) { return p.split('/').map(encodeURIComponent).join('/'); }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
 
@@ -113,7 +114,7 @@
     labs.forEach(function (lab) { if (path.indexOf(BASE + lab.folder + '/') === 0) here = lab; });
     // "Start here" (student/index.html) is off the bar for now (Stephen, 12/17); the page itself stays
     // Metric Conversion: used in every lab
-    var onMetric = path.indexOf(BASE + 'metric/') === 0 || METRIC.some(function (x) { return x[2] && path === BASE + x[1].split('?')[0]; });
+    var onPaper = path === BASE + PAPER, onMetric = onPaper || path.indexOf(BASE + 'metric/') === 0 || METRIC.some(function (x) { return x[2] && path === BASE + x[1].split('?')[0]; });
     if (onMetric) {
       // the Metric bar: ← BIOS101 (landing page) · Metric Conversion · its links, the page you are on in gold
       var nav = document.querySelector('nav.bios-nav'); if (nav) nav.classList.add('bios-metric');
@@ -121,6 +122,7 @@
       var lv = new URLSearchParams(location.search).get('level') || '1';
       var isNow = function (x) {
         var pg = x[1].split('?'), want = (pg[1] || '').replace('level=', '');
+        if (onPaper) return pg[0] === TRACK && want === lv;
         if (path !== BASE + pg[0] && !(pg[0] === 'metric/index.html' && path === BASE + 'metric/')) return false;
         return !want || want === lv;
       };
@@ -130,7 +132,7 @@
       }
       menus.innerHTML = METRIC.map(function (x) {
         var now = isNow(x);
-        return '<a class="bios-chip' + (now ? ' now" aria-current="page' : '') + '" href="' + BASE + x[1] + '" aria-label="' + esc(x[3]) + '">' + esc(x[3]).replace(/^(\d) · /, '$1<i> ·</i> ').replace(/ On paper$/, '<i> On paper</i>') + '</a>';
+        return '<a class="bios-chip' + (now ? ' now" aria-current="' + (onPaper ? 'true' : 'page') : '') + '" href="' + BASE + x[1] + '" aria-label="' + esc(x[3]) + '">' + esc(x[3]).replace(/^(\d) · /, '$1<i> ·</i> ') + '</a>';
       }).join('');
       fitRow();
       return;
