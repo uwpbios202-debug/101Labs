@@ -163,6 +163,9 @@
   var root = document.getElementById('metric-path');
   if (root) pathPage(root);
   else if (here()) {
+    // No "Signed in as ..." line on these pages (Stephen asked, 12/19: it wastes a row; the name or Sign in is on the green bar).
+    // Do not bring it back. It shows only when it has a sign-in problem to report.
+    var quiet = document.createElement('style'); quiet.textContent = '.bios101-account-bar:not(:has(> span:first-child:not(:empty))){display:none!important}'; document.head.appendChild(quiet);
     // a lab path (Lab 1 sample) may add its own strips a moment after the page loads: let it go first
     var lab = false; try { lab = !!sessionStorage.getItem('bios101.path'); } catch (e) { /* no lab path */ }
     // no lab path: add the strips at once, before a game or video lays itself out
