@@ -13,16 +13,24 @@ button, input, select { font: inherit; }
 .card { background: #fff; border: 1px solid #d5dbe0; border-radius: 12px; padding: 12px; margin: 0 0 12px; }
 .lab { margin: 12px 0 6px; font-size: .9em; font-weight: 700; color: #a04000; text-transform: uppercase; letter-spacing: 1px; }
 .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0 0 8px; }
+.ctl { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 6px; }   /* parts, kinds and New: one row on a computer, two on a phone */
+.ctl .seg { margin: 0; flex: 1 1 100%; }
+.ctl .seg.two { flex: 1 1 0; }
+.ctl .btn.new { width: auto; padding: 2px 12px; white-space: nowrap; }
+@media (max-width: 759px) { .ctl .seg small, .ctl .seg button { letter-spacing: -.01em; } .ctl .wide { display: none; } .ctl .seg button { font-size: .94em; } }
+@media (max-width: 480px) { h2.problem-display { font-size: 1.05em; padding: 3px 4px; } .ctl .seg.two { grid-template-columns: auto auto; } }
+@media (max-width: 370px) { .ctl .seg button { font-size: .84em; padding: 1px; } .ctl .btn.new { padding: 2px 8px; font-size: .9em; } }
+@media (min-width: 760px) { .ctl { flex-wrap: nowrap; } .ctl .seg { flex: 3 1 0; } .ctl .seg.two { flex: 2.3 1 0; } }
 .seg.two { grid-template-columns: 1fr 1fr; }
-.seg button { min-height: 48px; padding: 6px 4px; border: 2px solid #016836; border-radius: 10px; background: #fff; color: #016836; font-weight: 700; line-height: 1.2; cursor: pointer; }
+.seg button { min-height: 44px; padding: 1px 4px; border: 2px solid #016836; border-radius: 10px; background: #fff; color: #016836; font-weight: 700; line-height: 1.2; cursor: pointer; }
 .seg button small { display: block; font-weight: 400; font-size: .82em; }
 .seg button[aria-pressed="true"] { background: #016836; color: #fff; }
-.btn { min-height: 48px; padding: 10px 16px; border: 0; border-radius: 10px; font-weight: 700; cursor: pointer; background: #016836; color: #fff; }
+.btn { min-height: 44px; padding: 6px 16px; border: 0; border-radius: 10px; font-weight: 700; cursor: pointer; background: #016836; color: #fff; }
 .btn.new { width: 100%; background: #FFD100; color: #2c3e50; }
 .btn.soft { background: #fff; color: #016836; border: 2px solid #016836; }
 button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 3px solid #f0a500; outline-offset: 2px; }
 details.drop { margin: 0 0 8px; background: #fff; border: 1px solid #d5dbe0; border-radius: 10px; overflow: hidden; }
-details.drop summary { min-height: 48px; padding: 12px 14px; background: #2c3e50; color: #fff; font-weight: 700; cursor: pointer; }
+details.drop summary { min-height: 44px; padding: 9px 14px; background: #2c3e50; color: #fff; font-weight: 700; cursor: pointer; }
 details.drop .in { padding: 12px 14px; }
 details.drop p { margin: 0 0 8px; }
 .tt-top { background: #fff6cc; color: #6b5600; font-weight: 600; padding: 0 4px; border-radius: 4px; }
@@ -463,6 +471,7 @@ body.tt-sheet { overflow: hidden; }
   </details>
 
   <section class="card" aria-label="Train track">
+    <div class="ctl">
     <div class="seg" id="parts" role="group" aria-label="Part">
       <button type="button" data-level="easy" aria-pressed="true">Part 1<small>1 unit changes</small></button>
       <button type="button" data-level="medium" aria-pressed="false">Part 2<small>both change</small></button>
@@ -472,7 +481,8 @@ body.tt-sheet { overflow: hidden; }
       <button type="button" data-kind="concentration" aria-pressed="true">Concentration<small>mol per volume</small></button>
       <button type="button" data-kind="density" aria-pressed="false">Density<small>grams per volume</small></button>
     </div>
-    <button type="button" class="btn new" id="new">🔄 New Problem</button>
+    <button type="button" class="btn new" id="new">🔄 New<span class="wide"> Problem</span></button>
+    </div>
     <h2 class="problem-display" id="problem-text" aria-live="polite"></h2>
 
     <p class="lab">Step 1: Set up and cancel</p>

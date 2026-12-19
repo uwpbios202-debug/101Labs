@@ -17,7 +17,7 @@
   }
 
   var STEPS = [
-    { id: 'prefixes', group: 'Foundations', name: 'Memorize the 5 prefixes', page: P + 'prelab/MetricGames.html', match: /prelab\/MetricGames\.html$/, noTop: true,   // the navbar already says where you are (Stephen, 12/18)
+    { id: 'prefixes', group: 'Foundations', name: 'Memorize the 5 prefixes', page: P + 'prelab/MetricGames.html', match: /prelab\/MetricGames\.html$/,
       what: 'Metric Games: pick any game. Word Challenge (⭐) counts for this step.', why: 'The lab manual says to memorize these (★).', size: 'about 10 min', goal: GOAL + ' right in Word Challenge',
       count: function () { return right('metric-games', 'words'); } },
     { id: 'find1', group: 'Foundations', name: 'Find the 1', page: P + 'prelab/FindThe1.html', match: /prelab\/FindThe1\.html$/, hideTitle: 'h1',
@@ -32,7 +32,7 @@
     { id: 'advanced', group: 'Advanced', name: 'Advanced Train Track', page: P + 'advanced/TrainTrackAdv.html', match: /advanced\/TrainTrackAdv\.html$/, optional: true,
       what: 'Parts 1, 2 and 3.', why: 'Units with a top and a bottom, such as mg/mL.', size: 'video + practice', goal: GOAL + ' right in each Part',
       count: function () { return Math.min(right('traintrack-adv', 'easy'), right('traintrack-adv', 'medium'), right('traintrack-adv', 'hard')); } },
-    { id: 'mcat', group: 'MCAT', name: 'MCAT-style practice', page: P + 'prelab/Metric.html', match: /prelab\/Metric\.html$/, noTop: true, dark: true, optional: true,
+    { id: 'mcat', group: 'MCAT', name: 'MCAT-style practice', page: P + 'prelab/Metric.html', match: /prelab\/Metric\.html$/, dark: true, optional: true,
       what: '20 MCAT-style questions, no calculator. Giga to Pico chart.', why: 'For students getting ready for the MCAT.', size: 'about 30 min', goal: 'Finish one question set',
       // done when one set is finished on this page (it saves the best score of each set), or by the student's own tap
       finished: function () { var b = read('bios101.mcatStyle.v1'); return !!b && Object.keys(b).length > 0; } }
@@ -97,10 +97,6 @@
   /* ---------- the strips on a metric page ---------- */
   var CSS = ':host{all:initial;display:block;width:100%}*{box-sizing:border-box}' +
     '.in{font:400 14px/1.35 Inter,"Segoe UI Variable Text","Segoe UI",-apple-system,Roboto,Arial,sans-serif;color:#1c2420;max-width:720px;margin:0 auto;padding:0 12px;-webkit-font-smoothing:antialiased}' +
-    '.top{background:#fbf7ea;border-bottom:1px solid #eee3c2}.top .in{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}' +
-    '.top a{justify-self:start}.top small{justify-self:end}.top b{font-size:16px;font-weight:700;color:#016836;white-space:nowrap}' +
-    '.one{display:inline-grid;place-items:center;width:1.35em;height:1.35em;margin-left:3px;border:2px solid #c0392b;border-radius:50%;color:#c0392b;line-height:1}' +
-    '.n{display:none}@media (max-width:560px){.w{display:none}.n{display:inline}}' +
     '.end{background:none;border-top:1px solid #e4e2da}.end .in{padding:4px 12px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:flex-end}.end p{margin-right:auto;font-size:13px}' +
     '.dark{border-color:rgba(255,255,255,.2)}.dark .in{max-width:1200px;padding:4px 20px;color:#fff}.dark p{font-size:15px}.dark a{color:#FFD100}.dark .go.go{background:#FFD100;color:#01311a}' +
     'p{margin:0}a,button{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:44px;font:inherit;font-weight:600;color:#016836;text-decoration:none}' +
@@ -122,24 +118,19 @@
     if (/[?&]from=/.test(location.search)) return;          // Train Track opened for a lab measurement goes back by itself
     if (document.querySelector('.lab-path-strip')) return;   // opened from a lab's own path: that path leads
     if (!document.querySelector('link[href*="family=Inter"]')) { var f = document.createElement('link'); f.rel = 'stylesheet'; f.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap'; document.head.appendChild(f); }
-    var home = BASE + 'metric/index.html', top = strip('top'), end = strip('end'), was = '';
+    var home = BASE + 'metric/index.html', end = strip('end'), was = '';
     // Metric Games: the strips step aside while another game is played; Word Challenge (this step's own game) keeps them
     var st = document.createElement('style'); st.textContent = 'body.in-game:not(:has(#wordsGame.open)) .metric-path-strip{display:none}'; document.head.appendChild(st);
     var first = here();
     if (first && first.dark) end.box.parentNode.className = 'end dark';   // a page on the green background
-    if (first && first.hideTitle) { var ht = document.querySelector(first.hideTitle); if (ht) ht.style.display = 'none'; }
-    var nav = document.querySelector('.bios-nav');
-    if (first && first.noTop) { /* no top strip on this page */ }
-    else if (nav) nav.insertAdjacentElement('afterend', top.host); else document.body.insertBefore(top.host, document.body.firstChild);
+    if (first && first.hideTitle) { var ht = document.querySelector(first.hideTitle); if (ht) ht.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)'; }   // still read aloud
+    // No strip under the navbar: the bar already says where you are (Stephen, 12/18 and 12/19). Do not bring it back.
     document.body.appendChild(end.host);
     function draw() {
       var s = here(); if (!s) return;
       var n = STEPS.indexOf(s) + 1, d = isDone(s), state = s.id + d + (auto(s) ? s.count() : '');
       if (state === was) return;
       was = state;
-      var title = s.id === 'find1' ? 'Find the <span class="one">1</span>' : esc(s.name);
-      top.box.innerHTML = '<a href="' + home + '" aria-label="Back to Metric Conversion">← <span class="w">Metric Conversion</span><span class="n">Steps</span></a>' +
-        '<b>' + title + '</b><small><span class="w">' + esc(s.group) + ' · </span>' + n + ' of 6' + (s.optional ? ' · optional' : '') + '</small>';
       if (!d) {
         end.box.innerHTML = auto(s)
           ? '<p><b>Step ' + n + ':</b> ' + esc(s.goal) + '<br><small style="text-align:left">' + esc(progressText(s)) + '</small></p><a href="' + home + '">All steps</a>'

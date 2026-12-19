@@ -135,6 +135,17 @@
         return '<a class="bios-chip' + (now ? ' now" aria-current="' + (onPaper ? 'true' : 'page') : '') + '" href="' + BASE + x[1] + '" aria-label="' + esc(x[3]) + '">' + esc(x[3]).replace(/^(\d) · /, '$1<i> ·</i> ') + '</a>';
       }).join('');
       fitRow();
+      // changing the level on the page moves the gold button too (Train Track and On paper)
+      if (onPaper || path === BASE + TRACK) document.addEventListener('click', function (e) {
+        var b = e.target.closest && e.target.closest('button[data-level]'); if (!b) return;
+        var to = { easy: '1', medium: '2' }[b.dataset.level] || b.dataset.level;
+        Array.prototype.forEach.call(menus.querySelectorAll('.bios-chip'), function (a) {
+          var on = a.getAttribute('href').slice(-8) === '?level=' + to;
+          a.classList.toggle('now', on);
+          if (on) a.setAttribute('aria-current', onPaper ? 'true' : 'page'); else a.removeAttribute('aria-current');
+        });
+        fitRow();
+      });
       return;
     }
     // Inside a lab, ONE line (Stephen, 12/17):
@@ -236,6 +247,12 @@
     var nav = document.querySelector('nav.bios-nav');
     if (!nav || nav.parentNode !== document.body) return;
     nav.style.marginLeft = nav.style.marginRight = '';
+    if (window.scrollY < 1) {   // no empty strip above the bar either (Stephen, 12/19)
+      nav.style.marginTop = '';
+      var T = nav.getBoundingClientRect().top, k = nav.previousElementSibling;
+      while (k && !k.offsetHeight) k = k.previousElementSibling;
+      if (!k && T > 0.5 && T <= 40) nav.style.marginTop = (parseFloat(getComputedStyle(nav).marginTop) - T) + 'px';
+    }
     var r = nav.getBoundingClientRect(), L = r.left, R = document.documentElement.clientWidth - r.right;
     if (L > 0.5) nav.style.marginLeft = (parseFloat(getComputedStyle(nav).marginLeft) - L) + 'px';
     if (R > 0.5) nav.style.marginRight = (parseFloat(getComputedStyle(nav).marginRight) - R) + 'px';
@@ -261,7 +278,7 @@
     fitted.classList.toggle('more-r', fitted.scrollLeft + fitted.clientWidth < fitted.scrollWidth - 2);
   }
   window.addEventListener('resize', function () { fullBleed(); fitRow(); });
-  window.addEventListener('load', fitRow);   // the page's own font can change the widths
+  window.addEventListener('load', function () { fullBleed(); fitRow(); });   // the page's own font can change the widths
 
   // ---- Sign-in: "Sign in", or the first name (opens My Dashboard). Instructors also get "Instructor". ----
   // The name comes from this device at once; the server confirms it afterwards. If the server or
