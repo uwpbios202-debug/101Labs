@@ -89,6 +89,7 @@ main .mcat-sure button[aria-pressed="true"] { background: #fff; color: #01311a; 
 .chart th { padding: 4px 8px; color: #FFD100; text-align: left; font-size: .9rem; }
 .chart td { height: 34px; padding: 3px 8px; border-top: 1px solid rgba(255,255,255,.16); }
 .chart tbody tr { cursor: pointer; }
+.chart tbody tr:focus-visible { outline: 2px solid #FFD100; outline-offset: -2px; }
 .chart tbody tr:hover { background: rgba(255,255,255,.12); }
 .chart .word, .chart .prefix, .chart .symbol { font-weight: 700; }
 .chart .symbol { color: #FFD100; }
@@ -133,7 +134,7 @@ main .mcat-sure button[aria-pressed="true"] { background: #fff; color: #01311a; 
 @media (max-width: 360px) { .chart th, .chart td { padding: 3px 2px; font-size: .8rem; } .chart .decimal { font-size: .72rem; } }
 @media (min-width: 900px) { section:has(> .res) { display: grid; grid-template-columns: 1fr auto; gap: 0 16px; align-items: center; } section > .res { align-self: end; } section > .res ~ .acts { grid-column: 2; grid-row: 1 / 3; margin: 0; } }
 .learn > .details { padding: 6px 14px; } .chart-container { padding-bottom: 6px !important; }
-@media (pointer: coarse) { .chart .word input { min-height: 44px; } }
+@media (max-width: 600px), (pointer: coarse) { .chart .word input { min-height: 44px; font-size: 16px; letter-spacing: -.02em; } }   /* under 16px an iPhone zooms in */
 @media print {
   body { background: #fff; color: #000; } main *, h1 em { color: #000 !important; background: none !important; }
   .bios-nav, .no-print, .mcat { display: none !important; }
@@ -182,7 +183,7 @@ main .mcat-sure button[aria-pressed="true"] { background: #fff; color: #01311a; 
                     </table>
 
             </section>
-            <section class="card details" aria-label="Prefix details"><div id="prefixDetails"></div></section>
+            <section class="card details" aria-label="Prefix details"><div id="prefixDetails" aria-live="polite"></div></section>
         </div>
 
         <h2><span class="n">3</span> Check again</h2>
@@ -322,6 +323,8 @@ main .mcat-sure button[aria-pressed="true"] { background: #fff; color: #01311a; 
                     <td class="decimal">${prefix.decimal}</td>
                     <td>${prefix.example}</td>
                 `;
+                row.tabIndex = 0;   // Enter or Space opens the details, as a tap does
+                row.addEventListener('keydown', e => { if (e.target === row && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); row.click(); } });
                 row.addEventListener('click', e => {
                     showPrefixDetails(prefix);
                     if (innerWidth < 600 && !e.target.closest('input')) prefixDetails.scrollIntoView({ block: 'nearest' });   // on a phone the details sit under the chart
@@ -618,6 +621,14 @@ main .mcat-sure button[aria-pressed="true"] { background: #fff; color: #01311a; 
     var esc = function (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
     // what is saved: first and again = {said, got, miss: [prefix names]}, pick = which sentence, own = the student's 12 words, plan = one line
     var st = {}; try { st = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { /* private window */ }
+    // keep only what has the right shape: a damaged save must not break the page
+    (function () {
+        if (!st || typeof st !== 'object' || Array.isArray(st)) st = {};
+        var num = function (n) { return typeof n === 'number' && n >= 0 && n <= 12; };
+        ['first', 'again'].forEach(function (k) { var r = st[k]; if (!r || !num(r.said) || !num(r.got) || !Array.isArray(r.miss)) delete st[k]; });
+        if (st.mcat && !(num(st.mcat.right) && num(st.mcat.n) && num(st.mcat.sureWrong))) delete st.mcat;
+        if (Array.isArray(st.own)) st.own = st.own.map(function (w) { return typeof w === 'string' ? w.slice(0, 18) : ''; });
+    })();
     function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* private window */ } }
     var P = prefixes, ten = function (p) { return '10<sup>' + String(p).replace('-', '−') + '</sup>'; };
     var label = function (p) { return p.name + (p.symbol ? ' (' + p.symbol + ')' : ' (no prefix)'); };
@@ -688,8 +699,9 @@ main .mcat-sure button[aria-pressed="true"] { background: #fff; color: #01311a; 
     }
     function verdict(r) {
         var d = r.said - r.got;
-        return d === 0 ? 'Exactly right. You know what you know.' : d > 0 ? 'It felt like more than you had. That happens to everyone, and now you know what to study.' : 'You know more than you think.';
+        return d === 0 ? 'Exactly right. You know what you know.' : d > 0 ? 'It felt like more than you had. That is common, and now you know what to study.' : 'You know more than you think.';
     }
+    var running = null;   // only one check at a time: starting one, or starting over, ends the other
     function check(box, slot) {
         var said = 6, q = [], at = 0, miss = [], second = slot === 'again';
         function cover(on) {
@@ -703,17 +715,19 @@ main .mcat-sure button[aria-pressed="true"] { background: #fff; color: #01311a; 
             box.querySelector('.stepper').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; said = Math.max(0, Math.min(12, said + +b.dataset.d)); box.querySelector('output').textContent = said; });
             box.querySelector('.go').addEventListener('click', function () {
                 q = P.slice(); for (var k = 11; k > 0; k--) { var j = Math.floor(Math.random() * (k + 1)), t = q[k]; q[k] = q[j]; q[j] = t; }
-                at = 0; miss = []; cover(true); one();
+                if (running) running();
+                at = 0; miss = []; running = stop; cover(true); one();
             });
         }
+        function stop() { running = null; cover(false); if (st[slot]) result(); else ask(); }
         function one() {
             box.innerHTML = '<div class="tap-top"><p class="tap-q" tabindex="-1"><small>' + (at + 1) + ' of 12</small> <strong>' + label(q[at]) + '</strong> = 10 to which power?</p><button type="button" class="plain stop">Stop</button></div>' +
                 '<div class="powers">' + POWERS.map(function (p) { return '<button type="button" data-p="' + p + '" aria-label="10 to the ' + p + '">' + ten(p) + '</button>'; }).join('') + '<button type="button" class="idk" data-p="x">I don’t know</button></div>';
-            box.querySelector('.stop').addEventListener('click', function () { cover(false); if (st[slot]) result(); else ask(); });
+            box.querySelector('.stop').addEventListener('click', stop);
             box.querySelector('.powers').addEventListener('click', function (e) {
                 var b = e.target.closest('button'); if (!b) return;
                 if (b.dataset.p !== String(q[at].power)) miss.push(q[at].name);
-                if (++at < 12) one(); else { st[slot] = { said: said, got: 12 - miss.length, miss: P.map(function (p) { return p.name; }).filter(function (n) { return miss.indexOf(n) >= 0; }) }; save(); cover(false); result(true); marks(); back(); }
+                if (++at < 12) one(); else { st[slot] = { said: said, got: 12 - miss.length, miss: P.map(function (p) { return p.name; }).filter(function (n) { return miss.indexOf(n) >= 0; }) }; save(); running = null; cover(false); result(true); marks(); back(); }
             });
             box.querySelector('.tap-q').focus({ preventScroll: true });
         }
@@ -723,7 +737,7 @@ main .mcat-sure button[aria-pressed="true"] { background: #fff; color: #01311a; 
                 (r.miss.length ? '<p class="missed">★ Study: ' + P.map(function (p, k) { return r.miss.indexOf(p.name) < 0 ? '' : '<span>' + label(p) + ' = ' + ten(p.power) + (w[k] ? ' · ' + esc(w[k]) : '') + '</span>'; }).join('') + '</p>' : '<p>✓ All 12. Go on to the questions in step 4.</p>') +
                 '<div class="acts"><button type="button" class="go">' + (r.miss.length ? (r.miss.length === 1 ? 'Study it' : 'Study them') + (second ? ' ↑' : ' ↓') : 'Step 4: Use it ↓') + '</button><button type="button" class="plain redo">' + (second ? 'Check again' : 'Start over') + '</button></div>';
             box.querySelector('.go').addEventListener('click', function () { document.querySelector(r.miss.length ? '#learn' : '#use').scrollIntoView(); });
-            box.querySelector('.redo').addEventListener('click', function () { said = 6; if (!second) { delete st.first; delete st.again; save(); ask(); other(); marks(); back(); } else ask(); box.querySelector('.go').focus({ preventScroll: true }); });
+            box.querySelector('.redo').addEventListener('click', function () { said = 6; if (running) running(); if (!second) { delete st.first; delete st.again; save(); ask(); other(); marks(); back(); } else ask(); box.querySelector('.go').focus({ preventScroll: true }); });
             if (now) box.querySelector('.res').focus({ preventScroll: true });
         }
         if (st[slot] && Array.isArray(st[slot].miss)) result(); else { delete st[slot]; ask(); }
