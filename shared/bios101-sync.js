@@ -35,6 +35,7 @@
     'bios101-find1-best': 'Find the 1, best time',
     'bios101-find1-best-p2': 'Find the 1 Part 2, best time',
     'bios101.mcatStyle.v1': 'MCAT-style scores',
+    'bios101.prefixCheck.v1': 'Prefix check and my sentence',
     'bios101.metricPath': 'Metric Conversion checkmarks',
     'bios101.onPaper.v1': 'On Paper count',
     'bios101.scienceTerms.v1': 'Science Terms',

@@ -43,21 +43,57 @@ main .mcat-choices button.wrong { border-color: #ffb3a7; background: #b83227; }
 .mcat-why p { margin: 0 0 3px; }
 .mcat-why .ok { color: #17693a; font-weight: 700; } .mcat-why .no { color: #a1281b; font-weight: 700; }
 .mcat-next { margin-top: 8px; }
-/* chart on the left; details, converter and memory sentence on the right */
-.main-content { display: grid; gap: 10px; margin-bottom: 10px; }
-.info-panel { display: grid; gap: 10px; align-content: start; min-width: 0; }
+/* five steps: check, learn, check again, use, look back */
+main > h2 { display: flex; align-items: center; gap: 8px; margin: 10px 0 6px; scroll-margin-top: 54px; }
+h2 .n { display: inline-grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; background: #FFD100; color: #01311a; font-size: 1rem; }
+.card p { margin: 0 0 4px; } .card p:last-child { margin: 0; }
+.ask, .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.ask p { margin: 0 !important; }
+.stepper { display: flex; align-items: center; gap: 4px; }
+main .stepper button { width: 44px; padding: 0; font-size: 1.3rem; }
+.stepper output { min-width: 40px; text-align: center; font-size: 1.4rem; font-weight: 700; }
+.tap-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 6px; }
+.tap-q, .res { outline: none; font-size: 1.1rem; } .tap-q { margin: 0 !important; } .tap-q strong { color: #FFD100; font-size: 1.25rem; } .tap-q small { color: #cfe6d7; }
+.powers { display: grid; grid-template-columns: repeat(12, 1fr) 1.7fr; gap: 6px; }
+main .powers button { padding: 0 2px; background: rgba(255,255,255,.09); color: #fff; border-color: rgba(255,255,255,.45); font-size: 1.05rem; }
+main .powers button:hover { background: rgba(255,255,255,.2); }
+main .powers .idk { font-size: .9rem; font-weight: 600; border-style: dashed; }
+.powers sup, .missed sup { line-height: 0; }
+.missed { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; color: #FFD100; font-weight: 700; }
+.missed span { padding: 2px 10px; border: 1px solid #FFD100; border-radius: 14px; color: #fff; font-weight: 400; }
+.acts { margin-top: 6px; }
+.learn { position: relative; display: grid; gap: 10px; }
+.learn > * { min-width: 0; }
+.learn.covered > * { display: none; }   /* a slim bar while the check runs, not a big empty box */
+.learn.covered::after { content: "🙈 Covered while you check yourself"; display: grid; place-items: center; min-height: 40px; border: 2px dashed rgba(255,255,255,.4); border-radius: 12px; font-size: 1.1rem; font-weight: 700; }
+#sentences { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+main #sentences button { padding: 2px 4px; background: rgba(0,0,0,.22); color: #fff; border-color: rgba(255,255,255,.35); line-height: 1.2; }
+main #sentences button[aria-pressed="true"] { background: #FFD100; color: #01311a; border-color: #FFD100; }
+.mnemonic b, #mnemonic-tip b, .chart .word b { color: #FFD100; } .mnemonic i { color: #cfe6d7; font-weight: 400; }
+.tip-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
+.chart .word input { width: 100%; min-width: 0; max-width: 200px; min-height: 34px; padding: 2px 6px; border: 1px solid #fff; border-radius: 6px; background: #fff; color: #16221b; font: inherit; }
+.chart .word input.bad { border: 2px solid #d93a2b; background: #fdecea; }
+.chart tr.study { background: rgba(255,209,0,.16); } .chart tr.study .symbol::after { content: " ★"; color: #FFD100; }
+#study-note { color: #FFD100; font-size: .9rem; font-weight: 600; }
+.mcat-sure { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 8px; font-size: .95rem; }
+main .mcat-sure button { padding: 2px 12px; background: transparent; color: #fff; border-color: rgba(255,255,255,.45); border-radius: 22px; font-weight: 600; }
+main .mcat-sure button[aria-pressed="true"] { background: #fff; color: #01311a; border-color: #fff; }
+.interactive-tool, .examples { margin-bottom: 10px !important; }
+.look { display: grid; gap: 8px 24px; }
+#plan { display: block; width: 100%; min-height: 44px; margin: 4px 0 6px; padding: 4px 10px; border: 1px solid #fff; border-radius: 8px; background: #fff; color: #16221b; font: inherit; }
+#plan-ideas { display: flex; flex-wrap: wrap; gap: 6px; } main #plan-ideas button { padding: 2px 12px; font-size: .92rem; }
 .chart { width: 100%; border-collapse: collapse; line-height: 1.2; }
 .chart th { padding: 4px 8px; color: #FFD100; text-align: left; font-size: .9rem; }
-.chart td { height: 41px; padding: 3px 8px; border-top: 1px solid rgba(255,255,255,.16); }
+.chart td { height: 34px; padding: 3px 8px; border-top: 1px solid rgba(255,255,255,.16); }
 .chart tbody tr { cursor: pointer; }
 .chart tbody tr:hover { background: rgba(255,255,255,.12); }
 .chart .word, .chart .prefix, .chart .symbol { font-weight: 700; }
 .chart .symbol { color: #FFD100; }
 .chart .power { white-space: nowrap; }
 .chart .decimal { font-family: Consolas, "Courier New", monospace; font-size: .92em; }
-#prefixDetails { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 14px; }
-#prefixDetails p { margin: 0; }
-#prefixDetails h4, #prefixDetails p:nth-of-type(n+3) { grid-column: 1 / -1; }
+#prefixDetails { display: flex; flex-wrap: wrap; gap: 2px 26px; align-items: baseline; }
+#prefixDetails p, #prefixDetails h4 { margin: 0; }
+#prefixDetails h4 { color: #FFD100; }
 .converter { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .converter input, .converter select { flex: 1 1 110px; min-width: 0; min-height: 44px; padding: 4px 8px; border: 1px solid #fff; border-radius: 8px; background: #fff; color: #16221b; font: inherit; }
 .train-track { display: none; margin-top: 8px; padding: 8px; background: #fff; color: #16221b; border-radius: 8px; }
@@ -74,14 +110,8 @@ main .mcat-choices button.wrong { border-color: #ffb3a7; background: #b83227; }
 @media (min-width: 700px) { .examples { grid-template-columns: 1fr 1fr; } }
 @media (min-width: 900px) {
   .mcat { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); }
-  .mcat > h2 { grid-column: 1 / -1; margin: 0; }
-  .main-content { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
-  .chart-container { display: grid; grid-template-rows: auto 1fr; } .chart { height: 100%; }   /* rows stretch to the end of the card */
-}
-@media (min-width: 1200px) { .main-content { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); } .chart th, .chart td { padding-left: 5px; padding-right: 5px; } }
-@media (min-width: 900px) and (max-width: 1199px) {   /* smaller computer window: room for each example on one line */
-  .main-content { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); }
-  .chart th, .chart td { padding-left: 5px; padding-right: 5px; }
+  .mcat > h3 { grid-column: 1 / -1; margin: 0; }
+  .look { grid-template-columns: 1fr 2fr; }
 }
 @media (min-width: 1100px) { .examples { grid-template-columns: 1fr 1fr 1fr 1.7fr; } }
 @media (max-width: 899px) { .mcat-side { display: contents; } .mcat-note { order: 1; } }
@@ -91,16 +121,22 @@ main .mcat-choices button.wrong { border-color: #ffb3a7; background: #b83227; }
   .chart th, .chart td { padding: 3px 4px; font-size: .9rem; }
   .chart td { height: 40px; }
   .chart-container { padding-bottom: 6px; }
-  .chart .decimal { word-break: break-all; font-size: .8rem; }
-  .info-panel > .details { order: -1; }
+  .chart .decimal { word-break: break-all; font-size: .74rem; }
+  .powers { grid-template-columns: repeat(6, 1fr); } .powers .idk { grid-column: 1 / -1; }
+  #sentences { grid-template-columns: 1fr 1fr; } #sentences button:last-child { grid-column: 1 / -1; }
+  .chart .word { width: 25%; } .chart .word input { padding: 2px 4px; }
+  main .mcat-sure button { padding: 2px 10px; }
 }
 @media (max-width: 360px) { .chart th, .chart td { padding: 3px 2px; font-size: .8rem; } .chart .decimal { font-size: .72rem; } }
+@media (min-width: 900px) { section:has(> .res) { display: grid; grid-template-columns: 1fr auto; gap: 0 16px; align-items: center; } section > .res { align-self: end; } section > .res ~ .acts { grid-column: 2; grid-row: 1 / 3; margin: 0; } }
+.learn > .details { padding: 6px 14px; } .chart-container { padding-bottom: 6px !important; }
+@media (pointer: coarse) { .chart .word input { min-height: 44px; } }
 @media print {
   body { background: #fff; color: #000; } main *, h1 em { color: #000 !important; background: none !important; }
-  .bios-nav, .no-print, .mcat { display: none !important; } .main-content { display: block; }
+  .bios-nav, .no-print, .mcat { display: none !important; }
 }
 </style>
-<script src="/101Labs/shared/bios101-sync.js" data-work="bios101.mcatStyle.v1 bios101.metricPath"></script>
+<script src="/101Labs/shared/bios101-sync.js" data-work="bios101.prefixCheck.v1 bios101.mcatStyle.v1 bios101.metricPath"></script>
 </head>
 
 <body>
@@ -111,29 +147,21 @@ main .mcat-choices button.wrong { border-color: #ffb3a7; background: #b83227; }
             <a href="traintrack.html?level=1">Level 1</a> and <a href="traintrack.html?level=2">Level 2</a> first.</p>
     </header>
 
-        <section class="mcat" id="mcat" aria-labelledby="mcat-title">
-            <h2 id="mcat-title">MCAT-style practice</h2>
-            <div class="mcat-side">
-            <div class="mcat-sets" role="group" aria-label="Choose a set">
-                <button type="button" data-set="0" aria-pressed="true">Questions<small>12 stand-alone</small></button>
-                <button type="button" data-set="1" aria-pressed="false">Passage 1<small>drug dose · 4</small></button>
-                <button type="button" data-set="2" aria-pressed="false">Passage 2<small>salt solution · 4</small></button>
-            </div>
-            <div class="mcat-passage" id="mcat-passage" hidden></div>
-            <div class="mcat-rules card">
-                <p><strong>🚫 No calculator.</strong> Work it out on paper, like the MCAT noteboard.</p>
-                <p><strong>Factors you need are given.</strong> Example: 1 kg = 2.2 lb.</p>
-                <p><strong>Prefixes are not given.</strong> Know them (chart below).</p>
-            </div>
-            <label class="mcat-pace"><input type="checkbox" id="mcat-pace"> ⏱ Test-day pace: about 1.6 min per question</label>
-            <p class="mcat-note">MCAT-style questions written for BIOS101. They are not AAMC questions.</p>
-            </div>
-            <div class="mcat-card card" id="mcat-card" aria-live="polite"></div>
-        </section>
 
-        <div class="main-content">
-            <div class="chart-container card">
-                <h2>The 12 prefixes</h2>
+        <h2><span class="n">1</span> Check yourself first</h2>
+        <section class="card" id="check1" aria-label="First check"></section>
+
+        <h2 id="learn"><span class="n">2</span> Learn the ones you missed</h2>
+        <div class="learn">
+            <section class="memory-aid card" aria-label="Memory sentence">
+                <h3>Pick a silly sentence, or make your own</h3>
+                <div id="sentences" role="group" aria-label="Memory sentence"></div>
+                <div class="mnemonic" id="mnemonicText"></div>
+                <div class="tip-row"><p id="mnemonic-tip" aria-live="polite"></p>
+                    <span id="own-tools" hidden><button type="button" id="own-fill">🎲 Fill the blanks</button> <button type="button" class="plain" id="own-clear">Clear</button></span></div>
+            </section>
+            <section class="chart-container card" aria-label="The 12 prefixes">
+                <h3>The 12 prefixes <small id="study-note"></small></h3>
                     <table class="chart" id="prefixTable">
                         <thead>
                             <tr>
@@ -149,17 +177,35 @@ main .mcat-choices button.wrong { border-color: #ffb3a7; background: #b83227; }
                             <!-- Table rows will be populated by JavaScript -->
                         </tbody>
                     </table>
+
+            </section>
+            <section class="card details" aria-label="Prefix details"><div id="prefixDetails"></div></section>
+        </div>
+
+        <h2><span class="n">3</span> Check again</h2>
+        <section class="card" id="check2" aria-label="Second check"></section>
+
+        <h2 id="use"><span class="n">4</span> Use it</h2>
+        <section class="mcat" id="mcat" aria-labelledby="mcat-title">
+            <h3 id="mcat-title">MCAT-style practice</h3>
+            <div class="mcat-side">
+            <div class="mcat-sets" role="group" aria-label="Choose a set">
+                <button type="button" data-set="0" aria-pressed="true">Questions<small>12 stand-alone</small></button>
+                <button type="button" data-set="1" aria-pressed="false">Passage 1<small>drug dose · 4</small></button>
+                <button type="button" data-set="2" aria-pressed="false">Passage 2<small>salt solution · 4</small></button>
             </div>
-
-            <div class="info-panel no-print">
-              <div class="card details">
-                <h3>Prefix Details</h3>
-                <div id="prefixDetails">
-                    <p>Tap a prefix in the chart.</p>
-                </div>
-              </div>
-
-                <div class="interactive-tool card">
+            <div class="mcat-passage" id="mcat-passage" hidden></div>
+            <div class="mcat-rules card">
+                <p><strong>🚫 No calculator.</strong> Work it out on paper, like the MCAT noteboard.</p>
+                <p><strong>Factors you need are given.</strong> Example: 1 kg = 2.2 lb.</p>
+                <p><strong>Prefixes are not given.</strong> Know them (step 2).</p>
+            </div>
+            <label class="mcat-pace"><input type="checkbox" id="mcat-pace"> ⏱ Test-day pace: about 1.6 min per question</label>
+            <p class="mcat-note">MCAT-style questions written for BIOS101. They are not AAMC questions.</p>
+            </div>
+            <div class="mcat-card card" id="mcat-card" aria-live="polite"></div>
+        </section>
+        <div class="interactive-tool card no-print">
                     <h3>Conversion Tool</h3>
                     <p>Type a number, pick the prefixes, tap Convert. It shows the train track.</p>
                     <div class="converter">
@@ -184,18 +230,8 @@ main .mcat-choices button.wrong { border-color: #ffb3a7; background: #b83227; }
                     <div class="result" id="conversionResult"></div>
                 </div>
 
-                <div class="memory-aid card">
-                    <h3>Memory Aid</h3>
-                    <div class="mnemonic" id="mnemonicText">
-                        "Giant Monkeys Keep Hiding Dates Beneath Dusty Cupboards; Mice Might Nibble Pieces"
-                    </div>
-                    <p>One word for each prefix, biggest to smallest.<br>
-                        D and M start more than one word, so use the Mnemonic column in the chart.</p>
-                </div>
-            </div>
-        </div>
 
-        <h2>MCAT-Relevant Examples</h2>
+        <h3>MCAT-Relevant Examples</h3>
         <div class="examples no-print">
             <div class="example card">
                 <h4>Cell Biology</h4>
@@ -219,6 +255,16 @@ main .mcat-choices button.wrong { border-color: #ffb3a7; background: #b83227; }
                 <p>200 nm ÷ 2 nm = 100: about 100 times finer than a light microscope.</p>
             </div>
         </div>
+
+        <h2><span class="n">5</span> Look back</h2>
+        <section class="card look" aria-label="Look back">
+            <p id="back-sum"></p>
+            <div>
+                <label for="plan"><strong>One thing I will do next:</strong> <span id="plan-saved" aria-live="polite"></span></label>
+                <input type="text" id="plan" maxlength="200" placeholder="Tap an idea or type your own">
+                <div id="plan-ideas"><button type="button" class="plain">Say my sentence from memory tomorrow</button><button type="button" class="plain">Redo the ones I missed</button><button type="button" class="plain">Practice Train Track Level 2</button></div>
+            </div>
+        </section>
 </main>
 
     <script>
@@ -268,7 +314,10 @@ main .mcat-choices button.wrong { border-color: #ffb3a7; background: #b83227; }
                     <td class="decimal">${prefix.decimal}</td>
                     <td>${prefix.example}</td>
                 `;
-                row.addEventListener('click', () => showPrefixDetails(prefix));
+                row.addEventListener('click', e => {
+                    showPrefixDetails(prefix);
+                    if (innerWidth < 600 && !e.target.closest('input')) prefixDetails.scrollIntoView({ block: 'nearest' });   // on a phone the details sit under the chart
+                });
                 tableBody.appendChild(row);
             });
         }
@@ -478,7 +527,7 @@ main .mcat-choices button.wrong { border-color: #ffb3a7; background: #b83227; }
     ];
     var KEY = 'bios101.mcatStyle.v1', PACE = 97;   // 95 min ÷ 59 questions = about 97 s
     var $ = function (id) { return document.getElementById(id); };
-    var card = $('mcat-card'), set = 0, i = 0, score = 0, order = [], timer = null, left = 0;
+    var card = $('mcat-card'), set = 0, i = 0, score = 0, order = [], timer = null, left = 0, sure = null, sureWrong = 0;
     function best() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
     function keepBest(n) { var b = best(); if (!(b[set] >= n)) { b[set] = n; try { localStorage.setItem(KEY, JSON.stringify(b)); } catch (e) {} } }
     function shuffle(a) { a = a.slice(); for (var k = a.length - 1; k > 0; k--) { var j = Math.floor(Math.random() * (k + 1)), t = a[k]; a[k] = a[j]; a[j] = t; } return a; }
@@ -496,7 +545,7 @@ main .mcat-choices button.wrong { border-color: #ffb3a7; background: #b83227; }
         tick(); timer = setInterval(tick, 1000);
     }
     function start(n) {
-        set = n; i = 0; score = 0;
+        set = n; i = 0; score = 0; sureWrong = 0;
         [].forEach.call(document.querySelectorAll('.mcat-sets button'), function (b) { b.setAttribute('aria-pressed', b.dataset.set === String(n)); });
         var p = SETS[n].passage; $('mcat-passage').innerHTML = p || ''; $('mcat-passage').hidden = !p;
         show();
@@ -505,22 +554,28 @@ main .mcat-choices button.wrong { border-color: #ffb3a7; background: #b83227; }
         var it = SETS[set].items[i], n = SETS[set].items.length;
         order = shuffle(it.c);
         card.innerHTML = '<div class="mcat-top"><span>Question ' + (i + 1) + ' of ' + n + '</span><span class="mcat-clock" id="mcat-clock"></span></div>' +
-            '<p class="mcat-q">' + it.q + '</p><div class="mcat-choices">' +
+            '<p class="mcat-q">' + it.q + '</p><div class="mcat-sure" role="group" aria-label="How sure are you?">How sure?' + ['Guessing', 'Think so', 'Sure'].map(function (t, k) { return '<button type="button" data-c="' + k + '" aria-pressed="false">' + t + '</button>'; }).join('') + '</div><div class="mcat-choices">' +
             order.map(function (c, k) { return '<button type="button" data-k="' + k + '"><b>' + 'ABCD'[k] + '</b><span>' + c[0] + '</span></button>'; }).join('') + '</div>';
         [].forEach.call(card.querySelectorAll('.mcat-choices button'), function (b) { b.addEventListener('click', function () { answer(+b.dataset.k); }); });
+        sure = null;
+        [].forEach.call(card.querySelectorAll('.mcat-sure button'), function (b) { b.addEventListener('click', function () {
+            sure = +b.dataset.c; [].forEach.call(card.querySelectorAll('.mcat-sure button'), function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        }); });
         clock();
     }
     function answer(k) {
         stopClock();
         var it = SETS[set].items[i], picked = order[k], right = picked[1] === 1, n = SETS[set].items.length;
-        if (right) score++;
+        if (right) score++; else if (sure === 2) sureWrong++;
+        card.querySelector('.mcat-sure').hidden = true;   // asked before the answer, not after
+        var feel = sure === 2 && !right ? 'You were sure. These are the ones worth a second look.' : sure === 0 && right ? 'A guess that worked. Read the why so you know it next time.' : '';
         [].forEach.call(card.querySelectorAll('.mcat-choices button'), function (b, j) {
             b.disabled = true;
             if (order[j][1] === 1) b.classList.add('right'); else if (j === k) b.classList.add('wrong');
         });
         var box = document.createElement('div'); box.className = 'mcat-why';
         box.innerHTML = (right ? '<p class="ok">✓ Right.</p>' : '<p class="no">✗ Not that one. ' + picked[1] + '</p>') +
-            '<p><strong>Why:</strong></p>' + it.why.map(function (t) { return '<p>' + t + '</p>'; }).join('');
+            (feel ? '<p><em>' + feel + '</em></p>' : '') + '<p><strong>Why:</strong></p>' + it.why.map(function (t) { return '<p>' + t + '</p>'; }).join('');
         var next = document.createElement('button'); next.type = 'button'; next.className = 'mcat-next';
         next.textContent = i + 1 < n ? 'Next question →' : 'See my score';
         next.addEventListener('click', function () { if (i + 1 < n) { i++; show(); card.scrollIntoView({ block: 'nearest' }); } else done(); });
@@ -532,7 +587,9 @@ main .mcat-choices button.wrong { border-color: #ffb3a7; background: #b83227; }
     }
     function done() {
         var n = SETS[set].items.length; keepBest(score);
+        if (window.PREFIX) window.PREFIX.result({ right: score, n: n, sureWrong: sureWrong });   // step 5, Look back
         card.innerHTML = '<p class="mcat-q"><strong>' + score + ' of ' + n + ' right.</strong> Your best on this set: ' + best()[set] + ' of ' + n + '.</p>' +
+            (sureWrong ? '<p><strong>Sure but wrong: ' + sureWrong + '.</strong> Go over those first.</p>' : '') +
             '<p>' + (score === n ? 'All right. Try it with ⏱ test-day pace.' : 'Read the "Why" for each miss, then try again. The choices come in a new order.') + '</p>' +
             '<button type="button" class="mcat-next" id="mcat-again">Try again</button>' +
             (set < SETS.length - 1 ? ' <button type="button" class="mcat-next" id="mcat-on">Next: ' + SETS[set + 1].name + ' →</button>' : '');
@@ -543,6 +600,145 @@ main .mcat-choices button.wrong { border-color: #ffb3a7; background: #b83227; }
     $('mcat-pace').addEventListener('change', function () { if (card.querySelector('.mcat-choices button:not(:disabled)')) clock(); else { stopClock(); var c = $('mcat-clock'); if (c) c.textContent = ''; } });
     window.MCAT = { sets: SETS, start: start };   // for tests
     start(0);
+})();
+</script>
+<script>
+/* ---------- Plan, learn, check, use, look back (Stephen, 12/19) ---------- */
+(function () {
+    'use strict';
+    var KEY = 'bios101.prefixCheck.v1', $ = function (id) { return document.getElementById(id); };
+    var esc = function (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+    // what is saved: first and again = {said, got, miss: [prefix names]}, pick = which sentence, own = the student's 12 words, plan = one line
+    var st = {}; try { st = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { /* private window */ }
+    function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* private window */ } }
+    var P = prefixes, ten = function (p) { return '10<sup>' + String(p).replace('-', '−') + '</sup>'; };
+    var label = function (p) { return p.name + (p.symbol ? ' (' + p.symbol + ')' : ' (no prefix)'); };
+
+    /* ----- sentences: 12 words each, biggest to smallest ----- */
+    var SETS = [
+        ['🐒', 'Monkeys', 'Giant Monkeys Keep Hiding Dates Beneath Dusty Cupboards; Mice Might Nibble Pieces'],
+        ['🧜', 'Mermaids', 'Gigantic Mermaids Kick High, Dancing By Deep Caves; Milky Microbes Nap Peacefully'],
+        ['🐶', 'Dachshunds', 'Grumpy Medics Keep Hungry Dachshunds Behind Desks, Chewing Milkshakes, Microscopes, Napkins, Pens'],
+        ['👻', 'Ghosts', 'Ghosts Meet King Henry Daily Before Dessert; Cupcakes Mildly Microwaved, Nobody Panics']
+    ];
+    var START = ['G', 'Me', 'K', 'H', 'Da', 'B', 'De', 'C', 'Mil', 'Mic', 'N', 'P'];
+    var IDEAS = ['Giant Goofy Grumpy Glowing', 'Mermaids Meerkats Mechanics Melons', 'Kick Kiss Keep Knit', 'Hungry Hairy Happy Huge', 'Dads Dalmatians Daisies Dancers', 'Behind Beneath Beside Below',
+        'Deep Delicious Deserted Dented', 'Caves Cupcakes Couches Castles', 'Milky Mild Military Milk-white', 'Microbes Microwaves Micro-cows Microphones', 'Nap Nibble Nod Nag', 'Peacefully Proudly Politely Poorly'].map(function (s) { return s.split(' '); });
+    var pick = st.pick === 'own' || SETS[st.pick] ? st.pick : 0, undo = null;
+    function own() { if (!Array.isArray(st.own) || st.own.length !== 12) st.own = P.map(function () { return ''; }); return st.own; }
+    function words() { return pick === 'own' ? (st.own || []) : SETS[pick][2].split(' ').map(function (w) { return w.replace(/[;,]/g, ''); }); }
+    function fits(w, k) { return !w || w.charAt(0).toLowerCase() === P[k].name.charAt(0).toLowerCase(); }
+    // the letters a word shares with its prefix, in gold: Mil = milli, Mic = micro
+    function gold(w, k) {
+        var a = w.toLowerCase(), b = P[k].name.toLowerCase(), n = 0; while (n < a.length && n < b.length && a[n] === b[n]) n++;
+        return '<b>' + esc(w.slice(0, n)) + '</b>' + esc(w.slice(n));
+    }
+    function sentence() {
+        var el = $('mnemonicText'), tip = $('mnemonic-tip'), mine = pick === 'own';
+        $('own-tools').hidden = !mine;
+        if (!mine) {
+            el.innerHTML = SETS[pick][0] + ' ' + SETS[pick][2].split(' ').map(gold).join(' ') + '.';
+            tip.innerHTML = pick === 0 ? 'One word for each prefix, biggest to smallest. D and M start more than one word, so check the Mnemonic column.'
+                : 'The gold letters match the prefix: <b>Da</b> = deka, <b>De</b> = deci, <b>Mil</b> = milli, <b>Mic</b> = micro.';
+            return;
+        }
+        var w = own(), n = w.filter(Boolean).length, bad = w.map(function (x, k) { return fits(x, k) ? '' : P[k].name; }).filter(Boolean);
+        el.innerHTML = '✏️ ' + w.map(function (x, k) { return x ? gold(x, k) : '<i>' + START[k] + '…</i>'; }).join(' ');
+        tip.innerHTML = bad.length ? '⚠️ ' + bad.map(function (x) { return x + ' needs a word that starts with <b>' + x.charAt(0) + '</b>.'; }).join(' ')
+            : n === 12 ? '✓ All 12 words. Say it out loud 3 times, then do step 3.' : n + ' of 12 words. Type in the Mnemonic column. Silly is good: you remember odd pictures.';
+        $('own-clear').textContent = undo ? '↩ Undo' : 'Clear'; $('own-clear').disabled = !n && !undo; $('own-fill').disabled = n === 12;
+    }
+    function column() {
+        var w = words();
+        [].forEach.call(document.querySelectorAll('#prefixTableBody td.word'), function (td, k) {
+            if (pick !== 'own') { td.innerHTML = gold(w[k], k); return; }
+            td.innerHTML = '<input type="text" maxlength="18" autocomplete="off" spellcheck="false" placeholder="' + START[k] + '…" aria-label="My word for ' + P[k].name + '" value="' + esc(own()[k]) + '">';
+            var inp = td.firstChild; inp.classList.toggle('bad', !fits(inp.value, k));
+            inp.addEventListener('input', function () { own()[k] = inp.value.trim().replace(/\s+/g, '-'); undo = null; inp.classList.toggle('bad', !fits(own()[k], k)); save(); sentence(); });
+            inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { var n = document.querySelectorAll('#prefixTableBody td.word input')[k + 1]; if (n) n.focus(); else inp.blur(); } });
+        });
+    }
+    function choose(v) {
+        pick = v;
+        [].forEach.call(document.querySelectorAll('#sentences button'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.s === String(v))); });
+        sentence(); column();
+    }
+    $('sentences').innerHTML = SETS.map(function (s, k) { return '<button type="button" data-s="' + k + '">' + s[0] + ' ' + s[1] + '</button>'; }).join('') + '<button type="button" data-s="own">✏️ Make my own</button>';
+    $('sentences').addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b) return;
+        var v = b.dataset.s === 'own' ? 'own' : +b.dataset.s; st.pick = v; save(); choose(v);
+    });
+    $('own-fill').addEventListener('click', function () { undo = null; own().forEach(function (w, k) { if (!w) st.own[k] = IDEAS[k][Math.floor(Math.random() * IDEAS[k].length)]; }); save(); sentence(); column(); });
+    $('own-clear').addEventListener('click', function () { var was = own().slice(); st.own = undo || was.map(function () { return ''; }); undo = undo ? null : was; save(); sentence(); column(); });
+
+    /* ----- the check: say how many you know, then 12 quick taps; the chart is covered meanwhile ----- */
+    var POWERS = P.map(function (p) { return p.power; });
+    function marks() {   // the rows to study: the misses of the newest check
+        var r = st.again || st.first, miss = r ? r.miss : [];
+        [].forEach.call(document.querySelectorAll('#prefixTableBody tr'), function (tr, k) { tr.classList.toggle('study', miss.indexOf(P[k].name) >= 0); });
+        $('study-note').textContent = miss.length ? '★ = study ' + (miss.length === 1 ? 'this one' : 'these ' + miss.length) : '';
+    }
+    function verdict(r) {
+        var d = r.said - r.got;
+        return d === 0 ? 'Exactly right. You know what you know.' : d > 0 ? 'It felt like more than you had. That happens to everyone, and now you know what to study.' : 'You know more than you think.';
+    }
+    function check(box, slot) {
+        var said = 6, q = [], at = 0, miss = [], second = slot === 'again';
+        function cover(on) {
+            var y = box.getBoundingClientRect().top; document.querySelector('.learn').classList.toggle('covered', on);
+            window.scrollBy(0, box.getBoundingClientRect().top - y);   // the check stays where it was on the screen
+        }
+        function ask() {
+            box.innerHTML = '<div class="ask"><p><strong>' + (second ? 'After studying: how many of the 12 powers do you know now?' : 'Don’t look down yet. How many of the 12 powers do you know?') + '</strong></p>' +
+                '<div class="stepper"><button type="button" class="plain" data-d="-1" aria-label="One fewer">−</button><output aria-live="polite">' + said + '</output><button type="button" class="plain" data-d="1" aria-label="One more">+</button></div>' +
+                '<button type="button" class="go">Check me: 12 quick taps</button></div>';
+            box.querySelector('.stepper').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; said = Math.max(0, Math.min(12, said + +b.dataset.d)); box.querySelector('output').textContent = said; });
+            box.querySelector('.go').addEventListener('click', function () {
+                q = P.slice(); for (var k = 11; k > 0; k--) { var j = Math.floor(Math.random() * (k + 1)), t = q[k]; q[k] = q[j]; q[j] = t; }
+                at = 0; miss = []; cover(true); one();
+            });
+        }
+        function one() {
+            box.innerHTML = '<div class="tap-top"><p class="tap-q" tabindex="-1"><small>' + (at + 1) + ' of 12</small> <strong>' + label(q[at]) + '</strong> = 10 to which power?</p><button type="button" class="plain stop">Stop</button></div>' +
+                '<div class="powers">' + POWERS.map(function (p) { return '<button type="button" data-p="' + p + '" aria-label="10 to the ' + p + '">' + ten(p) + '</button>'; }).join('') + '<button type="button" class="idk" data-p="x">I don’t know</button></div>';
+            box.querySelector('.stop').addEventListener('click', function () { cover(false); if (st[slot]) result(); else ask(); });
+            box.querySelector('.powers').addEventListener('click', function (e) {
+                var b = e.target.closest('button'); if (!b) return;
+                if (b.dataset.p !== String(q[at].power)) miss.push(q[at].name);
+                if (++at < 12) one(); else { st[slot] = { said: said, got: 12 - miss.length, miss: P.map(function (p) { return p.name; }).filter(function (n) { return miss.indexOf(n) >= 0; }) }; save(); cover(false); result(true); marks(); back(); }
+            });
+            box.querySelector('.tap-q').focus({ preventScroll: true });
+        }
+        function result(now) {
+            var r = st[slot], w = words();
+            box.innerHTML = '<p class="res" tabindex="-1">You said <strong>' + r.said + '</strong>. You got <strong>' + r.got + ' of 12</strong>.' + (second && st.first ? ' First time: ' + st.first.got + '.' : '') + ' ' + verdict(r) + '</p>' +
+                (r.miss.length ? '<p class="missed">★ Study: ' + P.map(function (p, k) { return r.miss.indexOf(p.name) < 0 ? '' : '<span>' + label(p) + ' = ' + ten(p.power) + (w[k] ? ' · ' + esc(w[k]) : '') + '</span>'; }).join('') + '</p>' : '<p>✓ All 12. Go on to the questions in step 4.</p>') +
+                '<div class="acts"><button type="button" class="go">' + (r.miss.length ? (r.miss.length === 1 ? 'Study it' : 'Study them') + (second ? ' ↑' : ' ↓') : 'Step 4: Use it ↓') + '</button><button type="button" class="plain redo">' + (second ? 'Check again' : 'Start over') + '</button></div>';
+            box.querySelector('.go').addEventListener('click', function () { document.querySelector(r.miss.length ? '#learn' : '#use').scrollIntoView(); });
+            box.querySelector('.redo').addEventListener('click', function () { said = 6; if (!second) { delete st.first; delete st.again; save(); ask(); other(); marks(); back(); } else ask(); box.querySelector('.go').focus({ preventScroll: true }); });
+            if (now) box.querySelector('.res').focus({ preventScroll: true });
+        }
+        if (st[slot] && Array.isArray(st[slot].miss)) result(); else { delete st[slot]; ask(); }
+        return ask;
+    }
+    function other() { askAgain(); }
+
+    /* ----- look back ----- */
+    function back() {
+        var l = [];
+        if (st.first) l.push('<strong>First check:</strong> said ' + st.first.said + ', got ' + st.first.got + ' of 12.');
+        if (st.again) l.push('<strong>Check again:</strong> said ' + st.again.said + ', got ' + st.again.got + ' of 12.');
+        if (st.mcat) l.push('<strong>Questions:</strong> ' + st.mcat.right + ' of ' + st.mcat.n + ' right.' + (st.mcat.sureWrong ? ' Sure but wrong: ' + st.mcat.sureWrong + '. Start there.' : ''));
+        $('back-sum').innerHTML = l.length ? l.join('<br>') : 'Your results from steps 1, 3 and 4 show here.';
+    }
+    var plan = $('plan'); plan.value = typeof st.plan === 'string' ? st.plan : '';
+    function keepPlan() { st.plan = plan.value; save(); $('plan-saved').textContent = plan.value.trim() ? '✓ Saved' : ''; }
+    plan.addEventListener('input', keepPlan);
+    $('plan-ideas').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { plan.value = b.textContent; keepPlan(); } });
+
+    window.PREFIX = { state: st, result: function (o) { st.mcat = o; save(); back(); } };
+    check($('check1'), 'first'); var askAgain = check($('check2'), 'again');
+    choose(pick); marks(); back();
 })();
 </script>
 <script src="/101Labs/shared/bios-nav.js"></script>
