@@ -104,7 +104,7 @@
     '.end{background:none;border-top:1px solid #e4e2da}.end .in{padding:4px 12px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:flex-end}.end p{margin-right:auto;font-size:13px}' +
     'p{margin:0}a,button{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:44px;font:inherit;font-weight:600;color:#016836;text-decoration:none}' +
     '.go{padding:0 14px;border:0;border-radius:8px;background:#016836;color:#fff;cursor:pointer;font-size:14px}' +
-    'a:focus-visible,button:focus-visible{outline:2px solid #C65C2D;outline-offset:2px}small{font-size:.8rem;color:#5f6b64;text-align:right}@media print{:host{display:none}}';
+    'a:focus-visible,button:focus-visible{outline:2px solid #C65C2D;outline-offset:2px}small{font-size:.8rem;color:#5f6b64;text-align:right}.who{display:inline;min-height:0;font-size:12px;font-weight:600;line-height:1.2}.top small{line-height:1.25}@media print{:host{display:none}}';
   function strip(cls) {
     var host = document.createElement('div'), r = host.attachShadow({ mode: 'open' });
     host.className = 'metric-path-strip';
@@ -132,12 +132,17 @@
     document.body.appendChild(end.host);
     function draw() {
       var s = here(); if (!s) return;
-      var n = STEPS.indexOf(s) + 1, d = isDone(s), state = s.id + d + (auto(s) ? s.count() : '');
+      // who is signed in lives on this strip, so the separate account bar steps aside (Stephen, 12/19)
+      var ab = document.querySelector('.bios101-account-bar'); if (ab && !first.noTop) ab.style.display = 'none';
+      var ss = null; try { ss = window.BIOS101 && BIOS101.getSession && BIOS101.getSession(); } catch (e) { /* signed out */ }
+      var who = ss && ss.token ? '<a class="who" href="' + BASE + 'account/index.html">' + esc(ss.name || ss.email) + ' · saved</a>'
+        : '<a class="who" href="' + esc(window.BIOS101 && BIOS101.accountUrl ? BIOS101.accountUrl() : BASE + 'account/index.html') + '">Sign in to save</a>';
+      var n = STEPS.indexOf(s) + 1, d = isDone(s), state = s.id + d + (auto(s) ? s.count() : '') + who;
       if (state === was) return;
       was = state;
       var title = s.id === 'find1' ? 'Find the <span class="one">1</span>' : esc(s.name);
       top.box.innerHTML = '<a href="' + home + '" aria-label="Back to Metric Conversion">← <span class="w">Metric Conversion</span><span class="n">Steps</span></a>' +
-        '<b>' + title + '</b><small><span class="w">' + esc(s.group) + ' · </span>' + n + ' of 6' + (s.optional ? ' · optional' : '') + '</small>';
+        '<b>' + title + '</b><small><span class="w">' + esc(s.group) + ' · </span>' + n + ' of 6' + (s.optional ? ' · optional' : '') + (first.noTop ? '' : '<br>' + who) + '</small>';
       if (!d) {
         end.box.innerHTML = auto(s)
           ? '<p><b>Step ' + n + ':</b> ' + esc(s.goal) + '<br><small style="text-align:left">' + esc(progressText(s)) + '</small></p><a href="' + home + '">All steps</a>'
