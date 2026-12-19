@@ -67,8 +67,11 @@ main .powers .idk { font-size: .9rem; font-weight: 600; border-style: dashed; }
 .learn.covered > * { display: none; }   /* a slim bar while the check runs, not a big empty box */
 .learn.covered::after { content: "🙈 Covered while you check yourself"; display: grid; place-items: center; min-height: 40px; border: 2px dashed rgba(255,255,255,.4); border-radius: 12px; font-size: 1.1rem; font-weight: 700; }
 #sentences { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-main #sentences button { padding: 2px 4px; background: rgba(0,0,0,.22); color: #fff; border-color: rgba(255,255,255,.35); line-height: 1.2; }
-main #sentences button[aria-pressed="true"] { background: #FFD100; color: #01311a; border-color: #FFD100; }
+#ex-pick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.example h4 { display: none; }   /* the pressed button already says it */
+.turn .ans { color: #FFD100; font-weight: 700; } .turn button { margin-top: 4px; }
+main #ex-pick button, main #sentences button { padding: 2px 4px; background: rgba(0,0,0,.22); color: #fff; border-color: rgba(255,255,255,.35); line-height: 1.2; }
+main #ex-pick button[aria-pressed="true"], main #sentences button[aria-pressed="true"] { background: #FFD100; color: #01311a; border-color: #FFD100; }
 .mnemonic b, #mnemonic-tip b, .chart .word b { color: #FFD100; } .mnemonic i { color: #cfe6d7; font-weight: 400; }
 .tip-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
 .chart .word input { width: 100%; min-width: 0; max-width: 200px; min-height: 34px; padding: 2px 6px; border: 1px solid #fff; border-radius: 6px; background: #fff; color: #16221b; font: inherit; }
@@ -107,13 +110,12 @@ main .mcat-sure button[aria-pressed="true"] { background: #fff; color: #01311a; 
 .mnemonic { margin-bottom: 4px; font-size: 1.08rem; font-style: italic; font-weight: 600; }
 .examples { display: grid; gap: 10px; }
 .examples p { margin: 0 0 4px; }
-@media (min-width: 700px) { .examples { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 900px) { .example:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; align-items: start; } .example .turn { grid-column: 2; grid-row: 1 / 4; } }
 @media (min-width: 900px) {
   .mcat { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); }
   .mcat > h3 { grid-column: 1 / -1; margin: 0; }
   .look { grid-template-columns: 1fr 2fr; }
 }
-@media (min-width: 1100px) { .examples { grid-template-columns: 1fr 1fr 1fr 1.7fr; } }
 @media (max-width: 899px) { .mcat-side { display: contents; } .mcat-note { order: 1; } }
 @media (max-width: 600px) {
   .optional-note { font-size: .95rem; } .optional-note strong { display: block; } .optional-note { line-height: 1; }
@@ -124,6 +126,7 @@ main .mcat-sure button[aria-pressed="true"] { background: #fff; color: #01311a; 
   .chart .decimal { word-break: break-all; font-size: .74rem; }
   .powers { grid-template-columns: repeat(6, 1fr); } .powers .idk { grid-column: 1 / -1; }
   #sentences { grid-template-columns: 1fr 1fr; } #sentences button:last-child { grid-column: 1 / -1; }
+  #ex-pick { grid-template-columns: 1fr 1fr; }
   .chart .word { width: 25%; } .chart .word input { padding: 2px 4px; }
   main .mcat-sure button { padding: 2px 10px; }
 }
@@ -151,10 +154,10 @@ main .mcat-sure button[aria-pressed="true"] { background: #fff; color: #01311a; 
         <h2><span class="n">1</span> Check yourself first</h2>
         <section class="card" id="check1" aria-label="First check"></section>
 
-        <h2 id="learn"><span class="n">2</span> Learn the ones you missed</h2>
+        <h2 id="learn"><span class="n">2</span> Learn them with a mnemonic</h2>
         <div class="learn">
             <section class="memory-aid card" aria-label="Memory sentence">
-                <h3>Pick a silly sentence, or make your own</h3>
+                <h3>Mnemonics: pick a silly sentence, or make your own</h3>
                 <div id="sentences" role="group" aria-label="Memory sentence"></div>
                 <div class="mnemonic" id="mnemonicText"></div>
                 <div class="tip-row"><p id="mnemonic-tip" aria-live="polite"></p>
@@ -233,26 +236,31 @@ main .mcat-sure button[aria-pressed="true"] { background: #fff; color: #01311a; 
 
         <h3>MCAT-Relevant Examples</h3>
         <div class="examples no-print">
+            <div id="ex-pick" role="group" aria-label="Choose an example"></div>
             <div class="example card">
                 <h4>Cell Biology</h4>
                 <p>A typical eukaryotic cell is about 10-100 <strong>micrometers (μm)</strong> in diameter.</p>
-                <p>10 μm = 10 × 10⁻⁶ m = 1 × 10⁻⁵ m</p>
+                <div class="turn"><p><strong>Your turn:</strong> 10 μm = how many meters?</p>
+                <p class="ans" hidden>✓ 10 μm = 10 × 10⁻⁶ m = 1 × 10⁻⁵ m</p></div>
             </div>
             <div class="example card">
                 <h4>Biochemistry</h4>
                 <p>DNA base pairs are approximately 0.34 <strong>nanometers (nm)</strong> apart.</p>
-                <p>0.34 nm = 0.34 × 10⁻⁹ m = 3.4 × 10⁻¹⁰ m</p>
+                <div class="turn"><p><strong>Your turn:</strong> 0.34 nm = how many meters?</p>
+                <p class="ans" hidden>✓ 0.34 nm = 0.34 × 10⁻⁹ m = 3.4 × 10⁻¹⁰ m</p></div>
             </div>
             <div class="example card">
                 <h4>Pharmacology</h4>
                 <p>Drug concentrations are often measured in <strong>milligrams per milliliter (mg/mL)</strong>.</p>
-                <p>5 mg/mL = 5 × 10⁻³ g / 10⁻³ L = 5 g/L</p>
+                <div class="turn"><p><strong>Your turn:</strong> 5 mg/mL = how many g/L?</p>
+                <p class="ans" hidden>✓ 5 mg/mL = 5 × 10⁻³ g / 10⁻³ L = 5 g/L</p></div>
             </div>
             <div class="example card">
                 <h4>Microscopy</h4>
                 <p>Light microscopes can resolve objects as small as 200 <strong>nanometers (nm)</strong>.</p>
                 <p>Electron microscopes can resolve about 2 <strong>nanometers (nm)</strong> in biological samples.</p>
-                <p>200 nm ÷ 2 nm = 100: about 100 times finer than a light microscope.</p>
+                <div class="turn"><p><strong>Your turn:</strong> How many times finer is 2 nm than 200 nm?</p>
+                <p class="ans" hidden>✓ 200 nm ÷ 2 nm = 100: about 100 times finer than a light microscope.</p></div>
             </div>
         </div>
 
@@ -722,6 +730,25 @@ main .mcat-sure button[aria-pressed="true"] { background: #fff; color: #01311a; 
         return ask;
     }
     function other() { askAgain(); }
+
+    /* ----- examples: one at a time; try it, then see the answer ----- */
+    var ex = [].slice.call(document.querySelectorAll('.example')), tabs = $('ex-pick');
+    function example(k) {
+        ex.forEach(function (d, j) {
+            d.hidden = j !== k; if (j !== k) return;
+            var ans = d.querySelector('.ans'), b = d.querySelector('.turn button'); ans.hidden = true;
+            if (!b) { b = document.createElement('button'); b.type = 'button'; d.querySelector('.turn').appendChild(b);
+                b.addEventListener('click', function () {
+                    if (ans.hidden) { ans.hidden = false; b.textContent = k + 1 < ex.length ? 'Next example →' : 'Back to the first'; }
+                    else { example((k + 1) % ex.length); ex[(k + 1) % ex.length].querySelector('button').focus({ preventScroll: true }); }
+                }); }
+            b.textContent = 'Show the answer';
+        });
+        [].forEach.call(tabs.children, function (b, j) { b.setAttribute('aria-pressed', String(j === k)); });
+    }
+    tabs.innerHTML = ex.map(function (d) { return '<button type="button">' + d.querySelector('h4').textContent + '</button>'; }).join('');
+    tabs.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) example([].indexOf.call(tabs.children, b)); });
+    example(0);
 
     /* ----- look back ----- */
     function back() {
