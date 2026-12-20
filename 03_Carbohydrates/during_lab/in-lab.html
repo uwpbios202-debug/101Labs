@@ -1,320 +1,62 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>In-Lab • Lab 2</title>
-  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Anton&display=swap"
-    rel="stylesheet">
-  <style>
-    :root {
-      --parkside-green: #016836;
-      --near-black: rgb(33, 39, 33);
-      --warm-grey: #54534A;
-      --cool-grey: #DBD9D6;
-      --goldenrod: #FABA31;
-      --white-birch: #EFECE2;
-      --white: #FFFFFF;
-      --bg-primary: var(--white);
-      --bg-secondary: var(--white-birch);
-      --text-primary: var(--near-black);
-      --text-secondary: var(--warm-grey);
-    }
-
-    [data-theme="dark"] {
-      --bg-primary: #1a1d1a;
-      --bg-secondary: #2a2d2a;
-      --cool-grey: #3a3d3a;
-      --white-birch: #2a2d2a;
-      --text-primary: #e8e8e8;
-      --text-secondary: #b8b8b8;
-    }
-
-    body {
-      font-family: 'Open Sans', sans-serif;
-      background-color: var(--bg-primary);
-      color: var(--text-primary);
-      margin: 0;
-      padding: 0;
-      line-height: 1.6;
-    }
-
-    header {
-      background-color: var(--parkside-green);
-      color: var(--white);
-      padding: 15px 20px;
-    }
-
-    .header-container {
-      max-width: 1200px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-    }
-
-    .back-button {
-      background-color: rgba(255, 255, 255, 0.2);
-      color: var(--white);
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      padding: 6px 14px;
-      text-decoration: none;
-      font-weight: 600;
-      margin-right: 20px;
-    }
-
-    .back-button:hover {
-      background-color: rgba(255, 255, 255, 0.3);
-    }
-
-    .container {
-      max-width: 800px;
-      margin: 40px auto;
-      padding: 0 20px;
-    }
-
-    h1 {
-      font-family: 'Anton', sans-serif;
-      color: var(--parkside-green);
-      font-size: 2.5rem;
-      margin-bottom: 20px;
-      border-bottom: 3px solid var(--goldenrod);
-      padding-bottom: 10px;
-    }
-
-    .section {
-      background-color: var(--bg-secondary);
-      border: 2px solid var(--cool-grey);
-      padding: 25px;
-      margin-bottom: 30px;
-    }
-
-    h2 {
-      color: var(--parkside-green);
-      margin-top: 0;
-      margin-bottom: 15px;
-    }
-
-    ul {
-      list-style-type: none;
-      padding: 0;
-    }
-
-    li {
-      margin-bottom: 12px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--cool-grey);
-    }
-
-    li:last-child {
-      border-bottom: none;
-    }
-
-    a {
-      color: var(--parkside-green);
-      text-decoration: none;
-      font-weight: 600;
-      font-size: 1.1rem;
-    }
-
-    a:hover {
-      text-decoration: underline;
-    }
-  </style>
-  <style>
-    .bios-nav {
-      position: sticky;
-      top: 0;
-      z-index: 1000;
-      background: #016836;
-      border-bottom: 2px solid #FFD100;
-    }
-
-    .bios-nav-inner {
-      max-width: 1400px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 4px 8px;
-    }
-
-    .bios-home {
-      color: white;
-      font-weight: 700;
-      text-decoration: none;
-      letter-spacing: .5px;
-    }
-
-    .bios-toggle {
-      display: none;
-      background: none;
-      border: none;
-      color: white;
-      font-size: 1.2rem;
-      cursor: pointer;
-    }
-
-    .bios-menus {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .bios-menu {
-      position: relative;
-    }
-
-    .bios-trigger {
-      background: none;
-      border: none;
-      color: white;
-      font-weight: 600;
-      cursor: pointer;
-      padding: 2px 4px;
-    }
-
-    .bios-trigger.active {
-      border-bottom: 2px solid #FFD100;
-    }
-
-    .bios-dropdown {
-      display: none;
-      position: absolute;
-      top: 100%;
-      left: 0;
-      background: white;
-      border: 1px solid #ccc;
-      min-width: 160px;
-      z-index: 1001;
-    }
-
-    .bios-dropdown a {
-      display: block;
-      padding: 6px 10px;
-      color: #212721;
-      text-decoration: none;
-    }
-
-    .bios-dropdown a:hover {
-      background: #EFECE2;
-    }
-
-    .bios-menu:hover .bios-dropdown,
-    .bios-menu:focus-within .bios-dropdown {
-      display: block;
-    }
-
-    @media (max-width: 768px) {
-      .bios-toggle {
-        display: block;
-      }
-
-      .bios-menus {
-        display: none;
-        flex-direction: column;
-        background: #016836;
-        width: 100%;
-      }
-
-      .bios-menus.open {
-        display: flex;
-      }
-
-      .bios-dropdown {
-        position: static;
-        border: none;
-      }
-    }
-  </style>
-    <style>
-        /* ===== Compact, small-screen first (12/17): styles only ===== */
-        body { line-height: 1.4; }
-        header { padding: 8px 12px; }
-        .container { margin: 12px auto; padding: 0 10px; }
-        .container > h1 { font-size: 1.6rem; margin-bottom: 10px; padding-bottom: 6px; }
-        .section { padding: 12px 14px; margin-bottom: 10px; }
-        .section h2 { font-size: 1.15rem; margin-bottom: 6px; }
-        .section ul:not(.st-list) > li { margin-bottom: 6px; padding-bottom: 6px; }
-        .section ul:not(.st-list) > li:last-child { margin-bottom: 0; padding-bottom: 0; }
-        @media (max-width: 600px) { .container > h1 { font-size: 1.4rem; } .section { padding: 10px 12px; } }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab 3 In-Lab: Carbohydrates | BIOS101</title>
+<link rel="stylesheet" href="/101Labs/shared/question-page.css">
 <link rel="stylesheet" href="/101Labs/shared/coming-soon.css">
+<link rel="stylesheet" href="/101Labs/shared/lab-hub.css">
 </head>
-
 <body>
-  <nav class="bios-nav">
-    <div class="bios-nav-inner">
-      <a href="/101Labs/index.html" class="bios-home">BIOS101</a>
-      <button class="bios-toggle" aria-label="Toggle menu">☰</button>
-      <div class="bios-menus" id="biosMenus"></div>
-    </div>
-  </nav>
-  <header>
-    <div class="header-container">
-      <a href="../index.html" class="back-button">← Back to Dashboard</a>
-      <span>Carbohydrates</span>
-    </div>
-  </header>
-
-  <div class="container">
-    <h1>In-Lab: Perform & Encode</h1>
-
-    <div class="section">
-      <h2>Digital Run Sheet</h2>
-      <ul>
-        <li><a data-soon="run_sheet.html">Run Sheet</a></li>
-        <li>Includes checklists for: Safety, Materials, Procedures</li>
-      </ul>
-    </div>
-
-    <div class="section">
-      <h2>Hands On Assignments</h2>
-      <ul>
-        <li>
-          <a href="glucose.html" target="_blank">Glucose</a>
-          (Due at Lab End + 120 minutes)
-        </li>
-        <li>
-          <a href="fructose.html" target="_blank">Fructose</a>
-          (Due at Lab End + 120 minutes)
-        </li>        
-        <li>
-          <a href="maltose.html" target="_blank">Maltose</a>
-          (Due at Lab End + 120 minutes)
-        </li>
-        <li>
-          <a href="sucrose.html" target="_blank">Sucrose</a>
-          (Due at Lab End + 120 minutes)
-        </li>
-        <li>
-          <a href="IodineTest.html" target="_blank">Iodine Test</a>
-          (Due at Lab End + 120 minutes)
-        </li>
-        <li>
-          <a href="SunFlower.html" target="_blank">Sunflower Stem</a>
-          (Due at Lab End + 120 minutes)
-        </li>
-        <li>
-          <a href="Pear.html" target="_blank">Pear</a>
-          (Due at Lab End + 120 minutes)
-        </li>
-      </ul>
-    </div>
-
-    <div class="section">
-      <h2>In-Lab Quiz</h2>
-      <ul>
-        <li><a data-soon="inlab_quiz.html">In-Lab Quiz</a> (Due at Lab Start + 10 minutes)</li>
-      </ul>
-    </div>
-  </div>
-
-  <script>
-    const savedTheme = localStorage.getItem('theme');
-    if (savedTheme) document.documentElement.setAttribute('data-theme', savedTheme);
-  </script>
+<main>
+<h1>Lab 3 In-Lab: <em>Carbohydrates</em></h1>
+<p class="from">From the lab manual, Exercise 3. Keep your manual open. Hands-on pages are due at lab end + 120 minutes.</p>
+<div class="cards">
+<section class="card">
+<h2>1. Build the sugar models <small>pages 3-4 to 3-6</small></h2>
+<ol><li>Observe and study the previous built models of the key monosaccharides: glucose and fructose.</li><li>Since you will be making maltose, the two glucose molecules that your group builds should be in the alpha form.</li><li>Show these models to the instructor to make sure they were constructed correctly.</li><li>Now build a model of sucrose by linking glucose and fructose properly.</li><li>Ask the instructor to check your sucrose model when you are finished and initial here.</li><li>Disassemble your sucrose molecule by a hydrolysis reaction (requires the addition of water) back into a molecule of fructose and a molecule of glucose.</li><li>Now build a model of maltose by linking two alpha glucose molecules properly.</li><li>Ask the instructor to check your maltose model when you are finished and initial here.</li></ol>
+<p class="do"><a href="glucose.html">Glucose</a> <a href="fructose.html">Fructose</a> <a href="sucrose.html">Sucrose</a> <a href="maltose.html">Maltose</a></p>
+</section>
+<section class="card">
+<h2>2. Iodine test: starch and cellulose <small>page 3-8</small></h2>
+<ol><li>Place a piece of starch at one end of the slide and a piece of cellulose (cotton) at the opposite end then add a drop of iodine to each</li><li>Based on these observations, which one turned blue/black when iodine was added?</li></ol>
+<p class="do"><a href="IodineTest.html">Iodine Test</a></p>
+</section>
+<section class="card">
+<h2>Watch out <small>pages 3-8, 3-9</small></h2>
+<p>Try not to tip the slide as you place it on the microscope stage</p>
+<p>Be very careful to avoid getting iodine on the microscope stage or lenses</p>
+</section>
+<section class="card">
+<h2>3. Potato cells, without and with iodine <small>pages 3-8, 3-9</small></h2>
+<ol><li>Add two drops of water to a slide and then add a tiny thin piece of potato.</li><li>Begin your observations by using the shortest scanning lens (4X).</li><li>Now change to the 10X lens and make a sketch on the next page (you will not use the longest 40X lens for this slide).</li><li>Next, carefully add a drop of iodine to the water on the slide and try to view the same area of cells that you were observing before.</li><li>Observe the cells for at least two minutes as the iodine penetrates the cells.</li><li>Make a second sketch of the parenchyma cells with iodine added</li></ol>
+</section>
+<section class="card">
+<h2>4. Sunflower stem <small>pages 3-10 to 3-13</small></h2>
+<ol><li>Start your observations by finding the ring of vascular bundles surrounding the inner pith region of the stem.</li><li>Make a circular sketch of this stem below</li><li>Make a large (detailed) pie-wedge sketch of the stem with the wide part on the outside (epidermal layer) and the narrow part on the inside (parenchyma cells of the pith region).</li><li>Have the instructor initial both of your sunflower stem sketches when you have finished adding all of the labels.</li><li>Locate the sunflower stem model and be able to identify all the parts that are labeled.</li></ol>
+<p class="do"><a href="SunFlower.html">Sunflower Stem</a></p>
+</section>
+<section class="card">
+<h2>5. Pear fruit <small>page 3-14</small></h2>
+<ol><li>Place a drop of water on a clean slide, then use the forceps to place a tiny amount of fruit pulp in the water drop.</li><li>Add a coverslip and press gently yet firmly to flatten.</li><li>First use the 4X lens to observe the two types of cells present.</li><li>Choose a small cluster of sclereids and then change to the 10X lens.</li><li>Make a sketch of the two types of cells present in this fruit.</li><li>Now choose a small flat cluster of sclereids and observe these thick cells with the 40X lens.</li><li>Have the instructor initial your sketches when finished.</li></ol>
+<p class="do"><a href="Pear.html">Pear</a></p>
+</section>
+<section class="card">
+<h2>Model pieces <small>page 3-1</small></h2>
+<ul><li>Carbon (C) - tetrahedral electrons - black</li><li>Hydrogen (H) - single electron - white</li><li>Oxygen (O) - double electrons - blue</li><li>Electron bond - plastic tube - white</li></ul>
+</section>
+<section class="card">
+<h2>More for this lab</h2>
+<ul>
+<li><a href="../CarboLingo.html">CarboLingo: practice 5 words</a></li>
+<li><a data-soon="run_sheet.html">Run Sheet</a></li>
+<li><a data-soon="inlab_quiz.html">In-Lab Quiz</a> (due at lab start + 10 minutes)</li>
+</ul>
+</section>
+</div>
+<footer class="end"><a href="../index.html">← Lab 3 goals</a><a href="../postlab/postlab.html">Next: Post-Lab →</a></footer>
+</main>
 <script src="/101Labs/shared/bios-nav.js"></script>
 </body>
-
 </html>

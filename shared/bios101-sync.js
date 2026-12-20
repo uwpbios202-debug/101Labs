@@ -58,7 +58,11 @@
     'mitosis_ch8_tracker': 'Lab 7 checkmarks',
     'meiosis_ch9_tracker': 'Lab 9 checkmarks',
     'genetics_ch10_tracker': 'Lab 10 checkmarks',
-    'lipaseExperimentData': 'Lipase data'
+    'lipaseExperimentData': 'Lipase data',
+    'bios101.words.lab3': 'CarboLingo words',
+    'bios101.words.lab4': 'ProteinLingo words',
+    'bios101.words.lab5': 'LipiLingo words',
+    'bios101.words.lab6': 'LeafLingo words'
   };
   var HISTORY = /^bios101\.mastery\.[A-Za-z0-9_.-]{1,60}$/;     // shared/bios101-mastery.js: the last 60 checks of one tool and level
   var OLD = /^(lab[12]\.)?completed_/;                          // ticks of the first Lab pages: put away with the rest, not sent

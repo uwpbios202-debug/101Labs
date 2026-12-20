@@ -1,318 +1,62 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>In-Lab: Perform & Encode</title>
-    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Anton&display=swap"
-        rel="stylesheet">
-    <style>
-        /* [Insert same CSS block as prelab/prelab.html here for consistency] */
-        :root {
-            --parkside-green: #016836;
-            --near-black: rgb(33, 39, 33);
-            --warm-grey: #54534A;
-            --cool-grey: #DBD9D6;
-            --goldenrod: #FABA31;
-            --white-birch: #EFECE2;
-            --white: #FFFFFF;
-            --bg-primary: var(--white);
-            --bg-secondary: var(--white-birch);
-            --text-primary: var(--near-black);
-            --text-secondary: var(--warm-grey);
-        }
-
-        [data-theme="dark"] {
-            --bg-primary: #1a1d1a;
-            --bg-secondary: #2a2d2a;
-            --cool-grey: #3a3d3a;
-            --white-birch: #2a2d2a;
-            --text-primary: #e8e8e8;
-            --text-secondary: #b8b8b8;
-        }
-
-        body {
-            font-family: 'Open Sans', sans-serif;
-            background-color: var(--bg-primary);
-            color: var(--text-primary);
-            margin: 0;
-            padding: 0;
-            line-height: 1.6;
-        }
-
-        header {
-            background-color: var(--parkside-green);
-            color: var(--white);
-            padding: 15px 20px;
-        }
-
-        .header-container {
-            max-width: 1200px;
-            margin: 0 auto;
-            display: flex;
-            align-items: center;
-        }
-
-        .back-button {
-            background-color: rgba(255, 255, 255, 0.2);
-            color: var(--white);
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            padding: 6px 14px;
-            text-decoration: none;
-            font-weight: 600;
-            margin-right: 20px;
-        }
-
-        .back-button:hover {
-            background-color: rgba(255, 255, 255, 0.3);
-        }
-
-        .container {
-            max-width: 800px;
-            margin: 40px auto;
-            padding: 0 20px;
-        }
-
-        h1 {
-            font-family: 'Anton', sans-serif;
-            color: var(--parkside-green);
-            font-size: 2.5rem;
-            margin-bottom: 20px;
-            border-bottom: 3px solid var(--goldenrod);
-            padding-bottom: 10px;
-        }
-
-        .section {
-            background-color: var(--bg-secondary);
-            border: 2px solid var(--cool-grey);
-            padding: 25px;
-            margin-bottom: 30px;
-        }
-
-        h2 {
-            color: var(--parkside-green);
-            margin-top: 0;
-            margin-bottom: 15px;
-        }
-
-        ul {
-            list-style-type: none;
-            padding: 0;
-        }
-
-        li {
-            margin-bottom: 12px;
-            padding-bottom: 12px;
-            border-bottom: 1px solid var(--cool-grey);
-        }
-
-        li:last-child {
-            border-bottom: none;
-        }
-
-        a {
-            color: var(--parkside-green);
-            text-decoration: none;
-            font-weight: 600;
-            font-size: 1.1rem;
-        }
-
-        a:hover {
-            text-decoration: underline;
-        }
-    </style>
-    <style>
-        .bios-nav {
-            position: sticky;
-            top: 0;
-            z-index: 1000;
-            background: #016836;
-            border-bottom: 2px solid #FFD100;
-        }
-
-        .bios-nav-inner {
-            max-width: 1400px;
-            margin: 0 auto;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 4px 8px;
-        }
-
-        .bios-home {
-            color: white;
-            font-weight: 700;
-            text-decoration: none;
-            letter-spacing: .5px;
-        }
-
-        .bios-toggle {
-            display: none;
-            background: none;
-            border: none;
-            color: white;
-            font-size: 1.2rem;
-            cursor: pointer;
-        }
-
-        .bios-menus {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .bios-menu {
-            position: relative;
-        }
-
-        .bios-trigger {
-            background: none;
-            border: none;
-            color: white;
-            font-weight: 600;
-            cursor: pointer;
-            padding: 2px 4px;
-        }
-
-        .bios-trigger.active {
-            border-bottom: 2px solid #FFD100;
-        }
-
-        .bios-dropdown {
-            display: none;
-            position: absolute;
-            top: 100%;
-            left: 0;
-            background: white;
-            border: 1px solid #ccc;
-            min-width: 160px;
-            z-index: 1001;
-        }
-
-        .bios-dropdown a {
-            display: block;
-            padding: 6px 10px;
-            color: #212721;
-            text-decoration: none;
-        }
-
-        .bios-dropdown a:hover {
-            background: #EFECE2;
-        }
-
-        .bios-menu:hover .bios-dropdown,
-        .bios-menu:focus-within .bios-dropdown {
-            display: block;
-        }
-
-        @media (max-width: 768px) {
-            .bios-toggle {
-                display: block;
-            }
-
-            .bios-menus {
-                display: none;
-                flex-direction: column;
-                background: #016836;
-                width: 100%;
-            }
-
-            .bios-menus.open {
-                display: flex;
-            }
-
-            .bios-dropdown {
-                position: static;
-                border: none;
-            }
-        }
-    </style>
-    <style>
-        /* ===== Compact, small-screen first (12/17): styles only ===== */
-        body { line-height: 1.4; }
-        header { padding: 8px 12px; }
-        .container { margin: 12px auto; padding: 0 10px; }
-        .container > h1 { font-size: 1.6rem; margin-bottom: 10px; padding-bottom: 6px; }
-        .section { padding: 12px 14px; margin-bottom: 10px; }
-        .section h2 { font-size: 1.15rem; margin-bottom: 6px; }
-        .section ul:not(.st-list) > li { margin-bottom: 6px; padding-bottom: 6px; }
-        .section ul:not(.st-list) > li:last-child { margin-bottom: 0; padding-bottom: 0; }
-        @media (max-width: 600px) { .container > h1 { font-size: 1.4rem; } .section { padding: 10px 12px; } }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab 4 In-Lab: Proteins and Enzymes | BIOS101</title>
+<link rel="stylesheet" href="/101Labs/shared/question-page.css">
 <link rel="stylesheet" href="/101Labs/shared/coming-soon.css">
+<link rel="stylesheet" href="/101Labs/shared/lab-hub.css">
 </head>
-
 <body>
-    <nav class="bios-nav">
-        <div class="bios-nav-inner">
-            <a href="/101Labs/index.html" class="bios-home">BIOS101</a>
-            <button class="bios-toggle" aria-label="Toggle menu">☰</button>
-            <div class="bios-menus" id="biosMenus"></div>
-        </div>
-    </nav>
-    <header>
-        <div class="header-container">
-            <a href="../index.html" class="back-button">← Back to Dashboard</a>
-            <span>Week 1</span>
-        </div>
-    </header>
-
-    <div class="container">
-        <h1>In-Lab: Perform & Encode</h1>
-
-        <div class="section">
-            <h2>Digital Run Sheet</h2>
-            <ul>
-                <li><a data-soon="run_sheet.html">Run Sheet</a></li>
-                <li>Includes checklists for: Safety, Focusing, Field Diameter, Wet Mounts</li>
-            </ul>
-        </div>
-
-        <div class="section">
-            <h2>Hands On Assignments</h2>
-            <ul>
-                <li>
-                    <a href="peptidebonds.html" target="_blank">Peptide Bonds</a>
-                </li>
-                <li>
-                    <a href="../fold/index.html" target="_blank">Protein Folding</a>
-                </li>
-                <li>
-                    <a data-soon="primary_secondary.html" target="_blank">Protein Folding - Primary and Secondary
-                        Structures</a>
-                </li>
-                <li>
-                    <a data-soon="teritiary.html" target="_blank">Protein Folding - Teritary Structure</a>
-                </li>
-                <li>
-                    <a data-soon="quaternary.html" target="_blank">Quaternary Structure</a>
-                </li>
-                <li>
-                    <a href="Lipase.html" target="_blank">Enzymes: Hydrolysis of Triacylglycerol</a>
-                </li>
-                <li>
-                    <a href="CatTongue.html" target="_blank">Structural & Contractile Proteins</a>
-                </li>
-                <li>
-                    <a href="Hemoglobin.html" target="_blank">Transport Proteins</a>
-                </li>
-            </ul>
-        </div>
-
-        <div class="section">
-            <h2>In-Lab Quiz</h2>
-            <ul>
-                <li><a data-soon="inlab_quiz.html">In-Lab Quiz</a> (Due at Lab Start + 10 minutes)</li>
-            </ul>
-        </div>
-    </div>
-
-    <script>
-        const savedTheme = localStorage.getItem('theme');
-        if (savedTheme) document.documentElement.setAttribute('data-theme', savedTheme);
-    </script>
+<main>
+<h1>Lab 4 In-Lab: <em>Proteins and Enzymes</em></h1>
+<p class="from">From the lab manual, Exercise 4. Keep your manual open.</p>
+<div class="cards">
+<section class="card">
+<h2>1. Build the amino acid models <small>pages 4-2, 4-3</small></h2>
+<ol><li>Build all three models of amino acids shown above.</li><li>Have the instructor check your models and initial here.</li><li>Locate the models that you made of valine and threonine and bond them together by a dehydration reaction</li><li>Ask the instructor to check your dipeptide model when you are finished.</li><li>Now link this dipeptide molecule to the other two amino acid models in order to start a polypeptide</li><li>Next, show the reaction called hydrolysis</li><li>Now all the models should be taken completely apart and the pan returned to the side.</li></ol>
+<p class="do"><a href="peptidebonds.html">Peptide Bonds</a> <a href="../fold/index.html">Protein Folding</a></p>
+</section>
+<section class="card">
+<h2>Model pieces <small>page 4-2</small></h2>
+<ul><li>Carbon (C) - tetrahedral electrons - black</li><li>Nitrogen (N) - triple electrons - red</li><li>Oxygen (O) - double electrons -blue</li><li>Hydrogen (H) - single electron - white</li><li>Covalent bond - plastic tube - white</li></ul>
+</section>
+<section class="card">
+<h2>2. Lipase and temperature: set up <small>pages 4-5, 4-6</small></h2>
+<p>Read these directions carefully and if you don’t understand something, ask the instructor before you begin.</p>
+<ol><li>First, prepare a water bath at 0 °C and two water baths at 21 °C using the three medium sized beakers on your table.</li><li>Add 4 ml of the milk solution to test tubes labeled 1 to 3 (DO NOT add to test tubes labeled ‘E’).</li><li>Add 2 ml of the alkaline solution to test tubes 1 to 3</li><li>To tube 3 and ONLY tube 3, add 1 ml of inhibitor (Orlistat) solution located on the side bench.</li><li>Dispense 2 ml of enzyme solution using the available graduated cylinder into each test tube labeled ‘E’.</li><li>Keep the test tubes in the water baths for at least 10 minutes to allow them to reach the desired temperatures.</li></ol>
+</section>
+<section class="card">
+<h2>2. Lipase and temperature: run it <small>pages 4-6 to 4-8</small></h2>
+<ol start="7"><li>Pour the enzyme solution (test tube ‘E’) in each respective water bath into the corresponding number labeled tube in the same water bath and RECORD the time.</li><li>Continue making measurements every 5 minutes for 30 minutes.</li></ol>
+<p class="do"><a href="Lipase.html">Lipase Experiment</a></p>
+</section>
+<section class="card">
+<h2>3. Cat tongue <small>pages 4-9 to 4-11</small></h2>
+<ol><li>First use the lowest power lens (4X) to get a general idea of what this slide looks like.</li><li>Using the 10X lens, move the slide to view the top surface of the tongue.</li><li>Sketch the epithelial layer in detail on the next page</li><li>Sketch a layer of this connective tissue directly below the epithelium.</li><li>Sketch some muscle cells (both c.s.and l.s.) seen just below the connective tissue.</li><li>Ask the instructor to check and initial your sketches.</li></ol>
+<p class="do"><a href="CatTongue.html">Structural and Contractile Proteins</a></p>
+</section>
+<section class="card">
+<h2>4. Hemoglobin and the blood smear <small>pages 4-12 to 4-14</small></h2>
+<p>Find the demonstration microscope of a blood smear taken from a sickle-cell patient and sketch both normal erythrocytes (small, round pink discs) as well as deformed erythrocytes (sickle-shape cells).</p>
+<ul><li>Normal erythrocytes (RBCs)</li><li>Sickled erythrocytes</li><li>Normal leukocyte (WBC)</li></ul>
+<p class="do"><a href="Hemoglobin.html">Transport Proteins</a></p>
+</section>
+<section class="card">
+<h2>More for this lab</h2>
+<ul>
+<li><a href="../ProteinLingo.html">ProteinLingo: practice 5 words</a></li>
+<li><a data-soon="primary_secondary.html">Protein Folding: Primary and Secondary Structures</a></li>
+<li><a data-soon="teritiary.html">Protein Folding: Tertiary Structure</a></li>
+<li><a data-soon="quaternary.html">Quaternary Structure</a></li>
+<li><a data-soon="run_sheet.html">Run Sheet</a></li>
+<li><a data-soon="inlab_quiz.html">In-Lab Quiz</a> (due at lab start + 10 minutes)</li>
+</ul>
+</section>
+</div>
+<footer class="end"><a href="../index.html">← Lab 4 goals</a><a href="../postlab/postlab.html">Next: Post-Lab →</a></footer>
+</main>
 <script src="/101Labs/shared/bios-nav.js"></script>
 </body>
-
 </html>
