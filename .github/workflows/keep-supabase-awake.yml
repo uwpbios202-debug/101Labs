@@ -1,18 +1,24 @@
 name: Keep Supabase awake
 
-# Free Supabase projects pause after 1 week with no activity (spring break is exactly a week).
-# This pings the database every 3 days. The publishable key is public by design.
+# Supabase pauses free projects that get too little database activity over 7 days. Its docs say a few requests each day
+# are typically enough (https://supabase.com/docs/guides/platform/free-project-pausing). One request every 3 days was
+# not: the pause warning came in December 2026. Now: 5 requests, 4 times a day. The publishable key is public by design.
+# GitHub turns scheduled jobs off after 60 days with no commits in a public repo: check this in summer.
 on:
   schedule:
-    - cron: '17 9 */3 * *'
+    - cron: '17 3,9,15,21 * * *'
   workflow_dispatch:
 
 jobs:
   ping:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Ping bios101_ping
         run: |
-          curl -fsS -X POST "https://klgdfftdoistoqilxejs.supabase.co/rest/v1/rpc/bios101_ping" \
-            -H "apikey: sb_publishable_vfMxIPy1raqDpYI4T2FWuQ_hCs9WK3I" \
-            -H "Content-Type: application/json" -d '{}'
+          for i in 1 2 3 4 5; do
+            curl -fsS --retry 3 --retry-all-errors --max-time 20 -X POST "https://klgdfftdoistoqilxejs.supabase.co/rest/v1/rpc/bios101_ping" \
+              -H "apikey: sb_publishable_vfMxIPy1raqDpYI4T2FWuQ_hCs9WK3I" \
+              -H "Content-Type: application/json" -d '{}'
+            echo; sleep 5
+          done
