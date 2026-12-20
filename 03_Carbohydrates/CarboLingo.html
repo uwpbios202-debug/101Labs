@@ -741,7 +741,7 @@
             <div class="step">
                 <div class="step-header">
                     <div class="step-number">6</div>
-                    <h3 class="step-title">Assess & Submit Your Pronunciation</h3>
+                    <h3 class="step-title">Assess Your Pronunciation</h3>
                 </div>
                 <p>Now it's time to get formal feedback on your pronunciation using Microsoft's Speech Assessment
                     Tool.
@@ -755,8 +755,7 @@
                         <li>Press the microphone button to start recording</li>
                         <li>Read the practice sentence clearly (from Step 5 above)</li>
                         <li>Review your assessment scores</li>
-                        <li>Take a screenshot of your results</li>
-                        <li>Upload the screenshot using the form below</li>
+                        <li>Take a screenshot of your results and keep it</li>
                     </ol>
                 </div>
 
@@ -767,28 +766,13 @@
                     </a>
                 </div>
 
-                <div class="submission-section">
-                    <h4>📤 Submit Your Screenshot</h4>
-                    <p>Upload your pronunciation assessment screenshot here:</p>
-                    <input type="file" id="screenshotUpload" accept="image/*">
-
-                    <div style="margin-top: 10px;">
-                        <label for="studentEmail"
-                            style="display: block; font-weight: 600; color: #c62828; margin-bottom: 4px;">Your
-                            Email:</label>
-                        <input type="email" id="studentEmail" placeholder="email@uwp.edu">
-                    </div>
-
-                    <div style="margin-top: 10px;">
-                        <label for="instructorEmail"
-                            style="display: block; font-weight: 600; color: #c62828; margin-bottom: 4px;">Instructor
-                            Email:</label>
-                        <input type="email" id="instructorEmail" placeholder="harria@uwp.edu">
-                    </div>
+                <div class="info-box" id="notSent">
+                    <strong>Nothing on this page is sent or saved.</strong> Your instructor does not see it. Keep your
+                    screenshot in case your instructor asks for it.
                 </div>
 
-                <button class="complete-button" id="submitButton" onclick="submitAssignment()">
-                    ✅ Complete & Submit Assignment
+                <button class="complete-button" id="finishButton" onclick="finishTerm()">
+                    ✅ Finish this term
                 </button>
             </div>
         </div>
@@ -1156,14 +1140,11 @@
             });
         });
 
-        // Submit assignment
-        function submitAssignment() {
+        // Finish the term. Nothing is sent or saved.
+        function finishTerm() {
             const morpheme = document.getElementById('morphemeInput').value;
             const labExample = document.getElementById('labExample').value;
             const labContext = document.getElementById('labContext').value;
-            const screenshot = document.getElementById('screenshotUpload').files[0];
-            const studentEmail = document.getElementById('studentEmail').value;
-            const instructorEmail = document.getElementById('instructorEmail').value;
 
             // Validation
             if (morpheme.length < 150) {
@@ -1174,17 +1155,8 @@
                 alert('❌ Please provide both lab manual example and context.');
                 return;
             }
-            if (!screenshot) {
-                alert('❌ Please upload your pronunciation assessment screenshot.');
-                return;
-            }
-            if (!studentEmail || !instructorEmail) {
-                alert('❌ Please provide both student and instructor email addresses.');
-                return;
-            }
 
-            // In a real implementation, this would send data to a server
-            alert('✅ Assignment submitted successfully!\n\nYour pronunciation assessment has been sent to your instructor.\n\nKeep practicing your biological terminology!');
+            alert('✅ You finished this term.\n\nNothing was sent to your instructor. Keep your screenshot.\n\nPick another term to keep practicing.');
 
             // Reset for next term
             document.getElementById('termSelect').value = '';
