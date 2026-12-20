@@ -440,8 +440,10 @@ header.title-line p { margin: 0; }
 .rqr .made { margin: 0 0 8px; padding: 0; list-style: none; }
 .rqr .made li { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; padding: 4px 8px; background: #f4f4f4; border-radius: 4px; }
 .rqr .made li span { flex: 1; overflow-wrap: anywhere; }
-.rqr button { min-height: 44px; margin: 4px 8px 0 0; padding: 8px 16px; border: none; border-radius: 5px; font-size: 1em; cursor: pointer; background: var(--dark); color: #fff; }
+.rqr button { min-height: 44px; margin: 4px 8px 0 0; padding: 8px 16px; border: none; border-radius: 5px; font-size: 1em; cursor: pointer; vertical-align: middle; background: var(--dark); color: #fff; }
 .rqr button.go { background: var(--uwp-red); font-weight: bold; }
+.rqr button.edit { background: #ffd100; color: #222; border: 2px solid #222; font-weight: bold; }
+.rqr button.quiet { background: #fff; color: var(--dark); border: 2px solid var(--dark); }
 .rqr button.tf { min-width: 110px; background: #fff; color: var(--dark); border: 2px solid var(--dark); font-weight: bold; }
 .rqr button:disabled { opacity: .45; cursor: not-allowed; }
 .rqr [hidden] { display: none !important; }
@@ -1380,8 +1382,8 @@ header.title-line p { margin: 0; }
     } else {
       kids.push(el('p', { class: 'msg good', text: 'You have ' + qs.length + ' question' + (qs.length === 1 ? '' : 's') + ' saved.' }));
       kids.push(el('button', { class: 'go', text: 'Quiz me (' + qs.length + ')', onclick: () => quiz() }));
-      kids.push(el('button', { text: 'Add or change questions', onclick: () => make(0) }));
-      kids.push(el('button', { id: 'rqrReset', text: 'Start over', onclick: e => { const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Tap again to delete all ' + qs.length + ' questions'; setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = 'Start over'; } }, 5000); return; } qs = []; save(); home(); } }));
+      kids.push(el('button', { class: 'edit', text: '\u270F\uFE0F Add or change questions', onclick: () => make(0) }));
+      kids.push(el('button', { id: 'rqrReset', class: 'quiet', text: 'Start over', onclick: e => { const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Tap again to delete all ' + qs.length + ' questions'; setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = 'Start over'; } }, 5000); return; } qs = []; save(); home(); } }));
     }
     draw(...kids);
   }
@@ -1566,7 +1568,7 @@ header.title-line p { margin: 0; }
       }
       kids.push(el('div', { class: 'row' }, [
         el('button', { class: 'go', text: 'Quiz me again', onclick: () => quiz() }),
-        el('button', { text: 'Add or change questions', onclick: () => make(0) }),
+        el('button', { class: 'edit', text: '\u270F\uFE0F Add or change questions', onclick: () => make(0) }),
         el('button', { id: 'rqrCopy', text: 'Copy my questions', onclick: e => copyQs(e.currentTarget) }),
         el('button', { text: 'Done', onclick: () => home() })]));
       draw(...kids);
