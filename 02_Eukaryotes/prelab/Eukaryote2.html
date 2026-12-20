@@ -435,6 +435,8 @@ header.title-line p { margin: 0; }
 .rqr .msg { margin: 6px 0; padding: 8px 12px; border-radius: 4px; background: #fff3cd; }
 .rqr .msg.good { background: #e3f4e5; }
 .rqr .msg.bad { background: #fde7e7; }
+.rqr .msg p { margin: 0; }
+.rqr [aria-invalid=true] { border-color: var(--uwp-red) !important; box-shadow: 0 0 0 1px var(--uwp-red); }
 .rqr .made { margin: 0 0 8px; padding: 0; list-style: none; }
 .rqr .made li { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; padding: 4px 8px; background: #f4f4f4; border-radius: 4px; }
 .rqr .made li span { flex: 1; overflow-wrap: anywhere; }
@@ -1270,9 +1272,9 @@ header.title-line p { margin: 0; }
   const passageEl = document.getElementById('bigPassage'), pauseEl = document.getElementById('bigPause');
   const sentences = passageEl.textContent.replace(/["\u201c\u201d]/g, '').replace(/\s+/g, ' ').trim().split(/(?<=[.!?])\s+/).filter(Boolean);
   const TYPES = {
-    tf: { name: 'True / False', tip: 'Write one statement. It can be true, or a false twist on the sentence.', ex: 'Prokaryotic DNA is contained within a membrane-bound nucleus.' },
-    blank: { name: 'Fill in the blank', tip: 'Write the sentence with ___ where the key word goes. Type that word as the answer.', ex: 'Eukaryotic DNA is contained within a membrane-bound ___.' },
-    why: { name: 'Why / How', tip: 'Start with Why or How. Ask about a reason, not just a name.', ex: 'Why would a carrot root cell and an Elodea leaf cell have different plastids?' }
+    tf: { name: 'True / False', tip: 'Write one statement. It can be true, or a false twist on the sentence.', ex: 'Prokaryotic DNA is contained within a membrane-bound nucleus.', short: 'It has DNA.' },
+    blank: { name: 'Fill in the blank', tip: 'Write the sentence with ___ where the key word goes. Type that word as the answer.', ex: 'Eukaryotic DNA is contained within a membrane-bound ___.', short: '___ has DNA' },
+    why: { name: 'Why / How', tip: 'Start with Why or How. Ask about a reason, not just a name.', ex: 'Why would a carrot root cell and an Elodea leaf cell have different plastids?', short: 'Why plastids?' }
   };
   let qs = [];            // {s: sentence number, t: type, q: text, a: key}
   try { const v = JSON.parse(localStorage.getItem(KEY)); if (v && Array.isArray(v.qs)) qs = v.qs.filter(ok); } catch (e) { /* nothing saved, or damaged */ }
@@ -1328,7 +1330,9 @@ header.title-line p { margin: 0; }
   }
   const words = s => s.trim().split(/\s+/).filter(Boolean).length;
   const norm = s => s.toLowerCase().replace(/[^a-z0-9\s\-]/g, ' ').replace(/\s+/g, ' ').trim().replace(/^(the|a|an) /, '');
-  function sameAnswer(typed, key) { const t = norm(typed); return t !== '' && key.split('/').some(k => norm(k) === t); }
+  // "amoeba, neutrophil" or "amoeba / neutrophil" = two right answers: any one counts
+  const answers = key => key.split(/[,\/]/).map(k => k.trim()).filter(k => norm(k));
+  function sameAnswer(typed, key) { const all = answers(key).map(norm), t = answers(typed).map(norm); return t.length > 0 && (norm(typed) === norm(key) || t.every(x => all.includes(x))); }
   function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
   let drawn = false;
   function draw(...kids) {
@@ -1371,7 +1375,15 @@ header.title-line p { margin: 0; }
     const list = el('ul', { class: 'made' }, made.map(p => el('li', {}, [el('span', { text: TYPES[p[0].t].name + ': ' + p[0].q }),
       el('button', { 'aria-label': 'Delete this question', text: 'Delete', onclick: () => { qs.splice(p[1], 1); save(); make(n); } })])));
     const msg = el('div', { class: 'msg', role: 'alert', hidden: '' });
-    const say = (t, bad) => { msg.textContent = t; msg.hidden = !t; msg.className = 'msg' + (bad ? ' bad' : ''); };
+    // at = the box to fix: it gets a red outline and the message goes right under it. more = [bold words, example] lines
+    const say = (t, bad, at, more) => {
+      root.querySelectorAll('[aria-invalid]').forEach(b => b.removeAttribute('aria-invalid'));
+      if (at) { at.setAttribute('aria-invalid', 'true'); at.after(msg); } else { const r = root.querySelector('#rqrSave'); if (r) r.before(msg); }
+      msg.className = 'msg' + (bad ? ' bad' : ''); msg.hidden = !t; msg.textContent = '';
+      if (t) msg.append(el('p', {}, [more ? el('b', { text: t }) : document.createTextNode(t)]));
+      (more || []).forEach(m => msg.append(el('p', {}, [el('b', { text: m[0] }), document.createTextNode(m[1])])));
+      if (at) at.focus();
+    };
     if (note) { say(note); }
 
     const radios = Object.keys(TYPES).map(k => el('label', { class: 'opt' }, [el('input', { type: 'radio', name: 'rqrType', value: k, ...(k === 'tf' ? { checked: '' } : {}) }), document.createTextNode(TYPES[k].name)]));
@@ -1380,10 +1392,12 @@ header.title-line p { margin: 0; }
     const keyTF = el('fieldset', {}, [el('legend', { text: 'Is your statement true or false?' }),
       el('label', { class: 'opt' }, [el('input', { type: 'radio', name: 'rqrKey', value: 'true' }), document.createTextNode('True')]),
       el('label', { class: 'opt' }, [el('input', { type: 'radio', name: 'rqrKey', value: 'false' }), document.createTextNode('False')])]);
-    const keyBlank = el('div', {}, [el('label', { for: 'rqrAns', text: 'The word that goes in the blank:' }), withMic(el('input', { type: 'text', id: 'rqrAns', maxlength: '80', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false' }), s => s.replace(/[.!?]+$/, '').toLowerCase())]);
+    const keyBlank = el('div', {}, [el('label', { for: 'rqrAns', text: 'The word that goes in the blank:' }), withMic(el('input', { type: 'text', id: 'rqrAns', maxlength: '80', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false' }), s => s.replace(/[.!?]+$/, '').toLowerCase()),
+      el('p', { class: 'tip' }, [el('b', { text: 'More than one right answer? ' }), document.createTextNode('Put a comma between them. Any one will count. Example: amoeba, neutrophil')])]);
     function setKind() {
       kind.v = root.querySelector('input[name=rqrType]:checked').value;
-      tip.textContent = TYPES[kind.v].tip + ' Example: ' + TYPES[kind.v].ex;
+      tip.textContent = '';
+      tip.append(el('b', { text: 'Write about the sentence above. ' }), document.createTextNode(TYPES[kind.v].tip + ' Example: ' + TYPES[kind.v].ex));
       keyTF.hidden = kind.v !== 'tf'; keyBlank.hidden = kind.v !== 'blank';
       qBox.setAttribute('aria-label', kind.v === 'tf' ? 'Your statement' : 'Your question');
       say('');
@@ -1391,19 +1405,22 @@ header.title-line p { margin: 0; }
     function add() {
       const text = qBox.value.replace(/^\s*(t\s*\/\s*f|true\s*\/\s*false)\s*[:\-]\s*/i, '').replace(/\s+/g, ' ').trim();
       let key = null;
-      if (words(text) < 4) return say('Write at least 4 words.', true);
-      if (qs.some(q => norm(q.q) === norm(text))) return say('You already wrote that one.', true);
+      const T = TYPES[kind.v], n4 = words(text), what = kind.v === 'why' ? 'question' : 'sentence', better = ['Better: ', T.ex], ans = root.querySelector('#rqrAns');
+      if (!n4) return say('Write your ' + what + ' here first.', true, qBox, [['', 'Use at least 4 words.'], ['Example: ', T.ex]]);
+      if (n4 < 4) return say('Your ' + what + ' is too short.', true, qBox, [['', 'It has ' + n4 + ' word' + (n4 === 1 ? '' : 's') + '. Write at least 4.' + (kind.v === 'blank' ? ' The blank counts as one word.' : '')], ['Too short: ', T.short], better]);
+      if (qs.some(q => norm(q.q) === norm(text))) return say('You already wrote that one.', true, qBox);
       if (kind.v === 'tf') {
         const pick = root.querySelector('input[name=rqrKey]:checked');
         if (!pick) return say('Choose True or False for your statement.', true);
         key = pick.value === 'true';
       } else if (kind.v === 'blank') {
-        if (!/_{3,}/.test(text)) return say('Put ___ (three underscores) where the missing word goes.', true);
-        key = root.querySelector('#rqrAns').value.trim();
-        if (!key) return say('Type the word that goes in the blank.', true);
-        if (norm(text.replace(/_{3,}/g, ' ')).split(' ').indexOf(norm(key)) >= 0 && norm(key).indexOf(' ') < 0) return say('The answer is already in your sentence. Leave it out of the blank sentence.', true);
+        if (!/_{3,}/.test(text)) return say('Your sentence has no blank.', true, qBox, [['', 'Type ___ (three underscores) where the missing word goes.'], ['Example: ', T.ex]]);
+        key = answers(ans.value).join(', ');
+        if (!key) return say('Type the word that goes in the blank.', true, ans);
+        const seen = norm(text.replace(/_{3,}/g, ' ')).split(' '), shown = answers(key).find(k => seen.includes(norm(k)));
+        if (shown) return say('The answer is already in your sentence.', true, qBox, [['', 'Take out \u201c' + shown + '\u201d and put ___ there.']]);
       } else if (!/\b(why|how)\b/i.test(text)) {
-        return say('A Why / How question needs the word Why or How.', true);
+        return say('A Why / How question needs the word Why or How.', true, qBox, [['Example: ', T.ex]]);
       }
       qs.push({ s: n, t: kind.v, q: text, a: key });
       save();
@@ -1418,11 +1435,12 @@ header.title-line p { margin: 0; }
       el('p', { class: 'sent', text: sentences[n] }),
       el('fieldset', {}, [el('legend', { text: 'What kind of question?' }), ...radios]),
       tip, withMic(qBox, s => (kind.v === 'blank' ? s.replace(/\bblank( space)?\b/gi, '___') : s)), keyTF, keyBlank, msg,
-      el('div', { class: 'row' }, [el('button', { class: 'go', text: 'Save question', onclick: add })]),
+      el('div', { class: 'row', id: 'rqrSave' }, [el('button', { class: 'go', text: 'Save question', onclick: add })]),
       made.length ? el('p', { text: 'Your questions for this sentence:' }) : document.createTextNode(''), list,
       el('div', { class: 'row' }, [
         el('button', { text: '← Back', onclick: () => (n ? make(n - 1) : home()) }), next,
         el('button', { text: 'Quiz me now', onclick: () => { if (!qs.length) return say('Write a question first.', true); quiz(); } })]));
+    root.querySelectorAll('#rqrQ,#rqrAns').forEach(b => b.addEventListener('input', () => { if (b.hasAttribute('aria-invalid')) say(''); }));
     root.querySelectorAll('input[name=rqrType]').forEach(r => r.addEventListener('change', setKind));
     setKind();
     if (note) say(note);
@@ -1497,7 +1515,8 @@ header.title-line p { margin: 0; }
           if (q.t === 'blank') {
             if (!t) { fb.hidden = false; fb.className = 'msg'; fb.textContent = 'Type the missing word first.'; return; }
             const right = sameAnswer(t, q.a);
-            fb.hidden = true; reveal(right, right ? 'Correct.' : 'Your answer: ' + t + '. Your question\u2019s answer: ' + q.a + '.');
+            fb.hidden = true; const also = answers(q.a).filter(k => !answers(t).map(norm).includes(norm(k)));
+            reveal(right, right ? 'Correct.' + (also.length && norm(t) !== norm(q.a) ? ' Also right: ' + also.join(', ') + '.' : '') : 'Your answer: ' + t + '. Your question\u2019s answer: ' + answers(q.a).join(' or ') + '.');
           } else {
             if (words(t) < 3) { fb.hidden = false; fb.className = 'msg'; fb.textContent = 'Write a short answer first (3 words or more).'; return; }
             fb.hidden = true; reveal(null, 'Compare your answer with the passage. Your answer: ' + t);
