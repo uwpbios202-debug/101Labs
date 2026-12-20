@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Post‑Lab: 02_Eukaryotes • Review Questions (v2)</title>
-  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Anton&display=swap" rel="stylesheet" />
+  <title>In-Lab Quiz: Eukaryotes</title>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
     /* UW–Parkside brand palette (placeholders consistent with earlier pages) */
     :root {
@@ -190,6 +190,39 @@ button.check, button.secondary { padding: 6px 12px; }
 .q-nav button { min-height: 44px; padding: 6px 16px; }
 .q-nav button[disabled] { opacity: .4; cursor: default; }
 </style>
+<style>
+/* Look (Stephen 12/20): Outfit for titles, Figtree for text and buttons; answers are tappable pills; Check beside Show Answer, Back and Next under the question */
+body, button, input { font-family: 'Figtree', system-ui, sans-serif; }
+body { font-size: 17px; line-height: 1.5; --line: #cfdccf; --pick: #e6f3ea; --act: #016836; }
+[data-theme="dark"] body { --line: #4b524b; --pick: #1f4a33; --act: #7be0a0; }
+header.title-line, main { max-width: 860px; }
+header.title-line { align-items: baseline; justify-content: flex-start; padding: 10px 10px 0; }
+header.title-line h1 { font-family: 'Outfit', sans-serif; font-weight: 500; font-size: 1.7rem; letter-spacing: -.01em; }
+header.title-line .intro { flex: 1 1 auto; font-size: .92rem; }
+.q-count { font-weight: 500; font-variant-numeric: tabular-nums; color: var(--text-secondary); }
+main .card { background: var(--bg-primary); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; box-shadow: 0 2px 10px rgba(1,64,42,.07); }
+main .card h2 { font-family: 'Outfit', sans-serif; font-weight: 500; font-size: 1.3rem; margin: 0 0 6px; }
+legend { font-weight: 500; font-size: 1.02rem; margin-bottom: 4px; }
+fieldset + fieldset { margin-top: 8px; }
+.choices { gap: 8px; margin: 2px 0 4px; align-items: center; }
+.choices label:not(.sr-only) { min-height: 44px; padding: 6px 14px; border: 1.5px solid var(--line); border-radius: 22px; cursor: pointer; }
+.choices label:not(.sr-only):hover { border-color: var(--act); }
+.choices label:has(input:checked) { background: var(--pick); border-color: var(--act); }
+.choices input[type="radio"], .choices input[type="checkbox"] { width: 18px; height: 18px; margin: 0; flex: none; }
+.choices input[type="text"] { flex: 1 1 150px; max-width: 340px; width: auto; min-width: 0; min-height: 44px; padding: 8px 14px; border: 1.5px solid var(--line); border-radius: 12px; font-size: 1rem; background: var(--bg-primary); color: var(--text-primary); }
+main button.check, main button.secondary { min-height: 44px; padding: 8px 20px; border-radius: 22px; font-weight: 600; font-size: 1rem; }
+main button.secondary { background: transparent; color: var(--act); border: 1.5px solid var(--act); }
+.actions { margin: 10px 0 0; padding-top: 10px; border-top: 1px solid var(--line); }
+.feedback { margin: 8px 0 0; padding: 8px 12px; border-radius: 8px; }
+main .mic { margin: 0; border-width: 1.5px; border-radius: 22px; }
+.q-nav { margin: 0 0 10px; }
+.footer { align-items: center; justify-content: space-between; gap: 0 12px; font-size: .92rem; border-top: 1px solid var(--line); padding-top: 4px; }
+.footer a { display: inline-flex; align-items: center; min-height: 44px; }
+.save-controls { margin: 0; order: 3; }
+.save-controls button, .save-controls button.clear { min-height: 44px; padding: 6px; background: none; border: 0; font-weight: 500; font-size: .92rem; color: var(--text-secondary); text-decoration: underline; text-underline-offset: 3px; }
+button:focus-visible, .choices label:has(input:focus-visible), input[type="text"]:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+@media (max-width: 600px) { main { padding: 0 8px; } header.title-line { padding: 8px 8px 0; } header.title-line h1 { font-size: 1.4rem; } header.title-line .intro { order: 3; flex-basis: 100%; } .q-count { margin-left: auto; } main .card { padding: 10px 12px; } }
+</style>
 </head>
 <body>
 <nav class="bios-nav">
@@ -201,12 +234,9 @@ button.check, button.secondary { padding: 6px 12px; }
 </nav>
   <a class="sr-only" href="#main">Skip to content</a>
   <header class="title-line">
-    <h1 id="page-title">Post‑Lab: Review Questions</h1>
-    <p class="intro">Your responses are saved locally on this device. Use <strong>Save Progress</strong> anytime, or it will auto‑save when you make changes.</p>
-    <div class="save-controls" role="group" aria-label="Progress controls">
-      <button id="saveBtn" title="Save progress now">Save Progress</button>
-      <button id="clearBtn" class="clear" title="Clear all saved answers">Reset</button>
-    </div>
+    <h1 id="page-title">In-Lab Quiz</h1>
+    <p class="intro">Your answers save as you go.</p>
+    <span class="q-count" id="qCount" aria-live="polite"></span>
   </header>
 
   <main id="main" role="main" aria-labelledby="page-title">
@@ -236,7 +266,7 @@ button.check, button.secondary { padding: 6px 12px; }
           <input type="text" id="q1c" name="q1c" placeholder="Type or speak both names" />
         </div>
       </fieldset>
-      <div class="choices">
+      <div class="choices actions">
         <button class="check" onclick="checkQ1()">Check</button>
         <button class="secondary" onclick="showQ1()">Show Answer</button>
       </div>
@@ -269,7 +299,7 @@ button.check, button.secondary { padding: 6px 12px; }
           <input type="text" id="q2c" name="q2c" placeholder="Type your answer" />
         </div>
       </fieldset>
-      <div class="choices">
+      <div class="choices actions">
         <button class="check" onclick="checkQ2()">Check</button>
         <button class="secondary" onclick="showQ2()">Show Answer</button>
       </div>
@@ -289,7 +319,7 @@ button.check, button.secondary { padding: 6px 12px; }
           <label><input type="checkbox" name="q3" value="chromoplasts"> Chromoplasts</label>
         </div>
       </fieldset>
-      <div class="choices">
+      <div class="choices actions">
         <button class="check" onclick="checkQ3()">Check</button>
         <button class="secondary" onclick="showQ3()">Show Answer</button>
       </div>
@@ -320,7 +350,7 @@ button.check, button.secondary { padding: 6px 12px; }
           <input type="text" id="q4c" name="q4c" placeholder="Type your answer" />
         </div>
       </fieldset>
-      <div class="choices">
+      <div class="choices actions">
         <button class="check" onclick="checkQ4()">Check</button>
         <button class="secondary" onclick="showQ4()">Show Answer</button>
       </div>
@@ -351,7 +381,7 @@ button.check, button.secondary { padding: 6px 12px; }
           <input type="text" id="q5c" name="q5c" placeholder="Type your answer" />
         </div>
       </fieldset>
-      <div class="choices">
+      <div class="choices actions">
         <button class="check" onclick="checkQ5()">Check</button>
         <button class="secondary" onclick="showQ5()">Show Answer</button>
       </div>
@@ -385,7 +415,7 @@ button.check, button.secondary { padding: 6px 12px; }
           <input type="text" id="q6c" name="q6c" placeholder="Type your answer" />
         </div>
       </fieldset>
-      <div class="choices">
+      <div class="choices actions">
         <button class="check" onclick="checkQ6()">Check</button>
         <button class="secondary" onclick="showQ6()">Show Answer</button>
       </div>
@@ -418,7 +448,7 @@ button.check, button.secondary { padding: 6px 12px; }
           <input type="text" id="q7c" name="q7c" placeholder="Type your answer" />
         </div>
       </fieldset>
-      <div class="choices">
+      <div class="choices actions">
         <button class="check" onclick="checkQ7()">Check</button>
         <button class="secondary" onclick="showQ7()">Show Answer</button>
       </div>
@@ -448,7 +478,7 @@ button.check, button.secondary { padding: 6px 12px; }
           <input type="text" id="q8c" name="q8c" placeholder="Type your answer" />
         </div>
       </fieldset>
-      <div class="choices">
+      <div class="choices actions">
         <button class="check" onclick="checkQ8()">Check</button>
         <button class="secondary" onclick="showQ8()">Show Answer</button>
       </div>
@@ -478,7 +508,7 @@ button.check, button.secondary { padding: 6px 12px; }
           <input type="text" id="q9c" name="q9c" placeholder="Type your answer" />
         </div>
       </fieldset>
-      <div class="choices">
+      <div class="choices actions">
         <button class="check" onclick="checkQ9()">Check</button>
         <button class="secondary" onclick="showQ9()">Show Answer</button>
       </div>
@@ -508,7 +538,7 @@ button.check, button.secondary { padding: 6px 12px; }
           <input type="text" id="q10c" name="q10c" placeholder="Type your answer" />
         </div>
       </fieldset>
-      <div class="choices">
+      <div class="choices actions">
         <button class="check" onclick="checkQ10()">Check</button>
         <button class="secondary" onclick="showQ10()">Show Answer</button>
       </div>
@@ -519,6 +549,10 @@ button.check, button.secondary { padding: 6px 12px; }
     </div>
 
     <div class="footer">
+    <div class="save-controls" role="group" aria-label="Progress controls">
+      <button id="saveBtn" title="Save progress now">Save Progress</button>
+      <button id="clearBtn" class="clear" title="Clear all saved answers">Reset</button>
+    </div>
       <p>When finished, return to the dashboard or proceed to the submission portal.</p>
       <p><a href="../index.html">← Back to Dashboard</a></p>
     </div>
@@ -803,8 +837,8 @@ button.check, button.secondary { padding: 6px 12px; }
     var main = document.getElementById('main');
     main.classList.add('one-q');
     var nav = document.createElement('div'); nav.className = 'q-nav';
-    nav.innerHTML = '<button type="button" class="secondary" id="qPrev">← Back</button><span class="q-count" id="qCount" aria-live="polite"></span><button type="button" class="check" id="qNext">Next →</button>';
-    main.insertBefore(nav, main.firstChild);
+    nav.innerHTML = '<button type="button" class="secondary" id="qPrev">← Back</button><button type="button" class="check" id="qNext">Next →</button>';
+    main.insertBefore(nav, main.querySelector('.footer'));
     var i = 0, KEY = 'euk_postlab_v2.q';
     try { var k = parseInt(sessionStorage.getItem(KEY), 10); if(k >= 0 && k < cards.length) i = k; } catch(e){}
     function show(n){
