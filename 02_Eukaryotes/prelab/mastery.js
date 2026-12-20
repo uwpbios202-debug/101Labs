@@ -12,6 +12,14 @@ function quote(m){return '<div class="quote">“'+esc(m.t)+'”<small>Lab manual
 function el(id){return document.getElementById(id);}
 function init(cfg){
 var KEY=cfg.key,STEPS=cfg.steps,PH=cfg.photos||{},S,hid='',nudged={},stage=el('stage');
+/* Pages list the right answer first. Mix each question's choices once, by a fixed seed from its id, so the order is the same on every visit and saved answers still match. */
+function mix(it){if(!it||!it.opts||it.mixed||typeof it.a!=='number'||it.opts.length<2)return;it.mixed=true;
+ var n=it.opts.length,s=0,k,j,t,idx=[];for(k=0;k<it.id.length;k++)s=(s*31+it.id.charCodeAt(k))>>>0;s=s||7;
+ for(k=0;k<n;k++)idx.push(k);
+ for(k=n-1;k>0;k--){s=(Math.imul(s,1664525)+1013904223)>>>0;j=(s>>>8)%(k+1);t=idx[k];idx[k]=idx[j];idx[j]=t;}
+ var o=it.opts,w=it.sw;it.opts=idx.map(function(i){return o[i];});if(w)it.sw=idx.map(function(i){return w[i];});it.a=idx.indexOf(it.a);}
+var allFirst=STEPS.every(function(st){return (st.items||[]).every(function(it){return !it.opts||it.a===0;});});
+if(allFirst)STEPS.forEach(function(st){(st.items||[]).forEach(function(it){mix(it);mix(it.follow);});});
 function load(){try{S=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){S=null;}
  if(!S||typeof S!=='object')S={};
  function o(v){return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}
