@@ -1358,7 +1358,7 @@ header.title-line p { margin: 0; }
     if (!qs.length) {
       kids.push(el('button', { class: 'go', text: 'Start: write questions', onclick: () => make(0) }));
     } else {
-      kids.push(el('p', { class: 'msg good', text: 'You have ' + qs.length + ' question' + (qs.length === 1 ? '' : 's') + ' saved on this device.' }));
+      kids.push(el('p', { class: 'msg good', text: 'You have ' + qs.length + ' question' + (qs.length === 1 ? '' : 's') + ' saved.' }));
       kids.push(el('button', { class: 'go', text: 'Quiz me (' + qs.length + ')', onclick: () => quiz() }));
       kids.push(el('button', { text: 'Add or change questions', onclick: () => make(0) }));
       kids.push(el('button', { id: 'rqrReset', text: 'Start over', onclick: e => { const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Tap again to delete all ' + qs.length + ' questions'; setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = 'Start over'; } }, 5000); return; } qs = []; save(); home(); } }));
