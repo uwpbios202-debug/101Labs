@@ -59,6 +59,7 @@
     'meiosis_ch9_tracker': 'Lab 9 checkmarks',
     'genetics_ch10_tracker': 'Lab 10 checkmarks',
     'lipaseExperimentData': 'Lipase data',
+    'bios101.words.lab2': 'EukaryLingo words',
     'bios101.words.lab3': 'CarboLingo words',
     'bios101.words.lab4': 'ProteinLingo words',
     'bios101.words.lab5': 'LipiLingo words',
