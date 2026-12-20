@@ -56,6 +56,7 @@
     'lab2.cilia.v1': 'Cilia',
     'lab2.flagella.v1': 'Flagella',
     'lab2.pseudopodia.v1': 'Pseudopodia',
+    'lab2.onion.v1': 'Onion Cells',
     'carbs_lab_tracker_v2': 'Lab 3 checkmarks',
     'proteins_ch4_goals_tracker': 'Lab 4 checkmarks',
     'lipids_ch5_goals_tracker': 'Lab 5 checkmarks',
