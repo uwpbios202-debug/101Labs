@@ -1,6 +1,6 @@
 /* Word practice: recall first, say how sure, pick, then hear it and say it. 5 words a round; a missed word comes back.
- * The page sets window.WORDS = {lab, key, sets:[{name, words:[{w, say, q, a?, p?}]}]}. Made by .claude-tools/word-practice.mjs.
- * q = an exact lab manual sentence with the word in {braces}. a = a sound file. p = word parts.
+ * The page sets window.WORDS = {lab, key, sets:[{name, words:[{w, say, q, pg, a?, p?}]}]}. Made by .claude-tools/word-practice.mjs.
+ * q = an exact lab manual sentence with the word in {braces}. pg = its page. a = a sound file. p = word parts.
  */
 (function () {
   'use strict';
@@ -24,16 +24,17 @@
     var h = box.querySelector('h2'); h.tabIndex = -1; h.focus({ preventScroll: true }); window.scrollTo(0, 0);
   }
 
-  function home(focus) {
-    stopRec(); q = null;
+  // keep = Back from the first word: the round waits
+  function home(focus, keep) {
+    stopRec(); if (!keep) q = null;
     var k = count(all);
     show('<div class="wp-home"><section class="card"><h2>One round = <em>5 words</em></h2><ol><li>Read a sentence from your lab manual. One word is missing.</li><li>Think of the word. Say how sure you are.</li><li>Pick the word.</li><li>Hear it and say it out loud.</li></ol>' +
-      '<button type="button" class="wp-big" id="go">' + (st.r ? 'Next 5 words' : 'Start 5 words') + '</button></section>' +
+      '<button type="button" class="wp-big" id="go">' + (q ? 'Continue this round' : st.r ? 'Next 5 words' : 'Start 5 words') + '</button></section>' +
       '<section class="card"><h2>You know <em>' + k + ' of ' + all.length + '</em> words</h2><div class="wp-bar" aria-hidden="true"><i style="width:' + Math.round(100 * k / all.length) + '%"></i></div>' +
       '<p class="wp-note">A word counts when you get it right in 2 rounds without guessing.</p><div class="wp-sets">' + D.sets.map(function (s, i) {
         return '<button type="button" data-set="' + i + '"><span>' + esc(s.name) + '</span><small>' + count(s.words) + ' of ' + s.words.length + '</small></button>';
       }).join('') + '</div></section></div>', focus);
-    on('#go', function () { start(pick()); });
+    on('#go', function () { if (q) view(); else start(pick()); });
     on('[data-set]', function (b) { start(mix(D.sets[+b.getAttribute('data-set')].words)); });
   }
 
@@ -44,7 +45,13 @@
     var f = fresh.slice(0, 5 - Math.min(2, old.length));
     return mix(old.slice(0, 5 - f.length).concat(f, done).slice(0, 5));
   }
-  function start(words) { st.r++; save(); q = { line: words.slice(), first: {}, total: words.length, done: 0 }; ask(); }
+  function start(words) { st.r++; save(); q = { line: words.slice(), first: {}, total: words.length, done: 0, seen: [], at: 0 }; view(); }
+
+  // q.seen = the words already answered, in order; q.at = the one on the screen (past the end = the next question)
+  function view() { stopRec(); if (q.at < q.seen.length) reveal(q.seen[q.at]); else ask(); }
+  function back() { if (q.at > 0) { q.at--; view(); } else home(true, true); }
+  function next() { q.at++; view(); }
+  function nav(label) { return '<div class="nav"><button type="button" class="plain" id="back">← Back</button><button type="button" id="next"' + (label ? '' : ' disabled') + '>' + (label || 'Next') + ' →</button></div>'; }
 
   function sentence(w, open) { return esc(w.q).replace(/\{([^}]*)\}/g, open ? '<mark>$1</mark>' : '<span class="blank"><span>blank</span>&nbsp;</span>'); }
 
@@ -54,8 +61,8 @@
     show('<section class="card two"><p class="count">' + (again ? 'Once more: you missed this one' : 'Word ' + (q.done + 1) + ' of ' + q.total) + '</p>' +
       '<div class="story"><p>' + sentence(w) + '</p></div><h2>What is the missing word?</h2>' +
       '<div id="work"><p>Say it first, out loud or in your head. How sure are you?</p><div class="wp-sure"><button type="button" class="option" data-s="2">Sure</button><button type="button" class="option" data-s="1">Kind of</button><button type="button" class="option" data-s="0">Guessing</button></div></div>' +
-      '<div class="feedback" role="status"></div></section>', true);
-    on('[data-s]', function (b) { choose(w, +b.getAttribute('data-s'), again); });
+      '<div class="feedback" role="status"></div>' + nav() + '</section>', true);
+    on('[data-s]', function (b) { choose(w, +b.getAttribute('data-s'), again); }); on('#back', back);
   }
 
   function choose(w, sure, again) {
@@ -67,22 +74,26 @@
   }
 
   function answer(w, sure, again, picked) {
-    var right = picked === w.w, r = rec(w), fb = box.querySelector('.feedback');
+    var right = picked === w.w, r = rec(w), n = box.querySelector('.count').textContent;
     if (!again) {
       q.first[w.w] = { w: w, right: right, sure: sure }; q.done++;
       st.w[w.w] = { n: right ? (sure ? r.n + 1 : r.n) : 0, m: right ? 0 : 1, r: st.r }; save();
     }
     q.line.shift(); if (!right) q.line.splice(Math.min(2, q.line.length), 0, w);   // back after 2 others
-    box.querySelector('.story p').innerHTML = sentence(w, true);
-    box.querySelector('h2').textContent = right ? 'Yes.' : 'Not yet. You picked ' + picked + '.';
-    document.getElementById('work').innerHTML = '<p class="wp-word">' + esc(w.w) + '</p><p class="wp-say">Say it: ' + esc(w.say) + '</p>' +
-      (parts && w.p ? '<p class="wp-parts">' + w.p.map(function (x) { return '<b>' + esc(x[0]) + '</b> = ' + esc(x[1]); }).join(' &nbsp;+&nbsp; ') + '</p>' : '') +
-      '<div class="row"><button type="button" class="plain" id="hear">🔊 Hear it</button>' + (canRec() ? '<button type="button" class="plain" id="rec">🎤 Record yourself</button>' : '') + '</div>' +
-      '<p>Say it out loud 2 times.</p><button type="button" class="wp-big" id="next">' + (q.line.length ? 'Next word' : 'See how you did') + '</button>';
-    fb.className = 'feedback ' + (right ? 'good' : 'hint');
-    fb.textContent = right ? (again ? 'You got it this time. It comes back in a later round.' : sure ? 'Right, and you were not guessing.' : 'Right, but you were guessing. It comes back in a later round.')
-      : (sure === 2 ? 'You felt sure, so study this word first. It comes back in a moment.' : 'It comes back in a moment.');
-    on('#hear', function () { hear(w); }); on('#rec', record); on('#next', function () { stopRec(); ask(); });
+    q.seen.push({ w: w, sure: sure, again: again, picked: picked, right: right, count: n });
+    reveal(q.seen[q.at]);
+  }
+
+  function reveal(x) {
+    var w = x.w, last = q.at === q.seen.length - 1 && !q.line.length;
+    show('<section class="card two"><p class="count">' + x.count + '</p><div class="story"><p>' + sentence(w, true) + '</p></div><h2>' + (x.right ? 'Yes.' : 'Not yet. You picked ' + esc(x.picked) + '.') + '</h2>' +
+      '<div id="work"><p class="wp-word">' + esc(w.w) + '</p><p class="wp-say">Say it: ' + esc(w.say) + '<br>Lab manual page ' + esc(w.pg) + '</p>' +
+      (parts && w.p ? '<p class="wp-parts">' + w.p.map(function (y) { return '<b>' + esc(y[0]) + '</b> = ' + esc(y[1]); }).join(' &nbsp;+&nbsp; ') + '</p>' : '') +
+      '<div class="row"><button type="button" class="plain" id="hear">🔊 Hear it</button>' + (canRec() ? '<button type="button" class="plain" id="rec">🎤 Record yourself</button>' : '') + '</div><p>Say it out loud 2 times.</p></div>' +
+      '<div class="feedback ' + (x.right ? 'good' : 'hint') + '" role="status"></div>' + nav(last ? 'See how you did' : 'Next word') + '</section>', true);
+    box.querySelector('.feedback').textContent = x.right ? (x.again ? 'You got it this time. It comes back in a later round.' : x.sure ? 'Right, and you were not guessing.' : 'Right, but you were guessing. It comes back in a later round.')
+      : (x.sure === 2 ? 'You felt sure, so study this word first. It comes back in this round.' : 'It comes back in this round.');
+    on('#hear', function () { hear(w); }); on('#rec', record); on('#back', back); on('#next', next);
     document.getElementById('next').focus({ preventScroll: true });
   }
 
@@ -95,7 +106,8 @@
       (n ? 'You felt sure of ' + n + '. You got ' + sr.length + ' of those right.' : 'You did not feel sure of any yet. That is normal for new words.') + '</p><div class="wp-res">' +
       part('Study first: you felt sure, but missed it', sw, 1) + part('Practice: not sure, and missed it', get(false, false)) +
       part('Right, but not sure yet', get(true, false)) + part('Sure and right', sr) + '</div>' +
-      '<p>You can stop here. The words you are still learning come back next time.</p><div class="row"><button type="button" id="more">5 more words</button><button type="button" class="plain" id="stop">Stop for now</button></div></section>', true);
+      '<p>You can stop here. The words you are still learning come back next time.</p><div class="nav"><button type="button" class="plain" id="back">← Back</button><button type="button" class="plain" id="stop">Stop for now</button><button type="button" id="more">5 more words →</button></div></section>', true);
+    on('#back', back);
     on('#more', function () { start(pick()); }); on('#stop', function () { home(true); });
   }
 
