@@ -220,6 +220,7 @@ main .mic { margin: 0; border-width: 1.5px; border-radius: 22px; }
 .footer a { display: inline-flex; align-items: center; min-height: 44px; }
 .save-controls { margin: 0; order: 3; }
 .save-controls button, .save-controls button.clear { min-height: 44px; padding: 6px; background: none; border: 0; font-weight: 500; font-size: .92rem; color: var(--text-secondary); text-decoration: underline; text-underline-offset: 3px; }
+.save-controls button.clear[data-sure] { color: #fff; background: #b00020; border-radius: 22px; padding: 6px 14px; text-decoration: none; font-weight: 600; }
 button:focus-visible, .choices label:has(input:focus-visible), input[type="text"]:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 @media (max-width: 600px) { main { padding: 0 8px; } header.title-line { padding: 8px 8px 0; } header.title-line h1 { font-size: 1.4rem; } header.title-line .intro { order: 3; flex-basis: 100%; } .q-count { margin-left: auto; } main .card { padding: 10px 12px; } }
 </style>
@@ -604,7 +605,13 @@ button:focus-visible, .choices label:has(input:focus-visible), input[type="text"
     document.addEventListener('change', saveState);
     // Manual controls
     document.getElementById('saveBtn').addEventListener('click', saveState);
-    document.getElementById('clearBtn').addEventListener('click', clearState);
+    // Reset asks first: a second tap within 5 seconds erases
+    document.getElementById('clearBtn').addEventListener('click', function(){
+      const b = this;
+      if(b.dataset.sure){ clearState(); return; }
+      b.dataset.sure = '1'; b.textContent = 'Tap again to erase all answers';
+      setTimeout(function(){ delete b.dataset.sure; b.textContent = 'Reset'; }, 5000);
+    });
     // Load at start
     loadState();
 
