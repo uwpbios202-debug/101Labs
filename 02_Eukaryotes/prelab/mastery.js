@@ -1,7 +1,8 @@
 /* Lab 2 mastery pages: one card at a time, how-sure first, manual quote after every answer, result pops up in view.
  * A page loads this file, then calls Mastery.init({key, steps, next, photos, look}). Needs the shell in plastids.html
  * (#stepName #stepNum #barFill #stage #back #next). Step fields: name, intro, learn (html), build, items, kind:'retrieve',
- * predict, ladder, back. Quotes are Mastery.Q(text, manual page): tests check every one against the manual text. */
+ * predict, ladder, back, custom(S) = extra html, ready(S) = may Next open. cfg.fix(S) after load, cfg.after(S,api) after every render
+ * (used by during-lab/bench.js). Quotes are Mastery.Q(text, manual page): tests check every one against the manual text. */
 (function(){
 'use strict';
 function Q(t,p){return {t:t,p:p};}
@@ -17,7 +18,8 @@ function load(){try{S=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){S=
  S.step=+S.step|0;S.sub=Math.max(0,+S.sub|0);S.ans=o(S.ans);S.txt=o(S.txt);S.ticks=o(S.ticks);S.hint=o(S.hint);S.seen=o(S.seen);S.ord=o(S.ord);S.retry=Array.isArray(S.retry)?S.retry:null;
  for(var k in S.ans)if(!S.ans[k]||typeof S.ans[k]!=='object')delete S.ans[k];
  for(var j in S.ord)S.ord[j]=Math.max(0,+S.ord[j]|0);
- if(S.step<0||S.step>=STEPS.length)S.step=0;}
+ if(S.step<0||S.step>=STEPS.length)S.step=0;
+ if(cfg.fix)cfg.fix(S);}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 function list(si){var st=STEPS[si];if(!st.items)return [];var a=st.items.slice();
  if(st.kind==='retrieve'&&S.retry){S.retry.forEach(function(id){var o=st.items.filter(function(x){return x.id===id;})[0];if(o)a.push(retryOf(o));});}
@@ -89,6 +91,7 @@ function render(){
  if(st.predict)h+=predictCard(st);
  if(st.ladder)h+=ladderCard(st);
  if(st.back)h+=backCard();
+ if(st.custom)h+=st.custom(S);
  var at=Math.min(S.sub,Math.max(items.length-1,0)),sh='';
  var it0=shown.length?shown[at]:null,a1=it0?(S.ans[it0.id]||(S.ans[it0.id]={})):null,a2=(it0&&it0.follow)?(S.ans[it0.follow.id]||(S.ans[it0.follow.id]={})):null,complete=!!(a1&&a1.done&&(!it0.follow||a2.done)),act=(it0&&it0.follow&&a1.done)?it0.follow:it0,actA=act?S.ans[act.id]:null,actCard=(act&&it0&&act!==it0)?'qcard2':'qcard';
  if(shown.length)h+=renderItem(shown,at,at===0?st.intro:'');
@@ -99,6 +102,7 @@ function render(){
  bk.disabled=(S.step===0&&S.sub===0&&!S.seen[0]);
  if(shown.length)ok=complete;
  if(st.build&&lo&&(S.ord[S.step]|0)<st.build.tiles.length)ok=false;
+ if(st.ready&&!st.ready(S))ok=false;
  var last=(S.step===STEPS.length-1)&&(!items.length||S.sub>=items.length-1);
  nx.disabled=!ok;nx.textContent=last?'Done':(lo?'Next':(items.length&&S.sub<items.length-1?'Next question':'Next step'));
  if(last)nx.disabled=false;
@@ -110,6 +114,7 @@ function render(){
  if(sh){var sn=el('sheetNext'),shh=el('sheetHide');if(sn)sn.onclick=function(){el('next').click();};if(shh)shh.onclick=function(){hid=act.id;render();};
   var nav=document.querySelector('.bios-nav'),top=(nav?nav.getBoundingClientRect().bottom:60)+8,lim=sheet.getBoundingClientRect().top-8,q1=el('qcard'),q=el(actCard),r1=q1.getBoundingClientRect(),r=q.getBoundingClientRect();
   if(r1.top<top||r.bottom>lim||r.top<top){var tgt=(r.bottom-r1.top<=lim-top)?r1:r;window.scrollTo(0,Math.max(0,window.scrollY+tgt.top-top));}}
+ if(cfg.after)cfg.after(S,api);
 }
 function bindKinds(){
  var st=STEPS[S.step];
@@ -152,9 +157,42 @@ el('back').onclick=function(){
  else if(S.seen[S.step]&&(st.learn||st.build)){S.seen[S.step]=false;}
  else if(S.step>0){S.step--;var n=list(S.step).length;S.sub=n?n-1:0;}
  save();render();window.scrollTo(0,0);};
-var api={S:function(){return S;},STEPS:STEPS,reset:function(){localStorage.removeItem(KEY);load();render();}};
+var api={S:function(){return S;},STEPS:STEPS,save:save,render:render,go:function(i){S.step=i;S.sub=0;save();render();window.scrollTo(0,0);},reset:function(){localStorage.removeItem(KEY);load();render();}};
 window.__mastery=api;if(cfg.expose)window[cfg.expose]=api;
 load();render();
+// swimmers: a small creature swims over the page. Tapping it sends it away and shows the manual fact. Not shown for reduced motion.
+if(cfg.swimmers&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){
+ var live=[],last=0,raf=0,toastT=0;
+ document.body.insertAdjacentHTML('beforeend','<div id="swimToast" role="status" aria-live="polite" hidden></div>');
+ var tb=el('swimToast');tb.onclick=function(){tb.hidden=true;};
+ cfg.swimmers.forEach(function(c,i){setTimeout(function(){spawn(c);},1500+i*2500);});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&live.length){live.slice().forEach(function(w){away(w,true);});}});
+}
+function spawn(c){
+ var b=document.createElement('button');b.type='button';b.className='swimmer';b.tabIndex=-1;b.setAttribute('aria-label',c.name+' swimming. Tap to send it away.');
+ b.style.width=c.w+'px';b.style.height=c.h+'px';b.innerHTML='<img src="'+esc(c.img)+'" alt="" draggable="false">';
+ document.body.appendChild(b);
+ var W=innerWidth,H=innerHeight,edge=Math.floor(Math.random()*2),w={c:c,b:b,x:edge?-c.w:W+c.w,y:80+Math.random()*(H-200),h:edge?0:Math.PI,t:Math.random()*10,turn:0};
+ b.onclick=function(){away(w,false);};
+ live.push(w);if(!raf){last=0;raf=requestAnimationFrame(tick);}
+}
+function tick(now){
+ var dt=last?Math.min(.05,(now-last)/1000):0;last=now;var W=innerWidth,H=innerHeight;
+ live.forEach(function(w){
+  w.t+=dt;w.turn+=(Math.random()-.5)*2.2*dt;w.turn*=.97;w.h+=w.turn*dt*3;
+  var cx=w.x+w.c.w/2,cy=w.y+w.c.h/2,m=70;
+  if(cx<m||cx>W-m||cy<m+50||cy>H-m){var to=Math.atan2(H/2-cy,W/2-cx),d=Math.atan2(Math.sin(to-w.h),Math.cos(to-w.h));w.h+=d*Math.min(1,dt*2.5);}
+  var sp=w.c.speed||58;w.x+=Math.cos(w.h)*sp*dt;w.y+=Math.sin(w.h)*sp*dt;
+  var rot=w.h*180/Math.PI-(w.c.fwd||0)+Math.sin(w.t*7)*5;
+  w.b.style.transform='translate('+w.x.toFixed(1)+'px,'+w.y.toFixed(1)+'px) rotate('+rot.toFixed(1)+'deg)';
+ });
+ raf=live.length?requestAnimationFrame(tick):0;
+}
+function away(w,quiet){
+ var i=live.indexOf(w);if(i<0)return;live.splice(i,1);w.b.classList.add('gone');setTimeout(function(){if(w.b.parentNode)w.b.parentNode.removeChild(w.b);},350);
+ if(quiet)return;
+ var tb=el('swimToast');tb.innerHTML='<b>'+esc(w.c.name)+'</b> <span>(illustration)</span>'+w.c.fact;tb.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){tb.hidden=true;},9000);
+}
 }
 window.Mastery={init:init,Q:Q,I:I,quote:quote,esc:esc};
 })();
