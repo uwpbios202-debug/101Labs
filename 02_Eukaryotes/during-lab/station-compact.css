@@ -1,0 +1,82 @@
+/* Lab 2 In-Lab station pages (Amoeba, Carrot, CPCE, Euglena, Neutrophil, Onion, Paramecium, Sperm, Stentor).
+   Spacing and layout ONLY (no colors): each page keeps its own color. Loaded after the page's own styles. */
+.container { max-width: 1200px; padding: 6px 8px; }
+header { padding: 8px 16px; margin-bottom: 8px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }
+header h1 { font-size: 22px; margin-bottom: 0; }
+header p { margin: 0; }
+header p:last-child:not(:first-of-type) { flex: 1 1 100%; }
+.nav-tabs { gap: 6px; margin-bottom: 8px; }
+.nav-btn { padding: 7px 12px; font-size: 13px; }
+.card { padding: 10px 14px; margin-bottom: 8px; }
+.card h2 { font-size: 20px; margin-bottom: 6px; }
+.card h3 { font-size: 17px; margin-top: 10px; margin-bottom: 5px; }
+.card h4 { font-size: 15px; margin-top: 8px; margin-bottom: 4px; }
+.card > h3:first-child, .card > h2 + h3 { margin-top: 2px; }
+.card p { margin-bottom: 6px; }
+ul, ol { margin-bottom: 6px; }
+li { margin-bottom: 3px; }
+.btn { margin-top: 0; padding: 8px 16px; }
+.button-group { margin-top: 8px; gap: 8px; }
+.key-concept, .reflection-box, .challenge-box, .info-box, .success-box, .warning-box { padding: 6px 12px; margin: 6px 0; }
+.key-concept p, .reflection-box p, .challenge-box p, .info-box p { margin: 4px 0 0; }
+.learning-grid { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.learning-card { flex: 1 1 250px; }
+.learning-card[style*="grid-column"] { flex-basis: 100%; }
+.learning-card { padding: 8px 10px; }
+.learning-card h4 { margin: 0 0 4px; }
+.materials-grid { display: block; column-count: 2; column-gap: 8px; margin: 6px 0; }
+.materials-list { padding: 8px 12px; margin: 0 0 8px; break-inside: avoid; }
+@media (max-width: 700px) { .materials-grid { column-count: 1; } }
+.materials-list h4 { margin: 0 0 4px; }
+.materials-list li { padding: 3px 0; margin: 0; }
+.observation-box { padding: 6px 12px; margin: 6px 0; }
+.observation-box h4 { margin: 0 0 6px; padding-bottom: 4px; }
+.sketch-area { min-height: 0; padding: 4px 10px; margin: 4px 0; }
+.comparison-table { margin: 8px 0; }
+.comparison-table th, .comparison-table td { padding: 6px 10px; }
+textarea[style] { margin: 4px 0 !important; min-height: 64px !important; padding: 8px 10px !important; }
+.card > ul:not(:has(ul)), .card > ol { column-count: 2; column-gap: 28px; }
+.card > ul:not(:has(ul)) > li, .card > ol > li { break-inside: avoid; }
+footer { margin-top: 8px; padding: 8px 12px; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 18px; }
+footer p { margin: 0; }
+@media (max-width: 900px) {
+  .card > ul:not(:has(ul)), .card > ol { column-count: 1; }
+}
+@media (max-width: 768px) {
+  .container { padding: 4px 4px; }
+  header { padding: 6px 10px; }
+  header h1 { font-size: 19px; }
+  .nav-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .nav-btn { width: auto; text-align: center; padding: 8px 6px; }
+  .nav-btn:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .card { padding: 8px 8px; }
+}
+
+/* tables wider than a phone scroll instead of being cut off */
+.observation-box { overflow-x: auto; }
+@media (max-width: 768px) {
+  .comparison-table input[type="text"] { width: 44px !important; padding: 3px !important; }
+  .comparison-table th, .comparison-table td { padding: 4px 6px; font-size: 13px; }
+}
+
+/* "Your answer:" and its select / text box on one row */
+.observation-box p:has(+ select), .observation-box p:has(+ input[type="text"]) { display: inline-block; margin: 0 8px 0 0; }
+.observation-box > select { margin: 4px 0 !important; }
+.observation-box > input[type="text"] { width: calc(100% - 130px) !important; min-width: 180px; margin: 4px 0 !important; padding: 4px 8px !important; }
+
+/* Data Recording boxes: one short line per item, so two columns on a computer */
+@media (min-width: 900px) {
+  .observation-box:has(> ul) { column-count: 2; column-gap: 28px; }
+  .observation-box:has(> ul) > h4 { column-span: all; }
+  .observation-box:has(> ul) > p { break-after: avoid; }
+  .observation-box:has(> ul) li { break-inside: avoid; }
+}
+@media (min-width: 900px) {
+  .success-box > ul, .info-box > ul, .tip-box > ul, .challenge-box > ul { column-count: 2; column-gap: 28px; }
+  .success-box li, .info-box li, .tip-box li, .challenge-box li { break-inside: avoid; }
+}
+@media (min-width: 900px) {
+  .materials-grid:has(.materials-list:only-child) { column-count: 1; }
+  .materials-grid:has(.materials-list:only-child) .materials-list ul { column-count: 2; column-gap: 28px; }
+  .materials-grid:has(.materials-list:only-child) .materials-list li { break-inside: avoid; }
+}
