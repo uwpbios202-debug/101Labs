@@ -51,6 +51,7 @@
     'cellRowChallenge': 'Cell Row Challenge',
     'lab2.eukCompare.v1': 'Eukaryotic Cells, Step 7',
     'lab2.eukRecall.v1': 'Eukaryotic Cells, Step 8',
+    'lab2.plastids.v1': 'Plastids',
     'carbs_lab_tracker_v2': 'Lab 3 checkmarks',
     'proteins_ch4_goals_tracker': 'Lab 4 checkmarks',
     'lipids_ch5_goals_tracker': 'Lab 5 checkmarks',
