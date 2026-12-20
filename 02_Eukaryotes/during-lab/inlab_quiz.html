@@ -180,6 +180,16 @@ button.check, button.secondary { padding: 6px 12px; }
 @media (max-width: 600px) { main { padding: 0 4px; } main .card { padding: 6px 6px; margin-bottom: 6px; } header.title-line { padding: 6px 4px 0; } }
 </style>
 <script src="/101Labs/shared/bios101-sync.js" data-work="euk_postlab_v2"></script>
+<style>
+/* One question at a time (ADHD, Stephen 12/20) */
+.cols { display: block; }
+.one-q section.card { display: none; }
+.one-q section.card.now { display: block; }
+.q-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; }
+.q-nav .q-count { font-weight: 700; flex: 1; text-align: center; }
+.q-nav button { min-height: 44px; padding: 6px 16px; }
+.q-nav button[disabled] { opacity: .4; cursor: default; }
+</style>
 </head>
 <body>
 <nav class="bios-nav">
@@ -223,9 +233,9 @@ button.check, button.secondary { padding: 6px 12px; }
         <legend>Fill in: Name <strong>two</strong> freshwater protists you studied in lab.</legend>
         <div class="choices">
           <label class="sr-only" for="q1c1">Protist name 1</label>
-          <input type="text" id="q1c1" name="q1c1" placeholder="e.g., Paramecium" />
+          <input type="text" id="q1c1" name="q1c1" placeholder="Type your answer" />
           <label class="sr-only" for="q1c2">Protist name 2</label>
-          <input type="text" id="q1c2" name="q1c2" placeholder="e.g., Stentor" />
+          <input type="text" id="q1c2" name="q1c2" placeholder="Type your answer" />
         </div>
       </fieldset>
       <div class="choices">
@@ -258,7 +268,7 @@ button.check, button.secondary { padding: 6px 12px; }
         <legend>Fill in: Name a protist where you observed a <strong>contractile vacuole</strong>.</legend>
         <div class="choices">
           <label class="sr-only" for="q2c">Protist name</label>
-          <input type="text" id="q2c" name="q2c" placeholder="e.g., Stentor" />
+          <input type="text" id="q2c" name="q2c" placeholder="Type your answer" />
         </div>
       </fieldset>
       <div class="choices">
@@ -309,7 +319,7 @@ button.check, button.secondary { padding: 6px 12px; }
         <legend>Fill in: Name one ciliated protist you observed.</legend>
         <div class="choices">
           <label class="sr-only" for="q4c">Protist name</label>
-          <input type="text" id="q4c" name="q4c" placeholder="e.g., Paramecium" />
+          <input type="text" id="q4c" name="q4c" placeholder="Type your answer" />
         </div>
       </fieldset>
       <div class="choices">
@@ -340,7 +350,7 @@ button.check, button.secondary { padding: 6px 12px; }
         <legend>Fill in: What color did you observe in the carrot chromoplasts?</legend>
         <div class="choices">
           <label class="sr-only" for="q5c">Observed color</label>
-          <input type="text" id="q5c" name="q5c" placeholder="e.g., orange" />
+          <input type="text" id="q5c" name="q5c" placeholder="Type your answer" />
         </div>
       </fieldset>
       <div class="choices">
@@ -374,7 +384,7 @@ button.check, button.secondary { padding: 6px 12px; }
         <legend>Fill in: Name one specific structure you observed that confirms a eukaryotic cell.</legend>
         <div class="choices">
           <label class="sr-only" for="q6c">Structure</label>
-          <input type="text" id="q6c" name="q6c" placeholder="e.g., nucleus" />
+          <input type="text" id="q6c" name="q6c" placeholder="Type your answer" />
         </div>
       </fieldset>
       <div class="choices">
@@ -407,7 +417,7 @@ button.check, button.secondary { padding: 6px 12px; }
         <legend>Fill in: Name this cell type.</legend>
         <div class="choices">
           <label class="sr-only" for="q7c">Cell type</label>
-          <input type="text" id="q7c" name="q7c" placeholder="e.g., onion epidermal cell" />
+          <input type="text" id="q7c" name="q7c" placeholder="Type your answer" />
         </div>
       </fieldset>
       <div class="choices">
@@ -437,7 +447,7 @@ button.check, button.secondary { padding: 6px 12px; }
         <legend>Fill in: Name one structure involved in movement in protists.</legend>
         <div class="choices">
           <label class="sr-only" for="q8c">Movement structure</label>
-          <input type="text" id="q8c" name="q8c" placeholder="e.g., cilia or flagella" />
+          <input type="text" id="q8c" name="q8c" placeholder="Type your answer" />
         </div>
       </fieldset>
       <div class="choices">
@@ -467,7 +477,7 @@ button.check, button.secondary { padding: 6px 12px; }
         <legend>Fill in: Name one pigment molecule you observed.</legend>
         <div class="choices">
           <label class="sr-only" for="q9c">Pigment name</label>
-          <input type="text" id="q9c" name="q9c" placeholder="e.g., chlorophyll or carotene" />
+          <input type="text" id="q9c" name="q9c" placeholder="Type your answer" />
         </div>
       </fieldset>
       <div class="choices">
@@ -497,7 +507,7 @@ button.check, button.secondary { padding: 6px 12px; }
         <legend>Fill in: What color are the chloroplasts in <em>Euglena</em>?</legend>
         <div class="choices">
           <label class="sr-only" for="q10c">Observed color</label>
-          <input type="text" id="q10c" name="q10c" placeholder="e.g., green" />
+          <input type="text" id="q10c" name="q10c" placeholder="Type your answer" />
         </div>
       </fieldset>
       <div class="choices">
@@ -570,7 +580,8 @@ button.check, button.secondary { padding: 6px 12px; }
     function setFeedback(el, okText, badText, ok) {
       el.style.display = 'block';
       el.className = 'feedback' + (ok ? '' : ' wrong');
-      el.textContent = ok ? okText : badText;
+      // a wrong try never lists the answer: only Show Answer does (Stephen 12/20)
+      el.textContent = ok ? okText : 'Not yet. Read each part again and try once more, or tap Show Answer.';
     }
     function textVal(id){ return (document.getElementById(id).value || '').trim().toLowerCase(); }
 
@@ -738,6 +749,33 @@ button.check, button.secondary { padding: 6px 12px; }
         'Revise: Chromoplasts → orange; chloroplasts → green; color in Euglena = green.', ok);
     }
     function showQ10(){ setFeedback(document.getElementById('q10-feedback'), 'Answer: Orange; Green; Euglena = green.', '', true); }
+  </script>
+
+  <script>
+  // === One question at a time ===
+  (function(){
+    var cards = Array.prototype.slice.call(document.querySelectorAll('main section.card'));
+    if(!cards.length) return;
+    var main = document.getElementById('main');
+    main.classList.add('one-q');
+    var nav = document.createElement('div'); nav.className = 'q-nav';
+    nav.innerHTML = '<button type="button" class="secondary" id="qPrev">← Back</button><span class="q-count" id="qCount" aria-live="polite"></span><button type="button" class="check" id="qNext">Next →</button>';
+    main.insertBefore(nav, main.firstChild);
+    var i = 0, KEY = 'euk_postlab_v2.q';
+    try { var k = parseInt(sessionStorage.getItem(KEY), 10); if(k >= 0 && k < cards.length) i = k; } catch(e){}
+    function show(n){
+      i = Math.max(0, Math.min(cards.length - 1, n));
+      cards.forEach(function(c, j){ c.classList.toggle('now', j === i); });
+      document.getElementById('qCount').textContent = 'Question ' + (i + 1) + ' of ' + cards.length;
+      document.getElementById('qPrev').disabled = i === 0;
+      document.getElementById('qNext').disabled = i === cards.length - 1;
+      try { sessionStorage.setItem(KEY, i); } catch(e){}
+      window.scrollTo(0, 0);
+    }
+    document.getElementById('qPrev').addEventListener('click', function(){ show(i - 1); });
+    document.getElementById('qNext').addEventListener('click', function(){ show(i + 1); });
+    show(i);
+  })();
   </script>
 <script src="/101Labs/shared/bios-nav.js"></script>
 </body>
