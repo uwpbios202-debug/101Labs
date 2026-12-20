@@ -4,9 +4,9 @@
  */
 (function () {
   'use strict';
-  // Word-part meanings are not in the lab manual. They show only after Stephen approves the list (to look: ?parts=1).
-  var PARTS_OK = false;
-  var D = window.WORDS, box = document.getElementById('wp'), parts = PARTS_OK || /[?&]parts=1/.test(location.search);
+  // Word-part meanings are not in the lab manual. They show only in the labs whose list Stephen approved (to look at the others: ?parts=1).
+  var PARTS_OK = [3, 4, 5, 6];   // approved 12/19/2026
+  var D = window.WORDS, box = document.getElementById('wp'), parts = PARTS_OK.indexOf(+D.lab) > -1 || /[?&]parts=1/.test(location.search);
   var all = [], st = load(), q = null, audio = null, mr = null, timer = 0;
   D.sets.forEach(function (s, i) { s.words.forEach(function (w) { w.set = i; all.push(w); }); });
 
