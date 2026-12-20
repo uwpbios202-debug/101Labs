@@ -230,12 +230,10 @@ button.check, button.secondary { padding: 6px 12px; }
         </div>
       </fieldset>
       <fieldset>
-        <legend>Fill in: Name <strong>two</strong> freshwater protists you studied in lab.</legend>
+        <legend>Fill in: Name <strong>two</strong> freshwater protists you studied in lab. Put both in one box (type or speak).</legend>
         <div class="choices">
-          <label class="sr-only" for="q1c1">Protist name 1</label>
-          <input type="text" id="q1c1" name="q1c1" placeholder="Type your answer" />
-          <label class="sr-only" for="q1c2">Protist name 2</label>
-          <input type="text" id="q1c2" name="q1c2" placeholder="Type your answer" />
+          <label class="sr-only" for="q1c">Two protist names</label>
+          <input type="text" id="q1c" name="q1c" placeholder="Type or speak both names" />
         </div>
       </fieldset>
       <div class="choices">
@@ -589,14 +587,60 @@ button.check, button.secondary { padding: 6px 12px; }
     const freshwaterSet = new Set(['paramecium','stentor','vorticella','euglena','amoeba']);
     const ciliatedSet = new Set(['paramecium','stentor','vorticella']);
 
+    // === Close spelling counts (Stephen 12/20) ===
+    function lev(a, b){
+      const d = [];
+      for(let i = 0; i <= a.length; i++){ d[i] = [i]; }
+      for(let j = 1; j <= b.length; j++){ d[0][j] = j; }
+      for(let i = 1; i <= a.length; i++){
+        for(let j = 1; j <= b.length; j++){
+          d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+        }
+      }
+      return d[a.length][b.length];
+    }
+    // about 3 wrong letters in 10 (none allowed in words shorter than 4)
+    function near(a, b){
+      a = (a || '').trim().toLowerCase(); b = b.toLowerCase();
+      if(!a) return false;
+      if(a === b) return true;
+      if(b.length < 4) return false;
+      return lev(a, b) <= Math.max(1, Math.ceil(b.length * 0.3));
+    }
+    // returns the matching word from the list, or '' (whole answer, or one word of it)
+    function fuzzy(text, list){
+      text = (text || '').trim().toLowerCase().replace(/[^a-z\s]/g, '');
+      if(!text) return '';
+      const words = Array.from(list);
+      for(const w of words){
+        if(near(text, w)) return w;
+        if(text.split(/\s+/).some(t => near(t, w))) return w;
+      }
+      return '';
+    }
+
+    // every listed word found in the text: separated by comma, space, "and", or run together
+    function findAll(text, list){
+      const squashed = (text || '').toLowerCase().replace(/[^a-z]/g, '');
+      const found = new Set();
+      Array.from(list).forEach(function(w){
+        const tol = Math.max(1, Math.ceil(w.length * 0.3));
+        for(let len = w.length - tol; len <= w.length + tol; len++){
+          for(let i = 0; i + len <= squashed.length; i++){
+            if(lev(squashed.substr(i, len), w) <= tol){ found.add(w); return; }
+          }
+        }
+      });
+      return found;
+    }
+
     // === Q1 ===
     function checkQ1(){
       const a = document.querySelector('input[name="q1a"]:checked');
       const b = document.querySelector('input[name="q1b"]:checked');
-      const n1 = textVal('q1c1');
-      const n2 = textVal('q1c2');
       const f = document.getElementById('q1-feedback');
-      const namesOk = n1 && n2 && n1 !== n2 && freshwaterSet.has(n1) && freshwaterSet.has(n2);
+      const found = findAll(textVal('q1c'), freshwaterSet);
+      const namesOk = found.size >= 2;
       const ok = a && b && a.value === 'hypotonic' && b.value === 'enter' && namesOk;
       setFeedback(f,
         'Correct: Freshwater is hypotonic; water enters the cell. Examples include Paramecium, Stentor, Vorticella, Euglena, Amoeba.',
@@ -614,7 +658,7 @@ button.check, button.secondary { padding: 6px 12px; }
       const b = document.querySelector('input[name="q2b"]:checked');
       const c = textVal('q2c');
       const f = document.getElementById('q2-feedback');
-      const cOk = c && freshwaterSet.has(c);
+      const cOk = !!fuzzy(c, freshwaterSet);
       const ok = a && b && a.value === 'contractile' && b.value === 'storage' && cOk;
       setFeedback(f,
         'Correct: Contractile vacuole handles osmoregulation in protists; the central vacuole in plants is for storage and turgor. Example with contractile vacuole: Stentor (also Paramecium).',
@@ -647,7 +691,7 @@ button.check, button.secondary { padding: 6px 12px; }
       const b = document.querySelector('input[name="q4b"]:checked');
       const c = textVal('q4c');
       const f = document.getElementById('q4-feedback');
-      const cOk = c && ciliatedSet.has(c);
+      const cOk = !!fuzzy(c, ciliatedSet);
       const ok = a && b && a.value === 'same' && b.value === 'mucus' && cOk;
       setFeedback(f,
         'Correct: Cilia have the same internal 9+2 microtubule arrangement in protists and animal epithelia; in the trachea they move mucus upward. Example ciliated protists: Paramecium, Stentor, Vorticella.',
@@ -664,7 +708,7 @@ button.check, button.secondary { padding: 6px 12px; }
       const b = document.querySelector('input[name="q5b"]:checked');
       const c = textVal('q5c');
       const f = document.getElementById('q5-feedback');
-      const cOk = c && (c === 'orange');
+      const cOk = !!fuzzy(c, ['orange']);
       const ok = a && b && a.value === 'carotene' && b.value === 'chlorophyll' && cOk;
       setFeedback(f,
         'Correct: Carrot chromoplasts contain carotene; leaf chloroplasts contain chlorophyll. Observed carrot chromoplast color: orange.',
@@ -682,7 +726,7 @@ button.check, button.secondary { padding: 6px 12px; }
       const c = textVal('q6c');
       const f = document.getElementById('q6-feedback');
       const okSel = ['nucleus','organelles','size'].every(v=>vals.includes(v));
-      const cOk = c && (['nucleus','macronucleus','chloroplast','contractile vacuole','cilia','flagella'].includes(c));
+      const cOk = !!fuzzy(c, ['nucleus','macronucleus','chloroplast','contractile vacuole','cilia','flagella']);
       const ok = a && a.value === 'eukaryotic' && okSel && cOk;
       setFeedback(f,
         'Correct: The protists are eukaryotic, supported by observing a nucleus/macronucleus, membrane‑bound organelles, and typical eukaryotic size. Your fill‑in confirms a specific structure.',
@@ -700,7 +744,7 @@ button.check, button.secondary { padding: 6px 12px; }
       const b = document.querySelector('input[name="q7b"]:checked');
       const c = textVal('q7c');
       const f = document.getElementById('q7-feedback');
-      const cOk = c && (c.includes('onion') && c.includes('epiderm')); // onion epidermal cell
+      const cw = c.split(/\s+/); const cOk = cw.some(w => near(w, 'onion')) && cw.some(w => near(w, 'epidermal') || near(w, 'epidermis')); // onion epidermal cell
       const ok = a && b && a.value === 'plant' && b.value === 'cellwall' && cOk;
       setFeedback(f,
         'Correct: Onion epidermal cells are Eukarya → Plantae, identified by a rigid cell wall. Cell type: onion epidermal cell.',
@@ -714,7 +758,7 @@ button.check, button.secondary { padding: 6px 12px; }
       const b = document.querySelector('input[name="q8b"]:checked');
       const c = textVal('q8c');
       const f = document.getElementById('q8-feedback');
-      const cOk = c && (['cilia','flagella','pseudopodia'].includes(c));
+      const cOk = !!fuzzy(c, ['cilia','flagella','pseudopodia']);
       const ok = a && b && a.value === 'chloroplast' && b.value === 'chromoplast' && cOk;
       setFeedback(f,
         'Correct: Leaf parenchyma → chloroplasts; carrot root parenchyma → chromoplasts; movement structure = cilia/flagella/pseudopodia.',
@@ -728,7 +772,7 @@ button.check, button.secondary { padding: 6px 12px; }
       const b = document.querySelector('input[name="q9b"]:checked');
       const c = textVal('q9c');
       const f = document.getElementById('q9-feedback');
-      const cOk = c && (['chlorophyll','carotene'].includes(c));
+      const cOk = !!fuzzy(c, ['chlorophyll','carotene']);
       const ok = a && b && a.value === 'chlorophyll' && b.value === 'orange' && cOk;
       setFeedback(f,
         'Correct: Green color in leaves → chlorophyll; carotene → orange; your pigment fill‑in is valid.',
@@ -742,7 +786,7 @@ button.check, button.secondary { padding: 6px 12px; }
       const b = document.querySelector('input[name="q10b"]:checked');
       const c = textVal('q10c');
       const f = document.getElementById('q10-feedback');
-      const cOk = c && (c === 'green');
+      const cOk = !!fuzzy(c, ['green']);
       const ok = a && b && a.value === 'orange' && b.value === 'green' && cOk;
       setFeedback(f,
         'Correct: Chromoplasts (carrot) → orange; chloroplasts (leaf) → green; Euglena chloroplasts are green.',
@@ -775,6 +819,45 @@ button.check, button.secondary { padding: 6px 12px; }
     document.getElementById('qPrev').addEventListener('click', function(){ show(i - 1); });
     document.getElementById('qNext').addEventListener('click', function(){ show(i + 1); });
     show(i);
+  })();
+  </script>
+
+  <style>
+  .mic { min-height: 44px; min-width: 44px; margin-left: 6px; border-radius: 8px; border: 2px solid #016836; background: #fff; font-size: 1.2rem; cursor: pointer; }
+  .mic.on { background: #c62828; color: #fff; border-color: #c62828; }
+  .mic-note { font-size: .85rem; margin: 2px 0 0; opacity: .85; }
+  </style>
+  <script>
+  // === Speak instead of type ===
+  (function(){
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if(!SR) return;
+    var active = null;
+    document.querySelectorAll('input[type="text"]').forEach(function(inp){
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'mic'; b.textContent = '🎤';
+      b.setAttribute('aria-label', 'Speak your answer');
+      inp.insertAdjacentElement('afterend', b);
+      var rec = null, quiet = null;
+      function stop(){ clearTimeout(quiet); if(rec){ try{ rec.stop(); }catch(e){} } b.classList.remove('on'); b.textContent = '🎤'; if(active === b) active = null; }
+      b.addEventListener('click', function(){
+        if(b.classList.contains('on')){ stop(); return; }
+        if(active){ active.click(); }
+        rec = new SR(); rec.lang = 'en-US'; rec.continuous = true; rec.interimResults = false;
+        var said = '';
+        rec.onresult = function(e){
+          said = '';
+          for(var i = 0; i < e.results.length; i++){ said += (said ? ', ' : '') + e.results[i][0].transcript.trim(); }
+          inp.value = said;
+          inp.dispatchEvent(new Event('change', {bubbles: true}));
+          clearTimeout(quiet); quiet = setTimeout(stop, 6000);
+        };
+        rec.onerror = stop; rec.onend = stop;
+        try{ rec.start(); }catch(e){ return; }
+        b.classList.add('on'); b.textContent = '■'; active = b;
+        quiet = setTimeout(stop, 10000);
+      });
+    });
   })();
   </script>
 <script src="/101Labs/shared/bios-nav.js"></script>
