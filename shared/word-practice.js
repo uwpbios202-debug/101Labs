@@ -60,7 +60,7 @@
     var again = !!q.first[w.w];
     show('<section class="card two"><p class="count">' + (again ? 'Once more: you missed this one' : 'Word ' + (q.done + 1) + ' of ' + q.total) + '</p>' +
       '<div class="story"><p>' + sentence(w) + '</p></div><h2>What is the missing word?</h2>' +
-      '<div id="work"><p>Say it first, out loud or in your head. How sure are you?</p><div class="wp-sure"><button type="button" class="option" data-s="2">Sure</button><button type="button" class="option" data-s="1">Kind of</button><button type="button" class="option" data-s="0">Guessing</button></div></div>' +
+      '<div id="work"><p>Say it first, out loud or in your head. How sure are you?</p><div class="row"><button type="button" class="option" data-s="2">Sure</button><button type="button" class="option" data-s="1">Kind of</button><button type="button" class="option" data-s="0">Guessing</button></div></div>' +
       '<div class="feedback" role="status"></div>' + nav() + '</section>', true);
     on('[data-s]', function (b) { choose(w, +b.getAttribute('data-s'), again); }); on('#back', back);
   }
@@ -68,7 +68,7 @@
   function choose(w, sure, again) {
     var opts = mix([w].concat(mix(D.sets[w.set].words.filter(function (x) { return x !== w; })).slice(0, 3)));
     var work = document.getElementById('work');
-    work.innerHTML = '<p>Now pick it.</p>' + opts.map(function (o) { return '<button type="button" class="option" data-w="' + esc(o.w) + '">' + esc(o.w) + '</button>'; }).join('');
+    work.innerHTML = '<p>Now pick it.</p><div class="row">' + opts.map(function (o) { return '<button type="button" class="option" data-w="' + esc(o.w) + '">' + esc(o.w) + '</button>'; }).join('') + '</div>';
     work.querySelector('button').focus({ preventScroll: true });
     on('[data-w]', function (b) { answer(w, sure, again, b.getAttribute('data-w')); });
   }
