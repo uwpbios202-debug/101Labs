@@ -443,6 +443,11 @@ header.title-line p { margin: 0; }
 .rqr button.tf { min-width: 110px; background: #fff; color: var(--dark); border: 2px solid var(--dark); font-weight: bold; }
 .rqr button:disabled { opacity: .45; cursor: not-allowed; }
 .rqr [hidden] { display: none !important; }
+.rqr .microw { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 2px 0 6px; }
+.rqr button.mic { margin: 0; background: #fff; color: var(--dark); border: 2px solid var(--dark); }
+.rqr button.mic[aria-pressed=true] { background: var(--uwp-red); border-color: var(--uwp-red); color: #fff; font-weight: bold; }
+.rqr .micnote { font-size: .92rem; }
+.rqr .micprivacy { margin: 0 0 6px; font-size: .85rem; }
 .rqr .row { display: flex; flex-wrap: wrap; align-items: center; }
 .rqr ul.missed { margin: 0 0 8px; padding-left: 22px; }
 .rqr ul.missed li { margin-bottom: 4px; overflow-wrap: anywhere; }
@@ -1284,11 +1289,57 @@ header.title-line p { margin: 0; }
     (kids || []).forEach(c => n.append(c));
     return n;
   }
+  // Speaking is an extra way to fill a box: typing always works. The browser listens and turns speech into text.
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let heard = null; // {rec, stop}: the one microphone that is on
+  function stopMic() { if (heard) { const s = heard.stop; heard = null; s(); } }
+  function withMic(field, fix) {
+    if (!SR) return field;
+    const btn = el('button', { type: 'button', class: 'mic', 'aria-pressed': 'false', text: '\uD83C\uDF99 Speak' });
+    const note = el('span', { class: 'micnote', role: 'status', 'aria-live': 'polite' });
+    const off = why => { btn.setAttribute('aria-pressed', 'false'); btn.textContent = '\uD83C\uDF99 Speak'; note.textContent = why || ''; };
+    btn.addEventListener('click', () => {
+      if (heard && heard.btn === btn) return stopMic();
+      stopMic();
+      const rec = new SR(), base = field.value.trim();
+      rec.lang = 'en-US'; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
+      let failed = false;
+      rec.onresult = e => {
+        let said = '';
+        for (let i = 0; i < e.results.length; i++) said += e.results[i][0].transcript;
+        said = said.replace(/\s+/g, ' ').trim();
+        field.value = ((base ? base + ' ' : '') + (fix ? fix(said) : said)).slice(0, +field.getAttribute('maxlength') || 600);
+        field.dispatchEvent(new Event('input', { bubbles: true }));
+      };
+      rec.onerror = e => {
+        failed = true;
+        off(e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'The microphone is blocked. Allow it for this page, or type instead.'
+          : e.error === 'no-speech' ? 'I did not hear anything. Tap Speak and try again, or type.'
+          : e.error === 'network' ? 'Speaking needs an internet connection. Type instead.'
+          : e.error === 'aborted' ? '' : 'Speaking did not work. Type instead.');
+      };
+      rec.onend = () => { if (heard && heard.btn === btn) heard = null; if (!failed) off(''); };
+      heard = { btn, stop: () => { try { rec.stop(); } catch (e) { /* already stopped */ } off(''); } };
+      try { rec.start(); } catch (e) { heard = null; return off('Speaking did not start. Type instead.'); }
+      btn.setAttribute('aria-pressed', 'true'); btn.textContent = 'Stop listening';
+      note.textContent = 'Listening\u2026 speak now.';
+    });
+    return el('div', { class: 'withmic' }, [field, el('div', { class: 'microw' }, [btn, note])]);
+  }
   const words = s => s.trim().split(/\s+/).filter(Boolean).length;
   const norm = s => s.toLowerCase().replace(/[^a-z0-9\s\-]/g, ' ').replace(/\s+/g, ' ').trim().replace(/^(the|a|an) /, '');
   function sameAnswer(typed, key) { const t = norm(typed); return t !== '' && key.split('/').some(k => norm(k) === t); }
   function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-  function draw(...kids) { root.textContent = ''; kids.forEach(k => root.append(k)); const h = root.querySelector('h3'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
+  let drawn = false;
+  function draw(...kids) {
+    stopMic();
+    root.textContent = ''; kids.forEach(k => root.append(k));
+    const h = root.querySelector('h3'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+    if (SR && root.querySelector('.mic')) root.append(el('p', { class: 'micprivacy', text: 'Speaking: your browser sends your voice to its speech service to turn it into text. Typing stays on this page.' }));
+    // after the first screen, each new screen starts at the top of the panel (on a phone it sits below the passage)
+    if (drawn && root.getBoundingClientRect().top < 0) root.scrollIntoView({ block: 'start' });
+    drawn = true;
+  }
   function steps(now) {
     return el('ul', { class: 'rqr-steps' }, ['1 READ', '2 QUESTION', '3 RETRIEVE', '4 CORRECT'].map((t, i) => el('li', i + 1 === now ? { 'aria-current': 'step' } : {}, [i + 1 === now ? el('b', { text: t }) : document.createTextNode(t)])));
   }
@@ -1306,11 +1357,10 @@ header.title-line p { margin: 0; }
       kids.push(el('p', { class: 'msg good', text: 'You have ' + qs.length + ' question' + (qs.length === 1 ? '' : 's') + ' saved on this device.' }));
       kids.push(el('button', { class: 'go', text: 'Quiz me (' + qs.length + ')', onclick: () => quiz() }));
       kids.push(el('button', { text: 'Add or change questions', onclick: () => make(0) }));
-      kids.push(el('button', { text: 'Start over', onclick: () => { if (confirmClear()) { qs = []; save(); home(); } } }));
+      kids.push(el('button', { id: 'rqrReset', text: 'Start over', onclick: e => { const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Tap again to delete all ' + qs.length + ' questions'; setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = 'Start over'; } }, 5000); return; } qs = []; save(); home(); } }));
     }
     draw(...kids);
   }
-  function confirmClear() { return window.confirm('Delete all of your questions for this passage?'); }
 
   // ---- READ + QUESTION: one sentence at a time ----
   function make(n, note) {
@@ -1330,7 +1380,7 @@ header.title-line p { margin: 0; }
     const keyTF = el('fieldset', {}, [el('legend', { text: 'Is your statement true or false?' }),
       el('label', { class: 'opt' }, [el('input', { type: 'radio', name: 'rqrKey', value: 'true' }), document.createTextNode('True')]),
       el('label', { class: 'opt' }, [el('input', { type: 'radio', name: 'rqrKey', value: 'false' }), document.createTextNode('False')])]);
-    const keyBlank = el('div', {}, [el('label', { for: 'rqrAns', text: 'The word that goes in the blank:' }), el('input', { type: 'text', id: 'rqrAns', maxlength: '80', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false' })]);
+    const keyBlank = el('div', {}, [el('label', { for: 'rqrAns', text: 'The word that goes in the blank:' }), withMic(el('input', { type: 'text', id: 'rqrAns', maxlength: '80', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false' }), s => s.replace(/[.!?]+$/, '').toLowerCase())]);
     function setKind() {
       kind.v = root.querySelector('input[name=rqrType]:checked').value;
       tip.textContent = TYPES[kind.v].tip + ' Example: ' + TYPES[kind.v].ex;
@@ -1367,7 +1417,7 @@ header.title-line p { margin: 0; }
     draw(el('h3', { text: 'Sentence ' + (n + 1) + ' of ' + sentences.length }), steps(2), dots,
       el('p', { class: 'sent', text: sentences[n] }),
       el('fieldset', {}, [el('legend', { text: 'What kind of question?' }), ...radios]),
-      tip, qBox, keyTF, keyBlank, msg,
+      tip, withMic(qBox, s => (kind.v === 'blank' ? s.replace(/\bblank( space)?\b/gi, '___') : s)), keyTF, keyBlank, msg,
       el('div', { class: 'row' }, [el('button', { class: 'go', text: 'Save question', onclick: add })]),
       made.length ? el('p', { text: 'Your questions for this sentence:' }) : document.createTextNode(''), list,
       el('div', { class: 'row' }, [
@@ -1399,7 +1449,7 @@ header.title-line p { margin: 0; }
 
       function reveal(result, extra) {
         // result: true = right, false = wrong, null = the student rates it
-        controls.querySelectorAll('button,textarea,input').forEach(c => { c.disabled = true; });
+        stopMic(); controls.querySelectorAll('button,textarea,input').forEach(c => { c.disabled = true; });
         fb.hidden = false; fb.className = 'msg' + (result === true ? ' good' : result === false ? ' bad' : '');
         fb.textContent = '';
         fb.append(el('p', { text: extra }), el('p', {}, [el('b', { text: 'The passage says: ' }), document.createTextNode(sentences[q.s])]));
@@ -1432,7 +1482,7 @@ header.title-line p { margin: 0; }
               if (words(t) < 4 || norm(t) === norm(q.q)) { fb.hidden = false; fb.className = 'msg bad'; fb.textContent = 'Rewrite it with at least 4 words, and change it so it is true.'; return; }
               fb.hidden = true; reveal(true, 'Correct: it is false. Compare your rewrite with the passage. Your rewrite: ' + t);
             } });
-            controls.append(el('p', { text: 'Correct: it is false. Rewrite it so it is true:' }), box, go);
+            controls.append(el('p', { text: 'Correct: it is false. Rewrite it so it is true:' }), withMic(box), go);
             box.focus();
             return;
           }
@@ -1454,7 +1504,7 @@ header.title-line p { margin: 0; }
           }
         } });
         if (q.t === 'blank') box.addEventListener('keydown', e => { if (e.key === 'Enter') go.click(); });
-        controls.append(box, go);
+        controls.append(withMic(box, q.t === 'blank' ? s => s.replace(/[.!?]+$/, '') : null), go);
       }
       const first = controls.querySelector('input,textarea,button'); if (first) first.focus({ preventScroll: true });
     }
