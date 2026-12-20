@@ -4,721 +4,308 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>05 • Lipids, Membranes, and Transport — Goals Tracker</title>
-    <base target="_blank">
+    <title>Lab 5 • Lipids, Membranes, and Transport: Goals</title>
     <style>
-        :root {
-            --uwp-green: #016836;
-            --accent: #FABA31;
-            --text: #000000;
-            --border: #e0e0e0;
-            --light-bg: #f9f9f9;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            font-family: system-ui, -apple-system, sans-serif;
-            background: #fff;
-            color: var(--text);
-            line-height: 1.3;
-            padding: 0;
-        }
-
-        header {
-            padding: 0.4rem 0.8rem;
-            border-bottom: 2px solid var(--uwp-green);
-            background: #f5f5f5;
-            font-size: 0.85rem;
-        }
-
-        main {
-            max-width: 1100px;
-            margin: 0 auto;
-            padding: 0.5rem 0.8rem;
-        }
-
-        h1 {
-            font-size: 1rem;
-            color: var(--uwp-green);
-            margin: 0.3rem 0 0.4rem 0;
-            padding-bottom: 0.3rem;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 0.85rem;
-            margin: 0.5rem 0;
-        }
-
-        .table th,
-        .table td {
-            border: 1px solid var(--border);
-            padding: 0.3rem 0.4rem;
-            vertical-align: top;
-            text-align: left;
-        }
-
-        .table th {
-            background: var(--uwp-green);
-            color: white;
-            font-weight: 600;
-            font-size: 0.8rem;
-            padding: 0.4rem 0.5rem;
-        }
-
-        .level {
-            background: #f0f0f0;
-            font-weight: 600;
-            color: var(--uwp-green);
-            width: 12%;
-            text-align: center;
-        }
-
-        .category {
-            width: 25%;
-            font-weight: 500;
-        }
-
-        .category a {
-            color: var(--uwp-green);
-            text-decoration: none;
-        }
-
-        .category a:hover {
-            text-decoration: underline;
-        }
-
-        .goals {
-            width: 45%;
-        }
-
-        .confidence {
-            width: 18%;
-            text-align: center;
-        }
-
-        .goal-item {
-            display: flex;
-            align-items: flex-start;
-            margin: 0.2rem 0;
-        }
-
-        .goal-check {
-            margin: 0.2rem 0.4rem 0 0;
-            cursor: pointer;
-        }
-
-        .goal-text {
-            display: inline-block;
-        }
-
-        .stars {
-            display: inline-flex;
-            gap: 0.1rem;
-            justify-content: center;
-            width: 100%;
-        }
-
-        .star {
-            font-size: 1rem;
-            color: #ddd;
-            cursor: pointer;
-            transition: color 0.1s;
-        }
-
-        .star:hover {
-            color: #f0c040;
-        }
-
-        .star.on {
-            color: var(--accent);
-        }
-
-        .progress-container {
-            margin: 0.5rem 0;
-        }
-
-        .progress-bar {
-            height: 6px;
-            background: #e0e0e0;
-            border-radius: 3px;
-            overflow: hidden;
-        }
-
-        .progress-fill {
-            height: 100%;
-            background: var(--uwp-green);
-            width: 0%;
-            transition: width 0.3s;
-        }
-
-        .actions {
-            display: flex;
-            gap: 0.4rem;
-            margin-top: 0.8rem;
-        }
-
-        .btn {
-            background: var(--uwp-green);
-            color: white;
-            border: none;
-            border-radius: 3px;
-            padding: 0.4rem 0.7rem;
-            font-size: 0.85rem;
-            cursor: pointer;
-        }
-
-        .btn:hover {
-            background: #00502f;
-        }
-
-        .btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
-
-        .btn-secondary {
-            background: #666;
-        }
-
+        :root { --uwp-green: #016836; --border: #d5d5d5; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: system-ui, -apple-system, sans-serif; background: #fff; color: #000; line-height: 1.35; }
+        main { max-width: 1200px; margin: 0 auto; padding: 8px 12px; }
+        .top { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+        h1 { font-size: 1.15rem; color: var(--uwp-green); margin-right: auto; }
+        .how { font-size: .88rem; margin: 2px 0 6px; }
+        .btn { min-height: 36px; padding: 0 12px; border: 0; border-radius: 6px; background: var(--uwp-green); color: #fff; font: inherit; font-size: .88rem; cursor: pointer; }
+        .btn:hover { background: #00502f; }
+        .btn:disabled { opacity: .5; cursor: not-allowed; }
+        .btn-secondary { background: #5c5c5c; }
+        .progress-bar { height: 6px; background: #e0e0e0; border-radius: 3px; overflow: hidden; margin-bottom: 8px; }
+        .progress-fill { height: 100%; width: 0; background: var(--uwp-green); transition: width .3s; }
+        table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+        th, td { border: 1px solid var(--border); padding: 3px 8px; text-align: left; vertical-align: middle; }
+        thead th { background: var(--uwp-green); color: #fff; font-size: .85rem; padding: 6px 8px; }
+        .part { width: 27%; background: #f0f0f0; color: var(--uwp-green); font-weight: 600; vertical-align: top; padding-top: 8px; }
+        .part a { display: inline-block; margin: 4px 10px 4px 0; color: var(--uwp-green); font-weight: 400; }
+        .goal label { display: flex; align-items: center; gap: 8px; min-height: 30px; cursor: pointer; }
+        .goal-check { flex: none; width: 20px; height: 20px; accent-color: var(--uwp-green); }
+        .sure { width: 160px; }
+        .stars { display: flex; }
+        .star { width: 28px; height: 30px; border: 0; background: none; color: #6b6b6b; font-size: 1.2rem; line-height: 1; cursor: pointer; }
+        .star.on { color: #b36b00; }
+        :focus-visible { outline: 3px solid #b36b00; outline-offset: 1px; }
+        @media (pointer: coarse) { .btn { min-height: 44px; } .star { width: 44px; height: 44px; } .sure { width: 237px; } .part a { padding: 10px 0; margin-top: 0; margin-bottom: 0; } }
         @media (max-width: 768px) {
-
-            .table th,
-            .table td {
-                display: block;
-                width: 100%;
-            }
-
-            .table tr {
-                display: block;
-                margin-bottom: 1rem;
-                border: 1px solid var(--border);
-            }
+            thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+            table, tbody, tr, td, tbody th { display: block; width: 100%; }
+            tbody { margin-bottom: 8px; border: 1px solid var(--border); }
+            th, td { border: 0; }
+            tr + tr { border-top: 1px solid var(--border); }
+            .part { width: 100%; padding: 6px 8px; }
+            .top { gap: 4px 6px; }
+            h1 { font-size: 1.05rem; }
+            .top .btn { padding: 0 9px; }
+            .part br, .wide { display: none; }
+            .part a { margin-left: 10px; margin-right: 0; }
+            .goal { padding-top: 6px; padding-bottom: 0; }
+            .sure { width: 100%; padding: 0 8px 0 24px; }
         }
     </style>
-    <style>
-        .bios-nav {
-            position: sticky;
-            top: 0;
-            z-index: 1000;
-            background: #016836;
-            border-bottom: 2px solid #FFD100;
-        }
-
-        .bios-nav-inner {
-            max-width: 1400px;
-            margin: 0 auto;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 4px 8px;
-        }
-
-        .bios-home {
-            color: white;
-            font-weight: 700;
-            text-decoration: none;
-            letter-spacing: .5px;
-        }
-
-        .bios-toggle {
-            display: none;
-            background: none;
-            border: none;
-            color: white;
-            font-size: 1.2rem;
-            cursor: pointer;
-        }
-
-        .bios-menus {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .bios-menu {
-            position: relative;
-        }
-
-        .bios-trigger {
-            background: none;
-            border: none;
-            color: white;
-            font-weight: 600;
-            cursor: pointer;
-            padding: 2px 4px;
-        }
-
-        .bios-trigger.active {
-            border-bottom: 2px solid #FFD100;
-        }
-
-        .bios-dropdown {
-            display: none;
-            position: absolute;
-            top: 100%;
-            left: 0;
-            background: white;
-            border: 1px solid #ccc;
-            min-width: 160px;
-            z-index: 1001;
-        }
-
-        .bios-dropdown a {
-            display: block;
-            padding: 6px 10px;
-            color: #212721;
-            text-decoration: none;
-        }
-
-        .bios-dropdown a:hover {
-            background: #EFECE2;
-        }
-
-        .bios-menu:hover .bios-dropdown,
-        .bios-menu:focus-within .bios-dropdown {
-            display: block;
-        }
-
-        @media (max-width: 768px) {
-            .bios-toggle {
-                display: block;
-            }
-
-            .bios-menus {
-                display: none;
-                flex-direction: column;
-                background: #016836;
-                width: 100%;
-            }
-
-            .bios-menus.open {
-                display: flex;
-            }
-
-            .bios-dropdown {
-                position: static;
-                border: none;
-            }
-        }
-    </style>
-<link rel="stylesheet" href="/101Labs/shared/coming-soon.css">
 </head>
 
 <body>
-    <nav class="bios-nav">
-        <div class="bios-nav-inner">
-            <a href="/101Labs/index.html" class="bios-home">BIOS101</a>
-            <button class="bios-toggle" aria-label="Toggle menu">☰</button>
-            <div class="bios-menus" id="biosMenus"></div>
-        </div>
-    </nav>
-    <header>
-        <div><strong>UW‑Parkside</strong> • Chapter 5: Lipids, Membranes, and Transport — Goals Tracker</div>
-        <div style="font-size: 0.75rem; margin-top: 0.1rem;">Check goals and rate confidence ★ (1-5)</div>
-    </header>
-
+<nav class="bios-nav">
+  <div class="bios-nav-inner">
+    <a href="/101Labs/index.html" class="bios-home">BIOS101</a>
+    <button class="bios-toggle" aria-label="Toggle menu">☰</button>
+    <div class="bios-menus" id="biosMenus"></div>
+  </div>
+</nav>
     <main>
-        <h1>Track your learning progress</h1>
-
-        <div class="progress-container">
-            <div class="progress-bar">
-                <div class="progress-fill" id="progressFill"></div>
-            </div>
+        <div class="top">
+            <h1>Lab 5 goals: <span id="count" aria-live="polite"></span></h1>
+            <button class="btn" id="nextBtn" disabled>Next<span class="wide"> unchecked</span></button>
+            <button class="btn btn-secondary" id="resetBtn">Reset all</button>
         </div>
+        <p class="how">Check a goal when you can do it. Tap the stars to rate how sure you are (1 to 5).</p>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
 
-        <table class="table">
-            <thead>
-                <tr>
-                    <th class="level">Level</th>
-                    <th class="category">Category</th>
-                    <th class="goals">Goals</th>
-                    <th class="confidence">Confidence (1-5)</th>
-                </tr>
-            </thead>
+        <table>
+            <thead><tr><th scope="col">Lab manual, Exercise 5</th><th scope="col">Goals</th><th scope="col">How sure (1 to 5)</th></tr></thead>
             <tbody>
                 <tr>
-                    <td class="level">
-                        <a href="LipiLingo.html" style="color: var(--uwp-green); text-decoration: none;">LipiLingo</a>
-                    <td class="category">
-                        <a href="LipiLingo.html" style="color: var(--uwp-green); text-decoration: none;">Phonetics</a>
-                    </td>
-                    <td class="goals">
-                        <div class="goal-item"><input type="checkbox" class="goal-check" id="g_0"><span
-                                class="goal-text">Understand chemical basis of life</span></div>
-                        <div class="goal-item"><input type="checkbox" class="goal-check" id="g_1"><span
-                                class="goal-text">Describe polarity and bonding</span></div>
-                    </td>
-                    <td class="confidence">
-                        <div class="stars" data-id="g_0"><span class="star" data-star="1">★</span><span class="star"
-                                data-star="2">★</span><span class="star" data-star="3">★</span><span class="star"
-                                data-star="4">★</span><span class="star" data-star="5">★</span></div>
-                        <div style="margin-top: 0.3rem;"></div>
-                        <div class="stars" data-id="g_1"><span class="star" data-star="1">★</span><span class="star"
-                                data-star="2">★</span><span class="star" data-star="3">★</span><span class="star"
-                                data-star="4">★</span><span class="star" data-star="5">★</span></div>
-                    </td>
+                    <th class="part" scope="rowgroup" rowspan="9">I. Lipids (pp. 72-75)<br><a href="LipiLingo.html">LipiLingo: practice 5 words</a></th>
+                    <td class="goal"><label><input type="checkbox" class="goal-check" id="l5_glycerol"><span>How many hydroxyl groups are present in one molecule of glycerol?</span></label></td>
+                    <td class="sure"><div class="stars" data-id="l5_glycerol" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
                 </tr>
                 <tr>
-                    <td class="level" rowspan="1">Atom</td>
-                    <td class="category"><a data-soon="AtomsCHONP.html">Atoms (CHONP)</a></td>
-                    <td class="goals">
-                        <div class="goal-item"><input type="checkbox" class="goal-check" id="g_0"><span
-                                class="goal-text">Understand chemical basis of life</span></div>
-                        <div class="goal-item"><input type="checkbox" class="goal-check" id="g_1"><span
-                                class="goal-text">Describe polarity and bonding</span></div>
-                    </td>
-                    <td class="confidence">
-                        <div class="stars" data-id="g_0"><span class="star" data-star="1">★</span><span class="star"
-                                data-star="2">★</span><span class="star" data-star="3">★</span><span class="star"
-                                data-star="4">★</span><span class="star" data-star="5">★</span></div>
-                        <div style="margin-top: 0.3rem;"></div>
-                        <div class="stars" data-id="g_1"><span class="star" data-star="1">★</span><span class="star"
-                                data-star="2">★</span><span class="star" data-star="3">★</span><span class="star"
-                                data-star="4">★</span><span class="star" data-star="5">★</span></div>
-                    </td>
+                    <td class="goal"><label><input type="checkbox" class="goal-check" id="l5_fabuild"><span>Construct each of the three fatty acids shown below</span></label></td>
+                    <td class="sure"><div class="stars" data-id="l5_fabuild" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
                 </tr>
                 <tr>
-                    <td class="level" rowspan="1">Submolecular</td>
-                    <td class="category"><a data-soon="HydrocarbonTail.html">Hydrocarbon tail & phosphate</a></td>
-                    <td class="goals">
-                        <div class="goal-item"><input type="checkbox" class="goal-check" id="g_2"><span
-                                class="goal-text">Differentiate hydrophobic vs hydrophilic</span></div>
-                        <div class="goal-item"><input type="checkbox" class="goal-check" id="g_3"><span
-                                class="goal-text">Explain amphipathic nature</span></div>
-                    </td>
-                    <td class="confidence">
-                        <div class="stars" data-id="g_2"><span class="star" data-star="1">★</span><span class="star"
-                                data-star="2">★</span><span class="star" data-star="3">★</span><span class="star"
-                                data-star="4">★</span><span class="star" data-star="5">★</span></div>
-                        <div style="margin-top: 0.3rem;"></div>
-                        <div class="stars" data-id="g_3"><span class="star" data-star="1">★</span><span class="star"
-                                data-star="2">★</span><span class="star" data-star="3">★</span><span class="star"
-                                data-star="4">★</span><span class="star" data-star="5">★</span></div>
-                    </td>
+                    <td class="goal"><label><input type="checkbox" class="goal-check" id="l5_oxygens"><span>How many oxygen molecules are present in the hydrocarbon chain of a fatty acid?</span></label></td>
+                    <td class="sure"><div class="stars" data-id="l5_oxygens" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
                 </tr>
                 <tr>
-                    <td class="level" rowspan="3">Molecule</td>
-                    <td class="category"><a data-soon="FattyAcids.html">Fatty acids & glycerol</a></td>
-                    <td class="goals">
-                        <div class="goal-item"><input type="checkbox" class="goal-check" id="g_4"><span
-                                class="goal-text">Identify building blocks</span></div>
-                        <div class="goal-item"><input type="checkbox" class="goal-check" id="g_5"><span
-                                class="goal-text">Recognize functional groups (-COOH, -OH)</span></div>
-                    </td>
-                    <td class="confidence">
-                        <div class="stars" data-id="g_4"><span class="star" data-star="1">★</span><span class="star"
-                                data-star="2">★</span><span class="star" data-star="3">★</span><span class="star"
-                                data-star="4">★</span><span class="star" data-star="5">★</span></div>
-                        <div style="margin-top: 0.3rem;"></div>
-                        <div class="stars" data-id="g_5"><span class="star" data-star="1">★</span><span class="star"
-                                data-star="2">★</span><span class="star" data-star="3">★</span><span class="star"
-                                data-star="4">★</span><span class="star" data-star="5">★</span></div>
-                    </td>
+                    <td class="goal"><label><input type="checkbox" class="goal-check" id="l5_ch"><span>The C–H covalent bonds in the hydrocarbon chain are relatively ( polar or nonpolar ).</span></label></td>
+                    <td class="sure"><div class="stars" data-id="l5_ch" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
                 </tr>
                 <tr>
-                    <td class="category"><a data-soon="StarchIodine.html">Starch and iodine</a></td>
-                    <td class="goals">
-                        <div class="goal-item"><input type="checkbox" class="goal-check" id="g_6"><span
-                                class="goal-text">Observe indicator reaction</span></div>
-                        <div class="goal-item"><input type="checkbox" class="goal-check" id="g_7"><span
-                                class="goal-text">Understand semi-permeable membrane and dialysis</span></div>
-                    </td>
-                    <td class="confidence">
-                        <div class="stars" data-id="g_6"><span class="star" data-star="1">★</span><span class="star"
-                                data-star="2">★</span><span class="star" data-star="3">★</span><span class="star"
-                                data-star="4">★</span><span class="star" data-star="5">★</span></div>
-                        <div style="margin-top: 0.3rem;"></div>
-                        <div class="stars" data-id="g_7"><span class="star" data-star="1">★</span><span class="star"
-                                data-star="2">★</span><span class="star" data-star="3">★</span><span class="star"
-                                data-star="4">★</span><span class="star" data-star="5">★</span></div>
-                    </td>
+                    <td class="goal"><label><input type="checkbox" class="goal-check" id="l5_morefewer"><span>Fatty acids have ( more or fewer ) oxygen atoms compared to a monosaccharide.</span></label></td>
+                    <td class="sure"><div class="stars" data-id="l5_morefewer" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
                 </tr>
                 <tr>
-                    <td class="category"><a href="./prelab/diffusion.html">Potassium permanganate</a></td>
-                    <td class="goals">
-                        <div class="goal-item"><input type="checkbox" class="goal-check" id="g_9"><span
-                                class="goal-text">Describe diffusion and kinetic energy</span></div>
-                        <div class="goal-item"><input type="checkbox" class="goal-check" id="g_10"><span
-                                class="goal-text">Observe dynamic equilibrium</span></div>
-                    </td>
-                    <td class="confidence">
-                        <div class="stars" data-id="g_9"><span class="star" data-star="1">★</span><span class="star"
-                                data-star="2">★</span><span class="star" data-star="3">★</span><span class="star"
-                                data-star="4">★</span><span class="star" data-star="5">★</span></div>
-                        <div style="margin-top: 0.3rem;"></div>
-                        <div class="stars" data-id="g_10"><span class="star" data-star="1">★</span><span class="star"
-                                data-star="2">★</span><span class="star" data-star="3">★</span><span class="star"
-                                data-star="4">★</span><span class="star" data-star="5">★</span></div>
-                    </td>
+                    <td class="goal"><label><input type="checkbox" class="goal-check" id="l5_group"><span>What functional group is found in both amino acids AND fatty acids?</span></label></td>
+                    <td class="sure"><div class="stars" data-id="l5_group" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
                 </tr>
                 <tr>
-                    <td class="level">Macromolecule</td>
-                    <td class="category"><a data-soon="LipidStructure.html">Lipids (fats, phospholipids)</a></td>
-                    <td class="goals">
-                        <div class="goal-item"><input type="checkbox" class="goal-check" id="g_11"><span
-                                class="goal-text">Explain energy storage & ester linkages</span></div>
-                        <div class="goal-item"><input type="checkbox" class="goal-check" id="g_12"><span
-                                class="goal-text">Understand membrane structure</span></div>
-                    </td>
-                    <td class="confidence">
-                        <div class="stars" data-id="g_11"><span class="star" data-star="1">★</span><span class="star"
-                                data-star="2">★</span><span class="star" data-star="3">★</span><span class="star"
-                                data-star="4">★</span><span class="star" data-star="5">★</span></div>
-                        <div style="margin-top: 0.3rem;"></div>
-                        <div class="stars" data-id="g_12"><span class="star" data-star="1">★</span><span class="star"
-                                data-star="2">★</span><span class="star" data-star="3">★</span><span class="star"
-                                data-star="4">★</span><span class="star" data-star="5">★</span></div>
-                    </td>
+                    <td class="goal"><label><input type="checkbox" class="goal-check" id="l5_element"><span>What element is found in amino acids, but is NOT found in fatty acids?</span></label></td>
+                    <td class="sure"><div class="stars" data-id="l5_element" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
                 </tr>
                 <tr>
-                    <td class="level" rowspan="2">Organelle</td>
-                    <td class="category"><a href="./prelab/cellmembraneVideoQuiz.html">Lipid Bilayer Video</a></td>
-                    <td class="goals">
-                        <div class="goal-item"><input type="checkbox" class="goal-check" id="g_13"><span
-                                class="goal-text">Define selectively permeable membrane</span></div>
-                        <div class="goal-item"><input type="checkbox" class="goal-check" id="g_14"><span
-                                class="goal-text">Describe fluid mosaic model</span></div>
-                    </td>
-                    <td class="confidence">
-                        <div class="stars" data-id="g_13"><span class="star" data-star="1">★</span><span class="star"
-                                data-star="2">★</span><span class="star" data-star="3">★</span><span class="star"
-                                data-star="4">★</span><span class="star" data-star="5">★</span></div>
-                        <div style="margin-top: 0.3rem;"></div>
-                        <div class="stars" data-id="g_14"><span class="star" data-star="1">★</span><span class="star"
-                                data-star="2">★</span><span class="star" data-star="3">★</span><span class="star"
-                                data-star="4">★</span><span class="star" data-star="5">★</span></div>
-                    </td>
+                    <td class="goal"><label><input type="checkbox" class="goal-check" id="l5_phobic"><span>Fatty acids with their long hydrocarbon chains are ( hydrophobic or hydrophilic ). Explain what this means</span></label></td>
+                    <td class="sure"><div class="stars" data-id="l5_phobic" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
                 </tr>
                 <tr>
-                    <td class="category"><a href="./prelab/cellmembraneDITKI.html">Lipid Bilayer DITKI</a></td>
-                    <td class="goals">
-                        <div class="goal-item"><input type="checkbox" class="goal-check" id="g_13b"><span
-                                class="goal-text">Draw selectively permeable lipid bilayer</span></div>
-                        <div class="goal-item"><input type="checkbox" class="goal-check" id="g_14b"><span
-                                class="goal-text">Describe fluid mosaic model</span></div>
-                    </td>
-                    <td class="confidence">
-                        <div class="stars" data-id="g_13b"><span class="star" data-star="1">★</span><span class="star"
-                                data-star="2">★</span><span class="star" data-star="3">★</span><span class="star"
-                                data-star="4">★</span><span class="star" data-star="5">★</span></div>
-                        <div style="margin-top: 0.3rem;"></div>
-                        <div class="stars" data-id="g_14b"><span class="star" data-star="1">★</span><span class="star"
-                                data-star="2">★</span><span class="star" data-star="3">★</span><span class="star"
-                                data-star="4">★</span><span class="star" data-star="5">★</span></div>
-                    </td>
+                    <td class="goal"><label><input type="checkbox" class="goal-check" id="l5_saturated"><span>Differentiate between saturated fatty acids and unsaturated fatty acids.</span></label></td>
+                    <td class="sure"><div class="stars" data-id="l5_saturated" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
+                </tr>
+            </tbody>
+            <tbody>
+                <tr>
+                    <th class="part" scope="rowgroup" rowspan="4">B. Constructing a fat by dehydration reactions.</th>
+                    <td class="goal"><label><input type="checkbox" class="goal-check" id="l5_fatmodel"><span>Ask the instructor to check your finished fat model.</span></label></td>
+                    <td class="sure"><div class="stars" data-id="l5_fatmodel" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
                 </tr>
                 <tr>
-                    <td class="level" rowspan="2">Cell</td>
-                    <td class="category"><a data-soon="EggOsmosis.html">Egg Model</a></td>
-                    <td class="goals">
-                        <div class="goal-item"><input type="checkbox" class="goal-check" id="g_15"><span
-                                class="goal-text">Observe osmosis & concentration gradients</span></div>
-                        <div class="goal-item"><input type="checkbox" class="goal-check" id="g_16"><span
-                                class="goal-text">Differentiate hypotonic vs hypertonic</span></div>
-                    </td>
-                    <td class="confidence">
-                        <div class="stars" data-id="g_15"><span class="star" data-star="1">★</span><span class="star"
-                                data-star="2">★</span><span class="star" data-star="3">★</span><span class="star"
-                                data-star="4">★</span><span class="star" data-star="5">★</span></div>
-                        <div style="margin-top: 0.3rem;"></div>
-                        <div class="stars" data-id="g_16"><span class="star" data-star="1">★</span><span class="star"
-                                data-star="2">★</span><span class="star" data-star="3">★</span><span class="star"
-                                data-star="4">★</span><span class="star" data-star="5">★</span></div>
-                    </td>
+                    <td class="goal"><label><input type="checkbox" class="goal-check" id="l5_fateq"><span>Complete the word equation below for this dehydration reaction to form a fat (include how many water molecules are formed when one fat molecule is produced)</span></label></td>
+                    <td class="sure"><div class="stars" data-id="l5_fateq" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
                 </tr>
                 <tr>
-                    <td class="category"><a data-soon="DialysisTubing.html">Dialysis tubing cells</a></td>
-                    <td class="goals">
-                        <div class="goal-item"><input type="checkbox" class="goal-check" id="g_17"><span
-                                class="goal-text">Identify passive transport mechanisms</span></div>
-                        <div class="goal-item"><input type="checkbox" class="goal-check" id="g_18"><span
-                                class="goal-text">Relate weight change to solute dynamics</span></div>
-                    </td>
-                    <td class="confidence">
-                        <div class="stars" data-id="g_17"><span class="star" data-star="1">★</span><span class="star"
-                                data-star="2">★</span><span class="star" data-star="3">★</span><span class="star"
-                                data-star="4">★</span><span class="star" data-star="5">★</span></div>
-                        <div style="margin-top: 0.3rem;"></div>
-                        <div class="stars" data-id="g_18"><span class="star" data-star="1">★</span><span class="star"
-                                data-star="2">★</span><span class="star" data-star="3">★</span><span class="star"
-                                data-star="4">★</span><span class="star" data-star="5">★</span></div>
-                    </td>
+                    <td class="goal"><label><input type="checkbox" class="goal-check" id="l5_fatpolar"><span>A fat is considered to be ( polar or nonpolar ) .</span></label></td>
+                    <td class="sure"><div class="stars" data-id="l5_fatpolar" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
                 </tr>
                 <tr>
-                    <td class="level" rowspan="1">Tissue</td>
-                    <td class="category"><a data-soon="PlantTissues.html">Potato & Onion tissue</a></td>
-                    <td class="goals">
-                        <div class="goal-item"><input type="checkbox" class="goal-check" id="g_19"><span
-                                class="goal-text">Observe plasmolysis and turgor pressure</span></div>
-                        <div class="goal-item"><input type="checkbox" class="goal-check" id="g_20"><span
-                                class="goal-text">Understand water potential & tonicity</span></div>
-                    </td>
-                    <td class="confidence">
-                        <div class="stars" data-id="g_19"><span class="star" data-star="1">★</span><span class="star"
-                                data-star="2">★</span><span class="star" data-star="3">★</span><span class="star"
-                                data-star="4">★</span><span class="star" data-star="5">★</span></div>
-                        <div style="margin-top: 0.3rem;"></div>
-                        <div class="stars" data-id="g_20"><span class="star" data-star="1">★</span><span class="star"
-                                data-star="2">★</span><span class="star" data-star="3">★</span><span class="star"
-                                data-star="4">★</span><span class="star" data-star="5">★</span></div>
-                    </td>
+                    <td class="goal"><label><input type="checkbox" class="goal-check" id="l5_fathyd"><span>Write a word equation for the hydrolysis of a fat</span></label></td>
+                    <td class="sure"><div class="stars" data-id="l5_fathyd" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
                 </tr>
-
+            </tbody>
+            <tbody>
                 <tr>
-                    <td class="level" rowspan="5">System</td>
-                    <td class="category"><a href="./prelab/comparison.html">Transport Terms</a></td>
-                    <td class="goals">
-                        <div class="goal-item"><input type="checkbox" class="goal-check" id="g_21"><span
-                                class="goal-text">Define Solution & Tonicity</span></div>
-                    </td>
-                    <td class="confidence">
-                        <div class="stars" data-id="g_21"><span class="star" data-star="1">★</span><span class="star"
-                                data-star="2">★</span><span class="star" data-star="3">★</span><span class="star"
-                                data-star="4">★</span><span class="star" data-star="5">★</span></div>
-                    </td>
+                    <th class="part" scope="rowgroup" rowspan="2">C. Adipose Connective Tissue -- the site of fat storage for mammals<br><a href="during_lab/Adipose.html">Adipose tissue</a></th>
+                    <td class="goal"><label><input type="checkbox" class="goal-check" id="l5_adipose"><span>Locate the slide of adipose tissue and observe with the 10X lens.</span></label></td>
+                    <td class="sure"><div class="stars" data-id="l5_adipose" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
                 </tr>
                 <tr>
-                    <td class="category"><a href="./prelab/osmosis.html">Osmosis</a></td>
-                    <td class="goals">
-                        <div class="goal-item"><input type="checkbox" class="goal-check" id="g_22"><span
-                                class="goal-text">Understand that water travels across the membrane by
-                                osmosis</span>
-                        </div>
-                    </td>
-                    <td class="confidence">
-                        <div class="stars" data-id="g_22"><span class="star" data-star="1">★</span><span class="star"
-                                data-star="2">★</span><span class="star" data-star="3">★</span><span class="star"
-                                data-star="4">★</span><span class="star" data-star="5">★</span></div>
-                    </td>
+                    <td class="goal"><label><input type="checkbox" class="goal-check" id="l5_sketch"><span>Make your first sketch using the 10X lens and then change to the 40X lens and make a second sketch.</span></label></td>
+                    <td class="sure"><div class="stars" data-id="l5_sketch" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
+                </tr>
+            </tbody>
+            <tbody>
+                <tr>
+                    <th class="part" scope="rowgroup" rowspan="4">C. Phospholipids are components of cellular membranes (p. 74-75, 98, 126-129)<br><a href="prelab/cellmembraneVideoQuiz.html">Lipid bilayer video</a><a href="prelab/cellmembraneDITKI.html">Lipid bilayer DITKI</a></th>
+                    <td class="goal"><label><input type="checkbox" class="goal-check" id="l5_bilayer"><span>Make a sketch (using your textbook figures not a slide) of a typical lipid bilayer of phospholipids found in cellular membranes</span></label></td>
+                    <td class="sure"><div class="stars" data-id="l5_bilayer" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
                 </tr>
                 <tr>
-                    <td class="category"><a href="./prelab/diffusion.html">Simple Diffusion</a></td>
-                    <td class="goals">
-                        <div class="goal-item"><input type="checkbox" class="goal-check" id="g_23"><span
-                                class="goal-text">Describe diffusion and kinetic energy</span></div>
-                        <div class="goal-item"><input type="checkbox" class="goal-check" id="g_24"><span
-                                class="goal-text">Observe dynamic equilibrium</span></div>
-                    </td>
-                    <td class="confidence">
-                        <div class="stars" data-id="g_23"><span class="star" data-star="1">★</span><span class="star"
-                                data-star="2">★</span><span class="star" data-star="3">★</span><span class="star"
-                                data-star="4">★</span><span class="star" data-star="5">★</span></div>
-                        <div style="margin-top: 0.3rem;"></div>
-                        <div class="stars" data-id="g_24"><span class="star" data-star="1">★</span><span class="star"
-                                data-star="2">★</span><span class="star" data-star="3">★</span><span class="star"
-                                data-star="4">★</span><span class="star" data-star="5">★</span></div>
-                    </td>
+                    <td class="goal"><label><input type="checkbox" class="goal-check" id="l5_hydrophilic"><span>Which specific part of a phospholipid forms the hydrophilic region?</span></label></td>
+                    <td class="sure"><div class="stars" data-id="l5_hydrophilic" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
                 </tr>
                 <tr>
-                    <td class="category"><a href="./prelab/dialysis.html">Dialysis</a></td>
-                    <td class="goals">
-                        <div class="goal-item"><input type="checkbox" class="goal-check" id="g_25"><span
-                                class="goal-text">Explain Dialysis</span></div>
-                    </td>
-                    <td class="confidence">
-                        <div class="stars" data-id="g_25"><span class="star" data-star="1">★</span><span class="star"
-                                data-star="2">★</span><span class="star" data-star="3">★</span><span class="star"
-                                data-star="4">★</span><span class="star" data-star="5">★</span></div>
-                    </td>
+                    <td class="goal"><label><input type="checkbox" class="goal-check" id="l5_hydrophobic"><span>What specific part form the hydrophobic region?</span></label></td>
+                    <td class="sure"><div class="stars" data-id="l5_hydrophobic" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
                 </tr>
                 <tr>
-                   <td class="category"><a href="https://www.youtube.com/watch?v=zN5ypcbpEqc" target="_blank">Video</a></td>
-                    <td class="goals">
-                        <div class="goal-item"><input type="checkbox" class="goal-check" id="g_26"><span
-                                class="goal-text">Compare The effect of water movement across Plant & Animal
-                                cells</span></div>
-                    </td>
-                    <td class="confidence">
-                        <div class="stars" data-id="g_26"><span class="star" data-star="1">★</span><span class="star"
-                                data-star="2">★</span><span class="star" data-star="3">★</span><span class="star"
-                                data-star="4">★</span><span class="star" data-star="5">★</span></div>
-                    </td>
+                    <td class="goal"><label><input type="checkbox" class="goal-check" id="l5_amphipathic"><span>Describe why phospholipids are an example of amphipathic molecules</span></label></td>
+                    <td class="sure"><div class="stars" data-id="l5_amphipathic" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
+                </tr>
+            </tbody>
+            <tbody>
+                <tr>
+                    <th class="part" scope="rowgroup" rowspan="9">D. Diffusion/ Passive Transport<br><a href="prelab/diffusion.html">Simple diffusion</a><a href="prelab/osmosis.html">Osmosis</a><a href="prelab/dialysis.html">Dialysis</a><a href="prelab/comparison.html">Transport terms</a></th>
+                    <td class="goal"><label><input type="checkbox" class="goal-check" id="l5_bags"><span>Each group will use two pieces of dialysis tubing to make baglike “cells” as directed below.</span></label></td>
+                    <td class="sure"><div class="stars" data-id="l5_bags" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
+                </tr>
+                <tr>
+                    <td class="goal"><label><input type="checkbox" class="goal-check" id="l5_weigh"><span>Weigh each of your cells to the nearest 0.1g and record the weight under “initial weight” in Table 5-1</span></label></td>
+                    <td class="sure"><div class="stars" data-id="l5_weigh" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
+                </tr>
+                <tr>
+                    <td class="goal"><label><input type="checkbox" class="goal-check" id="l5_weightchange"><span>Explain whether there was a weight change and explain why or why not.</span></label></td>
+                    <td class="sure"><div class="stars" data-id="l5_weightchange" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
+                </tr>
+                <tr>
+                    <td class="goal"><label><input type="checkbox" class="goal-check" id="l5_equilibrium"><span>At equilibrium, the molecules ( stop moving or move equally in and out ).</span></label></td>
+                    <td class="sure"><div class="stars" data-id="l5_equilibrium" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
+                </tr>
+                <tr>
+                    <td class="goal"><label><input type="checkbox" class="goal-check" id="l5_gradient"><span>If a substance undergoes diffusion, it will diffuse ( down or against ) its concentration gradient.</span></label></td>
+                    <td class="sure"><div class="stars" data-id="l5_gradient" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
+                </tr>
+                <tr>
+                    <td class="goal"><label><input type="checkbox" class="goal-check" id="l5_nacl"><span>Did any molecules of NaCl diffuse out of the “cell 1”?</span></label></td>
+                    <td class="sure"><div class="stars" data-id="l5_nacl" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
+                </tr>
+                <tr>
+                    <td class="goal"><label><input type="checkbox" class="goal-check" id="l5_solute"><span>The NaCl in the solution is the ( solute or solvent ).</span></label></td>
+                    <td class="sure"><div class="stars" data-id="l5_solute" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
+                </tr>
+                <tr>
+                    <td class="goal"><label><input type="checkbox" class="goal-check" id="l5_netwater"><span>Was there any net movement of water?</span></label></td>
+                    <td class="sure"><div class="stars" data-id="l5_netwater" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
+                </tr>
+                <tr>
+                    <td class="goal"><label><input type="checkbox" class="goal-check" id="l5_permeable"><span>The dialysis membrane ( is or is not ) permeable to NaCl.</span></label></td>
+                    <td class="sure"><div class="stars" data-id="l5_permeable" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
+                </tr>
+            </tbody>
+            <tbody>
+                <tr>
+                    <th class="part" scope="rowgroup" rowspan="6">Demonstrations of Passive Transport -- Examples A - D</th>
+                    <td class="goal"><label><input type="checkbox" class="goal-check" id="l5_egg"><span>Describe the appearance of the egg that was prepared in the same way and then placed in a beaker of distilled water (no solutes) for an extended period of time.</span></label></td>
+                    <td class="sure"><div class="stars" data-id="l5_egg" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
+                </tr>
+                <tr>
+                    <td class="goal"><label><input type="checkbox" class="goal-check" id="l5_eggkind"><span>This egg demonstration illustrates ( dialysis or osmosis ).</span></label></td>
+                    <td class="sure"><div class="stars" data-id="l5_eggkind" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
+                </tr>
+                <tr>
+                    <td class="goal"><label><input type="checkbox" class="goal-check" id="l5_dye"><span>Explain why the terms that you didn’t choose are not appropriate for this example</span></label></td>
+                    <td class="sure"><div class="stars" data-id="l5_dye" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
+                </tr>
+                <tr>
+                    <td class="goal"><label><input type="checkbox" class="goal-check" id="l5_starch"><span>Provide a hypothesis for why the starch molecules were unable to diffuse through the dialysis membrane</span></label></td>
+                    <td class="sure"><div class="stars" data-id="l5_starch" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
+                </tr>
+                <tr>
+                    <td class="goal"><label><input type="checkbox" class="goal-check" id="l5_potatosalt"><span>Describe the texture of potato slices that have been in 10% NaCl solution for at least 2 hours</span></label></td>
+                    <td class="sure"><div class="stars" data-id="l5_potatosalt" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
+                </tr>
+                <tr>
+                    <td class="goal"><label><input type="checkbox" class="goal-check" id="l5_plasmolysis"><span>These plant cells have undergone a phenomenon called plasmolysis. Explain what this means.</span></label></td>
+                    <td class="sure"><div class="stars" data-id="l5_plasmolysis" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
+                </tr>
+            </tbody>
+            <tbody>
+                <tr>
+                    <th class="part" scope="rowgroup" rowspan="8">Example E. Observe demonstration of wet mount of red onion cells.<br><a href="during_lab/08_cellular_plasmolysis_onion.html">Onion cells</a></th>
+                    <td class="goal"><label><input type="checkbox" class="goal-check" id="l5_onion"><span>Observe and sketch of onion cells in distilled water</span></label></td>
+                    <td class="sure"><div class="stars" data-id="l5_onion" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
+                </tr>
+                <tr>
+                    <td class="goal"><label><input type="checkbox" class="goal-check" id="l5_whichplasmolysis"><span>Which of the two onion cell sketches illustrates plasmolysis?</span></label></td>
+                    <td class="sure"><div class="stars" data-id="l5_whichplasmolysis" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
+                </tr>
+                <tr>
+                    <td class="goal"><label><input type="checkbox" class="goal-check" id="l5_cellwalls"><span>Do plant cells have cell walls?</span></label></td>
+                    <td class="sure"><div class="stars" data-id="l5_cellwalls" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
+                </tr>
+                <tr>
+                    <td class="goal"><label><input type="checkbox" class="goal-check" id="l5_animalstable"><span>In which type of environment is an animal cell stable?</span></label></td>
+                    <td class="sure"><div class="stars" data-id="l5_animalstable" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
+                </tr>
+                <tr>
+                    <td class="goal"><label><input type="checkbox" class="goal-check" id="l5_lyse"><span>In which environment does an animal cell swell and lyse?</span></label></td>
+                    <td class="sure"><div class="stars" data-id="l5_lyse" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
+                </tr>
+                <tr>
+                    <td class="goal"><label><input type="checkbox" class="goal-check" id="l5_plantplasmolysis"><span>In which type of environment does a plant cell undergo plasmolysis?</span></label></td>
+                    <td class="sure"><div class="stars" data-id="l5_plantplasmolysis" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
+                </tr>
+                <tr>
+                    <td class="goal"><label><input type="checkbox" class="goal-check" id="l5_turgid"><span>What does turgid mean? Explain why this is the healthy state for most plant cells.</span></label></td>
+                    <td class="sure"><div class="stars" data-id="l5_turgid" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
+                </tr>
+                <tr>
+                    <td class="goal"><label><input type="checkbox" class="goal-check" id="l5_animalturgor"><span>Are animal cells capable of developing turgor pressure? Explain why or why not.</span></label></td>
+                    <td class="sure"><div class="stars" data-id="l5_animalturgor" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
                 </tr>
             </tbody>
         </table>
-
-        <div class="actions">
-            <button class="btn" id="nextBtn" disabled>Next Unchecked</button>
-            <button class="btn btn-secondary" id="resetBtn">Reset All</button>
-        </div>
     </main>
 
 <script src="/101Labs/shared/bios101-sync.js" data-work="lipids_ch5_goals_tracker"></script>
     <script>
         const STORAGE_KEY = 'lipids_ch5_goals_tracker';
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-        const checkboxes = document.querySelectorAll('.goal-check');
-        const starContainers = document.querySelectorAll('.stars');
-        const progressFill = document.getElementById('progressFill');
+        let saved = {};
+        try { const s = JSON.parse(localStorage.getItem(STORAGE_KEY)); if (s && typeof s === 'object' && !Array.isArray(s)) saved = s; } catch (e) { /* damaged or blocked: start empty */ }
+        const checkboxes = [...document.querySelectorAll('.goal-check')];
+        const starRows = [...document.querySelectorAll('.stars')];
         const nextBtn = document.getElementById('nextBtn');
 
-        function updateProgress() {
-            const total = checkboxes.length;
-            const checked = Array.from(checkboxes).filter(cb => cb.checked).length;
-            const percentage = (checked / total) * 100 || 0;
-            progressFill.style.width = percentage + '%';
-
-            const nextUnchecked = Array.from(checkboxes).find(cb => !cb.checked);
-            nextBtn.disabled = !nextUnchecked;
-            if (nextUnchecked) nextBtn.dataset.target = nextUnchecked.id;
+        function store() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saved)); } catch (e) { /* storage is off: the page still works */ } }
+        function goal(id) { if (!saved[id] || typeof saved[id] !== 'object') saved[id] = {}; return saved[id]; }
+        function show() {
+            checkboxes.forEach(cb => { cb.checked = !!(saved[cb.id] && saved[cb.id].checked); });
+            starRows.forEach(r => {
+                const rating = Number(saved[r.dataset.id] && saved[r.dataset.id].rating) || 0;
+                r.querySelectorAll('.star').forEach(s => {
+                    const on = Number(s.dataset.star) <= rating;
+                    s.classList.toggle('on', on);
+                    s.textContent = on ? '★' : '☆';
+                    s.setAttribute('aria-pressed', String(Number(s.dataset.star) === rating));
+                });
+            });
+            const done = checkboxes.filter(cb => cb.checked).length;
+            document.getElementById('count').textContent = done + ' of ' + checkboxes.length;
+            document.getElementById('progressFill').style.width = done / checkboxes.length * 100 + '%';
+            nextBtn.disabled = done === checkboxes.length;
         }
 
-        function loadState() {
-            checkboxes.forEach(cb => {
-                if (saved[cb.id]) cb.checked = saved[cb.id].checked;
-            });
-            starContainers.forEach(container => {
-                const id = container.dataset.id;
-                if (saved[id]?.rating) {
-                    const stars = container.querySelectorAll('.star');
-                    stars.forEach(s => s.classList.toggle('on', s.dataset.star <= saved[id].rating));
-                }
-            });
-            updateProgress();
-        }
-
-        checkboxes.forEach(cb => {
-            cb.addEventListener('change', () => {
-                if (!saved[cb.id]) saved[cb.id] = {};
-                saved[cb.id].checked = cb.checked;
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
-                updateProgress();
-            });
-        });
-
-        starContainers.forEach(container => {
-            container.addEventListener('click', e => {
-                if (!e.target.classList.contains('star')) return;
-                const id = container.dataset.id;
-                const rating = e.target.dataset.star;
-                if (!saved[id]) saved[id] = {};
-                saved[id].rating = rating;
-                container.querySelectorAll('.star').forEach(s => s.classList.toggle('on', s.dataset.star <= rating));
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
-            });
-        });
-
+        checkboxes.forEach(cb => cb.addEventListener('change', () => { goal(cb.id).checked = cb.checked; store(); show(); }));
+        starRows.forEach(r => r.addEventListener('click', e => {
+            const s = e.target.closest('.star');
+            if (!s) return;
+            goal(r.dataset.id).rating = Number(s.dataset.star); store(); show();
+        }));
         nextBtn.addEventListener('click', () => {
-            const target = document.getElementById(nextBtn.dataset.target);
-            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            const t = checkboxes.find(cb => !cb.checked);
+            if (t) { t.scrollIntoView({ behavior: 'smooth', block: 'center' }); t.focus({ preventScroll: true }); }
         });
-
         document.getElementById('resetBtn').addEventListener('click', () => {
-            if (confirm('Reset all progress?')) {
-                localStorage.removeItem(STORAGE_KEY);
-                location.reload();
-            }
+            if (!confirm('Reset all checkmarks and stars on this page?')) return;
+            saved = {};
+            try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* storage is off */ }
+            show();
         });
-
-        loadState();
+        show();
     </script>
 <script src="/101Labs/shared/bios-nav.js"></script>
 </body>
