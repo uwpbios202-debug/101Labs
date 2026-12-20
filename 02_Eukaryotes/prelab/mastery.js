@@ -55,6 +55,7 @@ function buildCard(st){var b=st.build,n=S.ord[S.step]|0,h='<section class="card"
  if(n>=b.tiles.length)h+=b.done;
  else{h+='<div class="nest">';(b.show||b.tiles.map(function(t,i){return i;})).forEach(function(i){var t=b.tiles[i];h+='<button type="button" data-nest="'+t.id+'"'+(i<n?' disabled':'')+'>'+esc(t.label)+'</button>';});h+='</div>';}
  return h+'</section>';}
+function videoHint(i,v){return '<div class="msg"><p>Hint '+(i+1)+': Not in your lab manual. A short video of living plant cells.</p><div class="row"><button type="button" data-video="'+esc(v.id)+'">Watch: '+esc(v.title)+'</button></div><p><a href="https://www.youtube.com/watch?v='+esc(v.id)+'" target="_blank" rel="noopener">Open it on YouTube instead</a></p></div>';}
 function photoBtn(k){return '<div class="row"><button type="button" data-photos="'+k+'">'+esc(PH[k].btn)+'</button></div>'+(nudged[k]&&!(S.txt[PH[k].guess]||'').trim()?'<p class="msg" role="alert">Write your guess first, even a rough one. Then tap again to look.</p>':'');}
 function predictCard(st){var h='';
  st.predict.forEach(function(c){h+='<section class="card"><h2>'+esc(c.title)+'</h2>'+(c.intro?'<p>'+c.intro+'</p>':'');
@@ -64,7 +65,7 @@ function predictCard(st){var h='';
  return h;}
 function ladderCard(st){var h='';
  st.ladder.forEach(function(L){var n=S.hint[L.k]|0;h+='<section class="card"><h2>'+esc(L.title)+'</h2>';
-  for(var i=0;i<n&&i<L.hints.length;i++){var x=L.hints[i];h+=(typeof x==='string')?'<p class="msg">Hint '+(i+1)+': '+esc(x)+'</p>':'<p class="msg">Hint '+(i+1)+':</p>'+quote(x);}
+  for(var i=0;i<n&&i<L.hints.length;i++){var x=L.hints[i];h+=(x&&x.video)?videoHint(i,x.video):(typeof x==='string')?'<p class="msg">Hint '+(i+1)+': '+esc(x)+'</p>':'<p class="msg">Hint '+(i+1)+':</p>'+quote(x);}
   if(n<L.hints.length)h+='<div class="row"><button type="button" data-hint="'+L.k+'">'+(n?'Another hint':'Give me a hint')+'</button></div>';
   h+=ta(L.k,L.box,'');h+='</section>';});
  return h;}
@@ -118,6 +119,11 @@ function bindKinds(){
  stage.querySelectorAll('[data-hint]').forEach(function(b){b.onclick=function(){var k=b.getAttribute('data-hint');S.hint[k]=(S.hint[k]|0)+1;save();var y=window.scrollY;render();window.scrollTo(0,y);};});
  var p=el('prt');if(p)p.onclick=function(){window.print();};
  stage.querySelectorAll('[data-photos]').forEach(function(b){b.onclick=function(){var k=b.getAttribute('data-photos');if(!(S.txt[PH[k].guess]||'').trim()&&!nudged[k]){nudged[k]=true;var y=window.scrollY;render();window.scrollTo(0,y);return;}openPhotos(k);};});}
+// video pop-up: the player is only created when a student taps Watch
+if(!el('vid')){document.body.insertAdjacentHTML('beforeend','<dialog id="vid" aria-label="Video"><p class="cap">Not in your lab manual</p><div id="vidBox"></div><div class="row"><button type="button" id="vidClose">Close video</button></div></dialog>');
+ el('vidClose').onclick=closeVid;el('vid').addEventListener('close',function(){el('vidBox').innerHTML='';});el('vid').addEventListener('click',function(e){if(e.target===el('vid'))closeVid();});}
+function closeVid(){var d=el('vid');el('vidBox').innerHTML='';if(d.close)d.close();else d.removeAttribute('open');}
+stage.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-video]');if(!b)return;var id=b.getAttribute('data-video');el('vidBox').innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'" title="Video" allow="fullscreen" allowfullscreen></iframe>';var d=el('vid');if(d.showModal)d.showModal();else d.setAttribute('open','');});
 // photo pop-up (only when the page has photos)
 var phK='',phI=0,dlg=null;
 if(cfg.photos){
