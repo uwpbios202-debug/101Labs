@@ -83,7 +83,7 @@
     N + ' .bios-labname small{font-size:11px;color:#fff;opacity:.85}' +
     N + ' .bios-labname:hover{background:rgba(255,255,255,.14)}' +
     N + ' .bios-labname.now{box-shadow:inset 0 -3px 0 #FFD100}' +
-    N + ' .bios-stage{flex:0 0 auto;display:flex;align-items:center;min-height:44px;margin:3px 0;padding:0 12px;border:1px solid rgba(255,255,255,.5);border-radius:22px;font-size:14px;color:#fff;text-decoration:none;white-space:nowrap;font-weight:600}' +
+    N + ' .bios-stage{flex:0 0 auto;display:flex;align-items:center;min-height:34px;margin:5px 0;padding:0 12px;border:1px solid rgba(255,255,255,.5);border-radius:17px;font-size:14px;color:#fff;text-decoration:none;white-space:nowrap;font-weight:600}' +
     N + ' .bios-stage:hover{background:rgba(255,255,255,.14)}' +
     N + ' .bios-stage.now{background:#FFD100;border-color:#FFD100;color:#1c2420;font-weight:700}' +
     // one line: the lab and its stages stay put; the steps after the divider swipe sideways
@@ -93,6 +93,9 @@
     N + ' .bios-steps::-webkit-scrollbar{display:none}' +
     N + ' .bios-step{flex:0 0 auto;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 8px;border-radius:6px;color:#fff;text-decoration:none;white-space:nowrap;font-size:13.5px}' +
     N + ' .bios-step span{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;border:1.5px solid rgba(255,255,255,.7);font-size:11.5px;font-weight:700}' +
+    N + ' .bios-step em{font-style:normal}' +
+    N + ' .bios-steps.nums .bios-step:not(.now) em{display:none}' +
+    N + ' .bios-steps.nums .bios-step:not(.now){padding:0 6px;gap:0}' +
     N + ' .bios-step:hover{background:rgba(255,255,255,.12)}' +
     N + ' .bios-step.now{box-shadow:inset 0 -3px 0 #FFD100;color:#FFD100;font-weight:700}' +
     N + ' .bios-step.now span{background:#FFD100;border-color:#FFD100;color:#1c2420}' +
@@ -179,7 +182,7 @@
         var sub = document.createElement('div'); sub.className = 'bios-steps'; sub.setAttribute('aria-label', stageNow[1] + ' steps');
         sub.innerHTML = steps.map(function (t, k) {
           var now = t === stepNow;
-          return '<a class="bios-step' + (now ? ' now" aria-current="page' : '') + '" href="' + BASE + enc(t.href) + '"><span>' + (k + 1) + '</span>' + esc(t.label) + '</a>';
+          return '<a class="bios-step' + (now ? ' now" aria-current="page' : '') + '" href="' + BASE + enc(t.href) + '" title="' + esc(t.label) + '" aria-label="Step ' + (k + 1) + ': ' + esc(t.label) + '"><span>' + (k + 1) + '</span><em>' + esc(t.label) + '</em></a>';
         }).join('');
         menus.appendChild(sub);
       }
@@ -266,6 +269,8 @@
     if (!row || !row.children.length) return;
     FIT.forEach(function (f) { nav.classList.remove(f); });
     for (var i = 0; i < FIT.length && row.scrollWidth > row.clientWidth + 1; i++) nav.classList.add(FIT[i]);
+    row.classList.remove('nums');
+    if (row.classList.contains('bios-steps') && row.scrollWidth > row.clientWidth + 1) row.classList.add('nums');   // numbers only, the current step keeps its name
     if (row.scrollWidth > row.clientWidth + 1) nav.classList.remove(FIT[4]);   // it swipes anyway: full names
     var cur = row.querySelector('[aria-current], .here') || row.querySelector('.now');
     if (cur) { var a = cur.getBoundingClientRect(), b = row.getBoundingClientRect(); row.scrollLeft += a.left - b.left - (b.width - a.width) / 2; }
