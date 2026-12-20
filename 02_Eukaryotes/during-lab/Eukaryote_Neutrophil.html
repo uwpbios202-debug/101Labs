@@ -58,7 +58,7 @@ var HELP_100=[
  ['I cannot find a neutrophil','Move the slide a little at a time. If you still see none, ask the instructor.',null],
  ['I cannot tell the lobes apart','Turn the fine focus knob a little, in both directions.',M.fine]];
 var GOALS=more('Goals of this page','<ul><li><b>Identify</b> red blood cells, platelets and a neutrophil in a blood smear.</li><li><b>Recognize</b> a neutrophil by its lobed nucleus.</li><li><b>Compare</b> pseudopodia in amoeba with pseudopodia in neutrophils.</li><li><b>Explain</b> what blood cells do with pseudopodia besides move.</li></ul>')+
- more('MCAT links (optional)','<ul><li><b>1A, Structure and function of proteins:</b> actin and myosin generate pseudopodial movement.</li><li><b>2A, Assembly of molecules and organelles:</b> phagocytosis, a way to take in solid particles.</li><li><b>Foundational Concept 8, Immune system:</b> neutrophils are phagocytic cells of innate immunity.</li><li><b>Skill 1:</b> identify cells at 100X with oil immersion.</li></ul>');
+ more('MCAT links (optional)','<ul><li><b>1A, Structure and function of proteins:</b> actin (with myosin) drives pseudopodial movement.</li><li><b>2A, Assemblies of molecules, cells, and groups of cells:</b> phagocytosis, a way to take in solid particles.</li><li><b>3B, Structure and integrative functions of the main organ systems (immune system):</b> neutrophils are phagocytic cells of innate immunity.</li><li><b>Skill 1, Knowledge of scientific concepts:</b> recognize a neutrophil by its lobed nucleus.</li></ul>');
 var STEPS=[
  {name:'Warm up',intro:'Three quick guesses. Nothing is graded. Say how sure you are first.',side:PLAN,items:[
   I('c1','Neutrophils reach out to move using…',['flagella','pseudopodia','cilia'],1,M.reach,'Think of the word “amoeba”.'),
@@ -66,7 +66,7 @@ var STEPS=[
   I('c3','Most of the cells in the field look like…',['small pink discs','large green cells','purple stars'],0,M.rbc,'These are red blood cells.')]},
  {name:'Read first',intro:'Before you look, three questions from the manual.',items:[
   I('w1','When a neutrophil ingests a particle, what forms around it?',['a cell wall','a vacuole','a nucleus'],1,M.vac,'The plasma membrane folds around the particle.'),
-  I('w2','Phagocytosis literally means…',['cell eating','cell drinking','false feet'],0,M.phago,'The manual puts the meaning in brackets.'),
+  I('w2','Phagocytosis literally means…',['cell eating','cell drinking','false feet'],0,M.phago,'The manual puts the meaning in parentheses.'),
   I('w3','How many types of WBC do you have to recognize?',['five','three','only the neutrophil'],2,M.five,'There are five in blood. How many must you know?')]},
  {name:'Look at 100X',help:HELP_100,doneMsg:'Your sketch is done. Leave the scope as it is.',seq:[
   {id:'g100',type:'text',lead:'Guess before you look',label:'How will a neutrophil look next to the red blood cells?',ph:'My guess…'},
@@ -80,7 +80,7 @@ var STEPS=[
  {name:'How big is it?',doneMsg:'The neutrophil is the larger cell. Next: explain what you saw.',seq:[
   {id:'n100',type:'num',lead:'Compare with your sketch',label:'About how many red blood cells wide is one neutrophil?',unit:'RBCs',quote:M.neut,more:'Look at your sketch or the field. Part of a cell counts: 2.5 is fine.',
    check:function(v){return v<1?'The manual says the neutrophil is larger than a red blood cell, so it is more than 1.':v>10?'That is a lot. Compare the width of the neutrophil with the width of one pink disc.':'';}},
-  {id:'e2',type:'pick',lead:'Does your answer make sense?',q:function(n){return 'You said the neutrophil is '+n('n100')+' red blood cells wide. Compare that with the manual:';},show:true,
+  {id:'e2',type:'pick',lead:'Compare with the manual',q:function(n){return 'You said the neutrophil is '+n('n100')+' red blood cells wide. Compare that with the manual:';},show:true,
    opts:['smaller than a red blood cell','larger than a red blood cell','the same size'],a:function(n){var v=n('n100');return v<1?0:v===1?2:1;},quote:M.neut,hint:'Is your number bigger than 1?'}]},
  {name:'Explain it',doneMsg:'Copy your answers to questions 5 and 6 into your lab manual, p. 2-13.',seq:[
   {id:'q5',type:'text',lead:'Which blood cells use pseudopodia?',label:'Manual question 5: '+M.q5.t,ph:'They are called…',hints:['Look at the label on your sketch.',M.reach],
@@ -88,11 +88,11 @@ var STEPS=[
   {id:'q6',type:'text',lead:'What else are pseudopodia for?',label:'Manual question 6: '+M.q6.t+'?',ph:'They also use them for…',hints:[M.phago,'Think about what a neutrophil does when it meets a bacterium.'],
    key:'<p>Phagocytosis: engulfing and destroying bacteria and other pathogens as part of the innate immune response.</p>'+quote(M.vac)},
   {id:'q7',type:'text',lead:'How do you tell a neutrophil apart?',label:'What one feature lets you pick a neutrophil out from other white blood cells?',ph:'A neutrophil has…',hints:['Look at your sketch. What did you label inside the cell?',M.lobes],
-   key:'<p>The multi-lobed nucleus. Unlike other white blood cells, which have round, kidney-shaped or bilobed nuclei, a neutrophil has a nucleus with 3-5 distinct lobes connected by thin chromatin strands. The nucleus stains purple, and the cytoplasm is pale pink or nearly colorless.</p>'+quote(M.lobes)},
+   key:'<p>The multi-lobed nucleus. Other white blood cells have round or indented (kidney- or horseshoe-shaped) nuclei, or nuclei with only two or three lobes, while a mature neutrophil usually has a nucleus with about 3-5 distinct lobes (some have as few as two) connected by thin chromatin strands. The nucleus stains purple, and the cytoplasm is pale and stains only lightly.</p>'+quote(M.lobes)},
   {id:'h1',type:'text',lead:'Challenge: what do they share?',label:'Name ONE thing an amoeba and a neutrophil have in common.',ph:'They both…',hints:[M.amoeba,M.reach],
-   key:'<p>Both use pseudopodia and cytoplasmic streaming (actin-myosin interactions) to move, and both use pseudopodia for phagocytosis: the amoeba to feed, the neutrophil to defend.</p>'+quote(M.amphago)},
+   key:'<p>Both crawl by pushing out pseudopodia built by the actin cytoskeleton, and both use pseudopodia for phagocytosis: the amoeba to feed, the neutrophil to defend.</p>'+quote(M.amphago)},
   {id:'h2',type:'text',lead:'Challenge: does it mean one came from the other?',label:'If both use pseudopodia and phagocytosis, why does this NOT mean that neutrophils evolved directly from amoeba?',ph:'Because…',hints:['Could both have inherited it from something older?',M.unity],
-   key:'<p>Both inherited these traits from a much more ancient common ancestor, and many other protists and animal cells use similar mechanisms.</p>'}]},
+   key:'<p>Both probably inherited the basic machinery (actin-based crawling and phagocytosis) from a much more ancient common ancestor, and many other protists and animal cells use similar mechanisms.</p>'}]},
  {name:'Say it from memory',kind:'retrieve',intro:'No looking back. Misses come around once more.',items:[
   I('r1','Which lens shows the blood smear?',['40X','100X oil immersion','10X'],1,M.lens,'The cells are so small.'),
   I('r2','Which knob may you turn on the demo scope?',['the coarse focus knob','neither knob','the fine focus knob'],2,M.coarse,'Do not move the coarse focus.'),

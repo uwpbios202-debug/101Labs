@@ -70,11 +70,11 @@ var STEPS=[
  {name:'Find the demo slide',help:HELP_FIND,doneMsg:'You are ready to look. Go to the next step.',seq:[
   {id:'a1',type:'act',lead:'Find the demonstration slide',quote:M.find,btn:'I found it'},
   {id:'a2',type:'act',lead:'Use only the fine focus knob',quote:M.fine,why:M.nocoarse,whyLabel:'Careful'},
-  {id:'a3',type:'act',lead:'Set the light',quote:M.bright,more:'The iris diaphragm lever is under the front of the stage.'}]},
+  {id:'a3',type:'act',lead:'Set the light',quote:M.bright,more:'The iris diaphragm lever is under the stage. Its exact spot depends on the microscope.'}]},
  {name:'Before you look',items:[
   I('w1','Which knob may you use at 40X?',['the coarse focus knob','only the fine focus knob','both knobs'],1,M.fine,'The 40X lens is long. Which knob could push it into the slide?'),
   I('w2','Euglena has its flagellum at the…',['posterior end','middle of the cell','anterior end'],2,M.euant,'The flagellum pulls Euglena forward.'),
-  I('w3','Which lens is the sperm cell sketch for?',['4X','40X','10X'],1,M.sketch,'It is the highest power on your microscope.')]},
+  I('w3','Which lens is the sperm cell sketch for?',['4X','40X','10X'],1,M.sketch,'It is a high-power lens used without oil.')]},
  {id:'x40',name:'Look at 40X',help:HELP_40,doneMsg:'Your sketch is done and counted.',seq:[
   {id:'g40',type:'text',lead:'Guess before you look',label:'What shape will a bull sperm cell be? Which part will be longer?',ph:'My guess…'},
   {id:'d1',type:'act',lead:'Look where the flagellum attaches',quote:M.post,btn:'I see it'},
@@ -92,9 +92,9 @@ var STEPS=[
   {id:'e4',type:'num',lead:'Now in micrometers',label:'The same length',unit:'µm',quote:M.micron,
    more:function(n){return '1 mm = 10³ µm. Your length is <mark>'+(isNaN(n('e3'))?'?':n('e3'))+' mm</mark>.';},
    resets:['e5'],check:function(v,n){var r=n('e3')*1000;return isNaN(r)?'Work out the length in mm first.':Math.abs(v-r)<=r*.011?'':'1 mm = 1000 µm, so multiply your mm by 1000. A µm is smaller, so you need more of them.';}},
-  {id:'e5',type:'pick',lead:'Does your answer make sense?',q:function(n){return 'Your sperm cell is '+n('e4')+' µm long. Compare that with the usual size the manual gives:';},show:true,
-   opts:['longer than usual','shorter than usual','in the usual range'],a:function(n){var u=n('e4');return u<10?1:u<=100?2:0;},quote:M.typical,hint:'Compare your number with 10 and with 100.'}],
-  side:'<section class="card"><h2>Show your work</h2>'+quote(M.show)+more('Station answer key: open after you finish','<p>Total length of a bull sperm cell is approximately 50-60 µm (head about 5 µm, flagellum about 50 µm).</p><p>Far from that? Count your cells again.</p>')+'</section>'},
+  {id:'e5',type:'pick',lead:'Compare with the manual',q:function(n){return 'Your sperm cell is '+n('e4')+' µm long. The manual says eukaryotic cells are typically 10 to 100 µm in diameter. Many cells are outside that range, so this is a comparison, not a grade. Your cell is:';},show:true,
+   opts:['larger than the typical range','smaller than the typical range','within the typical range'],a:function(n){var u=n('e4');return u<10?1:u<=100?2:0;},quote:M.typical,hint:'Compare your number with 10 and with 100.'}],
+  side:'<section class="card"><h2>Show your work</h2>'+quote(M.show)+more('Station answer key: open after you finish','<p>A bull sperm cell is tens of micrometers long, and the head is much shorter than the tail. In one study of Holstein bull sperm the head was about 9 µm long and about 5 µm wide, and the tail about 46 µm. Your value depends on the slide and the bull.</p><p>Far from that? Count your cells again.</p>')+'</section>'},
  {name:'Explain it',doneMsg:'Copy your answers to questions 7 and 8 into your lab manual, p. 2-13.',seq:[
   {id:'q7',type:'text',lead:'Manual question 7',label:'The specific protist organism that uses a flagellum to move is called…',ph:'It is called…',hints:[M.like,M.euant,'Which protist has chloroplasts and a flagellum?'],
    key:'<p>Euglena</p>'},
