@@ -1,293 +1,79 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>In-Lab: Perform & Encode</title>
-    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Anton&display=swap"
-        rel="stylesheet">
-    <style>
-        /* [Insert same CSS block as prelab/prelab.html here for consistency] */
-        :root {
-            --parkside-green: #016836;
-            --near-black: rgb(33, 39, 33);
-            --warm-grey: #54534A;
-            --cool-grey: #DBD9D6;
-            --goldenrod: #FABA31;
-            --white-birch: #EFECE2;
-            --white: #FFFFFF;
-            --bg-primary: var(--white);
-            --bg-secondary: var(--white-birch);
-            --text-primary: var(--near-black);
-            --text-secondary: var(--warm-grey);
-        }
-
-        [data-theme="dark"] {
-            --bg-primary: #1a1d1a;
-            --bg-secondary: #2a2d2a;
-            --cool-grey: #3a3d3a;
-            --white-birch: #2a2d2a;
-            --text-primary: #e8e8e8;
-            --text-secondary: #b8b8b8;
-        }
-
-        body {
-            font-family: 'Open Sans', sans-serif;
-            background-color: var(--bg-primary);
-            color: var(--text-primary);
-            margin: 0;
-            padding: 0;
-            line-height: 1.6;
-        }
-
-        header {
-            background-color: var(--parkside-green);
-            color: var(--white);
-            padding: 15px 20px;
-        }
-
-        .header-container {
-            max-width: 1200px;
-            margin: 0 auto;
-            display: flex;
-            align-items: center;
-        }
-
-        .back-button {
-            background-color: rgba(255, 255, 255, 0.2);
-            color: var(--white);
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            padding: 6px 14px;
-            text-decoration: none;
-            font-weight: 600;
-            margin-right: 20px;
-        }
-
-        .back-button:hover {
-            background-color: rgba(255, 255, 255, 0.3);
-        }
-
-        .container {
-            max-width: 800px;
-            margin: 40px auto;
-            padding: 0 20px;
-        }
-
-        h1 {
-            font-family: 'Anton', sans-serif;
-            color: var(--parkside-green);
-            font-size: 2.5rem;
-            margin-bottom: 20px;
-            border-bottom: 3px solid var(--goldenrod);
-            padding-bottom: 10px;
-        }
-
-        .section {
-            background-color: var(--bg-secondary);
-            border: 2px solid var(--cool-grey);
-            padding: 25px;
-            margin-bottom: 30px;
-        }
-
-        h2 {
-            color: var(--parkside-green);
-            margin-top: 0;
-            margin-bottom: 15px;
-        }
-
-        ul {
-            list-style-type: none;
-            padding: 0;
-        }
-
-        li {
-            margin-bottom: 12px;
-            padding-bottom: 12px;
-            border-bottom: 1px solid var(--cool-grey);
-        }
-
-        li:last-child {
-            border-bottom: none;
-        }
-
-        a {
-            color: var(--parkside-green);
-            text-decoration: none;
-            font-weight: 600;
-            font-size: 1.1rem;
-        }
-
-        a:hover {
-            text-decoration: underline;
-        }
-    </style>
-<style>
-.bios-nav {
-  position: sticky;
-  top: 0;
-  z-index: 1000;
-  background: #016836;
-  border-bottom: 2px solid #FFD100;
-}
-.bios-nav-inner {
-  max-width: 1400px;
-  margin: 0 auto;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 4px 8px;
-}
-.bios-home {
-  color: white;
-  font-weight: 700;
-  text-decoration: none;
-  letter-spacing: .5px;
-}
-.bios-toggle {
-  display: none;
-  background: none;
-  border: none;
-  color: white;
-  font-size: 1.2rem;
-  cursor: pointer;
-}
-.bios-menus {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-.bios-menu { position: relative; }
-.bios-trigger {
-  background: none;
-  border: none;
-  color: white;
-  font-weight: 600;
-  cursor: pointer;
-  padding: 2px 4px;
-}
-.bios-trigger.active {
-  border-bottom: 2px solid #FFD100;
-}
-.bios-dropdown {
-  display: none;
-  position: absolute;
-  top: 100%;
-  left: 0;
-  background: white;
-  border: 1px solid #ccc;
-  min-width: 160px;
-  z-index: 1001;
-}
-.bios-dropdown a {
-  display: block;
-  padding: 6px 10px;
-  color: #212721;
-  text-decoration: none;
-}
-.bios-dropdown a:hover {
-  background: #EFECE2;
-}
-.bios-menu:hover .bios-dropdown,
-.bios-menu:focus-within .bios-dropdown {
-  display: block;
-}
-@media (max-width: 768px) {
-  .bios-toggle { display: block; }
-  .bios-menus {
-    display: none;
-    flex-direction: column;
-    background: #016836;
-    width: 100%;
-  }
-  .bios-menus.open { display: flex; }
-  .bios-dropdown {
-    position: static;
-    border: none;
-  }
-}
-</style>
-    <style>
-        /* ===== Compact, small-screen first (12/17): styles only ===== */
-        body { line-height: 1.4; }
-        header { padding: 8px 12px; }
-        .container { margin: 12px auto; padding: 0 10px; }
-        .container > h1 { font-size: 1.6rem; margin-bottom: 10px; padding-bottom: 6px; }
-        .section { padding: 12px 14px; margin-bottom: 10px; }
-        .section h2 { font-size: 1.15rem; margin-bottom: 6px; }
-        .section ul:not(.st-list) > li { margin-bottom: 6px; padding-bottom: 6px; }
-        .section ul:not(.st-list) > li:last-child { margin-bottom: 0; padding-bottom: 0; }
-        @media (max-width: 600px) { .container > h1 { font-size: 1.4rem; } .section { padding: 10px 12px; } }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab 7 In-Lab: Nucleic Acids, Chromatin, and Karyotypes | BIOS101</title>
+<link rel="stylesheet" href="/101Labs/shared/question-page.css">
 <link rel="stylesheet" href="/101Labs/shared/coming-soon.css">
+<link rel="stylesheet" href="/101Labs/shared/lab-hub.css">
 </head>
-
 <body>
-<nav class="bios-nav">
-  <div class="bios-nav-inner">
-    <a href="/101Labs/index.html" class="bios-home">BIOS101</a>
-    <button class="bios-toggle" aria-label="Toggle menu">☰</button>
-    <div class="bios-menus" id="biosMenus"></div>
-  </div>
-</nav>
-    <header>
-        <div class="header-container">
-            <a href="../index.html" class="back-button">← Back to Dashboard</a>
-            <span>Week 1</span>
-        </div>
-    </header>
-
-    <div class="container">
-        <h1>In-Lab: Perform & Encode</h1>
-
-        <div class="section">
-            <h2>Digital Run Sheet</h2>
-            <ul>
-                <li><a data-soon="run_sheet.html">Run Sheet</a></li>
-                <li>Includes checklists for: Safety, Focusing, Field Diameter, Wet Mounts</li>
-            </ul>
-        </div>
-
-        <div class="section">
-            <h2>Hands On Assignments</h2>
-            <ul>
-                <li>
-                    <a data-soon="01_FieldDiameter.html" target="_blank">Microscope Field Diameter Measurement and
-                        Calculations</a>
-                    (Due at Lab End + 120 minutes)
-                </li>
-                <li>
-                    <a data-soon="02_Anaena.html" target="_blank">Anabaena: Background Knowledge</a>
-                    (Due at Lab End + 120 minutes)
-                </li>
-                <li>
-                    <a data-soon="02_Anabaena_Size.html" target="_blank">Anabaena: Prokaryotic Cells | Size</a>
-                    (Due at Lab End + 120 minutes)
-                </li>
-                <li>
-                    <a data-soon="03_Cheek.html" target="_blank">Cheek: Eukaryotic Cells | Staining | Size</a>
-                    (Due at Lab End + 120 minutes)
-                </li>
-                <li>
-                    <a data-soon="04_Table_CoverSlip.html" target="_blank">Size: table | slide cover slip</a>
-                    (Due at Lab End + 120 minutes)
-                </li>
-            </ul>
-        </div>
-
-        <div class="section">
-            <h2>In-Lab Quiz</h2>
-            <ul>
-                <li><a data-soon="inlab_quiz.html">In-Lab Quiz</a> (Due at Lab Start + 10 minutes)</li>
-            </ul>
-        </div>
-    </div>
-
-    <script>
-        const savedTheme = localStorage.getItem('theme');
-        if (savedTheme) document.documentElement.setAttribute('data-theme', savedTheme);
-    </script>
+<main>
+<h1>Lab 7 In-Lab: <em>Nucleic Acids, Chromatin, and Karyotypes</em></h1>
+<p class="from">From the lab manual, Exercise 7. Keep your manual open.</p>
+<div class="cards">
+<section class="card">
+<h2>I. DNA Replication Worksheet <small>page 7-1</small></h2>
+<p>The instructor will hand out a worksheet that asks questions about DNA and about the semiconservative DNA replication process.</p>
+<p>Once you have completed this worksheet, ask the instructor to check and initial it.</p>
+<p>Your worksheet should be checked before continuing with building a DNA molecule.</p>
+</section>
+<section class="card">
+<h2>II. Building a DNA molecule <small>page 7-2</small></h2>
+<p>Construct a DNA “ladder”; there should be enough materials to make at least an eight rung ladder.</p>
+<p>Be sure that your strands are “antiparallel.”</p>
+<p>The DNA “ladder” when completed should be twisted into the helix that is characteristic of a DNA molecule.</p>
+<p>Show your completed model to the instructor.</p>
+</section>
+<section class="card">
+<h2>III. Semiconservative Replication of DNA <small>pages 7-2, 7-3</small></h2>
+<ol><li>Prepare several single nucleotides with different types of bases.</li><li>Next, unzip the model by separating the nitrogen bases at the hydrogen bonds.</li><li>Using the new nucleotide partners, match up the original nucleotides with new partners to complete two DNA helix “ladders.”</li></ol>
+<p>Be able to differentiate between the leading strand and the lagging strand of the replication fork.</p>
+<p>Ask the instructor to observe as you explain and demonstrate semiconservative DNA replication and have the instructor initial this page.</p>
+</section>
+<section class="card">
+<h2>Answer in your lab manual</h2>
+<ul><li>DNA questions 1 to 7: page 7-3</li><li>IV. Genetic Code: From Gene to Protein: page 7-4</li><li>V. Chromatin Packing in a Eukaryotic Chromosome: page 7-5</li></ul>
+</section>
+<section class="card">
+<h2>Spinach DNA Extraction Procedure <small>pages 7-5 to 7-7</small></h2>
+<ol><li>Collect 150 ml of loosely packed fresh spinach in beaker and place spinach in Blender.</li><li>Add ¼ spoon of NaCl salt and 50 ml of purified water to spinach in Blender.</li><li>Plug in Blender and add lid. Blend/chop spinach at high speed for a full 45 seconds.</li><li>Fold Cheesecloth in half (double layer) and placed in funnel in 125 ml Flask.</li><li>Strain liquid extract (dark green) from blender through cheesecloth into flask for 1 minute.</li></ol>
+</section>
+<section class="card">
+<h2>Spinach DNA: in the flask and test tube <small>page 7-6</small></h2>
+<ol start="6"><li>To filtered spinach extract in flask, add 4 ml of “50% Detergent”, and gently swirl 10 – 15 times to mix, but without forming bubbles/frothing.</li><li>Transfer 5 ml of filtered spinach extract (use 10 ml graduated cylinder) from flask to test tube.</li><li>Very slowly and gently (without mixing) pour 5 ml of 95% ethanol (ethyl alcohol) over spinach extract in test tube.</li><li>Let test tube set undisturbed for at least 5 minutes in tube rack.</li></ol>
+<p>While waiting for DNA to precipitate, answer the following questions</p>
+<p class="do">The questions are on pages 7-6 and 7-7.</p>
+</section>
+<section class="card">
+<h2>VII. Human Karyotypes <small>pages 7-8 to 7-11</small></h2>
+<p>Locate the demonstration microscope on a side counter that contains a slide of human chromosomes prior to being photographed and organized into a karyotype.</p>
+<p>Sketch several of these replicated chromosomes below</p>
+<p>Your group will need the following: a metaphase spread of magnetic chromosomes (container cups labeled A, B, or C), a magnetic layout board, and a chromosome key.</p>
+<ol><li>Choose a chromosome and identify which chromosome it represents by comparing it to the chromosome key.</li><li>Once you have identified the chromosome, place it on the magnetic layout board</li><li>Search the chromosome spread to find the homologous pair for the chromosome that you identified.</li><li>Place this chromosome beside its homolog on the layout board.</li><li>Arrange all of the chromosomes in this manner until the karyotype is complete.</li></ol>
+<p>Answer the questions on the following pages for each of the three karyotypes.</p>
+</section>
+<section class="card">
+<h2>VIII. The Complex Nature of Multicellular Organisms <small>pages 7-12 to 7-14</small></h2>
+<p>You will first study examples of programmed cell death and then you will study how cells undergo reproduction (mitotic cell division).</p>
+<p class="do">Answer the questions on pages 7-13 and 7-14.</p>
+</section>
+<section class="card">
+<h2>Before Lab 8 <small>pages after 7-14</small></h2>
+<p>Assignment: to be completed before next lab period (Chapter 12, pp. 234-250)</p>
+<p class="do"><a href="../../08_Mitosis/prelab/prelab.html">Open the Lab 8 Pre-Lab</a></p>
+</section>
+<section class="card">
+<h2>More for this lab</h2>
+<ul>
+<li><a data-soon="run_sheet.html">Run Sheet</a></li>
+<li><a data-soon="inlab_quiz.html">In-Lab Quiz</a></li>
+</ul>
+</section>
+</div>
+<footer class="end"><a href="../index.html">← Lab 7 goals</a><a href="../postlab/postlab.html">Next: Post-Lab →</a></footer>
+</main>
 <script src="/101Labs/shared/bios-nav.js"></script>
 </body>
-
 </html>

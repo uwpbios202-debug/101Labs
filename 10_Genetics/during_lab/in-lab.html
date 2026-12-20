@@ -1,293 +1,77 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>In-Lab: Perform & Encode</title>
-    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Anton&display=swap"
-        rel="stylesheet">
-    <style>
-        /* [Insert same CSS block as prelab/prelab.html here for consistency] */
-        :root {
-            --parkside-green: #016836;
-            --near-black: rgb(33, 39, 33);
-            --warm-grey: #54534A;
-            --cool-grey: #DBD9D6;
-            --goldenrod: #FABA31;
-            --white-birch: #EFECE2;
-            --white: #FFFFFF;
-            --bg-primary: var(--white);
-            --bg-secondary: var(--white-birch);
-            --text-primary: var(--near-black);
-            --text-secondary: var(--warm-grey);
-        }
-
-        [data-theme="dark"] {
-            --bg-primary: #1a1d1a;
-            --bg-secondary: #2a2d2a;
-            --cool-grey: #3a3d3a;
-            --white-birch: #2a2d2a;
-            --text-primary: #e8e8e8;
-            --text-secondary: #b8b8b8;
-        }
-
-        body {
-            font-family: 'Open Sans', sans-serif;
-            background-color: var(--bg-primary);
-            color: var(--text-primary);
-            margin: 0;
-            padding: 0;
-            line-height: 1.6;
-        }
-
-        header {
-            background-color: var(--parkside-green);
-            color: var(--white);
-            padding: 15px 20px;
-        }
-
-        .header-container {
-            max-width: 1200px;
-            margin: 0 auto;
-            display: flex;
-            align-items: center;
-        }
-
-        .back-button {
-            background-color: rgba(255, 255, 255, 0.2);
-            color: var(--white);
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            padding: 6px 14px;
-            text-decoration: none;
-            font-weight: 600;
-            margin-right: 20px;
-        }
-
-        .back-button:hover {
-            background-color: rgba(255, 255, 255, 0.3);
-        }
-
-        .container {
-            max-width: 800px;
-            margin: 40px auto;
-            padding: 0 20px;
-        }
-
-        h1 {
-            font-family: 'Anton', sans-serif;
-            color: var(--parkside-green);
-            font-size: 2.5rem;
-            margin-bottom: 20px;
-            border-bottom: 3px solid var(--goldenrod);
-            padding-bottom: 10px;
-        }
-
-        .section {
-            background-color: var(--bg-secondary);
-            border: 2px solid var(--cool-grey);
-            padding: 25px;
-            margin-bottom: 30px;
-        }
-
-        h2 {
-            color: var(--parkside-green);
-            margin-top: 0;
-            margin-bottom: 15px;
-        }
-
-        ul {
-            list-style-type: none;
-            padding: 0;
-        }
-
-        li {
-            margin-bottom: 12px;
-            padding-bottom: 12px;
-            border-bottom: 1px solid var(--cool-grey);
-        }
-
-        li:last-child {
-            border-bottom: none;
-        }
-
-        a {
-            color: var(--parkside-green);
-            text-decoration: none;
-            font-weight: 600;
-            font-size: 1.1rem;
-        }
-
-        a:hover {
-            text-decoration: underline;
-        }
-    </style>
-<style>
-.bios-nav {
-  position: sticky;
-  top: 0;
-  z-index: 1000;
-  background: #016836;
-  border-bottom: 2px solid #FFD100;
-}
-.bios-nav-inner {
-  max-width: 1400px;
-  margin: 0 auto;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 4px 8px;
-}
-.bios-home {
-  color: white;
-  font-weight: 700;
-  text-decoration: none;
-  letter-spacing: .5px;
-}
-.bios-toggle {
-  display: none;
-  background: none;
-  border: none;
-  color: white;
-  font-size: 1.2rem;
-  cursor: pointer;
-}
-.bios-menus {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-.bios-menu { position: relative; }
-.bios-trigger {
-  background: none;
-  border: none;
-  color: white;
-  font-weight: 600;
-  cursor: pointer;
-  padding: 2px 4px;
-}
-.bios-trigger.active {
-  border-bottom: 2px solid #FFD100;
-}
-.bios-dropdown {
-  display: none;
-  position: absolute;
-  top: 100%;
-  left: 0;
-  background: white;
-  border: 1px solid #ccc;
-  min-width: 160px;
-  z-index: 1001;
-}
-.bios-dropdown a {
-  display: block;
-  padding: 6px 10px;
-  color: #212721;
-  text-decoration: none;
-}
-.bios-dropdown a:hover {
-  background: #EFECE2;
-}
-.bios-menu:hover .bios-dropdown,
-.bios-menu:focus-within .bios-dropdown {
-  display: block;
-}
-@media (max-width: 768px) {
-  .bios-toggle { display: block; }
-  .bios-menus {
-    display: none;
-    flex-direction: column;
-    background: #016836;
-    width: 100%;
-  }
-  .bios-menus.open { display: flex; }
-  .bios-dropdown {
-    position: static;
-    border: none;
-  }
-}
-</style>
-    <style>
-        /* ===== Compact, small-screen first (12/17): styles only ===== */
-        body { line-height: 1.4; }
-        header { padding: 8px 12px; }
-        .container { margin: 12px auto; padding: 0 10px; }
-        .container > h1 { font-size: 1.6rem; margin-bottom: 10px; padding-bottom: 6px; }
-        .section { padding: 12px 14px; margin-bottom: 10px; }
-        .section h2 { font-size: 1.15rem; margin-bottom: 6px; }
-        .section ul:not(.st-list) > li { margin-bottom: 6px; padding-bottom: 6px; }
-        .section ul:not(.st-list) > li:last-child { margin-bottom: 0; padding-bottom: 0; }
-        @media (max-width: 600px) { .container > h1 { font-size: 1.4rem; } .section { padding: 10px 12px; } }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab 10 In-Lab: Mendelian Genetics, Pedigrees, Inheritance Patterns | BIOS101</title>
+<link rel="stylesheet" href="/101Labs/shared/question-page.css">
 <link rel="stylesheet" href="/101Labs/shared/coming-soon.css">
+<link rel="stylesheet" href="/101Labs/shared/lab-hub.css">
 </head>
-
 <body>
-<nav class="bios-nav">
-  <div class="bios-nav-inner">
-    <a href="/101Labs/index.html" class="bios-home">BIOS101</a>
-    <button class="bios-toggle" aria-label="Toggle menu">☰</button>
-    <div class="bios-menus" id="biosMenus"></div>
-  </div>
-</nav>
-    <header>
-        <div class="header-container">
-            <a href="../index.html" class="back-button">← Back to Dashboard</a>
-            <span>Week 1</span>
-        </div>
-    </header>
-
-    <div class="container">
-        <h1>In-Lab: Perform & Encode</h1>
-
-        <div class="section">
-            <h2>Digital Run Sheet</h2>
-            <ul>
-                <li><a data-soon="run_sheet.html">Run Sheet</a></li>
-                <li>Includes checklists for: Safety, Focusing, Field Diameter, Wet Mounts</li>
-            </ul>
-        </div>
-
-        <div class="section">
-            <h2>Hands On Assignments</h2>
-            <ul>
-                <li>
-                    <a data-soon="01_FieldDiameter.html" target="_blank">Microscope Field Diameter Measurement and
-                        Calculations</a>
-                    (Due at Lab End + 120 minutes)
-                </li>
-                <li>
-                    <a data-soon="02_Anaena.html" target="_blank">Anabaena: Background Knowledge</a>
-                    (Due at Lab End + 120 minutes)
-                </li>
-                <li>
-                    <a data-soon="02_Anabaena_Size.html" target="_blank">Anabaena: Prokaryotic Cells | Size</a>
-                    (Due at Lab End + 120 minutes)
-                </li>
-                <li>
-                    <a data-soon="03_Cheek.html" target="_blank">Cheek: Eukaryotic Cells | Staining | Size</a>
-                    (Due at Lab End + 120 minutes)
-                </li>
-                <li>
-                    <a data-soon="04_Table_CoverSlip.html" target="_blank">Size: table | slide cover slip</a>
-                    (Due at Lab End + 120 minutes)
-                </li>
-            </ul>
-        </div>
-
-        <div class="section">
-            <h2>In-Lab Quiz</h2>
-            <ul>
-                <li><a data-soon="inlab_quiz.html">In-Lab Quiz</a> (Due at Lab Start + 10 minutes)</li>
-            </ul>
-        </div>
-    </div>
-
-    <script>
-        const savedTheme = localStorage.getItem('theme');
-        if (savedTheme) document.documentElement.setAttribute('data-theme', savedTheme);
-    </script>
+<main>
+<h1>Lab 10 In-Lab: <em>Mendelian Genetics, Pedigrees, Inheritance Patterns</em></h1>
+<p class="from">From the lab manual, Exercise 10. Keep your manual open.</p>
+<div class="cards">
+<section class="card">
+<h2>A. Write down a key for the symbols you are using for the alleles of each locus. <small>pages 10-1, 10-2</small></h2>
+<p>The simplest symbol system designates dominant alleles with an upper-case letter and recessive alleles with the same letter in lower case.</p>
+<p>Write the genotype symbols for each of the following.</p>
+<p class="do">Problem 1, a to f: page 10-2.</p>
+</section>
+<section class="card">
+<h2>B. Use a Punnett square if the genotypes of the parents are known. <small>page 10-2</small></h2>
+<p>You will use Punnett squares to solve the next set of genetics problems.</p>
+</section>
+<section class="card">
+<h2>C. Indicate the possible kinds of gametes formed by each of the parents. <small>pages 10-2, 10-3</small></h2>
+<ul><li>Problem 1 (monohybrid cross): page 10-2</li><li>Problem 2 (dihybrid cross): page 10-3</li></ul>
+<p>You will likely need an extra sheet of paper to draw the large Punnett square (16 boxes) that is needed to see the predicted offspring ratio.</p>
+</section>
+<section class="card">
+<h2>D. Determining the genotypes of the parent plants by carefully counting the offspring (seeds). <small>pages 10-4, 10-5</small></h2>
+<ol><li>Choose at least one corn cob from a side lab counter.</li><li>Each lab table should count the number of purple and yellow seeds for 12 rows.</li><li>Record the data below in Table 10-1.</li><li>The ratio of purple to yellow seeds should be calculated for each row by dividing each number by the lowest of the two numbers.</li><li>Finally, all the rows should be totaled and then calculate the ratio of the totals.</li><li>Show this ratio to the instructor to make sure that your totals accurately reflect these offspring.</li></ol>
+<p class="do">Then answer questions 1 to 3 on page 10-5.</p>
+</section>
+<section class="card">
+<h2>E. Degrees of Dominance <small>pages 10-5, 10-6</small></h2>
+<p>Some genes show incomplete dominance, in which neither allele is completely dominant, and the heterozygote has a phenotype somewhere between those of the parental varieties.</p>
+<p class="do">Snapdragon problems 1 and 2: page 10-6.</p>
+</section>
+<section class="card">
+<h2>F. Codominance and Multiple Alleles <small>pages 10-6, 10-7</small></h2>
+<p>A single locus represented by 3 or more alleles in a population is said to have multiple alleles.</p>
+<p class="do">Blood type problems 1 and 2: pages 10-6 and 10-7.</p>
+<p>You will determine which baby belongs to which family based on a list of known facts.</p>
+</section>
+<section class="card">
+<h2>G. X- Linked Genes <small>page 10-7</small></h2>
+<p>Use informative symbols to remind you of sex linkage.</p>
+<p>A simple way to do this is to write an X or a Y for the chromosome and then write the alleles being studied as if connected to the X.</p>
+<p class="do">Problems 1 and 2: page 10-7.</p>
+</section>
+<section class="card">
+<h2>H. Pedigree Analysis <small>pages 10-8 to 10-12</small></h2>
+<ul><li>Females are symbolized with a circle and males with a square.</li><li>A mating between two people is symbolized by drawing a horizontal line to connect them.</li><li>Offspring of a mating are connected by a vertical line below the line between the parents</li></ul>
+<p class="do">The full pedigree key is on page 10-8. Draw 2 pedigrees: page 10-9.</p>
+<p>Now you will study several pedigrees from families with different genetic disorders.</p>
+<p class="do">Figures 10-1, 10-2 and 10-3: pages 10-10 to 10-12.</p>
+</section>
+<section class="card">
+<h2>GENOTYPES AND PHENOTYPES <small>pages 10-13 to 10-15</small></h2>
+<ol><li>Locate a small bag of “chromosomes” (bead strands) on a side table.</li><li>Examine the strands and decide which ones are the homologous pairs.</li><li>You are to identify the genotype of this individual for six different traits from the information contained in these two pairs of “chromosomes”.</li><li>Transfer the genotype information that you’ve collected to the question #1 on the next page.</li></ol>
+<p class="do">Then answer questions 1 to 7 on page 10-15.</p>
+</section>
+<section class="card">
+<h2>More for this lab</h2>
+<ul>
+<li><a data-soon="run_sheet.html">Run Sheet</a></li>
+<li><a data-soon="inlab_quiz.html">In-Lab Quiz</a></li>
+</ul>
+</section>
+</div>
+<footer class="end"><a href="../index.html">← Lab 10 goals</a><a href="../postlab/postlab.html">Next: Post-Lab →</a></footer>
+</main>
 <script src="/101Labs/shared/bios-nav.js"></script>
 </body>
-
 </html>

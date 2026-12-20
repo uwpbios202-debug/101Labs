@@ -1,293 +1,81 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>In-Lab: Perform & Encode</title>
-    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Anton&display=swap"
-        rel="stylesheet">
-    <style>
-        /* [Insert same CSS block as prelab/prelab.html here for consistency] */
-        :root {
-            --parkside-green: #016836;
-            --near-black: rgb(33, 39, 33);
-            --warm-grey: #54534A;
-            --cool-grey: #DBD9D6;
-            --goldenrod: #FABA31;
-            --white-birch: #EFECE2;
-            --white: #FFFFFF;
-            --bg-primary: var(--white);
-            --bg-secondary: var(--white-birch);
-            --text-primary: var(--near-black);
-            --text-secondary: var(--warm-grey);
-        }
-
-        [data-theme="dark"] {
-            --bg-primary: #1a1d1a;
-            --bg-secondary: #2a2d2a;
-            --cool-grey: #3a3d3a;
-            --white-birch: #2a2d2a;
-            --text-primary: #e8e8e8;
-            --text-secondary: #b8b8b8;
-        }
-
-        body {
-            font-family: 'Open Sans', sans-serif;
-            background-color: var(--bg-primary);
-            color: var(--text-primary);
-            margin: 0;
-            padding: 0;
-            line-height: 1.6;
-        }
-
-        header {
-            background-color: var(--parkside-green);
-            color: var(--white);
-            padding: 15px 20px;
-        }
-
-        .header-container {
-            max-width: 1200px;
-            margin: 0 auto;
-            display: flex;
-            align-items: center;
-        }
-
-        .back-button {
-            background-color: rgba(255, 255, 255, 0.2);
-            color: var(--white);
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            padding: 6px 14px;
-            text-decoration: none;
-            font-weight: 600;
-            margin-right: 20px;
-        }
-
-        .back-button:hover {
-            background-color: rgba(255, 255, 255, 0.3);
-        }
-
-        .container {
-            max-width: 800px;
-            margin: 40px auto;
-            padding: 0 20px;
-        }
-
-        h1 {
-            font-family: 'Anton', sans-serif;
-            color: var(--parkside-green);
-            font-size: 2.5rem;
-            margin-bottom: 20px;
-            border-bottom: 3px solid var(--goldenrod);
-            padding-bottom: 10px;
-        }
-
-        .section {
-            background-color: var(--bg-secondary);
-            border: 2px solid var(--cool-grey);
-            padding: 25px;
-            margin-bottom: 30px;
-        }
-
-        h2 {
-            color: var(--parkside-green);
-            margin-top: 0;
-            margin-bottom: 15px;
-        }
-
-        ul {
-            list-style-type: none;
-            padding: 0;
-        }
-
-        li {
-            margin-bottom: 12px;
-            padding-bottom: 12px;
-            border-bottom: 1px solid var(--cool-grey);
-        }
-
-        li:last-child {
-            border-bottom: none;
-        }
-
-        a {
-            color: var(--parkside-green);
-            text-decoration: none;
-            font-weight: 600;
-            font-size: 1.1rem;
-        }
-
-        a:hover {
-            text-decoration: underline;
-        }
-    </style>
-<style>
-.bios-nav {
-  position: sticky;
-  top: 0;
-  z-index: 1000;
-  background: #016836;
-  border-bottom: 2px solid #FFD100;
-}
-.bios-nav-inner {
-  max-width: 1400px;
-  margin: 0 auto;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 4px 8px;
-}
-.bios-home {
-  color: white;
-  font-weight: 700;
-  text-decoration: none;
-  letter-spacing: .5px;
-}
-.bios-toggle {
-  display: none;
-  background: none;
-  border: none;
-  color: white;
-  font-size: 1.2rem;
-  cursor: pointer;
-}
-.bios-menus {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-.bios-menu { position: relative; }
-.bios-trigger {
-  background: none;
-  border: none;
-  color: white;
-  font-weight: 600;
-  cursor: pointer;
-  padding: 2px 4px;
-}
-.bios-trigger.active {
-  border-bottom: 2px solid #FFD100;
-}
-.bios-dropdown {
-  display: none;
-  position: absolute;
-  top: 100%;
-  left: 0;
-  background: white;
-  border: 1px solid #ccc;
-  min-width: 160px;
-  z-index: 1001;
-}
-.bios-dropdown a {
-  display: block;
-  padding: 6px 10px;
-  color: #212721;
-  text-decoration: none;
-}
-.bios-dropdown a:hover {
-  background: #EFECE2;
-}
-.bios-menu:hover .bios-dropdown,
-.bios-menu:focus-within .bios-dropdown {
-  display: block;
-}
-@media (max-width: 768px) {
-  .bios-toggle { display: block; }
-  .bios-menus {
-    display: none;
-    flex-direction: column;
-    background: #016836;
-    width: 100%;
-  }
-  .bios-menus.open { display: flex; }
-  .bios-dropdown {
-    position: static;
-    border: none;
-  }
-}
-</style>
-    <style>
-        /* ===== Compact, small-screen first (12/17): styles only ===== */
-        body { line-height: 1.4; }
-        header { padding: 8px 12px; }
-        .container { margin: 12px auto; padding: 0 10px; }
-        .container > h1 { font-size: 1.6rem; margin-bottom: 10px; padding-bottom: 6px; }
-        .section { padding: 12px 14px; margin-bottom: 10px; }
-        .section h2 { font-size: 1.15rem; margin-bottom: 6px; }
-        .section ul:not(.st-list) > li { margin-bottom: 6px; padding-bottom: 6px; }
-        .section ul:not(.st-list) > li:last-child { margin-bottom: 0; padding-bottom: 0; }
-        @media (max-width: 600px) { .container > h1 { font-size: 1.4rem; } .section { padding: 10px 12px; } }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab 8 In-Lab: Mitosis and Cytokinesis | BIOS101</title>
+<link rel="stylesheet" href="/101Labs/shared/question-page.css">
 <link rel="stylesheet" href="/101Labs/shared/coming-soon.css">
+<link rel="stylesheet" href="/101Labs/shared/lab-hub.css">
 </head>
-
 <body>
-<nav class="bios-nav">
-  <div class="bios-nav-inner">
-    <a href="/101Labs/index.html" class="bios-home">BIOS101</a>
-    <button class="bios-toggle" aria-label="Toggle menu">☰</button>
-    <div class="bios-menus" id="biosMenus"></div>
-  </div>
-</nav>
-    <header>
-        <div class="header-container">
-            <a href="../index.html" class="back-button">← Back to Dashboard</a>
-            <span>Week 1</span>
-        </div>
-    </header>
-
-    <div class="container">
-        <h1>In-Lab: Perform & Encode</h1>
-
-        <div class="section">
-            <h2>Digital Run Sheet</h2>
-            <ul>
-                <li><a data-soon="run_sheet.html">Run Sheet</a></li>
-                <li>Includes checklists for: Safety, Focusing, Field Diameter, Wet Mounts</li>
-            </ul>
-        </div>
-
-        <div class="section">
-            <h2>Hands On Assignments</h2>
-            <ul>
-                <li>
-                    <a data-soon="01_FieldDiameter.html" target="_blank">Microscope Field Diameter Measurement and
-                        Calculations</a>
-                    (Due at Lab End + 120 minutes)
-                </li>
-                <li>
-                    <a data-soon="02_Anaena.html" target="_blank">Anabaena: Background Knowledge</a>
-                    (Due at Lab End + 120 minutes)
-                </li>
-                <li>
-                    <a data-soon="02_Anabaena_Size.html" target="_blank">Anabaena: Prokaryotic Cells | Size</a>
-                    (Due at Lab End + 120 minutes)
-                </li>
-                <li>
-                    <a data-soon="03_Cheek.html" target="_blank">Cheek: Eukaryotic Cells | Staining | Size</a>
-                    (Due at Lab End + 120 minutes)
-                </li>
-                <li>
-                    <a data-soon="04_Table_CoverSlip.html" target="_blank">Size: table | slide cover slip</a>
-                    (Due at Lab End + 120 minutes)
-                </li>
-            </ul>
-        </div>
-
-        <div class="section">
-            <h2>In-Lab Quiz</h2>
-            <ul>
-                <li><a data-soon="inlab_quiz.html">In-Lab Quiz</a> (Due at Lab Start + 10 minutes)</li>
-            </ul>
-        </div>
-    </div>
-
-    <script>
-        const savedTheme = localStorage.getItem('theme');
-        if (savedTheme) document.documentElement.setAttribute('data-theme', savedTheme);
-    </script>
+<main>
+<h1>Lab 8 In-Lab: <em>Mitosis and Cytokinesis</em></h1>
+<p class="from">From the lab manual, Exercise 8. Keep your manual open.</p>
+<div class="cards">
+<section class="card">
+<h2>I. The Cell Cycle <small>pages 8-1 to 8-3</small></h2>
+<p>First obtain one of the large aluminum pans on a side counter.</p>
+<p>You will use the materials in the pan to practice the movements and correct positions of the chromosomes, centrosomes, spindle fibers, etc. during a typical cell cycle</p>
+<ul><li>Yellow centromeres - paternal chromosomes</li><li>Blue centromeres - maternal chromosomes</li></ul>
+<p>Now use the materials to demonstrate what occurs during each stage of the mitotic (M) phase, which includes both mitosis (division of the nucleus) and cytokinesis (division of the cytoplasm).</p>
+<p class="do">Do steps 1 to 11 on pages 8-2 and 8-3.</p>
+</section>
+<section class="card">
+<h2>II. Microscopic observations to identify the stages of the Cell Cycle <small>page 8-4</small></h2>
+<p>The following slides will be studied</p>
+<ul><li>Onion (Allium) root tip - permanent prepared slide</li><li>Onion (Allium) root tip - wet mount (ask the instructor for a root tip)</li><li>Whitefish (Coregonus) embryo (blastula stage)</li><li>Nematode roundworm (Ascaris) fertilized eggs (with shells in the uterus)</li></ul>
+<p>You may start with any of the slides listed above.</p>
+<p>Once you have finished a set of sketches and have added the labels, ask the instructor to check your work and to initial each set of sketches.</p>
+</section>
+<section class="card">
+<h2>Sketch these stages for every slide <small>pages 8-5 to 8-9</small></h2>
+<ul class="short"><li>INTERPHASE</li><li>PROPHASE</li><li>METAPHASE</li><li>ANAPHASE</li><li>TELOPHASE &amp; CYTOKINESIS</li></ul>
+<p>Since cytokinesis is usually well underway during telophase, those two stages will be combined for your sketches.</p>
+</section>
+<section class="card">
+<h2>1) Onion Root Tip <small>pages 8-4, 8-5</small></h2>
+<p>Be sure to look at the demonstration microscope that is set up next to the slide tray to see a good example of an interphase nucleus that contains at least one nucleolus (often more).</p>
+<ol><li>Start with the 4X lens to locate the root tips on this slide.</li><li>Once you’ve located the zone of cell division, change to the 10X lens and try to find some cells with visible chromosomes.</li><li>Then change to the 40X lens and adjust the iris diaphragm lever as necessary for the best lighting.</li></ol>
+</section>
+<section class="card">
+<h2>2) Whitefish (Coregonus) embryo <small>page 8-6</small></h2>
+<p>Find the tray of whitefish slides on a side counter to observe on your own microscope.</p>
+<ol><li>Start with the 4X lens to locate several clusters of dividing cells.</li><li>Choose a cluster and change to the 10X lens and look for some good stages and then change to the 40X lens.</li></ol>
+<p>You will probably need to observe several cell clusters in order to locate all the stages.</p>
+</section>
+<section class="card">
+<h2>3) Nematode Roundworm (Ascaris) fertilized eggs within shells <small>page 8-7</small></h2>
+<p>In order to ensure that you sketch good examples, demonstrations microscopes are set up on a side counter.</p>
+<p>It is recommended that you sketch the stages of the cell cycle in order starting with interphase to avoid getting confused.</p>
+<p>Remember that each round dark purple cell is surrounded by a bluish colored shell.</p>
+<p>Draw the shell in each sketch since it is present, but it is the purple cell within that will be in different mitotic stages.</p>
+</section>
+<section class="card">
+<h2>Mitosis: Onion Root Tip Squash <small>pages 8-8, 8-9</small></h2>
+<ol><li>Obtain an onion root tip from your instructor (cut to a short length, ½ cm).</li><li>Using forceps, transfer the root tip to a depression on the spot plate that has been filled with 18% HCl (by the instructor). Leave for 4 minutes.</li><li>After the 4 min. in HCl, transfer the root tip into a container of fixative (Carnoy fluid). Leave for 4 minutes.</li><li>Remove the root tip from fixative and place it on your clean slide.</li><li>Cover the small root tip with a drop of toluidine blue stain for 20 – 30 seconds.</li><li>After ~20 – 30 seconds. CAREFULLY blot away the stain with a Kim Wipe.</li></ol>
+</section>
+<section class="card">
+<h2>Onion Root Tip Squash: coverslip and sketches <small>pages 8-8, 8-9</small></h2>
+<ol start="7"><li>After removing the stain, cover the root tip with a drop of water.</li><li>Cover the root tip with a coverslip and place a piece of Kim Wipe over the coverslip and slide.</li><li>FIRMLY press down on the coverslip (do NOT twist) to spread the cells out into a single layer.</li><li>Observe the slide using the 10X and 40X lenses to find and sketch any cells seen in different stages of the cell cycle on the next page.</li><li>Show your slide to the instructor and get your sketches initialed.</li></ol>
+<p>If you are having trouble locating any stages, ask the instructor for advice regarding where to look for the best chance of finding the actively dividing cells.</p>
+</section>
+<section class="card">
+<h2>Review Questions <small>page 8-10</small></h2>
+<p class="do">Answer questions 1 to 12 in your lab manual.</p>
+<p>Make a large sketch of a replicated chromosome (p. 236, Figures 12.4 and 12.5)</p>
+<ul><li>Sister chromatids</li><li>Centromere</li></ul>
+</section>
+<section class="card">
+<h2>More for this lab</h2>
+<ul>
+<li><a data-soon="run_sheet.html">Run Sheet</a></li>
+<li><a data-soon="inlab_quiz.html">In-Lab Quiz</a></li>
+</ul>
+</section>
+</div>
+<footer class="end"><a href="../index.html">← Lab 8 goals</a><a href="../postlab/postlab.html">Next: Post-Lab →</a></footer>
+</main>
 <script src="/101Labs/shared/bios-nav.js"></script>
 </body>
-
 </html>
