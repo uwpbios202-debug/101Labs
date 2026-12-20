@@ -784,7 +784,7 @@ header.title-line { margin-bottom: 2px; padding: 6px 0 0; }
           No
         </label>
       </form>
-      <p> Please casually read </p>
+      <p> Please casually read <button type="button" class="pronounce-btn" id="readBtn">🔊 Listen</button></p>
 
       <div class="passage">
         In Lab 1 you learned that eukaryotic DNA is contained within a membrane-bound nucleus. This nuclear organization
@@ -809,6 +809,7 @@ header.title-line { margin-bottom: 2px; padding: 6px 0 0; }
       <h2>Step 3 – Interactive Reading (Active Engagement)</h2>
       <p>Click on each key term in the passage below. Watch as they become highlighted, underlined, and bolded. This
         active engagement helps your brain encode the information more deeply.</p>
+      <label class="slow"><input type="checkbox" id="termSound" checked> 🔊 Say each term when I click it</label>
 
       <div class="passage" id="interactivePassage">
         In Lab 1 you learned that <span class="interactive-word" data-word="eukaryotic">eukaryotic</span> DNA is
@@ -1036,7 +1037,7 @@ header.title-line { margin-bottom: 2px; padding: 6px 0 0; }
     const slow = () => document.getElementById('slowSpeech').checked ? 0.7 : 1;
 
     function mark(btn, on) {
-      if (!btn) return;
+      if (!btn || !btn.dataset.label) return; // a term in the Step 3 reading has no label to change
       btn.textContent = on ? '⏹ Stop' : btn.dataset.label;
       btn.setAttribute('aria-label', (on ? 'Stop: ' : '') + btn.dataset.name);
     }
@@ -1090,17 +1091,33 @@ header.title-line { margin-bottom: 2px; padding: 6px 0 0; }
       btn.dataset.name = 'Pronounce ' + word;
     });
     document.getElementById('introBtn').dataset.name = 'Listen to the introduction';
+    document.getElementById('readBtn').dataset.name = 'Listen to the reading';
     document.querySelectorAll('.pronounce-btn').forEach(btn => { btn.dataset.label = btn.textContent; mark(btn, false); });
     document.getElementById('introBtn').addEventListener('click', e => play(e.currentTarget, ['intro', 'how-to-study']));
+    document.getElementById('readBtn').addEventListener('click', e => play(e.currentTarget, ['big-picture'], document.querySelector('#step2 .passage').textContent));
     document.getElementById('slowSpeech').addEventListener('change', () => { sound.defaultPlaybackRate = sound.playbackRate = slow(); });
 
     // Interactive reading functionality
     document.addEventListener('DOMContentLoaded', function () {
       const interactiveWords = document.querySelectorAll('.interactive-word');
+      const termSound = document.getElementById('termSound');
+      try { termSound.checked = localStorage.getItem('lab2.eukTermSound') !== 'off'; } catch (e) { /* storage is off: sound stays on */ }
+      termSound.addEventListener('change', () => {
+        if (!termSound.checked) stopSound();
+        try { localStorage.setItem('lab2.eukTermSound', termSound.checked ? 'on' : 'off'); } catch (e) { /* storage is off */ }
+      });
       interactiveWords.forEach(word => {
+        word.setAttribute('role', 'button');
+        word.tabIndex = 0;
+        // Sound on: the term lights up and is said; click again to hear it again. Sound off: each click turns the light on or off.
         word.addEventListener('click', function () {
-          this.classList.toggle('highlighted');
+          const lit = termSound.checked || !this.classList.contains('highlighted');
+          this.classList.toggle('highlighted', lit);
+          this.setAttribute('aria-pressed', String(lit));
+          const term = this.dataset.word;
+          if (termSound.checked) play(this, ['say/' + term.toLowerCase().replace(/[^a-z]+/g, '-')], term);
         });
+        word.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); word.click(); } });
       });
     });
 
