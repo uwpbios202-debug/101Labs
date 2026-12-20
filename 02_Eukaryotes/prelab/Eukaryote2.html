@@ -1300,31 +1300,51 @@ header.title-line p { margin: 0; }
     const btn = el('button', { type: 'button', class: 'mic', 'aria-pressed': 'false', text: '\uD83C\uDF99 Speak' });
     const note = el('span', { class: 'micnote', role: 'status', 'aria-live': 'polite' });
     const off = why => { btn.setAttribute('aria-pressed', 'false'); btn.textContent = '\uD83C\uDF99 Speak'; note.textContent = why || ''; };
+    // The browser ends a session at a pause. Keep listening through pauses: start a new session until the student taps Stop,
+    // types, leaves the page, or is quiet for QUIET ms.
+    const QUIET = 30000;
     btn.addEventListener('click', () => {
       if (heard && heard.btn === btn) return stopMic();
       stopMic();
-      const rec = new SR(), base = field.value.trim();
-      rec.lang = 'en-US'; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
-      let failed = false;
-      rec.onresult = e => {
-        let said = '';
-        for (let i = 0; i < e.results.length; i++) said += e.results[i][0].transcript;
-        said = said.replace(/\s+/g, ' ').trim();
-        field.value = ((base ? base + ' ' : '') + (fix ? fix(said) : said)).slice(0, +field.getAttribute('maxlength') || 600);
-        field.dispatchEvent(new Event('input', { bubbles: true }));
+      let on = true, write = true, any = false, rec = null, again = 0, quiet = 0;
+      const end = why => {
+        on = false; clearTimeout(again); clearTimeout(quiet); field.removeEventListener('input', typed); document.removeEventListener('visibilitychange', away);
+        if (heard && heard.btn === btn) heard = null;
+        try { rec.stop(); } catch (e) { /* already stopped */ }
+        off(why);
       };
-      rec.onerror = e => {
-        failed = true;
-        off(e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'The microphone is blocked. Allow it for this page, or type instead.'
-          : e.error === 'no-speech' ? 'I did not hear anything. Tap Speak and try again, or type.'
-          : e.error === 'network' ? 'Speaking needs an internet connection. Type instead.'
-          : e.error === 'aborted' ? '' : 'Speaking did not work. Type instead.');
+      const typed = e => { if (e.isTrusted) { write = false; end('Stopped because you are typing. Tap Speak to go on.'); } };
+      const away = () => { if (document.hidden) end('Stopped because you left this page. Tap Speak to go on.'); };
+      const wait = () => { clearTimeout(quiet); quiet = setTimeout(() => end(any ? 'Stopped after 30 seconds of quiet. Your words are still here. Tap Speak to go on.' : 'I did not hear anything. Tap Speak and try again, or type.'), QUIET); };
+      const listen = () => {
+        const base = field.value.trim();
+        rec = new SR();
+        rec.lang = 'en-US'; rec.interimResults = true; rec.maxAlternatives = 1;
+        rec.continuous = !/Android/i.test(navigator.userAgent); // Android repeats words in continuous mode: short sessions there, one after another
+        rec.onresult = e => {
+          if (!write) return;
+          let said = '';
+          for (let i = 0; i < e.results.length; i++) said += ' ' + e.results[i][0].transcript;
+          said = said.replace(/\s+/g, ' ').trim();
+          if (!said) return;
+          any = true; if (on) wait();
+          field.value = ((base ? base + ' ' : '') + (fix ? fix(said) : said)).slice(0, +field.getAttribute('maxlength') || 600);
+          field.dispatchEvent(new Event('input', { bubbles: true }));
+        };
+        rec.onerror = e => {
+          if (!on || e.error === 'no-speech') return; // a quiet moment is not an error
+          end(e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'The microphone is blocked. Allow it for this page, or type instead.'
+            : e.error === 'network' ? 'Speaking needs an internet connection. Type instead.'
+            : e.error === 'aborted' ? 'The microphone was turned off. Tap Speak to go on.' : 'Speaking did not work. Type instead.');
+        };
+        rec.onend = () => { if (on) again = setTimeout(listen, 200); };
+        try { rec.start(); } catch (e) { end('Speaking did not start. Type instead.'); }
       };
-      rec.onend = () => { if (heard && heard.btn === btn) heard = null; if (!failed) off(''); };
-      heard = { btn, stop: () => { try { rec.stop(); } catch (e) { /* already stopped */ } off(''); } };
-      try { rec.start(); } catch (e) { heard = null; return off('Speaking did not start. Type instead.'); }
+      heard = { btn, stop: () => end('') };
+      field.addEventListener('input', typed); document.addEventListener('visibilitychange', away);
       btn.setAttribute('aria-pressed', 'true'); btn.textContent = 'Stop listening';
-      note.textContent = 'Listening\u2026 speak now.';
+      note.textContent = 'Listening\u2026 Pauses are OK. Tap Stop when you finish.';
+      wait(); listen();
     });
     return el('div', { class: 'withmic' }, [field, el('div', { class: 'microw' }, [btn, note])]);
   }
