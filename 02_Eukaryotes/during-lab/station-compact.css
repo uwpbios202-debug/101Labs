@@ -80,3 +80,64 @@ footer p { margin: 0; }
   .materials-grid:has(.materials-list:only-child) .materials-list ul { column-count: 2; column-gap: 28px; }
   .materials-grid:has(.materials-list:only-child) .materials-list li { break-inside: avoid; }
 }
+
+/* ---- v10 (gap audit 12/19) ---- */
+@media (min-width: 900px) {
+  /* lists inside colored boxes use the whole width */
+  :is(.key-concept, .reflection-box, .warning-box) > ul, :is(.key-concept, .reflection-box, .warning-box, .info-box) > ol { column-count: 2; column-gap: 28px; }
+  :is(.key-concept, .reflection-box, .warning-box, .info-box) > :is(ul, ol) > li { break-inside: avoid; }
+  /* a step with its own list may go on in the next column: no half-empty column. Its first line stays with its list. */
+  .card > ul:has(ul) { column-count: 2; column-gap: 28px; }
+  .card > ul li { break-inside: avoid; }
+  .card > ul li:has(ul), .card > ol > li:has(ul) { break-inside: auto; }
+  .card > ol > li > ul > li { break-inside: avoid; }
+  .card li > ul > li:first-child { break-before: avoid; }
+  /* three lists to fill in: one column each, the heading stays with its list */
+  .observation-box:has(> ul ~ ul ~ ul) { column-count: 3; }
+  .observation-box:has(> ul ~ ul ~ ul) > ul { break-inside: avoid; }
+  /* a long materials list takes the whole row */
+  .materials-list:has(li:nth-child(7)) { column-span: all; }
+  .materials-list:has(li:nth-child(7)) ul { column-count: 2; column-gap: 28px; }
+  .materials-list:has(li:nth-child(7)) li { break-inside: avoid; }
+  /* questions side by side, and an answer box beside its question */
+  .card:has(> .observation-box + .observation-box, > .challenge-box + :is(textarea, .observation-box, .challenge-box), > p + textarea) { display: flex; flex-wrap: wrap; column-gap: 8px; }
+  .card:has(> .observation-box + .observation-box, > .challenge-box + :is(textarea, .observation-box, .challenge-box), > p + textarea) > * { flex: 0 0 100%; min-width: 0; }
+  .card:has(> .observation-box + .observation-box, > .challenge-box + :is(textarea, .observation-box, .challenge-box), > p + textarea) > :is(ul, ol) { flex-basis: calc(100% - 20px); }
+  /* margins do not merge in this layout, so they are smaller here */
+  .card:has(> .observation-box + .observation-box, > .challenge-box + :is(textarea, .observation-box, .challenge-box), > p + textarea) > h3 { margin: 6px 0 3px; }
+  .card:has(> .observation-box + .observation-box, > .challenge-box + :is(textarea, .observation-box, .challenge-box), > p + textarea) > h4 { margin: 4px 0 2px; }
+  .card:has(> .observation-box + .observation-box, > .challenge-box + :is(textarea, .observation-box, .challenge-box), > p + textarea) > :is(p, ul, ol) { margin-bottom: 3px; }
+  .card:has(> .observation-box + .observation-box, > .challenge-box + :is(textarea, .observation-box, .challenge-box), > p + textarea) > :is(.key-concept, .reflection-box, .challenge-box, .info-box, .success-box, .warning-box, .observation-box, .comparison-table, .learning-grid, textarea) { margin: 3px 0 !important; }
+  .card > .observation-box:has(+ .observation-box), .card > .observation-box + .observation-box { flex: 1 1 45% !important; }
+  .card > .challenge-box:has(+ :is(textarea, .observation-box)), .card > .challenge-box + :is(textarea, .observation-box), .card > p:has(+ textarea), .card > p + textarea { flex: 1 1 45% !important; }
+  .card > .challenge-box:has(+ .challenge-box), .card > .challenge-box + .challenge-box { flex: 1 1 30% !important; }
+  /* a box of questions and answer lines: two columns; three questions with text boxes: three columns */
+  .observation-box:has(> p > input):not(:has(> ul)) { column-count: 2; column-gap: 28px; }
+  .observation-box:has(> p > input):not(:has(> ul)) > h4 { column-span: all; }
+  .observation-box:has(> p > input):not(:has(> ul)) > p { break-inside: avoid; }
+  .observation-box:has(> p > input):not(:has(> ul)) > p:has(> strong) { break-after: avoid; }
+  .observation-box:has(> p > input):not(:has(> ul)) > p:has(> input) + p:has(> input) { break-before: avoid; }
+  /* "Your answer:" and its wide box on one row (Carrot, Onion) */
+  .card > p:has(> textarea, > input[style*="width: 100%"]) { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .observation-box:has(> p + textarea + p + textarea + p + textarea) { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-flow: column; grid-template-rows: auto auto auto; column-gap: 10px; }
+  .observation-box:has(> p + textarea + p + textarea + p + textarea) > h4 { grid-column: 1 / -1; grid-row: 1; }
+  .observation-box:has(> p + textarea + p + textarea + p + textarea) > p { grid-row: 2; align-self: end; }
+  .observation-box:has(> p + textarea + p + textarea + p + textarea) > textarea { grid-row: 3; }
+}
+/* the "1. 2. 3." hint needs three lines */
+textarea[placeholder*="3."] { min-height: 92px !important; }
+input[type="text"], select, textarea { max-width: 100%; }
+/* unit conversion (Euglena, Onion) */
+li > div[style*="margin: 30px 0"] { margin: 6px 0 14px !important; }
+@media (max-width: 768px) {
+  .nav-btn, .btn { min-height: 44px; }
+  .card select, .card input[type="text"], .card input[type="number"] { min-height: 44px; }
+  .comparison-table { display: block; overflow-x: auto; }
+  .comparison-table:has(th:nth-child(4)) :is(th, td) { padding: 4px 3px; font-size: 12px; overflow-wrap: anywhere; min-width: 58px; }
+  .learning-card { flex-basis: 150px; padding: 6px; }
+  li > div[style*="margin: 30px 0"] { flex-wrap: wrap; row-gap: 8px; }
+  li > div[style*="margin: 30px 0"] > div[style*="padding: 0 20px"] { padding: 0 6px !important; }
+  li > div[style*="margin: 30px 0"] div[style*="left: -20px"] { left: -6px !important; right: -6px !important; }
+  li > div[style*="margin: 30px 0"] > div[style*="margin: 0 20px"] { margin: 0 6px !important; }
+  li > div[style*="margin: 30px 0"] input { width: 44px !important; }
+}

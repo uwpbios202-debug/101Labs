@@ -65,11 +65,25 @@ main .feedback a { color: inherit; display: inline-block; padding: 4px 0; }
   .sides:has(.cube) .blank { flex: 0 0 auto; }
   .sides:has(.cube) .blank label { flex: none; }
   .sides:has(.cube) .nav, .sides:has(.cube) .feedback { flex: 1 1 100%; }
+  /* the game: 12 questions in 3 columns, as tall as the cells beside them */
+  .sides:has(.asks) { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+  .sides .asks { grid-template-columns: repeat(3, 1fr); }
+  .sides:has(.asks) .cells svg { width: 28px; height: 28px; }
+  main .sides:has(.asks) .cells button { font-size: .82rem; padding: 3px 6px; gap: 6px; }
+  .sides .asks button:last-child:nth-child(odd) { grid-column: auto; }
+  /* the report: the table gets the room it needs */
+  .sides:has(table) { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+  .sides td:not(:last-child), .sides th { white-space: nowrap; }
+  .again { columns: 2; }
 }
 @media (max-width: 480px) {
   main .pick { grid-template-columns: repeat(3, 1fr); }
   .cells svg { width: 34px; height: 34px; }
   main .cells button { font-size: .88rem; padding: 3px 6px; gap: 6px; }
+}
+@media (max-width: 359px) {
+  .cells svg { width: 24px; height: 24px; }
+  main .cells button { font-size: .8rem; padding: 3px 4px; gap: 4px; }
 }
 @media print {
   body { background: #fff; color: #000; }

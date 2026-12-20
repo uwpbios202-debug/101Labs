@@ -161,18 +161,22 @@ header.title-line { max-width: 1200px; padding: 6px 10px 0; margin-bottom: 6px; 
 header.title-line h1 { font-size: 1.5rem; }
 header.title-line .intro { flex: 1 1 320px; margin: 0; font-size: .9rem; color: var(--text-secondary); }
 header.title-line button { min-height: 40px; }
-main { max-width: 1200px; margin: 0 auto 8px; padding: 0 10px; column-count: 2; column-gap: 8px; }
-main .card { margin: 0 0 8px; padding: 8px 12px; break-inside: avoid; }
+main { max-width: 1200px; margin: 0 auto 8px; padding: 0 10px; }
+/* the left column is narrower, so both columns end at the same height */
+.cols { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); gap: 8px; }
+main .card { margin: 0 0 8px; padding: 8px 12px; }
 main .card h2 { font-size: 1.1rem; margin: 0 0 4px; }
 legend { margin-bottom: 2px; font-size: .95rem; padding: 0; }
 fieldset + fieldset { margin-top: 4px; }
+/* dark mode: dark green on black could not be read */
+[data-theme="dark"] header.title-line h1, [data-theme="dark"] main .card h2, [data-theme="dark"] .footer a { color: #7be0a0; }
 .choices { gap: 4px 14px; margin: 2px 0 4px; }
 .card > .choices:last-of-type { margin-bottom: 2px; }
 .feedback { margin-top: 4px; padding: 6px 10px; }
 button.check, button.secondary { padding: 6px 12px; }
-.footer { column-span: all; margin: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 18px; }
+.footer { margin: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 18px; }
 .footer p { margin: 0; }
-@media (max-width: 899px) { main { column-count: 1; } }
+@media (max-width: 899px) { .cols { display: block; } button.check, button.secondary, input[type="text"], header.title-line button { min-height: 44px; } }
 @media (max-width: 600px) { main { padding: 0 4px; } main .card { padding: 6px 6px; margin-bottom: 6px; } header.title-line { padding: 6px 4px 0; } }
 </style>
 <script src="/101Labs/shared/bios101-sync.js" data-work="euk_postlab_v2"></script>
@@ -196,6 +200,8 @@ button.check, button.secondary { padding: 6px 12px; }
   </header>
 
   <main id="main" role="main" aria-labelledby="page-title">
+    <div class="cols">
+    <div>
     <!-- Q1: 3-part (freshwater tonicity, water movement, fill-in) -->
     <section class="card" aria-labelledby="q1-title">
       <h2 id="q1-title">1) Freshwater environment & examples</h2>
@@ -343,6 +349,8 @@ button.check, button.secondary { padding: 6px 12px; }
       </div>
       <div id="q5-feedback" class="feedback" aria-live="polite"></div>
     </section>
+    </div>
+    <div>
 
     <!-- Q6: 3-part (eukaryote classification, evidence selection, fill-in) -->
     <section class="card" aria-labelledby="q6-title">
@@ -498,6 +506,9 @@ button.check, button.secondary { padding: 6px 12px; }
       </div>
       <div id="q10-feedback" class="feedback" aria-live="polite"></div>
     </section>
+
+    </div>
+    </div>
 
     <div class="footer">
       <p>When finished, return to the dashboard or proceed to the submission portal.</p>

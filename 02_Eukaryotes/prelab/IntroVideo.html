@@ -122,6 +122,7 @@
         .video-container video {
             width: 100%;
             height: auto;
+            aspect-ratio: 16 / 9; /* keeps its place while the video loads */
             display: block;
         }
 
@@ -322,8 +323,8 @@
         }
 
         .feedback-container {
-            margin-top: 8px;
-            padding: 10px 14px;
+            flex: 1 1 100%;
+            padding: 8px 14px;
             background-color: #1a1a2e;
             border-radius: 8px;
             border-left: 5px solid #00adb5;
@@ -515,13 +516,16 @@
             }
 
             body { padding: 4px 4px; }
-            .content-wrapper { padding: 6px; gap: 6px; }
+            .content-wrapper { padding: 6px; gap: 6px; flex-wrap: nowrap; }
             .instructions ul { column-count: 1; }
             .nav-btn .lbl { display: none; }
             .nav-btn { padding: 9px 14px; }
             .video-controls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-            .control-btn { min-width: 0; }
-            .quiz-header { gap: 6px; }
+            .control-btn { min-width: 0; min-height: 44px; }
+            .nav-btn, .submit-btn { min-height: 44px; }
+            .feedback-container { flex: none; }
+            .video-section, .quiz-section { min-width: 0; }
+            .quiz-header { gap: 6px; flex-wrap: wrap; }
             .question-counter { font-size: 1rem; white-space: nowrap; }
             .question-type { font-size: 0.8rem; padding: 3px 8px; white-space: nowrap; }
             .question-points { padding: 3px 10px; font-size: 0.85rem; white-space: nowrap; }
@@ -706,12 +710,13 @@
                         <span class="lbl">Next</span> <i class="fas fa-arrow-right"></i>
                     </button>
                 </div>
-
-                <div class="feedback-container" id="feedback-container">
-                    <div class="feedback-title" id="feedback-title"></div>
-                    <div class="explanation-text" id="explanation-text"></div>
-                </div>
             </section>
+
+            <!-- full width, under the video and the question -->
+            <div class="feedback-container" id="feedback-container">
+                <div class="feedback-title" id="feedback-title"></div>
+                <div class="explanation-text" id="explanation-text"></div>
+            </div>
 
         <div class="instructions">
             <h3><i class="fas fa-info-circle"></i> How to Use This Quiz</h3>
@@ -902,8 +907,11 @@
                 renderOptions(question);
             }
 
+            // an answered question comes back with its own result, and cannot be scored twice
             if (userAnswers[currentQuestionIndex] !== null) {
-                showFeedback();
+                showFeedback(markAnswer(question));
+                submitButton.disabled = true;
+                submitButton.textContent = 'Answer Submitted';
             }
         }
 
@@ -939,6 +947,25 @@
             });
         }
 
+        // color the options of an answered question; true if the saved answer was right
+        function markAnswer(question) {
+            const saved = userAnswers[currentQuestionIndex];
+
+            document.querySelectorAll('.option').forEach((option, index) => {
+                const optionLabel = ['A', 'B', 'C', 'D'][index];
+
+                if (optionLabel === question.correctAnswer) {
+                    option.classList.add('correct');
+                } else if (optionLabel === saved) {
+                    option.classList.add('incorrect');
+                }
+            });
+
+            return question.type === 'Fill in the Blank' ?
+                saved === question.correctAnswer.toLowerCase() :
+                saved === question.correctAnswer;
+        }
+
         function submitAnswer() {
             const question = quizData[currentQuestionIndex];
             let isCorrect = false;
@@ -957,16 +984,7 @@
 
                 isCorrect = selectedAnswer === question.correctAnswer;
                 userAnswers[currentQuestionIndex] = selectedAnswer;
-
-                document.querySelectorAll('.option').forEach((option, index) => {
-                    const optionLabel = ['A', 'B', 'C', 'D'][index];
-
-                    if (optionLabel === question.correctAnswer) {
-                        option.classList.add('correct');
-                    } else if (optionLabel === selectedAnswer && selectedAnswer !== question.correctAnswer) {
-                        option.classList.add('incorrect');
-                    }
-                });
+                markAnswer(question);
             }
 
             if (isCorrect) {

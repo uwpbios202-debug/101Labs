@@ -599,6 +599,33 @@ input[type="text"] { padding: 5px 9px; }
   .button-group { width: auto; flex: 1 1 100%; }
   .btn { padding: 7px 10px; }
   .table-wrapper { padding: 0; }
+  .btn, input[type="text"] { min-height: 44px; }
+  /* phone: each row is a small form, so nothing scrolls sideways; a row that is not open yet is one line */
+  table, caption, tbody { display: block; min-width: 0; }
+  thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  tbody tr { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; padding: 6px; border-bottom: 1px solid var(--cool-grey); }
+  td { display: block; padding: 0; border: 0; background: none; }
+  td::before { display: block; font-size: .85rem; font-weight: 600; content: "Notes (1-5 words, not scored)"; }
+  td:nth-child(1)::before { content: "Cell Name"; }
+  td:nth-child(2)::before { content: "Domain/Kingdom"; }
+  td:nth-child(3)::before { content: "Key Organelle"; }
+  td:nth-child(4)::before { content: "Movement Structure"; }
+  td:nth-child(5)::before { content: "Pigment/Color"; }
+  td:nth-child(1), td:nth-child(6) { grid-column: 1 / -1; }
+  td.locked, tr:has(input[data-column="name"]:disabled) td::before { display: none; }
+  tr:has(input[data-column="name"]:disabled) { padding: 2px 6px; }
+  .status-icon { top: auto; bottom: 22px; transform: translateY(50%); }
+  .row-badge { margin: 4px 0 0; }
+  .input-cell:has(.row-badge) .status-icon { bottom: auto; top: 42px; transform: translateY(-50%); }
+}
+@media (max-width: 359px) { tbody tr { grid-template-columns: 1fr; } }
+/* the answer does not run under its check mark; the "Mastered" badge does not move the check mark */
+input.valid, input.invalid { padding-right: 28px; }
+@media (min-width: 769px) {
+  table { table-layout: fixed; }
+  th:first-child { width: 21%; }
+  .row-badge { margin: 3px 0 0; }
+  .input-cell:has(.row-badge) .status-icon { top: 19px; }
 }
 </style>
 <script src="/101Labs/shared/bios101-sync.js" data-work="cellRowChallenge"></script>
@@ -686,7 +713,7 @@ input[type="text"] { padding: 5px 9px; }
             <table id="cell-table">
                 <caption>Cell Row Challenge</caption>
                 <div class="table-instructions">
-                    Test your knowledge of eukaryotic cells from Lab 2. Enter the exact cell name to unlock each row, then fill in the details from memory. <strong>Cell names must follow the sequence as seen in the lab manual starting with Onion and ending with Neutrophil.</strong>
+                    Test your knowledge of eukaryotic cells from Lab 2. Enter the exact cell name to unlock each row, then fill in the details from memory. <strong>Cell names must follow the sequence as seen in the lab manual starting with Onion and ending with Amoeba.</strong>
                 </div>
                 <thead>
                     <tr>
