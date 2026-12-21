@@ -483,6 +483,17 @@
                 grid-template-columns: 1fr;
             }
         }
+
+        /* Animal vs Plant Cell Compare */
+        .compare-bar { display:flex; flex-wrap:wrap; align-items:center; gap:16px; background:var(--bg-secondary); padding:12px 16px; border-radius:6px; margin-bottom:12px; }
+        .compare-bar .score-display { margin:0; }
+        .compare-table td.struct { font-weight:bold; text-align:left; }
+        .compare-table td.yn { text-align:center; white-space:nowrap; }
+        .yn-btn { min-width:56px; padding:6px 10px; margin:0 3px; border:2px solid var(--cool-grey); background:var(--white); color:var(--near-black); border-radius:4px; font-weight:bold; cursor:pointer; }
+        .yn-btn:hover, .yn-btn:focus { border-color:var(--goldenrod); outline:2px solid var(--goldenrod); }
+        .yn-btn.right { background:#e6f4e7; border-color:var(--success-green); color:var(--success-green); }
+        .yn-btn.wrong { background:#fdeaea; border-color:var(--error-red); color:var(--error-red); }
+        .compare-table td.why { font-size:0.9em; color:var(--text-secondary); text-align:left; }
     </style>
 <style>
 .bios-nav {
@@ -628,7 +639,7 @@ input.valid, input.invalid { padding-right: 28px; }
   .input-cell:has(.row-badge) .status-icon { top: 19px; }
 }
 </style>
-<script src="/101Labs/shared/bios101-sync.js" data-work="cellRowChallenge"></script>
+<script src="/101Labs/shared/bios101-sync.js" data-work="cellRowChallenge cellCompareChallenge"></script>
 </head>
 <body>
 <nav class="bios-nav">
@@ -730,6 +741,30 @@ input.valid, input.invalid { padding-right: 28px; }
             </table>
         </div>
         
+
+        <div class="table-wrapper" id="compare-section">
+            <div class="compare-bar">
+                <div class="score-display" id="compare-score">Compare Score: 0 / 22</div>
+                <button class="btn" id="compare-save">Save Progress</button>
+                <button class="btn btn-secondary" id="compare-reset">Reset</button>
+            </div>
+            <table id="compare-table" class="compare-table">
+                <caption>Cell Structures/Organelles: Animal Cells vs. Plant Cells (Lab Manual pp. 100-101)</caption>
+                <div class="table-instructions">
+                    From the Lab 2 manual. For each structure, click <strong>Yes</strong> or <strong>No</strong> for animal cells and for plant cells. Green means correct; red means try the other answer. A hint appears when both are right.
+                </div>
+                <thead>
+                    <tr>
+                        <th scope="col">Cell structure / organelle</th>
+                        <th scope="col">Present in animal cells?</th>
+                        <th scope="col">Present in plant cells?</th>
+                        <th scope="col">Hint</th>
+                    </tr>
+                </thead>
+                <tbody id="compare-body"></tbody>
+            </table>
+        </div>
+
         <!-- Toast notification for audio fallback -->
         <div class="toast" id="toast" role="alert" aria-live="polite"></div>
         
@@ -1562,6 +1597,108 @@ input.valid, input.invalid { padding-right: 28px; }
         // Initialize the game when page loads
         document.addEventListener("DOMContentLoaded", initGame);
     </script>
+<script>
+(function () {
+    var KEY = "cellCompareChallenge";
+    // Answer key: [structure, animal, plant, hint]. Lab 2 manual pre-lab table, textbook pp. 100-101.
+    var ROWS = [
+        ["Plasma membrane", true, true, "Every cell is bounded by one."],
+        ["Cell wall", false, true, "Plants only: cellulose outside the membrane (you outlined it on the onion)."],
+        ["Central vacuole / tonoplast", false, true, "Plants only: the big water-filled vacuole and its membrane."],
+        ["Mitochondrion", true, true, "Both make ATP; plants have them too."],
+        ["Nucleus", true, true, "Both are eukaryotes."],
+        ["Chloroplast", false, true, "Plants only: the site of photosynthesis (Elodea, leaf cells)."],
+        ["Lysosome", true, false, "Animal cells; plants use their central vacuole for much of this digestion."],
+        ["Chromatin", true, true, "DNA with proteins, inside the nucleus of both."],
+        ["Pseudopodia", true, false, "Animal cells such as neutrophils (and the protist Amoeba) crawl with them; not plant cells."],
+        ["Cilia", true, false, "Animal cells such as trachea epithelium have them; plant cells do not."],
+        ["Ribosome", true, true, "Every cell makes protein."]
+    ];
+    var state = {};   // state[i] = {a: true|false|null, p: true|false|null}
+    var body = document.getElementById("compare-body");
+
+    function load() {
+        try { state = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { state = {}; }
+    }
+    function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
+
+    function build() {
+        body.innerHTML = "";
+        ROWS.forEach(function (r, i) {
+            var tr = document.createElement("tr");
+            tr.id = "cmp-row-" + i;
+            var th = document.createElement("td");
+            th.className = "struct";
+            th.textContent = r[0];
+            tr.appendChild(th);
+            ["a", "p"].forEach(function (who) {
+                var td = document.createElement("td");
+                td.className = "yn";
+                [true, false].forEach(function (val) {
+                    var b = document.createElement("button");
+                    b.type = "button";
+                    b.className = "yn-btn";
+                    b.textContent = val ? "Yes" : "No";
+                    b.setAttribute("aria-label", r[0] + " in " + (who === "a" ? "animal" : "plant") + " cells: " + (val ? "yes" : "no"));
+                    b.addEventListener("click", function () { pick(i, who, val); });
+                    b.dataset.who = who;
+                    b.dataset.val = String(val);
+                    td.appendChild(b);
+                });
+                tr.appendChild(td);
+            });
+            var why = document.createElement("td");
+            why.className = "why";
+            tr.appendChild(why);
+            body.appendChild(tr);
+        });
+    }
+
+    function pick(i, who, val) {
+        var cur = state[i] || {};
+        if (cur[who + "ok"]) return;               // already correct: locked in
+        var right = ROWS[i][who === "a" ? 1 : 2];
+        cur[who] = val;
+        cur[who + "ok"] = (val === right);
+        state[i] = cur;
+        save();
+        render();
+    }
+
+    function render() {
+        var score = 0;
+        ROWS.forEach(function (r, i) {
+            var tr = document.getElementById("cmp-row-" + i);
+            var cur = state[i] || {};
+            tr.querySelectorAll(".yn-btn").forEach(function (b) {
+                var who = b.dataset.who, val = (b.dataset.val === "true");
+                b.classList.remove("right", "wrong");
+                if (cur[who] === val) b.classList.add(cur[who + "ok"] ? "right" : "wrong");
+            });
+            if (cur.aok) score++;
+            if (cur.pok) score++;
+            tr.querySelector(".why").textContent = (cur.aok && cur.pok) ? r[3] : "";
+        });
+        document.getElementById("compare-score").textContent = "Compare Score: " + score + " / " + (ROWS.length * 2);
+        return score;
+    }
+
+    document.getElementById("compare-save").addEventListener("click", function () {
+        save();
+        if (typeof showToast === "function") showToast("Comparison progress saved.");
+    });
+    document.getElementById("compare-reset").addEventListener("click", function () {
+        if (!confirm("Reset the animal vs plant comparison?")) return;
+        state = {};
+        localStorage.removeItem(KEY);
+        render();
+    });
+
+    load();
+    build();
+    render();
+})();
+</script>
 <script src="/101Labs/shared/bios-nav.js"></script>
 </body>
 </html>
