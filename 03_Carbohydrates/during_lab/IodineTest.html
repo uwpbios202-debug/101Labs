@@ -17,6 +17,7 @@
 .result .swatch{width:56px;height:56px;border-radius:50%;border:2px solid rgba(0,0,0,.25);flex:none}
 .result p{margin:0}
 .ref{display:flex;align-items:center;gap:10px;margin:6px 0}
+.nm{flex:none;width:130px}.strip{display:block;height:28px;border-radius:14px;border:2px solid rgba(0,0,0,.25)}
 .ref .swatch{width:28px;height:28px;border-radius:50%;border:2px solid rgba(0,0,0,.25);flex:none}
 .warn{border-left:4px solid #b3261e;background:#fdeceb;padding:6px 10px;border-radius:6px;margin:8px 0 0}
 .tbl{overflow-x:auto}
@@ -57,7 +58,9 @@ var actualResults = {
     'French fries': 'Blue/Black',
     'Veggie straws': 'Blue/Black'
 };
-var COLOR = { 'Blue/Black': '#0b3d91', 'No change': '#FABA31' };
+// Positive = what students see in lab: any color from 380 to 480 nm wavelength (violet to blue), Stephen 12/20
+var SPECTRUM = 'linear-gradient(90deg, rgb(97,0,97), rgb(131,0,181) 20%, rgb(106,0,255) 40%, rgb(0,0,255) 60%, rgb(0,123,255) 80%, rgb(0,213,255))';
+var COLOR = { 'Blue/Black': SPECTRUM, 'No change': '#FABA31' };
 
 // Saved on the device and (signed in) to the account: lab3.iodine.v1
 // s = each sample {pred, locked, tested, exp}, n = Activity B boxes, log = results rows, at = step shown
@@ -95,8 +98,8 @@ steps.push({ id: 'reading', name: 'Reading', html: function () {
 } });
 steps.push({ id: 'ref', name: 'Quick Reference', html: function () {
     return card('Quick Reference',
-        '<div class="ref"><span class="swatch" style="background:' + COLOR['Blue/Black'] + '"></span><p><b>Positive for starch</b> = blue/black.</p></div>' +
-        '<div class="ref"><span class="swatch" style="background:' + COLOR['No change'] + '"></span><p><b>Negative (cellulose)</b> = no significant color change.</p></div>' +
+        '<div class="ref"><div class="nm"><span class="strip" style="background:' + COLOR['Blue/Black'] + '" role="img" aria-label="Colors from violet to blue"></span></div><p><b>Positive for starch</b> = blue/black.</p></div>' +
+        '<div class="ref"><div class="nm"><span class="strip" style="background:' + COLOR['No change'] + '" role="img" aria-label="No color change"></span></div><p><b>Negative (cellulose)</b> = no significant color change.</p></div>' +
         '<p class="warn"><strong>Safety:</strong> Handle iodine carefully; avoid contact with lenses/stage. Clean slides after use.</p>');
 } });
 steps.push({ id: 'setupA', name: 'Activity A: set up', html: function () {
