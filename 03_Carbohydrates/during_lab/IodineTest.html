@@ -112,15 +112,17 @@ samples.forEach(function (name, i) {
     var id = slugify(name);
     steps.push({ id: 's-' + id, name: name, sample: name, done: function () { return !!(saved.s[id] && saved.s[id].tested); }, html: function () {
         var st = saved.s[id] || {};
+        // In the order students do it: 1 predict, 2 explain, 3 lock, then test
         var h = '<p class="tiny">Sample ' + (i + 1) + ' of ' + samples.length + '</p>' +
-            '<label class="t" for="exp-' + id + '">Explain your prediction: Why do you think this sample will/won\'t react with iodine?</label>' +
-            '<textarea id="exp-' + id + '" data-exp="' + id + '" placeholder="Your reason (a short guess is fine)">' + esc(st.exp || '') + '</textarea>' +
-            '<p class="q">Your prediction:</p><div class="sample-pick" role="group" aria-label="Prediction for ' + esc(name) + '">';
+            '<p class="q">1. Your prediction:</p><div class="sample-pick" role="group" aria-label="Prediction for ' + esc(name) + '">';
         ['Blue/Black', 'No change'].forEach(function (v) {
             h += '<button type="button" data-pred="' + v + '" aria-pressed="' + (st.pred === v) + '"' + (st.locked ? ' disabled' : '') + '>' + v + '</button>';
         });
-        h += '</div><p class="msg bad" id="msg" role="status" aria-live="polite" hidden></p>';
-        if (!st.locked) h += '<div class="row"><button type="button" class="go" id="lock-' + id + '">Lock Prediction</button></div>';
+        h += '</div>' +
+            '<label class="t" for="exp-' + id + '">2. Explain your prediction: Why do you think this sample will/won\'t react with iodine?</label>' +
+            '<textarea id="exp-' + id + '" data-exp="' + id + '" placeholder="Your reason (a short guess is fine)">' + esc(st.exp || '') + '</textarea>' +
+            '<p class="msg bad" id="msg" role="status" aria-live="polite" hidden></p>';
+        if (!st.locked) h += '<div class="row"><button type="button" class="go" id="lock-' + id + '">3. Lock Prediction</button></div>';
         else if (!st.tested) h += '<p class="msg">Locked: <b>' + esc(st.pred) + '</b>. Now add iodine to the sample.</p><div class="row"><button type="button" class="go" id="test-' + id + '">Test with Iodine</button></div>';
         else {
             var obs = actualResults[name], match = st.pred === obs;
