@@ -17,6 +17,40 @@
   // Not on the bar (Stephen, 12/19): these open from the Train Track page and the Metric start page, next to their level.
   // While one is open, the bar lights up that level.
   var PAPER = '01_Science_of_Biology/prelab/OnPaper.html', TRACK = '01_Science_of_Biology/prelab/traintrack.html';
+  // The three lab sections and their bar colors. White text and the gold marks read clearly on each one.
+  var STAGE_COLOR = { pre: '#4B2E83', 'in': '#016836', post: '#00626E' }, GREEN = '#016836';
+  function STAGE_CSS() {
+    var n = 'nav.bios-nav', css = '';
+    Object.keys(STAGE_COLOR).forEach(function (k) {
+      var c = STAGE_COLOR[k], s = n + '.bios-' + k;
+      css += s + '{background:' + c + '!important}' + s + ' .bios-menus,' + s + ' .bios-nav-inner{background:transparent!important}' +
+        // the list under the bar on a phone: its title, step numbers and Pre/In/Post tabs take the section color too
+        s + ' .bios-ptitle{color:' + c + '}' + s + ' .bios-prow:not(.now) span{border-color:' + c + ';color:' + c + '}' +
+        n + ' .bios-ptabs a.st-' + k + '{border-color:' + c + ';color:' + c + '}' + n + ' .bios-ptabs a.st-' + k + '.now{background:' + c + ';color:#fff}';
+    });
+    return css;
+  }
+  // Which section a page is in, from its folder alone: used at once, so the bar has its color before
+  // shared/labs.json arrives. build() then sets the final answer from the lab's step lists.
+  function guessStage(path) {
+    var m = /^\/101Labs\/(\d\d_[^/]+)\/([^/]+)\//.exec(path);
+    if (!m || isMetric(path)) return null;
+    return { prelab: 'pre', microscpy: 'pre', during_lab: 'in', 'during-lab': 'in', postlab: 'post' }[m[2]] || null;
+  }
+  function paintStage(k) {
+    var nav = document.querySelector('nav.bios-nav'); if (!nav) return;
+    Object.keys(STAGE_COLOR).forEach(function (x) { nav.classList.toggle('bios-' + x, x === k); });
+    nav.setAttribute('data-stage', k || '');
+    // the phone's own browser bar follows, where the browser supports it
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (!meta && !k) return;
+    if (!meta) { meta = document.createElement('meta'); meta.name = 'theme-color'; meta.setAttribute('data-bios', ''); document.head.appendChild(meta); }
+    if (!meta.hasAttribute('data-was')) meta.setAttribute('data-was', meta.hasAttribute('data-bios') ? GREEN : meta.content);
+    meta.content = k ? STAGE_COLOR[k] : meta.getAttribute('data-was');
+  }
+  function isMetric(path) {
+    return path === BASE + PAPER || path.indexOf(BASE + 'metric/') === 0 || METRIC.some(function (x) { return x[2] && path === BASE + x[1].split('?')[0]; });
+  }
   function enc(p) { return p.split('/').map(encodeURIComponent).join('/'); }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
 
@@ -135,7 +169,11 @@
       N + ' .bios-prow i{flex:1 1 auto;font-style:normal}' + N + ' .bios-prow small{flex:0 0 auto;color:#54534A;font-size:12.5px}' + N + ' .bios-prow.top{background:#EFECE2;font-weight:600}' +
       N + '.bios-v-panel .bios-pager:not(:has(a,.off)) .bios-cur{flex:0 1 auto;padding:0 16px}' +
       N + ' .bios-prow.now{background:#fff8d6;font-weight:700}' + N + ' .bios-prow.now span{background:#FFD100;border-color:#FFD100;color:#1c2420}}' +
-    '@media print{' + N + '{display:none}}';
+    '@media print{' + N + '{display:none}}' +
+    // Each section of a lab has its own bar color (Stephen, 12/21): Pre-Lab purple, In-Lab green, Post-Lab teal.
+    // Gold stays on all three. The lab's own page, the home page and Metric Conversion stay green.
+    // !important: some pages paint .bios-nav / .bios-menus green themselves.
+    STAGE_CSS();
   document.head.appendChild(st);
   // phones: ‹ n/N Name ▾ › and a ☰ list. ?navv=off | lean | panel only to compare
   var BURGER = false, NAVV = 'menu'; try { NAVV = new URLSearchParams(location.search).get('navv') || sessionStorage.getItem('bios101.navv') || 'menu'; if (new URLSearchParams(location.search).get('navv')) sessionStorage.setItem('bios101.navv', NAVV); if (NAVV === 'off') NAVV = ''; } catch (e) { /* no storage: the default */ }
@@ -152,7 +190,7 @@
     var panel = document.createElement('div'); panel.className = 'bios-panel'; panel.id = pid;
     var rows = '';
     if (cfg.title) rows += '<div class="bios-ptitle">' + esc(cfg.title) + '</div>';
-    if (cfg.tabs) rows += '<div class="bios-ptabs">' + cfg.tabs.map(function (g) { return '<a class="' + (g.now ? 'now' : '') + '" href="' + g.href + '">' + esc(g.label) + '</a>'; }).join('') + '</div>';
+    if (cfg.tabs) rows += '<div class="bios-ptabs">' + cfg.tabs.map(function (g) { return '<a class="' + (g.st ? 'st-' + g.st + ' ' : '') + (g.now ? 'now' : '') + '" href="' + g.href + '">' + esc(g.label) + '</a>'; }).join('') + '</div>';
     rows += items.map(function (t, k) {
       return '<a class="bios-prow' + (t.now ? ' now' : '') + (t.top ? ' top' : '') + '" href="' + t.href + '"' + (t.now ? ' aria-current="page"' : '') + '>' + (kind === 'steps' ? '<span>' + (cfg.zero ? (k || '•') : k + 1) + '</span>' : '') + '<i>' + esc(t.label) + '</i>' + (t.sub ? '<small>' + esc(t.sub) + '</small>' : '') + '</a>';
     }).join('');
@@ -207,7 +245,8 @@
     labs.forEach(function (lab) { if (path.indexOf(BASE + lab.folder + '/') === 0) here = lab; });
     // "Start here" (student/index.html) is off the bar for now (Stephen, 12/17); the page itself stays
     // Metric Conversion: used in every lab
-    var onPaper = path === BASE + PAPER, onMetric = onPaper || path.indexOf(BASE + 'metric/') === 0 || METRIC.some(function (x) { return x[2] && path === BASE + x[1].split('?')[0]; });
+    var onPaper = path === BASE + PAPER, onMetric = isMetric(path);
+    if (!here || here.n === '0' || onMetric) paintStage(null);   // only a lab's Pre/In/Post pages get a section color
     if (onMetric) {
       // the Metric bar: ← BIOS101 (landing page) · Metric Conversion · its links, the page you are on in gold
       var nav = document.querySelector('nav.bios-nav'); if (nav) nav.classList.add('bios-metric');
@@ -266,6 +305,7 @@
         (stages[g[0]] || []).forEach(function (t) { if (!stepNow && hit(t)) { stepNow = t; stageNow = g; } });
       });
       if (!stageNow) STAGE.forEach(function (g) { if (!stageNow && g[3].some(function (d) { return path.indexOf(BASE + F + d) === 0; })) stageNow = g; });
+      paintStage(stageNow ? stageNow[0] : null);   // the bar takes the color of the section the gold Pre/In/Post button shows
       var span1 = weekSpan(here.week);
       menus.innerHTML = '<a class="bios-labname' + (onLanding ? ' now" aria-current="page' : '') + '" href="' + BASE + enc(F) + 'index.html" title="Lab ' + esc(here.n) + ': ' + esc(here.title) + '">' +
         '<b>Lab ' + esc(here.n) + '</b>' + (span1 ? '<small>' + esc(span1[2]) + '</small>' : '') + '</a>' +
@@ -289,7 +329,7 @@
           pagerPanel(nav3, menus, {
             kind: 'steps', idx: idx, count: steps.length,
             items: steps.map(function (t) { return { href: BASE + enc(t.href), label: t.label }; }),
-            tabs: STAGE.map(function (g) { var first = (stages[g[0]] || [])[0]; return { href: BASE + enc(first ? first.href : F + g[2]), label: g[1], now: g === stageNow }; }),
+            tabs: STAGE.map(function (g) { var first = (stages[g[0]] || [])[0]; return { href: BASE + enc(first ? first.href : F + g[2]), label: g[1], now: g === stageNow, st: g[0] }; }),
             fallback: stageNow[1]
           });
           if (BURGER) burgerPanel(nav3, menus, labs, here);
@@ -550,6 +590,8 @@
 
   function start() {
     ensureBar();
+    var gp = location.pathname; try { gp = decodeURIComponent(gp); } catch (e) { /* keep it */ }
+    paintStage(guessStage(gp));   // the section color at once, from the folder
     fullBleed();
     account();
     var home = document.querySelector('.bios-home');
