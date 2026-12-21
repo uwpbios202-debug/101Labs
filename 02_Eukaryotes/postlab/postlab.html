@@ -642,7 +642,7 @@ input.valid, input.invalid { padding-right: 28px; }
         <h1>Eukaryotic Cell Row Challenge</h1>
         
         <div class="controls-container">
-            <div class="score-display" id="score-display">Score: 0 / 50</div>
+            <div class="score-display" id="score-display">Score: 0 / 45</div>
             
             <div class="progress-container">
                 <div class="progress-bar">
@@ -681,7 +681,7 @@ input.valid, input.invalid { padding-right: 28px; }
             </div>
             <div class="rules-content" id="rules-content">
                 <ol class="rules-list">
-                    <li><strong>Follow the sequence:</strong> Complete rows in order from 1 to 10 as listed below.</li>
+                    <li><strong>Follow the sequence:</strong> Complete rows in order from 1 to 9 as listed below.</li>
                     <li><strong>Start each row</strong> by entering the exact "Cell Name" (spelling matters!).</li>
                     <li>Only after correct spelling will the rest of the row unlock for input.</li>
                     <li>Fill in each cell from memory with short, precise answers.</li>
@@ -696,7 +696,6 @@ input.valid, input.invalid { padding-right: 28px; }
                     <ol class="sequence-list">
                         <li>Onion</li>
                         <li>Carrot</li>
-                        <li>Elodea</li>
                         <li>Euglena</li>
                         <li>Sperm</li>
                         <li>Paramecium</li>
@@ -757,15 +756,7 @@ input.valid, input.invalid { padding-right: 28px; }
                 pigment: ["carotene", "orange"],
                 notes: [""]
             },
-            { // 3. Elodea
-                name: "Elodea",
-                domain: ["Eukarya/Plantae"],
-                organelle: ["chloroplast"],
-                movement: ["none"],
-                pigment: ["chlorophyll", "green"],
-                notes: [""]
-            },
-            { // 4. Euglena
+            { // 3. Euglena
                 name: "Euglena",
                 domain: ["Eukarya/Protista"],
                 organelle: ["chloroplast"],
@@ -773,7 +764,7 @@ input.valid, input.invalid { padding-right: 28px; }
                 pigment: ["chlorophyll", "green"],
                 notes: [""]
             },
-            { // 5. Sperm
+            { // 4. Sperm
                 name: "Sperm",
                 domain: ["Eukarya/Animalia"],
                 organelle: ["flagellum", "flagella"],
@@ -781,7 +772,7 @@ input.valid, input.invalid { padding-right: 28px; }
                 pigment: ["none", "clear"],
                 notes: [""]
             },
-            { // 6. Paramecium
+            { // 5. Paramecium
                 name: "Paramecium",
                 domain: ["Eukarya/Protista"],
                 organelle: ["contractile vacuole", "macronucleus"],
@@ -789,7 +780,7 @@ input.valid, input.invalid { padding-right: 28px; }
                 pigment: ["none", "clear"],
                 notes: [""]
             },
-            { // 7. Stentor
+            { // 6. Stentor
                 name: "Stentor",
                 domain: ["Eukarya/Protista"],
                 organelle: ["contractile vacuole", "macronucleus"],
@@ -797,7 +788,7 @@ input.valid, input.invalid { padding-right: 28px; }
                 pigment: ["none", "clear"],
                 notes: [""]
             },
-            { // 8. Ciliated Pseudostratified Columnar Epithelium
+            { // 7. Ciliated Pseudostratified Columnar Epithelium
                 name: "Ciliated Pseudostratified Columnar Epithelium",
                 domain: ["Eukarya/Animalia"],
                 organelle: ["cilia"],
@@ -805,7 +796,7 @@ input.valid, input.invalid { padding-right: 28px; }
                 pigment: ["none", "clear"],
                 notes: [""]
             },
-            { // 9. Neutrophil
+            { // 8. Neutrophil
                 name: "Neutrophil",
                 domain: ["Eukarya/Animalia"],
                 organelle: ["lobed nucleus"],
@@ -813,7 +804,7 @@ input.valid, input.invalid { padding-right: 28px; }
                 pigment: ["none", "clear"],
                 notes: [""]
             },
-            { // 10. Amoeba
+            { // 9. Amoeba
                 name: "Amoeba",
                 domain: ["Eukarya/Protista"],
                 organelle: ["contractile vacuole"],
@@ -826,7 +817,7 @@ input.valid, input.invalid { padding-right: 28px; }
         // Game state
         let gameState = {
             score: 0,
-            totalPossible: 50, // 10 rows * (name + 4 scored columns) = 10 * 5 = 50 (notes not scored)
+            totalPossible: 45, // 9 rows * (name + 4 scored columns) = 9 * 5 = 45 (notes not scored; Elodea row removed 12/21)
             mode: "one-word", // or "multi-word"
             audioEnabled: false,
             rows: [],
@@ -1505,7 +1496,8 @@ input.valid, input.invalid { padding-right: 28px; }
                 mode: gameState.mode,
                 audioEnabled: gameState.audioEnabled,
                 rows: gameState.rows,
-                currentRow: gameState.currentRow
+                currentRow: gameState.currentRow,
+                cells: cellData.map(c => c.name)
             };
             
             localStorage.setItem("cellRowChallenge", JSON.stringify(stateToSave));
@@ -1522,8 +1514,15 @@ input.valid, input.invalid { padding-right: 28px; }
                     gameState.score = savedState.score || 0;
                     gameState.mode = savedState.mode || "one-word";
                     gameState.audioEnabled = savedState.audioEnabled || false;
-                    gameState.rows = savedState.rows || [];
+                    gameState.rows = Array.isArray(savedState.rows) ? savedState.rows : [];
                     gameState.currentRow = savedState.currentRow || 0;
+                    // Saved before 12/21: 10 rows with Elodea third. Drop that row so every later answer stays on its own cell.
+                    if (!Array.isArray(savedState.cells) && gameState.rows.length > 2) {
+                        gameState.rows.splice(2, 1);
+                        if (gameState.currentRow > 2) gameState.currentRow--;
+                    }
+                    gameState.rows.length = Math.min(gameState.rows.length, cellData.length);
+                    gameState.currentRow = Math.min(gameState.currentRow, cellData.length - 1);
                     
                     // Update UI based on loaded state
                     modeToggle.checked = gameState.mode === "multi-word";
@@ -1542,7 +1541,7 @@ input.valid, input.invalid { padding-right: 28px; }
             // Reset game state
             gameState = {
                 score: 0,
-                totalPossible: 50,
+                totalPossible: 45,
                 mode: "one-word",
                 audioEnabled: false,
                 rows: [],

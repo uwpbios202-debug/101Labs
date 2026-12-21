@@ -223,6 +223,16 @@ main .mic { margin: 0; border-width: 1.5px; border-radius: 22px; }
 .save-controls button.clear[data-sure] { color: #fff; background: #b00020; border-radius: 22px; padding: 6px 14px; text-decoration: none; font-weight: 600; }
 button:focus-visible, .choices label:has(input:focus-visible), input[type="text"]:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 @media (max-width: 600px) { main { padding: 0 8px; } header.title-line { padding: 8px 8px 0; } header.title-line h1 { font-size: 1.4rem; } header.title-line .intro { order: 3; flex-basis: 100%; } .q-count { margin-left: auto; } main .card { padding: 10px 12px; } }
+/* No empty sides on a computer (Stephen 12/21, "WE hate white space!"): the question card on the left, Back / Next and the save links in a slim column on the right. Phones: unchanged. */
+@media (min-width: 1000px) {
+  header.title-line, main { max-width: 1180px; }
+  main.one-q { display: grid; grid-template-columns: minmax(0, 1fr) 270px; column-gap: 14px; grid-template-rows: auto 1fr; align-items: start; }
+  main.one-q > * { grid-column: 1 / -1; }
+  main.one-q > .cols { grid-column: 1; grid-row: 1 / span 2; }
+  main.one-q > .q-nav { grid-column: 2; grid-row: 1; margin: 0; }
+  main.one-q > .footer { grid-column: 2; grid-row: 2; flex-direction: column; align-items: stretch; text-align: left; border-top: 1px solid var(--line); margin-top: 8px; }
+  main.one-q > .footer > * { order: 0; }
+}
 </style>
 </head>
 <body>
@@ -625,8 +635,8 @@ button:focus-visible, .choices label:has(input:focus-visible), input[type="text"
     function textVal(id){ return (document.getElementById(id).value || '').trim().toLowerCase(); }
 
     // === Allowed sets ===
-    const freshwaterSet = new Set(['paramecium','stentor','vorticella','euglena','amoeba']);
-    const ciliatedSet = new Set(['paramecium','stentor','vorticella']);
+    const freshwaterSet = new Set(['paramecium','stentor','euglena','amoeba']);
+    const ciliatedSet = new Set(['paramecium','stentor']);
 
     // === Close spelling counts (Stephen 12/20) ===
     function lev(a, b){
@@ -684,13 +694,13 @@ button:focus-visible, .choices label:has(input:focus-visible), input[type="text"
       const namesOk = found.size >= 2;
       const ok = a && b && a.value === 'hypotonic' && b.value === 'enter' && namesOk;
       setFeedback(f,
-        'Correct: Freshwater is hypotonic; water enters the cell. Examples include Paramecium, Stentor, Vorticella, Euglena, Amoeba.',
-        'Review: Environment = hypotonic; water enters. For examples, use two freshwater protists you studied (e.g., Paramecium, Stentor, Vorticella, Euglena, Amoeba).',
+        'Correct: Freshwater is hypotonic; water enters the cell. Examples include Paramecium, Stentor, Euglena, Amoeba.',
+        'Review: Environment = hypotonic; water enters. For examples, use two freshwater protists you studied (e.g., Paramecium, Stentor, Euglena, Amoeba).',
         ok);
     }
     function showQ1(){
       setFeedback(document.getElementById('q1-feedback'),
-        'Answer: Hypotonic; water enters the cell. Two examples: Paramecium and Stentor (others: Vorticella, Euglena, Amoeba).', '', true);
+        'Answer: Hypotonic; water enters the cell. Two examples: Paramecium and Stentor (others: Euglena, Amoeba).', '', true);
     }
 
     // === Q2 ===
@@ -735,12 +745,12 @@ button:focus-visible, .choices label:has(input:focus-visible), input[type="text"
       const cOk = !!fuzzy(c, ciliatedSet);
       const ok = a && b && a.value === 'same' && b.value === 'mucus' && cOk;
       setFeedback(f,
-        'Correct: Cilia have the same internal 9+2 microtubule arrangement in protists and animal epithelia; in the trachea they move mucus upward. Example ciliated protists: Paramecium, Stentor, Vorticella.',
+        'Correct: Cilia have the same internal 9+2 microtubule arrangement in protists and animal epithelia; in the trachea they move mucus upward. Example ciliated protists: Paramecium, Stentor.',
         'Revise: Internal structure = same; tracheal cilia move mucus; and name a ciliated protist you observed.', ok);
     }
     function showQ4(){
       setFeedback(document.getElementById('q4-feedback'),
-        'Answer: Same internal 9+2 structure; move mucus upward. Example: Paramecium (also Stentor, Vorticella).', '', true);
+        'Answer: Same internal 9+2 structure; move mucus upward. Example: Paramecium (also Stentor).', '', true);
     }
 
     // === Q5 ===
