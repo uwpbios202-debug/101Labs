@@ -289,6 +289,19 @@
             }
         }
     </style>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab5.ditki.v1"></script>
+<style>
+/* 12/20: one phase on the screen at a time */
+.phase-card:not(.active) { display: none; }
+.backrow { margin-top: 1rem; }
+.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
+.compare figure { margin: 0; }
+.compare img { width: 100%; height: auto; border: 2px solid #ccc; border-radius: 8px; background: #fff; }
+.compare figcaption { font-weight: 700; text-align: center; }
+@media (max-width: 600px) { .compare { grid-template-columns: 1fr; } }
+.ditki-msg { margin: 8px 0 0; font-weight: 600; }
+.ditki-msg:empty { display: none; }
+</style>
 </head>
 <body>
     <header>
@@ -381,6 +394,7 @@ Example:
 - Cholesterol: between phospholipids for fluidity
 - Integral proteins: spanning membrane
 ..."></textarea>
+            <div class="backrow"><button type="button" class="secondary" onclick="startPhase(1)">← Back to Phase 1</button></div>
         </div>
         
         <!-- Phase 3: Compare and Analyze -->
@@ -393,6 +407,7 @@ Example:
             </div>
             
             <p><strong>Critical Step:</strong> Compare your drawing with the original. Be honest about what you missed!</p>
+            <div class="compare"><figure><img id="snapMine" alt="Your drawing from Phase 2"><figcaption>Your drawing</figcaption></figure><figure><img src="phospholipid.jpg" alt="Phospholipid Bilayer Reference"><figcaption>The original</figcaption></figure></div>
             
             <h3>Self-Assessment Questions:</h3>
             <div class="checklist">
@@ -432,6 +447,7 @@ Example:
 - Did I forget the relationship to other structures?"></textarea>
             
             <button onclick="startPhase(4)" class="secondary" style="margin-top: 1rem;">Continue to Re-study →</button>
+            <div class="backrow"><button type="button" class="secondary" onclick="startPhase(2)">← Back to Phase 2</button></div>
         </div>
         
         <!-- Phase 4: Targeted Re-study -->
@@ -444,6 +460,7 @@ Example:
             </div>
             
             <p><strong>Focus:</strong> Study ONLY what you missed. Understand the structure-function relationship.</p>
+            <img src="phospholipid.jpg" alt="Phospholipid Bilayer Reference" class="reference-image">
             
             <div class="high-yield">
                 <h3>Quick Reference Guide:</h3>
@@ -472,6 +489,7 @@ Use your textbook (pp. 74-75, 98, 126-129) to understand:
 - Clinical relevance"></textarea>
             
             <button onclick="startPhase(5)" class="secondary" style="margin-top: 1rem;">Ready to Redraw →</button>
+            <div class="backrow"><button type="button" class="secondary" onclick="startPhase(3)">← Back to Phase 3</button></div>
         </div>
         
         <!-- Phase 5: Redraw -->
@@ -520,10 +538,22 @@ Use your textbook (pp. 74-75, 98, 126-129) to understand:
             </div>
             
             <button onclick="resetTool()" style="margin-top: 1rem;">🔄 Start New DITKI Session</button>
+            <p class="ditki-msg" id="resetMsg" role="status" aria-live="polite"></p>
+            <div class="backrow"><button type="button" class="secondary" onclick="startPhase(4)">← Back to Phase 4</button></div>
         </div>
     </div>
     
     <script>
+        // Saved on the device and (signed in) to the account: lab5.ditki.v1 = phase shown, typed notes (t), checkboxes (c). Drawings are not saved.
+        let ditki = {};
+        try { ditki = JSON.parse(localStorage.getItem('lab5.ditki.v1')) || {}; } catch (e) { ditki = {}; }
+        ditki.t = ditki.t || {}; ditki.c = ditki.c || {};
+        function ditkiSave() { try { localStorage.setItem('lab5.ditki.v1', JSON.stringify(ditki)); } catch (e) {} }
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('textarea.notes-area[id]').forEach(function (t) { if (ditki.t[t.id]) t.value = ditki.t[t.id]; t.addEventListener('input', function () { ditki.t[t.id] = t.value; ditkiSave(); }); });
+            document.querySelectorAll('.phase-card input[type=checkbox][id]').forEach(function (c) { c.checked = !!ditki.c[c.id]; c.addEventListener('change', function () { ditki.c[c.id] = c.checked; ditkiSave(); }); });
+            if (ditki.phase > 1 && ditki.phase <= 5) { document.querySelectorAll('.phase-card').forEach(function (p) { p.classList.remove('active'); }); document.getElementById('phase' + ditki.phase).classList.add('active'); if (ditki.phase === 3) document.getElementById('snapMine').src = canvas.toDataURL(); }
+        });
         // Canvas setup
         const canvas = document.getElementById('drawingCanvas');
         const ctx = canvas.getContext('2d');
@@ -654,7 +684,9 @@ Use your textbook (pp. 74-75, 98, 126-129) to understand:
                 card.classList.remove('active');
             });
             document.getElementById('phase' + phaseNum).classList.add('active');
-            document.getElementById('phase' + phaseNum).scrollIntoView({ behavior: 'smooth' });
+            window.scrollTo(0, 0);
+            if (phaseNum === 3) document.getElementById('snapMine').src = canvas.toDataURL();
+            ditki.phase = phaseNum; ditkiSave();
             
             if (phaseNum === 2) {
                 startTimer();
@@ -681,7 +713,13 @@ Use your textbook (pp. 74-75, 98, 126-129) to understand:
                 `Time: ${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
         }
         
+        let resetArmed = null;
         function resetTool() {
+            // first tap asks on the page, a second tap within 5 seconds erases
+            const m = document.getElementById('resetMsg');
+            if (!resetArmed) { m.textContent = 'This erases your drawings, notes and checks. Tap again to start over.'; resetArmed = setTimeout(function () { resetArmed = null; m.textContent = ''; }, 5000); return; }
+            clearTimeout(resetArmed); resetArmed = null; m.textContent = '';
+            ditki = { phase: 1, t: {}, c: {} }; ditkiSave();
             clearCanvas();
             clearCanvas2();
             document.getElementById('labels').value = '';

@@ -3,6 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Adipose Tissue Lab | Energy Storage & Structure</title>
 
     <style>
@@ -65,11 +66,15 @@
             margin-top: 1rem;
         }
     </style>
+<link rel="stylesheet" href="/101Labs/shared/hub-steps.css?v=3">
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab5.adipose.v1"></script>
+<style>.hs-opt [data-steps] { max-width: 900px; margin: 0 auto; } @media (max-width: 600px) { body { padding: 8px !important; margin: 0 !important; } h1 { font-size: 1.35rem !important; margin: 6px 0 !important; } .section { padding: 12px !important; margin: 8px 0 !important; } .section h2 { font-size: 1.15rem !important; } } textarea { font-size: 16px; } canvas { max-width: 100%; touch-action: none; }</style>
 </head>
 
 <body>
 
     <h1>Adipose Tissue Lab: Structure, Function & Energy Storage</h1>
+    <div data-steps=".section">
 
     <!-- ========================= -->
     <!-- 1. LAB PURPOSE -->
@@ -286,6 +291,8 @@
         <textarea placeholder="Answer from memory. This is how learning sticks."></textarea>
     </div>
 
+    </div>
+
     <script>
         /* Toggle explanations */
         function toggle(id) {
@@ -301,6 +308,9 @@
         canvas.addEventListener("mousedown", () => drawing = true);
         canvas.addEventListener("mouseup", () => drawing = false);
         canvas.addEventListener("mousemove", draw);
+        canvas.addEventListener("pointerdown", e => { if (e.pointerType !== "mouse") drawing = true; });
+        canvas.addEventListener("pointerup", e => { if (e.pointerType !== "mouse") drawing = false; });
+        canvas.addEventListener("pointermove", e => { if (e.pointerType !== "mouse" && drawing) { const r = canvas.getBoundingClientRect(); draw({ offsetX: (e.clientX - r.left) * canvas.width / r.width, offsetY: (e.clientY - r.top) * canvas.height / r.height }); } });
 
         function draw(e) {
             if (!drawing) return;
@@ -315,6 +325,14 @@
         }
     </script>
 
+<script>
+/* 12/20: typed answers and checks save as they change (lab5.adipose.v1, follows the student when signed in) */
+(function(){var K='lab5.adipose.v1',d={};try{d=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
+var els=[].slice.call(document.querySelectorAll('[data-steps] textarea, [data-steps] input[type=text], [data-steps] input[type=checkbox]'));
+els.forEach(function(el,i){var k='f'+i;if(k in d){if(el.type==='checkbox')el.checked=!!d[k];else el.value=d[k]}
+el.addEventListener(el.type==='checkbox'?'change':'input',function(){d[k]=el.type==='checkbox'?el.checked:el.value;d.at=Date.now();try{localStorage.setItem(K,JSON.stringify(d))}catch(e){}})})})();
+</script>
+<script src="/101Labs/shared/hub-steps.js?v=3"></script>
 <script src="/101Labs/shared/bios-nav.js"></script>
 </body>
 
