@@ -506,6 +506,29 @@
         }
     </style>
 <link rel="stylesheet" href="/101Labs/shared/coming-soon.css">
+<link rel="stylesheet" href="/101Labs/shared/hub-steps.css?v=3">
+<style>
+/* 12/20: one step at a time; taller table boxes on a phone */
+.plus-input { min-height: 44px; font-size: 16px; }
+.chart-btn, .check-answer { min-height: 44px; }
+#dataMsg { margin: 10px 0 0; padding: 8px 12px; border-radius: 8px; background: #e9f4ee; font-weight: 600; text-align: center; }
+#dataMsg:empty { display: none; }
+footer { display: none; }   /* only template text ("UWP Style Guidelines", 2023) */
+@media (max-width: 600px) {
+  header { padding: 8px 0 !important; }
+  .logo-icon, header .header-content > div:last-child { display: none !important; }
+  .logo-text h1 { font-size: 1.3rem !important; margin: 0 !important; }
+  .logo-text p { font-size: .85rem !important; margin: 0 !important; }
+  .container { padding-left: 8px !important; padding-right: 8px !important; }
+  .section { padding: 12px !important; margin-bottom: 8px !important; }
+  .hs-top { margin-top: 8px; }
+  .data-collection { padding: 8px !important; }
+  .data-table { min-width: 0 !important; width: 100% !important; table-layout: fixed; }
+  .data-table th, .data-table td { padding: 4px 2px !important; font-size: .78rem !important; }
+  .data-table th small { display: block; font-size: .7rem; }
+  .plus-input { width: 100% !important; max-width: 56px; padding: 4px !important; }
+}
+</style>
 </head>
 
 <body>
@@ -522,16 +545,15 @@
             </div>
             <div style="text-align: right;">
                 <div style="font-size: 1.1rem; margin-bottom: 5px;">Biology Laboratory</div>
-                <div style="opacity: 0.9;">UWP Style Guide Compliant</div>
             </div>
         </div>
     </header>
 
     <div class="container">
-        <div class="experiment-container">
+        <div class="experiment-container" data-steps=".hs-step">
             <div class="main-content">
                 <!-- Introduction Section -->
-                <section class="section">
+                <section class="section hs-step">
                     <h2><i class="fas fa-flask"></i> Experiment Overview</h2>
 
                     <div class="theory-box">
@@ -565,7 +587,7 @@
 
                     <div class="procedure-steps">
 
-                        <div class="step">
+                        <div class="step hs-step">
 
                             <strong>1. Prepare Your Temperature Water Baths:</strong>
                             <p>Gather three medium beakers and set up the following baths:</p>
@@ -579,7 +601,7 @@
                             </ul>
                         </div>
 
-                        <div class="step">
+                        <div class="step hs-step">
                             <strong>2. Label and Prepare Your Test Tubes:</strong>
                             <p>Locate 6 test tubes. Label three "1, 2, 3" and three "E" (for enzyme).</p>
                             <ul>
@@ -589,13 +611,13 @@
                             </ul>
                         </div>
 
-                        <div class="step">
+                        <div class="step hs-step">
                             <strong>3. Add Enzyme to Enzyme Tubes:</strong>
                             <p>Using a separate graduated cylinder, add <strong>2 mL lipase enzyme solution</strong> to
                                 each "E" tube. Verify you have three enzyme tubes containing lipase.</p>
                         </div>
 
-                        <div class="step">
+                        <div class="step hs-step">
                             <strong>4. Equilibrate Tubes in Temperature Baths:</strong>
 
                             <p>Place the tubes in their designated baths for <strong>10 minutes</strong> to reach the
@@ -629,7 +651,7 @@
                             </table>
                         </div>
 
-                        <div class="step">
+                        <div class="step hs-step">
                             <strong>5. Start the Reaction (Time 0):</strong>
                             <p>For each water bath:</p>
                             <ul>
@@ -640,7 +662,7 @@
                             </ul>
                         </div>
 
-                        <div class="step">
+                        <div class="step hs-step">
                             <strong>6. Record Color Change (30 Mins):</strong>
                             <p>Every 5 minutes, briefly remove tubes to evaluate yellowing (fatty acid production).
                                 Record in Table 4-1.</p>
@@ -650,7 +672,7 @@
                             </ul>
                         </div>
 
-                        <div class="step">
+                        <div class="step hs-step">
                             <strong>7. Complete Data Table & Interpret:</strong>
                             <p>After 30 minutes, review your "+" scores to determine:</p>
                             <ul>
@@ -660,7 +682,7 @@
                             </ul>
                         </div>
 
-                        <div class="step">
+                        <div class="step hs-step">
                             <strong>8. Clean Up:</strong>
                             Dispose of solutions as directed, rinse glassware thoroughly, and return equipment neatly to
                             the station.
@@ -670,7 +692,7 @@
                 </section>
 
                 <!-- Data Collection Section -->
-                <section class="section">
+                <section class="section hs-step">
                     <h2><i class="fas fa-clipboard-list"></i> Data Collection</h2>
 
                     <div class="data-collection">
@@ -709,11 +731,12 @@
                                 <i class="fas fa-save"></i> Save Data
                             </button>
                         </div>
+                        <p id="dataMsg" role="status" aria-live="polite"></p>
                     </div>
                 </section>
 
                 <!-- Data Analysis & Graphing -->
-                <section class="section">
+                <section class="section hs-step">
                     <h2><i class="fas fa-chart-line"></i> Data Analysis</h2>
 
                     <div class="graph-container">
@@ -749,7 +772,7 @@
                 <section class="section">
                     <h2><i class="fas fa-question-circle"></i> Analysis Questions</h2>
 
-                    <div class="question-box">
+                    <div class="question-box hs-step">
                         <div class="question">1. Which water bath temperature is closest to where lipase normally
                             functions in the human body?</div>
                         <select class="answer-input" id="q1">
@@ -762,14 +785,14 @@
                         <div class="feedback" id="feedback1"></div>
                     </div>
 
-                    <div class="question-box">
+                    <div class="question-box hs-step">
                         <div class="question">2. What is the specific substrate for lipase?</div>
                         <input type="text" class="answer-input" id="q2" placeholder="Enter substrate name">
                         <button class="check-answer" onclick="checkAnswer(2)">Check Answer</button>
                         <div class="feedback" id="feedback2"></div>
                     </div>
 
-                    <div class="question-box">
+                    <div class="question-box hs-step">
                         <div class="question">3. The faster the pH changes, the ______ active the enzyme is.</div>
                         <select class="answer-input" id="q3">
                             <option value="">Select an option</option>
@@ -780,7 +803,7 @@
                         <div class="feedback" id="feedback3"></div>
                     </div>
 
-                    <div class="question-box">
+                    <div class="question-box hs-step">
                         <div class="question">5. Compare the results from ice bath (0°C) to boiling water bath (100°C).
                             Was lipase denatured at 100°C? At 0°C?</div>
                         <textarea class="answer-input" id="q5" rows="4"
@@ -789,7 +812,7 @@
                         <div class="feedback" id="feedback5"></div>
                     </div>
 
-                    <div class="question-box">
+                    <div class="question-box hs-step">
                         <div class="question">6. Based on your results, what is the optimum temperature for lipase
                             activity?</div>
                         <input type="text" class="answer-input" id="q6" placeholder="Enter temperature">
@@ -808,7 +831,7 @@
 
             <!-- Sidebar - UPDATED WITH CLICKABLE CARDS -->
             <div class="sidebar">
-                <div class="sidebar-section">
+                <div class="sidebar-section hs-step">
                     <h3><i class="fas fa-key"></i> Key Concepts (Click for Details)</h3>
                     <div class="concept-grid">
                         <div class="concept-card" onclick="showSimpleModal('enzyme')">
@@ -844,7 +867,7 @@
                     </div>
                 </div>
 
-                <div class="sidebar-section">
+                <div class="sidebar-section hs-step">
                     <h3><i class="fas fa-chart-bar"></i> Graph Interpretation</h3>
                     <p><strong>Steeper slope</strong> = Faster reaction rate</p>
                     <p><strong>Higher plateau</strong> = More complete hydrolysis</p>
@@ -862,7 +885,7 @@
                     </div>
                 </div>
 
-                <div class="sidebar-section">
+                <div class="sidebar-section hs-step">
                     <h3><i class="fas fa-flask"></i> Experimental Variables</h3>
                     <p><strong>Independent:</strong> Temperature (0°C, 21°C, 100°C)</p>
                     <p><strong>Dependent:</strong> Enzyme activity (color change rate)</p>
@@ -893,8 +916,6 @@
             </div>
             <h3>Lipase Enzyme Laboratory</h3>
             <p>Interactive experiment following UWP Style Guidelines</p>
-            <p style="margin-top: 15px; opacity: 0.8;">Primary Color: #002F6C | Secondary Color: #BA0C2F | Accent:
-                #006C45</p>
             <p style="opacity: 0.7; margin-top: 10px;">© 2023 Biology Department | Data Analysis & Graphing Enabled</p>
         </div>
     </footer>
@@ -959,6 +980,7 @@
                 if (value > 12) this.value = 12;
 
                 experimentData[key][idx] = parseInt(this.value) || 0;
+                persistData();   // every number is saved as it is typed
             });
 
             cell.appendChild(input);
@@ -977,12 +999,16 @@
             plotLineGraph();
 
             // Show notification
-            alert("Sample data loaded! This represents expected experimental results. You can modify the values in the table.");
+            persistData();
+            dataMsg("Sample data loaded! This represents expected experimental results. You can modify the values in the table.");
         }
 
         // Clear all data
         function clearData() {
-            if (confirm("Are you sure you want to clear all data?")) {
+            // first tap asks on the page, a second tap within 5 seconds clears
+            if (!clearArmed) { clearArmed = setTimeout(function () { clearArmed = null; dataMsg(""); }, 5000); dataMsg("Are you sure you want to clear all data? Tap Clear Data again."); return; }
+            clearTimeout(clearArmed); clearArmed = null;
+            {
                 experimentData.temp100 = [0, 0, 0, 0, 0, 0, 0];
                 experimentData.temp0 = [0, 0, 0, 0, 0, 0, 0];
                 experimentData.temp21 = [0, 0, 0, 0, 0, 0, 0];
@@ -995,13 +1021,18 @@
                 }
 
                 document.getElementById('rateCalculation').style.display = 'none';
+                persistData();
+                dataMsg('Data cleared.');
             }
         }
 
+        let clearArmed = null;
+        function dataMsg(t) { const m = document.getElementById('dataMsg'); if (m) m.textContent = t; }
+        function persistData() { try { localStorage.setItem('lipaseExperimentData', JSON.stringify(experimentData)); } catch (e) {} }
         // Save data locally
         function saveData() {
-            localStorage.setItem('lipaseExperimentData', JSON.stringify(experimentData));
-            alert('Data saved to browser storage!');
+            persistData();
+            dataMsg('Data saved. It also saves by itself as you type.');
         }
 
         // Load saved data
@@ -1430,6 +1461,7 @@
             plotLineGraph();
         };
     </script>
+<script src="/101Labs/shared/hub-steps.js?v=3"></script>
 <script src="/101Labs/shared/bios-nav.js"></script>
 </body>
 
