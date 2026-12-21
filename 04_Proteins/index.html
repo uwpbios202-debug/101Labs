@@ -31,7 +31,7 @@
         .star { width: 28px; height: 30px; border: 0; background: none; color: #6b6b6b; font-size: 1.2rem; line-height: 1; cursor: pointer; }
         .star.on { color: #b36b00; }
         :focus-visible { outline: 3px solid #b36b00; outline-offset: 1px; }
-        @media (pointer: coarse) { .btn { min-height: 44px; } .star { width: 44px; height: 44px; } .sure { width: 237px; } .part a { padding: 10px 0; margin-top: 0; margin-bottom: 0; } }
+        @media (pointer: coarse) { .btn { min-height: 44px; } .star { width: 44px; height: 44px; } .sure { width: 237px; } .part a { padding: 12px 0; margin-top: 0; margin-bottom: 0; min-width: 44px; text-align: center; } .goal label { min-height: 44px; } .goal-check { width: 24px; height: 24px; } }
         @media (max-width: 768px) {
             thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
             table, tbody, tr, td, tbody th { display: block; width: 100%; }
@@ -220,8 +220,12 @@
             const t = checkboxes.find(cb => !cb.checked);
             if (t) { t.scrollIntoView({ behavior: 'smooth', block: 'center' }); t.focus({ preventScroll: true }); }
         });
-        document.getElementById('resetBtn').addEventListener('click', () => {
-            if (!confirm('Reset all checkmarks and stars on this page?')) return;
+        // Reset asks on the button itself (no pop-up box): the first tap arms it for 5 seconds, a second tap resets
+        let resetArmed = null;
+        document.getElementById('resetBtn').addEventListener('click', e => {
+            const b = e.currentTarget;
+            if (!resetArmed) { b.textContent = 'Tap again to reset all'; resetArmed = setTimeout(() => { resetArmed = null; b.textContent = 'Reset all'; }, 5000); return; }
+            clearTimeout(resetArmed); resetArmed = null; b.textContent = 'Reset all';
             saved = {};
             try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* storage is off */ }
             show();
