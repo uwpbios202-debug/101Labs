@@ -103,8 +103,98 @@
     '@media (max-width:420px){' + N + '.bios-inlab .bios-nav-inner{padding:0 6px}' + N + '.bios-inlab .bios-home{margin-right:2px;font-size:14px}' + N + '.bios-inlab .bios-menus{gap:3px}' +
       N + ' .bios-stage{padding:0 9px;font-size:13px}' + N + ' .bios-labname{padding:0 4px;margin-right:0}' + N + ' .bios-labname b{font-size:14px}' + N + ' .bios-steps{margin-left:3px;padding-left:4px}}' +
     '@media (max-width:360px){' + N + '.bios-inlab .bios-home{font-size:13px}' + N + ' .bios-stage{padding:0 7px;font-size:12.5px}}' +
+    // 44 px tap area around the slim stage pills (all variants)
+    N + ' .bios-chip{position:relative}' + N + ' .bios-chip::before{content:"";position:absolute;left:-2px;right:-2px;top:-5px;bottom:-5px}' +
+    N + ' .bios-stage{position:relative}' + N + ' .bios-stage::before{content:"";position:absolute;left:-2px;right:-2px;top:-5px;bottom:-5px}' +
+    // ---- variants for comparing on the preview: ?navv=lean | ?navv=panel (kept for the tab) ----
+    N + ' .bios-pager,' + N + ' .bios-panel{display:none}' +
+    // lean: phones drop the lab name, tighter stages, the current step is brought fully into view
+    '@media (max-width:480px){' + N + '.bios-v-lean .bios-labname{display:none}' + N + '.bios-v-lean .bios-stage{padding:0 8px}' + N + '.bios-v-lean .bios-menus{gap:1px}}' +
+    // panel: up to 760 px the pills and the step row give way to  ‹  9 Name ▾  ›  and a list under the bar
+    '@media (max-width:360px){' + N + '.bios-v-panel .bios-labname{display:none}}' +
+    '@media (max-width:760px){' + N + '.bios-v-panel.bios-weeks:not(.bios-inlab) .bios-wk,' + N + '.bios-v-panel.bios-weeks:not(.bios-inlab) .bios-link,' + N + '.bios-v-panel.bios-metric .bios-chip,' + N + '.bios-v-panel.bios-metric .bios-sec,' + N + '.bios-v-panel .bios-stage,' + N + '.bios-v-panel .bios-steps{display:none}' +
+      N + '.bios-v-panel .bios-pager{display:flex;align-items:center;flex:1 1 auto;min-width:0;gap:0}' +
+      N + ' .bios-pager a,' + N + ' .bios-pager .off{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:40px;min-height:44px;color:#fff;font-size:22px;text-decoration:none}' +
+      N + ' .bios-pager .off{opacity:.35}' +
+      N + ' .bios-cur{flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:0 8px;border:1px solid rgba(255,255,255,.5);border-radius:22px;background:none;color:#fff;font:inherit;font-weight:600;white-space:nowrap;cursor:pointer}' +
+      N + ' .bios-cur b{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 4px;border-radius:11px;background:#FFD100;color:#1c2420;font-size:12.5px}' +
+      N + ' .bios-cur em{font-style:normal;overflow:hidden;text-overflow:ellipsis}' +
+      N + ' .bios-cur::after{content:"";flex:0 0 auto;width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg)}' +
+      N + ' .bios-cur[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}' +
+      N + '.bios-v-panel .bios-panel.open{display:block;position:absolute;left:0;right:0;top:100%;max-height:calc(100vh - 56px);overflow:auto;background:#fff;color:#1c2420;border-bottom:3px solid #FFD100;box-shadow:0 8px 20px rgba(0,0,0,.25);z-index:1002}' +
+      N + ' .bios-ptabs{display:flex;gap:6px;padding:8px 10px;background:#EFECE2}' +
+      N + ' .bios-ptabs a{flex:1;display:flex;align-items:center;justify-content:center;min-height:44px;border:1px solid #016836;border-radius:22px;color:#016836;font-weight:600;text-decoration:none}' +
+      N + ' .bios-ptabs a.now{background:#016836;color:#fff}' +
+      N + ' .bios-prow{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 14px;border-bottom:1px solid #e2e8f0;color:#1c2420;text-decoration:none;font-size:15px}' +
+      N + ' .bios-prow span{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;border:1.5px solid #016836;color:#016836;font-size:13px;font-weight:700}' +
+      N + ' .bios-cur.burger{flex:0 0 auto;width:44px;padding:0;border:0;font-size:22px;justify-content:center}' + N + ' .bios-cur.burger::after{display:none}' +
+      N + '.bios-v-panel .bios-pager:has(.burger){flex:0 0 44px;min-width:44px}' +
+      '}@media (max-width:420px){' + N + '.bios-v-panel:has(.burger) .bios-home{display:none}}@media (max-width:760px){' +
+      N + '.bios-v-panel .bios-pager{flex:0 1 auto}' + N + '.bios-v-panel .bios-pager:first-of-type{flex:1 1 auto}' +
+      N + ' .bios-ptitle{padding:10px 14px 4px;font-weight:700;color:#016836}' +
+      N + ' .bios-prow i{flex:1 1 auto;font-style:normal}' + N + ' .bios-prow small{flex:0 0 auto;color:#54534A;font-size:12.5px}' + N + ' .bios-prow.top{background:#EFECE2;font-weight:600}' +
+      N + '.bios-v-panel .bios-pager:not(:has(a,.off)) .bios-cur{flex:0 1 auto;padding:0 16px}' +
+      N + ' .bios-prow.now{background:#fff8d6;font-weight:700}' + N + ' .bios-prow.now span{background:#FFD100;border-color:#FFD100;color:#1c2420}}' +
     '@media print{' + N + '{display:none}}';
   document.head.appendChild(st);
+  // phones: ‹ n/N Name ▾ › and a ☰ list. ?navv=off | lean | panel only to compare
+  var BURGER = false, NAVV = 'menu'; try { NAVV = new URLSearchParams(location.search).get('navv') || sessionStorage.getItem('bios101.navv') || 'menu'; if (new URLSearchParams(location.search).get('navv')) sessionStorage.setItem('bios101.navv', NAVV); if (NAVV === 'off') NAVV = ''; } catch (e) { /* no storage: the default */ }
+  if (NAVV === 'menu') { NAVV = 'panel'; BURGER = true; }
+
+  // Phones and narrow windows (panel variant): a row that cannot fit becomes  ‹ [n/N Name ▾] ›  and a list under the bar.
+  // cfg: kind 'steps' (arrows + n/N) or 'menu' (just a button), items [{href,label,sub,now}], idx, count, tabs [{href,label,now}], title, button
+  function pagerPanel(nav, host, cfg) {
+    var items = cfg.items, kind = cfg.kind;
+    var pg = document.createElement('div'); pg.className = 'bios-pager';
+    var cb = document.createElement('button'); cb.type = 'button'; cb.className = 'bios-cur'; cb.setAttribute('aria-expanded', 'false'); var pid = 'biosPanel' + (cfg.burger ? 'Menu' : ''); cb.setAttribute('aria-controls', pid);
+    var pv = document.createElement('a'), nx = document.createElement('a');
+    pv.textContent = '‹'; nx.textContent = '›';
+    var panel = document.createElement('div'); panel.className = 'bios-panel'; panel.id = pid;
+    var rows = '';
+    if (cfg.title) rows += '<div class="bios-ptitle">' + esc(cfg.title) + '</div>';
+    if (cfg.tabs) rows += '<div class="bios-ptabs">' + cfg.tabs.map(function (g) { return '<a class="' + (g.now ? 'now' : '') + '" href="' + g.href + '">' + esc(g.label) + '</a>'; }).join('') + '</div>';
+    rows += items.map(function (t, k) {
+      return '<a class="bios-prow' + (t.now ? ' now' : '') + (t.top ? ' top' : '') + '" href="' + t.href + '"' + (t.now ? ' aria-current="page"' : '') + '>' + (kind === 'steps' ? '<span>' + (cfg.zero ? (k || '•') : k + 1) + '</span>' : '') + '<i>' + esc(t.label) + '</i>' + (t.sub ? '<small>' + esc(t.sub) + '</small>' : '') + '</a>';
+    }).join('');
+    panel.innerHTML = rows;
+    function set(idx) {
+      var cur = items[idx], p = items[idx - 1], n = items[idx + 1];
+      if (kind === 'steps') {
+        if (cfg.zero && idx === 0) cb.innerHTML = '<em>' + esc(cfg.none || cur.label) + '</em>'; else
+        cb.innerHTML = '<b>' + (idx > 0 || (idx === 0 && !cfg.zero) ? (cfg.zero ? idx : idx + 1) + '/' + cfg.count : esc(cfg.fallback || '')) + '</b><em>' + (idx >= 0 ? esc(cur.label) : esc(cfg.none || 'Steps')) + '</em>';
+        cb.setAttribute('aria-label', (idx > 0 || (idx === 0 && !cfg.zero) ? 'Step ' + (cfg.zero ? idx : idx + 1) + ' of ' + cfg.count + ': ' + cur.label : (idx === 0 ? cur.label : (cfg.fallback || '') + ' steps')) + '. Open the list of steps');
+        [[pv, p, '‹', 'Previous step'], [nx, n, '›', 'Next step']].forEach(function (x) {
+          if (x[1]) { x[0].className = ''; x[0].setAttribute('href', x[1].href); x[0].setAttribute('aria-label', x[3] + ': ' + x[1].label); x[0].removeAttribute('aria-hidden'); }
+          else { x[0].className = 'off'; x[0].removeAttribute('href'); x[0].setAttribute('aria-hidden', 'true'); x[0].removeAttribute('aria-label'); }
+        });
+        Array.prototype.forEach.call(panel.querySelectorAll('.bios-prow'), function (r, k) { r.classList.toggle('now', k === idx); if (k === idx) r.setAttribute('aria-current', 'page'); else r.removeAttribute('aria-current'); });
+      } else {
+        if (cfg.burger) { cb.classList.add('burger'); cb.innerHTML = '<span aria-hidden="true">☰</span>'; cb.setAttribute('aria-label', 'Menu: labs, Metric Conversion, home'); } else { cb.innerHTML = '<em>' + esc(cfg.button) + '</em>'; cb.setAttribute('aria-label', cfg.button + '. Open the list'); }
+      }
+    }
+    set(cfg.idx);
+    if (kind === 'steps') { pg.appendChild(pv); pg.appendChild(cb); pg.appendChild(nx); } else pg.appendChild(cb);
+    host.appendChild(pg); nav.appendChild(panel);
+    var shut = function () { panel.classList.remove('open'); cb.setAttribute('aria-expanded', 'false'); };
+    cb.addEventListener('click', function (e) {
+      Array.prototype.forEach.call(nav.querySelectorAll('.bios-panel.open'), function (x) { if (x !== panel) { x.classList.remove('open'); var bb = nav.querySelector('[aria-controls="' + x.id + '"]'); if (bb) bb.setAttribute('aria-expanded', 'false'); } });
+      var o = panel.classList.toggle('open'); cb.setAttribute('aria-expanded', o ? 'true' : 'false');
+      if (o) { var c = panel.querySelector('.bios-prow.now'); if (c) panel.scrollTop = Math.max(0, c.offsetTop - 120); }
+    });
+    document.addEventListener('click', function (e) { if (!panel.contains(e.target) && !cb.contains(e.target)) shut(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && panel.classList.contains('open')) { shut(); cb.focus(); } });
+    nav._pp = { set: set };
+  }
+
+  function burgerPanel(nav, host, labs, here) {
+    var li = [{ href: BASE + 'index.html', label: 'BIOS101 home', top: true }, { href: BASE + 'metric/index.html', label: 'Metric Conversion', top: true }];
+    labs.forEach(function (lab) {
+      if (lab.n === '0') return;
+      var sp = weekSpan(lab.week);
+      li.push({ href: BASE + enc(lab.folder) + '/index.html', label: 'Lab ' + lab.n + ' · ' + lab.title, sub: sp ? sp[2] : '', now: lab === here });
+    });
+    pagerPanel(nav, host, { kind: 'menu', burger: true, idx: -1, items: li, title: 'Go to' });
+  }
 
   function build(labs) {
     var menus = document.getElementById('biosMenus');
@@ -137,6 +227,13 @@
         var now = isNow(x);
         return '<a class="bios-chip' + (now ? ' now" aria-current="' + (onPaper ? 'true' : 'page') : '') + '" href="' + BASE + x[1] + '" aria-label="' + esc(x[3]) + '">' + esc(x[3]).replace(/^(\d) · /, '$1<i> ·</i> ') + '</a>';
       }).join('');
+      if (NAVV === 'panel' || NAVV === 'lean') nav.classList.add('bios-v-' + NAVV);
+      if (NAVV === 'panel') {
+        var mi = METRIC.map(isNow).indexOf(true);
+        pagerPanel(nav, menus, { kind: 'steps', zero: true, idx: mi, count: METRIC.length - 1, fallback: 'Metric', title: 'Metric Conversion',
+          items: METRIC.map(function (x) { return { href: BASE + x[1], label: x[3].replace(/^\d+ · /, '') }; }) });
+        if (BURGER) burgerPanel(nav, menus, labs, here);
+      }
       fitRow();
       // changing the level on the page moves the gold button too (Train Track and On paper)
       if (onPaper || path === BASE + TRACK) document.addEventListener('click', function (e) {
@@ -147,6 +244,7 @@
           a.classList.toggle('now', on);
           if (on) a.setAttribute('aria-current', onPaper ? 'true' : 'page'); else a.removeAttribute('aria-current');
         });
+        if (nav._pp) nav._pp.set(METRIC.map(isNow).indexOf(true));
         fitRow();
       });
       return;
@@ -185,6 +283,26 @@
           return '<a class="bios-step' + (now ? ' now" aria-current="page' : '') + '" href="' + BASE + enc(t.href) + '" title="' + esc(t.label) + '" aria-label="Step ' + (k + 1) + ': ' + esc(t.label) + '"><span>' + (k + 1) + '</span><em>' + esc(t.label) + '</em></a>';
         }).join('');
         menus.appendChild(sub);
+        if (nav3 && (NAVV === 'panel' || NAVV === 'lean')) nav3.classList.add('bios-v-' + NAVV);
+        if (nav3 && NAVV === 'panel') {
+          var idx = steps.indexOf(stepNow);
+          pagerPanel(nav3, menus, {
+            kind: 'steps', idx: idx, count: steps.length,
+            items: steps.map(function (t) { return { href: BASE + enc(t.href), label: t.label }; }),
+            tabs: STAGE.map(function (g) { var first = (stages[g[0]] || [])[0]; return { href: BASE + enc(first ? first.href : F + g[2]), label: g[1], now: g === stageNow }; }),
+            fallback: stageNow[1]
+          });
+          if (BURGER) burgerPanel(nav3, menus, labs, here);
+        }
+      } else if (nav3 && NAVV === 'panel') {
+        // no step list here (Labs 4-10, a lab's front page): the arrows go Pre-Lab > In-Lab > Post-Lab
+        nav3.classList.add('bios-v-panel');
+        var shown = STAGE.filter(function (g) { return stages[g[0]] || (here.links || []).some(function (k) { return k === { pre: 'prelab', 'in': 'during_lab', post: 'postlab' }[g[0]] || (typeof k !== 'string' && k.label === g[1]); }); });
+        if (shown.length) pagerPanel(nav3, menus, {
+          kind: 'steps', zero: true, idx: shown.indexOf(stageNow) + 1, count: shown.length, none: 'Pre · In · Post', title: 'Lab ' + here.n + ' · ' + here.title,
+          items: [{ href: BASE + enc(F) + 'index.html', label: 'Lab ' + here.n + ' page' }].concat(shown.map(function (g) { var first = (stages[g[0]] || [])[0]; return { href: BASE + enc(first ? first.href : F + g[2]), label: g[1] }; }))
+        });
+        if (BURGER) burgerPanel(nav3, menus, labs, here);
       }
       // The page's own "← Back to Dashboard · Week N" (or "· topic | topic") strip repeats this bar: hide it.
       // Only a strip of a back button and a short label; a header with a title or controls stays.
@@ -213,6 +331,16 @@
       a.innerHTML = '<b>Lab ' + esc(lab.n) + '</b>' + (span ? '<small>' + esc(span[2]) + '</small>' : '');
       menus.appendChild(a);
     });
+    if (nav2 && (NAVV === 'panel' || NAVV === 'lean')) nav2.classList.add('bios-v-' + NAVV);
+    if (nav2 && NAVV === 'panel') {
+      var li = [{ href: BASE + 'metric/index.html', label: 'Metric Conversion', top: true }];
+      labs.forEach(function (lab) {
+        if (lab.n === '0') return;
+        var sp = weekSpan(lab.week);
+        li.push({ href: BASE + enc(lab.folder) + '/index.html', label: 'Lab ' + lab.n + ' · ' + lab.title, sub: sp ? sp[2] : '', now: lab === here });
+      });
+      if (BURGER) burgerPanel(nav2, menus, labs, here); else pagerPanel(nav2, menus, { kind: 'menu', idx: -1, items: li, button: here ? 'Lab ' + here.n : 'Labs' });
+    }
     fitRow();
   }
   // "2027-02-08" -> [Monday, Sunday, "Feb 8–12"] (Monday to Friday)
@@ -273,7 +401,8 @@
     if (row.classList.contains('bios-steps') && row.scrollWidth > row.clientWidth + 1) row.classList.add('nums');   // numbers only, the current step keeps its name
     if (row.scrollWidth > row.clientWidth + 1) nav.classList.remove(FIT[4]);   // it swipes anyway: full names
     var cur = row.querySelector('[aria-current], .here') || row.querySelector('.now');
-    if (cur) { var a = cur.getBoundingClientRect(), b = row.getBoundingClientRect(); row.scrollLeft += a.left - b.left - (b.width - a.width) / 2; }
+    if (cur) { var a = cur.getBoundingClientRect(), b = row.getBoundingClientRect(); row.scrollLeft += a.left - b.left - (b.width - a.width) / 2;
+      a = cur.getBoundingClientRect(); if (a.right > b.right - 12 || a.left < b.left) row.scrollLeft += a.left - b.left - 12; }   // never half cut off
     if (fitted !== row) { fitted = row; row.addEventListener('scroll', edges, { passive: true }); }
     edges();
   }
