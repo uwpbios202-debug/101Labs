@@ -1,832 +1,270 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Iodine Tests: Starch vs Cellulose & Starch Localization</title>
-    <style>
-        :root {
-            --parkside-green: #016836;
-            --parkside-black: #212721;
-            --parkside-dk-green: #00502f;
-            --goldenrod: #FABA31;
-            --white-birch: #EFECE2;
-            --cool-grey: #DBD9D6;
-            --warm-grey: #54534A;
-
-            --bg: #f7fafc;
-            --text: #1a202c;
-            --muted: #4a5568;
-            --border: #e2e8f0;
-            --accent: var(--parkside-green);
-            --warn: #b83280;
-            --ok: #2f855a;
-        }
-
-        /* Navigation Bar Styles */
-        .bios-nav {
-            position: sticky;
-            top: 0;
-            z-index: 1000;
-            background: var(--parkside-green);
-            border-bottom: 2px solid var(--goldenrod);
-        }
-
-        .bios-nav-inner {
-            max-width: 1400px;
-            margin: 0 auto;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 4px 8px;
-        }
-
-        .bios-home {
-            color: white;
-            font-weight: 700;
-            text-decoration: none;
-            letter-spacing: .5px;
-        }
-
-        .bios-toggle {
-            display: none;
-            background: none;
-            border: none;
-            color: white;
-            font-size: 1.2rem;
-            cursor: pointer;
-        }
-
-        .bios-menus {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .bios-menu {
-            position: relative;
-        }
-
-        .bios-trigger {
-            background: none;
-            border: none;
-            color: white;
-            font-weight: 600;
-            cursor: pointer;
-            padding: 2px 4px;
-        }
-
-        .bios-trigger.active {
-            border-bottom: 2px solid var(--goldenrod);
-        }
-
-        .bios-dropdown {
-            display: none;
-            position: absolute;
-            top: 100%;
-            left: 0;
-            background: white;
-            border: 1px solid #ccc;
-            min-width: 160px;
-            z-index: 1001;
-        }
-
-        .bios-dropdown a {
-            display: block;
-            padding: 6px 10px;
-            color: var(--parkside-black);
-            text-decoration: none;
-        }
-
-        .bios-dropdown a:hover {
-            background: var(--white-birch);
-        }
-
-        .bios-menu:hover .bios-dropdown,
-        .bios-menu:focus-within .bios-dropdown {
-            display: block;
-        }
-
-        @media (max-width: 768px) {
-            .bios-toggle {
-                display: block;
-            }
-
-            .bios-menus {
-                display: none;
-                flex-direction: column;
-                background: var(--parkside-green);
-                width: 100%;
-            }
-
-            .bios-menus.open {
-                display: flex;
-            }
-
-            .bios-dropdown {
-                position: static;
-                border: none;
-            }
-        }
-
-        html,
-        body {
-            background: var(--bg);
-            color: var(--text);
-            font: 16px/1.55 system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
-            margin: 0;
-        }
-
-        a.skip {
-            position: absolute;
-            left: -9999px;
-            top: auto;
-            width: 1px;
-            height: 1px;
-            overflow: hidden;
-        }
-
-        a.skip:focus {
-            position: static;
-            width: auto;
-            height: auto;
-            padding: .5rem .75rem;
-            background: #fff;
-            border: 2px solid var(--accent);
-        }
-
-        header {
-            padding: 1.25rem;
-            border-bottom: 2px solid var(--goldenrod);
-            background: #fff;
-        }
-
-        header h1 {
-            margin: .25rem 0 .5rem;
-            font-size: 1.75rem;
-            color: var(--parkside-green);
-        }
-
-        header p {
-            margin: 0;
-            color: var(--muted)
-        }
-
-        main {
-            max-width: 1000px;
-            margin: 0 auto;
-            padding: 1rem;
-        }
-
-        section {
-            background: #fff;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 1rem 1.25rem;
-            margin: 1rem 0;
-        }
-
-        .card {
-            background: #fff;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 1rem;
-            margin: .75rem 0;
-        }
-
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 1rem;
-        }
-
-        .sample-card {
-            background: var(--white-birch);
-            border: 2px solid var(--cool-grey);
-            border-radius: 10px;
-            padding: 1rem;
-            transition: all 0.3s ease;
-        }
-
-        .sample-card.locked {
-            border-color: var(--goldenrod);
-            background: #fff;
-        }
-
-        .sample-card.tested {
-            border-color: var(--parkside-green);
-        }
-
-        .sample-name {
-            font-size: 1.1rem;
-            font-weight: 600;
-            color: var(--parkside-black);
-            margin-bottom: 0.75rem;
-        }
-
-        .prediction-status {
-            display: inline-block;
-            font-size: .825rem;
-            padding: .3rem .6rem;
-            border-radius: 999px;
-            font-weight: 600;
-            margin-left: .5rem;
-        }
-
-        .status-pending {
-            background: var(--cool-grey);
-            color: var(--parkside-black);
-        }
-
-        .status-locked {
-            background: var(--goldenrod);
-            color: var(--parkside-black);
-        }
-
-        .status-tested {
-            background: var(--parkside-green);
-            color: white;
-        }
-
-        .controls {
-            display: flex;
-            flex-direction: column;
-            gap: .5rem;
-            margin-top: .5rem
-        }
-
-        .prediction-row {
-            display: flex;
-            gap: 1rem;
-            align-items: center;
-        }
-
-        .button-row {
-            display: flex;
-            gap: .5rem;
-            align-items: center;
-            margin-top: .5rem;
-        }
-
-        .swatch {
-            width: 60px;
-            height: 32px;
-            border: 2px solid var(--border);
-            border-radius: 6px;
-            background: var(--cool-grey);
-            display: inline-block;
-            transition: all 0.3s ease;
-        }
-
-        .result-positive {
-            color: var(--accent);
-            font-weight: 600
-        }
-
-        .result-negative {
-            color: var(--muted);
-            font-weight: 600
-        }
-
-        .tip {
-            background: #f0fff4;
-            border: 1px solid #c6f6d5;
-            padding: .75rem;
-            border-radius: 8px;
-        }
-
-        .warn {
-            background: #fff5f7;
-            border: 1px solid #fed7e2;
-            padding: .75rem;
-            border-radius: 8px;
-        }
-
-        h2 {
-            font-size: 1.35rem;
-            color: var(--parkside-green);
-        }
-
-        h3 {
-            font-size: 1.1rem;
-            margin: .25rem 0 .5rem;
-            color: var(--parkside-black);
-        }
-
-        label {
-            display: inline-flex;
-            align-items: center;
-            gap: .25rem;
-            cursor: pointer;
-        }
-
-        textarea,
-        input[type="text"] {
-            width: 100%;
-            min-height: 60px;
-            padding: .5rem;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            font: inherit
-        }
-
-        button {
-            appearance: none;
-            background: var(--parkside-green);
-            color: #fff;
-            border: none;
-            border-radius: 8px;
-            padding: .5rem .75rem;
-            cursor: pointer;
-            font-weight: 600;
-            transition: background 0.2s;
-        }
-
-        button:hover:not(:disabled) {
-            background: var(--parkside-dk-green);
-        }
-
-        button:disabled {
-            background: var(--cool-grey);
-            cursor: not-allowed;
-        }
-
-        button.secondary {
-            background: var(--parkside-black);
-        }
-
-        button.secondary:hover {
-            background: var(--warm-grey);
-        }
-
-        button.lock-btn {
-            background: var(--goldenrod);
-            color: var(--parkside-black);
-        }
-
-        button.lock-btn:hover {
-            background: #e8a720;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        th,
-        td {
-            border: 1px solid var(--border);
-            padding: .5rem;
-            text-align: left
-        }
-
-        th {
-            background: var(--white-birch);
-            color: var(--parkside-green);
-            font-weight: 600;
-        }
-
-        aside {
-            max-width: 1000px;
-            margin: 0 auto;
-            padding: 0 1rem 1rem
-        }
-
-        footer {
-            max-width: 1000px;
-            margin: 0 auto;
-            padding: 1rem;
-            color: var(--muted)
-        }
-
-        .sr-only {
-            position: absolute;
-            width: 1px;
-            height: 1px;
-            padding: 0;
-            margin: -1px;
-            overflow: hidden;
-            clip: rect(0, 0, 0, 0);
-            white-space: nowrap;
-            border: 0
-        }
-
-        @media print {
-
-            header,
-            .controls button,
-            .tip,
-            .warn,
-            a.skip,
-            .bios-nav {
-                display: none
-            }
-
-            section,
-            aside,
-            footer {
-                border: none
-            }
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Iodine Tests: Starch vs Cellulose & Starch Localization</title>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab3.iodine.v1"></script>
+<link rel="stylesheet" href="../../02_Eukaryotes/prelab/mastery.css?v=3">
+<link rel="stylesheet" href="../../02_Eukaryotes/during-lab/bench.css?v=1">
+<style>
+/* Iodine Test: one step on the screen at a time (same look as the Lab 2 bench pages) */
+.sample-pick{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 2px}
+.sample-pick button{flex:1 1 140px}
+.sample-pick button[aria-pressed="true"]{background:var(--g);color:#fff;border-color:var(--g)}
+.sample-pick button:disabled[aria-pressed="true"]{opacity:1}
+.result{display:flex;align-items:center;gap:12px;margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#f8fbf7;border:2px solid var(--line)}
+.result .swatch{width:56px;height:56px;border-radius:50%;border:2px solid rgba(0,0,0,.25);flex:none}
+.result p{margin:0}
+.ref{display:flex;align-items:center;gap:10px;margin:6px 0}
+.ref .swatch{width:28px;height:28px;border-radius:50%;border:2px solid rgba(0,0,0,.25);flex:none}
+.warn{border-left:4px solid #b3261e;background:#fdeceb;padding:6px 10px;border-radius:6px;margin:8px 0 0}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left}
+th{background:#e8f3ea;color:var(--g)}
+.timer{font-size:1.6rem;font-weight:800;font-variant-numeric:tabular-nums;color:var(--g);margin-left:6px}
+.card ol{margin:4px 0 8px 22px;padding:0}
+.card h3{margin:8px 0 2px;font-size:1rem;color:var(--g)}
+details.more p,details.more ul{margin:0 0 8px}
+#stepsList i{font-style:normal;color:#1f7a3d;margin-left:4px}
+@media (max-width:600px){th:nth-child(1),td:nth-child(1),th:nth-child(6),td:nth-child(6){display:none}}
+</style>
 </head>
-
 <body>
-    <nav class="bios-nav">
-        <div class="bios-nav-inner">
-            <a href="/101Labs/index.html" class="bios-home">BIOS101</a>
-            <button class="bios-toggle" aria-label="Toggle menu">☰</button>
-            <div class="bios-menus" id="biosMenus"></div>
-        </div>
-    </nav>
+<main id="content">
+<div class="top">
+<h1>Iodine Tests</h1>
+<p class="kick">Starch vs Cellulose &amp; Starch Localization · Lab 3 In-Lab</p>
+<details id="stepsMenu"><summary>All steps</summary><div id="stepsList"></div></details>
+</div>
+<div class="prog"><div class="lab"><span id="stepName"></span><span id="stepNum"></span></div><div class="bar"><i id="barFill"></i></div></div>
+<div id="stage"></div>
+<div class="nextrow"><button id="back" type="button">Back</button><button id="next" type="button" class="go">Next</button></div>
+</main>
+<script>
+(function () {
+'use strict';
+// Sample test data - no hints about answers
+var samples = ['Packing material (biodegradable)', 'Cotton', 'Rice', 'Cooked pasta', 'Popcorn', 'French fries', 'Veggie straws'];
+// Actual results (hidden until the student tests)
+var actualResults = {
+    'Packing material (biodegradable)': 'Blue/Black',
+    'Cotton': 'No change',
+    'Rice': 'Blue/Black',
+    'Cooked pasta': 'Blue/Black',
+    'Popcorn': 'Blue/Black',
+    'French fries': 'Blue/Black',
+    'Veggie straws': 'Blue/Black'
+};
+var COLOR = { 'Blue/Black': '#0b3d91', 'No change': '#FABA31' };
 
-    <a href="#content" class="skip">Skip to content</a>
-    <header role="banner">
-        <h1 id="title">Iodine Tests: Starch vs Cellulose & Starch Localization</h1>
-        <p>Hands-on guide to macroscopic and microscopic iodine tests with food and plant samples.</p>
-    </header>
-    <main id="content" role="main">
+// Saved on the device and (signed in) to the account: lab3.iodine.v1
+// s = each sample {pred, locked, tested, exp}, n = Activity B boxes, log = results rows, at = step shown
+var KEY = 'lab3.iodine.v1';
+var saved = {};
+try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { saved = {}; }
+saved.s = saved.s || {}; saved.n = saved.n || {}; saved.log = saved.log || [];
+function persist() { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {} }
 
-        <section aria-labelledby="goal-heading">
-            <h2 id="goal-heading">Goal</h2>
-            <p>To apply the concept of molecular geometry to macroscopic observations, students will use the iodine
-                test to differentiate between α-glucose polymers (starch found in rice, corn, and potatoes) and
-                β-glucose polymers (cellulose found in cotton). By testing everyday items, students will demonstrate
-                that:</p>
+function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function slugify(text) { return text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, ''); }
+function card(title, body) { return '<section class="card"><h2 id="nowLead" tabindex="-1">' + title + '</h2>' + body + '</section>'; }
+function box(k, label, ph) {
+    return '<label class="t" for="n_' + k + '">' + label + '</label><textarea id="n_' + k + '" data-save="' + k + '" placeholder="' + esc(ph) + '">' + esc(saved.n[k] || '') + '</textarea>';
+}
 
-            <h3>Structure Dictates Function:</h3>
-            <p>The "flipped" bond in cellulose creates a straight chain that cannot trap iodine (negative result),
-                whereas the coiled helix of amylose traps iodine (positive blue/black result).</p>
+// ---- The steps, one on the screen at a time ----
+var steps = [];
+steps.push({ id: 'goal', name: 'Goal', html: function () {
+    return card('Goal',
+        '<p>To apply the concept of molecular geometry to macroscopic observations, students will use the iodine test to differentiate between α-glucose polymers (starch found in rice, corn, and potatoes) and β-glucose polymers (cellulose found in cotton). By testing everyday items, students will demonstrate that:</p>' +
+        '<h3>Structure Dictates Function:</h3><p>The "flipped" bond in cellulose creates a straight chain that cannot trap iodine (negative result), whereas the coiled helix of amylose traps iodine (positive blue/black result).</p>' +
+        '<h3>Biological Context:</h3><p>Students will identify storage structures (amyloplasts in food) versus structural support (cell walls in cotton).</p>');
+} });
+steps.push({ id: 'reading', name: 'Reading', html: function () {
+    return card('Reading: From Amyloplasts to Cell Walls',
+        '<p>When you look at a glucose molecule, you aren\'t just looking at a source of fuel; you are looking at a masterpiece of spatial orientation. Glucose exists in two "anomeric" forms, α-glucose and β-glucose, distinguished solely by the direction of a single hydroxyl (-OH) group on the first carbon. In α-glucose, the OH group points "down," while in β-glucose, it points "up."</p>' +
+        '<p>This microscopic flip changes everything. When β-glucose monomers bond, they must flip upside down relative to one another to connect, creating an alternating up-down-up-down pattern that straightens the chain into cellulose—the straight, rigid "armor" of plant cell walls. However, when α-glucose monomers link, they form starch, which organizes into two distinct architectures:</p>' +
+        '<ul><li><strong>Amylose:</strong> A long, unbranched chain that coils into a tight, spring-like helix.</li><li><strong>Amylopectin:</strong> A sprawling, branched structure that allows for rapid energy release.</li></ul>' +
+        '<p>These starch molecules are packed away into specialized organelles called amyloplasts. Think of the amyloplast as the plant\'s "pantry"—a dense vault where glucose is converted into solid granules. When you perform the iodine test today, you are looking for a physical "fit." The iodine molecules slide into the hollow center of the amylose helix, creating the signature blue/purple-black color. You aren\'t just testing for glucose—you\'re testing for how it\'s arranged.</p>' +
+        '<details class="more"><summary>Critical Thinking Questions</summary>' +
+        '<p><strong>Spatial Reasoning:</strong> If the only difference between starch (soft/edible) and wood (hard/indigestible) is the "up" or "down" orientation of a single bond, what does this suggest about how enzymes "recognize" their targets?</p>' +
+        '<p><strong>The Iodine Puzzle:</strong> The iodine test requires a "coiled" shape to trap the liquid. Based on the reading, why would the straight, rigid chains of β-glucose (cellulose) likely fail to produce a blue/purple-black result?</p>' +
+        '<p><strong>Enzyme Efficiency:</strong> Amylopectin has many "ends" due to its branching, while amylose has only two. If an enzyme can only break down starch starting from the ends, which molecule can be converted back into energy the fastest?</p></details>');
+} });
+steps.push({ id: 'ref', name: 'Quick Reference', html: function () {
+    return card('Quick Reference',
+        '<div class="ref"><span class="swatch" style="background:' + COLOR['Blue/Black'] + '"></span><p><b>Positive for starch</b> = blue/black.</p></div>' +
+        '<div class="ref"><span class="swatch" style="background:' + COLOR['No change'] + '"></span><p><b>Negative (cellulose)</b> = no significant color change.</p></div>' +
+        '<p class="warn"><strong>Safety:</strong> Handle iodine carefully; avoid contact with lenses/stage. Clean slides after use.</p>');
+} });
+steps.push({ id: 'setupA', name: 'Activity A: set up', html: function () {
+    return card('Activity A — Macroscopic Iodine Test: set up',
+        '<ol><li>Get 3 slides per group</li><li>Set the slides on a piece of paper and label each end: Cotton, Packing Material, Rice, French Fries, Popcorn, Cooked Pasta, Veggie Straws</li><li>Place two items on each slide according to the labels</li></ol>' +
+        '<p class="q">Next: one sample at a time. <mark>Predict → Lock → Test</mark></p>' +
+        '<p class="tiny"><strong>Important:</strong> First make your prediction, then click "Lock Prediction" to commit. Only then can you test with iodine. This ensures your prediction is independent of the result!</p>');
+} });
+samples.forEach(function (name, i) {
+    var id = slugify(name);
+    steps.push({ id: 's-' + id, name: name, sample: name, done: function () { return !!(saved.s[id] && saved.s[id].tested); }, html: function () {
+        var st = saved.s[id] || {};
+        var h = '<p class="tiny">Sample ' + (i + 1) + ' of ' + samples.length + '</p>' +
+            '<label class="t" for="exp-' + id + '">Explain your prediction: Why do you think this sample will/won\'t react with iodine?</label>' +
+            '<textarea id="exp-' + id + '" data-exp="' + id + '" placeholder="Your reason (a short guess is fine)">' + esc(st.exp || '') + '</textarea>' +
+            '<p class="q">Your prediction:</p><div class="sample-pick" role="group" aria-label="Prediction for ' + esc(name) + '">';
+        ['Blue/Black', 'No change'].forEach(function (v) {
+            h += '<button type="button" data-pred="' + v + '" aria-pressed="' + (st.pred === v) + '"' + (st.locked ? ' disabled' : '') + '>' + v + '</button>';
+        });
+        h += '</div><p class="msg bad" id="msg" role="status" aria-live="polite" hidden></p>';
+        if (!st.locked) h += '<div class="row"><button type="button" class="go" id="lock-' + id + '">Lock Prediction</button></div>';
+        else if (!st.tested) h += '<p class="msg">Locked: <b>' + esc(st.pred) + '</b>. Now add iodine to the sample.</p><div class="row"><button type="button" class="go" id="test-' + id + '">Test with Iodine</button></div>';
+        else {
+            var obs = actualResults[name], match = st.pred === obs;
+            h += '<div class="result" id="result-' + id + '"><span class="swatch" id="swatch-' + id + '" style="background:' + COLOR[obs] + '"></span><p><b>Result: ' + obs + '.</b><br>You predicted ' + esc(st.pred) + '. ' + (match ? '<b>✓ Match</b>' : '<b>✗ Not a match</b>') + '</p></div>';
+        }
+        return card(esc(name), h);
+    } });
+});
+steps.push({ id: 'log', name: 'Results Log', html: function () {
+    var rows = saved.log.map(function (r, i) {
+        return '<tr><td>' + (i + 1) + '</td><td>' + esc(r.sample) + '</td><td>' + esc(r.predicted) + '</td><td>' + esc(r.observed) + '</td><td>' + (r.match ? '✓' : '✗') + '</td><td>' + esc(r.ts) + '</td></tr>';
+    }).join('');
+    var right = saved.log.filter(function (r) { return r.match; }).length;
+    return card('Results Log',
+        (saved.log.length ? '<p>' + right + ' of ' + saved.log.length + ' predictions matched.</p>' : '<p>No samples tested yet. Go back to test them.</p>') +
+        '<div class="tbl"><table><thead><tr><th scope="col">#</th><th scope="col">Sample</th><th scope="col">Predicted</th><th scope="col">Observed</th><th scope="col">Match?</th><th scope="col">Timestamp</th></tr></thead><tbody id="resultsBody">' + rows + '</tbody></table></div>' +
+        '<div class="row"><button type="button" id="exportCsv">Export results</button><button type="button" id="resetAll">Reset all</button></div><p class="msg bad" id="resetMsg" hidden></p>');
+} });
+steps.push({ id: 'b-before', name: 'Activity B: before iodine', done: function () { return !!saved.n.before; }, html: function () {
+    return card('Activity B — Microscopic Iodine Test: before iodine',
+        '<ol><li>Prepare a thin potato wet mount. Start at 4×, then 10×.</li><li><strong>Before iodine:</strong> find clear cells and identify <em>amyloplasts</em> and <em>cell walls</em>.</li></ol>' +
+        box('before', 'Label: cell wall; amyloplasts and note color', 'Observations (lighting, focus, locations of amyloplasts, wall outline)...'));
+} });
+steps.push({ id: 'b-after', name: 'Activity B: after iodine', done: function () { return !!saved.n.after; }, html: function () {
+    return card('Activity B: after iodine',
+        '<ol start="3"><li>Add one drop of iodine; observe for ~2 minutes.</li></ol>' +
+        '<div class="row" style="align-items:center"><button type="button" id="timerBtn">Start 2-minute timer</button><span class="timer" id="timer" aria-live="off"></span></div>' +
+        '<ol start="4"><li><strong>After iodine:</strong> record your results: What happened to the amyloplasts? What happened to the Cell walls? Why?</li></ol>' +
+        box('after', 'Label: amyloplasts, cell wall and note color change (if any)', 'Where did color appear? Which structures stayed clear?'));
+} });
+steps.push({ id: 'claim', name: 'Claim', done: function () { return !!saved.n.claim; }, html: function () {
+    return card('Claim – Evidence – Reasoning: 1. Claim', box('claim', 'Claim', 'Iodine binds to...'));
+} });
+steps.push({ id: 'evidence', name: 'Evidence', done: function () { return !!saved.n.evidence; }, html: function () {
+    return card('Claim – Evidence – Reasoning: 2. Evidence', box('evidence', 'Evidence', 'Describe structure and color.'));
+} });
+steps.push({ id: 'reasoning', name: 'Reasoning', done: function () { return !!saved.n.reasoning; }, html: function () {
+    return card('Claim – Evidence – Reasoning: 3. Reasoning', box('reasoning', 'Reasoning', 'Explain the structure of the polymers.'));
+} });
+steps.push({ id: 'reflect', name: 'Reflection', html: function () {
+    var left = steps.filter(function (s) { return s.done && !s.done(); }).map(function (s) { return s.name; });
+    return card('Reflection',
+        '<ol><li>How does the starch vs cellulose test connect to sunflower stem tissues?</li><li>Where is starch likely found in stems (cortex/pith parenchyma) and why?</li><li>Why do collenchyma and sclerenchyma not show starch staining?</li></ol>' +
+        (left.length ? '<p class="msg">Still open: ' + left.map(esc).join(', ') + '. Use <b>All steps</b> to go back.</p>' : '<p class="msg ok">Every step is done.</p>'));
+} });
 
-            <h3>Biological Context:</h3>
-            <p>Students will identify storage structures (amyloplasts in food) versus structural support (cell walls
-                in cotton).</p>
-        </section>
+// ---- Showing one step ----
+var stage = document.getElementById('stage'), back = document.getElementById('back'), next = document.getElementById('next');
+var at = Math.max(0, steps.map(function (s) { return s.id; }).indexOf(saved.at));
+var timerId = null, resetArmed = null;
 
-        <section aria-labelledby="bg-heading">
-            <h2 id="bg-heading">From Amyloplasts to Cell Walls: A Structural Analysis of Polysaccharides</h2>
-            <p>When you look at a glucose molecule, you aren't just looking at a source of fuel; you are looking at
-                a masterpiece of spatial orientation. Glucose exists in two "anomeric" forms, α-glucose and
-                β-glucose, distinguished solely by the direction of a single hydroxyl (-OH) group on the first
-                carbon. In α-glucose, the OH group points "down," while in β-glucose, it points "up."</p>
+function addLog(name, st) {
+    var obs = actualResults[name];
+    saved.log.push({ sample: name, predicted: st.pred, observed: obs, match: st.pred === obs, ts: new Date().toLocaleString() });
+}
+function menu() {
+    var list = document.getElementById('stepsList');
+    list.innerHTML = steps.map(function (s, i) {
+        return '<button type="button" data-go="' + i + '"' + (i === at ? ' aria-current="step"' : '') + '><b>' + (i + 1) + '</b> ' + esc(s.name) + (s.done && s.done() ? '<i>✓</i>' : '') + '</button>';
+    }).join('');
+}
+function show(i, focus) {
+    if (timerId) { clearInterval(timerId); timerId = null; }
+    if (resetArmed) { clearTimeout(resetArmed); resetArmed = null; }
+    at = Math.min(Math.max(i, 0), steps.length - 1);
+    saved.at = steps[at].id; persist();
+    var s = steps[at];
+    stage.innerHTML = s.html();
+    document.getElementById('stepName').textContent = s.name;
+    document.getElementById('stepNum').textContent = 'Step ' + (at + 1) + ' of ' + steps.length;
+    document.getElementById('barFill').style.width = Math.round((at + 1) / steps.length * 100) + '%';
+    back.disabled = at === 0;
+    next.hidden = at === steps.length - 1;
+    var st = s.sample && saved.s[slugify(s.sample)];
+    next.textContent = s.sample ? (at + 1 < steps.length && steps[at + 1].sample ? 'Next sample' : 'Next') : 'Next';
+    next.className = (!s.sample || (st && st.tested)) ? 'go' : '';
+    menu();
+    if (focus) { var h = document.getElementById('nowLead'); if (h) h.focus(); window.scrollTo(0, 0); }
+}
+function say(text) { var m = document.getElementById('msg'); if (m) { m.textContent = text; m.hidden = !text; } }
 
-            <p>This microscopic flip changes everything. When β-glucose monomers bond, they must flip upside down
-                relative to one another to connect, creating an alternating up-down-up-down pattern that straightens
-                the chain into cellulose—the straight, rigid "armor" of plant cell walls. However, when α-glucose
-                monomers link, they form starch, which organizes into two distinct architectures:</p>
+back.addEventListener('click', function () { show(at - 1, true); });
+next.addEventListener('click', function () { show(at + 1, true); });
+document.getElementById('stepsList').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-go]'); if (!b) return;
+    document.getElementById('stepsMenu').open = false;
+    show(+b.getAttribute('data-go'), true);
+});
 
-            <ul>
-                <li><strong>Amylose:</strong> A long, unbranched chain that coils into a tight, spring-like helix.
-                </li>
-                <li><strong>Amylopectin:</strong> A sprawling, branched structure that allows for rapid energy
-                    release.</li>
-            </ul>
-
-            <p>These starch molecules are packed away into specialized organelles called amyloplasts. Think of the
-                amyloplast as the plant's "pantry"—a dense vault where glucose is converted into solid granules.
-                When you perform the iodine test today, you are looking for a physical "fit." The iodine molecules
-                slide into the hollow center of the amylose helix, creating the signature blue/purple-black color.
-                You aren't just testing for glucose—you're testing for how it's arranged.</p>
-
-            <h2>Critical Thinking Questions</h2>
-
-            <p><strong>Spatial Reasoning:</strong> If the only difference between starch (soft/edible) and wood
-                (hard/indigestible) is the "up" or "down" orientation of a single bond, what does this suggest about
-                how enzymes "recognize" their targets?</p>
-
-            <p><strong>The Iodine Puzzle:</strong> The iodine test requires a "coiled" shape to trap the liquid.
-                Based on the reading, why would the straight, rigid chains of β-glucose (cellulose) likely fail to
-                produce a blue/purple-black result?</p>
-
-            <p><strong>Enzyme Efficiency:</strong> Amylopectin has many "ends" due to its branching, while amylose
-                has only two. If an enzyme can only break down starch starting from the ends, which molecule can be
-                converted back into energy the fastest?</p>
-
-            <h2>Metacognitive Reflection</h2>
-
-            <p><strong>Metacognition:</strong> Identify one part of the "flipping" or "branching" process that is
-                difficult to visualize. Return to the models you made earlier, are these differences evident?</p>
-        </section>
-
-        <section aria-labelledby="macro-heading">
-            <h2 id="macro-heading">Activity A — Macroscopic Iodine Test: Starch vs Cellulose & Food Samples</h2>
-            <div class="card">
-                <h3>Step-by-step</h3>
-                <ol>
-                    <li>Get 3 slides per group</li>
-                    <li>Set the slides on a piece of paper and label each end: Cotton, Packing Material, Rice, French
-                        Fries, Popcorn, Cooked Pasta, Veggie Straws</li>
-                    <li>Place two items on each slide according to the labels</li>
-                    <li>For each sample below: <strong>Make your prediction → Lock it in → Test with iodine</strong>
-                    </li>
-                    <li>Record the outcomes in the table</li>
-                </ol>
-            </div>
-
-            <div class="card">
-                <h3>Predict → Lock → Test → Explain</h3>
-                <p class="tip"><strong>Important:</strong> First make your prediction, then click "Lock Prediction" to
-                    commit. Only then can you test with iodine. This ensures your prediction is independent of the
-                    result!</p>
-                <div class="grid" id="samples-grid" aria-live="polite"></div>
-                <div class="controls" style="margin-top:1rem; flex-direction: row; gap: 1rem;">
-                    <button id="resetAll" aria-label="Reset all samples">Reset all</button>
-                    <button id="exportCsv" class="secondary" aria-label="Export results as CSV">Export results</button>
-                </div>
-            </div>
-
-            <div class="card">
-                <h3>Results Log</h3>
-                <table aria-describedby="macro-heading">
-                    <thead>
-                        <tr>
-                            <th scope="col">#</th>
-                            <th scope="col">Sample</th>
-                            <th scope="col">Predicted</th>
-                            <th scope="col">Observed</th>
-                            <th scope="col">Match?</th>
-                            <th scope="col">Timestamp</th>
-                        </tr>
-                    </thead>
-                    <tbody id="resultsBody"></tbody>
-                </table>
-            </div>
-
-            <div class="card">
-                <h3>Metacognitive Prompts</h3>
-                <ul>
-                    <li><strong>Prediction Check:</strong> Before testing, you predicted which items would turn
-                        blue/black. Which prediction surprised you most, and why?</li>
-                    <li><strong>Pattern Recognition:</strong> Cotton and the packing material both tested negative. What
-                        biological role do these share that might explain why they lack starch?</li>
-                    <li><strong>The Veggie Straw Puzzle:</strong> Veggie straws are made from vegetables. Based on your
-                        results, what part of the plant do you think they're made from—roots/tubers (storage) or
-                        stems/leaves (structure)?</li>
-                    <li><strong>Micro to Macro:</strong> How does the difference between α-glucose (coiled) and
-                        β-glucose (straight) explain why you can eat pasta but not paper?</li>
-                </ul>
-            </div>
-        </section>
-
-        <section aria-labelledby="micro-heading">
-            <h2 id="micro-heading">Activity B — Microscopic Iodine Test: Starch Localization in Potato Parenchyma</h2>
-            <div class="card">
-                <h3>Steps</h3>
-                <ol>
-                    <li>Prepare a thin potato wet mount. Start at 4×, then 10×.</li>
-                    <li><strong>Before iodine:</strong> find clear cells and identify <em>amyloplasts</em> and <em>cell
-                            walls</em>.</li>
-                    <li>Add one drop of iodine; observe for ~2 minutes.</li>
-                    <li><strong>After iodine:</strong> record your results: What happened to the amyloplasts? What
-                        happened to the Cell walls? Why?</li>
-                </ol>
-            </div>
-
-            <div class="grid">
-                <div class="card" aria-labelledby="before-card">
-                    <h3 id="before-card">Before iodine</h3>
-                    <div role="img" aria-label="Placeholder microscope view before iodine"
-                        style="height:160px; border:2px dashed var(--border); border-radius:10px; background: var(--white-birch)">
-                    </div>
-                    <p><strong>Label:</strong> cell wall; amyloplasts and note color</p>
-                    <textarea aria-label="Notes before iodine"
-                        placeholder="Observations (lighting, focus, locations of amyloplasts, wall outline)..."></textarea>
-                </div>
-                <div class="card" aria-labelledby="after-card">
-                    <h3 id="after-card">After iodine</h3>
-                    <div role="img" aria-label="Placeholder microscope view after iodine"
-                        style="height:160px; border:2px dashed var(--border); border-radius:10px; background:#ebf8ff">
-                    </div>
-                    <p><strong>Label:</strong> amyloplasts, cell wall and note color change (if any)</p>
-                    <textarea aria-label="Notes after iodine"
-                        placeholder="Where did color appear? Which structures stayed clear?"></textarea>
-                </div>
-            </div>
-
-            <div class="card">
-                <h3>Claim – Evidence – Reasoning</h3>
-                <p class="sr-only">Use this template to summarize your findings.</p>
-                <label>Claim<input type="text" aria-label="Claim" placeholder="Iodine binds to..." /></label>
-                <label>Evidence<textarea aria-label="Evidence"
-                        placeholder="Describe structure and color."></textarea></label>
-                <label>Reasoning<textarea aria-label="Reasoning"
-                        placeholder="Explain the structure of the polymers."></textarea></label>
-            </div>
-        </section>
-
-    </main>
-
-    <aside role="complementary">
-        <section class="card" aria-labelledby="ref-heading">
-            <h2 id="ref-heading">Quick Reference</h2>
-            <ul>
-                <li><span class="result-positive">Positive for starch</span> = blue/black.</li>
-                <li><span class="result-negative">Negative (cellulose)</span> = no significant color change.</li>
-                <li class="warn"><strong>Safety:</strong> Handle iodine carefully; avoid contact with lenses/stage.
-                    Clean slides after use.</li>
-            </ul>
-        </section>
-    </aside>
-
-    <footer role="contentinfo">
-        <section class="card" aria-labelledby="reflect-heading">
-            <h2 id="reflect-heading">Reflection</h2>
-            <ol>
-                <li>How does the starch vs cellulose test connect to sunflower stem tissues?</li>
-                <li>Where is starch likely found in stems (cortex/pith parenchyma) and why?</li>
-                <li>Why do collenchyma and sclerenchyma not show starch staining?</li>
-            </ol>
-        </section>
-        <p>&copy; BIOS101 2026 Iodine Lab Guide — University of Wisconsin-Parkside</p>
-    </footer>
-
-    <script>
-        // Navigation initialization
-        
-        // Sample test data - no hints about answers
-        const samples = [
-            { name: 'Packing material (biodegradable)' },
-            { name: 'Cotton' },
-            { name: 'Rice' },
-            { name: 'Cooked pasta' },
-            { name: 'Popcorn' },
-            { name: 'French fries' },
-            { name: 'Veggie straws' }
-        ];
-
-        // Actual results (hidden from UI)
-        const actualResults = {
-            'Packing material (biodegradable)': 'Blue/Black',
-            'Cotton': 'No change',
-            'Rice': 'Blue/Black',
-            'Cooked pasta': 'Blue/Black',
-            'Popcorn': 'Blue/Black',
-            'French fries': 'Blue/Black',
-            'Veggie straws': 'Blue/Black'
+stage.addEventListener('input', function (e) {
+    var t = e.target;
+    if (t.hasAttribute('data-save')) { saved.n[t.getAttribute('data-save')] = t.value; persist(); }
+    if (t.hasAttribute('data-exp')) { var id = t.getAttribute('data-exp'); (saved.s[id] || (saved.s[id] = {})).exp = t.value; persist(); }
+});
+stage.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    var s = steps[at];
+    if (s.sample) {
+        var id = slugify(s.sample), st = saved.s[id] || (saved.s[id] = {});
+        if (b.hasAttribute('data-pred') && !st.locked) {
+            st.pred = b.getAttribute('data-pred'); persist();
+            stage.querySelectorAll('[data-pred]').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+            say('');
+        } else if (b.id === 'lock-' + id) {
+            if (!st.pred) { say('Choose Blue/Black or No change for ' + s.sample + ' before you lock it.'); return; }
+            st.locked = true; persist(); show(at, false);
+            var tb = document.getElementById('test-' + id); if (tb) tb.focus();
+        } else if (b.id === 'test-' + id && st.locked && !st.tested) {
+            st.tested = true; addLog(s.sample, st); persist(); show(at, false);
+            next.focus();
+        }
+        return;
+    }
+    if (b.id === 'timerBtn') {
+        var end = Date.now() + 120000, out = document.getElementById('timer');
+        if (timerId) clearInterval(timerId);
+        b.textContent = 'Restart timer';
+        var tick = function () {
+            var left = Math.max(0, Math.round((end - Date.now()) / 1000));
+            out.textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
+            if (!left) { clearInterval(timerId); timerId = null; out.textContent = '2 minutes are up: look now.'; }
         };
-
-        const grid = document.getElementById('samples-grid');
-        const resultsBody = document.getElementById('resultsBody');
-        let logCounter = 0;
-
-        function slugify(text) {
-            return text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+        tick(); timerId = setInterval(tick, 1000);
+    } else if (b.id === 'resetAll') {
+        var m = document.getElementById('resetMsg');
+        if (!resetArmed) {
+            b.textContent = 'Tap again to erase all samples';
+            m.textContent = 'This erases every prediction, reason and result. Your Activity B notes stay.'; m.hidden = false;
+            resetArmed = setTimeout(function () { resetArmed = null; show(at, false); }, 5000);
+            return;
         }
+        clearTimeout(resetArmed); resetArmed = null;
+        saved.s = {}; saved.log = []; persist();
+        show(steps.map(function (x) { return x.id; }).indexOf('setupA'), true);
+    } else if (b.id === 'exportCsv') {
+        var rows = [['#', 'Sample', 'Predicted', 'Observed', 'Match?', 'Timestamp']];
+        saved.log.forEach(function (r, i) { rows.push([String(i + 1), r.sample, r.predicted, r.observed, r.match ? '✓' : '✗', r.ts]); });
+        var csv = rows.map(function (r) { return r.map(function (c) { return '"' + (c || '').replace(/"/g, '""') + '"'; }).join(','); }).join('\n');
+        var url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+        var a = document.createElement('a'); a.href = url; a.download = 'iodine_results.csv';
+        document.body.appendChild(a); a.click(); URL.revokeObjectURL(url); a.remove();
+    }
+});
 
-        function addRow(sample, predicted, observed, match) {
-            const tr = document.createElement('tr');
-            const ts = new Date().toLocaleString();
-            logCounter++;
-            const matchIcon = match ? '✓' : '✗';
-            tr.innerHTML = `<td>${logCounter}</td><td>${sample}</td><td>${predicted}</td><td>${observed}</td><td>${matchIcon}</td><td>${ts}</td>`;
-            resultsBody.appendChild(tr);
-        }
-
-        function buildSampleCard(sample) {
-            const id = slugify(sample.name);
-            const card = document.createElement('div');
-            card.className = 'sample-card';
-            card.innerHTML = `
-                <div class="sample-name">
-                    ${sample.name}
-                    <span class="prediction-status status-pending" id="status-${id}">Predict</span>
-                </div>
-                <div class="controls" role="group" aria-labelledby="pred-${id}">
-                    <span id="pred-${id}" class="sr-only">Prediction controls for ${sample.name}</span>
-                    <div class="prediction-row">
-                        <label><input type="radio" name="pred-${id}" value="Blue/Black" aria-label="Predict blue/black"> Blue/Black</label>
-                        <label><input type="radio" name="pred-${id}" value="No change" aria-label="Predict no change"> No change</label>
-                    </div>
-                    <div class="button-row">
-                        <button id="lock-${id}" class="lock-btn" aria-controls="swatch-${id}">Lock Prediction</button>
-                        <button id="test-${id}" aria-controls="swatch-${id}" disabled>Test with Iodine</button>
-                        <span class="swatch" id="swatch-${id}" title="Observation swatch" aria-label="Observation swatch"></span>
-                    </div>
-                </div>
-                <label for="exp-${id}" class="sr-only">Explain your reasoning for ${sample.name}</label>
-                <textarea id="exp-${id}" placeholder="Explain your prediction: Why do you think this sample will/won't react with iodine?"></textarea>
-            `;
-
-            const lockBtn = card.querySelector(`#lock-${id}`);
-            const testBtn = card.querySelector(`#test-${id}`);
-            const status = card.querySelector(`#status-${id}`);
-            const radios = card.querySelectorAll(`input[name="pred-${id}"]`);
-            const sw = card.querySelector(`#swatch-${id}`);
-
-            let lockedPrediction = null;
-
-            // Lock prediction behavior
-            lockBtn.addEventListener('click', () => {
-                let predicted = null;
-                radios.forEach(r => { if (r.checked) predicted = r.value; });
-
-                if (!predicted) {
-                    alert('Please make a prediction before locking!');
-                    return;
-                }
-
-                lockedPrediction = predicted;
-
-                // Disable radios
-                radios.forEach(r => r.disabled = true);
-                lockBtn.disabled = true;
-                testBtn.disabled = false;
-
-                // Update UI
-                card.classList.add('locked');
-                status.textContent = 'Locked';
-                status.className = 'prediction-status status-locked';
-            });
-
-            // Test behavior
-            testBtn.addEventListener('click', () => {
-                if (!lockedPrediction) return;
-
-                const observed = actualResults[sample.name];
-                const match = (lockedPrediction === observed);
-
-                // Update swatch
-                if (observed === 'Blue/Black') {
-                    sw.style.background = '#0b3d91';
-                    sw.style.borderColor = '#0b3d91';
-                } else {
-                    sw.style.background = '#FABA31';
-                    sw.style.borderColor = '#e2e8f0';
-                }
-
-                // Update UI
-                card.classList.add('tested');
-                testBtn.disabled = true;
-                status.textContent = 'Tested';
-                status.className = 'prediction-status status-tested';
-
-                // Log result
-                addRow(sample.name, lockedPrediction, observed, match);
-            });
-
-            return card;
-        }
-
-        // Build all cards
-        samples.forEach(s => grid.appendChild(buildSampleCard(s)));
-
-        // Reset
-        document.getElementById('resetAll').addEventListener('click', () => {
-            samples.forEach(s => {
-                const id = slugify(s.name);
-                const radios = document.querySelectorAll(`input[name="pred-${id}"]`);
-                radios.forEach(r => {
-                    r.checked = false;
-                    r.disabled = false;
-                });
-
-                const lockBtn = document.getElementById(`lock-${id}`);
-                const testBtn = document.getElementById(`test-${id}`);
-                const status = document.getElementById(`status-${id}`);
-                const sw = document.getElementById(`swatch-${id}`);
-                const ta = document.getElementById(`exp-${id}`);
-                const card = sw.closest('.sample-card');
-
-                if (lockBtn) lockBtn.disabled = false;
-                if (testBtn) testBtn.disabled = true;
-                if (sw) {
-                    sw.style.background = '#DBD9D6';
-                    sw.style.borderColor = '#e2e8f0';
-                }
-                if (ta) ta.value = '';
-                if (status) {
-                    status.textContent = 'Predict';
-                    status.className = 'prediction-status status-pending';
-                }
-                if (card) {
-                    card.classList.remove('locked', 'tested');
-                }
-            });
-            resultsBody.innerHTML = '';
-            logCounter = 0;
-        });
-
-        // Export CSV
-        document.getElementById('exportCsv').addEventListener('click', () => {
-            const rows = [['#', 'Sample', 'Predicted', 'Observed', 'Match?', 'Timestamp']];
-            Array.from(resultsBody.querySelectorAll('tr')).forEach(tr => {
-                const cols = Array.from(tr.querySelectorAll('td')).map(td => td.textContent);
-                rows.push(cols);
-            });
-            const csv = rows.map(r => r.map(cell => '"' + (cell || '').replace(/"/g, '""') + '"').join(',')).join('\n');
-            const blob = new Blob([csv], { type: 'text/csv' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'iodine_results.csv';
-            document.body.appendChild(a);
-            a.click();
-            URL.revokeObjectURL(url);
-            a.remove();
-        });
-    </script>
+show(at, false);
+})();
+</script>
 <script src="/101Labs/shared/bios-nav.js"></script>
 </body>
-
 </html>
