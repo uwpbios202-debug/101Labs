@@ -142,6 +142,17 @@ function review(){
  if(notyet.length){h+='<p class="q">You said “not yet”. Try these again:</p><div class="row">';notyet.forEach(function(m){h+='<button type="button" data-go="'+m[1]+'" data-item="'+m[0].id+'">'+esc(m[0].lead)+'</button>';});h+='</div>';}
  sur.forEach(function(m){h+='<p><b>'+esc(m[0].lens)+' '+(S.v[m[0].id]==='Partly'?'partly matched your guess':'surprised you')+'.</b> You guessed: '+(val(m[0].of)?esc(val(m[0].of)):'(nothing written)')+'. What will you expect next time?</p>';});
  return h;}
+// the 30-second laugh in the title area: outside #stage, so a redraw never stops it
+function laugh(){
+ var b=document.querySelector('.laugh button[data-audio]');if(!b)return;
+ var au=null,idle=b.textContent;
+ function show(on){b.setAttribute('aria-pressed',on?'true':'false');b.textContent=on?'\u275A\u275A Pause':idle;}
+ b.onclick=function(){
+  if(!au){au=new Audio(b.getAttribute('data-audio'));au.onended=au.onpause=function(){show(false);};au.onplay=function(){show(true);};
+   au.onerror=function(){show(false);b.textContent='Sound did not load. Read it instead.';};}
+  if(au.paused)au.play().catch(function(){show(false);});else au.pause();};
+ show(false);
+}
 function init(cfg){
  document.querySelector('.prog').insertAdjacentHTML('afterend','<div id="stain" role="status" hidden><span id="stainMsg"></span><button type="button" id="stainGo" hidden>Take me to 10X</button></div>');
  el('stain').dataset.title=document.title;
@@ -153,6 +164,7 @@ function init(cfg){
  Mastery.init(cfg);
  el('stainGo').onclick=function(){S.at='';A.go(cfg.steps.map(function(x){return x.id;}).indexOf('x10'));};
  window.addEventListener('resize',place);
+ laugh();
  if(tick)clearInterval(tick);tick=setInterval(clock,500);
  document.addEventListener('visibilitychange',clock);
 }
