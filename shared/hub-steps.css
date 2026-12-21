@@ -1,0 +1,35 @@
+/* One card on the screen at a time: goes with hub-steps.js (Pre/In/Post pages built by lab-hubs.mjs). Raise ?v= on the pages when this changes. */
+.hs-on .cards { columns: auto !important; max-width: 860px; }
+.hs-on .cards .card[hidden] { display: none; }
+.hs-on .cards .card { margin: 0; }
+.hs-on .cards h2 { font-size: 1.2rem; }
+.hs-on .cards h2:focus { outline: none; }
+.hs-top { max-width: 860px; display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center; margin: 0 0 8px; }
+.hs-lab { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; color: #FFD100; font-size: .95rem; }
+.hs-lab .hs-num { color: #cfe6d7; white-space: nowrap; }
+.hs-bar { grid-column: 1; height: 8px; background: rgba(255, 255, 255, .18); border-radius: 4px; overflow: hidden; }
+.hs-bar i { display: block; height: 100%; width: 0; background: #FFD100; transition: width .25s; }
+@media (prefers-reduced-motion: reduce) { .hs-bar i { transition: none; } }
+.hs-menu { grid-column: 2; grid-row: 1 / span 2; position: relative; }
+.hs-menu summary { list-style: none; cursor: pointer; min-height: 44px; display: flex; align-items: center; padding: 0 12px; border: 2px solid #FFD100; border-radius: 10px; font-weight: 700; color: #FFD100; }
+.hs-menu summary::-webkit-details-marker { display: none; }
+.hs-list { position: absolute; right: 0; top: 50px; z-index: 40; display: grid; gap: 4px; width: min(92vw, 340px); max-height: 70vh; overflow: auto; padding: 8px; background: #013a1f; border: 2px solid #FFD100; border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, .4); }
+.hs-list button { text-align: left; min-height: 44px; padding: 6px 10px; border: 1px solid rgba(255, 255, 255, .25); border-radius: 8px; background: transparent; color: #fff; font: inherit; cursor: pointer; }
+.hs-list button[aria-current] { border-color: #FFD100; background: rgba(255, 209, 0, .15); }
+.hs-list b { display: inline-block; min-width: 1.4em; color: #FFD100; }
+.hs-nav { max-width: 860px; display: flex; justify-content: space-between; gap: 8px; margin: 8px 0 4px; }
+.hs-nav button { min-height: 48px; padding: 8px 20px; border-radius: 10px; font: inherit; font-weight: 700; cursor: pointer; border: 2px solid #FFD100; background: transparent; color: #FFD100; }
+.hs-nav .hs-next { background: #FFD100; color: #013a1f; margin-left: auto; }
+.hs-nav button:disabled { opacity: .4; cursor: default; }
+.hs-nav button[hidden] { display: none; }
+.hs-on footer.end { max-width: 860px; }
+.hs-on:not(.hs-last) footer.end a:not(:first-child) { display: none; }   /* "Next: In-Lab" shows on the last step */
+.hs-last footer.end a:not(:first-child) { font-size: 1.1rem; font-weight: 800; }
+@media print {
+  .hs-top, .hs-nav { display: none !important; }
+  .hs-on .cards .card[hidden] { display: block !important; }
+}
+@media (max-width: 600px) {   /* the card heading already names the step: the bar keeps only "Step n of N" */
+  .hs-lab .hs-name { display: none; }
+  .hs-lab { justify-content: flex-start; }
+}
