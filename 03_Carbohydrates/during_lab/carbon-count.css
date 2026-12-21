@@ -1,0 +1,47 @@
+/* Number the carbons (glucose.html). Works with /101Labs/shared/station.css */
+.cc h2 { margin-bottom: 4px; }
+.cc-round { margin: 0 0 4px; font-weight: 700; color: #54534A; }
+.cc-ask { margin: 4px 0 8px; font-size: 1.15rem; font-weight: 700; color: #212721; }
+.cc-pick, .cc-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
+.cc-pick button, .cc-row button { min-height: 44px; min-width: 110px; padding: 8px 16px; border-radius: 10px; border: 2px solid #006836; background: #fff; color: #006836; font: inherit; font-weight: 700; cursor: pointer; }
+.cc-pick button { flex: 1 1 0; }
+.cc-pick button:disabled { opacity: .35; cursor: default; }
+.cc-row .cc-go { background: #006836; color: #fff; margin-left: auto; }
+.cc-row .cc-hint { border-color: #DBD9D6; color: #54534A; }
+.cc-svg { display: block; width: 100%; max-width: 520px; margin: 0 auto; background: #f4f2ee; border-radius: 10px; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.cc-svg.cc-wide { max-width: 760px; }
+.cc-svg.cc-off { display: none; }   /* svg has no hidden property: carbon-count.js toggles this class */
+.cc-say { min-height: 1.5em; margin: 6px 0; font-weight: 600; color: #006836; }
+.cc-say:empty, .cc-round:empty, .cc-pick:empty { display: none; }
+.cc-quote { border-left: 4px solid #FFD100; background: #fff8d6; padding: 4px 12px; border-radius: 6px; }
+.cc-quote p { margin: 4px 0; }
+.cc-quote .cc-src { font-size: .85rem; color: #54534A; font-weight: 700; }
+.cc-table { border-collapse: collapse; width: 100%; font-weight: 400; font-size: 1rem; }
+.cc-table th, .cc-table td { border: 1px solid #DBD9D6; padding: 6px 10px; text-align: left; }
+.cc-table th { background: #f4f2ee; }
+/* the drawing */
+.cc-b { stroke: #54534A; stroke-width: 3; stroke-linecap: round; }
+.cc-thick { stroke-width: 7; stroke: #212721; }
+.cc-oh { font: 700 15px 'Open Sans', system-ui, sans-serif; fill: #1f6fdb; }
+.cc-wide .cc-oh { font-size: 20px; }
+.cc-wide .cc-num text { font-size: 15px; }
+.cc-wide .cc-water { font-size: 20px; }
+.cc-o { fill: #1f6fdb; }
+.cc-ol { font: 700 13px 'Open Sans', system-ui, sans-serif; fill: #fff; }
+.cc-c { cursor: pointer; outline: none; }
+.cc-dot { fill: #222; }
+.cc-halo { fill: transparent; stroke: transparent; stroke-width: 3; }
+.cc-c:hover .cc-halo, .cc-c:focus-visible .cc-halo { stroke: #006836; fill: rgba(0,104,54,.12); }
+.cc-c.cc-no .cc-halo { animation: cc-no .6s; }
+.cc-c.cc-ok .cc-halo { animation: cc-ok .6s; }
+.cc-c.cc-show .cc-halo { fill: rgba(255,209,0,.55); stroke: #c9a400; animation: cc-pulse 1.2s infinite; }
+.cc-num circle { fill: #FFD100; stroke: #212721; stroke-width: 1.5; }
+.cc-num text { font: 700 13px system-ui, sans-serif; fill: #212721; }
+.cc-new { animation: cc-in .6s both; }
+.cc-water { font: 700 16px 'Open Sans', system-ui, sans-serif; fill: #1f6fdb; animation: cc-out 1.6s .3s both; }
+@keyframes cc-no { 0%, 100% { fill: transparent; stroke: transparent; } 30%, 70% { fill: rgba(200,16,46,.35); stroke: #c8102e; } }
+@keyframes cc-ok { 0% { fill: rgba(0,104,54,.45); stroke: #006836; } 100% { fill: transparent; stroke: transparent; } }
+@keyframes cc-pulse { 50% { fill: rgba(255,209,0,.2); } }
+@keyframes cc-in { from { opacity: 0; } }
+@keyframes cc-out { from { opacity: 0; transform: translateY(-24px); } 40% { opacity: 1; } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .cc-c .cc-halo, .cc-new, .cc-water { animation: none !important; } }

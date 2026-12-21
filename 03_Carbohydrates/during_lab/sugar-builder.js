@@ -158,7 +158,7 @@
     view.appendChild(renderer.domElement);
     scene.add(new THREE.AmbientLight(0xffffff, .65));
     var dl = new THREE.DirectionalLight(0xffffff, .7); dl.position.set(4, 8, 6); scene.add(dl);
-    var group = new THREE.Group(); scene.add(group); group.rotation.x = .35;
+    var group = new THREE.Group(); scene.add(group); group.rotation.x = root.dataset.tilt ? +root.dataset.tilt : .35;   // data-tilt: look down on the ring more
 
     var spheres = {}, sprites = {}, bondGroup = new THREE.Group(); group.add(bondGroup);
     var bondMat = new THREE.MeshPhongMaterial({ color: 0xbdbdbd });
@@ -184,7 +184,9 @@
       cur = Math.max(0, Math.min(states.length - 1, i));
       var s = states[cur];
       Array.prototype.forEach.call(caps, function (li, k) { li.hidden = k !== cur; });
+      var tag = caps[cur] && caps[cur].getAttribute('data-tag');   // optional label, e.g. alpha (α)
       count.textContent = 'Step ' + (cur + 1) + ' of ' + states.length;
+      if (tag) { var tg = document.createElement('span'); tg.className = 'sb-tag'; tg.textContent = tag; count.appendChild(tg); }
       prev.disabled = cur === 0; next.disabled = cur === states.length - 1;
       from = {}; to = {};
       Object.keys(spheres).forEach(function (id) {
