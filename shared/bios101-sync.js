@@ -66,6 +66,7 @@
     'lab2.neutrophil.v1': 'Neutrophil',
     'lab2.amoeba.v1': 'Amoeba',
     'carbs_lab_tracker_v2': 'Lab 3 checkmarks',
+    'lab3.postlab.v1': 'Lab 3 Post-Lab',
     'proteins_ch4_goals_tracker': 'Lab 4 checkmarks',
     'lipids_ch5_goals_tracker': 'Lab 5 checkmarks',
     'photosynthesis_ch6_goals_tracker': 'Lab 6 checkmarks',

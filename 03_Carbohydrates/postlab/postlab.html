@@ -371,7 +371,74 @@
             color: var(--uwp-blue);
             border-left: 3px solid var(--uwp-blue);
         }
+
+        /* 12/20: shorter page, no empty boxes, one question at a time */
+        body { padding: 10px; line-height: 1.5; }
+        header { padding: 10px 16px; }
+        header h1 { font-size: 1.5rem; margin: 0; }
+        .main-content { gap: 10px; padding: 10px 16px; }
+        .section { margin: 0; min-width: 0; }
+        .section-title { font-size: 1.25em; padding-bottom: 4px; margin-bottom: 8px; }
+        .prompt-box { padding: 8px 14px; margin: 0; }
+        .prompt-box h3, .recorder-box h3 { margin: 6px 0 2px; font-size: 1.05rem; }
+        .prompt-box p, .prompt-box ul { margin: 2px 0 6px; }
+        details.read > summary { cursor: pointer; font-weight: 700; color: var(--uwp-blue); min-height: 44px; display: flex; align-items: center; }
+        .pair { display: grid; grid-template-columns: 1fr; gap: 10px; }
+        .pair[hidden] { display: none; }
+        @media (min-width: 900px) { .pair { grid-template-columns: 1fr 1fr; align-items: start; } }
+        .image-container { margin: 0; padding: 6px; }
+        .image-display { max-width: 100%; max-height: 70vh; }
+        .recorder-box { margin: 0; padding: 8px 10px; }
+        .recorder-box .instructions { margin: 2px 0; }
+        .control-buttons { gap: 8px; margin: 6px 0; }
+        .control-button { min-height: 44px; padding: 8px 16px; }
+        .status-indicator { margin: 6px 0 0; padding: 6px 10px; }
+        .transcript-box { min-height: 44px; margin-top: 8px; padding: 8px 12px; }
+        .manual-input-box { margin-top: 8px; }
+        .manual-input-box .instructions { margin: 0 0 4px; }
+        .manual-input-box textarea { min-height: 120px; padding: 10px; display: block; }
+        .submit-button { min-height: 44px; margin-top: 6px; }
+        .msg { margin: 6px 0 0; padding: 6px 10px; border-radius: 6px; background: #fff5f7; border: 1px solid #fed7e2; font-weight: 600; }
+        .msg:empty { display: none; }
+        #analysisResult p, #scoreDisplay p { margin: 4px 0; }
+        .legend { margin: 4px 0; padding-left: 20px; font-size: 14px; }
+        .score-display { margin: 6px 0; padding: 6px 16px; }
+        .glossary-box { margin: 0; padding: 8px 14px; }
+        .combined-text-info { margin: 0 0 6px; padding: 6px 10px; }
+        .instructions { margin: 0 0 6px; }
+        .question { margin: 0; padding: 10px 12px; }
+        .question-title { margin-bottom: 8px; }
+        .option { display: block; width: 100%; text-align: left; font: inherit; color: inherit; margin: 6px 0; padding: 8px 10px; min-height: 44px; line-height: 1.4; }
+        .option.selected { border-color: var(--uwp-blue); background-color: #e3edfa; box-shadow: inset 0 0 0 1px var(--uwp-blue); }
+        .option.correct { border-width: 2px; }
+        .option.incorrect { opacity: .75; }
+        .explanation { margin-top: 8px; padding: 8px 12px; }
+        .check-answer { min-height: 44px; margin-top: 4px; font-size: 16px; }
+        .q-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
+        .nav-btn { min-height: 44px; padding: 8px 14px; font-size: 16px; border-radius: 4px; border: 1px solid var(--uwp-blue); background: white; color: var(--uwp-blue); cursor: pointer; }
+        .nav-btn:disabled { opacity: .4; cursor: default; }
+        #qCount { font-weight: 600; text-align: center; }
+        .nav-btn { white-space: nowrap; }
+        .option.selected.incorrect { opacity: 1; background-color: rgba(220, 53, 69, 0.18); border: 2px solid #dc3545; box-shadow: none; }
+        @media (max-width: 600px) { #qCount { font-size: 14px; line-height: 1.3; } }
+        footer { padding: 6px 10px; }
+        footer p { margin: 0; }
+        @media (max-width: 600px) {
+            body { padding: 0; }
+            .container { border-radius: 0; box-shadow: none; }
+            header { padding: 8px 12px; }
+            header h1 { font-size: 1.25rem; }
+            .subtitle { font-size: .9rem; }
+            .main-content { padding: 8px 10px; gap: 8px; }
+            .prompt-box { padding: 6px 10px; }
+            .prompt-box ul, .legend { padding-left: 18px; }
+            .question { padding: 8px; }
+            .option { padding: 6px 8px; }
+            .control-button { padding: 8px 12px; }
+            .nav-btn { padding: 8px 10px; }
+        }
     </style>
+    <script src="/101Labs/shared/bios101-sync.js" data-work="lab3.postlab.v1"></script>
 </head>
 
 <body>
@@ -388,102 +455,105 @@
                 <div class="prompt-box">
                     <h3>Your Task</h3>
                     <p>Your task is to turn <a href="images/polymers.jpg">this picture</a> into words. Describe what you think is happening and why it matters, in whatever way makes sense to you.</p>
-                    
-                    <h3>Before You Begin</h3>
-                    <p>Take a moment to look at the image without trying to explain it. There is no single correct starting point.</p>
-                    
-                    <p>If it helps you prepare:</p>
-                    <ul>
-                        <li>Write a few words or short phrases that come to mind.</li>
-                        <li>Write what feels familiar, unfamiliar or confusing.</li>
-                        <li>Say out loud what you notice first, even if it feels incomplete.</li>
-                        <li>Sketch or trace small parts of the image.</li>
-                        <li>Write questions you would ask about the image.</li>
-                    </ul>
-                    
+
                     <h3>How to Proceed</h3>
                     <ul>
                         <li>Either <strong>type</strong> a short explanation or <strong>say it out loud</strong> as if teaching someone else.</li>
                         <li>Describe what changes, what stays the same, and why those differences matter.</li>
                         <li>Focus on how structure relates to function rather than memorizing names or labels.</li>
                     </ul>
-                    
-                    <h3>Why This Exercise Matters</h3>
-                    <p>Turning an image into your own words forces you to organize, connect, and explain ideas. This increases your ability to store the information long-term and retrieve it later in new contexts.</p>
-                    <p>If you can clearly explain this image without relying on labels, you understand the biology behind it.</p>
+
+                    <details class="read">
+                        <summary>Before You Begin, and Why This Exercise Matters (tap to open)</summary>
+                        <h3>Before You Begin</h3>
+                        <p>Take a moment to look at the image without trying to explain it. There is no single correct starting point.</p>
+
+                        <p>If it helps you prepare:</p>
+                        <ul>
+                            <li>Write a few words or short phrases that come to mind.</li>
+                            <li>Write what feels familiar, unfamiliar or confusing.</li>
+                            <li>Say out loud what you notice first, even if it feels incomplete.</li>
+                            <li>Sketch or trace small parts of the image.</li>
+                            <li>Write questions you would ask about the image.</li>
+                        </ul>
+
+                        <h3>Why This Exercise Matters</h3>
+                        <p>Turning an image into your own words forces you to organize, connect, and explain ideas. This increases your ability to store the information long-term and retrieve it later in new contexts.</p>
+                        <p>If you can clearly explain this image without relying on labels, you understand the biology behind it.</p>
+                    </details>
                 </div>
             </div>
 
+            <div class="pair">
             <!-- Step 2: Image for Analysis -->
             <div class="section">
                 <h2 class="section-title">2. Image for Analysis</h2>
                 <div class="image-container">
-                    <img src="images/polymers.jpg"
+                    <a href="images/polymers.jpg" title="Open the picture full size"><img src="images/polymers.jpg"
                         alt="From photosynthesis to polymers"
-                        class="image-display">
-                    
-                    <div class="recorder-box">
-                        <h3>Recording Controls</h3>
-                        <p class="instructions">Use these controls to record your narrative. You can pause, stop, and resume without losing your work.</p>
-                        
-                        <div class="control-buttons">
-                            <button id="recordButton" class="control-button record-button">
-                                <span id="micIcon">🎤</span> <span id="recordText">Start Recording</span>
-                            </button>
-                            <button id="pauseButton" class="control-button pause-button" style="display:none;">
-                                <span>⏸️</span> Pause
-                            </button>
-                            <button id="stopButton" class="control-button stop-button" style="display:none;">
-                                <span>⏹️</span> Stop
-                            </button>
-                            <button id="resetButton" class="control-button reset-button">
-                                <span>🔄</span> Reset
-                            </button>
-                        </div>
-                        
-                        <div id="statusIndicator" class="status-indicator" style="display:none;">
-                            <!-- Status will appear here -->
-                        </div>
-                    </div>
+                        class="image-display"></a>
                 </div>
             </div>
 
             <!-- Step 3: Your Narrative -->
             <div class="section">
                 <h2 class="section-title">3. Your Narrative</h2>
-                <div id="transcriptBox" class="transcript-box">
-                    Your transcript will appear here...
+                <div class="recorder-box">
+                    <h3>Recording Controls</h3>
+                    <p class="instructions">Use these controls to record your narrative. You can pause, stop, and resume without losing your work.</p>
+
+                    <div class="control-buttons">
+                        <button id="recordButton" class="control-button record-button">
+                            <span id="micIcon">🎤</span> <span id="recordText">Start Recording</span>
+                        </button>
+                        <button id="pauseButton" class="control-button pause-button" style="display:none;">
+                            <span>⏸️</span> Pause
+                        </button>
+                        <button id="stopButton" class="control-button stop-button" style="display:none;">
+                            <span>⏹️</span> Stop
+                        </button>
+                        <button id="resetButton" class="control-button reset-button">
+                            <span>🔄</span> <span id="resetText">Reset</span>
+                        </button>
+                    </div>
+
+                    <div id="statusIndicator" class="status-indicator" role="status" aria-live="polite" style="display:none;">
+                        <!-- Status will appear here -->
+                    </div>
                 </div>
-                
+
+                <div id="transcriptBox" class="transcript-box" aria-label="What you said" style="display:none;"></div>
+
                 <div class="manual-input-box">
                     <p class="instructions">Alternative: Type your narrative directly in the box below. Or combine with your verbal narrative - both will be analyzed together.</p>
-                    <textarea id="manualInput" placeholder="Type your narrative here... You can also use the recording controls above. Both text and verbal input will be combined for analysis." rows="6"></textarea>
+                    <textarea id="manualInput" aria-label="Your narrative" placeholder="Type your narrative here... You can also use the recording controls above. Both text and verbal input will be combined for analysis." rows="6"></textarea>
                     <button id="submitText" class="submit-button">
                         Submit Text Analysis (Combines typed and spoken text)
                     </button>
+                    <p class="msg" id="submitMsg" role="status" aria-live="polite"></p>
                 </div>
             </div>
+            </div>
 
+            <div class="pair" id="results" hidden>
             <!-- Step 4: Analysis & Biological Terminology -->
             <div class="section">
                 <h2 class="section-title">4. Analysis & Biological Terminology</h2>
                 <div id="combinedTextInfo" class="combined-text-info" style="display:none;">
                     <!-- Info about combined text will appear here -->
                 </div>
-                
-                <div id="analysisResult">
-                    <p>After you submit your narrative, the analysis will appear here with:</p>
-                    <ul>
-                        <li><span class="highlight-green">Green highlight + underline</span>: Key biological terms that match the example analysis</li>
-                        <li><span class="highlight-amber">Amber highlight</span>: Additional biological terms not in the example</li>
-                    </ul>
-                </div>
+
+                <div id="analysisResult"></div>
+                <ul class="legend">
+                    <li><span class="highlight-green">Green highlight + underline</span>: Key biological terms that match the example analysis</li>
+                    <li><span class="highlight-amber">Amber highlight</span>: Additional biological terms not in the example</li>
+                </ul>
 
                 <div id="highlightedText" class="transcript-box" style="display:none;">
                     <!-- Highlighted text will appear here -->
                 </div>
 
-                <div id="scoreDisplay" style="display:none; margin-top: 20px;">
+                <div id="scoreDisplay" style="display:none;">
                     <div class="score-display">
                         <span id="scoreValue">0</span>
                         <div class="score-label">Biological Terms</div>
@@ -500,14 +570,20 @@
                     <!-- Glossary will appear here -->
                 </div>
             </div>
+            </div>
 
             <!-- Step 6: Multiple Choice Questions -->
             <div class="section">
                 <h2 class="section-title">6. Multiple Choice Questions</h2>
                 <p class="instructions">Test your understanding with these questions based on the image showing starch, glycogen, and cellulose polysaccharides.</p>
-                
+
                 <div id="questionsContainer">
-                    <!-- Questions will be inserted here by JavaScript -->
+                    <!-- One question at a time, built by JavaScript -->
+                </div>
+                <div class="q-nav">
+                    <button id="qPrev" class="nav-btn">← Previous</button>
+                    <span id="qCount" aria-live="polite"></span>
+                    <button id="qNext" class="nav-btn">Next →</button>
                 </div>
             </div>
         </div>
@@ -825,6 +901,22 @@
         const scoreValue = document.getElementById('scoreValue');
         const questionsContainer = document.getElementById('questionsContainer');
         const combinedTextInfo = document.getElementById('combinedTextInfo');
+        const results = document.getElementById('results');
+        const submitMsg = document.getElementById('submitMsg');
+        const resetText = document.getElementById('resetText');
+
+        // Saved on the device and (signed in) to the account: lab3.postlab.v1
+        // voice = spoken text, typed = typed text, done = narrative submitted, q = {question: {pick, checked}}, at = question shown
+        let saved = {};
+        try { saved = JSON.parse(localStorage.getItem('lab3.postlab.v1')) || {}; } catch (e) { saved = {}; }
+        saved.q = saved.q || {};
+        function persist() { try { localStorage.setItem('lab3.postlab.v1', JSON.stringify(saved)); } catch (e) {} }
+        function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+        function showStatus(text, cls) {
+            statusIndicator.style.display = 'block';
+            statusIndicator.textContent = text;
+            statusIndicator.className = 'status-indicator ' + cls;
+        }
 
         // Speech Recognition
         let recognition;
@@ -838,8 +930,7 @@
             const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
             if (!SpeechRecognition) {
-                alert("Speech recognition is not supported in this browser. Please use Chrome or Edge.");
-                return;
+                return; // no message now: it shows when the student taps Start Recording
             }
 
             recognition = new SpeechRecognition();
@@ -875,6 +966,8 @@
                 
                 // Display the transcript
                 transcriptBox.textContent = finalTranscript + interimTranscript;
+                transcriptBox.style.display = 'block';
+                if (saved.voice !== finalTranscript) { saved.voice = finalTranscript; persist(); }
             };
 
             recognition.onerror = function (event) {
@@ -891,6 +984,10 @@
         }
 
         function startRecording() {
+            if (!recognition) {
+                showStatus("Speech recognition is not supported in this browser. Please use Chrome or Edge. You can type your narrative below.", "status-paused");
+                return;
+            }
             if (!isRecording && recognition) {
                 if (finalTranscript === '') {
                     transcriptBox.textContent = '';
@@ -933,7 +1030,23 @@
             }
         }
 
+        // Reset erases the narrative: the first tap asks, a second tap within 5 seconds erases
+        let resetArmed = null;
+        function askReset() {
+            if (!resetArmed) {
+                resetText.textContent = 'Tap again to erase your narrative';
+                resetArmed = setTimeout(function () { resetArmed = null; resetText.textContent = 'Reset'; }, 5000);
+                return;
+            }
+            clearTimeout(resetArmed); resetArmed = null; resetText.textContent = 'Reset';
+            resetRecording();
+        }
+
         function resetRecording() {
+            delete saved.voice; delete saved.typed; delete saved.done; persist();
+            results.hidden = true;
+            submitMsg.textContent = '';
+            transcriptBox.style.display = 'none';
             if (isRecording && recognition) {
                 recognition.stop();
             }
@@ -941,7 +1054,7 @@
             isPaused = false;
             finalTranscript = '';
             interimTranscript = '';
-            transcriptBox.textContent = 'Your transcript will appear here...';
+            transcriptBox.textContent = '';
             manualInput.value = '';
             recordButton.classList.remove('recording');
             micIcon.textContent = '🎤';
@@ -951,7 +1064,7 @@
             statusIndicator.style.display = 'none';
             
             // Reset analysis display
-            analysisResult.innerHTML = `<p>After you submit your narrative, the analysis will appear here...</p>`;
+            analysisResult.innerHTML = '';
             highlightedText.style.display = 'none';
             glossaryBox.style.display = 'none';
             scoreDisplay.style.display = 'none';
@@ -988,9 +1101,11 @@
             const combined = getCombinedText();
             
             if (combined.text.length === 0) {
-                alert("Please provide a narrative to analyze. You can either speak it (using the microphone) or type it in the text box.");
+                submitMsg.textContent = "Please provide a narrative to analyze. You can either speak it (using the microphone) or type it in the text box.";
                 return;
             }
+            submitMsg.textContent = '';
+            saved.done = true; persist();
 
             // Display info about combined text
             if (combined.sources.length > 1) {
@@ -1001,8 +1116,7 @@
                 combinedTextInfo.style.display = 'block';
             }
 
-            // Display the raw transcript
-            transcriptBox.textContent = combined.text;
+            // The combined text shows in the analysis box below (the transcript box keeps only what was said)
 
             // Analyze the text
             analyzeText(combined.text);
@@ -1109,7 +1223,7 @@
             });
             
             // Create highlighted text
-            let highlightedHTML = text;
+            let highlightedHTML = esc(text);
             
             // Sort variations by length (longer first) to avoid partial matches
             const sortedVariations = Array.from(foundVariationsMap.entries())
@@ -1171,34 +1285,42 @@
 
             // Show score display
             scoreDisplay.style.display = 'block';
+            results.hidden = false;
         }
 
-        // Create multiple choice questions
-        function createQuestions() {
-            questions.forEach((q, index) => {
-                const questionDiv = document.createElement('div');
-                questionDiv.className = 'question';
-                
-                let optionsHTML = '';
-                q.options.forEach((option, optIndex) => {
-                    optionsHTML += `
-                        <div class="option" data-question="${index}" data-option="${optIndex}">
-                            ${String.fromCharCode(65 + optIndex)}) ${option}
-                        </div>
-                    `;
-                });
-                
-                questionDiv.innerHTML = `
+        // Multiple choice: one question at a time; the pick and "checked" are saved for each question
+        const qPrev = document.getElementById('qPrev');
+        const qNext = document.getElementById('qNext');
+        const qCount = document.getElementById('qCount');
+        let at = Math.min(Math.max(parseInt(saved.at, 10) || 0, 0), questions.length - 1);
+
+        function showQuestion(index) {
+            at = index; saved.at = index; persist();
+            const q = questions[index];
+            const st = saved.q[index] || {};
+            let optionsHTML = '';
+            q.options.forEach((option, optIndex) => {
+                optionsHTML += `<button type="button" class="option" data-question="${index}" data-option="${optIndex}" aria-pressed="${st.pick === optIndex}">${String.fromCharCode(65 + optIndex)}) ${option}</button>`;
+            });
+            questionsContainer.innerHTML = `
+                <div class="question">
                     <div class="question-title">Question ${index + 1}: ${q.question}</div>
                     ${optionsHTML}
                     <div class="explanation" id="explanation-${index}">
                         <strong>Explanation:</strong> ${q.explanation}
                     </div>
                     <button class="check-answer" data-question="${index}">Check Answer</button>
-                `;
-                
-                questionsContainer.appendChild(questionDiv);
-            });
+                    <p class="msg" id="qMsg" role="status" aria-live="polite"></p>
+                </div>`;
+            if (st.pick !== undefined) {
+                const b = questionsContainer.querySelector(`.option[data-option="${st.pick}"]`);
+                if (b) b.classList.add('selected');
+            }
+            if (st.checked) checkAnswer(index);
+            const done = Object.keys(saved.q).filter(k => saved.q[k].checked).length;
+            qCount.textContent = `Question ${index + 1} of ${questions.length} · ${done} checked`;
+            qPrev.disabled = index === 0;
+            qNext.disabled = index === questions.length - 1;
         }
 
         // Check answer for a question
@@ -1206,7 +1328,7 @@
             const options = document.querySelectorAll(`.option[data-question="${questionIndex}"]`);
             const explanation = document.getElementById(`explanation-${questionIndex}`);
             const correctIndex = questions[questionIndex].correct;
-            
+
             options.forEach((option, index) => {
                 option.classList.remove('correct', 'incorrect');
                 if (index === correctIndex) {
@@ -1215,7 +1337,7 @@
                     option.classList.add('incorrect');
                 }
             });
-            
+
             explanation.style.display = 'block';
         }
 
@@ -1223,9 +1345,17 @@
         document.addEventListener('DOMContentLoaded', function () {
             // Initialize speech recognition
             initSpeechRecognition();
-            
-            // Create questions
-            createQuestions();
+
+            // Bring back saved work
+            if (saved.voice) {
+                finalTranscript = saved.voice;
+                transcriptBox.textContent = saved.voice;
+                transcriptBox.style.display = 'block';
+            }
+            if (saved.typed) manualInput.value = saved.typed;
+            if (saved.done && getCombinedText().text) processTranscript();
+
+            showQuestion(at);
 
             // Record button
             recordButton.addEventListener('click', startRecording);
@@ -1236,11 +1366,17 @@
             // Stop button
             stopButton.addEventListener('click', stopRecording);
 
-            // Reset button
-            resetButton.addEventListener('click', resetRecording);
+            // Reset button (asks first)
+            resetButton.addEventListener('click', askReset);
 
             // Submit text button - now combines both inputs
             submitText.addEventListener('click', processTranscript);
+
+            // Typed work is saved as it is typed
+            manualInput.addEventListener('input', function () {
+                saved.typed = manualInput.value; persist();
+                if (manualInput.value.trim()) submitMsg.textContent = '';
+            });
 
             // Allow Enter key in textarea (but with Shift+Enter for new line)
             manualInput.addEventListener('keydown', function (e) {
@@ -1250,21 +1386,31 @@
                 }
             });
 
+            qPrev.addEventListener('click', function () { if (at > 0) showQuestion(at - 1); });
+            qNext.addEventListener('click', function () { if (at < questions.length - 1) showQuestion(at + 1); });
+
             // Check answer buttons
             questionsContainer.addEventListener('click', function (e) {
-                if (e.target.classList.contains('check-answer')) {
-                    const questionIndex = parseInt(e.target.getAttribute('data-question'));
-                    checkAnswer(questionIndex);
+                const opt = e.target.closest('.option');
+                const chk = e.target.closest('.check-answer');
+                if (chk) {
+                    const questionIndex = parseInt(chk.getAttribute('data-question'));
+                    const st = saved.q[questionIndex] || {};
+                    if (st.pick === undefined) {
+                        document.getElementById('qMsg').textContent = 'Pick an answer first.';
+                        return;
+                    }
+                    st.checked = true; saved.q[questionIndex] = st; persist();
+                    showQuestion(questionIndex);
                 }
-                
-                if (e.target.classList.contains('option')) {
-                    const questionIndex = parseInt(e.target.getAttribute('data-question'));
-                    const optionIndex = parseInt(e.target.getAttribute('data-option'));
-                    
-                    // Just for visual feedback when clicking
-                    const options = document.querySelectorAll(`.option[data-question="${questionIndex}"]`);
-                    options.forEach(opt => opt.classList.remove('selected'));
-                    e.target.classList.add('selected');
+
+                if (opt) {
+                    const questionIndex = parseInt(opt.getAttribute('data-question'));
+                    const optionIndex = parseInt(opt.getAttribute('data-option'));
+                    // A new pick hides the old check until Check Answer is tapped again
+                    saved.q[questionIndex] = { pick: optionIndex };
+                    persist();
+                    showQuestion(questionIndex);
                 }
             });
         });
