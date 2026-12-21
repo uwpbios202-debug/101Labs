@@ -988,7 +988,12 @@ footer { display: none; }   /* only template text ("UWP Style Guidelines", 2023)
         }
 
         // Generate sample data for demonstration
+        let sampleArmed = null;
         function generateSampleData() {
+            // Sample numbers would replace the student's own; if any are typed, a second tap within 5 seconds is needed
+            const typed = ['temp100', 'temp0', 'temp21', 'temp21Inhibitor'].some(k => experimentData[k].some(v => v > 0));
+            if (typed && !sampleArmed) { sampleArmed = setTimeout(function () { sampleArmed = null; dataMsg(''); }, 5000); dataMsg('This replaces the numbers you typed. Tap Load Sample Data again.'); return; }
+            clearTimeout(sampleArmed); sampleArmed = null;
             // Sample data based on expected results
             experimentData.temp100 = [0, 0, 0, 0, 0, 0, 0]; // No activity at 100°C (denatured)
             experimentData.temp0 = [0, 1, 2, 3, 4, 5, 6]; // Slow activity at 0°C
