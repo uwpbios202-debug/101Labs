@@ -744,12 +744,12 @@ input.valid, input.invalid { padding-right: 28px; }
 
         <div class="table-wrapper" id="compare-section">
             <div class="compare-bar">
-                <div class="score-display" id="compare-score">Compare Score: 0 / 22</div>
+                <div class="score-display" id="compare-score">Compare Score: 0 / 24</div>
                 <button class="btn" id="compare-save">Save Progress</button>
                 <button class="btn btn-secondary" id="compare-reset">Reset</button>
             </div>
             <table id="compare-table" class="compare-table">
-                <caption>Cell Structures/Organelles: Animal Cells vs. Plant Cells (Lab Manual pp. 100-101)</caption>
+                <caption>Cell Structures/Organelles, Outside In: Animal Cells vs. Plant Cells (Lab Manual pp. 100-101)</caption>
                 <div class="table-instructions">
                     From the Lab 2 manual. For each structure, click <strong>Yes</strong> or <strong>No</strong> for animal cells and for plant cells. Green means correct; red means try the other answer. A hint appears when both are right.
                 </div>
@@ -1600,19 +1600,20 @@ input.valid, input.invalid { padding-right: 28px; }
 <script>
 (function () {
     var KEY = "cellCompareChallenge";
-    // Answer key: [structure, animal, plant, hint]. Lab 2 manual pre-lab table, textbook pp. 100-101.
+    // Ordered from the outside of the cell inward. Answer key: [structure, animal, plant, hint]. Lab 2 manual pre-lab table, textbook pp. 100-101.
     var ROWS = [
+        ["Cell wall", false, true, "Outermost layer in plants: cellulose outside the membrane (you outlined it on the onion)."],
         ["Plasma membrane", true, true, "Every cell is bounded by one."],
-        ["Cell wall", false, true, "Plants only: cellulose outside the membrane (you outlined it on the onion)."],
+        ["Cilia", true, false, "Short, many, on the surface: Paramecium and trachea epithelium. Plant cells do not have them."],
+        ["Flagellum", true, false, "Long, one or a few: sperm cells and Euglena. Typical plant body cells have none (only the sperm of mosses and ferns)."],
+        ["Pseudopodia", true, false, "Oozing extensions of animal cells such as neutrophils (and Amoeba); not plant cells."],
         ["Central vacuole / tonoplast", false, true, "Plants only: the big water-filled vacuole and its membrane."],
-        ["Mitochondrion", true, true, "Both make ATP; plants have them too."],
-        ["Nucleus", true, true, "Both are eukaryotes."],
         ["Chloroplast", false, true, "Plants only: the site of photosynthesis (Elodea, leaf cells)."],
+        ["Mitochondrion", true, true, "Both make ATP; plants have them too."],
         ["Lysosome", true, false, "Animal cells; plants use their central vacuole for much of this digestion."],
-        ["Chromatin", true, true, "DNA with proteins, inside the nucleus of both."],
-        ["Pseudopodia", true, false, "Animal cells such as neutrophils (and the protist Amoeba) crawl with them; not plant cells."],
-        ["Cilia", true, false, "Animal cells such as trachea epithelium have them; plant cells do not."],
-        ["Ribosome", true, true, "Every cell makes protein."]
+        ["Ribosome", true, true, "Every cell makes protein."],
+        ["Nucleus", true, true, "Both are eukaryotes."],
+        ["Chromatin", true, true, "Innermost: DNA with proteins, inside the nucleus of both."]
     ];
     var state = {};   // state[i] = {a: true|false|null, p: true|false|null}
     var body = document.getElementById("compare-body");
