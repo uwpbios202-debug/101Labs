@@ -672,6 +672,11 @@ input.valid, input.invalid { padding-right: 28px; }
 #diff-view li { padding: 8px 12px; border-bottom: 1px solid var(--cool-grey); color: #000; }
 #diff-view li strong { display: block; }
 #diff-view p { grid-column: 1 / -1; text-align: center; color: #000; }
+/* buttons big enough to tap, text big enough to read */
+.btn, .game-tab { font-size: 16px; min-height: 44px; }
+.name-note { display: block; margin-top: 2px; color: #000; font-size: 16px; line-height: 1.3; white-space: normal; }
+.input-cell:has(.name-note) .status-icon { top: 19px; bottom: auto; }
+@media (max-width: 768px) { .input-cell:has(.name-note) .status-icon { top: 42px; transform: translateY(-50%); } }
 #diff-listen { padding: 6px 12px; text-align: center; color: #000; }
 #diff-listen[hidden] { display: none; }
 #diff-listen audio { width: 100%; max-width: 560px; }
@@ -1083,6 +1088,7 @@ input[type="text"].na:disabled { background: #cfcdc9; border-color: #b5b3af; col
                 }
                 
                 nameCell.appendChild(nameInput);
+                if (savedRow.name.value && !savedRow.name.correct) nameNote(nameInput, index, savedRow.name.value);
                 row.appendChild(nameCell);
                 
                 // Domain/Kingdom column
@@ -1231,6 +1237,8 @@ input[type="text"].na:disabled { background: #cfcdc9; border-color: #b5b3af; col
             
             // Remove any existing status icon
             const parent = input.parentElement;
+            const oldNote = parent.querySelector(".name-note");
+            if (oldNote) oldNote.remove();
             const existingIcon = parent.querySelector(".status-icon");
             if (existingIcon) {
                 parent.removeChild(existingIcon);
@@ -1289,6 +1297,19 @@ input[type="text"].na:disabled { background: #cfcdc9; border-color: #b5b3af; col
             calculateScore();
         }
 
+        // A real cell typed out of turn gets a message that stays, without saying which cell belongs here
+        function nameNote(input, index, value) {
+            const at = cellData.findIndex((c, i) => i !== index && nameMatches(value, i));
+            if (at < 0) return;
+            const note = document.createElement("span");
+            note.className = "name-note";
+            note.setAttribute("role", "status");
+            note.textContent = at > index
+                ? `${cellData[at].name} is in the list, but not yet. Follow the lab manual's order.`
+                : `${cellData[at].name} is already done. Follow the lab manual's order.`;
+            input.parentElement.appendChild(note);
+        }
+
         // Validate cell name (exact match required)
         function validateCellName(input, index, value) {
             if (nameMatches(value, index)) {
@@ -1328,6 +1349,7 @@ input[type="text"].na:disabled { background: #cfcdc9; border-color: #b5b3af; col
                 input.classList.add("invalid");
                 input.parentElement.insertAdjacentHTML('beforeend', '<span class="status-icon invalid-icon">✗</span>');
                 showToast("Not this row's cell. Check the order and the spelling.");
+                nameNote(input, index, value);
                 
                 // Update game state
                 gameState.rows[index].name.value = value;
@@ -1927,6 +1949,16 @@ input[type="text"].na:disabled { background: #cfcdc9; border-color: #b5b3af; col
 <script>
 (function () {
     var KEY = "postlabGame";
+    // The address says which game is up (#rows, #compare), so the navbar can show it and Back works
+    var NAMES = { "1": "#rows", "2": "#compare" };
+    function fromHash() { return location.hash === "#compare" ? "2" : location.hash === "#rows" ? "1" : ""; }
+    function go(n) { if (location.hash === NAMES[n]) show(n); else location.hash = NAMES[n]; }
+    window.addEventListener("hashchange", function () {
+        var n = fromHash();
+        if (!n) return;
+        document.getElementById("diff-audio").pause();
+        show(n);
+    });
     function show(n) {
         n = String(n);
         document.querySelectorAll("[data-game]").forEach(function (el) {
@@ -1939,17 +1971,20 @@ input[type="text"].na:disabled { background: #cfcdc9; border-color: #b5b3af; col
             t.setAttribute("aria-pressed", on ? "true" : "false");
         });
         try { localStorage.setItem(KEY, n); } catch (e) {}
+        document.title = n === "2" ? "Animal vs Plant Compare" : "Cell Row Challenge";
         window.scrollTo(0, 0);
     }
     document.querySelectorAll(".game-tab").forEach(function (t) {
-        t.addEventListener("click", function () { document.getElementById("diff-audio").pause(); show(t.getAttribute("data-game")); });
+        t.addEventListener("click", function () { go(t.getAttribute("data-game")); });
     });
     document.querySelectorAll("[data-goto]").forEach(function (b) {
-        b.addEventListener("click", function () { document.getElementById("diff-audio").pause(); show(b.getAttribute("data-goto")); });
+        b.addEventListener("click", function () { go(b.getAttribute("data-goto")); });
     });
     var saved = "1";
     try { saved = localStorage.getItem(KEY) || "1"; } catch (e) {}
-    show(saved === "2" ? "2" : "1");
+    var first = fromHash() || (saved === "2" ? "2" : "1");
+    history.replaceState(null, "", NAMES[first]);
+    show(first);
 })();
 </script>
 <script src="/101Labs/shared/bios-nav.js"></script>

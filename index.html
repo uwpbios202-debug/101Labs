@@ -200,7 +200,7 @@ footer a{color:var(--gold)}
   var SLOT={prelab:['Pre-Lab','prelab/prelab.html'],during_lab:['In-Lab','during_lab/in-lab.html'],postlab:['Post-Lab','postlab/postlab.html'],advanced:['Optional','advanced/optional.html']};
   var BASE='/101Labs/', labs=[], filter='all';
   var menus=document.getElementById('biosMenus'), grid=document.getElementById('labsGrid');
-  var enc=function(f){return f.split('/').map(encodeURIComponent).join('/')};
+  var enc=function(f){return f.split('/').map(encodeURIComponent).join('/').replace(/%23/g,'#')};
   var STG={prelab:'pre',during_lab:'in',postlab:'post'};
   function linkHtml(l,k){
     if(typeof k!=='string')return '<a href="'+BASE+enc(k.href)+'">'+k.label+'</a>';
@@ -262,7 +262,7 @@ footer a{color:var(--gold)}
     try{ticks=JSON.parse(localStorage.getItem('lab1.stepsDone'))||{}}catch(e){}
     var one=labs.filter(function(l){return l.n==='1'})[0], steps=[];
     if(one&&one.stages)['pre','in','post'].forEach(function(k){steps=steps.concat(one.stages[k]||[])});
-    var settled=steps.length>0&&steps.every(function(t){return ticks[t.href]});
+    var settled=steps.length>0&&steps.every(function(t){return ticks[t.href.replace(/#rows$/,'')]});
     var btns=[].slice.call(document.querySelectorAll('[data-clip]')), skip=document.getElementById('hearSkip'), replay=document.getElementById('hearReplay');
     var ORDER=['intro','pre','in','post','process'];
     function btn(c){return btns.filter(function(b){return b.dataset.clip===c})[0]}

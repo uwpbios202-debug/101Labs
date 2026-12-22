@@ -359,13 +359,14 @@ fetch('/101Labs/shared/labs.json').then(function (r) { return r.json(); }).then(
     if (note) { var nt = document.createElement('div'); nt.className = 'stage-note'; nt.textContent = note; c.insertBefore(nt, ol); }
     /* One tick per step, saved on this device. Old whole-stage checkmarks become ticks on that stage's steps, once. */
     list.forEach(function (t) {
-      if (first && old(st === 'in' ? 'inlab' : st)) done[t.href] = true;
+      var id = t.href.replace(/#rows$/, ''), at = t.href.split('#');   // #rows keeps the tick it had before the address got its #
+      if (first && old(st === 'in' ? 'inlab' : st)) done[id] = true;
       var li = document.createElement('li'), a = document.createElement('a'), l = document.createElement('label'), k = document.createElement('input');
-      a.href = '/101Labs/' + t.href.split('/').map(encodeURIComponent).join('/');
+      a.href = '/101Labs/' + at[0].split('/').map(encodeURIComponent).join('/') + (at[1] ? '#' + at[1] : '');
       a.textContent = t.label;
       if (t.time) { var sm = document.createElement('small'); sm.textContent = t.time; a.appendChild(sm); }
-      k.type = 'checkbox'; k.checked = !!done[t.href]; k.setAttribute('aria-label', t.label + ': done'); li.className = k.checked ? 'done' : '';
-      k.addEventListener('change', function () { if (k.checked) done[t.href] = true; else delete done[t.href]; li.className = k.checked ? 'done' : ''; save(); markNext(); });
+      k.type = 'checkbox'; k.checked = !!done[id]; k.setAttribute('aria-label', t.label + ': done'); li.className = k.checked ? 'done' : '';
+      k.addEventListener('change', function () { if (k.checked) done[id] = true; else delete done[id]; li.className = k.checked ? 'done' : ''; save(); markNext(); });
       l.className = 'tick'; l.appendChild(k); li.appendChild(a); li.appendChild(l); ol.appendChild(li);
     });
   });
