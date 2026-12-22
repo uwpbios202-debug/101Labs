@@ -32,7 +32,10 @@
   }
   // Which section a page is in, from its folder alone: used at once, so the bar has its color before
   // shared/labs.json arrives. build() then sets the final answer from the lab's step lists.
+  // The lab the student was last in (this tab). Metric pages opened from a lab keep that lab's bar.
+  function fromLab() { try { return sessionStorage.getItem('bios101.fromLab'); } catch (e) { return null; } }
   function guessStage(path) {
+    if (isMetric(path) && fromLab()) return 'pre';
     var m = /^\/101Labs\/(\d\d_[^/]+)\/([^/]+)\//.exec(path);
     if (!m || isMetric(path)) return null;
     return { prelab: 'pre', microscpy: 'pre', during_lab: 'in', 'during-lab': 'in', postlab: 'post' }[m[2]] || null;
@@ -246,6 +249,14 @@
     // "Start here" (student/index.html) is off the bar for now (Stephen, 12/17); the page itself stays
     // Metric Conversion: used in every lab
     var onPaper = path === BASE + PAPER, onMetric = isMetric(path);
+    // Opened from a lab whose steps include Metric Conversion (Lab 1, step 3): keep the lab bar, so the
+    // next step is one tap away. From the home page or a new tab, the Metric bar shows as before.
+    var viaLab = null;
+    if (onMetric) labs.forEach(function (lab) {
+      if (lab.n !== fromLab()) return;
+      ((lab.stages || {}).pre || []).forEach(function (t) { if (t.href === 'metric/index.html') { viaLab = t; here = lab; onMetric = false; } });
+    });
+    else try { if (here && here.n !== '0') sessionStorage.setItem('bios101.fromLab', here.n); else sessionStorage.removeItem('bios101.fromLab'); } catch (e) { /* private window */ }
     if (!here || here.n === '0' || onMetric) paintStage(null);   // only a lab's Pre/In/Post pages get a section color
     if (onMetric) {
       // the Metric bar: ← BIOS101 (landing page) · Metric Conversion · its links, the page you are on in gold
@@ -300,7 +311,7 @@
         if (typeof k !== 'string' && /^in-lab$/i.test(k.label) && k.href.indexOf(F) === 0) { STAGE[1][2] = k.href.slice(F.length); STAGE[1][3] = [k.href.slice(F.length).split('/')[0] + '/']; }
       });
       var stages = here.stages || {}, hit = function (t) { return (t.match || [t.href]).some(function (m) { return path.indexOf(BASE + m) === 0; }); };
-      var stageNow = null, stepNow = null;
+      var stageNow = viaLab ? STAGE[0] : null, stepNow = viaLab;
       STAGE.forEach(function (g) {   // a step listed under a stage wins; otherwise the folder decides
         (stages[g[0]] || []).forEach(function (t) { if (!stepNow && hit(t)) { stepNow = t; stageNow = g; } });
       });
