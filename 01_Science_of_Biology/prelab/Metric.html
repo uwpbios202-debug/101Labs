@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Interactive Metric Prefix Chart</title>
 <link rel="stylesheet" href="/101Labs/shared/question-page.css">
+<style>body { background: radial-gradient(1200px 500px at 80% -10%, #6b4bb0 0%, transparent 60%) no-repeat, linear-gradient(160deg, #3b2270, #24123f); } main button { color: #24123f; }</style>
 <style>
 /* Optional MCAT level page. Look and space rules come from shared/question-page.css. */
 h2, h3 { margin: 0 0 6px; font-size: 1.15rem; line-height: 1.25; color: #FFD100; }
@@ -20,15 +21,15 @@ h4 { margin: 0 0 2px; font-size: 1rem; }
 .mcat-side { display: grid; gap: 8px; align-content: start; min-width: 0; }
 .mcat-sets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 main .mcat-sets button { padding: 3px 2px; background: rgba(0,0,0,.22); color: #fff; border-color: rgba(255,255,255,.35); line-height: 1.2; }
-main .mcat-sets button[aria-pressed="true"] { background: #FFD100; color: #01311a; border-color: #FFD100; }
+main .mcat-sets button[aria-pressed="true"] { background: #FFD100; color: #24123f; border-color: #FFD100; }
 .mcat-sets small { display: block; font-size: .78rem; font-weight: 400; }
 .mcat-rules p { margin: 0 0 4px; }
 .mcat-pace { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
 .mcat-pace input { width: 24px; height: 24px; margin: 0; accent-color: #FFD100; }
 .mcat-passage { padding: 8px 12px; background: rgba(255,255,255,.09); border-left: 4px solid #FFD100; border-radius: 0 8px 8px 0; }
 .mcat-passage p { margin: 0 0 4px; }
-.mcat-note { margin: 0; color: #cfe6d7; font-size: .85rem; }
-.mcat-top { display: flex; justify-content: space-between; gap: 10px; color: #cfe6d7; font-size: .9rem; }
+.mcat-note { margin: 0; color: #ddd3f3; font-size: .85rem; }
+.mcat-top { display: flex; justify-content: space-between; gap: 10px; color: #ddd3f3; font-size: .9rem; }
 .mcat-clock { font-weight: 700; color: #fff; }
 .mcat-clock.late { color: #ffb3a7; }
 .mcat-q { margin: 2px 0 8px; font-size: 1.08rem; }
@@ -45,7 +46,7 @@ main .mcat-choices button.wrong { border-color: #ffb3a7; background: #b83227; }
 .mcat-next { margin-top: 8px; }
 /* five steps: check, learn, check again, use, look back */
 main > h2 { display: flex; align-items: center; gap: 8px; margin: 10px 0 6px; scroll-margin-top: 54px; }
-h2 .n { display: inline-grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; background: #FFD100; color: #01311a; font-size: 1rem; }
+h2 .n { display: inline-grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; background: #FFD100; color: #24123f; font-size: 1rem; }
 .card p { margin: 0 0 4px; } .card p:last-child { margin: 0; }
 .ask, .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
 .ask p { margin: 0 !important; }
@@ -53,7 +54,7 @@ h2 .n { display: inline-grid; place-items: center; flex: none; width: 28px; heig
 main .stepper button { width: 44px; padding: 0; font-size: 1.3rem; }
 .stepper output { min-width: 40px; text-align: center; font-size: 1.4rem; font-weight: 700; }
 .tap-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 6px; }
-.tap-q, .res { outline: none; font-size: 1.1rem; } .tap-q { margin: 0 !important; } .tap-q strong { color: #FFD100; font-size: 1.25rem; } .tap-q small { color: #cfe6d7; }
+.tap-q, .res { outline: none; font-size: 1.1rem; } .tap-q { margin: 0 !important; } .tap-q strong { color: #FFD100; font-size: 1.25rem; } .tap-q small { color: #ddd3f3; }
 .powers { display: grid; grid-template-columns: repeat(12, 1fr) 1.7fr; gap: 6px; }
 main .powers button { padding: 0 2px; background: rgba(255,255,255,.09); color: #fff; border-color: rgba(255,255,255,.45); font-size: 1.05rem; }
 main .powers button:hover { background: rgba(255,255,255,.2); }
@@ -71,8 +72,8 @@ main .powers .idk { font-size: .9rem; font-weight: 600; border-style: dashed; }
 .example h4 { display: none; }   /* the pressed button already says it */
 .turn .ans { color: #FFD100; font-weight: 700; } .turn button { margin-top: 4px; }
 main #ex-pick button, main #sentences button { padding: 2px 4px; background: rgba(0,0,0,.22); color: #fff; border-color: rgba(255,255,255,.35); line-height: 1.2; }
-main #ex-pick button[aria-pressed="true"], main #sentences button[aria-pressed="true"] { background: #FFD100; color: #01311a; border-color: #FFD100; }
-.mnemonic b, #mnemonic-tip b, .chart .word b { color: #FFD100; } .mnemonic i { color: #cfe6d7; font-weight: 400; }
+main #ex-pick button[aria-pressed="true"], main #sentences button[aria-pressed="true"] { background: #FFD100; color: #24123f; border-color: #FFD100; }
+.mnemonic b, #mnemonic-tip b, .chart .word b { color: #FFD100; } .mnemonic i { color: #ddd3f3; font-weight: 400; }
 .tip-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
 .chart .word input { width: 100%; min-width: 0; max-width: 200px; min-height: 34px; padding: 2px 6px; border: 1px solid #fff; border-radius: 6px; background: #fff; color: #000; font: inherit; }
 .chart .word input.bad { border: 2px solid #d93a2b; background: #fdecea; }
@@ -80,7 +81,7 @@ main #ex-pick button[aria-pressed="true"], main #sentences button[aria-pressed="
 #study-note { color: #FFD100; font-size: .9rem; font-weight: 600; }
 .mcat-sure { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 8px; font-size: .95rem; }
 main .mcat-sure button { padding: 2px 12px; background: transparent; color: #fff; border-color: rgba(255,255,255,.45); border-radius: 22px; font-weight: 600; }
-main .mcat-sure button[aria-pressed="true"] { background: #fff; color: #01311a; border-color: #fff; }
+main .mcat-sure button[aria-pressed="true"] { background: #fff; color: #24123f; border-color: #fff; }
 .interactive-tool, .examples { margin-bottom: 10px !important; }
 .look { display: grid; gap: 8px 24px; }
 #plan { display: block; width: 100%; min-height: 44px; margin: 4px 0 6px; padding: 4px 10px; border: 1px solid #fff; border-radius: 8px; background: #fff; color: #000; font: inherit; }

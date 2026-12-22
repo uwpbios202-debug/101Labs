@@ -18,7 +18,7 @@
 
   var STEPS = [
     { id: 'prefixes', group: 'Foundations', name: 'Memorize the 5 prefixes', page: P + 'prelab/MetricGames.html', match: /prelab\/MetricGames\.html$/,
-      what: 'Metric Games: pick any game. Word Challenge (⭐) counts for this step.', why: 'The lab manual says to memorize these (★).', size: 'about 10 min', goal: GOAL + ' right in Word Challenge',
+      what: 'Metric Games: pick any game. Word Challenge (⭐) counts for this step.', why: 'The lab manual says to memorize these (⭐).', size: 'about 10 min', goal: GOAL + ' right in Word Challenge',
       count: function () { return right('metric-games', 'words'); } },
     { id: 'find1', group: 'Foundations', name: 'Find the 1', page: P + 'prelab/FindThe1.html', match: /prelab\/FindThe1\.html$/, hideTitle: 'h1',
       what: 'Find the 1 in the conversion tables.', why: 'The train track starts from these tables.', size: 'about 5 min', goal: 'Finish one game (10 finds)',
@@ -62,7 +62,7 @@
         return '<li' + (s === nx ? ' class="now"' : '') + '>' +
           (a ? '<span class="check" aria-hidden="true" data-n="' + n + '" data-done="' + d + '"></span>'
              : '<button type="button" class="check" data-n="' + n + '" data-mark="' + s.id + '" aria-pressed="' + d + '" aria-label="' + esc(s.name) + (d ? ': done' : ': mark done') + '"></button>') +
-          '<a href="' + s.page + '"><span><b>' + esc(s.name) + '</b><small>' + esc(s.why) + '</small></span><span class="state' + (d ? ' done' : '') + '">' + esc(st ? st.replace(' right', '') : s.size) + (s === nx ? ' <em>' + (s.count && s.count() ? 'Continue' : 'Start') + ' →</em>' : '') + '</span></a></li>';
+          '<a href="' + s.page + '"><span><b>' + esc(s.name) + '</b><small>' + esc(s.why) + '</small></span><span class="state' + (d ? ' done' : '') + '">' + esc(st && st !== 'not yet' ? st.replace(' right', '') : s.size) + ' <em>' + (d ? 'Again' : s.count && s.count() ? 'Continue' : 'Start') + ' →</em></span></a></li>';
       }
       var groups = [], seen = {};
       STEPS.forEach(function (s) { if (!seen[s.group]) { seen[s.group] = []; groups.push(s.group); } seen[s.group].push(s); });
@@ -72,10 +72,10 @@
         '<div class="bar" aria-hidden="true"><i style="width:' + Math.round(100 * doneReq / REQUIRED.length) + '%"></i></div>' +
         '<p class="muted">' + doneReq + ' of ' + REQUIRED.length + ' required steps done</p>' +
         finished +
-        groups.map(function (g) {
+        groups.map(function (g, i) {   // each group is one shaded block, every other one purple
           return (g === 'Advanced' ? '<p class="sub go-further">Go further <span>· optional, after Level 2</span></p>' : '') +
-            '<p class="sub">' + esc(g) + ' <span>· ' + NOTE[g] + '</span></p><ol class="steps" start="' + (STEPS.indexOf(seen[g][0]) + 1) + '">' + seen[g].map(row).join('') + '</ol>' +
-            (PAPER[g] ? '<p class="paper-link"><a href="' + P + 'prelab/OnPaper.html?level=' + PAPER[g] + '">📝 ' + esc(g) + ' on paper</a> <span>· in your notebook</span></p>' : '');
+            '<div class="block' + (i % 2 ? '' : ' shade') + '"><p class="sub">' + esc(g) + ' <span>· ' + NOTE[g] + '</span></p><ol class="steps" start="' + (STEPS.indexOf(seen[g][0]) + 1) + '">' + seen[g].map(row).join('') + '</ol>' +
+            (PAPER[g] ? '<p class="paper-link"><a href="' + P + 'prelab/OnPaper.html?level=' + PAPER[g] + '"><span class="icon" aria-hidden="true">📝</span><span class="words"><b>' + esc(g) + ' on paper</b><small>The same steps, written in your notebook.</small></span><em>Start →</em></a></p>' : '') + '</div>';
         }).join('') +
         '<p class="note">Check marks fill in from your practice, saved on this device' +
         (window.BIOS101 && BIOS101.getSession && BIOS101.getSession() ? ' and in your account.' : '. <a href="' + BASE + 'account/index.html">Sign in</a> to keep them on any device.') + '</p>';
@@ -98,9 +98,9 @@
   var CSS = ':host{all:initial;display:block;width:100%}*{box-sizing:border-box}' +
     '.in{font:400 14px/1.35 Inter,"Segoe UI Variable Text","Segoe UI",-apple-system,Roboto,Arial,sans-serif;color:#000;max-width:720px;margin:0 auto;padding:0 12px;-webkit-font-smoothing:antialiased}' +
     '.end{background:none;border-top:1px solid #e4e2da}.end .in{padding:4px 12px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:flex-end}.end p{margin-right:auto;font-size:13px}' +
-    '.dark{border-color:rgba(255,255,255,.2)}.dark .in{max-width:1200px;padding:4px 20px;color:#fff}.dark p{font-size:15px}.dark a{color:#FFD100}.dark .go.go{background:#FFD100;color:#01311a}' +
-    'p{margin:0}a,button{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:44px;font:inherit;font-weight:600;color:#016836;text-decoration:none}' +
-    '.go{padding:0 14px;border:0;border-radius:8px;background:#016836;color:#fff;cursor:pointer;font-size:14px}' +
+    '.dark{border-color:rgba(255,255,255,.2)}.dark .in{max-width:1200px;padding:4px 20px;color:#fff}.dark p{font-size:15px}.dark a{color:#FFD100}.dark .go.go{background:#FFD100;color:#24123f}' +
+    'p{margin:0}a,button{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:44px;font:inherit;font-weight:600;color:#4B2E83;text-decoration:none}' +
+    '.go{padding:0 14px;border:0;border-radius:8px;background:#4B2E83;color:#fff;cursor:pointer;font-size:14px}' +
     'a:focus-visible,button:focus-visible{outline:2px solid #C65C2D;outline-offset:2px}small{font-size:.8rem;color:#000;text-align:right}@media print{:host{display:none}}';
   function strip(cls) {
     var host = document.createElement('div'), r = host.attachShadow({ mode: 'open' });

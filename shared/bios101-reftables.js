@@ -83,7 +83,8 @@
 
   function build() {
     var st = document.createElement('style');
-    st.textContent = css;
+    // purple on the Pre-Lab metric pages; the In-Lab pages that share these tables stay green
+    st.textContent = /\/during_lab\//.test(location.pathname) ? css : css.replace(/#016836/g, '#4B2E83');
     document.head.appendChild(st);
 
     var btn = document.createElement('button');
