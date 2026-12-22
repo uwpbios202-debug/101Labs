@@ -90,14 +90,14 @@
     glucose: function () {
       var c = ['gC1', 'gC2', 'gC3', 'gC4', 'gC5', 'gC6'], ring = ['gC1', 'gC2', 'gC3', 'gC4', 'gC5', 'gO5'], c1oh = ['gO1', 'gHO1'];
       function g(k) { return merge(sugar(k || 'glc', 'g', [0, 0, 0])); }
-      return [hi(g(), c), only(g(), ring), g(), hi(g(), c1oh), hi(g('glcb'), c1oh), hi(g(), c1oh)];
+      return [hi(g(), c), only(g(), ring.concat('gC6')), g(), hi(g(), c1oh), hi(g('glcb'), c1oh), hi(g(), c1oh)];
     },
     fructose: function () {
       var ringF = ['fC2', 'fC3', 'fC4', 'fC5', 'fO5'];
       var ringG = ['gC1', 'gC2', 'gC3', 'gC4', 'gC5', 'gO5'];
       return [
         hi(merge(sugar('fru', 'f', [0, 0, 0])), ['fC1', 'fC2', 'fC3', 'fC4', 'fC5', 'fC6']),
-        only(merge(sugar('fru', 'f', [0, 0, 0])), ringF),
+        only(merge(sugar('fru', 'f', [0, 0, 0])), ringF.concat('fC1', 'fC6')),
         merge(sugar('fru', 'f', [0, 0, 0])),
         merge(sugar('glc', 'g', [-(R6 + 2.6), 0, 0]), sugar('fru', 'f', [R5 + 2.6, 0, 0])),
         hi(merge(sugar('glc', 'g', [-(R6 + 2.6), 0, 0]), sugar('fru', 'f', [R5 + 2.6, 0, 0])), ringG.concat(ringF))
@@ -134,13 +134,107 @@
   };
 
   // ---- rendering ----
-  function label(text) {
+  function label(text, bg, fg) {
     var c = document.createElement('canvas'); c.width = c.height = 64;
     var g = c.getContext('2d');
-    g.fillStyle = 'rgba(255,209,0,.95)'; g.beginPath(); g.arc(32, 32, 26, 0, 7); g.fill();
-    g.fillStyle = '#212721'; g.font = 'bold 36px system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 32, 34);
+    g.fillStyle = bg || 'rgba(255,209,0,.95)'; g.beginPath(); g.arc(32, 32, 26, 0, 7); g.fill();
+    g.fillStyle = fg || '#212721'; g.font = 'bold 36px system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 32, 34);
     var s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false }));
     s.scale.set(.5, .5, .5); s.renderOrder = 10; return s;
+  }
+
+  // ---- glucose only: count by position, show the ring plane, break and re-make bonds on carbon 1 ----
+  var COUNT = [
+    'Carbons are labeled by position. Find the oxygen (O) in the ring.',
+    '1: the first carbon clockwise from the oxygen.',
+    '2: the next carbon, going clockwise.',
+    '3: the next carbon.',
+    '4: the next carbon.',
+    '5: the last carbon in the ring. The oxygen gets no number.',
+    '6: not in the ring. It is attached to carbon 5.'
+  ];
+  function glucoseExtras(root, view, group) {
+    view.style.position = 'relative';
+    function tag(text, edge) {
+      var d = document.createElement('div'); d.className = 'sb-side'; d.textContent = text;
+      d.style.cssText = 'position:absolute;left:10px;' + edge + ':8px;font-weight:700;color:#000;background:#ffe27a;border-radius:6px;padding:2px 8px;pointer-events:none';
+      view.appendChild(d); return d;
+    }
+    var above = tag('Above the ring', 'top'), below = tag('Below the ring', 'bottom');
+    var plane = new THREE.Mesh(new THREE.CircleGeometry(R6 + 1.5, 48), new THREE.MeshBasicMaterial({ color: 0xffc400, transparent: true, opacity: .25, side: THREE.DoubleSide, depthWrite: false }));
+    plane.rotation.x = -Math.PI / 2; group.add(plane);
+    var oxy = label('O'); group.add(oxy);
+    var row = document.createElement('div'); row.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:8px 0 0';
+    var say = document.createElement('p'); say.className = 'sb-say'; say.setAttribute('aria-live', 'polite'); say.style.cssText = 'margin:0;flex:1 1 240px;font-weight:700';
+    var again = document.createElement('button'); again.type = 'button'; again.className = 'sb-again'; again.style.cssText = 'min-height:44px;padding:8px 14px;border-radius:10px;border:2px solid #006836;background:#fff;color:#006836;font:inherit;font-weight:700;cursor:pointer';
+    row.appendChild(say); row.appendChild(again); view.parentNode.insertBefore(row, view.nextSibling);
+    return { above: above, below: below, plane: plane, oxy: oxy, row: row, say: say, again: again,
+      text: function (t) { if (say.textContent !== t) say.textContent = t; } };
+  }
+  function mix(a, b, k) { k = Math.max(0, Math.min(1, k)); return new THREE.Vector3().lerpVectors(a, b, k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2); }
+
+  // ---- fructose only: make the ring size impossible to miss (seen from above, ring filled, big number inside) ----
+  var FRU_RING = ['fO5', 'fC2', 'fC3', 'fC4', 'fC5'], GLC_RING = ['gO5', 'gC1', 'gC2', 'gC3', 'gC4', 'gC5'];
+  var RINGS = { 1: [FRU_RING], 3: [GLC_RING, FRU_RING], 4: [GLC_RING, FRU_RING] };   // view number (from 0) -> rings to mark
+  var RING_SAY = ['', '1: the oxygen (O).', '2: a carbon.', '3: a carbon.', '4: a carbon.'];
+  function ringMarks(view, group, spheres, sprites, bondGroup, bondMat) {
+    var marks = new THREE.Group(); group.add(marks);
+    var gold = new THREE.MeshPhongMaterial({ color: 0xe0a000 }), faint = new THREE.MeshPhongMaterial({ color: 0xbdbdbd, transparent: true, opacity: .25 });
+    var fill = new THREE.MeshBasicMaterial({ color: 0xffd100, transparent: true, opacity: .5, side: THREE.DoubleSide, depthWrite: false });
+    var row = document.createElement('div'); row.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:8px 0 0';
+    var say = document.createElement('p'); say.className = 'sb-say'; say.setAttribute('aria-live', 'polite'); say.style.cssText = 'margin:0;flex:1 1 240px;font-weight:700;font-size:1.2rem';
+    var again = document.createElement('button'); again.type = 'button'; again.className = 'sb-again'; again.textContent = 'Count again';
+    again.style.cssText = 'min-height:44px;padding:8px 14px;border-radius:10px;border:2px solid #006836;background:#fff;color:#006836;font:inherit;font-weight:700;cursor:pointer';
+    row.appendChild(say); row.appendChild(again); view.parentNode.insertBefore(row, view.nextSibling); row.style.display = 'none';
+    var cur = -1, t0 = 0, drawn = '';
+    again.addEventListener('click', function () { t0 = performance.now() - 700; });
+    function fade(keep) {
+      Object.keys(spheres).forEach(function (id) {
+        var m = spheres[id].material, o = !keep || keep[id] ? 1 : .25;
+        if (m.opacity !== o) { m.transparent = o < 1; m.opacity = o; m.needsUpdate = true; }
+      });
+    }
+    function clear() { while (marks.children.length) { var c = marks.children.pop(); if (c.geometry) c.geometry.dispose(); } drawn = ''; }
+    function draw(rings, n) {   // n: how many atoms of the single ring have been counted
+      clear();
+      rings.forEach(function (ids) {
+        var pts = ids.map(function (id) { return spheres[id].position; }), mid = new THREE.Vector3();
+        pts.forEach(function (p) { mid.addScaledVector(p, 1 / pts.length); });
+        var full = rings.length > 1 || n >= ids.length;
+        if (full) {
+          var v = [];
+          pts.forEach(function (p, i) { var q = pts[(i + 1) % pts.length]; v.push(mid.x, mid.y, mid.z, p.x, p.y, p.z, q.x, q.y, q.z); });
+          var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
+          marks.add(new THREE.Mesh(g, fill));
+          var big = label(String(ids.length), '#006836', '#fff'); big.scale.set(1.5, 1.5, 1.5); big.position.copy(mid); marks.add(big);
+        } else {
+          for (var i = 0; i < n; i++) {
+            var s = label(String(i + 1), '#006836', '#fff'); s.scale.set(.75, .75, .75); s.position.copy(spheres[ids[i]].position); marks.add(s);
+          }
+        }
+      });
+    }
+    return {
+      show: function (i) { cur = RINGS[i] ? i : -1; t0 = performance.now(); clear(); row.style.display = cur < 0 ? 'none' : 'flex'; again.hidden = cur !== 1; say.textContent = ''; if (cur < 0) fade(null); },
+      frame: function (now) {
+        if (cur < 0) return;
+        var rings = RINGS[cur], keep = {}, key;
+        rings.forEach(function (r) { r.forEach(function (id) { keep[id] = 1; }); });
+        fade(keep);
+        var n = cur === 1 ? Math.max(0, Math.min(5, Math.floor((now - t0 - 700) / 1100))) : 9;
+        var moving = now - t0 < 900;
+        key = cur + ':' + n;
+        if (key !== drawn || moving) { draw(rings, n); drawn = key; }
+        Object.keys(sprites).forEach(function (id) { sprites[id].visible = cur !== 1 || (n === 5 && (id === 'fC1' || id === 'fC6')); });
+        var text = cur !== 1 ? 'Glucose ring: 6 atoms. Fructose ring: 5 atoms.'
+          : n < 5 ? (n ? RING_SAY[n] : 'Count the atoms in the ring.') : '5 atoms make the ring: 4 carbons and 1 oxygen. Carbons 1 and 6 are outside it.';
+        if (say.textContent !== text) say.textContent = text;
+        bondGroup.children.forEach(function (c) { var inRing = rings.some(function (r) { return r.indexOf(c.userData.a) >= 0 && r.indexOf(c.userData.b) >= 0; });
+          c.material = inRing ? gold : faint; c.scale.x = c.scale.z = inRing ? 2 : 1; });
+      },
+      off: function () { bondGroup.children.forEach(function (c) { c.material = bondMat; c.scale.x = c.scale.z = 1; }); },
+      on: function () { return cur >= 0; }
+    };
   }
 
   function start(root) {
@@ -168,24 +262,33 @@
       Object.keys(st.atoms).forEach(function (id) { var p = st.atoms[id].p; hr = Math.max(hr, Math.hypot(p[0], p[2])); vr = Math.max(vr, Math.abs(p[1])); });
       return [Math.max(hr, 2.6) + .45, Math.max(vr, 1.6) + .45];
     }
-    var camFrom = 20, camTo = 20;
+    var camFrom = 20, camTo = 20, pluck = false;
     function distFor(i) {
       var r = reach(states[i]), v = camera.fov * D2R, hf = 2 * Math.atan(Math.tan(v / 2) * camera.aspect);
-      return Math.max(r[0] / Math.tan(hf / 2), (r[1] + r[0] * .35) / Math.tan(v / 2)) + r[0] * .3;
+      return (G && i > 1 ? .82 : 1) * Math.max(r[0] / Math.tan(hf / 2), (r[1] + r[0] * .35) / Math.tan(v / 2)) + r[0] * .3 + (G && i > 2 ? 1.5 : 0);   // glucose: closer, with room to pull groups off carbon 1
     }
     function fit() {
-      var w = view.clientWidth, h = view.clientHeight; renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
+      var w = view.clientWidth, h = view.clientHeight; if (!w || !h) return;   // its card is not on screen
+      renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
       if (cur >= 0) { camFrom = camTo = distFor(cur); camera.position.set(0, 0, camTo); }
     }
     window.addEventListener('resize', fit);
+    if (window.ResizeObserver) new ResizeObserver(fit).observe(view);
 
-    var cur = -1, from = {}, to = {}, t0 = 0, DUR = 700;
+    var G = root.dataset.model === 'glucose', x = G ? glucoseExtras(root, view, group) : null;
+    var R = root.dataset.model === 'fructose' ? ringMarks(view, group, spheres, sprites, bondGroup, bondMat) : null;
+    var beta = 4;   // glucose step with the beta form
+    var cur = -1, from = {}, to = {}, t0 = 0, DUR = 700, turnFrom = null, turnTo = null, done = false;
     function show(i) {
+      var was = cur;
       cur = Math.max(0, Math.min(states.length - 1, i));
+      root.dataset.view = cur;
+      pluck = G && was >= 0 && (was === beta) !== (cur === beta);   // carbon 1 changes form
+      DUR = pluck ? 3600 : G ? 1200 : 700; done = false;
       var s = states[cur];
       Array.prototype.forEach.call(caps, function (li, k) { li.hidden = k !== cur; });
       var tag = caps[cur] && caps[cur].getAttribute('data-tag');   // optional label, e.g. alpha (α)
-      count.textContent = 'Step ' + (cur + 1) + ' of ' + states.length;
+      count.textContent = 'View ' + (cur + 1) + ' of ' + states.length;
       if (tag) { var tg = document.createElement('span'); tg.className = 'sb-tag'; tg.textContent = tag; count.appendChild(tg); }
       prev.disabled = cur === 0; next.disabled = cur === states.length - 1;
       from = {}; to = {};
@@ -206,30 +309,95 @@
       Object.keys(sprites).forEach(function (id) { if (!s.nums[id]) { group.remove(sprites[id]); delete sprites[id]; } });
       camFrom = camera.position.z; camTo = distFor(cur);
       t0 = performance.now();
+      if (G) view3(was);
+      if (R) {
+        var had = R.on(); R.show(cur);
+        if (R.on() || had) {   // ring views are seen from above and hold still
+          var tau = Math.PI * 2; turnFrom = [group.rotation.x, group.rotation.y];
+          turnTo = [R.on() ? Math.PI / 2 : .35, Math.round(group.rotation.y / tau) * tau];
+          setSpin(!R.on()); if (!R.on()) R.off();
+        }
+      }
+      root.dispatchEvent(new Event('sbview'));
+    }
+    function setSpin(on) { auto = on; spin.textContent = on ? 'Stop turning' : 'Turn the model'; spin.setAttribute('aria-pressed', String(on)); }
+    function view3(was) {   // glucose: where each step looks from, and what it shows
+      var tau = Math.PI * 2, y = Math.round(group.rotation.y / tau) * tau;
+      var tilt = cur === 1 ? Math.PI / 2 : cur === 0 ? +root.dataset.tilt || .35 : .28;   // step 2 from the top, then from the side
+      turnFrom = [group.rotation.x, group.rotation.y]; turnTo = [tilt, cur === 0 ? group.rotation.y : y];
+      if (was < 0) group.rotation.set(turnTo[0], turnTo[1], 0), turnFrom = turnTo;
+      setSpin(cur === 0 || cur === 2);
+      x.plane.visible = cur > 1; x.above.hidden = x.below.hidden = cur < 2; x.oxy.visible = cur === 1;
+      x.row.style.display = cur === 1 || (cur > 2 && (cur !== 3 || was === 4)) ? 'flex' : 'none';
+      x.again.textContent = cur === 1 ? 'Count again' : 'Show it again';
+      x.text('');
     }
     function drawBonds() {
       while (bondGroup.children.length) { var c = bondGroup.children.pop(); c.geometry.dispose(); }
+      var loose = pluck && !done;
       states[cur].bonds.forEach(function (b) {
+        if (loose && b[0] === 'gC1' && (b[1] === 'gO1' || b[1] === 'gHC1')) return;   // broken while the groups move
         var A = spheres[b[0]], B = spheres[b[1]]; if (!A || !B) return;
         var d = new THREE.Vector3().subVectors(B.position, A.position), len = d.length();
         var cyl = new THREE.Mesh(new THREE.CylinderGeometry(.075, .075, len, 10), bondMat);
         cyl.position.copy(A.position).addScaledVector(d, .5);
         cyl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
+        cyl.userData = { a: b[0], b: b[1] };
         bondGroup.add(cyl);
       });
     }
     var auto = true, drag = null, lastFrame = 0;
     function loop(now) {
       var k = Math.min(1, (now - t0) / DUR), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
-      Object.keys(to).forEach(function (id) { if (spheres[id]) spheres[id].position.lerpVectors(from[id], to[id], e); });
-      camera.position.set(0, 0, camFrom + (camTo - camFrom) * e);
-      Object.keys(sprites).forEach(function (id) { sprites[id].position.copy(spheres[id].position).add(new THREE.Vector3(0, .05, .45)); });
-      if (k < 1 || !lastFrame) drawBonds();
+      Object.keys(to).forEach(function (id) {
+        if (!spheres[id]) return;
+        if (pluck && (id === 'gO1' || id === 'gHO1' || id === 'gHC1')) {   // pull off, trade places, put back
+          var out = new THREE.Vector3(1.5, 0, 0), a = from[id].clone().add(out), b = to[id].clone().add(out);
+          if (k < .25) spheres[id].position.copy(mix(from[id], a, k / .25));
+          else if (k < .75) {
+            var m = (k - .25) / .5; spheres[id].position.copy(mix(a, b, m));
+            spheres[id].position.z += (id === 'gHC1' ? -1 : 1) * Math.sin(Math.PI * m) * 1.1;   // pass side by side, not through each other
+          } else spheres[id].position.copy(mix(b, to[id], (k - .75) / .25));
+        } else spheres[id].position.lerpVectors(from[id], to[id], pluck ? 1 : e);
+      });
+      camera.position.set(0, 0, (camFrom + (camTo - camFrom) * e) * (pluck && camera.aspect < 1.2 ? 1 + .4 * Math.max(0, Math.min(1, k * 6, (1 - k) * 6)) : 1));   // narrow screen: step back for the move
+      if ((G || R) && turnTo && !drag && k <= 1 && !done) {
+        group.rotation.x = turnFrom[0] + (turnTo[0] - turnFrom[0]) * Math.min(1, k * (pluck ? 4 : 1));
+        if (!auto) group.rotation.y = turnFrom[1] + (turnTo[1] - turnFrom[1]) * Math.min(1, k * (pluck ? 4 : 1));
+      }
+      var front = new THREE.Vector3(0, .05, .45).applyQuaternion(group.quaternion.clone().invert());   // keep numbers on the near side
+      Object.keys(sprites).forEach(function (id) { sprites[id].position.copy(spheres[id].position).add(front); });
+      if (G) glucoseFrame(now, k, front);
+      var redraw = !done || !lastFrame;
+      if (k >= 1) done = true;
+      if (redraw) drawBonds();
+      if (R) R.frame(now);
       lastFrame = now;
       if (auto && !drag) group.rotation.y += .004;
       renderer.render(scene, camera);
       requestAnimationFrame(loop);
     }
+    function glucoseFrame(now, k, front) {
+      if (spheres.gO5) x.oxy.position.copy(spheres.gO5.position).add(front);
+      if (cur === 1) {   // number one carbon at a time
+        var n = Math.max(0, Math.min(6, Math.floor((now - t0 - DUR) / 1400)));
+        for (var c = 1; c <= 6; c++) {
+          if (sprites['gC' + c]) sprites['gC' + c].visible = c <= n;
+          if (spheres['gC' + c]) spheres['gC' + c].userData.glow.visible = c === n;
+        }
+        x.text(COUNT[n]);
+      } else {
+        Object.keys(sprites).forEach(function (id) { sprites[id].visible = true; });
+        if (pluck) x.text(k < .25 ? 'Break the two bonds on carbon 1.' : k < .75 ? 'Trade places: H and OH swap.' : k < 1 ? 'Make two new bonds.' :
+          'A group cannot just rotate from below to above. Bonds must break and re-form.');
+      }
+    }
+    x && x.again.addEventListener('click', function () {
+      if (cur === 1) { t0 = performance.now() - DUR; return; }
+      var i = cur; show(i === beta ? 3 : beta); done = true; pluck = false;   // jump to the other form, then animate back
+      Object.keys(to).forEach(function (id) { if (spheres[id]) spheres[id].position.copy(to[id]); });
+      show(i);
+    });
     var el = renderer.domElement; el.style.touchAction = 'pan-y';
     el.addEventListener('pointerdown', function (e) { drag = { x: e.clientX, y: e.clientY }; el.setPointerCapture(e.pointerId); });
     el.addEventListener('pointermove', function (e) {
@@ -240,7 +408,7 @@
     ['pointerup', 'pointercancel'].forEach(function (t) { el.addEventListener(t, function () { drag = null; }); });
     prev.addEventListener('click', function () { show(cur - 1); });
     next.addEventListener('click', function () { show(cur + 1); });
-    spin.addEventListener('click', function () { auto = !auto; spin.textContent = auto ? 'Stop turning' : 'Turn the model'; spin.setAttribute('aria-pressed', String(auto)); });
+    spin.addEventListener('click', function () { setSpin(!auto); });
     fit(); show(0); lastFrame = 0; requestAnimationFrame(loop);
     root.sbShow = show;
   }
