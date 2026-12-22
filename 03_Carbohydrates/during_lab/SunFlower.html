@@ -7,6 +7,7 @@
 <script src="/101Labs/shared/bios101-sync.js" data-work="lab3.sunflower.v1"></script>
 <link rel="stylesheet" href="../../02_Eukaryotes/prelab/mastery.css?v=3">
 <link rel="stylesheet" href="../../02_Eukaryotes/during-lab/bench.css?v=1">
+<link rel="stylesheet" href="lab3-draw.css?v=3">
 <style>
 .card ol,.card ul{margin:4px 0 8px 22px;padding:0}
 #stepsList i{font-style:normal;color:#1f7a3d;margin-left:4px}
@@ -21,6 +22,7 @@ body.wide main{max-width:1100px}
 .card ul.found{margin:0;padding:0}
 .found li{border:1px solid var(--line);border-radius:14px;padding:1px 10px;font-size:.85rem}
 .found li.on{background:#e3f5e8;border-color:#1f7a3d;font-weight:700}
+@media (max-width:600px){.stage2 svg.stem{display:block;width:100%;height:auto;max-height:34vh;margin:0 auto}.stage2 .msg{min-height:0}.found{gap:4px}.found li{font-size:.75rem;padding:0 8px}}
 @media (min-width:860px){.stage2{grid-template-columns:minmax(0,480px) 1fr;grid-template-rows:auto auto 1fr auto;align-items:start;column-gap:18px}.stage2 .pic{grid-column:1;grid-row:1/span 4}.stem{max-height:74vh}}
 /* use the width of the screen */
 body main,body:not(.two) main,body.wide main{max-width:1400px}
@@ -37,7 +39,8 @@ body main,body:not(.two) main,body.wide main{max-width:1400px}
 <div id="stage"></div>
 <div class="nextrow"><button id="back" type="button">Back</button><button id="next" type="button" class="go">Next</button></div>
 </main>
-<script src="lab3-steps.js?v=1"></script>
+<script src="/101Labs/01_Science_of_Biology/during_lab/sketch-pad.js?v=2"></script>
+<script src="lab3-steps.js?v=2"></script>
 <script>
 (function () {
 'use strict';
@@ -129,11 +132,11 @@ lab3Steps({ key: 'lab3.sunflower.v1', steps: function (L) {
   function newQuiz() { quiz = { left: order(), first: 0, missed: [], tries: 0, said: '', cls: 'msg' }; mark = null; }
 
   return [
-    { id: 'sketch4', name: '4X sketch', done: function () { return ['epi4', 'cor4', 'ring4', 'pith4'].every(function (k) { return S.t[k]; }); }, html: function () {
+    { id: 'sketch4', name: '4X sketch', wide: true, draw: 'x4', done: function () { return ['epi4', 'cor4', 'ring4', 'pith4'].every(function (k) { return S.t[k]; }); }, html: function () {
       return L.card('Sketch the whole stem: 4X lens',
-        L.quote('Start your observations by finding the ring of vascular bundles surrounding the inner pith region of the stem. A single layer of epidermal cells form the outer edge. The cortex region is the area between the vascular bundles and the outer epidermis.', '3-10') +
+        L.sketch(L.quote('Start your observations by finding the ring of vascular bundles surrounding the inner pith region of the stem. A single layer of epidermal cells form the outer edge. The cortex region is the area between the vascular bundles and the outer epidermis.', '3-10'),
         '<p class="q">Make a circular sketch, then tick each label you added:</p>' +
-        L.ticks([['epi4', 'epidermis (single layer of tightly packed cells)'], ['cor4', 'cortex region (bracket the width of this region)'], ['ring4', 'vascular bundles (show how they are arranged in a ring)'], ['pith4', 'pith region (bracket the width of this region)']]));
+        L.ticks([['epi4', 'epidermis (single layer of tightly packed cells)'], ['cor4', 'cortex region (bracket the width of this region)'], ['ring4', 'vascular bundles (show how they are arranged in a ring)'], ['pith4', 'pith region (bracket the width of this region)']])));
     } },
     { id: 'explore', name: 'Find the structures', wide: true, done: function () { return PARTS.every(function (x) { return S.seen[x[0]]; }); }, html: function () {
       return L.card('Find the structures on the stem model', '<div class="stage2">' + views() + '<p class="' + shown.cls + '" role="status" aria-live="polite" id="say">' + shown.html + '</p>' + picture() + chips() + '</div>');
@@ -172,12 +175,12 @@ lab3Steps({ key: 'lab3.sunflower.v1', steps: function (L) {
       }
       rerender();
     } },
-    { id: 'sketch10', name: '10X and 40X sketch', done: function () { return PARTS.every(function (x) { return S.t['s10-' + x[0]]; }); }, html: function () {
+    { id: 'sketch10', name: '10X and 40X sketch', wide: true, draw: 'x10', done: function () { return PARTS.every(function (x) { return S.t['s10-' + x[0]]; }); }, html: function () {
       return L.card('Detailed pie-wedge sketch: 10X and 40X',
-        L.quote('On the next page, make a large (detailed) pie-wedge sketch of the stem with the wide part on the outside (epidermal layer) and the narrow part on the inside (parenchyma cells of the pith region).', '3-11') +
+        L.sketch(L.quote('On the next page, make a large (detailed) pie-wedge sketch of the stem with the wide part on the outside (epidermal layer) and the narrow part on the inside (parenchyma cells of the pith region).', '3-11'),
         '<p class="q">Tick each label on your sketch:</p>' +
         L.ticks(PARTS.map(function (x) { return ['s10-' + x[0], x[1]]; })) +
-        '<p class="tiny">Have the instructor initial both of your sunflower stem sketches when you have finished adding all of the labels.</p>');
+        '<p class="tiny">Have the instructor initial both of your sunflower stem sketches when you have finished adding all of the labels.</p>'));
     } },
     { id: 'model', name: 'Stem model', done: function () { return !!S.n.model; }, html: function () {
       return L.card('Sunflower stem model',

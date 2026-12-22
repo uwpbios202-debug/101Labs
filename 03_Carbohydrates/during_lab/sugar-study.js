@@ -63,20 +63,28 @@
     function field(input, id, n, label) {
       input.value = Q.a[id] || ''; input.setAttribute('aria-label', label); input.className = 'sm-in';
       input.addEventListener('input', function () { Q.a[id] = input.value; save(); note.textContent = ''; });
-      fields.push({ n: n, get: function () { return input.value.trim(); }, lock: function (on) { input.readOnly = on; } });
+      fields.push({ n: n, li: now, get: function () { return input.value.trim(); }, lock: function (on) { input.readOnly = on; } });
       return input;
     }
+    var now;
     Array.prototype.forEach.call(items, function (li, i) {
+      now = li;
       var text = li.textContent, n = (text.match(/^\s*(\w+)\)|^\s*(\w)\./) || [0, i + 1]).slice(1).filter(Boolean)[0] || i + 1;
       var choice = text.match(/\(\s*(the same|polar) or (different|nonpolar)\s*\)/);
       var parts = text.split(/_{3,}/);
       li.textContent = '';
       parts.forEach(function (part, k) {
-        li.appendChild(document.createTextNode(part));
+        var at = choice ? part.indexOf(choice[0]) : -1;
+        if (at < 0) li.appendChild(document.createTextNode(part));
+        else {   // the two words to choose from become the buttons, inside the sentence
+          li.appendChild(document.createTextNode(part.slice(0, at)));
+          li.appendChild(choices());
+          li.appendChild(document.createTextNode(part.slice(at + choice[0].length)));
+        }
         if (k < parts.length - 1) li.appendChild(field(el('input'), i + '.' + k, n, 'Question ' + n + ', blank ' + (k + 1)));
       });
-      if (choice) {
-        var id = i + '.c', box = el('div', 'sm-btns sm-choice'), locked = false;
+      function choices() {
+        var id = i + '.c', box = el('span', 'sm-btns sm-choice'), locked = false;
         [choice[1], choice[2]].forEach(function (word) {
           var b = el('button', null, word); b.type = 'button'; b.setAttribute('aria-pressed', String(Q.a[id] === word));
           b.addEventListener('click', function () {
@@ -86,15 +94,32 @@
           });
           box.appendChild(b);
         });
-        li.appendChild(box);
-        fields.push({ n: n, get: function () { return Q.a[id] || ''; }, lock: function (on) { locked = on; } });
+        fields.push({ n: n, li: now, get: function () { return Q.a[id] || ''; }, lock: function (on) { locked = on; } });
+        return box;
       }
       // no blank in the line, or "Explain why" after a choice: a writing box
-      if (parts.length === 1 && (!choice || /Explain/.test(text))) { var t = el('textarea'); t.rows = 2; li.appendChild(field(t, i + '.t', n, 'Question ' + n)); }
+      if (parts.length === 1 && (!choice || /Explain/.test(text))) { var t = el('textarea'); t.rows = 1; li.appendChild(field(t, i + '.t', n, 'Question ' + n)); }
     });
     var foot = el('div', 'sm-submit'), ask = el('p', null, 'Before you submit: how sure are you of your answers?'), sure = el('div', 'sm-btns');
     var note = el('p', 'sm-note'), done = el('p', 'sm-done'), row = el('div', 'sm-btns');
     note.setAttribute('aria-live', 'polite'); done.setAttribute('aria-live', 'polite');
+    // on a phone: one question on the screen (CSS hides the others), with its own arrows
+    var at = 0, nav = el('div', 'sm-qnav'), prev = el('button', null, '‹ Back'), count = el('span'), more = el('button', null, 'Next ›');
+    var list = items[0].parentNode, phone = window.matchMedia('(max-width: 600px)');
+    function show(k) {
+      at = Math.max(0, Math.min(items.length - 1, k));
+      Array.prototype.forEach.call(items, function (li, i) { li.classList.toggle('sm-now', i === at); });
+      count.textContent = (at + 1) + ' of ' + items.length; prev.disabled = at === 0; more.disabled = at === items.length - 1;
+    }
+    [prev, count, more].forEach(function (e) { if (e.tagName === 'BUTTON') e.type = 'button'; nav.appendChild(e); });
+    prev.addEventListener('click', function () { show(at - 1); }); more.addEventListener('click', function () { show(at + 1); });
+    if (items.length > 1) { card.classList.add('sm-one'); card.appendChild(nav); show(0); }
+    // reading beside the questions (glucose) folds away on a phone
+    var reading = Array.prototype.filter.call(card.children, function (c) { return c.tagName === 'P'; });
+    if (reading.length) {
+      var fold = el('details', 'sm-read'); fold.appendChild(el('summary', null, 'Read first (lab manual)'));
+      card.insertBefore(fold, reading[0]); reading.forEach(function (p) { fold.appendChild(p); }); fold.open = !phone.matches;
+    }
     var send = el('button', 'sm-send', 'Submit my answers'), print = el('button', null, 'Print my answers'), change = el('button', null, 'Change my answers');
     [send, print, change].forEach(function (b) { b.type = 'button'; row.appendChild(b); });
     ['Guessing', 'Think so', 'Sure'].forEach(function (word, k) {
@@ -111,7 +136,12 @@
     }
     send.addEventListener('click', function () {
       var miss = fields.filter(function (f) { return !f.get(); }).map(function (f) { return f.n; }).filter(function (n, i, all) { return all.indexOf(n) === i; });
-      if (miss.length) { note.textContent = 'Still to answer: question ' + miss.join(', ') + '.'; return; }
+      if (miss.length) {
+        note.textContent = 'Still to answer: question ' + miss.join(', ') + '.';
+        Array.prototype.some.call(items, function (li, i) {   // go to the first one that is open
+          var open = fields.some(function (f) { return !f.get() && f.li === li; }); if (open) show(i); return open;
+        }); return;
+      }
       if (Q.sure == null) { note.textContent = 'Choose how sure you are, then submit.'; return; }
       Q.at = new Date().toISOString(); note.textContent = ''; save(); paint();
     });
@@ -126,11 +156,12 @@
   // ---- keep what was pressed in view ----
   function navH() { var n = document.querySelector('.bios-nav'); return n ? Math.max(0, n.getBoundingClientRect().bottom) : 0; }
   function center(card, from) {   // from: what to put at the top (the card, or the progress bar above it)
-    setTimeout(function () {
+    function go() {
       var r = card.getBoundingClientRect(), top = navH();
       if (card.hidden || (r.top >= top && r.bottom <= window.innerHeight)) return;   // already all on screen
       window.scrollBy({ top: (from || card).getBoundingClientRect().top - top - 6, behavior: 'instant' });
-    }, 0);
+    }
+    setTimeout(go, 0); setTimeout(go, 80);   // again: a new view can make the card taller a moment later
   }
   document.addEventListener('click', function (e) {
     var card = e.target.closest && e.target.closest('.sb, .cc');

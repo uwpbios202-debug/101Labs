@@ -10,6 +10,8 @@ window.lab3Steps = function (cfg) {
     saved: saved, persist: persist, esc: esc,
     card: function (title, body) { return '<section class="card"><h2 id="nowLead" tabindex="-1">' + title + '</h2>' + body + '</section>'; },
     quote: function (text, page) { return '<p class="quote">' + text + '<small>Lab manual p. ' + page + '</small></p>'; },
+    // a sketch step: the manual's words, the drawing pad (step property draw: 'name'), then the labels
+    sketch: function (top, rest) { return '<div class="sk"><div>' + top + '</div><div class="sk-pad"></div><div>' + rest + '</div></div>'; },
     box: function (k, label, ph) {
       return '<label class="t" for="n_' + k + '">' + label + '</label><textarea id="n_' + k + '" data-save="' + k + '" placeholder="' + esc(ph) + '">' + esc(saved.n[k] || '') + '</textarea>';
     },
@@ -23,6 +25,15 @@ window.lab3Steps = function (cfg) {
   var stage = document.getElementById('stage'), back = document.getElementById('back'), next = document.getElementById('next');
   var list = document.getElementById('stepsList');
   var at = Math.max(0, steps.map(function (s) { return s.id; }).indexOf(saved.at));
+  var pads = {};   // made once, moved back in when its step is shown again
+  function drawOn(k, slot) {
+    saved.sk = saved.sk || {};
+    if (!pads[k]) {
+      var el = document.createElement('div'); slot.appendChild(el);
+      var pad = window.SketchPad(el, { onChange: function () { saved.sk[k] = pad.data(); persist(); } });
+      pad.load(saved.sk[k]); pads[k] = el;
+    } else slot.appendChild(pads[k]);
+  }
   function menu() {
     list.innerHTML = steps.map(function (s, i) {
       return '<button type="button" data-go="' + i + '"' + (i === at ? ' aria-current="step"' : '') + '><b>' + (i + 1) + '</b> ' + esc(s.name) + (s.done && s.done() ? '<i>✓</i>' : '') + '</button>';
@@ -40,6 +51,7 @@ window.lab3Steps = function (cfg) {
     back.disabled = at === 0;
     next.hidden = at === steps.length - 1;
     menu();
+    if (s.draw && window.SketchPad) drawOn(s.draw, stage.querySelector('.sk-pad'));
     if (s.after) s.after(stage);
     if (focus) { var h = document.getElementById('nowLead'); if (h) h.focus({ preventScroll: true }); window.scrollTo(0, 0); }
   }

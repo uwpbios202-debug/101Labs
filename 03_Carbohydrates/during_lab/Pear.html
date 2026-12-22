@@ -7,9 +7,24 @@
 <script src="/101Labs/shared/bios101-sync.js" data-work="lab3.pear.v1"></script>
 <link rel="stylesheet" href="../../02_Eukaryotes/prelab/mastery.css?v=3">
 <link rel="stylesheet" href="../../02_Eukaryotes/during-lab/bench.css?v=1">
+<link rel="stylesheet" href="lab3-draw.css?v=3">
 <style>
 .card ol,.card ul{margin:4px 0 8px 22px;padding:0}
 #stepsList i{font-style:normal;color:#1f7a3d;margin-left:4px}
+.stem{display:block;width:100%;height:auto;max-height:64vh;margin:0 auto;touch-action:manipulation;cursor:crosshair;background:#fff;border-radius:8px}
+.stage2{display:grid;gap:8px}
+.stage2 .msg{margin:0;min-height:3.2em}
+.stage2 .row{margin:0}
+.views button{flex:1 1 40%;min-height:44px}
+.views button[aria-pressed="true"]{background:var(--g);color:#fff;border-color:var(--g)}
+.found{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.card ul.found{margin:0;padding:0}
+.found li{border:1px solid var(--line);border-radius:14px;padding:1px 10px;font-size:.85rem}
+.found li.on{background:#e3f5e8;border-color:#1f7a3d;font-weight:700}
+@media (max-width:600px){.stage2 svg.stem{display:block;width:100%;height:auto;max-height:34vh;margin:0 auto}.stage2 .msg{min-height:0}.found{gap:4px}.found li{font-size:.75rem;padding:0 8px}}
+@media (min-width:860px){.stage2{grid-template-columns:minmax(0,480px) 1fr;grid-template-rows:auto auto 1fr auto;align-items:start;column-gap:18px}.stage2 .pic{grid-column:1;grid-row:1/span 4}.stem{max-height:74vh}}
+@media (min-width:860px){.stage2{grid-template-columns:minmax(0,860px) minmax(260px,1fr)}.stage2 .stem{max-height:calc(100vh - 300px)}}
+.stage2 .views button{flex:1 1 40%;padding-left:4px;padding-right:4px;font-size:.92rem}
 /* use the width of the screen */
 body main,body:not(.two) main,body.wide main{max-width:1400px}
 </style>
@@ -25,13 +40,66 @@ body main,body:not(.two) main,body.wide main{max-width:1400px}
 <div id="stage"></div>
 <div class="nextrow"><button id="back" type="button">Back</button><button id="next" type="button" class="go">Next</button></div>
 </main>
-<script src="lab3-steps.js?v=1"></script>
+<script src="/101Labs/01_Science_of_Biology/during_lab/sketch-pad.js?v=2"></script>
+<script src="lab3-steps.js?v=2"></script>
 <script>
 (function () {
 'use strict';
 lab3Steps({ key: 'lab3.pear.v1', steps: function (L) {
   var S = L.saved;
   var LABELS = [['n10', 'Notes at 10X'], ['n40', 'Notes at 40X'], ['reasoning', 'Explain your reasoning'], ['evidence', 'Evidence'], ['pattern', 'Pattern Recognition'], ['connection', 'Connection']];
+  // The two photos, tapped to name each structure and then quizzed, the same way as the Sunflower stem.
+  // Ovals are [center x, center y, half width, half height] in the photo's own pixels.
+  var VIEWS = {
+    wide: { name: 'Whole cluster', file: 'pear-cluster.jpg', w: 958, h: 905, r: 30, parts: [['clus', [458, 510, 105, 108]], ['par', [478, 480, 470, 420]]], miss: 'That is outside the microscope view. Tap a cell.' },
+    close: { name: 'Close-up', file: 'pear-close.jpg', w: 400, h: 343, r: 12, parts: [['wall', [224, 130, 66, 74]], ['wall', [130, 222, 54, 52]], ['wall', [278, 265, 68, 50]], ['wall', [196, 238, 66, 62]], ['wall', [160, 318, 165, 45]], ['par', [200, 171, 320, 280]]], miss: 'Tap a cell.' }
+  };
+  var PARTS = [
+    ['clus', 'Cluster of sclereid cells', 'The small dark group in the middle of the thin-walled cells.'],
+    ['par', 'Parenchyma cell', 'The large thin-walled cells.'],
+    ['wall', 'Thick cellulose cell wall of a sclereid', 'In the close-up, everything from the outer edge in to the small center is cell wall: cellulose, thickened until it nearly fills the cell, for rigid support.']
+  ];
+  var view = 'wide', quiz = null, mark = null, shown = { cls: 'msg', html: 'Tap a cell in the photo to name it.' };
+  var found = {};   // labels for the photo on screen: cleared on a change of photo, so it can be labelled again
+  // the close-up's answer drawn on the top sclereid: a bracket from the outer edge of the wall in to the center
+  var BRACKET = '<g fill="none" stroke-linecap="round" stroke-linejoin="round">' + [['#fff', 7], ['#000', 3]].map(function (c) {
+    return '<path stroke="' + c[0] + '" stroke-width="' + c[1] + '" d="M218 58H194V116H218M194 87H166"/>';
+  }).join('') + '</g><circle cx="220" cy="117" r="5" fill="#FFD100" stroke="#000" stroke-width="2"/>' +
+    '<g font-family="system-ui, sans-serif" font-size="17" font-weight="700" fill="#000"><rect x="8" y="56" width="158" height="64" rx="6" fill="#fff" stroke="#000" stroke-width="1.5"/>' +
+    '<text text-anchor="middle" x="87" y="75">Thickened</text><text text-anchor="middle" x="87" y="94">cellulose</text><text text-anchor="middle" x="87" y="113">cell wall</text></g>';
+  function info(id) { return PARTS.filter(function (x) { return x[0] === id; })[0]; }
+  function partAt(x, y) {
+    var hit = VIEWS[view].parts.filter(function (p) { var o = p[1]; return Math.pow((x - o[0]) / o[2], 2) + Math.pow((y - o[1]) / o[3], 2) <= 1; })[0];
+    return hit ? hit[0] : null;
+  }
+  window.pearPartAt = function (v, x, y) { var was = view; view = v; var id = partAt(x, y); view = was; return id; };
+  function picture(labels) {
+    var v = VIEWS[view];
+    return '<div class="pic"><svg class="stem" viewBox="0 0 ' + v.w + ' ' + v.h + '" role="img" aria-label="Photo of pear tissue under the microscope. Tap a cell."><image href="../images/' + v.file + '" width="' + v.w + '" height="' + v.h + '"/>' + (labels && view === 'close' && found.wall ? BRACKET : '') +
+      (mark ? '<circle cx="' + mark[0] + '" cy="' + mark[1] + '" r="' + v.r + '" fill="none" stroke="#000" stroke-width="' + v.w / 100 + '"/><circle cx="' + mark[0] + '" cy="' + mark[1] + '" r="' + v.r + '" fill="none" stroke="#FFD100" stroke-width="' + v.w / 200 + '"/>' : '') + '</svg></div>';
+  }
+  function views() {
+    return '<div class="row views" role="group" aria-label="Photo">' + Object.keys(VIEWS).map(function (k) { return '<button type="button" data-view="' + k + '" aria-pressed="' + (view === k) + '">' + VIEWS[k].name + '</button>'; }).join('') + '</div>';
+  }
+  function chips(seen) {
+    var here = VIEWS[view].parts.map(function (p) { return p[0]; });
+    return '<ul class="found" aria-label="Structures found">' + PARTS.filter(function (x) { return here.indexOf(x[0]) >= 0; }).map(function (x) { return '<li class="' + (seen[x[0]] ? 'on' : '') + '">' + (seen[x[0]] ? '✓ ' : '') + x[1] + '</li>'; }).join('') + '</ul>';
+  }
+  function tapPoint(e) {
+    var svg = e.target.closest('svg.stem'); if (!svg) return null;
+    var pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+    var q = pt.matrixTransform(svg.getScreenCTM().inverse());
+    return [Math.round(q.x), Math.round(q.y)];
+  }
+  function viewClick(e) {
+    var v = e.target.closest('[data-view]'); if (!v) return false;
+    view = v.getAttribute('data-view'); mark = null; found = {}; shown = { cls: 'msg', html: 'Tap a cell in the photo to name it.' }; return true;
+  }
+  function newQuiz() {
+    var a = PARTS.map(function (x) { return x[0]; });
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; }
+    quiz = { left: a, first: 0, missed: [], tries: 0, said: '', cls: 'msg' }; mark = null; view = 'wide';
+  }
   return [
     { id: 'goal', name: 'Goal', html: function () {
       return L.card('Sclereids vs Parenchyma',
@@ -43,18 +111,54 @@ lab3Steps({ key: 'lab3.pear.v1', steps: function (L) {
         L.quote('First use the 4X lens to observe the two types of cells present.', '3-14') +
         L.ticks([['slide', 'My slide is made and I have looked with the 4X lens']]));
     } },
-    { id: 'ten', name: '10X sketch', done: function () { return !!(S.t.par && S.t.clus); }, html: function () {
+    { id: 'ten', name: '10X sketch', wide: true, draw: 'x10', done: function () { return !!(S.t.par && S.t.clus); }, html: function () {
       return L.card('Sketch: 10X lens',
-        L.quote('The large thin walled cells are parenchyma and scattered among these cells are small clusters of sclereids that have extremely thickened cell walls for rigid support.', '3-14') +
+        L.sketch(L.quote('The large thin walled cells are parenchyma and scattered among these cells are small clusters of sclereids that have extremely thickened cell walls for rigid support.', '3-14'),
         '<p class="q">Sketch both cell types, then tick each label:</p>' + L.ticks([['par', 'parenchyma cells'], ['clus', 'clusters of sclereid cells']]) +
-        L.box('n10', 'Notes at 10X', 'Describe cell size, wall thickness, and clustering patterns...'));
+        L.box('n10', 'Notes at 10X', 'Describe cell size, wall thickness, and clustering patterns...')));
     } },
-    { id: 'forty', name: '40X sketch', done: function () { return !!S.t.wall; }, html: function () {
+    { id: 'forty', name: '40X sketch', wide: true, draw: 'x40', done: function () { return !!S.t.wall; }, html: function () {
       return L.card('Sketch: sclereid cluster, 40X lens',
-        L.quote('Keep in mind that because of their thickness, these cells are sometimes hard to get into fine focus. Ask the instructor for help if you are unable to see these cells clearly.', '3-14') +
+        L.sketch(L.quote('Keep in mind that because of their thickness, these cells are sometimes hard to get into fine focus. Ask the instructor for help if you are unable to see these cells clearly.', '3-14'),
         L.ticks([['wall', 'thick-wall of a sclereid (use a bracket to show the thickness)']]) +
         L.box('n40', 'Notes at 40X', 'Note the wall thickness. Did you have difficulty focusing due to the depth?') +
-        '<p class="tiny">Have the instructor initial your sketches when finished.</p>');
+        '<p class="tiny">Have the instructor initial your sketches when finished.</p>'));
+    } },
+    { id: 'explore', name: 'Find the structures', wide: true, done: function () { return PARTS.every(function (x) { return (S.seen || {})[x[0]]; }); }, html: function () {
+      S.seen = S.seen || {};
+      return L.card('Find the structures in the pear photos', '<div class="stage2">' + views() + '<p class="' + shown.cls + '" role="status" aria-live="polite" id="say">' + shown.html + '</p>' + picture(true) + chips(found) + '</div>');
+    }, click: function (e, rerender, menu) {
+      if (viewClick(e)) return rerender();
+      var p = tapPoint(e); if (!p) return;
+      var id = partAt(p[0], p[1]); mark = p;
+      if (!id) shown = { cls: 'msg', html: VIEWS[view].miss };
+      else { var x = info(id); S.seen[id] = found[id] = true; L.persist(); mark = id === 'wall' ? null : p; shown = { cls: 'msg ok', html: '<b>' + x[1] + '.</b> ' + x[2] + ' <small>(p. 3-14)</small>' }; }
+      rerender(); menu();
+    } },
+    { id: 'quiz', name: 'Quiz', wide: true, done: function () { return S.best !== undefined; }, html: function () {
+      if (!quiz) newQuiz();
+      if (!quiz.left.length) {
+        return L.card('Quiz: your result', '<p class="msg ok" role="status">' + quiz.first + ' of ' + PARTS.length + ' on the first try.</p>' +
+          (quiz.missed.length ? '<p>Look again at: <b>' + quiz.missed.map(function (id) { return info(id)[1]; }).join(', ') + '</b>.</p>' : '<p>You found every structure the first time.</p>') +
+          '<div class="row"><button type="button" class="go" id="again">Try again</button></div>');
+      }
+      return L.card('Quiz: ' + (PARTS.length - quiz.left.length + 1) + ' of ' + PARTS.length,
+        '<div class="stage2">' + views() + '<div><p class="q" id="find">Find: ' + info(quiz.left[0])[1] + '</p><p class="' + quiz.cls + '" role="status" aria-live="polite" id="say">' + (quiz.said || 'Tap it in the photo.') + '</p></div>' + picture() + '</div>');
+    }, click: function (e, rerender, menu) {
+      if (e.target.closest('#again')) { newQuiz(); return rerender(); }
+      if (viewClick(e)) return rerender();
+      var p = tapPoint(e); if (!p || !quiz || !quiz.left.length) return;
+      var id = partAt(p[0], p[1]), want = quiz.left[0]; mark = p;
+      if (id === want || (want === 'clus' && view === 'close' && id === 'wall')) {   // a close-up of the sclereids is the cluster too
+        if (!quiz.tries) quiz.first++;
+        quiz.left.shift(); quiz.tries = 0; quiz.cls = 'msg ok'; quiz.said = '✓ Yes, that was the ' + info(want)[1].toLowerCase() + '.'; mark = null;
+        if (!quiz.left.length) { S.best = Math.max(S.best || 0, quiz.first); L.persist(); menu(); }
+      } else {
+        if (!quiz.tries) quiz.missed.push(want);
+        quiz.tries++; quiz.cls = 'msg bad';
+        quiz.said = (id ? '✗ That is the ' + info(id)[1].toLowerCase() + '. ' : '✗ Not there. ') + (quiz.tries > 1 ? 'Hint: ' + info(want)[2] : 'Try again.');
+      }
+      rerender();
     } },
     { id: 'identify', name: 'Identify', done: function () { return S.pick === 'sclereids'; }, html: function () {
       var p = S.pick;
