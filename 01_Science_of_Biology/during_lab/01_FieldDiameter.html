@@ -577,6 +577,10 @@
         .fd-lpd-do .fd-input { width: 84px; min-height: 44px; margin: 0; border: 2px solid #016836; background: #fff; text-align: center; font-size: 16px; }
         details.fd-copy-box { margin: 8px 0; padding: 0 12px; border: 1px solid #c9d1d8; border-radius: 8px; background: #fff; }
         details.fd-copy-box > summary { min-height: 44px; }
+        /* Check button beside its answer (Stephen 12/22) */
+        .formula-builder > p { margin: 0; }
+        .fd-f1 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+        .fd-f1 .fd-btn, .fd-lpd-do .fd-btn, .fd-recall .fd-btn { width: auto; margin: 0 0 0 8px; min-height: 44px; }
         details.fd-copy-box textarea { display: block; width: 100%; margin: 4px 0; font: inherit; font-size: 1rem; }
         /* Lens colors (Stephen 12/18: 4x red, 10x yellow, 40x blue) */
         .fd-red { background: #d32f2f; } .fd-yellow { background: #ffd100; } .fd-blue { background: #1e78d6; }
@@ -586,6 +590,8 @@
         .fd-recall.fd-store { grid-template-columns: minmax(0, 1fr) auto; }
         .fd-recall > span { white-space: nowrap; } .fd-recall.fd-store > span:first-child { white-space: normal; }
         .fd-recall .fd-dot { margin: 0; }
+        .fd-recall:has(.fd-btn) { grid-template-columns: 16px 5.6rem auto auto 1fr; } .fd-recall > .fd-btn { justify-self: start; }
+        @media (max-width: 600px) { .fd-recall:has(.fd-btn) { grid-template-columns: 16px 5.6rem auto 1fr; } .fd-recall > .fd-btn { grid-column: 2 / -1; margin-top: 6px; } }
         .fd-recall .fd-input { width: 60px; min-height: 44px; margin: 0; border: 2px solid #016836; background: #fff; text-align: center; font-size: 16px; }
         .fd-mem-box { padding: 12px; }
         @media (max-width: 350px) { .fd-recall { grid-template-columns: 16px 5.4rem auto 1fr; gap: 0 5px; } .fd-recall .fd-input { width: 46px; padding: 4px 2px; } }
@@ -815,10 +821,9 @@
                         <p class="fd-lpd-name"><strong>Why?</strong> In Step 2, you use this number to calculate the 10x and 40x diameters.</p>
                         <ol class="fd-lpd-do">
                             <li><label for="fd-lpd-actual">Type your actual measurement, to 0.1 mm.</label> <span><input id="fd-lpd-actual" class="fd-input" type="number" step="0.1" min="0.1" inputmode="decimal" /> mm</span></li>
-                            <li><label for="fd-lpd-rounded">Round it <em>up</em> to the nearest whole number. It is easier to remember.</label> <span><input id="fd-lpd-rounded" class="fd-input" type="number" step="1" min="1" inputmode="numeric" /> mm</span></li>
+                            <li><label for="fd-lpd-rounded">Round it <em>up</em> to the nearest whole number. It is easier to remember.</label> <span><input id="fd-lpd-rounded" class="fd-input" type="number" step="1" min="1" inputmode="numeric" /> mm <button type="button" class="fd-btn" onclick="fdConfirmLPD()">Check my LPD</button></span></li>
                         </ol>
                         <div id="fd-feedback-lpd" class="fd-feedback-box" aria-live="polite"></div>
-                        <button type="button" class="fd-btn" onclick="fdConfirmLPD()">Check my LPD</button>
                     </div>
                 </form>
             </section>
@@ -858,7 +863,7 @@
 
                 <div class="formula-builder">
                     <p><strong>1. Build the Formula:</strong></p>
-                    <div style="font-size: 1.2rem; width: 100%;">
+                    <div class="fd-f1" style="font-size: 1.2rem;">
                         HPD =
                         <select id="fd-f1-lpd" aria-label="HPD formula: first term" class="fd-input" style="width: auto; display: inline-block;">
                             <option value="">?</option>
@@ -883,8 +888,8 @@
                             </span>
                         </div>
                         )
+                        <button class="fd-btn" onclick="fdCheckFormula('10x')">Check Formula</button>
                     </div>
-                    <button class="fd-btn" onclick="fdCheckFormula('10x')">Check Formula</button>
                 </div>
                 <div id="fd-feedback-formula-10x" class="fd-feedback-box"></div>
 
@@ -1353,9 +1358,8 @@ Choose examples that are intuitive size references for general audiences (e.g., 
                 <div class="fd-lpd">
                     <h3>One more time, from memory</h3>
                     <p class="fd-lpd-name">Type the lens (x) and its field diameter (mm).</p>
-                    <p class="fd-recall"><span class="fd-dot fd-red"></span><b>Red lens</b><span><input type="number" class="fd-input" id="fd-red-lens" data-recall aria-label="Red lens: magnification"> x</span><span><input type="number" class="fd-input" id="fd-red-size" step="0.1" data-recall aria-label="Red lens: field diameter in mm"> mm</span></p>
+                    <p class="fd-recall"><span class="fd-dot fd-red"></span><b>Red lens</b><span><input type="number" class="fd-input" id="fd-red-lens" data-recall aria-label="Red lens: magnification"> x</span><span><input type="number" class="fd-input" id="fd-red-size" step="0.1" data-recall aria-label="Red lens: field diameter in mm"> mm</span><button type="button" class="fd-btn" onclick="fdCheckRedLens()">Check the red lens</button></p>
                     <div id="fd-feedback-red" class="fd-feedback-box" aria-live="polite"></div>
-                    <button type="button" class="fd-btn" onclick="fdCheckRedLens()">Check the red lens</button>
                 </div>
                 <button id="fd-btn-complete" class="fd-btn" disabled>Complete Assignment</button>
                 <div id="fd-feedback-complete" class="fd-feedback-box"></div>
