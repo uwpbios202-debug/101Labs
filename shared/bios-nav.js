@@ -52,7 +52,7 @@
   function isMetric(path) {
     return path === BASE + PAPER || path.indexOf(BASE + 'metric/') === 0 || METRIC.some(function (x) { return x[2] && path === BASE + x[1].split('?')[0]; });
   }
-  function enc(p) { return p.split('/').map(encodeURIComponent).join('/'); }
+  function enc(p) { var q = p.split('#'); return q[0].split('/').map(encodeURIComponent).join('/') + (q[1] ? '#' + q[1] : ''); }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
 
   // One slim row on every page: BIOS101 · Metric Conversion ▾ · Labs ▾ (Inter, 44 px taps).
@@ -330,6 +330,18 @@
           return '<a class="bios-step' + (now ? ' now" aria-current="page' : '') + '" href="' + BASE + enc(t.href) + '" title="' + esc(t.label) + '" aria-label="Step ' + (k + 1) + ': ' + esc(t.label) + '"><span>' + (k + 1) + '</span><em>' + esc(t.label) + '</em></a>';
         }).join('');
         menus.appendChild(sub);
+        var stepsPanel = null;
+        // steps that live on one page (address ending #name): the gold mark follows the one on the screen
+        var here1 = [].filter.call(sub.children, function (a) { return a.hash && a.pathname === location.pathname; });
+        if (here1.length) {
+          var mark = function () {
+            var on = here1.filter(function (a) { return a.hash === location.hash; })[0] || here1[0];
+            here1.forEach(function (a) { a.classList.toggle('now', a === on); if (a === on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+            if (stepsPanel) { stepsPanel.set(here1.indexOf(on)); var open = nav3.querySelector('#biosPanel'); if (open) open.classList.remove('open'); }   // the phone's step button
+            if (sub.scrollWidth > sub.clientWidth) sub.scrollLeft += on.getBoundingClientRect().left - sub.getBoundingClientRect().left - sub.clientWidth / 3;
+          };
+          window.addEventListener('hashchange', mark); setTimeout(mark, 0);
+        }
         if (nav3 && (NAVV === 'panel' || NAVV === 'lean')) nav3.classList.add('bios-v-' + NAVV);
         if (nav3 && NAVV === 'panel') {
           var idx = steps.indexOf(stepNow);
@@ -339,6 +351,7 @@
             tabs: STAGE.map(function (g) { var first = (stages[g[0]] || [])[0]; return { href: BASE + enc(first ? first.href : F + g[2]), label: g[1], now: g === stageNow, st: g[0] }; }),
             fallback: stageNow[1]
           });
+          stepsPanel = nav3._pp;
           if (BURGER) burgerPanel(nav3, menus, labs, here);
         }
       } else if (nav3 && NAVV === 'panel') {

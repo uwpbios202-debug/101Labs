@@ -5,411 +5,87 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Carbohydrate Lab - Interactive Learning</title>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #016836 0%, #00502f 100%);
-            min-height: 100vh;
-            padding: 20px;
-        }
-        
-        .container {
-            max-width: 900px;
-            margin: 0 auto;
-            background: white;
-            border-radius: 20px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-            overflow: hidden;
-        }
-        
-        .header {
-            background: linear-gradient(135deg, #016836 0%, #00502f 100%);
-            color: white;
-            padding: 30px;
-            text-align: center;
-        }
-        
-        .header h1 {
-            font-size: 2em;
-            margin-bottom: 10px;
-        }
-        
-        .progress-bar {
-            background: rgba(255,255,255,0.3);
-            height: 8px;
-            border-radius: 4px;
-            margin-top: 20px;
-            overflow: hidden;
-        }
-        
-        .progress-fill {
-            background: white;
-            height: 100%;
-            width: 0%;
-            transition: width 0.5s ease;
-        }
-        
-        .section {
-            padding: 40px;
-            display: none;
-        }
-        
-        .section.active {
-            display: block;
-            animation: fadeIn 0.5s;
-        }
-        
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        
-        .assessment-question {
-            background: #EFECE2;
-            padding: 30px;
-            border-radius: 15px;
-            margin-bottom: 20px;
-            border-left: 5px solid #016836;
-        }
-        
-        .assessment-question h3 {
-            color: #000;
-            margin-bottom: 20px;
-            font-size: 1.2em;
-        }
-        
-        .button-group {
-            display: flex;
-            gap: 15px;
-            justify-content: center;
-        }
-        
-        .btn {
-            padding: 15px 40px;
-            border: none;
-            border-radius: 10px;
-            font-size: 1.1em;
-            cursor: pointer;
-            transition: all 0.3s;
-            font-weight: 600;
-        }
-        
-        .btn-yes {
-            background: #016836;
-            color: white;
-        }
-        
-        .btn-yes:hover {
-            background: #00502f;
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(1,104,54,0.4);
-        }
-        
-        .btn-no {
-            background: #FF4500;
-            color: white;
-        }
-        
-        .btn-no:hover {
-            background: #cc3700;
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(255,69,0,0.4);
-        }
-        
-        .btn-continue {
-            background: #105877;
-            color: white;
-            margin-top: 20px;
-        }
-        
-        .btn-continue:hover {
-            background: #0d4560;
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(16,88,119,0.4);
-        }
-        
-        .audio-control {
-            background: #FABA31;
-            color: #000;
-            padding: 20px;
-            border-radius: 15px;
-            margin: 20px 0;
-            text-align: center;
-            border: 3px solid #016836;
-        }
-        
-        .audio-control h3 {
-            margin-bottom: 15px;
-            color: #000;
-        }
-        
-        .play-btn {
-            background: #016836;
-            color: white;
-            border: none;
-            padding: 15px 30px;
-            border-radius: 10px;
-            font-size: 1.1em;
-            cursor: pointer;
-            font-weight: 600;
-            transition: all 0.3s;
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-        }
-        
-        .play-btn:hover {
-            background: #00502f;
-            transform: scale(1.05);
-        }
-        
-        .play-btn.playing {
-            background: #FF4500;
-        }
-        
-        .flowchart {
-            background: white;
-            padding: 30px;
-            border-radius: 15px;
-            margin: 20px 0;
-            border: 2px solid #DBD9D6;
-        }
-        
-        .flowchart-item {
-            background: linear-gradient(135deg, #016836 0%, #00502f 100%);
-            color: white;
-            padding: 20px;
-            margin: 15px 0;
-            border-radius: 10px;
-            text-align: center;
-            font-weight: 600;
-            transition: all 0.3s;
-            cursor: pointer;
-        }
-        
-        .flowchart-item:hover {
-            transform: scale(1.02);
-            box-shadow: 0 5px 20px rgba(1,104,54,0.4);
-            background: linear-gradient(135deg, #105877 0%, #016836 100%);
-        }
-        
-        .flowchart-item.active {
-            background: #FABA31;
-            color: #000;
-            transform: scale(1.05);
-            box-shadow: 0 8px 25px rgba(250,186,49,0.5);
-        }
-        
-        .arrow {
-            text-align: center;
-            font-size: 2em;
-            color: #016836;
-            margin: 10px 0;
-        }
-        
-        .bio-term {
-            color: #000;
-            cursor: pointer;
-            transition: all 0.2s;
-            padding: 2px 4px;
-            border-radius: 3px;
-        }
-        
-        .bio-term:hover {
-            color: #016836;
-            background: #EFECE2;
-        }
-        
-        .bio-term.selected {
-            font-weight: bold;
-            text-decoration: underline;
-            background: #FABA31;
-            color: #000;
-        }
-        
-        .reading-content {
-            line-height: 1.8;
-            font-size: 1.1em;
-            color: #000;
-        }
-        
-        .chunking-panel {
-            background: #EFECE2;
-            padding: 25px;
-            border-radius: 15px;
-            margin-top: 30px;
-            border: 2px dashed #016836;
-        }
-        
-        .chunking-panel h3 {
-            color: #000;
-            margin-bottom: 15px;
-        }
-        
-        .selected-terms {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-top: 15px;
-        }
-        
-        .term-chip {
-            background: #016836;
-            color: white;
-            padding: 8px 15px;
-            border-radius: 20px;
-            font-size: 0.9em;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        
-        .term-chip .remove {
-            cursor: pointer;
-            font-weight: bold;
-        }
-        
-        .cheerleader-panel {
-            background: #FABA31;
-            padding: 25px;
-            border-radius: 15px;
-            margin-bottom: 20px;
-            border: 3px solid #016836;
-        }
-        
-        .sentence-display {
-            animation: slideIn 0.5s ease;
-        }
-        
-        @keyframes slideIn {
-            from { opacity: 0; transform: translateX(-20px); }
-            to { opacity: 1; transform: translateX(0); }
-        }
-        
-        .recall-input {
-            width: 100%;
-            min-height: 100px;
-            padding: 15px;
-            border: 2px solid #016836;
-            border-radius: 10px;
-            font-size: 1em;
-            font-family: inherit;
-            margin: 15px 0;
-        }
-        
-        .verification-options {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            margin: 15px 0;
-        }
-        
-        .verify-btn {
-            padding: 15px;
-            border: 2px solid #016836;
-            background: white;
-            border-radius: 10px;
-            cursor: pointer;
-            transition: all 0.3s;
-            text-align: left;
-            font-size: 1em;
-        }
-        
-        .verify-btn:hover {
-            background: #EFECE2;
-            transform: translateX(5px);
-        }
-        
-        .verify-btn.correct {
-            background: #016836;
-            color: white;
-            border-color: #016836;
-        }
-        
-        .verify-btn.incorrect {
-            background: #FF4500;
-            color: white;
-            border-color: #FF4500;
-        }
-        
-        .draggable-term {
-            background: #016836;
-            color: white;
-            padding: 12px 20px;
-            border-radius: 10px;
-            cursor: move;
-            transition: all 0.3s;
-            user-select: none;
-            text-align: center;
-            font-weight: 600;
-        }
-        
-        .draggable-term:hover {
-            background: #00502f;
-            transform: scale(1.05);
-        }
-        
-        .draggable-term.dragging {
-            opacity: 0.5;
-        }
-        
-        .drop-zone {
-            background: #EFECE2;
-            border: 3px dashed #016836;
-            border-radius: 10px;
-            padding: 15px;
-            min-height: 80px;
-            margin-bottom: 15px;
-            transition: all 0.3s;
-        }
-        
-        .drop-zone.drag-over {
-            background: #FABA31;
-            border-color: #00502f;
-        }
-        
-        .drop-zone h4 {
-            color: #016836;
-            margin-bottom: 10px;
-        }
-        
-        .drop-zone-content {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            min-height: 40px;
-        }
-        
-        .score-display {
-            background: linear-gradient(135deg, #016836 0%, #00502f 100%);
-            color: white;
-            padding: 20px;
-            border-radius: 15px;
-            text-align: center;
-            margin-bottom: 20px;
-        }
-        
-        .score-display h2 {
-            font-size: 2em;
-        }
-        
-        .familiarity-level {
-            margin-top: 10px;
-            font-size: 1.2em;
-        }
-        
-        .instruction-box {
-            background: #FABA31;
-            color: #000;
-            padding: 15px;
-            border-radius: 10px;
-            margin-bottom: 20px;
-            border-left: 5px solid #016836;
+        /* Pre-Lab: purple like its navbar; full width, one slim title row, the step tabs are on the navbar */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --p: #4B2E83; --pd: #37206a; --soft: #f1edf8; --line: #d9d2e8; --ok: #016836; --bad: #b83a00; --gold: #FFD100; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f3ee; color: #000; font-size: 18px; line-height: 1.4; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 8px 16px 16px; }
+        .header { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; margin-bottom: 8px; }
+        .header h1 { font-size: 1.45rem; color: var(--p); }
+        .header p { font-size: 1rem; }
+        .header a { display: inline-flex; align-items: center; min-height: 44px; margin-left: auto; color: var(--p); font-weight: 700; }
+        .section { display: none; }
+        .section.active { display: block; }
+        .headline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin-bottom: 8px; }
+        h2 { font-size: 1.25rem; color: var(--p); }
+        h3 { font-size: 1.1rem; }
+        .btn, .play-btn { min-height: 44px; padding: 6px 22px; border: 0; border-radius: 8px; font: inherit; font-weight: 600; cursor: pointer; }
+        .btn-yes, .btn-continue, .play-btn { background: var(--p); color: #fff; }
+        .btn-yes:hover, .btn-continue:hover, .play-btn:hover { background: var(--pd); }
+        .btn-no { background: var(--bad); color: #fff; }
+        .btn-continue { margin-top: 10px; }
+        .play-btn { display: inline-flex; align-items: center; gap: 8px; }
+        .play-btn.playing { background: var(--bad); }
+        .assessment-question { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; background: #fff; padding: 14px 16px; border-radius: 10px; border: 1px solid var(--line); border-left: 6px solid var(--p); }
+        .assessment-question h3 { color: var(--p); white-space: nowrap; }
+        .assessment-question p { font-size: 1.15rem; }
+        .button-group { display: flex; gap: 10px; }
+        .score-display { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 4px 16px; background: var(--p); color: #fff; padding: 12px 16px; border-radius: 10px; }
+        .score-display h2 { color: #fff; }
+        #scoreValue { font-size: 2rem; font-weight: 700; color: var(--gold); }
+        .audio-control { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; background: var(--soft); border: 2px solid var(--p); border-radius: 10px; padding: 8px 14px; margin-bottom: 8px; }
+        .audio-control p { flex: 1 1 320px; }
+        .instruction-box { background: #fff8dc; border-left: 5px solid var(--gold); border-radius: 8px; padding: 8px 14px; margin-bottom: 8px; }
+        .flowchart { display: grid; grid-template-columns: 1fr; gap: 6px; }
+        .flowchart h3, .flowchart > p { grid-column: 1 / -1; text-align: center; color: var(--p); }
+        .flowchart > p { color: #000; }
+        .flowchart-item { display: flex; flex-direction: column; justify-content: center; background: var(--p); color: #fff; padding: 12px 14px; border-radius: 10px; text-align: center; font-weight: 600; cursor: pointer; }
+        .flowchart-item small { font-size: .95rem; font-weight: 400; }
+        .flowchart-item:hover { background: var(--pd); }
+        .flowchart-item.active { background: var(--gold); color: #000; }
+        .arrow { text-align: center; color: var(--p); font-size: 1.3rem; line-height: 1; }
+        .reading-content { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; line-height: 1.7; }
+        .bio-term { cursor: pointer; padding: 1px 3px; border-radius: 3px; background: var(--soft); }
+        .bio-term:hover { color: var(--p); }
+        .bio-term.selected { font-weight: 700; text-decoration: underline; background: var(--gold); color: #000; }
+        .chunking-panel { background: #fff; padding: 12px 16px; border-radius: 10px; border: 2px dashed var(--p); }
+        .selected-terms { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+        .term-chip { display: flex; align-items: center; gap: 8px; background: var(--p); color: #fff; padding: 4px 12px; border-radius: 20px; font-size: 1rem; }
+        .term-chip .remove { cursor: pointer; font-weight: 700; }
+        .cheerleader-panel { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; background: var(--soft); padding: 10px 14px; border-radius: 10px; border: 2px solid var(--p); margin-bottom: 8px; }
+        .coach { flex: 1 1 340px; }
+        .coach strong { color: var(--p); }
+        .sentence-display p { background: #fff; border: 2px solid var(--p); border-radius: 10px; padding: 14px 16px; font-size: 1.2rem; margin-bottom: 8px; }
+        textarea { width: 100%; border: 2px solid var(--p); border-radius: 8px; padding: 10px 12px; font: inherit; }
+        .recall-input { min-height: 90px; margin: 8px 0; display: block; }
+        .verification-options { display: grid; gap: 8px; margin-top: 8px; }
+        .verify-btn { min-height: 44px; padding: 8px 14px; border: 2px solid var(--p); background: #fff; color: #000; border-radius: 8px; cursor: pointer; text-align: left; font: inherit; }
+        .verify-btn:hover { background: var(--soft); }
+        .verify-btn.correct { background: var(--ok); color: #fff; border-color: var(--ok); }
+        .verify-btn.incorrect { background: var(--bad); color: #fff; border-color: var(--bad); }
+        .sort { display: grid; gap: 10px; }
+        #termBank { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 6px; min-height: 52px; }
+        .draggable-term { background: var(--p); color: #fff; padding: 8px 14px; border-radius: 8px; cursor: move; user-select: none; font-weight: 600; }
+        .draggable-term.dragging { opacity: .5; }
+        #dropZones { display: grid; grid-template-columns: 1fr; gap: 8px; }
+        .drop-zone { display: flex; flex-direction: column; background: #fff; border: 3px dashed var(--p); border-radius: 10px; padding: 8px 10px; min-height: 90px; }
+        .drop-zone.drag-over { background: var(--gold); }
+        .drop-zone h4 { color: var(--p); }
+        .drop-zone-content { flex: 1; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 6px; min-height: 44px; }
+        .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+        .actions .btn { margin-top: 10px; }
+        .results ul { list-style: none; columns: 280px; }
+        @media (max-width: 600px) { .container { padding: 8px 12px 16px; } }
+        @media (min-width: 900px) {
+            .flowchart { grid-template-columns: repeat(4, 1fr); gap: 10px 26px; }
+            .flowchart-item { position: relative; min-height: 96px; }
+            .flowchart-item::after { content: "→"; position: absolute; right: -22px; top: 50%; transform: translateY(-50%); color: var(--p); font-size: 1.3rem; }
+            .flowchart-item:nth-of-type(7)::after, .flowchart-item:last-of-type::after { content: none; }
+            .arrow { display: none; }
+            #read.active { display: grid; grid-template-columns: 2fr 1fr; gap: 0 12px; align-items: start; }
+            #read .headline, #read .instruction-box { grid-column: 1 / -1; }
+            #read .chunking-panel { position: sticky; top: 8px; }
+            #dropZones { grid-template-columns: repeat(3, 1fr); }
         }
     </style>
 <script src="/101Labs/shared/page-msg.js"></script>
@@ -419,23 +95,20 @@
         <div class="header">
             <h1>🌱 Carbohydrate Lab Journey</h1>
             <p>From Molecules to Plant Life | UW-Parkside</p>
-            <p><a href="../CarboLingo.html" style="display:inline-flex;align-items:center;min-height:44px;color:#FFD100;font-weight:700">CarboLingo: practice 5 words</a></p>
-            <div class="progress-bar">
-                <div class="progress-fill" id="progressFill"></div>
-            </div>
+            <a href="../CarboLingo.html">CarboLingo: practice 5 words</a>
         </div>
         
         <!-- Assessment Section -->
         <div class="section active" id="assessment">
-            <h2 style="color: #000; margin-bottom: 30px;">Let's Check Your Starting Point!</h2>
-            <p style="color: #000; margin-bottom: 30px;">Answer honestly - this helps us know where to focus. There are no wrong answers!</p>
+            <div class="headline"><h2>Let's Check Your Starting Point!</h2>
+            <p>Answer honestly - this helps us know where to focus. There are no wrong answers!</p></div>
             
             <div id="questionContainer"></div>
             
             <div id="resultsSection" style="display: none;">
                 <div class="score-display">
                     <h2>Your Familiarity Score</h2>
-                    <div id="scoreValue" style="font-size: 3em; margin: 20px 0;">0/10</div>
+                    <div id="scoreValue">0/10</div>
                     <div class="familiarity-level" id="familiarityLevel"></div>
                 </div>
                 <button class="btn btn-continue" onclick="moveToLook()">Continue to Visual Learning →</button>
@@ -444,11 +117,11 @@
         
         <!-- Look Section -->
         <div class="section" id="look">
-            <h2 style="color: #000; margin-bottom: 20px;">👀 LOOK: The Big Picture</h2>
+            <div class="headline"><h2>👀 LOOK: The Big Picture</h2></div>
             
             <div class="audio-control">
                 <h3>🎧 Interactive Audio Guide</h3>
-                <p style="margin-bottom: 15px;">Press play and follow along! Your guide will encourage you to interact with each level of the flowchart.</p>
+                <p>Press play and follow along! Your guide will encourage you to interact with each level of the flowchart.</p>
                 <button class="play-btn" id="playBtn" onclick="toggleAudio()">
                     <span id="audioIcon">▶️</span>
                     <span id="audioText">Start Audio Guide</span>
@@ -460,8 +133,8 @@
             </div>
             
             <div class="flowchart" id="flowchart">
-                <h3 style="color: #016836; text-align: center; margin-bottom: 30px;">🌱 CARBOHYDRATE FLOW CHART</h3>
-                <p style="text-align: center; color: #000; margin-bottom: 30px;">From Molecules → Cells → Tissues → Organs → Whole Plant</p>
+                <h3>🌱 CARBOHYDRATE FLOW CHART</h3>
+                <p>From Molecules → Cells → Tissues → Organs → Whole Plant</p>
                 
                 <div class="flowchart-item" onclick="highlightItem(this, 'monosaccharides')">
                     🔬 MONOSACCHARIDES<br>
@@ -516,7 +189,7 @@
         
         <!-- Read Section -->
         <div class="section" id="read">
-            <h2 style="color: #000; margin-bottom: 20px;">📖 READ: Understanding the Details</h2>
+            <div class="headline"><h2>📖 READ: Understanding the Details</h2></div>
             
             <div class="instruction-box">
                 <strong>Instructions:</strong> Hover over highlighted terms to see them change color. Click any term to add it to your concept map below!
@@ -528,33 +201,25 @@
                 <h3>🧠 Your Metacognitive Concept Map</h3>
                 <p style="color: #000;">Click biological terms above to add them here. Build your understanding by connecting concepts!</p>
                 <div class="selected-terms" id="selectedTerms"></div>
-                <button class="btn btn-continue" onclick="moveToDeepRead()" style="margin-top: 20px;">Continue to Deep Reading →</button>
+                <button class="btn btn-continue" onclick="moveToDeepRead()">Continue to Deep Reading →</button>
             </div>
         </div>
         
         <!-- Deep Read Section (Sentence by Sentence) -->
         <div class="section" id="deepRead">
-            <h2 style="color: #000; margin-bottom: 20px;">🎯 DEEP READ: Active Learning Mode</h2>
+            <div class="headline"><h2>🎯 DEEP READ: Active Learning Mode</h2></div>
             
             <div class="instruction-box">
                 <strong>How this works:</strong> Read each sentence carefully, then follow your cheerleader's instructions. This method helps you truly understand and remember what you're learning!
             </div>
             
             <div class="cheerleader-panel" id="cheerleaderPanel">
-                <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 15px;">
-                    <div style="font-size: 3em;">📣</div>
-                    <div>
-                        <strong style="color: #016836;">Your Learning Coach</strong>
-                        <p style="margin: 5px 0 0 0; color: #000;" id="cheerleaderText">Let's get started! Click 'Begin' when you're ready to dive deep into understanding carbohydrates!</p>
-                    </div>
-                </div>
+                <div class="coach">📣 <strong>Your Learning Coach</strong><p id="cheerleaderText">Let's get started! Click 'Begin' when you're ready to dive deep into understanding carbohydrates!</p></div>
                 <div id="cheerleaderButtons"></div>
             </div>
             
             <div class="sentence-display" id="sentenceDisplay" style="display: none;">
-                <div style="background: white; padding: 25px; border-radius: 10px; border: 3px solid #016836; margin: 20px 0;">
-                    <p id="currentSentence" style="font-size: 1.2em; line-height: 1.8; color: #000;"></p>
-                </div>
+                <p id="currentSentence"></p>
             </div>
             
             <div id="interactionArea"></div>
@@ -562,55 +227,49 @@
             <div id="finalSummarySection" style="display: none;">
                 <div class="chunking-panel">
                     <h3>🌟 Final Challenge: Summary Time!</h3>
-                    <p style="color: #000; margin-bottom: 15px;">Without looking back at the text, write a summary of the entire paragraph in your own words. What's the big picture story about carbohydrates?</p>
-                    <textarea id="finalSummary" style="width: 100%; min-height: 150px; padding: 15px; border: 2px solid #016836; border-radius: 10px; font-size: 1em; font-family: inherit;" placeholder="Write your summary here..."></textarea>
-                    <button class="btn btn-continue" onclick="moveToOrganize()" style="margin-top: 15px;">Continue to Organization Challenge →</button>
+                    <p>Without looking back at the text, write a summary of the entire paragraph in your own words. What's the big picture story about carbohydrates?</p>
+                    <textarea id="finalSummary" style="min-height: 120px; margin-top: 8px;" placeholder="Write your summary here..."></textarea>
+                    <button class="btn btn-continue" onclick="moveToOrganize()">Continue to Organization Challenge →</button>
                 </div>
             </div>
         </div>
         
         <!-- Organization Section -->
         <div class="section" id="organize">
-            <h2 style="color: #000; margin-bottom: 20px;">🎯 ORGANIZE: Build the Hierarchy</h2>
+            <div class="headline"><h2>🎯 ORGANIZE: Build the Hierarchy</h2></div>
             
             <div class="instruction-box">
                 <strong>Challenge:</strong> Drag and drop the carbohydrate concepts into the correct level of biological organization!
             </div>
             
             <div class="cheerleader-panel">
-                <div style="display: flex; align-items: center; gap: 15px;">
-                    <div style="font-size: 3em;">📣</div>
-                    <div>
-                        <strong style="color: #016836;">Your Learning Coach</strong>
-                        <p style="margin: 5px 0 0 0; color: #000;">Awesome work on that summary! Now let's organize everything you've learned into the hierarchy of life. Drag each term to its correct level - from tiny molecules all the way up to the whole organism!</p>
-                    </div>
-                </div>
+                <div class="coach">📣 <strong>Your Learning Coach</strong><p>Awesome work on that summary! Now let's organize everything you've learned into the hierarchy of life. Drag each term to its correct level - from tiny molecules all the way up to the whole organism!</p></div>
             </div>
             
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: 30px;">
+            <div class="sort">
                 <div>
-                    <h3 style="color: #016836; margin-bottom: 15px;">📦 Drag These Terms:</h3>
-                    <div id="termBank" style="display: flex; flex-direction: column; gap: 10px;">
+                    <h3>📦 Drag These Terms:</h3>
+                    <div id="termBank">
                         <!-- Terms will be populated here -->
                     </div>
                 </div>
                 
                 <div>
-                    <h3 style="color: #016836; margin-bottom: 15px;">🎯 Drop Zones:</h3>
+                    <h3>🎯 Drop Zones:</h3>
                     <div id="dropZones">
                         <!-- Drop zones will be populated here -->
                     </div>
                 </div>
             </div>
             
-            <div style="text-align: center; margin-top: 30px;">
+            <div class="actions">
                 <button class="btn btn-continue" onclick="checkOrganization()">Check My Organization</button>
-                <button class="btn" onclick="resetOrganization()" style="background: #54534A; color: white; margin-left: 10px;">Reset</button>
+                <button class="btn" onclick="resetOrganization()" style="background: #333; color: #fff;">Reset</button>
             </div>
             
-            <div id="organizationFeedback" style="margin-top: 20px;"></div>
+            <div id="organizationFeedback"></div>
             
-            <div id="completeSection" style="display: none; text-align: center; margin-top: 30px;">
+            <div id="completeSection" class="actions" style="display: none;">
                 <button class="btn btn-continue" onclick="completeActivity()">Complete Pre-Lab →</button>
             </div>
         </div>
@@ -762,14 +421,13 @@
                 container.innerHTML = `
                     <div class="assessment-question">
                         <h3>Question ${currentQuestion + 1} of ${questions.length}</h3>
-                        <p style="font-size: 1.3em; color: #000; margin: 20px 0;">${questions[currentQuestion]}</p>
+                        <p>${questions[currentQuestion]}</p>
                         <div class="button-group">
                             <button class="btn btn-yes" onclick="answer(true)">Yes, I know this</button>
                             <button class="btn btn-no" onclick="answer(false)">No, this is new</button>
                         </div>
                     </div>
                 `;
-                updateProgress();
             } else {
                 showResults();
             }
@@ -792,38 +450,25 @@
             else level = '🌳 Advanced - Excellent! We\'ll help you connect everything together.';
             
             document.getElementById('familiarityLevel').textContent = level;
-            updateProgress();
         }
         
-        function moveToLook() {
-            document.getElementById('assessment').classList.remove('active');
-            document.getElementById('look').classList.add('active');
-            updateProgress();
+        const STEPS = { start: 'assessment', big: 'look', reading: 'read', deep: 'deepRead', sort: 'organize' };
+        const built = {};
+        function show() {
+            const key = STEPS[location.hash.slice(1)] ? location.hash.slice(1) : 'start';
+            if (key !== 'big' && isPlaying) { window.speechSynthesis.cancel(); isPlaying = false; updateAudioButton(); }
+            Object.values(STEPS).forEach(id => document.getElementById(id).classList.toggle('active', id === STEPS[key]));
+            // built once, so going back to a step keeps what was typed and placed
+            const init = { reading: initReading, deep: initDeepReading, sort: initOrganization }[key];
+            if (init && !built[key]) { built[key] = true; init(); }
+            window.scrollTo(0, 0);
         }
-        
-        function moveToRead() {
-            window.speechSynthesis.cancel();
-            isPlaying = false;
-            document.getElementById('look').classList.remove('active');
-            document.getElementById('read').classList.add('active');
-            initReading();
-            updateProgress();
-        }
-        
-        function moveToDeepRead() {
-            document.getElementById('read').classList.remove('active');
-            document.getElementById('deepRead').classList.add('active');
-            initDeepReading();
-            updateProgress();
-        }
-        
-        function moveToOrganize() {
-            document.getElementById('deepRead').classList.remove('active');
-            document.getElementById('organize').classList.add('active');
-            initOrganization();
-            updateProgress();
-        }
-        
+        window.addEventListener('hashchange', show);
+        function moveToLook() { location.hash = 'big'; }
+        function moveToRead() { location.hash = 'reading'; }
+        function moveToDeepRead() { location.hash = 'deep'; }
+        function moveToOrganize() { location.hash = 'sort'; }
+
         function initDeepReading() {
             // Split paragraph into sentences
             sentences = readingText.match(/[^.!?]+[.!?]+/g).map(s => s.trim());
@@ -1097,7 +742,7 @@
         function checkOrganization() {
             let correct = 0;
             let total = 0;
-            let feedback = '<div class="chunking-panel"><h3>📊 Results</h3><ul style="line-height: 2;">';
+            let feedback = '<div class="chunking-panel results"><h3>📊 Results</h3><ul>';
             
             Object.keys(organizationData).forEach(level => {
                 const zone = document.querySelector(`.drop-zone-content[data-level="${level}"]`);
@@ -1116,15 +761,15 @@
             });
             
             const percentage = Math.round((correct / total) * 100);
-            feedback += `</ul><h3 style="color: #016836;">Score: ${correct}/${total} (${percentage}%)</h3>`;
+            feedback += `</ul><h3>Score: ${correct}/${total} (${percentage}%)</h3>`;
             
             if (percentage === 100) {
-                feedback += `<p style="color: #016836; font-size: 1.2em; margin-top: 15px;">🎉 PERFECT! You've mastered the biological hierarchy! You can see exactly how carbohydrates fit into every level of life's organization. Outstanding work!</p>`;
-                document.getElementById('completeSection').style.display = 'block';
+                feedback += `<p style="color: #016836;">🎉 PERFECT! You've mastered the biological hierarchy! You can see exactly how carbohydrates fit into every level of life's organization. Outstanding work!</p>`;
+                document.getElementById('completeSection').style.display = 'flex';
             } else if (percentage >= 70) {
-                feedback += `<p style="color: #105877; margin-top: 15px;">Great job! You're almost there. Review the incorrect items and try again!</p>`;
+                feedback += `<p>Great job! You're almost there. Review the incorrect items and try again!</p>`;
             } else {
-                feedback += `<p style="color: #000; margin-top: 15px;">Keep trying! Remember: molecules → organelles → cells → tissues → organs → organism. You've got this!</p>`;
+                feedback += `<p>Keep trying! Remember: molecules → organelles → cells → tissues → organs → organism. You've got this!</p>`;
             }
             
             feedback += '</div>';
@@ -1178,16 +823,6 @@
             }
         }
         
-        function updateProgress() {
-            let progress = 0;
-            if (currentQuestion >= questions.length) progress = 20;
-            if (document.getElementById('look').classList.contains('active')) progress = 40;
-            if (document.getElementById('read').classList.contains('active')) progress = 60;
-            if (document.getElementById('deepRead').classList.contains('active')) progress = 80;
-            if (document.getElementById('organize').classList.contains('active')) progress = 100;
-            document.getElementById('progressFill').style.width = progress + '%';
-        }
-        
         function completeActivity() {
             pageMsg(`🎉 Pre-Lab Complete!\n\nYou've identified ${selectedTerms.length} key concepts.\n\nYou're now ready for the hands-on lab activities where you'll build models, run tests, and examine real plant tissues!`);
         }
@@ -1195,6 +830,7 @@
         // Initialize
         initAssessment();
         updateSelectedTerms();
+        show();
     </script>
 <script src="/101Labs/shared/bios-nav.js"></script>
 </body>
