@@ -299,47 +299,6 @@
             margin: 0.5rem 0;
         }
 
-        .sketch-canvas {
-            width: 100%;
-            max-width: 600px;
-            height: 300px;
-            border: 2px solid var(--border-color);
-            background-color: white;
-            cursor: crosshair;
-            border-radius: 6px;
-            display: block;
-            margin: 1rem auto;
-        }
-
-        .canvas-controls {
-            text-align: center;
-            margin: 1rem 0;
-        }
-
-        .color-picker {
-            display: inline-flex;
-            gap: 0.5rem;
-            margin: 0 1rem;
-        }
-
-        .color-btn {
-            width: 30px;
-            height: 30px;
-            border: 2px solid var(--border-color);
-            border-radius: 50%;
-            cursor: pointer;
-            transition: transform 0.2s;
-        }
-
-        .color-btn:hover {
-            transform: scale(1.2);
-        }
-
-        .color-btn.active {
-            border: 3px solid var(--uwp-green);
-            transform: scale(1.1);
-        }
-
         footer {
             background-color: var(--uwp-warm-grey);
             color: white;
@@ -403,10 +362,6 @@
         section { scroll-margin-top: 70px; }
         .header-content a, .nav-container a { display: inline-flex; align-items: center; min-height: 44px; }
         main button { min-height: 44px; }
-        .sketch-canvas { touch-action: none; }
-        .color-picker { margin: 0; }
-        .color-btn { width: 44px; height: 44px; padding: 0; margin: 0; }
-        .color-btn:focus-visible { outline: 3px solid var(--uwp-blue); outline-offset: 2px; }
         .label-list { margin: 0 0 1rem 1.5rem; }
         @media (max-width: 768px) {
             body { padding-top: 0; }
@@ -437,7 +392,6 @@
         .input-field { margin-bottom: .6rem; }
         .input-field label { margin-bottom: .2rem; }
         .image-container { margin: .6rem 0; }
-        .canvas-controls { margin: .5rem 0; }
         .badge { padding: .3rem .75rem; margin: .3rem 0; }
         footer { padding: .75rem; margin-top: 1rem; }
         ol, ul { padding-left: 1.25rem; }
@@ -457,6 +411,30 @@
         .guess-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
         .guess-row textarea { flex: 1 1 240px; width: auto; min-height: 60px; margin: 0; }
         .guess-row button { margin: 0 !important; }
+        .need-list { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; padding: 0; }
+        ul.need-list { padding-left: 0; }
+        .need-list li { border: 2px solid #6b8f7a; border-radius: 8px; padding: 4px 8px; }
+        .need-list li::before { content: "○ "; }
+        .need-list li.done { background: #00502f; border-color: #00502f; color: #fff; }
+        .need-list li.done::before { content: "✓ "; }
+        textarea[hidden] { display: none; }
+        #big3 { margin: auto; width: min(560px, 94vw); padding: 12px; border: 3px solid #00502f; border-radius: 10px; color: #000; }
+        #big3::backdrop { background: rgba(0, 0, 0, .55); }
+        #big3 button { min-height: 44px; margin: 0 8px 0 0; }
+        #big3 h2 { margin: 0 0 6px; }
+        .big3-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-bottom: 8px; }
+        .big3-cards div { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px; border-radius: 8px; background: #006938; color: #fff; }
+        .big3-stripe { width: 100%; height: 12px; border-radius: 4px; }
+        .big3-num { font-size: 2rem; }
+        #big3:not(.shown) .big3-num { visibility: hidden; }
+        .calc-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 8px 0; }
+        .calc-row button { min-height: 44px; margin: 0 !important; }
+        .calc-row input { width: 9ch; min-height: 44px; margin: 0 !important; padding: 4px 6px; text-align: center; border: 1px solid #6b8f7a; border-radius: 4px; font: inherit; }
+        .calc-row #cellSizeMM { width: 12ch; }
+        .frac { display: inline-flex; flex-direction: column; gap: 3px; }
+        .frac input { width: 18ch; }
+        #substitutionBox .frac input { width: 9ch; }
+        .frac .bar { height: 2px; background: #000; }
         /* one outlined box per question; the thick outline is the one to answer now, a dark number means filled in */
         .ask-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; }
         .ask-step { display: flex; flex-direction: column; min-width: 0; padding: 6px 8px 8px; border: 2px solid #6b8f7a; border-radius: 8px; background: #fff; }
@@ -639,27 +617,16 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
                 <p><strong>Sketch what you see under 40× magnification.</strong> Include multiple filaments and label
                     key structures.</p>
 
-                <div class="canvas-controls">
-                    <button id="clearCanvas">Clear Canvas</button>
-                    <div class="color-picker">
-                        <button type="button" class="color-btn active" data-color="#016836" style="background-color: #016836;" aria-label="Green"></button>
-                        <button type="button" class="color-btn" data-color="#000000" style="background-color: #000000;" aria-label="Black"></button>
-                        <button type="button" class="color-btn" data-color="#105877" style="background-color: #105877;" aria-label="Blue"></button>
-                        <button type="button" class="color-btn" data-color="#FABA31" style="background-color: #FABA31;" aria-label="Yellow"></button>
-                    </div>
-                </div>
+                <div id="sketchPad"></div>
 
-                <canvas id="sketchCanvas" class="sketch-canvas"></canvas>
-
-                <div class="input-field" style="margin-top: 1.5rem;">
-                    <label for="sketchLabels">Label your sketch. Type the three labels here:</label>
-                    <ul class="label-list">
-                        <li>filament of cells (use a bracket to show length)</li>
-                        <li>one individual photosynthetic cell</li>
-                        <li>heterocyst cell</li>
-                    </ul>
-                    <textarea id="sketchLabels" placeholder="One label on each line"></textarea>
-                </div>
+                <p><strong>Put these on your picture</strong> (use Arrow, Bracket and Label):</p>
+                <ul class="need-list" id="needList">
+                    <li>bracket: length of the filament</li>
+                    <li>label: filament of cells</li>
+                    <li>label: photosynthetic cell</li>
+                    <li>label: heterocyst cell</li>
+                </ul>
+                <textarea id="sketchLabels" hidden></textarea>
 
                 <button id="completeObservation">Confirm Observation Complete</button>
                 <div id="observationFeedback" class="feedback-box"></div>
@@ -679,7 +646,8 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
                 <div class="input-field">
                     <label for="fieldDiameter">What is the field diameter at 40× magnification? (in mm)</label>
                     <input type="number" id="fieldDiameter" step="0.01" min="0" placeholder="Enter measurement in mm">
-                    <p class="help-text">Type it from memory. It is one of your three numbers from <a href="01_FieldDiameter.html">Field Diameter</a>.</p>
+                    <p class="help-text">Type it from memory. It is one of your three numbers.</p>
+                    <button type="button" class="check" id="openBig3" aria-haspopup="dialog">Practice my three numbers</button>
                 </div>
 
                 <h3>Cell Count Measurement</h3>
@@ -728,48 +696,25 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
             <h2>Step 3: Calculation & Equation Application</h2>
 
             <div class="panel">
-                <div class="emphasis-box">
-                    <strong>🧮 Metacognitive Challenge:</strong> You must write the equation from memory using proper
-                    abbreviations BEFORE substituting any numbers. This demonstrates conceptual understanding, not just
-                    mechanical calculation.
-                </div>
-
                 <div class="equation-box">
-                    <h4>Step 3A: Write the Equation (Abbreviated Form)</h4>
-                    <p>Write the general equation for calculating cell length using standard abbreviations:</p>
-                    <ul style="margin: 1rem 0 1rem 2rem; line-height: 1.8;">
-                        <li><strong>L</strong> = Cell Length</li>
-                        <li><strong>FD</strong> = Field Diameter</li>
-                        <li><strong>N</strong> = Number of cells</li>
-                    </ul>
+                    <p>Write the formula from memory. <strong>L</strong> = cell length, <strong>FD</strong> = field diameter, <strong>N</strong> = number of cells.</p>
+                    <div class="calc-row"><strong>Word formula:</strong> <span><em>Anabaena</em> L =</span>
+                        <span class="frac"><input type="text" id="eqTop" autocomplete="off" autocapitalize="off" aria-label="Formula: top of the fraction"><span class="bar"></span><input type="text" id="eqBot" autocomplete="off" autocapitalize="off" aria-label="Formula: bottom of the fraction"></span>
+                        <button type="button" class="check" id="checkEquation">Check formula</button></div>
+                    <div id="equationFeedback" class="feedback-box" role="status"></div>
 
-                    <div class="input-field">
-                        <label for="equationAbbrev">Write the equation using abbreviations only (no numbers):</label>
-                        <input type="text" id="equationAbbrev" placeholder="L = ?">
-                    </div>
-
-                    <button class="check" id="checkEquation">Check My Equation</button>
-                    <div id="equationFeedback" class="feedback-box"></div>
-                </div>
-
-                <div class="equation-box" id="substitutionBox" style="display: none;">
-                    <h4>Step 3B: Substitute Your Values</h4>
-                    <p>Now substitute your measured values into the equation. Show your work with units.</p>
-
-                    <div class="input-field">
-                        <label for="equationSubstituted">Write the equation with your values substituted (include
-                            units):</label>
-                        <input type="text" id="equationSubstituted" placeholder="L = ___ mm / ___ cells">
+                    <div id="substitutionBox" style="display: none;">
+                        <div class="calc-row"><strong>Transfer numbers:</strong>
+                            <span class="frac"><input type="number" id="subTop" step="any" aria-label="Top number: field diameter in mm"><span class="bar"></span><input type="number" id="subBot" step="any" aria-label="Bottom number: number of cells"></span>
+                            <span>=</span> <button type="button" class="check" id="calculate">Calculate</button>
+                            <input type="text" id="cellSizeMM" inputmode="decimal" aria-label="Cell length in mm"> <span>mm</span>
+                            <button type="button" class="check" id="checkLength">Check my length</button></div>
+                        <div id="mmFeedback" class="feedback-box" role="status"></div>
                     </div>
                 </div>
 
                 <div class="equation-box" id="calculationBox" style="display: none;">
-                    <h4>Step 3C: Perform the Calculation</h4>
-
-                    <div class="input-field">
-                        <label for="cellSizeMM">Cell size in millimeters (show all decimals):</label>
-                        <input type="text" id="cellSizeMM" placeholder="mm">
-                    </div>
+                    <h4>Change mm to μm</h4>
 
                     <div class="input-field">
                         <p class="field-label">Show your conversion work:</p>
@@ -892,6 +837,18 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
         </section>
     </main>
 
+    <dialog id="big3" aria-labelledby="big3Title">
+        <h2 id="big3Title">The "Big Three"</h2>
+        <p>Say each field diameter out loud. Then show the numbers to check yourself.</p>
+        <div class="big3-cards">
+            <div><span class="big3-stripe" style="background:#C8102E"></span><strong>Red lens · 4X</strong><b class="big3-num">5 mm</b></div>
+            <div><span class="big3-stripe" style="background:#FFD100"></span><strong>Yellow lens · 10X</strong><b class="big3-num">2 mm</b></div>
+            <div><span class="big3-stripe" style="background:#1F6FD1"></span><strong>Blue lens · 40X</strong><b class="big3-num">0.5 mm</b></div>
+        </div>
+        <button type="button" id="big3Show">Show the numbers</button>
+        <button type="button" class="secondary" id="big3Close">Close</button>
+    </dialog>
+
     <footer>
         <div class="footer-content">
             <p>BIOS101 Lab: Seeing & Sizing Anabaena | University of Wisconsin-Parkside</p>
@@ -902,6 +859,7 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
     <script>window.BIOS101_NO_TABLES_BUTTON = true;</script>
     <script src="/101Labs/shared/bios101-reftables.js"></script>
     <script src="own-track.js?v=2"></script>
+    <script src="sketch-pad.js?v=2"></script>
     <script>
         // ========== STATE MANAGEMENT ==========
         let appState = {
@@ -919,64 +877,24 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
             track: null   // the mm number the student took through the train track
         };
 
-        let drawingColor = '#016836';
-        let isDrawing = false;
-        let canvas, ctx;
+        let pad;
 
         // ========== INITIALIZATION ==========
         document.addEventListener('DOMContentLoaded', function () {
-            initializeCanvas();
+            pad = SketchPad(document.getElementById('sketchPad'), { onChange: () => { markNeeds(); if (!appState.observationComplete) say('observationFeedback', '', ''); saveState(); } });
             setupEventListeners();
             loadSavedState();
             showTrack();
+            markNeeds();
             updateProgress();
         });
-
-        function initializeCanvas() {
-            canvas = document.getElementById('sketchCanvas');
-            ctx = canvas.getContext('2d');
-
-            // As wide as it is shown, so lines land under the finger
-            canvas.width = Math.round(canvas.clientWidth) || 600;
-            canvas.height = 300;
-
-            // Fill white background
-            ctx.fillStyle = 'white';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-            // Drawing setup
-            ctx.strokeStyle = drawingColor;
-            ctx.lineWidth = 2;
-            ctx.lineCap = 'round';
-            ctx.lineJoin = 'round';
-        }
 
         function setupEventListeners() {
             // Reflection
             document.getElementById('completeReflection').addEventListener('click', completeReflection);
 
             // Observation
-            document.getElementById('clearCanvas').addEventListener('click', clearCanvas);
-            document.querySelectorAll('.color-btn').forEach(btn => {
-                btn.addEventListener('click', function () {
-                    document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('active'));
-                    this.classList.add('active');
-                    drawingColor = this.getAttribute('data-color');
-                    ctx.strokeStyle = drawingColor;
-                });
-            });
             document.getElementById('completeObservation').addEventListener('click', completeObservation);
-
-            // Canvas drawing
-            canvas.addEventListener('mousedown', startDrawing);
-            canvas.addEventListener('mousemove', draw);
-            canvas.addEventListener('mouseup', stopDrawing);
-            canvas.addEventListener('mouseout', stopDrawing);
-
-            // Touch support
-            canvas.addEventListener('touchstart', handleTouch);
-            canvas.addEventListener('touchmove', handleTouch);
-            canvas.addEventListener('touchend', stopDrawing);
 
             // Measurement
             document.getElementById('checkMeasurements').addEventListener('click', checkMeasurements);
@@ -991,6 +909,15 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
             document.getElementById('checkAnalysis').addEventListener('click', checkAnalysis);
             document.getElementById('proceedToWrapup').addEventListener('click', () => { unlockSection('wrap-up'); saveState(); });
 
+            // the three numbers, hidden until asked for
+            const big3 = document.getElementById('big3'), show = document.getElementById('big3Show');
+            document.getElementById('openBig3').addEventListener('click', () => {
+                big3.classList.remove('shown');
+                show.textContent = 'Show the numbers';
+                big3.showModal();
+            });
+            show.addEventListener('click', () => { show.textContent = big3.classList.toggle('shown') ? 'Hide the numbers' : 'Show the numbers'; });
+            document.getElementById('big3Close').addEventListener('click', () => big3.close());
             document.getElementById('startOver').addEventListener('click', startOver);
             // A changed number must be checked again
             ['fieldDiameter', 'halfCount', 'cellCount'].forEach(id => document.getElementById(id).addEventListener('input', () => {
@@ -999,7 +926,9 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
                 recheckCalculation();
             }));
             document.getElementById('openTrack').addEventListener('click', openTrack);
-            ['cellSizeMM', 'cellSizeUM'].forEach(id => document.getElementById(id).addEventListener('input', recheckCalculation));
+            ['subTop', 'subBot', 'cellSizeMM', 'cellSizeUM'].forEach(id => document.getElementById(id).addEventListener('input', recheckCalculation));
+            document.getElementById('calculate').addEventListener('click', calculate);
+            document.getElementById('checkLength').addEventListener('click', checkLength);
 
             // Wrap-up
             document.getElementById('exportData').addEventListener('click', exportData);
@@ -1046,49 +975,15 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
             return m ? parseFloat(m[1]) * Math.pow(10, parseInt(m[2] || m[3] || '0', 10)) : NaN;
         }
 
-        // ========== DRAWING FUNCTIONS ==========
-        function startDrawing(e) {
-            isDrawing = true;
-            const pos = getMousePos(e);
-            ctx.beginPath();
-            ctx.moveTo(pos.x, pos.y);
+        // ========== WHAT THE SKETCH NEEDS ==========
+        function needs() {
+            const words = pad.labels().join('\n');
+            return [['a bracket', pad.has('bracket')], ['the label "filament"', /filament/i.test(words)],
+                ['the label "photosynthetic cell"', /photosynthetic/i.test(words)], ['the label "heterocyst cell"', /hetero/i.test(words)]];
         }
-
-        function draw(e) {
-            if (!isDrawing) return;
-            const pos = getMousePos(e);
-            ctx.lineTo(pos.x, pos.y);
-            ctx.stroke();
-        }
-
-        function stopDrawing() {
-            isDrawing = false;
-            saveState();
-        }
-
-        function getMousePos(e) {
-            const rect = canvas.getBoundingClientRect();
-            const edge = canvas.clientLeft;
-            return {
-                x: (e.clientX - rect.left - edge) * canvas.width / canvas.clientWidth,
-                y: (e.clientY - rect.top - edge) * canvas.height / canvas.clientHeight
-            };
-        }
-
-        function handleTouch(e) {
-            e.preventDefault();
-            const touch = e.touches[0];
-            const mouseEvent = new MouseEvent(e.type === 'touchstart' ? 'mousedown' : 'mousemove', {
-                clientX: touch.clientX,
-                clientY: touch.clientY
-            });
-            canvas.dispatchEvent(mouseEvent);
-        }
-
-        function clearCanvas() {
-            ctx.fillStyle = 'white';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-            saveState();
+        function markNeeds() {
+            needs().forEach((n, i) => document.querySelectorAll('#needList li')[i].classList.toggle('done', n[1]));
+            document.getElementById('sketchLabels').value = pad.labels().join('\n');
         }
 
         // ========== SECTION COMPLETION FUNCTIONS ==========
@@ -1107,20 +1002,17 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
         }
 
         function completeObservation() {
-            const labels = document.getElementById('sketchLabels').value.trim();
             const feedback = document.getElementById('observationFeedback');
-
-            const missing = [['filament', /filament/i], ['photosynthetic cell', /photosynthetic/i], ['heterocyst cell', /hetero/i]]
-                .filter(([, re]) => !re.test(labels)).map(([name]) => name);
+            const missing = needs().filter(n => !n[1]).map(n => n[0]);
             if (missing.length) {
-                say('observationFeedback', 'incorrect', '<strong>Still missing:</strong> ' + missing.join(', ') + '.');
+                say('observationFeedback', 'incorrect', '<strong>Still missing on your picture:</strong> ' + missing.join(', ') + '.');
                 return;
             }
 
             appState.observationComplete = true;
             feedback.className = 'feedback-box correct';
             feedback.style.display = 'block';
-            feedback.innerHTML = '<strong>✓ Observation Complete!</strong><br>Your sketch and labels demonstrate careful observation. The measurement section is now open.';
+            feedback.innerHTML = '<strong>✓ Observation Complete!</strong><br>Your sketch and labels show careful observation. The measurement section is now open.';
 
             unlockSection('measurement');
             updateProgress();
@@ -1171,6 +1063,7 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
         function recheckCalculation() {
             appState.calculationCorrect = false;
             say('calculationFeedback', '', '');
+            say('mmFeedback', '', '');
             showTrack();
             document.getElementById('proceedToAnalysis').style.display = 'none';
             updateProgress();
@@ -1210,31 +1103,49 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
             return misses.mm === 1 ? '<strong>Not yet (mm).</strong> Divide the field diameter by the number of cells.'
                 : `<strong>Not yet (mm).</strong> Work out ${appState.fieldDiameter} ÷ ${appState.cellCount}.`;
         }
+        // the formula is a fraction: the distance on top, the count underneath
         function checkEquation() {
-            const equation = document.getElementById('equationAbbrev').value.trim().replace(/\s+/g, '');
-            const feedback = document.getElementById('equationFeedback');
-
-            // Accept various correct formats
-            const correctFormats = ['L=FD/N', 'l=fd/n', 'L=FD÷N', 'CellLength=FieldDiameter/NumberofCells'];
-            const isCorrect = correctFormats.some(format => equation.toUpperCase().replace(/[^A-Z=/÷]/g, '') === format.toUpperCase().replace(/[^A-Z=/÷]/g, ''));
-
-            if (!isCorrect) {
+            const word = id => document.getElementById(id).value.trim().toLowerCase();
+            const top = word('eqTop'), bot = word('eqBot');
+            const topOk = /^(fd|[lh]pd)$|diam|field of view|fov/.test(top) && !/number|#/.test(top);
+            const botOk = /^(n|#)$|number|how many|#|cells? (that )?(fit|across|count)/.test(bot) && !/diam/.test(bot);
+            if (!top || !bot) return say('equationFeedback', 'incorrect', 'Fill in the top and the bottom.');
+            if (!topOk || !botOk) {
                 misses.equation++;
-                say('equationFeedback', 'incorrect', misses.equation === 1
-                    ? '<strong>Not yet.</strong> Start with L =. Then use FD and N. Which one do you divide by?'
-                    : '<strong>Not yet.</strong> The manual says: &ldquo;Divide the diameter by the number of cells.&rdquo; Write that with FD and N.');
-                return;
+                return say('equationFeedback', 'incorrect', misses.equation > 1
+                    ? '<strong>Not yet.</strong> The manual says: &ldquo;Divide the diameter by the number of cells.&rdquo;'
+                    : !topOk ? '<strong>Not yet.</strong> Top: what distance did you see across?' : '<strong>Not yet.</strong> Bottom: what did you count across it?');
             }
 
             appState.equationCorrect = true;
-            feedback.className = 'feedback-box correct';
-            feedback.style.display = 'block';
-            feedback.innerHTML = '<strong>✓ Equation Correct!</strong><br>You\'ve correctly written the sizing equation. Now substitute your measured values.';
+            say('equationFeedback', 'correct', '<strong>✓ Yes.</strong> Now put your numbers in the same places.');
 
             document.getElementById('substitutionBox').style.display = 'block';
             document.getElementById('calculationBox').style.display = 'block';
             updateProgress();
             saveState();
+        }
+
+        // the two numbers must be the student's own, in the same places as the words
+        function transferProblem() {
+            const top = parseFloat(document.getElementById('subTop').value), bot = parseFloat(document.getElementById('subBot').value);
+            if (!appState.measurementValid) return 'Your measurements changed. Go back to Step 2 and check them first.';
+            if (isNaN(top) || isNaN(bot)) return 'Transfer both numbers into the fraction first.';
+            if (top !== appState.fieldDiameter) return 'Top: transfer your field diameter for the 40X lens.';
+            if (bot !== appState.cellCount) return 'Bottom: transfer your number of cells across the whole diameter.';
+            return '';
+        }
+        // does the division, so no separate calculator is needed
+        function calculate() {
+            const why = transferProblem();
+            if (why) return say('mmFeedback', 'incorrect', why);
+            document.getElementById('cellSizeMM').value = +(appState.fieldDiameter / appState.cellCount).toPrecision(6);
+            recheckCalculation();
+            saveState();
+        }
+        function checkLength() {
+            const why = transferProblem() || mmProblem(typedMM());
+            say('mmFeedback', why ? 'incorrect' : 'correct', why || '<strong>✓ Right in mm.</strong> Now change it to μm below.');
         }
 
         function checkCalculation() {
@@ -1243,7 +1154,7 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
             const feedback = document.getElementById('calculationFeedback');
             const no = html => say('calculationFeedback', 'incorrect', html);
 
-            const why = mmProblem(mmValue);
+            const why = mmProblem(mmValue) || transferProblem();
             if (why) return no(why);
             if (isNaN(umValue)) return no('The millimeters are right. Now type the size in micrometers.');
             // right for the typed mm, or for the rounded mm on the train track
@@ -1301,10 +1212,8 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
         // ========== NAVIGATION & UI ==========
         function unlockSection(sectionId) {
             const section = document.getElementById(sectionId);
-            const opening = section.classList.contains('locked-section');
             section.classList.remove('locked-section');
             updateProgress();
-            if (opening && sectionId === 'observation') initializeCanvas();   // the sketch box has a width only now
             setTimeout(() => {
                 section.scrollIntoView({ behavior: 'smooth' });
             }, 300);
@@ -1342,7 +1251,8 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
                 appState: appState,
                 inputs: {},
                 open: STEPS.filter(id => !document.getElementById(id).classList.contains('locked-section')).length,
-                canvasData: canvas.toDataURL()
+                sketch: pad.data(),
+                canvasData: pad.picture()
             };
 
             document.querySelectorAll('main input, main textarea').forEach(input => {
@@ -1374,20 +1284,19 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
                     }
                 }
 
+                if (appState.equationCorrect && !document.getElementById('eqTop').value) {
+                    document.getElementById('eqTop').value = 'FD';
+                    document.getElementById('eqBot').value = 'N';
+                }
                 markAsk();   // an answer from before the split shows in question 1
 
-                if (state.canvasData) {
-                    const img = new Image();
-                    img.onload = () => ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                    img.src = state.canvasData;
-                }
+                pad.load(state.sketch, state.canvasData);
 
                 updateProgress();
                 updateUIBasedOnState();
                 // a step that was open stays open, and so does every step before it, even when a changed number must be checked again
                 const last = Math.max(state.open || 0, ...STEPS.map((id, i) => document.getElementById(id).classList.contains('locked-section') ? 0 : i + 1));
                 STEPS.slice(0, last).forEach(id => {
-                    if (id === 'observation' && document.getElementById(id).classList.contains('locked-section')) { document.getElementById(id).classList.remove('locked-section'); initializeCanvas(); }
                     document.getElementById(id).classList.remove('locked-section');
                 });
                 updateProgress();
