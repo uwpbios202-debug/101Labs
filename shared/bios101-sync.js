@@ -36,6 +36,7 @@
     'bios101-find1-best-p2': 'Find the 1 Part 2, best time',
     'bios101.mcatStyle.v1': 'MCAT-style scores',
     'bios101.prefixCheck.v1': 'Prefix check and my sentence',
+    'lab1.oilVideo.v1': 'Oil Immersion questions',
     'bios101.metricPath': 'Metric Conversion checkmarks',
     'bios101.onPaper.v1': 'On Paper count',
     'bios101.scienceTerms.v1': 'Science Terms',
@@ -91,7 +92,7 @@
   var HISTORY = /^bios101\.mastery\.[A-Za-z0-9_.-]{1,60}$/;     // shared/bios101-mastery.js: the last 60 checks of one tool and level
   var OLD = /^(lab[12]\.)?completed_/;                          // ticks of the first Lab pages: put away with the rest, not sent
   // Which tab or step is open is not work. On these pages a 0 at the top is not work either.
-  var SKIP = { 'bios101.scienceTerms.v1': ['tab'], 'bios101.fieldDiameter.v1': ['shown'], 'bios101.scienceDetective.v1': ['at', 'pos'], 'lab2.cellDetective.v1': ['c'], 'lab2.introVideo.v1': ['t'],
+  var SKIP = { 'bios101.scienceTerms.v1': ['tab'], 'bios101.fieldDiameter.v1': ['shown'], 'bios101.scienceDetective.v1': ['at', 'pos'], 'lab2.cellDetective.v1': ['c'], 'lab2.introVideo.v1': ['t'], 'lab1.oilVideo.v1': ['t'],
     'bios101.case-astrology.v1': ['at', 'view'], 'bios101.case-emily.v1': ['at', 'view'], 'bios101.case-crystals.v1': ['at', 'view'] };
   var BOXES = /^(lab1\.runSheet|bios101\.fieldDiameter\.v1|[a-z]+_(ch\d+_|lab_)(goals_)?tracker(_v2)?)$/;   // false = a box not checked
 

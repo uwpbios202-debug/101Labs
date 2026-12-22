@@ -1,10 +1,10 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Oil Immersion Microscope Technique Quiz</title>
+    <script src="/101Labs/shared/bios101-sync.js" data-work="lab1.oilVideo.v1"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         * {
@@ -17,8 +17,8 @@
         body {
             background-color: #1a1a2e;
             color: #e6e6e6;
-            line-height: 1.6;
-            padding: 20px;
+            line-height: 1.4;
+            padding: 6px 8px;
         }
 
         .container {
@@ -33,9 +33,9 @@
         header {
             background: linear-gradient(135deg, #0f3460 0%, #1a5f7a 100%);
             color: white;
-            padding: 15px 30px;
+            padding: 6px 16px;
             text-align: center;
-            border-bottom: 5px solid #00adb5;
+            border-bottom: 3px solid #00adb5;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -49,6 +49,11 @@
         .header-center {
             flex: 2;
             text-align: center;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            justify-content: center;
+            column-gap: 14px;
         }
 
         .header-right {
@@ -75,8 +80,8 @@
         }
 
         h3 {
-            font-size: 1.8rem;
-            margin-bottom: 5px;
+            font-size: 1.4rem;
+            margin-bottom: 0;
             text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
         }
 
@@ -89,8 +94,8 @@
         .content-wrapper {
             display: flex;
             flex-wrap: wrap;
-            padding: 20px;
-            gap: 20px;
+            padding: 10px;
+            gap: 10px;
         }
 
         .video-section {
@@ -103,14 +108,14 @@
             min-width: 300px;
             background-color: #0f3460;
             border-radius: 10px;
-            padding: 20px;
+            padding: 10px 12px;
             box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
         }
 
         .video-container {
             position: relative;
             border-radius: 10px;
-            margin-bottom: 10px;
+            margin-bottom: 6px;
             background-color: #000;
             overflow: hidden;
         }
@@ -118,6 +123,7 @@
         .video-container video {
             width: 100%;
             height: auto;
+            aspect-ratio: 16 / 9; /* keeps its place while the video loads */
             display: block;
         }
 
@@ -153,9 +159,9 @@
             flex-wrap: wrap;
             justify-content: center;
             gap: 8px;
-            margin-top: 10px;
-            margin-bottom: 15px;
-            padding: 10px;
+            margin-top: 0;
+            margin-bottom: 6px;
+            padding: 6px;
             background-color: rgba(0, 0, 0, 0.3);
             border-radius: 8px;
         }
@@ -220,8 +226,9 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 20px;
-            padding-bottom: 15px;
+            gap: 10px;
+            margin-bottom: 8px;
+            padding-bottom: 6px;
             border-bottom: 2px solid #00adb5;
         }
 
@@ -240,14 +247,14 @@
         }
 
         .question-text {
-            font-size: 1.4rem;
-            margin-bottom: 25px;
-            line-height: 1.5;
+            font-size: 1.25rem;
+            margin-bottom: 8px;
+            line-height: 1.35;
             color: #ffffff;
         }
 
         .options-container {
-            margin-bottom: 25px;
+            margin-bottom: 8px;
         }
 
         .option {
@@ -255,7 +262,7 @@
             border: 2px solid #2d4059;
             border-radius: 8px;
             padding: 4px 12px;
-            margin-bottom: 8px;
+            margin-bottom: 6px;
             cursor: pointer;
             transition: all 0.2s ease;
             display: flex;
@@ -317,8 +324,8 @@
         }
 
         .feedback-container {
-            margin-top: 25px;
-            padding: 20px;
+            flex: 1 1 100%;
+            padding: 8px 14px;
             background-color: #1a1a2e;
             border-radius: 8px;
             border-left: 5px solid #00adb5;
@@ -334,7 +341,6 @@
             from {
                 opacity: 0;
             }
-
             to {
                 opacity: 1;
             }
@@ -343,8 +349,8 @@
         .feedback-title {
             color: #00adb5;
             font-weight: 600;
-            margin-bottom: 10px;
-            font-size: 1.2rem;
+            margin-bottom: 4px;
+            font-size: 1.1rem;
         }
 
         .explanation-text {
@@ -355,7 +361,9 @@
         .quiz-navigation {
             display: flex;
             justify-content: space-between;
-            margin-top: 25px;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
         }
 
         .nav-btn {
@@ -363,8 +371,8 @@
             color: white;
             border: none;
             border-radius: 50px;
-            padding: 12px 25px;
-            font-size: 1.1rem;
+            padding: 8px 18px;
+            font-size: 1.05rem;
             cursor: pointer;
             transition: all 0.3s ease;
             display: flex;
@@ -388,13 +396,13 @@
             color: white;
             border: none;
             border-radius: 50px;
-            padding: 15px 30px;
-            font-size: 1.2rem;
+            padding: 9px 16px;
+            font-size: 1.05rem;
             cursor: pointer;
             transition: all 0.3s ease;
             font-weight: 600;
-            width: 100%;
-            margin-top: 10px;
+            flex: 1;
+            margin: 0;
         }
 
         .submit-btn:hover:not(:disabled) {
@@ -411,7 +419,7 @@
             height: 8px;
             background-color: #2d4059;
             border-radius: 4px;
-            margin-top: 20px;
+            margin-top: 6px;
             overflow: hidden;
         }
 
@@ -426,51 +434,79 @@
             display: inline-block;
             background-color: #1a5f7a;
             color: white;
-            padding: 5px 15px;
+            padding: 3px 12px;
             border-radius: 20px;
             font-size: 0.9rem;
-            margin-bottom: 10px;
+            margin-bottom: 0;
         }
 
         .score-display {
             text-align: center;
-            margin-top: 20px;
-            font-size: 1.3rem;
+            margin-top: 6px;
+            font-size: 1.1rem;
             color: #00adb5;
             font-weight: 600;
-            visibility: hidden;
-            opacity: 0;
-            transition: opacity 0.3s ease;
+            display: none;
         }
 
         .score-display.show {
-            visibility: visible;
-            opacity: 1;
+            display: block;
         }
 
         .instructions {
             background-color: #0f3460;
             border-radius: 8px;
-            padding: 15px;
-            margin-top: 15px;
+            padding: 8px 14px;
+            margin-top: 0;
+            flex: 1 1 100%;
             font-size: 0.95rem;
             border-left: 4px solid #00adb5;
         }
 
         .instructions h3 {
             color: #00adb5;
-            margin-bottom: 8px;
-            font-size: 1.2rem;
+            margin-bottom: 4px;
+            font-size: 1.1rem;
         }
 
         .instructions ul {
             padding-left: 20px;
+            column-count: 3;
+            column-gap: 24px;
         }
 
         .instructions li {
-            margin-bottom: 5px;
+            margin-bottom: 3px;
+            break-inside: avoid;
         }
 
+        .again {
+            flex: 1 1 100%;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px 10px;
+            background-color: #0f3460;
+            border-radius: 8px;
+            border-left: 4px solid #FFD100;
+            padding: 8px 14px;
+        }
+        .again h3 { color: #FFD100; font-size: 1.1rem; margin: 0; }
+        .again p { margin: 0; color: #fff; }
+        .again .study { flex: 1 1 100%; font-weight: 700; }
+        .again ul { flex: 1 1 100%; margin: 0; padding-left: 20px; color: #fff; }
+        .again button {
+            min-height: 44px;
+            padding: 6px 16px;
+            border-radius: 10px;
+            border: 2px solid #FFD100;
+            background: transparent;
+            color: #fff;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .again button.go { background: #FFD100; color: #000; }
         .timestamp-indicator {
             position: absolute;
             top: 10px;
@@ -483,33 +519,8 @@
             z-index: 5;
         }
 
-        .true-false-container {
-            display: flex;
-            gap: 15px;
-            margin-top: 10px;
-        }
-
-        .true-false-btn {
-            flex: 1;
-            padding: 15px;
-            font-size: 1.2rem;
-            border: 2px solid #2d4059;
-            border-radius: 8px;
-            background-color: #1a1a2e;
-            color: white;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            text-align: center;
-        }
-
-        .true-false-btn.selected {
-            background-color: #0f3460;
-            border-color: #00adb5;
-            box-shadow: 0 0 0 2px rgba(0, 173, 181, 0.3);
-        }
-
-        .true-false-btn:hover:not(.selected) {
-            background-color: #2d4059;
+        @media (max-width: 900px) {
+            .instructions ul { column-count: 2; }
         }
 
         @media (max-width: 768px) {
@@ -529,8 +540,23 @@
 
             header {
                 flex-direction: column;
-                gap: 10px;
+                gap: 4px;
             }
+
+            body { padding: 4px 4px; }
+            .content-wrapper { padding: 6px; gap: 6px; flex-wrap: nowrap; }
+            .instructions ul { column-count: 1; }
+            .nav-btn .lbl { display: none; }
+            .nav-btn { padding: 9px 14px; }
+            .video-controls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+            .control-btn { min-width: 0; min-height: 44px; }
+            .nav-btn, .submit-btn { min-height: 44px; }
+            .feedback-container { flex: none; }
+            .video-section, .quiz-section { min-width: 0; }
+            .quiz-header { gap: 6px; flex-wrap: wrap; }
+            .question-counter { font-size: 1rem; white-space: nowrap; }
+            .question-type { font-size: 0.8rem; padding: 3px 8px; white-space: nowrap; }
+            .question-points { padding: 3px 10px; font-size: 0.85rem; white-space: nowrap; }
 
             .header-left,
             .header-center,
@@ -540,32 +566,112 @@
             }
         }
     </style>
+<style>
+.bios-nav {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  background: #016836;
+  border-bottom: 2px solid #FFD100;
+}
+.bios-nav-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 8px;
+}
+.bios-home {
+  color: white;
+  font-weight: 700;
+  text-decoration: none;
+  letter-spacing: .5px;
+}
+.bios-toggle {
+  display: none;
+  background: none;
+  border: none;
+  color: white;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+.bios-menus {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.bios-menu { position: relative; }
+.bios-trigger {
+  background: none;
+  border: none;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+.bios-trigger.active {
+  border-bottom: 2px solid #FFD100;
+}
+.bios-dropdown {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  background: white;
+  border: 1px solid #ccc;
+  min-width: 160px;
+  z-index: 1001;
+}
+.bios-dropdown a {
+  display: block;
+  padding: 6px 10px;
+  color: #000;
+  text-decoration: none;
+}
+.bios-dropdown a:hover {
+  background: #EFECE2;
+}
+.bios-menu:hover .bios-dropdown,
+.bios-menu:focus-within .bios-dropdown {
+  display: block;
+}
+@media (max-width: 768px) {
+  .bios-toggle { display: block; }
+  .bios-menus {
+    display: none;
+    flex-direction: column;
+    background: #016836;
+    width: 100%;
+  }
+  .bios-menus.open { display: flex; }
+  .bios-dropdown {
+    position: static;
+    border: none;
+  }
+}
+</style>
 </head>
-
 <body>
+<nav class="bios-nav">
+  <div class="bios-nav-inner">
+    <a href="/101Labs/index.html" class="bios-home">BIOS101</a>
+    <button class="bios-toggle" aria-label="Toggle menu">☰</button>
+    <div class="bios-menus" id="biosMenus"></div>
+  </div>
+</nav>
     <div class="container">
         <header>
-            <div class="header-left">
-                <a href="../prelab/prelab.html" class="back-link">
-                    <i class="fas fa-arrow-left"></i> Back
-                </a>
-            </div>
             <div class="header-center">
                 <h3>Oil Immersion Microscope Technique</h3>
                 <p class="subtitle">Proper Use of Immersion Oil - Interactive Video Quiz</p>
             </div>
-            <div class="header-right"></div>
         </header>
 
         <div class="content-wrapper">
             <section class="video-section">
                 <div class="video-container">
                     <div class="timestamp-indicator" id="timestamp-indicator">Time: 00:00</div>
-                    <div class="video-overlay">
-                        <a href="https://www.youtube.com/watch?v=example" target="_blank" class="youtube-link">
-                            <i class="fab fa-youtube"></i> YouTube
-                        </a>
-                    </div>
                     <video id="microscope-video" controls>
                         <source src="oil.mp4" type="video/mp4">
                         Your browser does not support the video element.
@@ -593,17 +699,6 @@
                     </button>
                 </div>
 
-                <div class="instructions">
-                    <h3><i class="fas fa-info-circle"></i> How to Use This Quiz</h3>
-                    <ul>
-                        <li>Watch the video and answer questions as they appear at specific timestamps</li>
-                        <li>The video will automatically pause when a question becomes available</li>
-                        <li>Use the video controls to pause, jump forward/backward, or stop the video</li>
-                        <li>Answer each question on the right side and submit to see the correct answer</li>
-                        <li>Navigate between questions using Previous/Next buttons</li>
-                        <li>Your progress and score are tracked automatically</li>
-                    </ul>
-                </div>
 
                 <div class="progress-bar">
                     <div class="progress" id="quiz-progress"></div>
@@ -616,48 +711,57 @@
 
             <section class="quiz-section">
                 <div class="quiz-header">
-                    <div class="question-counter">Question <span id="current-question">1</span> of <span
-                            id="total-questions">24</span></div>
+                    <div class="question-counter">Question <span id="current-question">1</span> of <span id="total-questions">24</span></div>
+                    <div id="question-type" class="question-type">Multiple Choice</div>
                     <div class="question-points" id="points-display">1 point</div>
                 </div>
-
-                <div id="question-type" class="question-type">Multiple Choice</div>
 
                 <div class="question-text" id="question-text">Loading question...</div>
 
                 <div class="options-container" id="options-container"></div>
 
-                <div id="true-false-container" style="display: none;" class="true-false-container">
-                    <button class="true-false-btn" id="true-btn">TRUE</button>
-                    <button class="true-false-btn" id="false-btn">FALSE</button>
-                </div>
-
                 <div id="fill-in-container" style="display: none;">
                     <input type="text" class="fill-in-input" id="fill-in-answer" placeholder="Type your answer here...">
                 </div>
 
-                <button class="submit-btn" id="submit-answer">Submit Answer</button>
-
-                <div class="feedback-container" id="feedback-container">
-                    <div class="feedback-title" id="feedback-title"></div>
-                    <div class="explanation-text" id="explanation-text"></div>
-                </div>
-
                 <div class="quiz-navigation">
-                    <button class="nav-btn" id="prev-question" disabled>
-                        <i class="fas fa-arrow-left"></i> Previous
+                    <button class="nav-btn" id="prev-question" aria-label="Previous" disabled>
+                        <i class="fas fa-arrow-left"></i> <span class="lbl">Previous</span>
                     </button>
-                    <button class="nav-btn" id="next-question">
-                        Next <i class="fas fa-arrow-right"></i>
+                    <button class="submit-btn" id="submit-answer">Submit Answer</button>
+                    <button class="nav-btn" id="next-question" aria-label="Next">
+                        <span class="lbl">Next</span> <i class="fas fa-arrow-right"></i>
                     </button>
                 </div>
             </section>
+
+            <!-- full width, under the video and the question -->
+            <div class="feedback-container" id="feedback-container">
+                <div class="feedback-title" id="feedback-title"></div>
+                <div class="explanation-text" id="explanation-text"></div>
+            </div>
+
+            <!-- filled in by paintAgain() -->
+            <section class="again" id="again" aria-live="polite"></section>
+
+        <div class="instructions">
+            <h3><i class="fas fa-info-circle"></i> How to Use This Quiz</h3>
+            <ul>
+                <li>Watch the video and answer questions as they appear at specific timestamps</li>
+                <li>The video will automatically pause when a question becomes available</li>
+                <li>Use the video controls to pause, jump forward/backward, or stop the video</li>
+                <li>Answer each question on the right side and submit to see the correct answer</li>
+                <li>Navigate between questions using Previous/Next buttons</li>
+                <li>Your progress and score are tracked automatically</li>
+                <li>5 quick questions: from memory, without the video. The ones you missed come first</li>
+                <li>The page remembers your missed questions and your place in the video</li>
+            </ul>
+        </div>
         </div>
     </div>
 
     <script>
-        // Quiz data converted from the Oil.csv file
-        const quizData = [
+        let quizData = [
             {
                 number: 1,
                 timestamp: "00:01:07.920",
@@ -994,9 +1098,6 @@
         const questionTextElement = document.getElementById('question-text');
         const questionTypeElement = document.getElementById('question-type');
         const optionsContainer = document.getElementById('options-container');
-        const trueFalseContainer = document.getElementById('true-false-container');
-        const trueButton = document.getElementById('true-btn');
-        const falseButton = document.getElementById('false-btn');
         const fillInContainer = document.getElementById('fill-in-container');
         const fillInAnswerElement = document.getElementById('fill-in-answer');
         const submitButton = document.getElementById('submit-answer');
@@ -1023,6 +1124,191 @@
         let score = 0;
         let isPlaying = false;
 
+        // Practice again: a round of the same questions, order and choices mixed, video quiet. The video quiz waits in `videoRun`
+        const allQuestions = quizData;
+        const againBox = document.getElementById('again');
+        let videoRun = null;
+
+        function mixed(list) {
+            const a = list.slice();
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
+            }
+            return a;
+        }
+
+        function practiceCopy(q, i) {
+            const copy = Object.assign({}, q, { number: i + 1, from: q.number });
+            if (!q.options || q.type === 'True/False') return copy;
+            const right = q.options['ABCD'.indexOf(q.correctAnswer)];
+            const order = mixed(q.options);
+            copy.options = order.map(o => o.replace(/^[A-D]\. /, ''));   // "A. " would not match its new place
+            copy.correctAnswer = 'ABCD'[order.indexOf(right)];
+            return copy;
+        }
+
+        function showRun(run) {
+            quizData = run.quizData;
+            userAnswers = run.userAnswers;
+            score = run.score;
+            currentQuestionIndex = run.at;
+            totalQuestionsElement.textContent = totalPointsElement.textContent = quizData.length;
+            scoreElement.textContent = score;
+            updateQuestion();
+            updateProgress();
+            paintAgain();
+        }
+
+        function startPractice(list) {
+            settleIn();
+            if (!videoRun) videoRun = { quizData, userAnswers, score, at: currentQuestionIndex };
+            videoElement.pause();
+            showRun({ quizData: mixed(list).map(practiceCopy), userAnswers: new Array(list.length).fill(null), score: 0, at: 0 });
+            showQuestionCard();
+        }
+
+        function stopPractice() {
+            const run = videoRun;
+            videoRun = null;
+            showRun(run);
+            showQuestionCard();
+        }
+
+        function showQuestionCard() {
+            const nav = document.querySelector('.bios-nav');
+            const top = document.querySelector('.quiz-section').getBoundingClientRect().top - (nav ? nav.offsetHeight : 0) - 8;
+            if (top < 0 || top > 200) window.scrollBy(0, top);
+        }
+
+        // What the box says about the list: how many are left to fix
+        function status() {
+            const g = groups();
+            if (g.missed.length) return `${g.missed.length} question${g.missed.length > 1 ? 's' : ''} left to fix`;
+            if (g.recheck.length) return `${g.recheck.length} to check once more`;
+            if (g.fresh.length) return `Nothing left to fix. ${g.fresh.length} not tried yet`;
+            return 'Nothing left to fix';
+        }
+
+        function paintAgain() {
+            const done = videoRun && userAnswers.every(a => a !== null);
+            const tried = Object.keys(saved.q).length;
+            const btn = (id, text, go) => `<button type="button" id="${id}"${go ? ' class="go"' : ''}>${text}</button>`;
+            const all = btn('again-all', `All ${allQuestions.length}`);
+            let html;
+
+            if (videoRun && !done) {
+                html = '<h3>Practice</h3><p>Answer from memory. No video.</p>' + btn('again-stop', 'Back to the video quiz');
+            } else if (done) {
+                const round = quizData.filter(q => saved.q[q.from].m);
+                html = `<h3>First try: ${score} of ${quizData.length}</h3><p>${status()}.</p>` + btn('again-quick', '5 more questions', true) + all + btn('again-stop', 'Back to the video quiz');
+                if (round.length) html += '<p class="study">Study these:</p><ul>' + round.map(q => `<li>${q.question}</li>`).join('') + '</ul>';
+            } else {
+                html = tried ? `<h3>${returning ? 'Welcome back. ' : ''}${status()}.</h3>` : '<h3>Practice</h3><p>From memory, without the video.</p>';
+                html += btn('again-quick', '5 quick questions', tried > 0) + all;
+                if (returning && saved.t > 2) html += btn('again-video', `Continue the video at ${Math.floor(saved.t / 60)}:${String(Math.floor(saved.t % 60)).padStart(2, '0')}`);
+                if (returning && userAnswers.some(a => a !== null)) html += btn('again-over', 'Start the video quiz over');
+            }
+            againBox.innerHTML = html;
+            const on = (id, fn) => { const b = document.getElementById(id); if (b) b.addEventListener('click', fn); };
+            on('again-quick', () => startPractice(quickFive()));
+            on('again-all', () => startPractice(allQuestions));
+            on('again-stop', stopPractice);
+            on('again-video', () => { settleIn(); videoElement.play(); window.scrollTo(0, 0); });
+            on('again-over', () => {
+                const b = document.getElementById('again-over');   // asks first, like the other pages: a second tap within 5 seconds
+                if (!b.dataset.sure) {
+                    b.dataset.sure = '1';
+                    b.textContent = 'Tap again to clear the video answers';
+                    setTimeout(() => { delete b.dataset.sure; b.textContent = 'Start the video quiz over'; }, 5000);
+                    return;
+                }
+                saved.a = {}; saved.t = 0; save(); settleIn();
+                videoElement.pause(); videoElement.currentTime = 0;
+                allQuestions.forEach(q => { q.hasTriggered = false; });
+                showRun({ quizData: allQuestions, userAnswers: new Array(allQuestions.length).fill(null), score: 0, at: 0 });
+                window.scrollTo(0, 0);
+            });
+        }
+
+        // A returning student finds the box on top. Once they choose, it goes back under the question
+        function settleIn() {
+            if (!returning) return;
+            returning = false;
+            document.querySelector('.instructions').before(againBox);
+            paintAgain();
+        }
+
+        // ---- Saved on the device, and to the account when signed in (bios101-sync.js) ----
+        // a = answers of the video quiz, t = place in the video,
+        // q = per question: m 1 = missed last time, w 1 = was missed, so it comes back once on another day, d = day last answered
+        const SAVE_KEY = 'lab1.oilVideo.v1';
+        const today = () => new Date().toLocaleDateString('en-CA');
+        const saved = { a: {}, q: {}, t: 0 };
+        let returning = false;
+
+        function save() {
+            try { localStorage.setItem(SAVE_KEY, JSON.stringify(saved)); } catch (e) { /* storage is off: the page still works */ }
+        }
+
+        function savePlace() {
+            const t = videoElement.ended ? 0 : Math.floor(videoElement.currentTime);
+            if (t !== saved.t) { saved.t = t; save(); }
+        }
+
+        function restore() {
+            let old = null;
+            try { old = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) { /* damaged: start new */ }
+            if (!old || typeof old !== 'object') return;
+            const has = (o, n) => o && typeof o === 'object' && Object.prototype.hasOwnProperty.call(o, n);
+            allQuestions.forEach(q => {
+                if (has(old.a, q.number) && typeof old.a[q.number] === 'string') saved.a[q.number] = old.a[q.number];
+                if (has(old.q, q.number) && old.q[q.number] && typeof old.q[q.number] === 'object') {
+                    const e = old.q[q.number];
+                    saved.q[q.number] = { m: e.m ? 1 : 0, w: e.w ? 1 : 0, d: String(e.d || '') };
+                }
+            });
+            saved.t = old.t > 0 && isFinite(old.t) ? +old.t : 0;
+            if (Object.keys(saved.a).length === allQuestions.length) { saved.a = {}; saved.t = 0; }   // quiz finished: a new visit starts it fresh, the missed list stays
+            allQuestions.forEach((q, i) => {
+                if (saved.a[q.number] === undefined) return;
+                userAnswers[i] = saved.a[q.number];
+                if (saved.a[q.number] === (q.type === 'Fill in the Blank' ? q.correctAnswer.toLowerCase() : q.correctAnswer)) score += q.points;
+            });
+            scoreElement.textContent = score;
+            currentQuestionIndex = Math.max(0, userAnswers.indexOf(null));   // the first one not answered: no old answer on the screen
+            returning = Object.keys(saved.q).length > 0 || saved.t > 2;
+            if (returning) document.querySelector('.content-wrapper').prepend(againBox);
+            if (saved.t > 2) {
+                const go = () => { videoElement.currentTime = saved.t; };
+                if (videoElement.readyState > 0) go(); else videoElement.addEventListener('loadedmetadata', go, { once: true });
+            }
+        }
+
+        function remember(question, right) {
+            const n = question.from || question.number, e = saved.q[n];
+            const again = !right || !!(e && e.w && (e.m || e.d === today()));
+            saved.q[n] = { m: right ? 0 : 1, w: again ? 1 : 0, d: today() };
+            if (!videoRun) saved.a[n] = userAnswers[currentQuestionIndex];
+            save();
+        }
+
+        function groups() {
+            const g = { missed: [], recheck: [], fresh: [], rest: [] };
+            allQuestions.forEach(q => {
+                const e = saved.q[q.number];
+                (!e ? g.fresh : e.m ? g.missed : e.w && e.d < today() ? g.recheck : g.rest).push(q);
+            });
+            return g;
+        }
+
+        // Missed first, then the ones to check on another day, then new ones, then the longest ago
+        function quickFive() {
+            const g = groups();
+            const oldest = mixed(g.rest).sort((x, y) => saved.q[x.number].d < saved.q[y.number].d ? -1 : saved.q[x.number].d > saved.q[y.number].d ? 1 : 0);
+            return mixed(g.missed).concat(mixed(g.recheck), mixed(g.fresh), oldest).slice(0, 5);
+        }
+
         function timestampToSeconds(timestamp) {
             const parts = timestamp.split(':');
             return parseInt(parts[0]) * 3600 + parseInt(parts[1]) * 60 + parseInt(parts[2]);
@@ -1037,8 +1323,10 @@
         function initQuiz() {
             totalQuestionsElement.textContent = quizData.length;
             totalPointsElement.textContent = quizData.length;
+            restore();
             updateQuestion();
             updateProgress();
+            paintAgain();
 
             videoElement.addEventListener('timeupdate', () => {
                 timestampIndicator.textContent = `Time: ${formatTime(videoElement.currentTime)}`;
@@ -1068,9 +1356,15 @@
             });
 
             videoElement.addEventListener('timeupdate', checkForQuestionAtTimestamp);
+            videoElement.addEventListener('timeupdate', () => {
+                if (!videoElement.paused && Math.abs(videoElement.currentTime - saved.t) >= 15) savePlace();
+            });
+            videoElement.addEventListener('pause', savePlace);
+            videoElement.addEventListener('ended', savePlace);
         }
 
         function checkForQuestionAtTimestamp() {
+            if (videoRun) return;   // practice round: the video does not change the question
             const currentTimestamp = videoElement.currentTime;
 
             for (let i = 0; i < quizData.length; i++) {
@@ -1103,14 +1397,9 @@
             selectedAnswer = null;
             feedbackContainer.classList.remove('show');
             fillInContainer.style.display = 'none';
-            trueFalseContainer.style.display = 'none';
             fillInAnswerElement.value = '';
             submitButton.disabled = false;
             submitButton.textContent = 'Submit Answer';
-
-            // Reset true/false buttons
-            trueButton.classList.remove('selected');
-            falseButton.classList.remove('selected');
 
             if (currentQuestionIndex > 0 || userAnswers[0] !== null) {
                 scoreDisplayElement.classList.add('show');
@@ -1122,13 +1411,6 @@
             if (userAnswers[currentQuestionIndex] !== null) {
                 if (question.type === 'Fill in the Blank') {
                     fillInAnswerElement.value = userAnswers[currentQuestionIndex];
-                } else if (question.type === 'True/False') {
-                    selectedAnswer = userAnswers[currentQuestionIndex];
-                    if (selectedAnswer === 'A') {
-                        trueButton.classList.add('selected');
-                    } else if (selectedAnswer === 'B') {
-                        falseButton.classList.add('selected');
-                    }
                 } else {
                     selectedAnswer = userAnswers[currentQuestionIndex];
                 }
@@ -1137,15 +1419,15 @@
             if (question.type === 'Fill in the Blank') {
                 fillInContainer.style.display = 'block';
                 optionsContainer.innerHTML = '';
-            } else if (question.type === 'True/False') {
-                trueFalseContainer.style.display = 'flex';
-                optionsContainer.innerHTML = '';
             } else {
                 renderOptions(question);
             }
 
+            // an answered question comes back with its own result, and cannot be scored twice
             if (userAnswers[currentQuestionIndex] !== null) {
-                showFeedback();
+                showFeedback(markAnswer(question));
+                submitButton.disabled = true;
+                submitButton.textContent = 'Answer Submitted';
             }
         }
 
@@ -1181,7 +1463,27 @@
             });
         }
 
+        // color the options of an answered question; true if the saved answer was right
+        function markAnswer(question) {
+            const saved = userAnswers[currentQuestionIndex];
+
+            document.querySelectorAll('.option').forEach((option, index) => {
+                const optionLabel = ['A', 'B', 'C', 'D'][index];
+
+                if (optionLabel === question.correctAnswer) {
+                    option.classList.add('correct');
+                } else if (optionLabel === saved) {
+                    option.classList.add('incorrect');
+                }
+            });
+
+            return question.type === 'Fill in the Blank' ?
+                saved === question.correctAnswer.toLowerCase() :
+                saved === question.correctAnswer;
+        }
+
         function submitAnswer() {
+            if (userAnswers[currentQuestionIndex] !== null) return;   // Enter in the box cannot score twice
             const question = quizData[currentQuestionIndex];
             let isCorrect = false;
 
@@ -1191,14 +1493,6 @@
                 const correctAnswerLower = question.correctAnswer.toLowerCase();
                 isCorrect = userAnswer === correctAnswerLower;
                 userAnswers[currentQuestionIndex] = userAnswer;
-            } else if (question.type === 'True/False') {
-                if (!selectedAnswer) {
-                    alert('Please select TRUE or FALSE before submitting.');
-                    return;
-                }
-
-                isCorrect = selectedAnswer === question.correctAnswer;
-                userAnswers[currentQuestionIndex] = selectedAnswer;
             } else {
                 if (!selectedAnswer) {
                     alert('Please select an answer before submitting.');
@@ -1207,16 +1501,7 @@
 
                 isCorrect = selectedAnswer === question.correctAnswer;
                 userAnswers[currentQuestionIndex] = selectedAnswer;
-
-                document.querySelectorAll('.option').forEach((option, index) => {
-                    const optionLabel = ['A', 'B', 'C', 'D'][index];
-
-                    if (optionLabel === question.correctAnswer) {
-                        option.classList.add('correct');
-                    } else if (optionLabel === selectedAnswer && selectedAnswer !== question.correctAnswer) {
-                        option.classList.add('incorrect');
-                    }
-                });
+                markAnswer(question);
             }
 
             if (isCorrect) {
@@ -1224,16 +1509,19 @@
                 scoreElement.textContent = score;
             }
 
+            remember(question, isCorrect);
             showFeedback(isCorrect);
             submitButton.disabled = true;
             submitButton.textContent = 'Answer Submitted';
             updateProgress();
+            paintAgain();
+            if (videoRun) return;
 
             setTimeout(() => {
-                if (!isPlaying && currentQuestionIndex < quizData.length - 1) {
+                if (!videoRun && !isPlaying && currentQuestionIndex < quizData.length - 1) {
                     videoElement.play();
                 }
-            }, 500);
+            }, 2000);
         }
 
         function showFeedback(isCorrect) {
@@ -1252,8 +1540,6 @@
         function getCorrectAnswerText(question) {
             if (question.type === 'Fill in the Blank') {
                 return question.correctAnswer;
-            } else if (question.type === 'True/False') {
-                return question.correctAnswer === 'A' ? 'TRUE' : 'FALSE';
             } else {
                 const optionLabels = ['A', 'B', 'C', 'D'];
                 const correctIndex = optionLabels.indexOf(question.correctAnswer);
@@ -1284,6 +1570,7 @@
         }
 
         function jumpToTimestamp(timestamp) {
+            if (videoRun) return;
             const seconds = timestampToSeconds(timestamp);
             videoElement.currentTime = seconds;
 
@@ -1303,6 +1590,7 @@
         function stopVideo() {
             videoElement.pause();
             videoElement.currentTime = 0;
+            savePlace();
         }
 
         function seekBackward(seconds) {
@@ -1313,7 +1601,6 @@
             videoElement.currentTime = Math.min(videoElement.duration, videoElement.currentTime + seconds);
         }
 
-        // Event listeners
         submitButton.addEventListener('click', submitAnswer);
         nextButton.addEventListener('click', nextQuestion);
         prevButton.addEventListener('click', prevQuestion);
@@ -1330,23 +1617,8 @@
             }
         });
 
-        trueButton.addEventListener('click', () => {
-            if (userAnswers[currentQuestionIndex] !== null) return;
-            trueButton.classList.add('selected');
-            falseButton.classList.remove('selected');
-            selectedAnswer = 'A';
-        });
-
-        falseButton.addEventListener('click', () => {
-            if (userAnswers[currentQuestionIndex] !== null) return;
-            falseButton.classList.add('selected');
-            trueButton.classList.remove('selected');
-            selectedAnswer = 'B';
-        });
-
         window.addEventListener('DOMContentLoaded', initQuiz);
     </script>
 <script src="/101Labs/shared/bios-nav.js"></script>
 </body>
-
 </html>
