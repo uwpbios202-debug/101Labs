@@ -1,0 +1,66 @@
+/* Lab 3 activity pages (Sunflower stem, Pear): one step on the screen, saved. Raise ?v= in the pages when this changes. */
+window.lab3Steps = function (cfg) {
+  'use strict';
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(cfg.key)) || {}; } catch (e) { saved = {}; }
+  saved.n = saved.n || {}; saved.t = saved.t || {};
+  function persist() { try { localStorage.setItem(cfg.key, JSON.stringify(saved)); } catch (e) {} }
+  function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  var api = {
+    saved: saved, persist: persist, esc: esc,
+    card: function (title, body) { return '<section class="card"><h2 id="nowLead" tabindex="-1">' + title + '</h2>' + body + '</section>'; },
+    quote: function (text, page) { return '<p class="quote">' + text + '<small>Lab manual p. ' + page + '</small></p>'; },
+    box: function (k, label, ph) {
+      return '<label class="t" for="n_' + k + '">' + label + '</label><textarea id="n_' + k + '" data-save="' + k + '" placeholder="' + esc(ph) + '">' + esc(saved.n[k] || '') + '</textarea>';
+    },
+    ticks: function (items) {
+      return items.map(function (i) {
+        return '<label class="tick"><input type="checkbox" data-tick="' + i[0] + '"' + (saved.t[i[0]] ? ' checked' : '') + '><span>' + i[1] + '</span></label>';
+      }).join('');
+    }
+  };
+  var steps = cfg.steps(api);
+  var stage = document.getElementById('stage'), back = document.getElementById('back'), next = document.getElementById('next');
+  var list = document.getElementById('stepsList');
+  var at = Math.max(0, steps.map(function (s) { return s.id; }).indexOf(saved.at));
+  function menu() {
+    list.innerHTML = steps.map(function (s, i) {
+      return '<button type="button" data-go="' + i + '"' + (i === at ? ' aria-current="step"' : '') + '><b>' + (i + 1) + '</b> ' + esc(s.name) + (s.done && s.done() ? '<i>✓</i>' : '') + '</button>';
+    }).join('');
+  }
+  function show(i, focus) {
+    at = Math.min(Math.max(i, 0), steps.length - 1);
+    saved.at = steps[at].id; persist();
+    var s = steps[at];
+    stage.innerHTML = s.html();
+    document.body.classList.toggle('wide', !!s.wide);
+    document.getElementById('stepName').textContent = s.name;
+    document.getElementById('stepNum').textContent = 'Step ' + (at + 1) + ' of ' + steps.length;
+    document.getElementById('barFill').style.width = Math.round((at + 1) / steps.length * 100) + '%';
+    back.disabled = at === 0;
+    next.hidden = at === steps.length - 1;
+    menu();
+    if (s.after) s.after(stage);
+    if (focus) { var h = document.getElementById('nowLead'); if (h) h.focus({ preventScroll: true }); window.scrollTo(0, 0); }
+  }
+  back.addEventListener('click', function () { show(at - 1, true); });
+  next.addEventListener('click', function () { show(at + 1, true); });
+  list.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-go]'); if (!b) return;
+    document.getElementById('stepsMenu').open = false;
+    show(+b.getAttribute('data-go'), true);
+  });
+  stage.addEventListener('input', function (e) {
+    var k = e.target.getAttribute('data-save');
+    if (k) { saved.n[k] = e.target.value; persist(); menu(); }
+  });
+  stage.addEventListener('change', function (e) {
+    var k = e.target.getAttribute('data-tick');
+    if (k) { saved.t[k] = e.target.checked; persist(); menu(); }
+  });
+  stage.addEventListener('click', function (e) {
+    var s = steps[at];
+    if (s.click) s.click(e, function () { show(at, false); }, menu);
+  });
+  show(at, false);
+};

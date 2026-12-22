@@ -1,778 +1,191 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sunflower Stem Game</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: #016836;
-            margin: 0;
-            padding: 0;
-            min-height: 100vh;
-        }
-
-        .page-wrapper {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: calc(100vh - 50px);
-            padding: 15px;
-        }
-
-        .container {
-            background: white;
-            border-radius: 15px;
-            padding: 25px;
-            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.25);
-            max-width: 1300px;
-            width: 100%;
-        }
-
-        h1 {
-            text-align: center;
-            color: black;
-            margin-bottom: 8px;
-            font-size: 2.2em;
-        }
-
-        .subtitle {
-            text-align: center;
-            color: black;
-            margin-bottom: 15px;
-            font-size: 1em;
-        }
-
-        .game-controls {
-            display: flex;
-            justify-content: center;
-            gap: 12px;
-            margin-bottom: 20px;
-            flex-wrap: wrap;
-        }
-
-        .btn {
-            padding: 10px 20px;
-            border: none;
-            border-radius: 6px;
-            font-size: 15px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            box-shadow: 0 3px 5px rgba(0, 0, 0, 0.1);
-        }
-
-        .btn-primary {
-            background: #667eea;
-            color: white;
-        }
-
-        .btn-primary:hover {
-            background: #5568d3;
-            transform: translateY(-2px);
-            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.15);
-        }
-
-        .btn-secondary {
-            background: #48bb78;
-            color: white;
-        }
-
-        .btn-secondary:hover {
-            background: #38a169;
-            transform: translateY(-2px);
-            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.15);
-        }
-
-        .btn-reset {
-            background: #fc8181;
-            color: white;
-        }
-
-        .btn-reset:hover {
-            background: #f56565;
-            transform: translateY(-2px);
-            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.15);
-        }
-
-        .game-info {
-            text-align: center;
-            margin-bottom: 15px;
-            padding: 12px;
-            background: #f7fafc;
-            border-radius: 8px;
-        }
-
-        .score {
-            font-size: 1.2em;
-            font-weight: bold;
-            color: #667eea;
-            margin-bottom: 8px;
-        }
-
-        .current-task {
-            font-size: 1.1em;
-            color: black;
-            padding: 8px;
-            background: #fff;
-            border-radius: 6px;
-            border: 2px solid #667eea;
-            line-height: 1.4;
-        }
-
-        .game-area {
-            display: flex;
-            gap: 20px;
-            margin-top: 15px;
-            flex-wrap: wrap;
-            justify-content: center;
-            align-items: flex-start;
-        }
-
-        .microscope-container {
-            position: relative;
-            flex: 1;
-            min-width: 500px;
-            max-width: 700px;
-            margin: 0 auto;
-        }
-
-        .microscope-img {
-            width: 100%;
-            height: auto;
-            display: block;
-            border-radius: 8px;
-            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
-            max-height: 550px;
-            object-fit: contain;
-        }
-
-        .hotspots-svg {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-        }
-
-        .hotspot {
-            cursor: pointer;
-            pointer-events: all;
-            transition: all 0.3s ease;
-        }
-
-        .hotspot text {
-            font-size: 28px;
-            font-weight: bold;
-            fill: black;
-            stroke: white;
-            stroke-width: 0.5px;
-            text-shadow: 2px 2px 4px rgba(255, 255, 255, 0.8);
-        }
-
-        .hotspot path {
-            stroke: #800020;
-            stroke-width: 6;
-            fill: none;
-            marker-end: url(#arrowhead);
-        }
-
-        .hotspot ellipse,
-        .hotspot polygon {
-            fill: rgba(102, 126, 234, 0.2);
-            stroke: #667eea;
-            stroke-width: 3;
-        }
-
-        .hotspot:hover text {
-            fill: #667eea;
-            transform: scale(1.05);
-            transform-origin: center;
-        }
-
-        .hotspot:hover path {
-            stroke: #667eea;
-            stroke-width: 8;
-        }
-
-        .hotspot:hover ellipse,
-        .hotspot:hover polygon {
-            fill: rgba(102, 126, 234, 0.4);
-            stroke: #5568d3;
-        }
-
-        .hotspot.correct text {
-            fill: #38a169;
-        }
-
-        .hotspot.correct path {
-            stroke: #38a169;
-        }
-
-        .hotspot.correct ellipse,
-        .hotspot.correct polygon {
-            fill: rgba(72, 187, 120, 0.3);
-            stroke: #38a169;
-        }
-
-        .hotspot.incorrect text {
-            fill: #e53e3e;
-        }
-
-        .hotspot.incorrect path {
-            stroke: #e53e3e;
-        }
-
-        .hotspot.incorrect ellipse,
-        .hotspot.incorrect polygon {
-            fill: rgba(229, 62, 62, 0.3);
-            stroke: #e53e3e;
-        }
-
-        /* Parts list container */
-        .parts-list {
-            flex: 1;
-            min-width: 380px;
-            background: #f7fafc;
-            padding: 18px;
-            border-radius: 8px;
-            max-height: none;
-            overflow-y: visible;
-            margin-top: 0;
-        }
-
-        /* Parts list grid */
-        #partsList {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px 12px;
-        }
-
-        .part-item {
-            padding: 8px;
-            margin-bottom: 0;
-        }
-
-        @media (max-width: 900px) {
-            #partsList {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .parts-list h3 {
-            color: #000;
-            margin-bottom: 12px;
-            font-size: 1.4em;
-            padding-bottom: 8px;
-            border-bottom: 2px solid #e2e8f0;
-        }
-
-        .part-item {
-            padding: 8px;
-            margin-bottom: 6px;
-            background: white;
-            border-radius: 6px;
-            border-left: 4px solid #cbd5e0;
-            transition: all 0.3s ease;
-        }
-
-        .part-item.found {
-            border-left-color: #48bb78;
-            background: #f0fff4;
-        }
-
-        .part-name {
-            font-weight: bold;
-            color: black;
-            margin-bottom: 4px;
-            font-size: 0.95em;
-        }
-
-        .part-description {
-            font-size: 0.95em;
-            color: Black;
-            line-height: 1.4;
-        }
-
-        .completion-message {
-            text-align: center;
-            padding: 18px;
-            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
-            color: white;
-            border-radius: 8px;
-            margin-top: 15px;
-            font-size: 1.2em;
-            font-weight: bold;
-            display: none;
-        }
-
-        .completion-message.show {
-            display: block;
-            animation: slideDown 0.5s ease;
-        }
-
-        @keyframes slideDown {
-            from {
-                opacity: 0;
-                transform: translateY(-15px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .mode-indicator {
-            display: inline-block;
-            padding: 4px 10px;
-            border-radius: 15px;
-            font-size: 0.85em;
-            font-weight: 600;
-            margin-left: 8px;
-        }
-
-        .mode-explore {
-            background: #bee3f8;
-            color: #2c5282;
-        }
-
-        .mode-quiz {
-            background: #fbd38d;
-            color: #7c2d12;
-        }
-
-        /* Navigation Styles */
-        .bios-nav {
-            position: sticky;
-            top: 0;
-            z-index: 1000;
-            background: #016836;
-            border-bottom: 2px solid #FFD100;
-        }
-
-        .bios-nav-inner {
-            max-width: 1400px;
-            margin: 0 auto;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 4px 8px;
-            flex-wrap: nowrap;
-        }
-
-        .bios-home {
-            color: white;
-            font-weight: 700;
-            text-decoration: none;
-            letter-spacing: .5px;
-        }
-
-        .bios-toggle {
-            display: none;
-            background: none;
-            border: none;
-            color: white;
-            font-size: 1.2rem;
-            cursor: pointer;
-        }
-
-        .bios-menus {
-            display: flex;
-            gap: 10px;
-            flex-wrap: nowrap;
-        }
-
-        .bios-menu {
-            position: relative;
-        }
-
-        .bios-trigger {
-            background: none;
-            border: none;
-            color: white;
-            font-weight: 600;
-            cursor: pointer;
-            padding: 2px 4px;
-        }
-
-        .bios-trigger.active {
-            border-bottom: 2px solid #FFD100;
-        }
-
-        .bios-dropdown {
-            display: none;
-            position: absolute;
-            top: 100%;
-            left: 0;
-            background: white;
-            border: 1px solid #ccc;
-            min-width: 160px;
-            z-index: 1001;
-        }
-
-        .bios-dropdown a {
-            display: block;
-            padding: 6px 10px;
-            color: #000;
-            text-decoration: none;
-        }
-
-        .bios-dropdown a:hover {
-            background: #EFECE2;
-        }
-
-        .bios-menu:hover .bios-dropdown,
-        .bios-menu:focus-within .bios-dropdown {
-            display: block;
-        }
-
-        @media (max-width: 768px) {
-            .bios-toggle {
-                display: block;
-            }
-
-            .bios-menus {
-                display: none;
-                flex-direction: column;
-                background: #016836;
-                width: 100%;
-            }
-
-            .bios-menus.open {
-                display: flex;
-            }
-
-            .bios-dropdown {
-                position: static;
-                border: none;
-            }
-        }
-    </style>
-<script src="/101Labs/shared/page-msg.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sunflower Stem | BIOS101</title>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab3.sunflower.v1"></script>
+<link rel="stylesheet" href="../../02_Eukaryotes/prelab/mastery.css?v=3">
+<link rel="stylesheet" href="../../02_Eukaryotes/during-lab/bench.css?v=1">
+<style>
+.card ol,.card ul{margin:4px 0 8px 22px;padding:0}
+#stepsList i{font-style:normal;color:#1f7a3d;margin-left:4px}
+body.wide main{max-width:1100px}
+.stem{display:block;width:100%;height:auto;max-height:64vh;margin:0 auto;touch-action:manipulation;cursor:crosshair;background:#fff;border-radius:8px}
+.stage2{display:grid;gap:8px}
+.stage2 .msg{margin:0;min-height:3.2em}
+.stage2 .row{margin:0}
+.views button{flex:1 1 40%;min-height:44px}
+.views button[aria-pressed="true"]{background:var(--g);color:#fff;border-color:var(--g)}
+.found{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.card ul.found{margin:0;padding:0}
+.found li{border:1px solid var(--line);border-radius:14px;padding:1px 10px;font-size:.85rem}
+.found li.on{background:#e3f5e8;border-color:#1f7a3d;font-weight:700}
+@media (min-width:860px){.stage2{grid-template-columns:minmax(0,480px) 1fr;grid-template-rows:auto auto 1fr auto;align-items:start;column-gap:18px}.stage2 .pic{grid-column:1;grid-row:1/span 4}.stem{max-height:74vh}}
+</style>
 </head>
-
 <body>
-    <nav class="bios-nav">
-        <div class="bios-nav-inner">
-            <a href="/101Labs/index.html" class="bios-home">BIOS101</a>
-            <button class="bios-toggle" aria-label="Toggle menu">☰</button>
-            <div class="bios-menus" id="biosMenus"></div>
-        </div>
-    </nav>
+<main id="content">
+<div class="top">
+<h1>The Sunflower Stem</h1>
+<p class="kick">Lab 3 In-Lab · manual pages 3-10 to 3-12</p>
+<details id="stepsMenu"><summary>All steps</summary><div id="stepsList"></div></details>
+</div>
+<div class="prog"><div class="lab"><span id="stepName"></span><span id="stepNum"></span></div><div class="bar"><i id="barFill"></i></div></div>
+<div id="stage"></div>
+<div class="nextrow"><button id="back" type="button">Back</button><button id="next" type="button" class="go">Next</button></div>
+</main>
+<script src="lab3-steps.js?v=1"></script>
+<script>
+(function () {
+'use strict';
+// The seven tissues the manual asks students to label (pages 3-11 and 3-12). Sentences are the manual's.
+var PARTS = [
+  ['epidermis', 'Epidermis', 'A single layer of epidermal cells form the outer edge.', '3-10'],
+  ['collenchyma', 'Collenchyma', 'Recall that the primary function of collenchyma cells is flexible support of this tough nonwoody sunflower stem.', '3-11'],
+  ['cortex', 'Parenchyma cells of the cortex', 'These cells function in the storage of organic products such as starch.', '3-11'],
+  ['sclerenchyma', 'Sclerenchyma fibers', 'Recall that sclerenchyma cells function in rigid support due to their evenly thickened cell walls.', '3-11'],
+  ['phloem', 'Phloem', 'Phloem (introduced earlier) transports organic nutrients such as sugars from where they are made (usually in the leaves) to where they are needed.', '3-10'],
+  ['xylem', 'Xylem', 'Xylem conveys water and dissolved minerals upward from roots into the shoots.', '3-10'],
+  ['pith', 'Parenchyma cells of the pith', 'There are also parenchyma cells (containing starch) located in the pith region (internal to the ring of vascular bundles).', '3-11']
+];
+// Places on the picture (1310 x 1901): outer edge, the yellow ring, and ovals [x, y, rx, ry]
+var EDGE = [[1235,74],[1137,56],[1039,48],[944,37],[850,41],[756,46],[662,55],[570,78],[483,116],[406,171],[338,235],[278,305],[225,377],[172,448],[127,523],[88,600],[54,681],[3,760],[16,852],[13,939],[5,1028],[12,1117],[31,1206],[64,1289],[109,1367],[163,1439],[214,1512],[268,1585],[332,1651],[407,1706],[484,1760],[567,1809],[657,1844],[752,1870],[849,1857],[947,1867],[1038,1829],[1122,1778],[1209,1746]];
+var BODY = EDGE.concat([[1285,1640],[1250,1500],[1080,1250],[900,1000],[870,900],[950,700],[1090,430]]);
+var RING = [[1143,381],[950,357],[833,351],[714,357],[619,411],[512,500],[440,595],[381,738],[321,857],[298,960],[279,1107],[310,1250],[357,1297],[440,1381],[548,1417],[667,1511],[774,1559],[952,1577],[1095,1565],[1239,1500]];
+var PITH = RING.concat([[1080,1250],[900,1000],[870,900],[950,700],[1090,430]]);
+var SPOTS = {
+  xylem: [[946,470,90,72],[643,470,60,54],[530,762,84,96],[390,1100,54,60],[596,1327,105,88],[863,1482,60,72],[1129,1422,54,70]],
+  phloem: [[976,312,113,32],[589,363,45,28],[351,702,50,92],[283,1107,34,68],[506,1446,72,72],[857,1607,54,24],[1196,1560,30,38]],
+  sclerenchyma: [[968,241,104,56],[575,351,46,36],[289,685,52,90],[242,1125,36,68],[458,1482,86,80],[860,1634,56,24],[1233,1598,44,24]]
+};
+function inside(p, poly) {
+  var hit = false;
+  for (var i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    var a = poly[i], b = poly[j];
+    if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) hit = !hit;
+  }
+  return hit;
+}
+function dist(p, line) {
+  var best = 1e9;
+  for (var i = 1; i < line.length; i++) {
+    var a = line[i - 1], b = line[i], dx = b[0] - a[0], dy = b[1] - a[1];
+    var t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy)));
+    best = Math.min(best, Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy));
+  }
+  return best;
+}
+function partAt(x, y) {
+  var p = [x, y], names = ['xylem', 'phloem', 'sclerenchyma'], best = null, score = 1.15;
+  names.forEach(function (n) {
+    SPOTS[n].forEach(function (o) { var s = Math.hypot((x - o[0]) / o[2], (y - o[1]) / o[3]); if (s < score) { score = s; best = n; } });
+  });
+  if (best) return best;
+  var edge = dist(p, EDGE);
+  if (!inside(p, BODY)) return edge < 24 ? 'epidermis' : null;
+  if (dist(p, RING) < 30) return 'ring';
+  if (inside(p, PITH)) return 'pith';
+  if (edge < 36) return 'epidermis';
+  if (edge < 100) return 'collenchyma';
+  return 'cortex';
+}
+window.sunPartAt = partAt;
+function info(id) { return PARTS.filter(function (x) { return x[0] === id; })[0]; }
+var VIEWS = { whole: '0 0 1310 1901', close: '0 420 560 760' };
 
-    <div class="page-wrapper">
-        <div class="container">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                <h2
-                    style="margin: 0; position: absolute; left: 50%; transform: translateX(-50%); font-size: 2.2em; color: black;">
-                    The Sunflower Stem</h2>
-                <div></div>
-            </div>
-            <p class="subtitle">Click <strong>'Explore'</strong> to learn the structure and <strong>'Quiz'</strong>to
-                master the structure function.
-            </p>
+lab3Steps({ key: 'lab3.sunflower.v1', steps: function (L) {
+  var S = L.saved; S.seen = S.seen || {};
+  var view = 'whole', quiz = null, mark = null;
+  function picture() {
+    return '<div class="pic"><svg class="stem" viewBox="' + VIEWS[view] + '" role="img" aria-label="Sunflower stem model, cut across. Tap a tissue."><image href="sunflower-model.jpg" width="1310" height="1901"/>' +
+      (mark ? '<circle cx="' + mark[0] + '" cy="' + mark[1] + '" r="' + (view === 'close' ? 16 : 30) + '" fill="none" stroke="#000" stroke-width="' + (view === 'close' ? 5 : 10) + '"/>' : '') + '</svg></div>';
+  }
+  function views() {
+    return '<div class="row views" role="group" aria-label="Picture view"><button type="button" data-view="whole" aria-pressed="' + (view === 'whole') + '">Whole stem</button><button type="button" data-view="close" aria-pressed="' + (view === 'close') + '">Close-up of the edge</button></div>';
+  }
+  function chips() {
+    return '<ul class="found" aria-label="Parts found">' + PARTS.map(function (x) { return '<li class="' + (S.seen[x[0]] ? 'on' : '') + '">' + (S.seen[x[0]] ? '✓ ' : '') + x[1] + '</li>'; }).join('') + '</ul>';
+  }
+  var shown = { cls: 'msg', html: 'Tap a tissue on the model to name it.' };
+  function redraw(rerender) { rerender(); }
+  function tapPoint(e) {
+    var svg = e.target.closest('svg.stem'); if (!svg) return null;
+    var pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+    var q = pt.matrixTransform(svg.getScreenCTM().inverse());
+    return [Math.round(q.x), Math.round(q.y)];
+  }
+  function viewClick(e) {
+    var v = e.target.closest('[data-view]'); if (!v) return false;
+    view = v.getAttribute('data-view'); mark = null; return true;
+  }
+  function order() {
+    var a = PARTS.map(function (x) { return x[0]; });
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function newQuiz() { quiz = { left: order(), first: 0, missed: [], tries: 0, said: '', cls: 'msg' }; mark = null; }
 
-            <div class="game-controls">
-                <button class="btn btn-primary" onclick="setMode('explore')">Explore Mode</button>
-                <button class="btn btn-secondary" onclick="setMode('quiz')">Quiz Mode</button>
-                <button class="btn btn-reset" onclick="resetGame()">Reset</button>
-            </div>
-
-            <div class="game-info">
-                <div class="score">Score: <span id="score">0</span> / 8</div>
-                <div class="current-task" id="currentTask">
-                    Click "Explore Mode" to learn the parts or "Quiz Mode" to test yourself!
-                </div>
-            </div>
-
-            <div class="game-area">
-                <div class="microscope-container">
-                    <img src="sunfower3.png" alt="Microscope" class="microscope-img" id="microscopeImg"
-                        crossorigin="anonymous">
-
-                    <svg class="hotspots-svg" id="hotspotsSvg" viewBox="0 0 1310 1195"
-                        preserveAspectRatio="xMidYMid meet">
-                        <defs>
-                            <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-                                <polygon points="0 0, 10 3.5, 0 7" fill="context-stroke" />
-                            </marker>
-                        </defs>
-
-                        <!-- Ocular Lens - no text label, just clickable area -->
-                        <ellipse class="hotspot" data-part="ocular" cx="1120" cy="85" rx="40" ry="30"
-                            style="fill: rgba(102, 126, 234, 0.2); stroke: #667eea; stroke-width: 3;" />
-
-                        <!-- Objective Lenses - correctly positioned over the actual objective lenses -->
-                        <ellipse class="hotspot" data-part="objectives" cx="500" cy="490" rx="20" ry="55"
-                            transform="rotate(35 500 490)"
-                            style="fill: rgba(102, 126, 234, 0.2); stroke: #667eea; stroke-width: 3;" />
-                        
-                        <!-- Stage -->
-                        <polygon class="hotspot" data-part="stage" points="520,625 850,625 820,585 750,585"
-                            style="fill: rgba(0, 170, 255, 0.2); stroke: #00aaff; stroke-width: 3;" />
-
-                        <!-- Coarse Adjustment Knob -->
-                        <g class="hotspot" data-part="coarse">
-                            <text x="5" y="640" data-part="coarse">Inner Knob</text>
-                            <path d="M 120 650 Q 180 670 240 720" data-part="coarse" style="stroke-width: 10;" />
-                        </g>
-
-                        <!-- Fine Adjustment Knob -->
-                        <g class="hotspot" data-part="fine">
-                            <text x="20" y="940" data-part="fine" style="fill: #0055ff;">Outer Knob</text>
-                            <path d="M 90 920 Q 150 910 220 860" data-part="fine" style="stroke: #0055ff;" />
-                        </g>
-                        <!-- Iris Diaphragm -->
-                        <g class="hotspot" data-part="diaphragm">
-                            <path d="M 1000 750 Q 900 790 800 740" data-part="diaphragm" style="stroke-width: 10;" />
-                        </g>
-
-                        <!-- Condenser Lens Adjustment Knob -->
-                        <g class="hotspot" data-part="condenser">
-                            <text x="710" y="900" data-part="condenser" style="fill: #ff0000;">small knob</text>
-                            <path d="M 700 890 Q 650 850 500 810" data-part="condenser" style="stroke-width: 10;" />
-                        </g>
-
-                        <!-- Light Adjustment Knob - no text label, just clickable area -->
-                        <ellipse class="hotspot" data-part="lightadj" cx="470" cy="970" rx="50" ry="30"
-                            style="fill: rgba(102, 126, 234, 0.2); stroke: #667eea; stroke-width: 3;" />
-                    </svg>
-                </div>
-
-                <div class="parts-list">
-                    <h3>Sunflower Stem Parts</h3>
-                    <div id="partsList"></div>
-                </div>
-            </div>
-
-            <div class="completion-message" id="completionMessage">
-                🎉 Congratulations! You've identified all parts of the sunflower stem correctly!
-            </div>
-        </div>
-    </div>
-
-    <script>
-        const parts = {
-            ocular: {
-                name: "Epidermis",
-                description: "The outermost protective cell layer of the sunflower stem. It reduces water loss and protects internal tissues."
-            },
-            objectives: {
-                name: "Collenchyma",
-                description: "Living support tissue located just beneath the epidermis. Provides flexible mechanical strength to the growing stem."
-            },
-            stage: {
-                name: "Cortex (Parenchyma)",
-                description: "Ground tissue between the epidermis and vascular bundles. Functions in storage, metabolism, and internal transport."
-            },
-            coarse: {
-                name: "Phloem",
-                description: "Vascular tissue that transports sugars and other organic nutrients produced during photosynthesis."
-            },
-            fine: {
-                name: "Xylem",
-                description: "Vascular tissue that conducts water and dissolved minerals upward from the roots and provides structural support."
-            },
-            diaphragm: {
-                name: "Vascular Cambium",
-                description: "A meristematic layer between xylem and phloem responsible for secondary growth in stem thickness."
-            },
-            condenser: {
-                name: "Vascular Bundle",
-                description: "A discrete unit containing xylem, phloem, and cambium arranged in a ring in dicot stems like sunflower."
-            },
-            lightadj: {
-                name: "Pith",
-                description: "Central parenchyma tissue of the stem involved in storage and internal transport."
-            }
-        };
-
-        let gameMode = null;
-        let score = 0;
-        let foundParts = new Set();
-        let currentQuizPart = null;
-        let quizOrder = [];
-
-        function initGame() {
-            renderPartsList();
-            setupHotspots();
-        }
-
-        function renderPartsList() {
-            const listContainer = document.getElementById('partsList');
-            listContainer.innerHTML = '';
-
-            Object.entries(parts).forEach(([key, part]) => {
-                const item = document.createElement('div');
-                item.className = 'part-item';
-                item.id = `part-${key}`;
-                item.innerHTML = `
-                    <div class="part-name">${part.name}</div>
-                    <div class="part-description">${part.description}</div>
-                `;
-                listContainer.appendChild(item);
-            });
-        }
-
-        function setupHotspots() {
-            const hotspots = document.querySelectorAll('.hotspot');
-            hotspots.forEach(hotspot => {
-                hotspot.addEventListener('click', handleHotspotClick);
-            });
-        }
-
-        function handleHotspotClick(e) {
-            const target = e.target.closest('.hotspot') || e.target;
-            const partKey = target.dataset.part || target.getAttribute('data-part');
-
-            if (!gameMode) {
-                pageMsg('Please select a game mode first!');
-                return;
-            }
-
-            if (gameMode === 'explore') {
-                handleExploreClick(partKey, target);
-            } else if (gameMode === 'quiz') {
-                handleQuizClick(partKey, target);
-            }
-        }
-
-        function handleExploreClick(partKey, element) {
-            if (!foundParts.has(partKey)) {
-                foundParts.add(partKey);
-                score++;
-                updateScore();
-
-                const hotspot = element.closest('.hotspot');
-                if (hotspot) hotspot.classList.add('correct');
-
-                document.getElementById(`part-${partKey}`).classList.add('found');
-
-                showFeedback(`✓ ${parts[partKey].name}`, true);
-
-                if (foundParts.size === Object.keys(parts).length) {
-                    setTimeout(showCompletion, 500);
-                }
-            }
-        }
-
-        function handleQuizClick(partKey, element) {
-            if (currentQuizPart === null) return;
-
-            if (partKey === currentQuizPart) {
-                foundParts.add(partKey);
-                score++;
-                updateScore();
-
-                const hotspot = element.closest('.hotspot');
-                if (hotspot) hotspot.classList.add('correct');
-
-                document.getElementById(`part-${partKey}`).classList.add('found');
-
-                showFeedback(`✓ Correct! ${parts[partKey].name}`, true);
-
-                setTimeout(() => {
-                    nextQuizQuestion();
-                }, 1500);
-            } else {
-                const hotspot = element.closest('.hotspot');
-                if (hotspot) hotspot.classList.add('incorrect');
-
-                showFeedback(`✗ Try again! Look for the ${parts[currentQuizPart].name}`, false);
-
-                setTimeout(() => {
-                    if (hotspot) hotspot.classList.remove('incorrect');
-                }, 1000);
-            }
-        }
-
-        function setMode(mode) {
-            gameMode = mode;
-            resetGame();
-
-            const taskElement = document.getElementById('currentTask');
-
-            if (mode === 'explore') {
-                taskElement.innerHTML = 'Explore Mode <span class="mode-indicator mode-explore">EXPLORE</span><br>Click on any part to learn about it!';
-            } else if (mode === 'quiz') {
-                quizOrder = Object.keys(parts).sort(() => Math.random() - 0.5);
-                nextQuizQuestion();
-            }
-        }
-
-        function nextQuizQuestion() {
-            const remaining = quizOrder.filter(key => !foundParts.has(key));
-
-            if (remaining.length === 0) {
-                showCompletion();
-                return;
-            }
-
-            currentQuizPart = remaining[0];
-            const taskElement = document.getElementById('currentTask');
-            taskElement.innerHTML = `Quiz Mode <span class="mode-indicator mode-quiz">QUIZ</span><br>Find: <strong>${parts[currentQuizPart].name}</strong>`;
-        }
-
-        function showFeedback(message, isCorrect) {
-            const taskElement = document.getElementById('currentTask');
-            const originalContent = taskElement.innerHTML;
-
-            taskElement.style.background = isCorrect ? '#f0fff4' : '#fff5f5';
-            taskElement.style.borderColor = isCorrect ? '#48bb78' : '#fc8181';
-            taskElement.innerHTML = message;
-
-            if (!isCorrect) {
-                setTimeout(() => {
-                    taskElement.style.background = '#fff';
-                    taskElement.style.borderColor = '#667eea';
-                    taskElement.innerHTML = originalContent;
-                }, 2000);
-            }
-        }
-
-        function showCompletion() {
-            document.getElementById('completionMessage').classList.add('show');
-        }
-
-        function updateScore() {
-            document.getElementById('score').textContent = score;
-        }
-
-        function resetGame() {
-            score = 0;
-            foundParts.clear();
-            currentQuizPart = null;
-            updateScore();
-
-            document.querySelectorAll('.hotspot').forEach(h => {
-                h.classList.remove('correct', 'incorrect');
-            });
-
-            document.querySelectorAll('.part-item').forEach(p => {
-                p.classList.remove('found');
-            });
-
-            document.getElementById('completionMessage').classList.remove('show');
-
-            if (gameMode === 'quiz') {
-                quizOrder = Object.keys(parts).sort(() => Math.random() - 0.5);
-                nextQuizQuestion();
-            }
-        }
-
-        initGame();
-    </script>
+  return [
+    { id: 'sketch4', name: '4X sketch', done: function () { return ['epi4', 'cor4', 'ring4', 'pith4'].every(function (k) { return S.t[k]; }); }, html: function () {
+      return L.card('Sketch the whole stem: 4X lens',
+        L.quote('Start your observations by finding the ring of vascular bundles surrounding the inner pith region of the stem. A single layer of epidermal cells form the outer edge. The cortex region is the area between the vascular bundles and the outer epidermis.', '3-10') +
+        '<p class="q">Make a circular sketch, then tick each label you added:</p>' +
+        L.ticks([['epi4', 'epidermis (single layer of tightly packed cells)'], ['cor4', 'cortex region (bracket the width of this region)'], ['ring4', 'vascular bundles (show how they are arranged in a ring)'], ['pith4', 'pith region (bracket the width of this region)']]));
+    } },
+    { id: 'explore', name: 'Find the parts', wide: true, done: function () { return PARTS.every(function (x) { return S.seen[x[0]]; }); }, html: function () {
+      return L.card('Find the parts on the stem model', '<div class="stage2">' + views() + '<p class="' + shown.cls + '" role="status" aria-live="polite" id="say">' + shown.html + '</p>' + picture() + chips() + '</div>');
+    }, click: function (e, rerender, menu) {
+      if (viewClick(e)) return redraw(rerender);
+      var p = tapPoint(e); if (!p) return;
+      var id = partAt(p[0], p[1]); mark = p;
+      if (!id) shown = { cls: 'msg', html: 'That is outside the stem. Tap a tissue.' };
+      else if (id === 'ring') shown = { cls: 'msg', html: 'The yellow ring is not one of your sketch labels. Tap another tissue.' };
+      else { var x = info(id); S.seen[id] = true; L.persist(); shown = { cls: 'msg ok', html: '<b>' + x[1] + '.</b> ' + x[2] + ' <small>(p. ' + x[3] + ')</small>' }; }
+      rerender(); menu();
+    } },
+    { id: 'quiz', name: 'Quiz', wide: true, done: function () { return S.best !== undefined; }, html: function () {
+      if (!quiz) newQuiz();
+      if (!quiz.left.length) {
+        return L.card('Quiz: your result', '<p class="msg ok" role="status">' + quiz.first + ' of ' + PARTS.length + ' on the first try.</p>' +
+          (quiz.missed.length ? '<p>Look again at: <b>' + quiz.missed.map(function (id) { return info(id)[1]; }).join(', ') + '</b>.</p>' : '<p>You found every part the first time.</p>') +
+          '<div class="row"><button type="button" class="go" id="again">Try again</button></div>');
+      }
+      return L.card('Quiz: ' + (PARTS.length - quiz.left.length + 1) + ' of ' + PARTS.length,
+        '<div class="stage2">' + views() + '<div><p class="q" id="find">Find: ' + info(quiz.left[0])[1] + '</p><p class="' + quiz.cls + '" role="status" aria-live="polite" id="say">' + (quiz.said || 'Tap it on the model.') + '</p></div>' + picture() + '</div>');
+    }, click: function (e, rerender, menu) {
+      if (e.target.closest('#again')) { newQuiz(); return rerender(); }
+      if (viewClick(e)) return redraw(rerender);
+      var p = tapPoint(e); if (!p || !quiz || !quiz.left.length) return;
+      var id = partAt(p[0], p[1]), want = quiz.left[0]; mark = p;
+      if (id === want) {
+        if (!quiz.tries) quiz.first++;
+        quiz.left.shift(); quiz.tries = 0; quiz.cls = 'msg ok'; quiz.said = '✓ Yes, that was the ' + info(want)[1].toLowerCase() + '.'; mark = null;
+        if (!quiz.left.length) { S.best = Math.max(S.best || 0, quiz.first); L.persist(); menu(); }
+      } else {
+        if (!quiz.tries) quiz.missed.push(want);
+        quiz.tries++; quiz.cls = 'msg bad';
+        quiz.said = (id && id !== 'ring' ? '✗ That is ' + info(id)[1].toLowerCase() + '. ' : '✗ Not there. ') +
+          (quiz.tries > 1 ? 'Hint: ' + info(want)[2] : 'Try again.');
+      }
+      rerender();
+    } },
+    { id: 'sketch10', name: '10X and 40X sketch', done: function () { return PARTS.every(function (x) { return S.t['s10-' + x[0]]; }); }, html: function () {
+      return L.card('Detailed pie-wedge sketch: 10X and 40X',
+        L.quote('On the next page, make a large (detailed) pie-wedge sketch of the stem with the wide part on the outside (epidermal layer) and the narrow part on the inside (parenchyma cells of the pith region).', '3-11') +
+        '<p class="q">Tick each label on your sketch:</p>' +
+        L.ticks(PARTS.map(function (x) { return ['s10-' + x[0], x[1]]; })) +
+        '<p class="tiny">Have the instructor initial both of your sunflower stem sketches when you have finished adding all of the labels.</p>');
+    } },
+    { id: 'model', name: 'Stem model', done: function () { return !!S.n.model; }, html: function () {
+      return L.card('Sunflower stem model',
+        L.quote('Locate the sunflower stem model and be able to identify all the parts that are labeled. Making a sketch of this model is optional but you are responsible for knowing the parts.', '3-12') +
+        L.box('model', 'Your notes (optional)', 'What helps you tell two tissues apart?'));
+    } }
+  ];
+} });
+})();
+</script>
 <script src="/101Labs/shared/bios-nav.js"></script>
 </body>
-
 </html>
