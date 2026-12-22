@@ -489,6 +489,86 @@
         .mm-tag circle{fill:#006836;stroke:#fff;stroke-width:5}
         .mm-tag text{fill:#fff;font:700 44px system-ui,sans-serif;text-anchor:middle;dominant-baseline:central}
         .mm-scope figcaption{font-size:.9rem;color:#000;text-align:center;margin-top:6px}
+        /* No wasted space; Check Answer beside the answer (Stephen 12/22) */
+        body{padding:8px;line-height:1.4}
+        .header{padding:8px 14px}
+        .header h1{display:inline;font-size:1.3rem;margin-right:10px}
+        .header p{display:inline;font-size:.95rem}
+        .content{padding:10px}
+        .section{margin:0 0 10px;padding:0;border:0}
+        .section-title{font-size:1.15rem;margin:0 0 6px;padding-left:10px}
+        .section > p{margin:0 0 6px}
+        .question{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 5px;padding:6px 10px}
+        .question.alt{background:#f8f6f0}
+        .question-title{font-size:1rem;margin:0}
+        .question > p{margin:0}
+        .question > p.full{flex:1 1 100%}
+        .input-group{display:flex;align-items:center;gap:8px;margin:0;flex:1 1 260px;flex-wrap:wrap}
+        .input-label{margin:0}
+        .text-input{flex:1 1 140px;width:auto;min-width:0;max-width:380px;min-height:40px;padding:6px 10px;background:#fff}
+        .check-btn{margin:0;min-height:40px;flex:0 0 auto}
+        .answer-feedback{flex:1 1 100%;margin:0;padding:4px 10px}
+        .checkbox-group{margin:0;gap:14px}
+        .checkbox-option{min-height:40px}
+        .dropdown{width:auto;min-height:40px;padding:4px 10px}
+        .calculation-box{display:flex;flex-direction:row;align-items:center;gap:6px;margin:0}
+        .calculation-input{width:76px;min-height:40px;background:#fff;padding:4px}
+        /* Part I: photo on the left, its questions beside it */
+        .mm-grid{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:12px;align-items:start}
+        .mm-grid .input-group{flex-basis:220px;flex-wrap:nowrap}
+        .mm-grid .input-group .answer-feedback{flex-basis:auto}
+        .mm-grid .input-group{flex-wrap:wrap}
+        .mm-scope{margin:0;max-width:none}
+        .mm-lead line{stroke-width:3}
+        .mm-tag circle{stroke-width:2}
+        .mm-tag text{font-size:22px}
+        .mm-g line{stroke:#6a1b9a;stroke-width:3}
+        .mm-g circle{fill:#6a1b9a}
+        .mm-g circle.disc{stroke:#fff;stroke-width:2}
+        .mm-g text{fill:#fff;font:700 22px system-ui,sans-serif;text-anchor:middle;dominant-baseline:central}
+        /* train tracks: set up on the left, rewrite on the right */
+        .train-track-container{flex:1 1 100%;margin:0;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;column-gap:8px}
+        .train-track-container > :nth-child(5n+1){grid-column:1}
+        .train-track-container > :nth-child(5n+2){grid-column:1}
+        .train-track-container > :nth-child(5n+3){grid-column:2}
+        .train-track-container > :nth-child(5n+4){grid-column:3}
+        .train-track-container > :nth-child(5n){grid-column:3}
+        .train-track-container > :nth-child(1),.train-track-container > :nth-child(4){grid-row:1}
+        .train-track-container > :nth-child(2),.train-track-container > :nth-child(3),.train-track-container > :nth-child(5){grid-row:2}
+        .train-track-container > :nth-child(6),.train-track-container > :nth-child(9){grid-row:3}
+        .train-track-container > :nth-child(7),.train-track-container > :nth-child(8),.train-track-container > :nth-child(10){grid-row:4}
+        .track-label{margin:2px 0;text-transform:none}
+        .train-track{margin:0 0 4px;padding:2px 8px;min-height:0;flex-direction:row;align-items:center}
+        .track-step{min-width:0;flex:0 1 150px;margin:0}
+        .numerator,.denominator{padding:3px}
+        .track-line{display:block}
+        .track-connector{margin:0;font-size:.85rem;max-width:110px;line-height:1.2}
+        .track-connector::after{content:" \27A1"}
+        .question.track .input-group{flex:0 1 420px}
+        .input-group.line{flex:1 1 100%}
+        .question > .input-group:has(+ .check-btn){flex:0 1 480px}
+        .question > .input-group:has(+ .check-btn) .text-input{max-width:none}
+        .question > .input-group.last-line{flex:0 1 800px}
+        .submit-section{margin-top:8px;padding-top:8px}
+        .submit-btn,.reset-btn{padding:10px 22px;font-size:1rem}
+        @media (max-width:768px){
+          body{padding:0}
+          .header h1,.header p{display:block}
+          .content{padding:8px}
+          .mm-grid{grid-template-columns:minmax(0,1fr)}
+          .mm-scope{max-width:360px;margin:0 auto}
+          .train-track-container{display:block}
+          .track-connector{max-width:none}
+          .track-connector::after{content:" \2B07"}
+          .calculation-box > span:first-child{flex:1 1 100%}
+          .calculation-box{flex-wrap:wrap}
+          .calculation-input{width:52px}
+          .calculation-box{gap:4px}
+          .calculation-box .check-btn{padding:8px 10px}
+          .fraction-input{width:58px;margin:0 2px}
+          .text-input,.check-btn,.calculation-input,.dropdown{min-height:44px}
+          .submit-btn,.reset-btn{width:auto;margin:0 4px}
+        }
     </style>
 </head>
 
@@ -502,15 +582,17 @@
         <div class="content">
             <div class="section">
                 <h2 class="section-title">Part I: Microscope Anatomy</h2>
-                <p>Identify the labeled parts of the microscope shown below:</p>
+                <p>Identify the labeled parts of the Leica microscope you use in lab. Part D is the 40X objective lens. The oculars are 10X.</p>
+                <div class="mm-grid">
                 <figure class="mm-scope">
-                    <svg viewBox="0 0 963 1045" role="img" aria-label="Photo of the lab's Leica microscope with four parts labeled A, B, C and D">
-                        <image href="/101Labs/01_Science_of_Biology/microscpy/microscopy.png" width="963" height="1045"/>
-                        <g class="mm-lead"><line x1="78" y1="600" x2="128" y2="672"/><line x1="890" y1="212" x2="880" y2="110"/><line x1="790" y1="470" x2="640" y2="528"/><line x1="582" y1="395" x2="440" y2="452"/></g>
-                        <g class="mm-tag"><circle cx="50" cy="575" r="38"/><text x="50" y="575">A</text><circle cx="895" cy="245" r="38"/><text x="895" y="245">B</text><circle cx="825" cy="455" r="38"/><text x="825" y="455">C</text><circle cx="615" cy="380" r="38"/><text x="615" y="380">D</text></g>
+                    <svg viewBox="0 0 480 607" role="img" aria-label="Photo of the lab's Leica microscope with seven parts labeled A to G">
+                        <image href="/101Labs/01_Science_of_Biology/microscpy/microoo.png" width="467" height="607"/>
+                        <g class="mm-lead"><line x1="30" y1="270" x2="67" y2="353"/><circle cx="67" cy="353" r="4" fill="#00502f"/><line x1="455" y1="45" x2="402" y2="42"/><line x1="455" y1="262" x2="395" y2="312"/><line x1="170" y1="190" x2="264" y2="247"/><line x1="215" y1="505" x2="268" y2="374"/><line x1="455" y1="400" x2="318" y2="377"/></g>
+                        <g class="mm-tag"><circle cx="30" cy="270" r="18"/><text x="30" y="270">A</text><circle cx="455" cy="45" r="18"/><text x="455" y="45">B</text><circle cx="455" cy="262" r="18"/><text x="455" y="262">C</text><circle cx="170" cy="190" r="18"/><text x="170" y="190">D</text><circle cx="215" cy="505" r="18"/><text x="215" y="505">E</text><circle cx="455" cy="400" r="18"/><text x="455" y="400">F</text></g>
+                        <g class="mm-g"><line x1="85" y1="215" x2="116" y2="323"/><circle cx="116" cy="323" r="4"/><circle class="disc" cx="85" cy="215" r="18"/><text x="85" y="215">G</text></g>
                     </svg>
-                    <figcaption>The Leica microscope you use in lab.<br>Part D is the 40X objective lens. The oculars are 10X.</figcaption>
                 </figure>
+                <div class="mm-questions">
 
                 <div class="question">
                     <h3 class="question-title">1. Name the microscope part labeled A:</h3>
@@ -518,6 +600,15 @@
                         <input type="text" class="text-input" id="answer1" placeholder="Enter the name of part A">
                         <button class="check-btn" data-question="1">Check Answer</button>
                         <div class="answer-feedback" id="feedback1"></div>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <h3 class="question-title">1b. Name the microscope part labeled <span style="color:#6a1b9a">G</span>:</h3>
+                    <div class="input-group">
+                        <input type="text" class="text-input" id="answer17" placeholder="Enter the name of part G">
+                        <button class="check-btn" data-question="17">Check Answer</button>
+                        <div class="answer-feedback" id="feedback17"></div>
                     </div>
                 </div>
 
@@ -547,6 +638,27 @@
                         <div class="answer-feedback" id="feedback4"></div>
                     </div>
                 </div>
+
+                <div class="question">
+                    <h3 class="question-title">4b. Name the microscope part labeled E:</h3>
+                    <div class="input-group">
+                        <input type="text" class="text-input" id="answer15" placeholder="Enter the name of part E">
+                        <button class="check-btn" data-question="15">Check Answer</button>
+                        <div class="answer-feedback" id="feedback15"></div>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <h3 class="question-title">4c. Name the microscope part labeled F:</h3>
+                    <div class="input-group">
+                        <input type="text" class="text-input" id="answer16" placeholder="Enter the name of part F">
+                        <button class="check-btn" data-question="16">Check Answer</button>
+                        <div class="answer-feedback" id="feedback16"></div>
+                    </div>
+                </div>
+
+                </div>
+                </div>
             </div>
 
             <div class="section">
@@ -562,16 +674,16 @@
                 </div>
 
                 <div class="question">
-                    <h3 class="question-title">6. Calculate the total magnification when parts D and B are used:</h3>
+                    <h3 class="question-title">6. Calculate the total magnification when parts D (40x) and B (10x) are used:</h3>
                     <div class="calculation-box">
                         <span>Total magnification =</span>
-                        <input type="text" class="calculation-input" id="answer6a" value="40×" readonly>
+                        <input type="text" class="calculation-input" id="answer6a" aria-label="first number">
                         <span>×</span>
-                        <input type="text" class="calculation-input" id="answer6b" value="10×" readonly>
+                        <input type="text" class="calculation-input" id="answer6b" aria-label="second number">
                         <span>=</span>
-                        <input type="text" class="calculation-input" id="answer6c" placeholder="?">
+                        <input type="text" class="calculation-input" id="answer6c" aria-label="total magnification">
+                        <button class="check-btn" data-question="6">Check Answer</button>
                     </div>
-                    <button class="check-btn" data-question="6">Check Answer</button>
                     <div class="answer-feedback" id="feedback6"></div>
                 </div>
             </div>
@@ -619,7 +731,7 @@
                 </p>
 
                 <div class="question">
-                    <h3 class="question-title">9a. Convert 0.013 m to µm:</h3>
+                    <h3 class="question-title" style="flex:1 1 100%">9a. Convert 0.013 m to µm:</h3>
                     <div class="train-track-container">
                         <div class="track-label">Step 1: Set up Units & Powers</div>
                         <div class="train-track">
@@ -652,7 +764,7 @@
                             </div>
                         </div>
 
-                        <div class="track-connector">⬇ Move denominator up & flip sign</div>
+                        <div class="track-connector">Move denominator up & flip sign</div>
 
                         <div class="track-label">Step 2: Rewrite</div>
                         <div class="train-track">
@@ -690,7 +802,7 @@
                 </div>
 
                 <div class="question">
-                    <h3 class="question-title">9b. Convert 134 µm to cm:</h3>
+                    <h3 class="question-title" style="flex:1 1 100%">9b. Convert 134 µm to cm:</h3>
                     <div class="train-track-container">
                         <div class="track-label">Step 1: Set up Units & Powers (µm → m)</div>
                         <div class="train-track">
@@ -723,7 +835,7 @@
                             </div>
                         </div>
 
-                        <div class="track-connector">⬇ Move denominator up & flip sign</div>
+                        <div class="track-connector">Move denominator up & flip sign</div>
 
                         <div class="track-label">Step 2: Rewrite (µm → m)</div>
                         <div class="train-track">
@@ -783,7 +895,7 @@
                             </div>
                         </div>
 
-                        <div class="track-connector">⬇ Move denominator up & flip sign</div>
+                        <div class="track-connector">Move denominator up & flip sign</div>
 
                         <div class="track-label">Step 4: Rewrite (m → cm)</div>
                         <div class="train-track">
@@ -843,7 +955,7 @@
 
                 <div class="question">
                     <h3 class="question-title">11. Experiment Analysis:</h3>
-                    <p>An experiment was conducted using corn plants of the same variety. They were divided into five
+                    <p class="full">An experiment was conducted using corn plants of the same variety. They were divided into five
                         groups of 30 plants each. All plants were grown under the same lighting conditions for 60 days
                         at 24°C, but each group received a different amount of fertilizer. One group received no
                         fertilizer. At the end of the 60 days, the width of each plant was measured, and an average
@@ -869,14 +981,14 @@
                 <div class="question">
                     <h3 class="question-title">12. 106 Anabaena vegetative cells fit across the field of view at 400X
                         total magnification, what is the size of the Anabaena vegetative cell?</h3>
-                    <p>First, write the abbreviated form of the equation:</p>
-                    <div class="input-group">
+                    <div class="input-group line">
+                        <span>First, write the abbreviated form of the equation:</span>
                         <input type="text" class="text-input" id="answer12a"
                             placeholder="write the abbreviated form only">
                     </div>
 
-                    <p>Now calculate the size (you <strong>must</strong> include the unit of measure):</p>
-                    <div class="input-group">
+                    <div class="input-group last-line">
+                        <span>Now calculate the size (you <strong>must</strong> include the unit of measure):</span>
                         <input type="text" class="text-input" id="answer12b"
                             placeholder="Enter calculation and answer with units">
                     </div>
@@ -1034,8 +1146,14 @@
         const correctAnswers = {
             // Numeric questions
             1: {
+                correct: "fine focus knob",
+                variations: ["fine adjustment knob", "fine focus", "fine adjustment", "fine knob", "fine focusing knob", "fine focus adjustment knob"],
+                must: /^(?!.*co(a|u)rse).*fine/i
+            },
+            17: {
                 correct: "coarse focus knob",
-                variations: ["coarse adjustment knob", "coarse focus", "coarse adjustment", "coarse knob", "coarse focusing knob", "course focus knob", "course adjustment knob"]
+                variations: ["coarse adjustment knob", "coarse focus", "coarse adjustment", "coarse knob", "coarse focusing knob", "course focus knob", "course adjustment knob", "course focus", "coarse focus adjustment knob"],
+                must: /^(?!.*fine).*co(a|u)rse/i
             },
             2: {
                 correct: "ocular lens",
@@ -1050,6 +1168,7 @@
                 variations: ["objective lens", "objective", "40x objective", "40x lens", "high power objective", "high-power objective", "objective lense", "40 objective"]
             },
             5: {
+                must: /^(?![^]*[+÷\/])(?=[^]*(oc+ular|eye ?piece))(?=[^]*objective)(?=[^]*(x|×|\*|times|multipl))/i,
                 correct: "total magnification = ocular magnification × objective magnification",
                 variations: [
                     "total mag = ocular mag × objective mag",
@@ -1072,6 +1191,16 @@
             8: {
                 correct: "false",
                 explanation: "The prefix 'nano' means one billionth (10⁻⁹), not one billion."
+            },
+            15: {
+                correct: "iris diaphragm",
+                variations: ["diaphragm", "iris", "iris diaphragm lever", "diaphragm lever", "iris diaphram", "diaphram"],
+                must: /iris|diaph/i
+            },
+            16: {
+                correct: "stage adjustment knobs",
+                variations: ["stage adjustment knob", "stage control knobs", "stage control knob", "stage knobs", "stage knob", "mechanical stage knobs", "mechanical stage control", "stage controls", "x-y knobs", "xy knobs"],
+                must: /stage|x.?y/i
             },
             // String questions (train tracks)
             "9a": {
@@ -1146,6 +1275,26 @@
         function sizeIsRight(input, expectedMm) {
             const v = parseValueFromInput(input);
             return v !== null && Math.abs(v - expectedMm) / expectedMm < 0.02;
+        }
+
+        // E and F: a close spelling counts, another knob's name does not
+        function partIsRight(input, n) {
+            const a = correctAnswers[n];
+            return a.must.test(input) && fuzzyMatch(input, a.correct, a.variations);
+        }
+
+        // Question 5 is judged on what is multiplied, not on the wording around it
+        function answerIsRight(input, n) {
+            const a = correctAnswers[n];
+            if (String(n) === "5") return a.must.test(input);
+            return a.must ? partIsRight(input, n) : fuzzyMatch(input, a.correct, a.variations);
+        }
+
+        // Question 6: 40 and 10 in either order, then 400
+        function magIsRight() {
+            const num = id => parseFloat(document.getElementById(id).value.replace(/[x×\s,]/gi, ''));
+            const pair = [num('answer6a'), num('answer6b')].sort((a, b) => a - b);
+            return pair[0] === 10 && pair[1] === 40 && num('answer6c') === 400;
         }
 
         // Special function to check train track answers
@@ -1235,13 +1384,19 @@
                     case 4:
                     case 5:
                         const answer = document.getElementById(`answer${qNum}`).value;
-                        isCorrect = fuzzyMatch(answer, correctAnswers[qNum].correct, correctAnswers[qNum].variations);
+                        isCorrect = answerIsRight(answer, qNum);
+                        message = isCorrect ? "✓ Correct!" : `✗ Incorrect. The correct answer is: ${correctAnswers[qNum].correct}`;
+                        break;
+
+                    case 15:
+                    case 16:
+                    case 17:
+                        isCorrect = partIsRight(document.getElementById(`answer${qNum}`).value, qNum);
                         message = isCorrect ? "✓ Correct!" : `✗ Incorrect. The correct answer is: ${correctAnswers[qNum].correct}`;
                         break;
 
                     case 6:
-                        const answer6 = document.getElementById('answer6c').value;
-                        isCorrect = fuzzyMatch(answer6, correctAnswers[6].correct, correctAnswers[6].variations);
+                        isCorrect = magIsRight();
                         message = isCorrect ? "✓ Correct! Total magnification = 40× × 10× = 400×" : "✗ Incorrect. Remember: Total magnification = Ocular × Objective";
                         break;
 
@@ -1308,7 +1463,7 @@
         // Calculate score and show results
         function submitAssessment() {
             let score = 0;
-            const totalQuestions = 14;
+            const totalQuestions = 17;
             const results = [];
 
             // Check all questions
@@ -1333,16 +1488,26 @@
                     case 4:
                     case 5:
                         const answer = document.getElementById(`answer${i}`).value;
-                        isCorrect = fuzzyMatch(answer, correctAnswers[i].correct, correctAnswers[i].variations);
+                        isCorrect = answerIsRight(answer, i);
                         userAnswer = answer || "(No answer)";
                         correctAnswer = correctAnswers[i].correct;
                         questionText = i === 5 ? "5. Total magnification equation" : `${i}. Part ${String.fromCharCode(64 + i)}`;
                         break;
 
+                    case 15:
+                    case 16:
+                    case 17:
+                        const part = document.getElementById(`answer${i}`).value;
+                        isCorrect = partIsRight(part, i);
+                        userAnswer = part || "(No answer)";
+                        correctAnswer = correctAnswers[i].correct;
+                        questionText = { 15: "4b. Part E", 16: "4c. Part F", 17: "1b. Part G" }[i];
+                        break;
+
                     case 6:
-                        const answer6 = document.getElementById('answer6c').value;
-                        isCorrect = fuzzyMatch(answer6, correctAnswers[6].correct, correctAnswers[6].variations);
-                        userAnswer = answer6 || "(No answer)";
+                        isCorrect = magIsRight();
+                        const six = ['answer6a', 'answer6b', 'answer6c'].map(id => document.getElementById(id).value);
+                        userAnswer = six.some(v => v) ? `${six[0] || "?"} × ${six[1] || "?"} = ${six[2] || "?"}` : "(No answer)";
                         correctAnswer = correctAnswers[6].correct;
                         questionText = "6. Total magnification calculation";
                         break;
@@ -1443,7 +1608,7 @@
             });
 
             // Display results
-            displayResults(results, score, results.length); // 15 scored items: 1-14 with 9 split into 9a and 9b
+            displayResults(results, score, results.length); // 1-14 with 9 split into 9a and 9b, plus 1b, 4b and 4c
         }
 
         // Display results in table
@@ -1545,6 +1710,12 @@
         // Initialize event listeners - FIXED VERSION
         document.addEventListener('DOMContentLoaded', function () {
             console.log("Document loaded, initializing event listeners...");
+
+            // Shade the question cards turn about, and mark the train track cards
+            document.querySelectorAll('.question').forEach((card, i) => {
+                card.classList.toggle('alt', i % 2 === 1);
+                card.classList.toggle('track', !!card.querySelector('.train-track-container'));
+            });
 
             // Submit button
             document.getElementById('submitBtn').addEventListener('click', submitAssessment);
