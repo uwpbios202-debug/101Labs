@@ -1327,11 +1327,15 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
             }
         }
 
+        // the signed-in student's name goes on the exported work
+        function signedInName() {
+            try { const s = JSON.parse(localStorage.getItem('bios101_session')); return (s && (s.name || s.email)) || 'Not signed in'; } catch (e) { return 'Not signed in'; }
+        }
         function exportData() {
             const exportObj = {
                 lab: 'BIOS101: Seeing & Sizing Cheek Cells',
                 date: new Date().toISOString(),
-                student: 'Your Name',
+                student: signedInName(),
                 measurements: {
                     fieldDiameter: appState.fieldDiameter,
                     cellCount: appState.cellCount,
