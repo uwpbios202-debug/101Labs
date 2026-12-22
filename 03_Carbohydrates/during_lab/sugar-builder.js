@@ -155,12 +155,20 @@
   ];
   function glucoseExtras(root, view, group) {
     view.style.position = 'relative';
-    function tag(text, edge) {
+    var UP = '#6a1b9a', DOWN = '#b34700';   // above = purple, below = orange: label and arrow match
+    function tag(text, edge, color) {
       var d = document.createElement('div'); d.className = 'sb-side'; d.textContent = text;
-      d.style.cssText = 'position:absolute;left:10px;' + edge + ':8px;font-weight:700;color:#000;background:#ffe27a;border-radius:6px;padding:2px 8px;pointer-events:none';
+      d.style.cssText = 'position:absolute;left:10px;' + edge + ':8px;font-weight:700;color:' + color + ';background:#fff;border:3px solid ' + color + ';border-radius:8px;padding:2px 10px;pointer-events:none';
       view.appendChild(d); return d;
     }
-    var above = tag('Above the ring', 'top'), below = tag('Below the ring', 'bottom');
+    var above = tag('↑ Above the ring', 'top', UP), below = tag('↓ Below the ring', 'bottom', DOWN);
+    function arrow(dir, color) {   // stands on the plane and points out of it
+      var a = new THREE.Group(), m = new THREE.MeshBasicMaterial({ color: new THREE.Color(color) });
+      var shaft = new THREE.Mesh(new THREE.CylinderGeometry(.13, .13, 1.3, 14), m); shaft.position.y = dir * .65;
+      var head = new THREE.Mesh(new THREE.ConeGeometry(.36, .6, 20), m); head.position.y = dir * 1.6; if (dir < 0) head.rotation.x = Math.PI;
+      a.add(shaft); a.add(head); return a;
+    }
+    var arrows = new THREE.Group(); arrows.add(arrow(1, UP)); arrows.add(arrow(-1, DOWN)); group.add(arrows);
     var plane = new THREE.Mesh(new THREE.CircleGeometry(R6 + 1.5, 48), new THREE.MeshBasicMaterial({ color: 0xffc400, transparent: true, opacity: .25, side: THREE.DoubleSide, depthWrite: false }));
     plane.rotation.x = -Math.PI / 2; group.add(plane);
     var oxy = label('O'); group.add(oxy);
@@ -168,7 +176,9 @@
     var say = document.createElement('p'); say.className = 'sb-say'; say.setAttribute('aria-live', 'polite'); say.style.cssText = 'margin:0;flex:1 1 240px;font-weight:700';
     var again = document.createElement('button'); again.type = 'button'; again.className = 'sb-again'; again.style.cssText = 'min-height:44px;padding:8px 14px;border-radius:10px;border:2px solid #006836;background:#fff;color:#006836;font:inherit;font-weight:700;cursor:pointer';
     row.appendChild(say); row.appendChild(again); view.parentNode.insertBefore(row, view.nextSibling);
-    return { above: above, below: below, plane: plane, oxy: oxy, row: row, say: say, again: again,
+    function halo(color) { return new THREE.MeshBasicMaterial({ color: new THREE.Color(color), transparent: true, opacity: .6, depthWrite: false }); }
+    var glowUp = halo(UP), glowDown = halo(DOWN);
+    return { up: UP, down: DOWN, glowUp: glowUp, glowDown: glowDown, above: above, below: below, arrows: arrows, plane: plane, oxy: oxy, row: row, say: say, again: again,
       text: function (t) { if (say.textContent !== t) say.textContent = t; } };
   }
   function mix(a, b, k) { k = Math.max(0, Math.min(1, k)); return new THREE.Vector3().lerpVectors(a, b, k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2); }
@@ -327,7 +337,7 @@
       turnFrom = [group.rotation.x, group.rotation.y]; turnTo = [tilt, cur === 0 ? group.rotation.y : y];
       if (was < 0) group.rotation.set(turnTo[0], turnTo[1], 0), turnFrom = turnTo;
       setSpin(cur === 0 || cur === 2);
-      x.plane.visible = cur > 1; x.above.hidden = x.below.hidden = cur < 2; x.oxy.visible = cur === 1;
+      x.plane.visible = x.arrows.visible = cur > 1; x.above.hidden = x.below.hidden = cur < 2; x.oxy.visible = cur === 1;
       x.row.style.display = cur === 1 || (cur > 2 && (cur !== 3 || was === 4)) ? 'flex' : 'none';
       x.again.textContent = cur === 1 ? 'Count again' : 'Show it again';
       x.text('');
@@ -378,6 +388,18 @@
       requestAnimationFrame(loop);
     }
     function glucoseFrame(now, k, front) {
+      // the OH on carbon 1 pulses in the colour of the side it is on: orange below (alpha), purple above (beta)
+      var beat = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? .5 : (1 + Math.sin(now / 1000 * Math.PI * 2 / 1.1)) / 2;
+      ['gO1', 'gHO1'].forEach(function (id) {
+        if (!spheres[id]) return;
+        var glow = spheres[id].userData.glow, on = cur > 2;
+        glow.material = !on ? glowMat : spheres[id].position.y > 0 ? x.glowUp : x.glowDown;
+        glow.scale.setScalar(on ? 1 + .45 * beat : 1);
+      });
+      x.glowUp.opacity = x.glowDown.opacity = .35 + .45 * beat;
+      count.querySelectorAll('.sb-tag').forEach(function (t) { t.style.color = cur === beta ? x.up : x.down; });
+      var turn = group.rotation.y, R = R6 + 1.3;   // the arrows stay at the left edge of the plane while the model turns
+      x.arrows.position.set(-R * Math.cos(turn), 0, -R * Math.sin(turn));
       if (spheres.gO5) x.oxy.position.copy(spheres.gO5.position).add(front);
       if (cur === 1) {   // number one carbon at a time
         var n = Math.max(0, Math.min(6, Math.floor((now - t0 - DUR) / 1400)));
