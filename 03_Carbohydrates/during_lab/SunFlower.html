@@ -105,7 +105,7 @@ lab3Steps({ key: 'lab3.sunflower.v1', steps: function (L) {
     return '<div class="row views" role="group" aria-label="Picture view"><button type="button" data-view="whole" aria-pressed="' + (view === 'whole') + '">Whole stem</button><button type="button" data-view="close" aria-pressed="' + (view === 'close') + '">Close-up of the edge</button></div>';
   }
   function chips() {
-    return '<ul class="found" aria-label="Parts found">' + PARTS.map(function (x) { return '<li class="' + (S.seen[x[0]] ? 'on' : '') + '">' + (S.seen[x[0]] ? '✓ ' : '') + x[1] + '</li>'; }).join('') + '</ul>';
+    return '<ul class="found" aria-label="Structures found">' + PARTS.map(function (x) { return '<li class="' + (S.seen[x[0]] ? 'on' : '') + '">' + (S.seen[x[0]] ? '✓ ' : '') + x[1] + '</li>'; }).join('') + '</ul>';
   }
   var shown = { cls: 'msg', html: 'Tap a tissue on the model to name it.' };
   function redraw(rerender) { rerender(); }
@@ -133,8 +133,8 @@ lab3Steps({ key: 'lab3.sunflower.v1', steps: function (L) {
         '<p class="q">Make a circular sketch, then tick each label you added:</p>' +
         L.ticks([['epi4', 'epidermis (single layer of tightly packed cells)'], ['cor4', 'cortex region (bracket the width of this region)'], ['ring4', 'vascular bundles (show how they are arranged in a ring)'], ['pith4', 'pith region (bracket the width of this region)']]));
     } },
-    { id: 'explore', name: 'Find the parts', wide: true, done: function () { return PARTS.every(function (x) { return S.seen[x[0]]; }); }, html: function () {
-      return L.card('Find the parts on the stem model', '<div class="stage2">' + views() + '<p class="' + shown.cls + '" role="status" aria-live="polite" id="say">' + shown.html + '</p>' + picture() + chips() + '</div>');
+    { id: 'explore', name: 'Find the structures', wide: true, done: function () { return PARTS.every(function (x) { return S.seen[x[0]]; }); }, html: function () {
+      return L.card('Find the structures on the stem model', '<div class="stage2">' + views() + '<p class="' + shown.cls + '" role="status" aria-live="polite" id="say">' + shown.html + '</p>' + picture() + chips() + '</div>');
     }, click: function (e, rerender, menu) {
       if (viewClick(e)) return redraw(rerender);
       var p = tapPoint(e); if (!p) return;
@@ -148,7 +148,7 @@ lab3Steps({ key: 'lab3.sunflower.v1', steps: function (L) {
       if (!quiz) newQuiz();
       if (!quiz.left.length) {
         return L.card('Quiz: your result', '<p class="msg ok" role="status">' + quiz.first + ' of ' + PARTS.length + ' on the first try.</p>' +
-          (quiz.missed.length ? '<p>Look again at: <b>' + quiz.missed.map(function (id) { return info(id)[1]; }).join(', ') + '</b>.</p>' : '<p>You found every part the first time.</p>') +
+          (quiz.missed.length ? '<p>Look again at: <b>' + quiz.missed.map(function (id) { return info(id)[1]; }).join(', ') + '</b>.</p>' : '<p>You found every structure the first time.</p>') +
           '<div class="row"><button type="button" class="go" id="again">Try again</button></div>');
       }
       return L.card('Quiz: ' + (PARTS.length - quiz.left.length + 1) + ' of ' + PARTS.length,
