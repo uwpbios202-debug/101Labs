@@ -166,7 +166,7 @@
       '}@media (max-width:420px){' + N + '.bios-v-panel:has(.burger) .bios-home{display:none}}@media (max-width:760px){' +
       N + '.bios-v-panel .bios-pager{flex:0 1 auto}' + N + '.bios-v-panel .bios-pager:first-of-type{flex:1 1 auto}' +
       N + ' .bios-ptitle{padding:10px 14px 4px;font-weight:700;color:#016836}' +
-      N + ' .bios-prow i{flex:1 1 auto;font-style:normal}' + N + ' .bios-prow small{flex:0 0 auto;color:#54534A;font-size:12.5px}' + N + ' .bios-prow.top{background:#EFECE2;font-weight:600}' +
+      N + ' .bios-prow i{flex:1 1 auto;font-style:normal}' + N + ' .bios-prow small{flex:0 0 auto;color:#000;font-size:12.5px}' + N + ' .bios-prow.top{background:#EFECE2;font-weight:600}' +
       N + '.bios-v-panel .bios-pager:not(:has(a,.off)) .bios-cur{flex:0 1 auto;padding:0 16px}' +
       N + ' .bios-prow.now{background:#fff8d6;font-weight:700}' + N + ' .bios-prow.now span{background:#FFD100;border-color:#FFD100;color:#1c2420}}' +
     '@media print{' + N + '{display:none}}' +

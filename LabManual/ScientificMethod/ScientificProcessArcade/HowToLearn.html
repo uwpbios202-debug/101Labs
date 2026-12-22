@@ -41,11 +41,11 @@
         .progress-label { font-size: 0.75rem; white-space: nowrap; color: #ffffff; }
         h1, h2, h3 { margin: 0; font-weight: 600; letter-spacing: 0.02em; }
         h1 { font-size: 1.4rem; color: var(--uwp-green); margin-bottom: 0.3rem; }
-        h2 { font-size: 1.2rem; color: var(--uwp-black); margin-bottom: 0.2rem; }
+        h2 { font-size: 1.2rem; color: #000; margin-bottom: 0.2rem; }
         h3 { font-size: 1rem; color: var(--uwp-dark-green); margin: 0.3rem 0; }
         p { margin: 0.3rem 0; line-height: 1.5; }
-        .subline { font-size: 0.9rem; color: var(--muted); margin-top: 0.15rem; }
-        .meta { font-size: 0.8rem; color: var(--muted); }
+        .subline { font-size: 0.9rem; color: #000; margin-top: 0.15rem; }
+        .meta { font-size: 0.8rem; color: #000; }
         .card { background: var(--card-bg); border-radius: 0.6rem; border: 1px solid var(--card-border); padding: 1rem; box-shadow: 0 2px 6px rgba(33, 39, 42, 0.06); transition: box-shadow 0.2s ease, transform 0.2s ease; }
         .card:hover { box-shadow: 0 4px 12px rgba(33, 39, 42, 0.1); transform: translateY(-2px); }
         .card.stack { display: flex; flex-direction: column; gap: 0.4rem; }
@@ -155,7 +155,7 @@
 .bios-dropdown a {
   display: block;
   padding: 6px 10px;
-  color: #212721;
+  color: #000;
   text-decoration: none;
 }
 .bios-dropdown a:hover {
@@ -531,7 +531,7 @@
         function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
         function countWords(str) { return str.trim().match(/\b\w+\b/g)?.length || 0; }
 
-        function buildDashboard() { const grid = document.getElementById('experimentGrid'); grid.innerHTML = ''; Object.entries(experimentData).forEach(([id, data]) => { const card = document.createElement('section'); card.className = 'card'; card.innerHTML = `<h2>${data.title}</h2><p style="color: var(--muted); font-style: italic; font-size: 0.95rem; margin-bottom: 0.5rem;">${data.subtitle}</p><div style="display:flex;justify-content:space-between;align-items:center;margin-top:0.5rem;"><span class="chip" id="chip-${id}">Not started</span><button class="btn btn-sm btn-secondary" data-open-experiment="${id}">Open</button></div>`; grid.appendChild(card); }); attachDashboardListeners(); }
+        function buildDashboard() { const grid = document.getElementById('experimentGrid'); grid.innerHTML = ''; Object.entries(experimentData).forEach(([id, data]) => { const card = document.createElement('section'); card.className = 'card'; card.innerHTML = `<h2>${data.title}</h2><p style="color: #000; font-style: italic; font-size: 0.95rem; margin-bottom: 0.5rem;">${data.subtitle}</p><div style="display:flex;justify-content:space-between;align-items:center;margin-top:0.5rem;"><span class="chip" id="chip-${id}">Not started</span><button class="btn btn-sm btn-secondary" data-open-experiment="${id}">Open</button></div>`; grid.appendChild(card); }); attachDashboardListeners(); }
 
         function attachDashboardListeners() { document.querySelectorAll('[data-open-experiment]').forEach(btn => { btn.addEventListener('click', function() { const id = this.getAttribute('data-open-experiment'); state.lastViewedExperimentId = id; saveState(); hydrateExperimentUI(); showView('experiment'); document.getElementById('phase1').scrollIntoView({ behavior: 'smooth', block: 'start' }); }); }); }
 
