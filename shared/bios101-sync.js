@@ -81,6 +81,7 @@
     'lab3.postlab.v1': 'Lab 3 Post-Lab',
     'proteins_ch4_goals_tracker': 'Lab 4 checkmarks',
     'lipids_ch5_goals_tracker': 'Lab 5 checkmarks',
+    'lab5.stepsDone': 'Lab 5 step checkmarks',
     'lab5.ditki.v1': 'DITKI: cell membrane drawing notes',
     'lab5.adipose.v1': 'Adipose Tissue',
     'lab4.peptide.v1': 'Monomer to Dimer',
