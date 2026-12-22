@@ -495,6 +495,14 @@
         textarea { display: block; min-height: 84px; }
         section { margin-bottom: 10px; } section > h2 { margin-top: 0; }
         .panel { margin-bottom: 0; }
+        /* one outlined box per question; the thick outline is the one to answer now, a dark number means filled in */
+        .ask-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; }
+        .ask-step { display: flex; flex-direction: column; min-width: 0; padding: 6px 8px 8px; border: 2px solid #6b8f7a; border-radius: 8px; background: #fff; }
+        .ask-step.now { border-color: #00502f; box-shadow: 0 0 0 2px #00502f; }
+        .input-field .ask-step label { display: flex; align-items: center; gap: 6px; margin: 0 0 4px; }
+        .ask-num { flex: none; width: 26px; height: 26px; border: 2px solid #00502f; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #fff; color: #00502f; }
+        .ask-step.now .ask-num, .ask-step.done .ask-num { background: #00502f; color: #fff; }
+        .ask-step textarea { flex: 1; min-height: 60px; margin: 0; }
         .equation-box { margin: 8px 0; padding: 8px 12px; }
         .equation-box input { margin: 0 !important; }
         .equation-box .input-field { margin-bottom: 8px; }
@@ -785,9 +793,12 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
                 </div>
 
                 <div class="input-field">
-                    <label for="countingStrategy">Describe your counting strategy and confidence level:</label>
-                    <textarea id="countingStrategy"
-                        placeholder="How did you count? What challenges did you face? How confident are you in this count?"></textarea>
+                    <p id="askTitle"><strong>Describe your counting strategy and confidence level:</strong></p>
+                    <div class="ask-steps" id="askSteps" role="group" aria-labelledby="askTitle">
+                        <div class="ask-step"><label for="countingStrategy"><span class="ask-num">1</span>How did you count?</label><textarea id="countingStrategy"></textarea></div>
+                        <div class="ask-step"><label for="countChallenges"><span class="ask-num">2</span>What challenges did you face?</label><textarea id="countChallenges"></textarea></div>
+                        <div class="ask-step"><label for="countConfidence"><span class="ask-num">3</span>How confident are you in this count?</label><textarea id="countConfidence"></textarea></div>
+                    </div>
                 </div>
 
                 <button class="check" id="checkMeasurements">Check My Measurements</button>
@@ -1208,10 +1219,22 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
             saveState();
         }
 
+        // the three counting questions: the first empty one stands out
+        const askBoxes = () => [...document.querySelectorAll('#askSteps textarea')];
+        function markAsk() {
+            const filled = askBoxes().map(b => !!b.value.trim()), now = filled.indexOf(false);
+            askBoxes().forEach((b, i) => {
+                b.parentNode.classList.toggle('done', filled[i]);
+                b.parentNode.classList.toggle('now', i === now);
+            });
+        }
+        document.getElementById('askSteps').addEventListener('input', markAsk);
+        markAsk();
+
         function checkMeasurements() {
             const fieldDiameter = parseFloat(document.getElementById('fieldDiameter').value);
             const cellCount = parseFloat(document.getElementById('cellCount').value);
-            const strategy = document.getElementById('countingStrategy').value.trim();
+            const told = askBoxes().map(b => b.value.trim());
             const no = html => say('measurementFeedback', 'incorrect', html);
 
             if (isNaN(fieldDiameter)) return no('Type the field diameter for the 40X lens.');
@@ -1219,7 +1242,8 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
                 ? 'That is the field diameter for another lens. Which number goes with 40X?'
                 : 'That is not the field diameter for the 40X lens. Think back to your three numbers.');
             if (isNaN(cellCount) || cellCount <= 0) return no('Type how many cells fit across the diameter.');
-            if (strategy.length < 20) return no('Your numbers are in. Now describe how you counted and how sure you are.');
+            if (told.includes('')) return no(`Your numbers are in. Now answer question ${told.indexOf('') + 1}.`);
+            if (told.join('').length < 20) return no('Say a little more about how you counted.');
 
             appState.measurementValid = true;
             appState.fieldDiameter = fieldDiameter;
@@ -1428,6 +1452,8 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
                         if (element) element.value = value;
                     }
                 }
+
+                markAsk();   // an answer from before the split shows in question 1
 
                 if (state.canvasData) {
                     const img = new Image();
