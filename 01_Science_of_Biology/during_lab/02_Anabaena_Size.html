@@ -159,24 +159,6 @@
             border-left-color: var(--uwp-blue);
         }
 
-        .hero-card {
-            background-color: var(--uwp-white-birch);
-            border-left: 6px solid var(--uwp-green);
-            padding: 2rem;
-        }
-
-        .outcomes-list {
-            background-color: var(--uwp-white-birch);
-            padding: 1.5rem;
-            border-radius: 6px;
-            margin: 1.5rem 0;
-        }
-
-        .outcomes-list li {
-            margin-bottom: 1rem;
-            padding-left: 0.5rem;
-        }
-
         textarea,
         input[type="text"],
         input[type="number"] {
@@ -317,29 +299,6 @@
             margin: 0.5rem 0;
         }
 
-        .progress-indicator {
-            background-color: var(--uwp-white-birch);
-            padding: 1rem;
-            border-radius: 6px;
-            margin-bottom: 2rem;
-            border: 1px solid var(--uwp-cool-grey);
-        }
-
-        .progress-bar {
-            background-color: var(--uwp-cool-grey);
-            height: 10px;
-            border-radius: 5px;
-            overflow: hidden;
-            margin-top: 0.5rem;
-        }
-
-        .progress-fill {
-            background-color: var(--uwp-green);
-            height: 100%;
-            width: 0%;
-            transition: width 0.3s ease;
-        }
-
         .sketch-canvas {
             width: 100%;
             max-width: 600px;
@@ -452,7 +411,7 @@
         @media (max-width: 768px) {
             body { padding-top: 0; }
             .nav-container { gap: 0 1rem; }
-            .hero-card, .emphasis-box, .equation-box { padding: 1rem; }
+            .emphasis-box, .equation-box { padding: 1rem; }
             .panel { padding: 1rem; }
         }
     
@@ -470,9 +429,6 @@
         p { margin-bottom: .5rem; }
         main p, main li { line-height: 1.4; }
         .panel { padding: .6rem .75rem; margin-bottom: .6rem; }
-        .hero-card { padding: .75rem; }
-        .outcomes-list { padding: .5rem .75rem; margin: .5rem 0; }
-        .outcomes-list li { margin-bottom: .3rem; }
         input[type="number"], textarea { padding: .45rem .55rem; margin-bottom: .5rem; }
         main button { padding: .5rem 1rem; margin: .25rem .5rem .5rem 0; }
         .feedback-box { padding: .5rem .75rem; margin: .5rem 0; }
@@ -481,21 +437,26 @@
         .input-field { margin-bottom: .6rem; }
         .input-field label { margin-bottom: .2rem; }
         .image-container { margin: .6rem 0; }
-        .progress-indicator { padding: .5rem .75rem; margin-bottom: .6rem; }
         .canvas-controls { margin: .5rem 0; }
         .badge { padding: .3rem .75rem; margin: .3rem 0; }
         footer { padding: .75rem; margin-top: 1rem; }
         ol, ul { padding-left: 1.25rem; }
         /* no extra empty space (Stephen's rule, 12/18) */
-        .progress-indicator { display: flex; align-items: center; gap: 10px; }
-        .progress-indicator p { margin: 0 !important; white-space: nowrap; }
-        .progress-bar { flex: 1; margin: 0; }
-        .outcomes-list { margin: 0; padding: 0; }
-        .hero-card p { max-width: none; }
-        .hero-card > :first-child, .panel > h3:first-child, .panel > .emphasis-box:first-child { margin-top: 0; }
         textarea { display: block; min-height: 84px; }
         section { margin-bottom: 10px; } section > h2 { margin-top: 0; }
         .panel { margin-bottom: 0; }
+        /* the five goals: a dark tick is done, the thick outline is the one to do now */
+        .goal-list { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; margin: 0; padding: 0; counter-reset: goal; }
+        ol.goal-list { padding-left: 0; }
+        .goal-list li { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border: 2px solid #6b8f7a; border-radius: 8px; counter-increment: goal; }
+        .goal-list li::before { content: counter(goal); flex: none; width: 26px; height: 26px; border: 2px solid #00502f; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #00502f; font-weight: 700; }
+        .goal-list li.now { border-color: #00502f; box-shadow: 0 0 0 2px #00502f; font-weight: 700; }
+        .goal-list li.done::before { content: "✓"; background: #00502f; color: #fff; }
+        .goal-next { margin: 6px 0 0; font-weight: 700; }
+        .goal-next a { display: inline-flex; align-items: center; min-height: 44px; color: #00502f; }
+        .guess-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+        .guess-row textarea { flex: 1 1 240px; width: auto; min-height: 60px; margin: 0; }
+        .guess-row button { margin: 0 !important; }
         /* one outlined box per question; the thick outline is the one to answer now, a dark number means filled in */
         .ask-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; }
         .ask-step { display: flex; flex-direction: column; min-width: 0; padding: 6px 8px 8px; border: 2px solid #6b8f7a; border-radius: 8px; background: #fff; }
@@ -507,13 +468,6 @@
         .equation-box { margin: 8px 0; padding: 8px 12px; }
         .equation-box input { margin: 0 !important; }
         .equation-box .input-field { margin-bottom: 8px; }
-        @media (min-width: 900px) {
-            .hero-card { columns: 2; column-gap: 24px; }
-            .hero-card h3:last-of-type { break-before: column; margin-top: 0; }
-            #reflection .panel { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
-            #reflection .panel > :not(.input-field) { grid-column: 1 / -1; justify-self: start; }
-            #reflection .input-field { display: flex; flex-direction: column; justify-content: flex-end; }
-        }
         @media (max-width: 768px) {
             main { padding: .5rem; }
             h1 { font-size: 1.3rem; }
@@ -632,74 +586,28 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
     </header>
 
     <main id="main-content">
-        <div class="progress-indicator">
-            <strong>Your Progress:</strong>
-            <div class="progress-bar">
-                <div class="progress-fill" id="progressFill"></div>
-            </div>
-            <p id="progressText" style="margin-top: 0.5rem; font-size: 0.9rem;">0% Complete</p>
-        </div>
-
         <section id="goal">
-            <h2>Lab Goal</h2>
-            <div class="hero-card">
-                <p>You will accurately determine the size of individual <em>Anabaena</em> cells using field-of-view
-                    microscopy methods. You must derive and apply the sizing equation from memory, showing all work with
-                    proper units and abbreviations.</p>
-
-                <h3>Success Criterion</h3>
-                <p>You can independently calculate the size of a single <em>Anabaena</em> cell in both millimeters and
-                    micrometers, demonstrate the equation from memory with proper abbreviations, and evaluate whether
-                    your result is biologically reasonable.</p>
-
-                <h3>Learning Outcomes</h3>
-                <div class="outcomes-list">
-                    <ol>
-                        <li>Prepare a quality wet mount of <em>Anabaena</em> that produces clear images at 40×.</li>
-                        <li>Accurately count the number of cells across the field diameter.</li>
-                        <li>Write the sizing equation from memory using proper abbreviations.</li>
-                        <li>Calculate cell size with correct units and significant figures.</li>
-                        <li>Evaluate your result against known biological data for prokaryotic cells.</li>
-                    </ol>
-                </div>
-            </div>
+            <h2>Today: find the length of one <em>Anabaena</em> cell</h2>
+            <ol class="goal-list" id="goalList">
+                <li>Make a slide and find the cells at 40×</li>
+                <li>Count the cells across the field</li>
+                <li>Write the size equation from memory</li>
+                <li>Get the size in mm and μm</li>
+                <li>Decide if your answer makes sense</li>
+            </ol>
+            <p class="goal-next" role="status"><a id="goalNext" href="#reflection">Start: guess the cell size.</a></p>
         </section>
 
         <section id="reflection">
-            <h2>Metacognitive Reflection</h2>
             <div class="panel">
-                <div class="emphasis-box">
-                    <strong>Before proceeding:</strong> Answer these questions to activate your prior knowledge and
-                    prepare your thinking for the tasks ahead. No answers are provided - you must reason through these
-                    yourself.
-                </div>
-
                 <div class="input-field">
-                    <label for="reflect1">1. What mathematical relationship exists between the field diameter, the
-                        number of cells, and the size of one cell?</label>
-                    <textarea id="reflect1" placeholder="Describe the relationship in your own words..."></textarea>
+                    <label for="reflect3">Before you start, guess: how long is one <em>Anabaena</em> cell, in μm? Why?</label>
+                    <div class="guess-row">
+                        <textarea id="reflect3" rows="2"></textarea>
+                        <button type="button" id="completeReflection">Save my guess</button>
+                    </div>
                 </div>
-
-                <div class="input-field">
-                    <label for="reflect2">2. Why is it important to use an abbreviation for the equation before
-                        substituting numbers?</label>
-                    <textarea id="reflect2" placeholder="Explain your reasoning..."></textarea>
-                </div>
-
-                <div class="input-field">
-                    <label for="reflect3">3. What size range would you expect for a prokaryotic cell like
-                        <em>Anabaena</em>? What is your reasoning?</label>
-                    <textarea id="reflect3" placeholder="State your prediction and explain why..."></textarea>
-                </div>
-
-                <div class="input-field">
-                    <label for="reflect4">4. How will you know if your calculated result is wrong? What checking
-                        strategies will you use?</label>
-                    <textarea id="reflect4" placeholder="List your verification strategies..."></textarea>
-                </div>
-
-                <button id="completeReflection">Mark Reflection Complete</button>
-                <div id="reflectionFeedback" class="feedback-box"></div>
+                <div id="reflectionFeedback" class="feedback-box" role="status"></div>
             </div>
         </section>
 
@@ -894,6 +802,7 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
 
                 <h3>Your Results Summary</h3>
                 <div id="resultsSummary" class="equation-box">
+                    <p id="guessLine"></p>
                     <p><strong>Your calculated <em>Anabaena</em> cell size:</strong></p>
                     <p id="displayResults" style="font-size: 1.2rem; color: var(--uwp-blue); margin: 1rem 0;">
                         Awaiting calculation completion...
@@ -1183,22 +1092,13 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
 
         // ========== SECTION COMPLETION FUNCTIONS ==========
         function completeReflection() {
-            const fields = ['reflect1', 'reflect2', 'reflect3', 'reflect4'];
-            const allFilled = fields.every(id => document.getElementById(id).value.trim().length > 20);
-
             const feedback = document.getElementById('reflectionFeedback');
-
-            if (!allFilled) {
-                feedback.className = 'feedback-box incorrect';
-                feedback.style.display = 'block';
-                feedback.innerHTML = '<strong>⚠️ Incomplete Reflection</strong><br>Each reflection question requires a thoughtful response (at least 20 characters). Take your time to think deeply about each question.';
-                return;
-            }
+            if (!document.getElementById('reflect3').value.trim()) return say('reflectionFeedback', 'incorrect', 'Type a guess first. Any guess is fine.');
 
             appState.reflectionComplete = true;
             feedback.className = 'feedback-box correct';
             feedback.style.display = 'block';
-            feedback.innerHTML = '<strong>✓ Reflection Complete!</strong><br>Your thoughtful responses show you\'re ready to begin. The observation section is now open.';
+            feedback.innerHTML = '<strong>✓ Guess saved.</strong> You will compare it with your result. Step 1 is open below.';
 
             unlockSection('observation');
             updateProgress();
@@ -1402,27 +1302,35 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
             const section = document.getElementById(sectionId);
             const opening = section.classList.contains('locked-section');
             section.classList.remove('locked-section');
+            updateProgress();
             if (opening && sectionId === 'observation') initializeCanvas();   // the sketch box has a width only now
             setTimeout(() => {
                 section.scrollIntoView({ behavior: 'smooth' });
             }, 300);
         }
 
+        // ticks the goals off and says what to do next
         function updateProgress() {
-            const stages = [
-                appState.reflectionComplete,
-                appState.observationComplete,
-                appState.measurementValid,
-                appState.equationCorrect,
-                appState.calculationCorrect,
-                appState.analysisComplete
+            const goals = [
+                [appState.observationComplete, 'observation', 'Now: get a slide and coverslip.'],
+                [appState.measurementValid, 'measurement', 'Now: count the cells across the field.'],
+                [appState.equationCorrect, 'calculation', 'Now: write the equation from memory.'],
+                [appState.calculationCorrect, 'calculation', 'Now: work out the size.'],
+                [appState.analysisComplete, 'analysis', 'Now: decide if your answer makes sense.']
             ];
-
-            const completed = stages.filter(Boolean).length;
-            const percentage = (completed / stages.length) * 100;
-
-            document.getElementById('progressFill').style.width = percentage + '%';
-            document.getElementById('progressText').textContent = Math.round(percentage) + '% Complete - ' + completed + ' of ' + stages.length + ' stages';
+            const now = appState.reflectionComplete ? goals.findIndex(g => !g[0]) : -1;
+            document.querySelectorAll('#goalList li').forEach((li, i) => {
+                li.classList.toggle('done', !!goals[i][0]);
+                li.classList.toggle('now', i === now);
+            });
+            const next = document.getElementById('goalNext');
+            const step = !appState.reflectionComplete ? [0, 'reflection', 'Start: guess the cell size.'] : goals[now] || [1, 'wrap-up', 'All five done.'];
+            // a step that is not open yet: point to the last one that is
+            const open = [step[1], ...STEPS.slice().reverse()].find(id => !document.getElementById(id).classList.contains('locked-section'));
+            next.textContent = step[2];
+            next.href = '#' + (open || 'reflection');
+            const guess = document.getElementById('reflect3').value.trim();
+            document.getElementById('guessLine').textContent = guess ? 'Your guess at the start: ' + guess : '';
         }
 
         // ========== DATA PERSISTENCE ==========
@@ -1481,6 +1389,7 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
                     if (id === 'observation' && document.getElementById(id).classList.contains('locked-section')) { document.getElementById(id).classList.remove('locked-section'); initializeCanvas(); }
                     document.getElementById(id).classList.remove('locked-section');
                 });
+                updateProgress();
             } catch (error) {
                 console.error('Error loading saved state:', error);
             }
