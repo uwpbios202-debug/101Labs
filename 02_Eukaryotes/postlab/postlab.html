@@ -706,8 +706,8 @@ input.valid, input.invalid { padding-right: 28px; }
             <div class="rules-content" id="rules-content">
                 <ol class="rules-list">
                     <li><strong>Follow the sequence:</strong> Complete rows in order from 1 to 9 as listed below.</li>
-                    <li><strong>Start each row</strong> by entering the exact "Cell Name" (spelling matters!).</li>
-                    <li>Only after correct spelling will the rest of the row unlock for input.</li>
+                    <li><strong>Start each row</strong> by entering the "Cell Name" (a small spelling slip is okay).</li>
+                    <li>Only the right cell name unlocks the rest of the row.</li>
                     <li>Fill in each cell from memory with short, precise answers.</li>
                     <li>Toggle between <strong>One Word</strong> and <strong>Multiple Words</strong> answer modes.</li>
                     <li>Each correct answer in scored columns earns 1 point (Notes column is not scored).</li>
@@ -736,7 +736,7 @@ input.valid, input.invalid { padding-right: 28px; }
             <table id="cell-table">
                 <caption>Cell Row Challenge</caption>
                 <div class="table-instructions">
-                    Test your knowledge of eukaryotic cells from Lab 2. Enter the exact cell name to unlock each row, then fill in the details from memory. <strong>Cell names must follow the sequence as seen in the lab manual starting with Onion and ending with Amoeba.</strong>
+                    Test your knowledge of eukaryotic cells from Lab 2. Enter the cell name to unlock each row, then fill in the details from memory. <strong>Cell names must follow the sequence as seen in the lab manual starting with Onion and ending with Amoeba.</strong>
                 </div>
                 <thead>
                     <tr>
@@ -954,7 +954,7 @@ input.valid, input.invalid { padding-right: 28px; }
                 nameInput.dataset.column = "name";
                 nameInput.dataset.index = index;
                 nameInput.value = savedRow.name.value;
-                nameInput.placeholder = "Enter exact cell name...";
+                nameInput.placeholder = "Enter cell name...";
                 nameInput.setAttribute("aria-label", `Cell name for row ${index + 1}: ${cell.name}`);
                 
                 // Disable if not the current row
@@ -1173,6 +1173,7 @@ input.valid, input.invalid { padding-right: 28px; }
                 // Update game state
                 gameState.rows[index][column].value = value;
                 gameState.rows[index][column].correct = false;
+                if (column === "domain" && halfHint(value, index)) showToast(halfHint(value, index));
             }
             
             // Save state and update score
@@ -1182,11 +1183,7 @@ input.valid, input.invalid { padding-right: 28px; }
 
         // Validate cell name (exact match required)
         function validateCellName(input, index, value) {
-            const normalizedInput = normalizeString(value);
-            const cellName = cellData[index].name.toLowerCase();
-            
-            // Check for exact match
-            if (normalizedInput === cellName) {
+            if (nameMatches(value, index)) {
                 input.classList.add("valid");
                 input.parentElement.insertAdjacentHTML('beforeend', '<span class="status-icon valid-icon">✓</span>');
                 
@@ -1222,7 +1219,7 @@ input.valid, input.invalid { padding-right: 28px; }
             } else {
                 input.classList.add("invalid");
                 input.parentElement.insertAdjacentHTML('beforeend', '<span class="status-icon invalid-icon">✗</span>');
-                showToast("Check spelling. Cell name must match exactly.");
+                showToast("Not this row's cell. Check the order and the spelling.");
                 
                 // Update game state
                 gameState.rows[index].name.value = value;
@@ -1290,7 +1287,7 @@ input.valid, input.invalid { padding-right: 28px; }
                     const nameInput = nextRow.querySelector('input[data-column="name"]');
                     if (nameInput) {
                         nameInput.disabled = false;
-                        nameInput.placeholder = "Enter exact cell name...";
+                        nameInput.placeholder = "Enter cell name...";
                         nameInput.parentElement.classList.remove("locked");
                         showToast(`Now try: ${cellData[gameState.currentRow].name}`);
                     }
@@ -1298,61 +1295,114 @@ input.valid, input.invalid { padding-right: 28px; }
             }
         }
 
-        // Check if answer is correct using fuzzy matching
+        // ---- Checking a typed answer (Stephen 12/22) ----
+        // Spelling slips count. A DIFFERENT word never counts, even one letter or two away
+        // (chromoplast / chloroplast, macronucleus / micronucleus). Everything typed must be right.
+        // Each line: the meaning, then the ways to write it. Wrong answers are listed too, so they are never read as a slip.
+        const TERMS = {
+            nucleus: "nucleus|nuclei", nucleolus: "nucleolus", nucleoid: "nucleoid",
+            lobed: "lobed nucleus|multilobed nucleus|multi lobed nucleus|lobed nuclei",
+            macronucleus: "macronucleus|macro nucleus", micronucleus: "micronucleus|micro nucleus",
+            contractile: "contractile vacuole|contractile vacuoles", vacuole: "vacuole|central vacuole|food vacuole",
+            chloroplast: "chloroplast|chloroplasts", chromoplast: "chromoplast|chromoplasts", amyloplast: "amyloplast|amyloplasts",
+            cilia: "cilia|cilium", flagellum: "flagellum|flagella|flagellae", pseudopodia: "pseudopodia|pseudopod|pseudopods|pseudopodium",
+            none: "none|no|nothing|clear|colorless|colourless|transparent|no pigment|no color|no colour|no movement|does not move|non motile|nonmotile|not motile",
+            carotene: "carotene|carotenes|carotenoid|carotenoids|beta carotene", chlorophyll: "chlorophyll",
+            green: "green", orange: "orange", yellow: "yellow", red: "red", blue: "blue", brown: "brown",
+            anthocyanin: "anthocyanin", xanthophyll: "xanthophyll",
+            mitochondria: "mitochondria|mitochondrion", lysosome: "lysosome", wall: "cell wall", membrane: "cell membrane",
+            eukarya: "eukarya|eukaryota|eukaryote|eukaryotes|eukaryotic", bacteria: "bacteria|prokaryote|prokaryotes|prokaryota|archaea",
+            plantae: "plantae|plant|plants", animalia: "animalia|animal|animals", protista: "protista|protist|protists", fungi: "fungi|fungus"
+        };
+        const FILLER = ["a", "an", "the", "and", "or", "it", "is", "has", "its", "cell", "cells", "of", "pigment", "color", "colour", "domain", "kingdom"];
+        const SPELLINGS = [];
+        Object.keys(TERMS).forEach(meaning => TERMS[meaning].split("|").forEach(w => SPELLINGS.push([w.replace(/ /g, ""), meaning])));
+
+        // letters wrong, missing, extra or swapped
+        function slips(a, b) {
+            const d = [];
+            for (let i = 0; i <= a.length; i++) d[i] = [i];
+            for (let j = 1; j <= b.length; j++) d[0][j] = j;
+            for (let i = 1; i <= a.length; i++) {
+                for (let j = 1; j <= b.length; j++) {
+                    d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+                    if (i > 1 && j > 1 && a[i-1] === b[j-2] && a[i-2] === b[j-1]) d[i][j] = Math.min(d[i][j], d[i-2][j-2] + 1);
+                }
+            }
+            return d[a.length][b.length];
+        }
+        const allowed = word => word.length < 4 ? 0 : word.length < 8 ? 1 : word.length < 14 ? 2 : 3;
+
+        // the meaning this piece is closest to, or "" (nothing close, or two meanings equally close)
+        function meaningOf(piece) {
+            let best = 99, found = [];
+            SPELLINGS.forEach(([word, meaning]) => {
+                const n = slips(piece, word);
+                if (n > allowed(word) || n > best) return;
+                if (n < best) { best = n; found = []; }
+                if (!found.includes(meaning)) found.push(meaning);
+            });
+            return found.length === 1 ? found[0] : "";
+        }
+
+        // every meaning typed, or null if any part of it is not a word we know
+        function readAnswer(value) {
+            const words = value.toLowerCase().replace(/[^a-z]+/g, " ").trim().split(" ").filter(Boolean);
+            const found = [];
+            let i = 0;
+            while (i < words.length) {
+                let hit = "", used = 0;
+                // the longest phrase first: "no pigment", "contractile vacuole"
+                for (let n = Math.min(3, words.length - i); n > 0 && !hit; n--) {
+                    const part = words.slice(i, i + n);
+                    if (n > 1 && part.some(w => w === "and" || w === "or")) continue;
+                    const exact = SPELLINGS.find(x => x[0] === part.join(""));
+                    hit = exact ? exact[1] : (n === 1 && FILLER.includes(part[0]) ? "" : meaningOf(part.join("")));
+                    if (hit && n > 1 && !exact && part.some(w => SPELLINGS.some(x => x[0] === w))) hit = "";
+                    if (hit) used = n;
+                }
+                if (!hit && FILLER.includes(words[i])) { i++; continue; }
+                if (!hit) {   // two words run together: "eukaryaplantae"
+                    for (let k = 4; k <= words[i].length - 3 && !hit; k++) {
+                        const x = meaningOf(words[i].slice(0, k)), y = meaningOf(words[i].slice(k));
+                        if (x && y) { found.push(x); hit = y; used = 1; }
+                    }
+                }
+                if (!hit) return null;
+                found.push(hit); i += used;
+            }
+            return found;
+        }
+
+        function accepted(column, index) {
+            if (column === "domain") return cellData[index].domain[0].toLowerCase().split("/");
+            return cellData[index][column].map(a => meaningOf(a.replace(/ /g, "")));
+        }
+
         function checkAnswer(value, column, index) {
-            const normalizedInput = normalizeString(value);
-            const acceptedAnswers = cellData[index][column];
-            
-            // If no accepted answers for this column, return false
-            if (!acceptedAnswers || acceptedAnswers.length === 0) {
-                return false;
-            }
-            
-            // Check for exact match in accepted answers
-            for (let answer of acceptedAnswers) {
-                if (normalizedInput === answer.toLowerCase()) {
-                    return true;
-                }
-            }
-            
-            // Check for fuzzy match (Levenshtein distance)
-            for (let answer of acceptedAnswers) {
-                const normalizedAnswer = answer.toLowerCase();
-                const distance = levenshteinDistance(normalizedInput, normalizedAnswer);
-                
-                // Calculate thresholds based on answer length
-                let threshold;
-                if (normalizedAnswer.length <= 6) {
-                    threshold = 1;
-                } else {
-                    threshold = 2;
-                }
-                
-                if (distance <= threshold) {
-                    return true;
-                }
-                
-                // For multi-word answers, check token overlap
-                if (normalizedAnswer.includes(" ")) {
-                    const inputTokens = normalizedInput.split(" ");
-                    const answerTokens = normalizedAnswer.split(" ");
-                    
-                    let matchCount = 0;
-                    for (let token of inputTokens) {
-                        if (answerTokens.some(answerToken => 
-                            levenshteinDistance(token, answerToken) <= 1)) {
-                            matchCount++;
-                        }
-                    }
-                    
-                    const matchRatio = matchCount / answerTokens.length;
-                    if (matchRatio >= 0.7) {
-                        return true;
-                    }
-                }
-            }
-            
-            return false;
+            const found = readAnswer(value);
+            if (!found || !found.length) return false;
+            const want = accepted(column, index);
+            if (column === "domain") return want.every(w => found.includes(w)) && found.every(f => want.includes(f));
+            return found.every(f => want.includes(f));
+        }
+
+        // Domain/Kingdom: half an answer is told which half is missing (never the word itself)
+        function halfHint(value, index) {
+            const found = readAnswer(value);
+            if (!found || !found.length) return "";
+            const want = accepted("domain", index);
+            if (!found.every(f => want.includes(f))) return "";
+            if (!found.includes(want[1])) return "The domain is right. Add the kingdom too: Eukarya/?";
+            return "The kingdom is right. Add the domain in front of it.";
+        }
+
+        // Cell names: small spelling slips count, and "onion skin cell" is Onion
+        function nameMatches(value, index) {
+            const bare = t => t.toLowerCase().replace(/[^a-z]+/g, " ").split(" ").filter(w => w && !["the", "a", "cell", "cells", "skin", "root"].includes(w)).join("");
+            const typed = bare(value);
+            const list = cellData.map((c, i) => [slips(typed, bare(c.name)), i]).sort((x, y) => x[0] - y[0]);
+            return list[0][1] === index && list[0][0] <= allowed(bare(cellData[index].name));
         }
 
         // Check if a row is completely correct (excluding notes)
