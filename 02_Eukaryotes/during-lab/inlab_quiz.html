@@ -667,6 +667,8 @@ button:focus-visible, .choices label:has(input:focus-visible), input[type="text"
       const words = (text || '').toLowerCase().replace(/[^a-z]+/g, ' ').trim().split(' ').filter(Boolean);
       const skip = FILLER.concat((extra || '').split(' '));
       const found = new Set();
+      // "not paramecium" is not an answer; "nucleoid" (bacteria) is one letter or two from "nucleus"
+      if(words.some(w => ['not','no','nucleoid'].includes(w))) return null;
       // longest names first, so "contractile vacuole" is read as one
       const list = Array.from(names).sort((x, y) => y.length - x.length);
       // the closest name for this piece, or ''
