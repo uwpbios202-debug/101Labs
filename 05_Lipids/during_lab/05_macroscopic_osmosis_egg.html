@@ -3,33 +3,51 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Egg, Potato & Onion</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/101Labs/shared/station.css">
-<link rel="stylesheet" href="/101Labs/shared/hub-steps.css?v=2">
-<link rel="stylesheet" href="/101Labs/05_Lipids/lab5.css?v=1">
+<title>Egg</title>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab5.egg.v1"></script>
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
+<link rel="stylesheet" href="../bench5.css?v=1">
 </head>
-<body class="l5 l5-in">
-<main class="st-wrap">
-<div class="st-head">
-<p class="st-kicker"><a href="in-lab.html">Lipids In-Lab</a> · Station 5 of 9 · Lab manual Exercise 5</p>
-<h1>Example A: A raw egg (with its membrane exposed at one end) placed in distilled water for at least 2 hours.</h1>
+<body class="b5 b5-in">
+<main>
+<div class="top">
+<h1>Example A: The Egg</h1>
+<p class="kick">A raw egg in distilled water · Lab manual p. 5-9</p>
+<details id="stepsMenu"><summary>All steps</summary><div id="stepsList"></div></details>
 </div>
-
-<section class="st-card st-goal"><p>(OR, see Course Canvas Site for images)</p></section>
-<section class="st-card"><h2>At the demonstration</h2><p>Each of these raw eggs has had a portion of their hard shells carefully removed from one end to expose the soft membrane that surrounds the egg cell.</p><p>An egg is a large nutrient-laden cell that contains solutes like amino acids, glucose, and albumin (a large protein).</p><p>You can think of the egg’s interior as a compartment that contains material that is different from that in the outside world and is separated from it by a membrane.</p><p>Much of the exchange of materials between the outside world and the interior compartment is by diffusion.</p></section>
-<section class="st-card st-goal"><h2>Record in your lab manual</h2><ul><li>Describe the appearance of an egg that has one end of its shell removed but was not placed in a beaker of water (note the location of the plasma membrane with regard to the outer shell):</li><li>Describe the appearance of the egg that was prepared in the same way and then placed in a beaker of distilled water (no solutes) for an extended period of time. Has the egg membrane expanded or shrunk away from the shell?</li></ul></section>
-<section class="st-card"><h2>Questions: answer in your lab manual</h2><ol class="st-mq"><li>The distilled water (containing no solutes) outside of the cell is ( hypotonic or hypertonic ) when compared to contents within the egg. (circle one)</li><li>Your observations support that water has moved ( out of or into ) the egg.</li><li>Water moves to where there is a ( higher or lower ) solute concentration.</li><li>This egg demonstration illustrates ( dialysis or osmosis ).</li></ol></section>
-<section class="st-card"><h2>Check yourself</h2><p class="st-note">Each answer is stated in the manual text above.</p><div class="st-q" data-answer="higher" data-why="The manual: “Osmosis is the passive transport of water across a selectively permeable membrane, from a region of higher water concentration (lower solute concentration) to that of a lower water concentration (higher solute).”"><p>3) Water moves to where there is a ( higher or lower ) solute concentration.</p><div class="st-opts"><button>higher</button><button>lower</button></div></div><p class="st-score" id="st-score" aria-live="polite"></p></section>
-<nav class="st-pager" aria-label="Stations">
-<a class="st-prev" href="04_visualizing_selectivity.html">← Station 4</a>
-<a class="st-next" href="06_membrane_model_analysis.html">Station 6 →</a>
-</nav>
+<div class="prog"><div class="lab"><span id="stepName"></span><span id="stepNum"></span></div><div class="bar"><i id="barFill"></i></div></div>
+<div id="stage"></div>
+<div class="nextrow"><button id="back" type="button">Back</button><button id="next" type="button" class="go">Next</button></div>
 </main>
-<script src="/101Labs/shared/station.js"></script>
-<script src="/101Labs/shared/hub-steps.js?v=2"></script>
+<script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
+<script src="../manual5.js?v=1"></script>
+<script src="../bench5.js?v=1"></script>
+<script>
+(function () {
+'use strict';
+var I = Mastery.I, quote = Mastery.quote, M = M5;
+function card(t, qs) { return '<section class="card"><h2>' + t + '</h2>' + qs.map(quote).join('') + '</section>'; }
+Bench5.init({ key: 'lab5.egg.v1', next: '02_simple_diffusion_demo.html', look: { label: 'How is this egg like Cell 1 or Cell 2?', ph: 'It is like Cell … because…' }, steps: [
+ { name: 'Look at the eggs', side: card('Example A', [M.eggA, M.eggshell, M.eggin]), doneMsg: 'Copy your two descriptions into your lab manual, p. 5-9.', seq: [
+  { id: 'g', type: 'ask', why: false, lead: 'Guess before you look', q: 'After hours in distilled water, the egg’s membrane will have…', opts: ['expanded', 'shrunk away from the shell', 'stayed the same'] },
+  { id: 'o1', type: 'text', lead: 'The egg that was NOT in water', label: 'Describe its appearance. Note the location of the plasma membrane with regard to the outer shell.', ph: 'The membrane is…' },
+  { id: 'o2', type: 'text', lead: 'The egg in distilled water', label: 'Describe its appearance after an extended period of time.', ph: 'The membrane is…' },
+  { id: 'o3', type: 'ask', why: false, lead: 'What you saw', q: 'Has the egg membrane expanded or shrunk away from the shell?', opts: ['expanded', 'shrunk away from the shell'] },
+  { id: 'm', type: 'cmp', lead: 'Look back at your guess', about: 'the egg in distilled water', of: 'g', opts: ['expanded', 'shrunk away from the shell', 'stayed the same'] }] },
+ { name: 'Explain it', side: card('What is on each side', [M.eggcell, M.eggin]), doneMsg: 'Circle your answers in your lab manual, p. 5-9.', seq: [
+  { id: 'q1', type: 'ask', lead: 'Question 1', q: 'The distilled water (containing no solutes) outside of the cell is … when compared to contents within the egg.', opts: ['hypotonic', 'hypertonic'], hints: ['Think about which side has more solute.', 'The words hypertonic, hypotonic and isotonic are in your Pre-Lab Osmosis video.'] },
+  { id: 'q2', type: 'ask', lead: 'Question 2', q: 'Your observations support that water has moved … the egg.', opts: ['out of', 'into'], hints: ['Use what you saw. Which way must water go for that to happen?'] },
+  { id: 'q3', type: 'pick', lead: 'Question 3', q: 'Water moves to where there is a … solute concentration.', opts: ['higher', 'lower'], a: 0, quote: M.osmosis, hint: 'Water goes toward the side with less water.' },
+  { id: 'q4', type: 'pick', lead: 'Question 4', q: 'This egg demonstration illustrates…', opts: ['dialysis', 'osmosis'], a: 1, quote: M.osmosis, hint: 'What moved: water, or a solute?' }] },
+ { name: 'Say it from memory', kind: 'retrieve', intro: 'No looking back. Misses come around once more.', items: [
+  I('r1', 'Osmosis moves water toward the side with…', ['higher solute', 'lower solute', 'no membrane'], 0, M.osmosis, 'Lower water concentration = higher…'),
+  I('r2', 'What are solutes inside an egg?', ['amino acids, glucose and albumin', 'only water', 'silver nitrate'], 0, M.eggcell, 'An egg is full of nutrients.'),
+  I('r3', 'How much energy does the egg cell spend on this?', ['none', 'a little', 'a lot'], 0, M.passive, 'It is passive transport.')] },
+ { name: 'Look back', back: true }
+] });
+})();
+</script>
 <script src="/101Labs/shared/bios-nav.js"></script>
-<script src="/101Labs/04_Proteins/fill.js?v=1"></script>
 </body>
 </html>

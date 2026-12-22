@@ -4,29 +4,51 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Starch Bags</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/101Labs/shared/station.css">
-<link rel="stylesheet" href="/101Labs/shared/hub-steps.css?v=2">
-<link rel="stylesheet" href="/101Labs/05_Lipids/lab5.css?v=1">
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab5.starch.v1"></script>
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
+<link rel="stylesheet" href="../bench5.css?v=1">
 </head>
-<body class="l5 l5-in">
-<main class="st-wrap">
-<div class="st-head">
-<p class="st-kicker"><a href="in-lab.html">Lipids In-Lab</a> · Station 4 of 9 · Lab manual Exercise 5</p>
-<h1>Example C. Two bags of dialysis tubing (a selectively permeable membrane), each containing starch, were placed into a beaker of iodine solution and a beaker of water for at least an hour.</h1>
+<body class="b5 b5-in">
+<main>
+<div class="top">
+<h1>Example C: Starch Bags</h1>
+<p class="kick">Dialysis tubing, starch and iodine · Lab manual p. 5-10</p>
+<details id="stepsMenu"><summary>All steps</summary><div id="stepsList"></div></details>
 </div>
-
-<section class="st-card"><h2>At the demonstration</h2><p>There are two beakers at this demonstration, each contains a baglike “cell” that is immersed in either distilled water (“Cell 1”) or an iodine solution (“Cell 2”).</p><p>Both of these “cells” contain a 1% starch solution.</p><p>“Cell 1” serves as a control for comparison purposes.</p><p>Keep in mind that iodine and starch are both solutes.</p></section>
-<section class="st-card st-goal"><h2>Record in your lab manual</h2><ul><li>Observe Cell 1 in the beaker of water. Is the starch solution within the dialysis bag ( white or blue/black )?</li><li>Observe Cell 2 in the beaker of iodine solution. Is the starch solution within the dialysis bag ( white or blue/black )?</li></ul></section>
-<section class="st-card"><h2>Questions: answer in your lab manual</h2><ol class="st-mq"><li>Explain what caused the color change:</li><li>The diffusion of these molecules demonstrates ( osmosis or dialysis ).</li><li>Did the starch molecules diffuse out through the membrane into the iodine solution?________ What is the evidence that supports your answer?</li><li>Provide a hypothesis for why the starch molecules were unable to diffuse through the dialysis membrane:</li></ol></section>
-<nav class="st-pager" aria-label="Stations">
-<a class="st-prev" href="03_membrane_model_setup.html">← Station 3</a>
-<a class="st-next" href="05_macroscopic_osmosis_egg.html">Station 5 →</a>
-</nav>
+<div class="prog"><div class="lab"><span id="stepName"></span><span id="stepNum"></span></div><div class="bar"><i id="barFill"></i></div></div>
+<div id="stage"></div>
+<div class="nextrow"><button id="back" type="button">Back</button><button id="next" type="button" class="go">Next</button></div>
 </main>
-<script src="/101Labs/shared/hub-steps.js?v=2"></script>
+<script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
+<script src="../manual5.js?v=1"></script>
+<script src="../bench5.js?v=1"></script>
+<script>
+(function () {
+'use strict';
+var I = Mastery.I, quote = Mastery.quote, M = M5;
+function card(t, qs) { return '<section class="card"><h2>' + t + '</h2>' + qs.map(quote).join('') + '</section>'; }
+Bench5.init({ key: 'lab5.starch.v1', next: '07_tissue_turgor_potato.html', look: { label: 'What did the bag let through, and what did it keep in?', ph: 'It let … through, but not…' }, steps: [
+ { name: 'Look at both bags', side: '<section class="card"><h2>Example C</h2>' + quote(M.starchC) + '<div class="tbl"><table><tr><th></th><th>Inside the bag</th><th>In the beaker</th></tr><tr><th>“Cell 1” (control)</th><td>1% starch solution</td><td>distilled water</td></tr><tr><th>“Cell 2”</th><td>1% starch solution</td><td>iodine solution</td></tr></table></div></section>', doneMsg: 'Copy what you saw into your lab manual, p. 5-10.', seq: [
+  { id: 'g', type: 'text', line: true, lead: 'Guess before you look', label: 'You tested starch with iodine in Lab 3. What color will each bag be?', ph: 'Cell 1: … Cell 2: …' },
+  { id: 'o1', type: 'ask', why: false, lead: 'Observe Cell 1 in the beaker of water', q: 'Is the starch solution within the dialysis bag…', opts: ['white', 'blue/black'] },
+  { id: 'o2', type: 'ask', why: false, lead: 'Observe Cell 2 in the beaker of iodine', q: 'Is the starch solution within the dialysis bag…', opts: ['white', 'blue/black'] },
+  { id: 'o3', type: 'text', lead: 'The solution around the bag', label: 'What color is the iodine solution outside of Cell 2?', ph: 'Outside the bag it is…' },
+  { id: 'm', type: 'cmp', lead: 'Look back at your guess', about: 'the color of the two bags', of: 'g' }] },
+ { name: 'Explain it', side: card('Keep this in mind', [M.solutes, M.perm]), doneMsg: 'Copy your answers into your lab manual, p. 5-10.', seq: [
+  { id: 'q1', type: 'text', lead: 'Question 1', label: 'Explain what caused the color change.', ph: 'The color changed because…', hints: ['Which two substances had to meet?', 'Which one could cross the bag?'] },
+  { id: 'q2', type: 'pick', lead: 'Question 2', q: 'The diffusion of these molecules demonstrates…', opts: ['osmosis', 'dialysis'], a: 1, quote: M.dialysis, quote2: M.solutes, hint: 'Is iodine water, or a solute?' },
+  { id: 'q3', type: 'ask', lead: 'Question 3', q: 'Did the starch molecules diffuse out through the membrane into the iodine solution?', opts: ['yes', 'no'], hints: ['If starch got out, where else would you see the color change?'] },
+  { id: 'q3b', type: 'text', lead: 'Your evidence', label: 'What is the evidence that supports your answer?', ph: 'I saw that…', hints: ['Look at the solution outside of the bag.'] },
+  { id: 'q4', type: 'text', lead: 'Question 4', label: 'Provide a hypothesis for why the starch molecules were unable to diffuse through the dialysis membrane.', ph: 'Starch could not cross because…', hints: ['Starch is a polymer. Think back to Lab 3.', M.gases] }] },
+ { name: 'Say it from memory', kind: 'retrieve', intro: 'No looking back. Misses come around once more.', items: [
+  I('r1', 'Iodine and starch are both…', ['solutes', 'solvents', 'membranes'], 0, M.solutes, 'Both are dissolved in water here.'),
+  I('r2', 'Why is there a “Cell 1” in plain water?', ['it is the control, for comparison', 'to feed the starch', 'to clean the bag'], 0, M.control, 'What would you compare Cell 2 with?'),
+  I('r3', 'Solutes crossing a selectively permeable membrane is…', ['dialysis', 'osmosis', 'plasmolysis'], 0, M.dialysis, 'The tubing has the same name.')] },
+ { name: 'Look back', back: true }
+] });
+})();
+</script>
 <script src="/101Labs/shared/bios-nav.js"></script>
-<script src="/101Labs/04_Proteins/fill.js?v=1"></script>
 </body>
 </html>

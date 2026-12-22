@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Membrane Sketch</title>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab5.membrane.v1"></script>
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
+<link rel="stylesheet" href="/101Labs/03_Carbohydrates/during_lab/lab3-draw.css?v=3">
+<link rel="stylesheet" href="../bench5.css?v=1">
+</head>
+<body class="b5 b5-in">
+<main>
+<div class="top">
+<h1>The Lipid Bilayer</h1>
+<p class="kick">Phospholipids are components of cellular membranes · Lab manual p. 5-4</p>
+<details id="stepsMenu"><summary>All steps</summary><div id="stepsList"></div></details>
+</div>
+<div class="prog"><div class="lab"><span id="stepName"></span><span id="stepNum"></span></div><div class="bar"><i id="barFill"></i></div></div>
+<div id="stage"></div>
+<div class="nextrow"><button id="back" type="button">Back</button><button id="next" type="button" class="go">Next</button></div>
+</main>
+<script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
+<script src="../manual5.js?v=1"></script>
+<script src="/101Labs/01_Science_of_Biology/during_lab/sketch-pad.js?v=2"></script>
+<script src="../bench5.js?v=1"></script>
+<script>
+(function () {
+'use strict';
+var I = Mastery.I, quote = Mastery.quote, M = M5;
+function card(t, qs) { return '<section class="card"><h2>' + t + '</h2>' + qs.map(quote).join('') + '</section>'; }
+Bench5.init({ key: 'lab5.membrane.v1', next: '05_macroscopic_osmosis_egg.html', look: { label: 'One thing I will check in the textbook', ph: 'Fig. 7.3…' }, steps: [
+ { name: 'Warm up', intro: 'Three quick guesses. Nothing is graded. Say how sure you are first.', side: '<section class="card"><h2>What you will do</h2><ul><li>Put the bilayer in order.</li><li>Sketch it from your textbook.</li><li>Answer three manual questions.</li></ul><p><b>Open your textbook:</b> p. 98 (Fig. 6-6) and pp. 126-129 (Fig. 7.3).</p></section>', items: [
+  I('c1', 'How many fatty acids does a phospholipid have?', ['two', 'three', 'one'], 0, M.two, 'One fewer than the fat you built.'),
+  I('c2', 'What is joined to the third hydroxyl group of glycerol in a phospholipid?', ['a phosphate group', 'a third fatty acid', 'a sugar'], 0, M.third, 'It is in the name.'),
+  I('c3', 'In water, phospholipids form…', ['a bilayer', 'a long chain', 'a single drop'], 0, M.bilayer, 'Bi- means two.')] },
+ { name: 'Put it in order', build: { title: 'From outside the cell to inside', prompt: 'Tap the structures in order. Start <mark>outside</mark> the cell.', show: [2, 0, 4, 1, 3],
+   tiles: [{ id: 'out', label: 'extracellular side' }, { id: 'h1', label: 'hydrophilic heads (first row)' }, { id: 't', label: 'hydrophobic tails' }, { id: 'h2', label: 'hydrophilic heads (second row)' }, { id: 'in', label: 'cytoplasmic side' }],
+   wrong: 'Not that one yet. Heads face the water. Tails hide from it.', done: '<ol class="stack"><li>extracellular side</li><li>hydrophilic heads (first row)</li><li>hydrophobic tails</li><li>hydrophilic heads (second row)</li><li>cytoplasmic side</li></ol>' + quote(M.bilayer) } },
+ { name: 'Sketch the bilayer', side: card('The membrane', [M.collage, M.fabric]), doneMsg: 'Your sketch is saved. Put it in your lab manual too, p. 5-4.', seq: [
+  { id: 's1', type: 'draw', lens: 'textbook', lead: 'Make your sketch', quote: M.sketchm, list: [['t1', 'hydrophilic heads'], ['t2', 'hydrophobic tails'], ['t3', 'integral proteins'], ['t4', 'extracellular side'], ['t5', 'cytoplasmic side']] }] },
+ { name: 'Questions 2 to 4', side: card('Read this again', [M.plessential, M.third]), doneMsg: 'Copy your answers into your lab manual, p. 5-4.', seq: [
+  { id: 'q2', type: 'pick', lead: 'Question 2', q: 'Which specific structure of a phospholipid forms the hydrophilic region?', opts: ['the hydrocarbon tails', 'the phosphate group (and its attachments)'], a: 1, quote: M.heads, hint: 'It has a negative electrical charge.' },
+  { id: 'q3', type: 'pick', lead: 'Question 3', q: 'What specific structure forms the hydrophobic region?', opts: ['the hydrocarbon tails', 'the phosphate group (and its attachments)'], a: 0, quote: M.heads, hint: 'It is made of the two fatty acids.' },
+  { id: 'q4', type: 'text', lead: 'Question 4', label: 'Describe why phospholipids are an example of amphipathic molecules.', ph: 'They are amphipathic because…', hints: ['Look at your answers to questions 2 and 3.'], key: quote(M.amphi) }] },
+ { name: 'What gets through?', items: [
+  I('g1', 'Oxygen and carbon dioxide…', ['pass freely', 'cannot pass', 'pass only with energy'], 0, M.gases, 'They are small gases.'),
+  I('g2', 'Larger polar molecules, like sugars…', ['cannot pass freely', 'pass freely', 'dissolve the membrane'], 0, M.gases, 'Large and polar: two problems.'),
+  I('g3', 'Water is polar. It can still pass because it is…', ['small enough to pass through gaps in the bilayer', 'hydrophobic', 'pushed by the cell'], 0, M.gaps, 'Think about its size.'),
+  I('g4', '“Selectively permeable” means the membrane lets … pass.', ['some substances but not others', 'every substance', 'no substances'], 0, M.perm, 'Selective: it selects.')] },
+ { name: 'Say it from memory', kind: 'retrieve', intro: 'No looking back. Misses come around once more.', items: [
+  I('r1', 'Which end of a phospholipid faces the water?', ['the hydrophilic head', 'the hydrophobic tails', 'neither'], 0, M.bilayer, 'Philic = likes.'),
+  I('r2', 'What fills the middle of the bilayer?', ['hydrophobic tails', 'hydrophilic heads', 'water'], 0, M.bilayer, 'They stay away from water.'),
+  I('r3', 'What determines most of the membrane’s specific function?', ['proteins', 'fats', 'sugars'], 0, M.fabric, 'You drew them through the bilayer.'),
+  I('r4', 'Amphipathic means a molecule has…', ['a hydrophilic region and a hydrophobic region', 'two phosphate groups', 'no charge anywhere'], 0, M.amphi, 'Amphi- means both.')] },
+ { name: 'Look back', back: true, end: '<div class="links"><a href="../prelab/cellmembraneDITKI.html">Want more? Draw the membrane from memory</a></div>' }
+] });
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>

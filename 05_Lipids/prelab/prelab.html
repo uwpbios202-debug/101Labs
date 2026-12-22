@@ -4,53 +4,46 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Read First</title>
-<link rel="stylesheet" href="/101Labs/shared/question-page.css">
-<link rel="stylesheet" href="/101Labs/shared/coming-soon.css">
-<link rel="stylesheet" href="/101Labs/shared/lab-hub.css">
-<link rel="stylesheet" href="/101Labs/shared/hub-steps.css?v=1">
-<link rel="stylesheet" href="/101Labs/05_Lipids/lab5.css?v=1">
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab5.readFirst.v1"></script>
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
+<link rel="stylesheet" href="../bench5.css?v=1">
 </head>
-<body class="l5 l5-hub l5-pre">
+<body class="b5 b5-pre">
 <main>
+<div class="top">
 <h1>Read First</h1>
-<p class="from">From the lab manual, Exercise 5. Keep your manual open.</p>
-<div class="cards">
-<section class="card">
-<h2>Pre-Lab Assignment for Exercise #5 <small>page 4-15</small></h2>
-<p>Define each of the following terms.</p>
-<ul><li>Selectively permeable membrane</li><li>Active Transport</li><li>Passive Transport</li><li>Diffusion</li><li>Osmosis</li><li>Dialysis</li><li>Hypertonic solution</li><li>Hypotonic solution</li><li>Isotonic solution</li><li>Plasmolysis</li><li>Turgor pressure</li></ul>
-</section>
-<section class="card">
-<h2>Help with the terms</h2>
-<ul><li><a href="diffusion.html">Diffusion video and quiz</a></li><li><a href="osmosis.html">Osmosis video and quiz</a></li><li><a href="dialysis.html">Dialysis</a></li><li><a href="comparison.html">Compare the transport terms</a></li><li><a href="cellmembraneVideoQuiz.html">Cell membrane video and quiz</a></li><li><a href="cellmembraneDITKI.html">Draw the bilayer</a></li></ul>
-</section>
-<section class="card">
-<h2>Lipids: know these first <small>page 5-1</small></h2>
-<p>Lipids are a heterogeneous group of hydrophobic (mix poorly, if at all, with water) molecules.</p>
-<p>The subunits of fats are glycerol (an alcohol) and three fatty acids (which can be the same or different kinds).</p>
-<p>If the hydrocarbon chain lacks any double bonds between the carbon atoms, it is saturated with hydrogen (as many hydrogens as possible are bonded to the carbon skeleton).</p>
-</section>
-<section class="card">
-<h2>Membranes <small>page 5-4</small></h2>
-<p>In the presence of water, phospholipid molecules form a bilayer, with their hydrophilic ends facing outward toward the surrounding water and their hydrophobic tails filling the middle of the bilayer.</p>
-<p>Plasma (cell) membranes are selectively permeable since they allow some but not other substances to pass through.</p>
-</section>
-<section class="card">
-<h2>Textbook pages for this lab</h2>
-<ul><li><b>Lipids:</b> pp. 72-75</li><li><b>Phospholipids and membranes:</b> p. 74-75, 98, 126-129</li><li><b>Water balance of cells:</b> pp. 134-135</li></ul>
-</section>
-<section class="card">
-<h2>More for this lab</h2>
-<ul>
-<li><a href="../LipiLingo.html">LipiLingo: practice 5 words</a></li>
-<li><a data-soon="retrieval.html">Retrieval &amp; Regulate</a></li>
-</ul>
-</section>
+<p class="kick">Lipids, Membranes, and Transport · Lab manual p. 4-15, 5-1, 5-4</p>
+<details id="stepsMenu"><summary>All steps</summary><div id="stepsList"></div></details>
 </div>
-<footer class="end"><a href="../index.html">← Lab 5 goals</a><a href="../during_lab/in-lab.html">Next: In-Lab →</a></footer>
+<div class="prog"><div class="lab"><span id="stepName"></span><span id="stepNum"></span></div><div class="bar"><i id="barFill"></i></div></div>
+<div id="stage"></div>
+<div class="nextrow"><button id="back" type="button">Back</button><button id="next" type="button" class="go">Next</button></div>
 </main>
-<script src="/101Labs/shared/hub-steps.js?v=1"></script>
+<script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
+<script src="../manual5.js?v=1"></script>
+<script src="../bench5.js?v=1"></script>
+<script>
+(function () {
+'use strict';
+var I = Mastery.I, quote = Mastery.quote, M = M5;
+function card(t, qs) { return '<section class="card"><h2>' + t + '</h2>' + qs.map(quote).join('') + '</section>'; }
+Bench5.init({ key: 'lab5.readFirst.v1', noClock: true, next: 'cellmembraneVideoQuiz.html', look: { label: 'Which term do I need to look at again?', ph: 'I will go back to…' }, steps: [
+ { name: 'Lipids', intro: 'Guess first. Nothing is graded. Say how sure you are.', side: card('Lipids', [M.common, M.jobs]), items: [
+  I('l1', 'Lipids mix with water…', ['poorly, if at all', 'very well', 'only when it is cold'], 0, M.lipids, 'The word for this is hydrophobic.'),
+  I('l2', 'What are the subunits of a fat?', ['glycerol and three fatty acids', 'glucose and fructose', 'amino acids'], 0, M.subunits, 'You will build one in lab.'),
+  I('l3', 'A chain with no double bonds between its carbons is…', ['saturated with hydrogen', 'unsaturated', 'a sugar'], 0, M.sat, 'It holds as many hydrogens as possible.'),
+  I('l4', 'A chain with one or more double bonds has…', ['fewer hydrogens', 'more hydrogens', 'no carbon'], 0, M.unsat, 'It is called unsaturated.')] },
+ { name: 'Membranes', side: card('Phospholipids', [M.two, M.heads]), items: [
+  I('m1', 'In water, where do the hydrophobic tails go?', ['to the middle of the bilayer', 'out toward the water', 'they break off'], 0, M.bilayer, 'They stay away from water.'),
+  I('m2', 'A membrane that lets some substances through, but not others, is…', ['selectively permeable', 'saturated', 'isotonic'], 0, M.perm, 'It selects.')] },
+ { name: 'Your 11 terms', doneMsg: 'This is the Pre-Lab Assignment for Exercise 5 (p. 4-15). Copy it into your lab manual.', seq: [
+  { id: 'd1', type: 'grid', lead: 'Define each term in your own words', more: 'Write first. Then open the check under the box.', ph: 'In my words…', look: '', boxes: [['t1', 'Selectively permeable membrane', M.perm], ['t2', 'Active Transport', M.active], ['t3', 'Passive Transport', M.passive], ['t4', 'Diffusion', M.kinetic], ['t5', 'Osmosis', M.osmosis], ['t6', 'Dialysis', M.dialysis]] },
+  { id: 'd2', type: 'grid', lead: 'Now these five', more: 'The manual asks for these but does not define them. Look them up, then write.', ph: 'In my words…', look: 'Textbook pp. 134-135, or the <a href="osmosis.html">Osmosis video</a>.', boxes: [['t7', 'Hypertonic solution', ''], ['t8', 'Hypotonic solution', ''], ['t9', 'Isotonic solution', ''], ['t10', 'Plasmolysis', ''], ['t11', 'Turgor pressure', '']] }] },
+ { name: 'Look back', back: true, end: '<p class="q">Textbook pages for this lab</p><ul><li><b>Lipids:</b> pp. 72-75</li><li><b>Phospholipids and membranes:</b> pp. 74-75, 98, 126-129</li><li><b>Water balance of cells:</b> pp. 134-135</li></ul><div class="links"><a href="../LipiLingo.html">LipiLingo: practice 5 words</a><a href="cellmembraneDITKI.html">Draw the membrane from memory</a></div>' }
+] });
+})();
+</script>
 <script src="/101Labs/shared/bios-nav.js"></script>
-<script src="/101Labs/04_Proteins/fill.js?v=1"></script>
 </body>
 </html>

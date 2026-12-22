@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Build a Fat</title>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab5.fat.v1"></script>
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
+<link rel="stylesheet" href="../bench5.css?v=1">
+</head>
+<body class="b5 b5-in">
+<main>
+<div class="top">
+<h1>Build a Fat</h1>
+<p class="kick">Lipids · Lab manual p. 5-1, 5-2</p>
+<details id="stepsMenu"><summary>All steps</summary><div id="stepsList"></div></details>
+</div>
+<div class="prog"><div class="lab"><span id="stepName"></span><span id="stepNum"></span></div><div class="bar"><i id="barFill"></i></div></div>
+<div id="stage"></div>
+<div class="nextrow"><button id="back" type="button">Back</button><button id="next" type="button" class="go">Next</button></div>
+</main>
+<script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
+<script src="../manual5.js?v=1"></script>
+<script src="../bench5.js?v=1"></script>
+<script>
+(function () {
+'use strict';
+var I = Mastery.I, quote = Mastery.quote, M = M5;
+function card(t, qs) { return '<section class="card"><h2>' + t + '</h2>' + qs.map(quote).join('') + '</section>'; }
+// Correct structures (every carbon has four bonds). c = carbons, d = which bonds between carbons are double (1 = between C1 and C2)
+function acid(c, d, name) {
+ var s = '', x = [], y = [], i, up; function L(a, b, e, f) { s += '<line x1="' + a + '" y1="' + b + '" x2="' + e + '" y2="' + f + '"/>'; }
+ function T(t, a, b, k) { s += '<text x="' + a + '" y="' + (b + 6) + '" fill="' + (k || '#000') + '">' + t + '</text>'; }
+ for (i = 0; i < c; i++) { x.push(92 + i * 54); y.push(i % 2 ? 50 : 76); }
+ for (i = 0; i < c - 1; i++) { var dx = x[i + 1] - x[i], dy = y[i + 1] - y[i], q = Math.hypot(dx, dy), ux = dx / q, uy = dy / q, a = 12, dbl = d.indexOf(i + 1) > -1;
+  (dbl ? [-3, 3] : [0]).forEach(function (o) { L(x[i] + ux * a - uy * o, y[i] + uy * a + ux * o, x[i + 1] - ux * a - uy * o, y[i + 1] - uy * a + ux * o); }); }
+ L(x[0] - 3, y[0] + 12, x[0] - 3, y[0] + 28); L(x[0] + 3, y[0] + 12, x[0] + 3, y[0] + 28); T('O', x[0], y[0] + 40, '#1358a8');
+ L(x[0] - 12, y[0] - 6, x[0] - 34, y[0] - 17); T('O', x[0] - 46, y[0] - 23, '#1358a8'); L(x[0] - 58, y[0] - 23, x[0] - 68, y[0] - 23); T('H', x[0] - 78, y[0] - 23);
+ for (i = 0; i < c; i++) { T('C', x[i], y[i]); if (!i) continue;
+  var n = 4 - 1 - (i < c - 1 ? 1 : 0) - (d.indexOf(i) > -1 ? 1 : 0) - (d.indexOf(i + 1) > -1 ? 1 : 0), v = i % 2 ? -1 : 1;
+  var P = i === c - 1 ? [[v < 0 ? -10 : -10, 28 * v], [18, 24 * v], [30, 0]].slice(3 - n) : n === 2 ? [[-12, 28 * v], [12, 28 * v]] : n === 1 ? [[0, 28 * v]] : [];
+  P.forEach(function (h) { var m = Math.hypot(h[0], h[1]); L(x[i] + h[0] / m * 11, y[i] + h[1] / m * 11, x[i] + h[0] * (1 - 9 / m), y[i] + h[1] * (1 - 9 / m)); T('H', x[i] + h[0], y[i] + h[1]); }); }
+ return '<div><p>' + name + '</p><svg viewBox="0 0 410 126" role="img" aria-label="' + name + ', ' + c + ' carbons, ' + (d.length ? d.length + ' double bond' + (d.length > 1 ? 's' : '') : 'no double bonds') + ' in the chain"><g stroke="#000" stroke-width="2" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle">' + s.replace(/<text /g, '<text stroke="none" ') + '</g></svg></div>';
+}
+var ACIDS = '<section class="card fig"><h2>The three fatty acids</h2><div class="fas">' + acid(6, [], 'a) saturated f.a.') + acid(4, [3], 'b) unsaturated f.a.') + acid(6, [2, 5], 'c) polyunsaturated f.a.') + '</div></section>';
+var KIT = '<section class="card"><h2>Your model pieces</h2><div class="tbl"><table><tr><th>Atom</th><th>Electrons</th><th>Color</th></tr><tr><td>Carbon (C)</td><td>tetrahedral electrons</td><td>black</td></tr><tr><td>Oxygen (O)</td><td>double electrons</td><td>blue</td></tr><tr><td>Hydrogen (H)</td><td>single electron</td><td>white</td></tr></table></div><p class="tiny">Lab manual p. 3-1. An electron bond is a white plastic tube.</p></section>';
+Bench5.init({ key: 'lab5.fat.v1', next: 'Adipose.html', look: { label: 'One thing I will remember about my models', ph: 'When I built the fat, I noticed…' }, steps: [
+ { name: 'Warm up', intro: 'Three quick guesses. Nothing is graded. Say how sure you are first.', side: '<section class="card"><h2>What you will do</h2><ul><li>Build one glycerol.</li><li>Build three fatty acids.</li><li>Join them into one fat.</li></ul><p><b>Bring to your bench:</b> a pan of model pieces, pencil, lab manual.</p></section>', items: [
+  I('c1', 'Lipids mix with water…', ['poorly, if at all', 'very well', 'only when it is cold'], 0, M.lipids, 'Think of oil on water.'),
+  I('c2', 'Which pieces make one fat?', ['glycerol and three fatty acids', 'three glycerols and one fatty acid', 'two amino acids'], 0, M.subunits, 'Fats are also called triglycerides. Listen to the word.'),
+  I('c3', 'Why are lipids not true polymers?', ['they are built from two kinds of smaller molecules', 'they are too small', 'they have no carbon'], 0, M.notpoly, 'Count the kinds of pieces you will build.')] },
+ { name: 'Build glycerol', side: KIT, doneMsg: 'Keep your glycerol. You need it again in step 5.', seq: [
+  { id: 'g1', type: 'act', lead: 'Get your pieces', quotes: [M.pan], btn: 'Got them' },
+  { id: 'g2', type: 'act', lead: 'Build one glycerol', quotes: [M.glycerol], btn: 'It is built' },
+  { id: 'g3', type: 'num', lead: 'Count on your model', label: 'How many hydroxyl groups are present in one molecule of glycerol?', unit: 'hydroxyl groups', check: function (v) { return v === 3 ? '' : 'Count the –OH groups on your model again. Each fatty acid needs one to hold on to.'; } }] },
+ { name: 'Build 3 fatty acids', side: ACIDS, doneMsg: 'Three fatty acids are built. Keep them for step 5.', seq: [
+  { id: 'a1', type: 'act', lead: 'Read this first', quotes: [M.differ, M.three], btn: 'Ready' },
+  { id: 'a2', type: 'act', lead: 'Build a) the saturated one', quotes: [M.sat], btn: 'It is built' },
+  { id: 'a3', type: 'act', lead: 'Build b) the unsaturated one', quotes: [M.unsat], btn: 'It is built' },
+  { id: 'a4', type: 'act', lead: 'Build c) the polyunsaturated one', more: 'Poly- means many. Count its double bonds.', btn: 'It is built' }] },
+ { name: 'Look at your models', side: ACIDS, doneMsg: 'Copy your answers into your lab manual, p. 5-2.', seq: [
+  { id: 'q1', type: 'ask', lead: 'Question 1', q: 'How many oxygen molecules are present in the hydrocarbon chain of a fatty acid? (Do not count the carboxyl group.)', opts: ['0', '1', '2'], hints: ['Cover the carboxyl group with your hand. What is left?'] },
+  { id: 'q2', type: 'ask', lead: 'Question 2', q: 'The C–H covalent bonds in the hydrocarbon chain are relatively…', opts: ['polar', 'nonpolar'], hints: ['Are the electrons shared equally or not equally?', 'Textbook p. 73.'] },
+  { id: 'q3', type: 'ask', lead: 'Question 3', q: 'Fatty acids have … oxygen atoms compared to a monosaccharide.', opts: ['more', 'fewer'], hints: ['Think back to your glucose model in Lab 3. Count the oxygens.'] },
+  { id: 'q4', type: 'pick', lead: 'Question 4', q: 'What functional group is found in both amino acids AND fatty acids?', opts: ['hydroxyl', 'carboxyl', 'phosphate'], a: 1, quote: M.amino, quote2: M.differ, hint: 'It is written – COOH.' },
+  { id: 'q5', type: 'pick', lead: 'Question 5', q: 'What element is found in amino acids, but is NOT found in fatty acids?', opts: ['carbon', 'oxygen', 'nitrogen'], a: 2, quote: M.nitrogen, hint: 'It was the red atom in your Lab 4 models.' },
+  { id: 'q6', type: 'pick', lead: 'Question 6', q: 'Fatty acids with their long hydrocarbon chains are…', opts: ['hydrophobic', 'hydrophilic'], a: 0, quote: M.lipids, hint: 'One word means it mixes poorly with water.' },
+  { id: 'q6b', type: 'text', lead: 'Explain what this means', label: 'Hydrophobic means…', ph: 'It means…', hints: [M.lipids] },
+  { id: 'q7', type: 'text', lead: 'Question 7', label: 'Differentiate between saturated fatty acids and unsaturated fatty acids. Include what they are saturated with, and whether they are liquid or solid at room temperature.', ph: 'Saturated: … Unsaturated: …', hints: [M.sat, M.unsat, 'Liquid or solid: textbook p. 73, Figure 5.10.'] }] },
+ { name: 'Join them into a fat', side: '<section class="card"><h2>Dehydration, then hydrolysis</h2>' + quote(M.dehyd) + quote(M.hydro) + '</section>', doneMsg: 'Copy your equations into your lab manual, p. 5-2.', seq: [
+  { id: 'j1', type: 'act', lead: 'Join the three fatty acids to glycerol', quotes: [M.ester], btn: 'They are joined' },
+  { id: 'j2', type: 'act', lead: 'Show your instructor', quotes: [M.checkfat], btn: 'It was checked' },
+  { id: 'j3', type: 'num', lead: 'Count the water', label: 'How many water molecules are formed when one fat molecule is produced?', unit: 'water molecules', check: function (v) { return v === 3 ? '' : 'Look at the –H and –OH pieces you took off. Each new ester linkage lets go of one water.'; } },
+  { id: 'j4', type: 'text', line: true, lead: 'Write the word equation', label: '3 Fatty acids + Glycerol →', ph: '… + …', hints: [M.dehyd, 'You counted the water already.'] },
+  { id: 'j5', type: 'ask', lead: 'Compare with starch', q: 'A fat contains … oxygen atoms compared to a carbohydrate like starch.', opts: ['more', 'fewer'], hints: ['Most of your fat model is hydrocarbon chain.'] },
+  { id: 'j6', type: 'ask', lead: 'Polar or nonpolar?', q: 'A fat is considered to be…', opts: ['polar', 'nonpolar'], hints: [M.lipids] },
+  { id: 'j7', type: 'text', line: true, lead: 'Now the other way', label: 'Write a word equation for the hydrolysis of a fat.', ph: '… + … → …', hints: [M.hydro, M.lipase] }] },
+ { name: 'Say it from memory', kind: 'retrieve', intro: 'No looking back. Misses come around once more.', items: [
+  I('r1', 'A saturated fatty acid has … between the carbons of its chain.', ['no double bonds', 'one double bond', 'many double bonds'], 0, M.sat, 'It holds as many hydrogens as possible.'),
+  I('r2', 'An unsaturated fatty acid has … hydrogens than a saturated one.', ['fewer', 'more', 'the same number of'], 0, M.unsat, 'A double bond uses up a place where a hydrogen could be.'),
+  I('r3', 'An ester linkage forms between…', ['a hydroxyl group and a carboxyl group', 'two amino groups', 'two phosphate groups'], 0, M.ester, 'One is on glycerol. The other is on the fatty acid.'),
+  I('r4', 'In a dehydration reaction, water is…', ['lost', 'added', 'not involved'], 0, M.dehyd, 'Listen to the start of the word: de-.'),
+  I('r5', 'In hydrolysis, bonds are broken by adding…', ['water', 'salt', 'oxygen'], 0, M.hydro, 'Hydro-.')] },
+ { name: 'Look back', back: true }
+] });
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>

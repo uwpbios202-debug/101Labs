@@ -84,6 +84,26 @@
     'lab5.stepsDone': 'Lab 5 step checkmarks',
     'lab5.ditki.v1': 'DITKI: cell membrane drawing notes',
     'lab5.adipose.v1': 'Adipose Tissue',
+    'lab5.readFirst.v1': 'Lab 5 Read First',
+    'lab5.membraneVideo.v1': 'Cell Membrane video questions',
+    'lab5.diffusionVideo.v1': 'Diffusion video questions',
+    'lab5.osmosisVideo.v1': 'Osmosis video questions',
+    'lab5.boundariesVideo.v1': 'Cell Boundaries video questions',
+    'lab5.solutionsVideo.v1': 'Solutions video questions',
+    'lab5.diffusion2Video.v1': 'Diffusion and Osmosis video, more questions',
+    'lab5.dialysis.v1': 'Osmosis and Dialysis',
+    'lab5.comparison.v1': 'Diffusion, Osmosis or Dialysis',
+    'lab5.cells.v1': 'Start the Cells',
+    'lab5.fat.v1': 'Build a Fat',
+    'lab5.membrane.v1': 'Lipid Bilayer',
+    'lab5.egg.v1': 'Egg',
+    'lab5.dye.v1': 'Purple Dye',
+    'lab5.starch.v1': 'Starch Bags',
+    'lab5.potato.v1': 'Potato',
+    'lab5.onion.v1': 'Red Onion',
+    'lab5.cellsEnd.v1': 'Finish the Cells',
+    'lab5.waterBalance.v1': 'Water Balance',
+    'lab5.questions.v1': 'Lab 5 Questions',
     'lab4.peptide.v1': 'Monomer to Dimer',
     'photosynthesis_ch6_goals_tracker': 'Lab 6 checkmarks',
     'mitosis_ch8_tracker': 'Lab 7 checkmarks',
@@ -100,6 +120,7 @@
   var OLD = /^(lab[12]\.)?completed_/;                          // ticks of the first Lab pages: put away with the rest, not sent
   // Which tab or step is open is not work. On these pages a 0 at the top is not work either.
   var SKIP = { 'bios101.scienceTerms.v1': ['tab'], 'bios101.fieldDiameter.v1': ['shown'], 'bios101.scienceDetective.v1': ['at', 'pos'], 'lab2.cellDetective.v1': ['c'], 'lab2.introVideo.v1': ['t'], 'lab1.oilVideo.v1': ['t'],
+    'lab5.membraneVideo.v1': ['t'], 'lab5.diffusionVideo.v1': ['t'], 'lab5.osmosisVideo.v1': ['t'], 'lab5.boundariesVideo.v1': ['t'], 'lab5.solutionsVideo.v1': ['t'], 'lab5.diffusion2Video.v1': ['t'],
     'bios101.case-astrology.v1': ['at', 'view'], 'bios101.case-emily.v1': ['at', 'view'], 'bios101.case-crystals.v1': ['at', 'view'] };
   var BOXES = /^(lab1\.runSheet|bios101\.fieldDiameter\.v1|[a-z]+_(ch\d+_|lab_)(goals_)?tracker(_v2)?)$/;   // false = a box not checked
 
