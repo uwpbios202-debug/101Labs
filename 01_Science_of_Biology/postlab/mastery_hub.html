@@ -215,6 +215,7 @@ footer hr{margin:4px 0!important}
 .frac-line > input{flex:1 1 0;min-width:0;text-align:center}
 .frac{flex:1.4 1 0;min-width:0;display:flex;flex-direction:column;gap:4px}
 .frac span{display:block;border-top:3px solid #000}
+@media (max-width:600px){.frac-line.words{flex-wrap:wrap}.frac-line.words > input{flex:1 1 100%}}
 /* matching: the dropdown right beside its words (Stephen 12/22) */
 table.match{border-collapse:collapse;max-width:100%}
 table.match td{vertical-align:middle}
@@ -1006,22 +1007,27 @@ const FORMULAS = {
 
 const FRACTIONS = ["q43", "q49", "q50", "q51"];   // the calculations that divide
 
-// Saved as three boxes (_na times, _nt top, _nb bottom); _n holds them as one line, "4.5 × 40/400".
-function fractionEntry(q) {
+// A fraction set-up, for the word formula (end '_f') and for the numbers (end '_n').
+// Saved as three boxes (times, top, bottom: _fa _ft _fb or _na _nt _nb); _f / _n holds them as one line, "4.5 × 40/400".
+function fractionEntry(q, end) {
+    const words = end === '_f';
     const set = document.createElement('div');
     set.setAttribute('role', 'group');
-    set.setAttribute('aria-label', 'Numbers plugged in');
-    set.innerHTML = `<div class="frac-line"><input type="text" data-k="_na" aria-label="number in front (leave empty if there is none)">
-        <b aria-hidden="true">×</b><div class="frac"><input type="text" data-k="_nt" aria-label="top of the fraction" placeholder="top"><span></span><input type="text" data-k="_nb" aria-label="bottom of the fraction" placeholder="bottom"></div></div>`;
+    set.id = `work-${q.id}${end}`;
+    set.setAttribute('aria-label', words ? 'Word formula' : 'Numbers plugged in');
+    set.innerHTML = `<div class="frac-line${words ? ' words' : ''}"><input type="text" data-k="${end}a" aria-label="${words ? 'words' : 'number'} in front (leave empty if there is none)">
+        <b aria-hidden="true">×</b><div class="frac"><input type="text" data-k="${end}t" aria-label="top of the fraction" placeholder="top"><span></span><input type="text" data-k="${end}b" aria-label="bottom of the fraction" placeholder="bottom"></div></div>`;
+    // a formula typed on one line before there was a set-up stays visible
+    const old = !['a', 't', 'b'].some(k => userAnswers[q.id + end + k] !== undefined) && userAnswers[q.id + end];
     set.querySelectorAll('input').forEach(input => {
         input.autocomplete = 'off';
-        input.inputMode = 'decimal';
-        input.value = userAnswers[q.id + input.dataset.k] || '';
+        if (!words) input.inputMode = 'decimal';
+        input.value = userAnswers[q.id + input.dataset.k] || (input.dataset.k === end + 'a' && old) || '';
         input.addEventListener('keydown', e => { if (e.key === 'Enter') checkQuestion(q.id); });
         input.addEventListener('input', () => {
             saveAnswer(q.id + input.dataset.k, input.value);
-            const [a, t, b] = ['_na', '_nt', '_nb'].map(k => String(userAnswers[q.id + k] || '').trim());
-            saveAnswer(q.id + '_n', t && b ? (a ? `${a} × ` : '') + `${t}/${b}` : '');
+            const [a, t, b] = ['a', 't', 'b'].map(k => String(userAnswers[q.id + end + k] || '').trim());
+            saveAnswer(q.id + end, t && b ? (a ? `${a} × ` : '') + `${t}/${b}` : '');
         });
     });
     return set;
@@ -1053,8 +1059,9 @@ function calcLayout(q, card, inputContainer, btn) {
     };
     const divides = FRACTIONS.includes(q.id);
     row.classList.toggle('has-frac', divides);
-    step(1, 'Formula', written('_f'), `work-${q.id}_f`);
-    if (divides) step(2, 'Numbers plugged in', fractionEntry(q));
+    if (divides) step(1, 'Word formula', fractionEntry(q, '_f'));
+    else step(1, 'Word formula', written('_f'), `work-${q.id}_f`);
+    if (divides) step(2, 'Numbers plugged in', fractionEntry(q, '_n'));
     else step(2, 'Numbers plugged in', written('_n'), `work-${q.id}_n`);
     const hint = inputContainer.querySelector('small');
     const answer = inputContainer.firstChild, end = document.createElement('div');
@@ -1234,7 +1241,7 @@ function checkQuestion(id) {
 
     if (FORMULAS[id]) {
         const written = end => String(userAnswers[id + end] || '').trim();
-        if (!written('_f') || !written('_n')) { isCorrect = false; msg = "Write the formula and your numbers first (steps 1 and 2)."; }
+        if (!written('_f') || !written('_n')) { isCorrect = false; msg = "Write the word formula and your numbers first (steps 1 and 2)."; }
         else if (isCorrect) msg = `Correct! Compare your formula with: ${FORMULAS[id]}`;
     }
 
