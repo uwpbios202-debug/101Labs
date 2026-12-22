@@ -73,7 +73,7 @@
       h += '<h3 class="ins-h">Mastery</h3>';
       d.mastery.forEach(function (m) {
         h += '<div class="ins-row"><div>' + esc(act(m.activity)) + ' · ' + esc(lvl(m.level, m.activity)) + '</div><div>' + bar(pct(m.ok, 10), m.mastered ? '#27ae60' : '#016836') +
-          '<span style="font-size:.85em;color:#555">' + m.ok + ' of your last ' + m.n + ' correct · ' + m.days + ' day' + (m.days === 1 ? '' : 's') + '</span></div>' +
+          '<span style="font-size:.85em;color:#000">' + m.ok + ' of your last ' + m.n + ' correct · ' + m.days + ' day' + (m.days === 1 ? '' : 's') + '</span></div>' +
           '<div>' + (m.mastered ? '<span class="ins-pill ins-ok">Mastered</span>' : '<span class="ins-pill ins-wait">Not yet</span>') + '</div></div>';
       });
       h += '<p class="muted">Mastery = 8 of your last 10 correct, on at least 2 different days.</p>';
@@ -128,7 +128,7 @@
     if (!levels.length) h += '<p class="muted">No checks yet.</p>';
     levels.forEach(function (l) {
       h += '<div class="ins-row"><div>' + esc(act(l.activity)) + ' · ' + esc(lvl(l.level, l.activity)) + '</div><div>' + bar(pct(l.students_mastered, Math.max(1, l.students_started)), '#27ae60') +
-        '<span style="font-size:.85em;color:#555">' + l.students_mastered + ' of ' + l.students_started + ' started have mastered it · ' + pct(l.correct, l.attempts) + '% of ' + l.attempts + ' checks correct</span></div><div></div></div>';
+        '<span style="font-size:.85em;color:#000">' + l.students_mastered + ' of ' + l.students_started + ' started have mastered it · ' + pct(l.correct, l.attempts) + '% of ' + l.attempts + ' checks correct</span></div><div></div></div>';
     });
 
     // where the class is stuck
@@ -139,7 +139,7 @@
     h += '<h3 class="ins-h">Where the class is stuck</h3>';
     if (!tot) h += '<p class="muted">No misses on record yet.</p>';
     else {
-      list.forEach(function (x) { h += '<div class="ins-row"><div>' + esc(err(x.k)) + '</div><div>' + bar(pct(x.n, tot)) + '<span style="font-size:.85em;color:#555">' + pct(x.n, tot) + '% of misses · up to ' + x.s + ' student' + (x.s === 1 ? '' : 's') + '</span></div><div>' + x.n + '</div></div>'; });
+      list.forEach(function (x) { h += '<div class="ins-row"><div>' + esc(err(x.k)) + '</div><div>' + bar(pct(x.n, tot)) + '<span style="font-size:.85em;color:#000">' + pct(x.n, tot) + '% of misses · up to ' + x.s + ' student' + (x.s === 1 ? '' : 's') + '</span></div><div>' + x.n + '</div></div>'; });
       var top = list.find(function (x) { return TEACH_TIP[x.k]; });
       if (top) h += '<div class="ins-note"><strong>Spend two minutes of lab time on: ' + esc(err(top.k)) + '.</strong> ' + esc(TEACH_TIP[top.k]) + '</div>';
     }

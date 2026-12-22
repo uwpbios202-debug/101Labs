@@ -96,12 +96,12 @@
 
   /* ---------- the strips on a metric page ---------- */
   var CSS = ':host{all:initial;display:block;width:100%}*{box-sizing:border-box}' +
-    '.in{font:400 14px/1.35 Inter,"Segoe UI Variable Text","Segoe UI",-apple-system,Roboto,Arial,sans-serif;color:#1c2420;max-width:720px;margin:0 auto;padding:0 12px;-webkit-font-smoothing:antialiased}' +
+    '.in{font:400 14px/1.35 Inter,"Segoe UI Variable Text","Segoe UI",-apple-system,Roboto,Arial,sans-serif;color:#000;max-width:720px;margin:0 auto;padding:0 12px;-webkit-font-smoothing:antialiased}' +
     '.end{background:none;border-top:1px solid #e4e2da}.end .in{padding:4px 12px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:flex-end}.end p{margin-right:auto;font-size:13px}' +
     '.dark{border-color:rgba(255,255,255,.2)}.dark .in{max-width:1200px;padding:4px 20px;color:#fff}.dark p{font-size:15px}.dark a{color:#FFD100}.dark .go.go{background:#FFD100;color:#01311a}' +
     'p{margin:0}a,button{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:44px;font:inherit;font-weight:600;color:#016836;text-decoration:none}' +
     '.go{padding:0 14px;border:0;border-radius:8px;background:#016836;color:#fff;cursor:pointer;font-size:14px}' +
-    'a:focus-visible,button:focus-visible{outline:2px solid #C65C2D;outline-offset:2px}small{font-size:.8rem;color:#5f6b64;text-align:right}@media print{:host{display:none}}';
+    'a:focus-visible,button:focus-visible{outline:2px solid #C65C2D;outline-offset:2px}small{font-size:.8rem;color:#000;text-align:right}@media print{:host{display:none}}';
   function strip(cls) {
     var host = document.createElement('div'), r = host.attachShadow({ mode: 'open' });
     host.className = 'metric-path-strip';

@@ -268,7 +268,7 @@
     var bar = document.createElement('div');
     bar.className = 'bios101-account-bar';
     bar.setAttribute('role', 'status');
-    bar.style.cssText = 'font:14px Segoe UI,Arial,sans-serif;background:#EFECE2;color:#212721;padding:6px 12px;display:flex;gap:12px;align-items:center;justify-content:flex-end;flex-wrap:wrap;width:100%;box-sizing:border-box';
+    bar.style.cssText = 'font:14px Segoe UI,Arial,sans-serif;background:#EFECE2;color:#000;padding:6px 12px;display:flex;gap:12px;align-items:center;justify-content:flex-end;flex-wrap:wrap;width:100%;box-sizing:border-box';
     var label = document.createElement('span');
     barNote = document.createElement('span');
     barNote.style.color = '#7a5b00';

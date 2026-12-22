@@ -137,10 +137,10 @@
     var c2 = s.calibration, cal = '';
     if (c2.sure.n >= 3 && c2.unsure.n >= 3) {
       var a = Math.round(100 * c2.sure.ok / c2.sure.n), b = Math.round(100 * c2.unsure.ok / c2.unsure.n);
-      cal = '<div style="margin-top:6px;color:#555">When you said “sure” you were right ' + a + '% of the time (' + c2.sure.n + ' checks); when “not sure”, ' + b + '% (' + c2.unsure.n + ' checks).' +
+      cal = '<div style="margin-top:6px;color:#000">When you said “sure” you were right ' + a + '% of the time (' + c2.sure.n + ' checks); when “not sure”, ' + b + '% (' + c2.unsure.n + ' checks).' +
         (a < 70 ? ' <strong>Slow down on the ones you feel sure about:</strong> re-check the direction before you answer.' : '') + '</div>';
     } else if (c2.sure.n + c2.unsure.n >= 1) {
-      cal = '<div style="margin-top:6px;color:#555">Keep rating how sure you are: after a few more checks I will show how well your confidence matches your results.</div>';
+      cal = '<div style="margin-top:6px;color:#000">Keep rating how sure you are: after a few more checks I will show how well your confidence matches your results.</div>';
     }
     el.innerHTML = '<div style="margin-bottom:6px">' + dots + '</div><div>' + line + '</div>' + cal;
   }

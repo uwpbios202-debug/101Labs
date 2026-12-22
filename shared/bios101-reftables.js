@@ -54,7 +54,7 @@
     'padding:14px 16px 24px;max-width:640px;margin:0 auto;font-family:system-ui,sans-serif;color:#2c3e50}' +
     '#b101-rt h2{margin:0;font-size:18px}' +
     '#b101-rt h3{margin:16px 0 4px;font-size:16px;color:#016836}' +
-    '#b101-rt p{margin:0 0 6px;font-size:14px;color:#555}' +
+    '#b101-rt p{margin:0 0 6px;font-size:14px;color:#000}' +
     '#b101-rt .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;position:sticky;top:-14px;background:#fff;padding:8px 0;z-index:2;border-bottom:1px solid #eee}' +
     '#b101-rt .x{background:#eee;border:0;border-radius:8px;padding:10px 16px;font:600 16px system-ui;min-height:44px;cursor:pointer}' +
     '#b101-rt table{border-collapse:collapse;width:auto;min-width:min(100%,300px);max-width:100%;font-size:16px}' +
@@ -66,7 +66,7 @@
     '#b101-rt tr.memo td{background:#fff8dc;font-weight:600}' +
     '#b101-rt sup{font-size:12px}' +
     '#b101-rt .one1{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border:2px solid #c62828;border-radius:50%;background:#fff;color:#c62828;font-weight:800;line-height:1}' +
-    '#b101-rt .ex{margin-left:5px;font-size:13px;font-weight:400;color:#666}' +
+    '#b101-rt .ex{margin-left:5px;font-size:13px;font-weight:400;color:#000}' +
     '#b101-rt-hint{display:none;flex-basis:100%;margin:6px 0 0;padding:8px 10px;background:#fbfcfd;border:1px solid #d5dbe0;border-radius:8px;font-size:15px;color:#2c3e50}' +
     // mini train track: the conversion the student is filling in (yellow = top track, purple = bottom track)
     '#b101-rt .mt{display:inline-grid;margin:6px 0 4px;font-size:18px;font-weight:600}' +
