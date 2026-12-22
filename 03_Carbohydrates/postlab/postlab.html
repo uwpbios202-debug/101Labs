@@ -1297,13 +1297,19 @@
         const qCount = document.getElementById('qCount');
         let at = Math.min(Math.max(parseInt(saved.at, 10) || 0, 0), questions.length - 1);
 
+        const ANSWER_AT = [1, 3, 2, 4, 0, 2, 1, 4, 0, 3];   // 0 = A
+
         function showQuestion(index) {
             at = index; saved.at = index; persist();
             const q = questions[index];
             const st = saved.q[index] || {};
             let optionsHTML = '';
-            q.options.forEach((option, optIndex) => {
-                optionsHTML += `<button type="button" class="option" data-question="${index}" data-option="${optIndex}" aria-pressed="${st.pick === optIndex}">${String.fromCharCode(65 + optIndex)}) ${option}</button>`;
+            // The right answer's letter, so each of A to E is right twice. data-option stays the list position, so saved picks still match.
+            const order = q.options.map((o, i) => i).filter(i => i !== q.correct);
+            order.splice(ANSWER_AT[index], 0, q.correct);
+            order.forEach((optIndex, place) => {
+                const option = q.options[optIndex];
+                optionsHTML += `<button type="button" class="option" data-question="${index}" data-option="${optIndex}" aria-pressed="${st.pick === optIndex}">${String.fromCharCode(65 + place)}) ${option}</button>`;
             });
             questionsContainer.innerHTML = `
                 <div class="question">
@@ -1332,9 +1338,9 @@
             const explanation = document.getElementById(`explanation-${questionIndex}`);
             const correctIndex = questions[questionIndex].correct;
 
-            options.forEach((option, index) => {
+            options.forEach((option) => {
                 option.classList.remove('correct', 'incorrect');
-                if (index === correctIndex) {
+                if (Number(option.dataset.option) === correctIndex) {
                     option.classList.add('correct');
                 } else {
                     option.classList.add('incorrect');
