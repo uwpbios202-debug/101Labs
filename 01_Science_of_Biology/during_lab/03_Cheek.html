@@ -751,6 +751,18 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
                     </p>
                 </div>
 
+                <h3>Prokaryote and eukaryote</h3>
+                <div class="input-field one-line">
+                    <label for="anabaenaUM"><em>Anabaena</em> cell, from your earlier measurement (μm):</label>
+                    <input type="text" id="anabaenaUM" placeholder="μm">
+                </div>
+                <div class="input-field one-line">
+                    <label for="timesLarger">About how many times larger is the eukaryotic cell than the prokaryotic cell?</label>
+                    <input type="text" id="timesLarger" placeholder="times">
+                    <button class="check" id="checkTimes">Check</button>
+                </div>
+                <div id="timesFeedback" class="feedback-box" role="status"></div>
+
                 <div class="input-field">
                     <label for="biologicalSense">Does your result make biological sense for a eukaryotic epithelial
                         cell? Explain your reasoning:</label>
@@ -905,6 +917,10 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
 
             // Analysis
             document.getElementById('checkAnalysis').addEventListener('click', checkAnalysis);
+            fillAnabaena();
+            document.getElementById('proceedToAnalysis').addEventListener('click', fillAnabaena);
+            document.getElementById('checkTimes').addEventListener('click', checkTimes);
+            ['anabaenaUM', 'timesLarger', 'cellSizeUM'].forEach(id => document.getElementById(id).addEventListener('input', () => say('timesFeedback', '', '')));
             document.getElementById('proceedToWrapup').addEventListener('click', () => { unlockSection('wrap-up'); saveState(); });
 
             // the three numbers, hidden until asked for
@@ -1172,6 +1188,31 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
             document.getElementById('proceedToAnalysis').style.display = 'inline-block';
             updateProgress();
             saveState();
+        }
+
+        // Manual p. 1-26, question 8: cheek cell ÷ Anabaena cell, both from the student's own counts
+        function fillAnabaena() {
+            const box = document.getElementById('anabaenaUM');
+            if (box.value) return;
+            try {
+                const a = JSON.parse(localStorage.getItem('anabaenaSizingLab')).appState;
+                if (a.calculationCorrect && a.cellSizeUM > 0) box.value = +a.cellSizeUM.toFixed(3);
+            } catch (e) { /* no saved Anabaena size: the student types it */ }
+        }
+        function checkTimes() {
+            const small = readNumber(document.getElementById('anabaenaUM').value.trim());
+            const times = readNumber(document.getElementById('timesLarger').value.trim().replace(/\s*(times|x|×)$/i, ''));
+            const no = html => say('timesFeedback', 'incorrect', html);
+            if (!appState.calculationCorrect) return no('Check your cheek cell size in Step 3 first.');
+            if (!(small > 0)) return no('Type your <em>Anabaena</em> cell size in μm.');
+            if (!(times > 0)) return no('Type how many times larger.');
+            const right = appState.cellSizeUM / small;
+            // 10% leaves room for "about"; the nearest whole number is right too
+            if (Math.abs(times - right) > 0.1 * right && !(right >= 1 && times === Math.round(right)))
+                return no('<strong>Not yet.</strong> Divide the cheek cell size by the <em>Anabaena</em> cell size.');
+            say('timesFeedback', 'correct', right > 1
+                ? '<strong>✓ Right.</strong> Ask the instructor to check both sizes.'
+                : '<strong>✓ The division is right,</strong> but a cheek cell should be the larger one. Check both counts.');
         }
 
         function checkAnalysis() {
