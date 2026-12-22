@@ -435,6 +435,11 @@
         .frac input { width: 18ch; }
         #substitutionBox .frac input { width: 9ch; }
         .frac .bar { height: 2px; background: #000; }
+        /* a short answer: question, box and button on one line */
+        .input-field.one-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+        .input-field.one-line label, .input-field.one-line p, .input-field.one-line .help-text { margin: 0; }
+        .input-field.one-line input { width: 11ch !important; min-height: 44px; margin: 0 !important; }
+        .input-field.one-line button { min-height: 44px; margin: 0 !important; }
         /* one outlined box per question; the thick outline is the one to answer now, a dark number means filled in */
         .ask-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; }
         .ask-step { display: flex; flex-direction: column; min-width: 0; padding: 6px 8px 8px; border: 2px solid #6b8f7a; border-radius: 8px; background: #fff; }
@@ -643,11 +648,11 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
                 </div>
 
                 <h3>Field Diameter Measurement</h3>
-                <div class="input-field">
+                <div class="input-field one-line">
                     <label for="fieldDiameter">What is the field diameter at 40× magnification? (in mm)</label>
-                    <input type="number" id="fieldDiameter" step="0.01" min="0" placeholder="Enter measurement in mm">
-                    <p class="help-text">Type it from memory. It is one of your three numbers.</p>
+                    <input type="number" id="fieldDiameter" step="0.01" min="0" placeholder="mm">
                     <button type="button" class="check" id="openBig3" aria-haspopup="dialog">Practice my three numbers</button>
+                    <span class="help-text">Type it from memory.</span>
                 </div>
 
                 <h3>Cell Count Measurement</h3>
@@ -665,13 +670,13 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
                     <li>Multiply this number by two.</li>
                 </ol>
 
-                <div class="input-field">
+                <div class="input-field one-line">
                     <label for="halfCount">Cells counted in ½ of the diameter:</label>
                     <input type="number" id="halfCount" step="1" min="0" placeholder="Your count">
                     <p class="help-text">Leave this empty if you counted across the entire diameter.</p>
                 </div>
 
-                <div class="input-field">
+                <div class="input-field one-line">
                     <label for="cellCount">How many <em>Anabaena</em> cells fit across the entire diameter?</label>
                     <input type="number" id="cellCount" step="0.5" min="0" placeholder="Total number of cells">
                 </div>
@@ -723,13 +728,12 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
                         <div id="trackWork"></div>
                     </div>
 
-                    <div class="input-field">
+                    <div class="input-field one-line">
                         <label for="cellSizeUM">Cell size converted to micrometers (μm):</label>
                         <input type="text" id="cellSizeUM" placeholder="μm">
-                        <p class="help-text">Remember: 1 mm = 1000 μm</p>
+                        <button class="check" id="checkCalculation">Check My Calculation</button>
+                        <span class="help-text">Remember: 1 mm = 1000 μm</span>
                     </div>
-
-                    <button class="check" id="checkCalculation">Check My Calculation</button>
                     <div id="calculationFeedback" class="feedback-box"></div>
 
                     <button id="proceedToAnalysis" style="display: none;">Proceed to Analysis →</button>
