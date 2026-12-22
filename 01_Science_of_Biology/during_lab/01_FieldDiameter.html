@@ -583,6 +583,22 @@
         .fd-f1 .fd-btn, .fd-lpd-do .fd-btn, .fd-recall .fd-btn { width: auto; margin: 0 0 0 8px; min-height: 44px; }
         .fd-back { float: right; min-height: 44px; margin: 0 0 4px 8px; padding: 0 14px; border: 2px solid #016836; border-radius: 8px; background: #fff; color: #016836; font: 700 1rem 'Segoe UI', system-ui, sans-serif; cursor: pointer; }
         .fd-card.fd-done:not(.fd-open) > .fd-back { display: none; }
+        .fd-calc-title { margin: 0 0 6px; }
+        .fd-calc { padding: 6px 10px; border: 1px solid #c9d1d8; border-radius: 8px; background: #fff; }
+        .fd-calc-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 4px 0; }
+        .fd-calc-row > strong { min-width: 8.5em; }
+        .fd-calc-row select.fd-input { width: auto; margin: 0; min-height: 44px; }
+        .fd-calc-row input.fd-input { width: 110px; margin: 0; min-height: 44px; text-align: center; }
+        .fd-calc-row .fd-btn { width: auto; margin: 0 0 0 8px; }
+        .fd-pads { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 12px; margin: 6px 0; }
+        .fd-pad { margin: 0; text-align: center; }
+        .fd-pad figcaption { font-weight: 700; }
+        .fd-pad canvas { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; margin: 4px 0; border: 2px solid #016836; border-radius: 8px; background: #fff; touch-action: none; cursor: crosshair; }
+        .fd-pad button { min-height: 44px; padding: 0 18px; border: 2px solid #016836; border-radius: 8px; background: #fff; color: #016836; font: 700 1rem 'Segoe UI', system-ui, sans-serif; cursor: pointer; }
+        .fd-cu { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+        .fd-cu textarea.fd-input { flex: 1 1 auto; min-width: 0; width: auto; height: 44px; min-height: 44px; margin: 0; resize: vertical; overflow: hidden; }
+        .fd-cu .fd-btn { flex: none; width: auto; margin: 0; white-space: nowrap; }
+        @media (max-width: 500px) { .fd-cu { flex-wrap: wrap; } .fd-cu textarea.fd-input { flex-basis: 100%; } }
         details.fd-copy-box textarea { display: block; width: 100%; margin: 4px 0; font: inherit; font-size: 1rem; }
         /* Lens colors (Stephen 12/18: 4x red, 10x yellow, 40x blue) */
         .fd-red { background: #d32f2f; } .fd-yellow { background: #ffd100; } .fd-blue { background: #1e78d6; }
@@ -684,7 +700,7 @@
   }
 }
 </style>
-<script src="/101Labs/shared/bios101-sync.js" data-work="bios101.fieldDiameter.v1"></script>
+<script src="/101Labs/shared/bios101-sync.js" data-work="bios101.fieldDiameter.v1 lab1.hydraSketch.v1"></script>
 </head>
 
 <body>
@@ -1099,26 +1115,26 @@ Choose examples that are intuitive size references for general audiences (e.g., 
                                 Bottom slide. The label reads "<em>Hydra</em> wm. budding".
                                 In your own words, what does w.m. tell you about how this specimen was
                                 prepared?
-                                <br>
-                                <textarea class="fd-input" rows="1" style="margin-top: 0.5rem; width: 100%;" aria-label="Your answer: Hydra wm. budding"></textarea>
+                                <div class="fd-cu"><textarea class="fd-input" rows="1" data-cu="1" aria-label="Your answer: Hydra wm. budding"></textarea><button type="button" class="fd-btn" data-cu-check="1">Check Answer</button></div>
+                                <div id="fd-cu-1" class="fd-feedback-box" aria-live="polite"></div>
                             </li>
                             <li style="margin-bottom: 0.75rem;">
                                 Top slide. The label reads "<em>Hydra</em> c.s. and l.s.".
                                 What do c.s. and l.s. each stand for, and how are
                                 those sections different?
-                                <br>
-                                <textarea class="fd-input" rows="1" style="margin-top: 0.5rem; width: 100%;" aria-label="Your answer: Hydra c.s. and l.s."></textarea>
+                                <div class="fd-cu"><textarea class="fd-input" rows="1" data-cu="2" aria-label="Your answer: Hydra c.s. and l.s."></textarea><button type="button" class="fd-btn" data-cu-check="2">Check Answer</button></div>
+                                <div id="fd-cu-2" class="fd-feedback-box" aria-live="polite"></div>
                             </li>
                             <li>
                                 You went to the side table and picked up a slide that reads: "<em>Hydra</em> x.s.".
                                 Predict what you would expect to see when you first focus this slide at 4x magnification.
-                                <br>
-                                <textarea class="fd-input" rows="1" style="margin-top: 0.5rem; width: 100%;" aria-label="Your answer: Hydra x.s."></textarea>
+                                <div class="fd-cu"><textarea class="fd-input" rows="1" data-cu="3" aria-label="Your answer: Hydra x.s."></textarea><button type="button" class="fd-btn" data-cu-check="3">Check Answer</button></div>
+                                <div id="fd-cu-3" class="fd-feedback-box" aria-live="polite"></div>
                             </li>
                             <li>
-                                Your instructor asks you to retrieve a freshly prepared wet-mount slide of living <em>Anabaena</em>. Based on standard microscope slide abbreviations, which one would you expect to see?.
+                                Your instructor asks you to retrieve a freshly prepared wet-mount slide of living <em>Anabaena</em>. Based on standard microscope slide abbreviations, which one would you expect to see?
                                 <br>
-                                <textarea class="fd-input" rows="1" style="margin-top: 0.5rem; width: 100%;" aria-label="Your answer: living Anabaena wet-mount slide"></textarea>
+                                <div class="fd-cu"><textarea class="fd-input" rows="1" aria-label="Your answer: living Anabaena wet-mount slide"></textarea></div>
                             </li>
                         </ol>
 
@@ -1269,29 +1285,18 @@ Choose examples that are intuitive size references for general audiences (e.g., 
                         <p id="fd-objective-help" class="fd-muted">Choose the magnification that will allow this organism to be magnified as large as possible yet still be completely within the field-of-view.</p>
                     </li>
                     <li class="fd-step" style="display: block; margin-bottom: 1rem;">
-                        <div class="fd-form-row">
-                            <label for="fd-field"><strong>Field diameter at this objective:</strong></label>
-                            <input id="fd-field" class="fd-input" type="number" step="0.01" placeholder="mm">
+                        <p class="fd-calc-title"><strong>Calculate the <em>Hydra</em> length.</strong> First, from memory: the field diameter for your lens. Then count how many <em>Hydra</em> fit across it, using the length (not the width, and not the tentacles), for example 1.75.</p>
+                        <div class="fd-calc">
+                            <div class="fd-calc-row"><strong>Word formula:</strong> <span><em>Hydra</em> length =</span>
+                                <select id="fd-hw-top" class="fd-input" aria-label="Word formula: first term"><option value="">?</option><option value="count">number of Hydra across</option><option value="field">field diameter</option><option value="lens">lens magnification</option></select> <span>÷</span>
+                                <select id="fd-hw-bot" class="fd-input" aria-label="Word formula: second term"><option value="">?</option><option value="count">number of Hydra across</option><option value="field">field diameter</option><option value="lens">lens magnification</option></select></div>
+                            <div class="fd-calc-row"><strong>Plug in:</strong>
+                                <input id="fd-field" class="fd-input" type="number" step="0.01" placeholder="mm" aria-label="Field diameter at this lens, in mm"> <span>mm ÷</span>
+                                <input id="fd-count" class="fd-input" type="number" step="0.05" min="0" placeholder="how many" aria-label="How many Hydra fit across the field">
+                                <span>=</span> <input id="fd-hydra-length" class="fd-input" type="number" step="0.01" placeholder="mm" aria-label="Estimated Hydra length in mm"> <span>mm</span>
+                                <button class="fd-btn" onclick="calculateHydraLength()">Check my length</button></div>
                         </div>
-                        <p class="fd-muted">What is the diameter of the field-of-view for this lens? Type it from memory.</p>
                         <div id="fd-feedback-field-check" class="fd-feedback-box"></div>
-                    </li>
-                    <li class="fd-step" style="display: block; margin-bottom: 1rem;">
-                        <div class="fd-form-row">
-                            <label for="fd-count"><strong>How many <em>Hydra</em> fit across the field?</strong></label>
-                            <input id="fd-count" class="fd-input" type="number" step="0.05" min="0" placeholder="e.g. 1.75" aria-describedby="fd-count-help">
-                        </div>
-                        <p id="fd-count-help" class="fd-muted">Using the length (not the width), approximate how many <em>Hydra</em> will fit across the diameter of the field-of-view (e.g. 1.75). Do not include the tentacles in the length estimate.</p>
-                    </li>
-                    <li class="fd-step" style="display: block; margin-bottom: 1rem;">
-                        <div class="fd-form-row">
-                            <label for="fd-hydra-length"><strong>Estimated <em>Hydra</em> length:</strong></label>
-                            <input id="fd-hydra-length" class="fd-input" type="number" step="0.01" placeholder="mm" />
-                        </div>
-                        <div style="display: flex; gap: 0.5rem; align-items: center; margin-top: 1rem;">
-                            <button class="fd-btn" onclick="calculateHydraLength()">Check my length</button>
-                        </div>
-                        <p class="fd-muted">Divide the field diameter by the number of <em>Hydra</em> that you estimated. Express your answer as a decimal number.</p>
                         <div id="fd-feedback-hydra" class="fd-feedback-box"></div>
                     </li>
                 </ol>
@@ -1309,26 +1314,18 @@ Choose examples that are intuitive size references for general audiences (e.g., 
                 </div>
 
                 <h3>Sketching Exercise</h3>
-                <p>Sketch both the cross section (c.s.) and longitudinal section (l.s.) at
-                    4X:</p>
-
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin: 1.5rem 0;">
-                    <div style="text-align: center;">
-                        <h4 style="margin-bottom: 0.5rem;"><em>Hydra</em>, c.s. (4X lens)</h4>
-                        <div
-                            style="border: 2px solid var(--uwp-border); border-radius: var(--radius-std); min-height: 200px; background: white;">
-                            <p class="fd-muted" style="padding: 1rem;">Sketch the cross section view here in your lab
-                                notebook.</p>
-                        </div>
-                    </div>
-                    <div style="text-align: center;">
-                        <h4 style="margin-bottom: 0.5rem;"><em>Hydra</em>, l.s. (4X lens)</h4>
-                        <div
-                            style="border: 2px solid var(--uwp-border); border-radius: var(--radius-std); min-height: 200px; background: white;">
-                            <p class="fd-muted" style="padding: 1rem;">Sketch the longitudinal section view here in your
-                                lab notebook.</p>
-                        </div>
-                    </div>
+                <p>Sketch both the cross section (c.s.) and longitudinal section (l.s.) at 4X. Draw with your finger, a stylus or the mouse, and draw it in your lab notebook too.</p>
+                <div class="fd-pads">
+                    <figure class="fd-pad">
+                        <figcaption><em>Hydra</em>, c.s. (4X lens)</figcaption>
+                        <canvas data-sketch="cs" width="600" height="400" role="img" aria-label="Drawing space: Hydra cross section"></canvas>
+                        <div><button type="button" data-undo="cs">Undo</button> <button type="button" data-clear="cs">Clear</button></div>
+                    </figure>
+                    <figure class="fd-pad">
+                        <figcaption><em>Hydra</em>, l.s. (4X lens)</figcaption>
+                        <canvas data-sketch="ls" width="600" height="400" role="img" aria-label="Drawing space: Hydra longitudinal section"></canvas>
+                        <div><button type="button" data-undo="ls">Undo</button> <button type="button" data-clear="ls">Clear</button></div>
+                    </figure>
                 </div>
 
                 <div class="metacognition-prompt fd-reflect">
@@ -1459,7 +1456,7 @@ Choose examples that are intuitive size references for general audiences (e.g., 
 
             document.getElementById('fd-mem-hide').addEventListener('click', () => { fdMemHide(true); document.getElementById('fd-lens-4').focus(); });
             document.getElementById('fd-mem-show').addEventListener('click', () => fdMemHide(false));
-            ['fd-objective', 'fd-field', 'fd-count', 'fd-hydra-length'].forEach(id =>
+            ['fd-objective', 'fd-hw-top', 'fd-hw-bot', 'fd-field', 'fd-count', 'fd-hydra-length'].forEach(id =>
                 document.getElementById(id).addEventListener('input', fdHydraChanged));
 
             // Start over: two taps, so one slip does not clear the work
@@ -1472,7 +1469,7 @@ Choose examples that are intuitive size references for general audiences (e.g., 
                     return;
                 }
                 clearing = true;
-                try { localStorage.removeItem(FD_SAVE); } catch (e) { }
+                try { localStorage.removeItem(FD_SAVE); localStorage.removeItem('lab1.hydraSketch.v1'); } catch (e) { }
                 location.reload();
             });
 
@@ -1621,6 +1618,8 @@ Choose examples that are intuitive size references for general audiences (e.g., 
             fdHydraChanged();
 
             if (!lens) return fdSay(fb, 'error', 'Choose the objective lens you used.');
+            if (document.getElementById('fd-hw-top').value !== 'field' || document.getElementById('fd-hw-bot').value !== 'count')
+                return fdSay(fb, 'error', 'Check the word formula first: what do you divide, and by what?');
             if (isNaN(field)) return fdSay(fb, 'error', 'Type the field diameter for this lens.');
             if (field !== FD_BIG3[lens]) return fdSay(fb, 'error', `That is not the field diameter for the ${lens}X lens. Think back to your three numbers.`);
             if (isNaN(count) || count <= 0) return fdSay(fb, 'error', 'Type how many Hydra fit across the field.');
@@ -1664,7 +1663,7 @@ Choose examples that are intuitive size references for general audiences (e.g., 
         const fdNamed = () => { let n = 0; return fdFields().map(el => [el.id || 'box' + n++, el]); };
         // Saves from before 12/18 are a plain list in page order. Before that morning the Copilot box came just ahead of the formula boxes.
         function fdFromList(list) {
-            const names = fdNamed().map(x => x[0]), formula = /^(LPD|LPM|HPM)$/;
+            const names = fdNamed().map(x => x[0]).filter(n => !/^fd-hw-/.test(n)), formula = /^(LPD|LPM|HPM)$/;
             if (list.length !== names.length) return null;
             const at = names.indexOf('fd-f1-lpd'), here = list[at];
             if (formula.test(list[at + 3]) || (here && !formula.test(here))) {
@@ -1790,6 +1789,61 @@ Choose examples that are intuitive size references for general audiences (e.g., 
             this.textContent = 'Assignment Complete ✓';
         }
     </script>
+<script>
+// Sketch pads: finger, stylus or mouse. Kept as two small pictures under lab1.hydraSketch.v1 (copied to the account).
+(function () {
+    var KEY = 'lab1.hydraSketch.v1', saved = {};
+    try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { /* nothing saved */ }
+    document.querySelectorAll('canvas[data-sketch]').forEach(function (cv) {
+        var k = cv.dataset.sketch, ctx = cv.getContext('2d'), past = [], last = null;
+        function keep() { if (cv.dataset.drawn) saved[k] = cv.toDataURL('image/png'); else delete saved[k];
+            try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) { /* storage full or off */ } }
+        function show(src) { ctx.clearRect(0, 0, cv.width, cv.height); cv.dataset.drawn = src ? '1' : '';
+            if (src) { var img = new Image(); img.onload = function () { ctx.drawImage(img, 0, 0); }; img.src = src; } }
+        function at(e) { var r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; }
+        function line(a, b) { ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.strokeStyle = '#000'; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
+        cv.addEventListener('pointerdown', function (e) { e.preventDefault(); past.push(cv.dataset.drawn ? cv.toDataURL() : ''); if (past.length > 20) past.shift();
+            cv.setPointerCapture(e.pointerId); last = at(e); line(last, [last[0] + .1, last[1]]); cv.dataset.drawn = '1'; });
+        cv.addEventListener('pointermove', function (e) { if (!last) return; var p = at(e); line(last, p); last = p; });
+        ['pointerup', 'pointercancel'].forEach(function (n) { cv.addEventListener(n, function () { if (last) { last = null; keep(); } }); });
+        document.querySelector('[data-undo="' + k + '"]').addEventListener('click', function () { if (!past.length) return; var src = past.pop(); show(src);
+            if (src) saved[k] = src; else delete saved[k]; try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) { } });
+        document.querySelector('[data-clear="' + k + '"]').addEventListener('click', function () { if (!cv.dataset.drawn) return; past.push(cv.toDataURL()); show(''); keep(); });
+        show(saved[k] || '');
+    });
+})();
+</script>
+<script>
+// Check Your Understanding: the answer is judged on its key words, with the manual's meaning shown back.
+(function () {
+    var rules = {
+        1: function (t) {
+            if (/wet/.test(t) && !/not (a )?wet/.test(t)) return ['error', 'Not a wet mount. w.m. on a permanent slide means something else. Look at the list above.'];
+            if (/whole|entire|intact|(not|n.t) (been )?(section|slic|cut)|unsection|uncut/.test(t)) return ['success', '✓ Yes. w.m. = whole mount: the entire organism is mounted on the slide, not sectioned.'];
+            return ['error', 'Not yet. Was the Hydra cut, or mounted some other way?'];
+        },
+        2: function (t) {
+            var cs = /cross|transverse/.test(t), ls = /longitud|lengthwise/.test(t), how = /width|across|wide/.test(t) && /length|along|long ?ways|top to bottom/.test(t);
+            if (!cs || !ls) return ['error', 'Not yet. Name both: what c.s. stands for and what l.s. stands for.'];
+            if (!how) return ['warn', 'Both names are right. Now say how the cuts differ: which is taken across the width, and which along the length?'];
+            return ['success', '✓ Yes. c.s. = cross section, cut across the width. l.s. = longitudinal section, cut along the length.'];
+        },
+        3: function (t) {
+            if (/longitud/.test(t)) return ['error', 'Not yet. x.s. is another way to write c.s.'];
+            if (/cross|transverse|circ|round|ring/.test(t)) return ['success', '✓ Yes. x.s. = cross section: a slice across the width, so at 4X you expect a round outline.'];
+            return ['error', 'Not yet. What kind of section does x.s. mean, and what shape would that slice have?'];
+        }
+    };
+    document.querySelectorAll('[data-cu-check]').forEach(function (b) {
+        var n = b.dataset.cuCheck, box = document.querySelector('[data-cu="' + n + '"]');
+        b.addEventListener('click', function () {
+            var t = box.value.trim().toLowerCase(), r = t ? rules[n](t) : ['error', 'Type your answer first.'];
+            fdSay('fd-cu-' + n, r[0], r[1]);
+        });
+        box.addEventListener('input', function () { box.style.height = 'auto'; box.style.height = Math.max(44, box.scrollHeight + 2) + 'px'; fdSay('fd-cu-' + n, '', ''); });
+    });
+})();
+</script>
 <script src="/101Labs/shared/bios-nav.js"></script>
     <script>
         // Field of view drawing: 4X circle, 65 px per mm: 4 white widths and part of a 5th; one tap per manual sentence
