@@ -640,6 +640,22 @@ input[type="text"] { padding: 5px 9px; }
 @media (max-width: 359px) { tbody tr { grid-template-columns: 1fr; } }
 /* the answer does not run under its check mark; the "Mastered" badge does not move the check mark */
 input.valid, input.invalid { padding-right: 28px; }
+@media (max-width: 768px) {
+  /* phone: the compare table has its own labels, not the Cell Row Challenge ones */
+  .compare-table th:nth-child(n), .compare-table td:nth-child(n) { width: auto; white-space: normal; padding: 0; }
+  .compare-table td:nth-child(n)::before { content: none; }
+  .compare-table td.struct, .compare-table td.why { grid-column: 1 / -1; }
+  .compare-table td.why:empty { display: none; }
+  .compare-table td:nth-child(2)::before { content: "Animal cells?"; }
+  .compare-table td:nth-child(3)::before { content: "Plant cells?"; }
+  .compare-table .yn-btn { min-height: 44px; }
+}
+/* nothing to answer for this cell type: grey box, skipped */
+input[type="text"].na:disabled { background: #cfcdc9; border-color: #b5b3af; color: #000; text-align: center; }
+/* compare table: columns only as wide as what is in them, the hint gets the rest */
+.compare-table { table-layout: auto; min-width: 0; }
+.compare-table th:nth-child(-n+3), .compare-table td:nth-child(-n+3) { width: 1%; white-space: nowrap; padding-left: 10px; padding-right: 10px; }
+.compare-table th:first-child { width: 1%; }
 @media (min-width: 769px) {
   table { table-layout: fixed; }
   th:first-child { width: 21%; }
@@ -666,7 +682,7 @@ input.valid, input.invalid { padding-right: 28px; }
         <h1>Eukaryotic Cell Row Challenge</h1>
         
         <div class="controls-container">
-            <div class="score-display" id="score-display">Score: 0 / 45</div>
+            <div class="score-display" id="score-display">Score: 0 / 36</div>
             
             <div class="progress-container">
                 <div class="progress-bar">
@@ -709,6 +725,7 @@ input.valid, input.invalid { padding-right: 28px; }
                     <li><strong>Start each row</strong> by entering the "Cell Name" (a small spelling slip is okay).</li>
                     <li>Only the right cell name unlocks the rest of the row.</li>
                     <li>Fill in each cell from memory with short, precise answers.</li>
+                    <li>A grey <strong>N/A</strong> box has nothing to answer for that cell. It is skipped.</li>
                     <li>Toggle between <strong>One Word</strong> and <strong>Multiple Words</strong> answer modes.</li>
                     <li>Each correct answer in scored columns earns 1 point (Notes column is not scored).</li>
                     <li>Use "Save Progress" to save your work or "Reset All" to start over.</li>
@@ -769,8 +786,8 @@ input.valid, input.invalid { padding-right: 28px; }
                 <thead>
                     <tr>
                         <th scope="col">Cell structure / organelle</th>
-                        <th scope="col">Present in animal cells?</th>
-                        <th scope="col">Present in plant cells?</th>
+                        <th scope="col">Animal cells?</th>
+                        <th scope="col">Plant cells?</th>
                         <th scope="col">Hint</th>
                     </tr>
                 </thead>
@@ -865,10 +882,23 @@ input.valid, input.invalid { padding-right: 28px; }
             }
         ];
 
+        const SCORED = ["name", "domain", "organelle", "movement", "pigment"];
+        // "none" = this cell has no such structure or color, so there is nothing to answer
+        const isNA = (index, column) => (cellData[index][column] || [])[0] === "none";
+        const TOTAL = cellData.reduce((n, c, i) => n + SCORED.filter(k => !isNA(i, k)).length, 0);
+        function greyOut(input) {
+            input.value = "N/A";
+            input.disabled = true;
+            input.className = "na";
+            input.setAttribute("aria-label", `${input.dataset.column} for row ${+input.dataset.index + 1}: not applicable`);
+            const icon = input.parentElement && input.parentElement.querySelector(".status-icon");
+            if (icon) icon.remove();
+        }
+
         // Game state
         let gameState = {
             score: 0,
-            totalPossible: 45, // 9 rows * (name + 4 scored columns) = 9 * 5 = 45 (notes not scored; Elodea row removed 12/21)
+            totalPossible: TOTAL, // name + every scored column that applies to that cell (notes not scored)
             mode: "one-word", // or "multi-word"
             audioEnabled: false,
             rows: [],
@@ -1047,6 +1077,7 @@ input.valid, input.invalid { padding-right: 28px; }
             }
             
             cell.appendChild(input);
+            if (isUnlocked && shouldBeEnabled && isNA(index, column)) greyOut(input);
             return cell;
         }
 
@@ -1261,7 +1292,10 @@ input.valid, input.invalid { padding-right: 28px; }
             const inputs = row.querySelectorAll("input");
             
             inputs.forEach(input => {
-                if (input.dataset.column !== "name") {
+                if (isNA(index, input.dataset.column)) {
+                    input.parentElement.classList.remove("locked");
+                    greyOut(input);
+                } else if (input.dataset.column !== "name") {
                     input.disabled = false;
                     input.parentElement.classList.remove("locked");
                     
@@ -1411,9 +1445,8 @@ input.valid, input.invalid { padding-right: 28px; }
             let allCorrect = true;
             
             // Check all scored columns only (name, domain, organelle, movement, pigment)
-            const scoredColumns = ["name", "domain", "organelle", "movement", "pigment"];
-            for (let column of scoredColumns) {
-                if (!rowState[column].correct) {
+            for (let column of SCORED) {
+                if (!isNA(index, column) && !rowState[column].correct) {
                     allCorrect = false;
                     break;
                 }
@@ -1503,10 +1536,8 @@ input.valid, input.invalid { padding-right: 28px; }
             
             // Count correct answers in scored columns only
             gameState.rows.forEach((row, rowIndex) => {
-                // Scored columns only (name, domain, organelle, movement, pigment)
-                const scoredColumns = ["name", "domain", "organelle", "movement", "pigment"];
-                scoredColumns.forEach(column => {
-                    if (row[column].correct) score++;
+                SCORED.forEach(column => {
+                    if (!isNA(rowIndex, column) && row[column].correct) score++;
                 });
             });
             
@@ -1642,7 +1673,7 @@ input.valid, input.invalid { padding-right: 28px; }
             // Reset game state
             gameState = {
                 score: 0,
-                totalPossible: 45,
+                totalPossible: TOTAL,
                 mode: "one-word",
                 audioEnabled: false,
                 rows: [],

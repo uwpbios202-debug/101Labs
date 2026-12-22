@@ -182,6 +182,18 @@ p{margin:0 0 8px}
 .feedback{margin-top:6px;padding:6px 10px}
 footer hr{margin:16px 0!important}
 @media (max-width:600px){body{padding:0}.container{padding:10px 12px;border-radius:0;box-shadow:none}h1{font-size:1.35rem}}
+/* Metric conversions: problem and answer box on one row, then Check / On paper / Photo */
+.conv-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.conv-row .question-label{margin:0;min-width:11.5em}
+.conv-row input[type="number"]{width:auto;flex:1 1 130px;max-width:260px;min-height:44px}
+.conv-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.conv-btns .btn{margin:0;min-height:44px;justify-content:center;text-decoration:none}
+.conv-btns .btn.alt{background:#fff;color:var(--uwp-green);border:2px solid var(--uwp-green)}
+.conv-btns .btn.alt:hover{background:#e6f4ea}
+.conv-photo{margin-top:8px;font-size:.9rem}
+.conv-photo img{display:block;max-width:100%;max-height:420px;border:1px solid #999;margin-bottom:4px}
+.conv-photo .btn{margin:4px 0 0}
+@media (max-width:600px){.conv-row .question-label{min-width:0}.conv-btns .btn{flex:1 1 100%}}
 </style>
 <script src="/101Labs/shared/bios101-sync.js" data-work="bio101_assessment_v1"></script>
 </head>
@@ -593,11 +605,11 @@ const questions = [
     },
 
     // VI. Metric Conversions
-    { id: "q31", section: "VI. Metric Conversions", text: "4.8 m = ___ km", type: "numeric", correct: 0.0048 },
-    { id: "q32", section: "VI. Metric Conversions", text: "21.2 L = ___ mL", type: "numeric", correct: 21200 },
-    { id: "q33", section: "VI. Metric Conversions", text: "334 nm = ___ cm", type: "numeric", correct: 0.0000334 }, /* 334e-7 cm */
-    { id: "q34", section: "VI. Metric Conversions", text: "0.119 cm = ___ mm", type: "numeric", correct: 1.19 },
-    { id: "q35", section: "VI. Metric Conversions", text: "0.0076 km = ___ mm", type: "numeric", correct: 7600 },
+    { id: "q31", section: "VI. Metric Conversions (perform the calculations on paper)", text: "4.8 m = ___ km", type: "numeric", correct: 0.0048 },
+    { id: "q32", section: "VI. Metric Conversions (perform the calculations on paper)", text: "21.2 L = ___ mL", type: "numeric", correct: 21200 },
+    { id: "q33", section: "VI. Metric Conversions (perform the calculations on paper)", text: "334 nm = ___ cm", type: "numeric", correct: 0.0000334 }, /* 334e-7 cm */
+    { id: "q34", section: "VI. Metric Conversions (perform the calculations on paper)", text: "0.119 cm = ___ mm", type: "numeric", correct: 1.19 },
+    { id: "q35", section: "VI. Metric Conversions (perform the calculations on paper)", text: "0.0076 km = ___ mm", type: "numeric", correct: 7600 },
 
     // VII. Microscopy Review
     { id: "q37", section: "VII. Microscopy", text: "Year Light Microscope (LM) invented (approx)?", type: "numeric", correct: 1590, tolerance: 10 },
@@ -920,8 +932,87 @@ function init() {
         btn.onclick = () => checkQuestion(q.id);
         card.appendChild(btn);
 
+        if (/Metric Conversions/.test(q.section)) paperLayout(q, card, label, inputContainer, btn);
+
         root.appendChild(card);
     });
+}
+
+// One row for the problem and its answer; under it: Check Answer, the matching "on paper" level, and a photo of the paper work.
+// The photo stays in this tab only (sessionStorage): it is not saved to the account and not sent to anyone.
+function paperLayout(q, card, label, inputContainer, btn) {
+    const row = document.createElement('div');
+    row.className = 'conv-row';
+    card.insertBefore(row, label);
+    row.appendChild(label);
+    row.appendChild(inputContainer);
+    inputContainer.style.display = 'contents';
+    inputContainer.firstChild.setAttribute('aria-label', q.text);
+
+    // Level 1: one side is a base unit (m, L, g). Level 2: from one prefix to another.
+    const units = q.text.match(/^[\d.]+ (\S+) = _+ (\S+)$/);
+    const level = units && [units[1], units[2]].some(u => /^(m|L|g)$/.test(u)) ? 1 : 2;
+
+    const bar = document.createElement('div');
+    bar.className = 'conv-btns';
+    const paper = document.createElement('a');
+    paper.className = 'btn alt';
+    paper.href = `../prelab/OnPaper.html?level=${level}`;
+    paper.target = '_blank';
+    paper.rel = 'noopener';
+    paper.textContent = `📝 Level ${level} on paper`;
+    const pick = document.createElement('button');
+    pick.type = 'button';
+    pick.className = 'btn alt';
+    pick.textContent = '📷 Upload a photo of my paper work';
+    const file = document.createElement('input');
+    file.type = 'file';
+    file.accept = 'image/*';
+    file.hidden = true;
+    pick.onclick = () => file.click();
+    bar.append(btn, paper, pick, file);
+
+    const box = document.createElement('div');
+    box.className = 'conv-photo';
+    box.setAttribute('aria-live', 'polite');
+    card.append(bar, box);
+
+    const key = `bio101_paper_${q.id}`;
+    function show(src, note) {
+        box.textContent = '';
+        if (!src) { box.textContent = note || ''; return; }
+        const img = document.createElement('img');
+        img.src = src;
+        img.alt = `Your paper work for ${q.text}`;
+        const text = document.createElement('div');
+        text.textContent = 'Your photo is only on this screen. It is not sent to your instructor, and it is gone when you close this tab.';
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = 'btn';
+        remove.textContent = 'Remove photo';
+        remove.onclick = () => { try { sessionStorage.removeItem(key); } catch (e) {} file.value = ''; show(''); };
+        box.append(img, text, remove);
+    }
+    file.onchange = () => {
+        const chosen = file.files[0];
+        if (!chosen) return;
+        const url = URL.createObjectURL(chosen);
+        const pic = new Image();
+        pic.onload = () => {
+            const k = Math.min(1, 1200 / Math.max(pic.width, pic.height));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(pic.width * k);
+            canvas.height = Math.round(pic.height * k);
+            canvas.getContext('2d').drawImage(pic, 0, 0, canvas.width, canvas.height);
+            URL.revokeObjectURL(url);
+            const small = canvas.toDataURL('image/jpeg', 0.75);
+            try { sessionStorage.setItem(key, small); } catch (e) {}
+            show(small);
+        };
+        pic.onerror = () => { URL.revokeObjectURL(url); show('', 'That file did not open as a picture. Choose a photo (JPG or PNG).'); };
+        pic.src = url;
+    };
+    try { show(sessionStorage.getItem(key)); } catch (e) {}
 }
 
 function checkQuestion(id) {
