@@ -21,7 +21,6 @@
 
     /* Base */
     html, body {
-      height: 100%;
       background: #fff;
       color: #000;
       font-family: "Open Sans", system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
@@ -277,13 +276,19 @@ fieldset{margin:4px 0;padding:4px 8px 6px}
 .story{margin:2px 0 6px}
 .q{margin:0}
 .q.grid-2,.q.grid-3{gap:0 6px;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));align-items:stretch}
-.card{display:flex;flex-wrap:wrap;align-items:center;align-content:center;gap:4px 10px;min-width:0;margin:0 0 5px;padding:5px 10px;background:#efece2;border:1px solid #dbd9d6;border-radius:6px}
-.card.alt{background:#f8f6f0}
+.card{display:flex;flex-wrap:wrap;align-items:center;align-content:center;gap:4px 10px;min-width:0;margin:0 0 5px;padding:5px 10px;background:#eee9f8;border:1px solid #dcd3ee;border-radius:6px}
+.card.alt{background:#f8f6fd}
+.title-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:10px 0 4px}
+.title-row .section-title{margin:0}
+.paper-links{display:inline-flex;flex-wrap:wrap;gap:6px}
+.paper-links a{display:inline-flex;align-items:center;min-height:32px;padding:0 10px;border:1px solid #4b2e83;border-radius:6px;color:#4b2e83;background:#fff;font-weight:700;font-size:.88rem;text-decoration:none}
+.paper-links a:hover,.paper-links a:focus-visible{background:#eee9f8}
 .card > label{margin:0;max-width:100%}
 .card > input[type="text"],.card > input[type="number"]{flex:1 1 150px;width:auto;min-width:0;max-width:340px;min-height:40px;background:#fff}
 .card > textarea{flex:1 1 300px;width:auto;min-width:0;max-width:none;min-height:40px;height:40px;background:#fff;overflow:hidden}
 .card > .options{margin:0!important}
 .card > .grid-2,.card > .grid-3{flex:1 1 100%;gap:5px 10px}
+.card > .grid-3:not(:has(> div)){grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
 .card .grid-2 > input,.card .grid-3 > input{min-height:40px;background:#fff}
 .card .grid-3 > div{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
 .card .grid-3 > div > label{margin:0}
@@ -291,7 +296,15 @@ fieldset{margin:4px 0;padding:4px 8px 6px}
 footer{margin-top:6px}
 footer p{margin:4px 0}
 @media (max-width:600px){header.title-line h1,header.title-line p{display:block}.card > input,.card > textarea{min-height:44px}}
+.submit-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.submit-row button{min-height:44px;padding:0 20px;border:2px solid #4b2e83;border-radius:8px;font:inherit;font-weight:700;cursor:pointer;background:#fff;color:#4b2e83}
+.submit-row #submitBtn{background:#4b2e83;color:#fff}
+.submit-row button:disabled{opacity:.55;cursor:default}
+#submitMsg{flex:1 1 320px;margin:0;font-weight:600}
+@media print{.submit-row button,.paper-links{display:none}}
 </style>
+<script src="/101Labs/shared/bios101-account.js?v=2"></script>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab1.retrieval.v1"></script>
 </head>
 
 <body>
@@ -438,7 +451,7 @@ footer p{margin:4px 0}
           <input type="text" name="q18" />
         </div>
         <div>
-          <label>19) Name two control variables mentioned in the study</label>
+          <label>19) Two control variables</label>
           <input type="text" name="q19" placeholder="e.g., duration, placebo matching…" />
         </div>
       </div>
@@ -509,9 +522,12 @@ footer p{margin:4px 0}
     </fieldset>
 
     <!-- 6) Metric Measurements (Conversions) -->
-    <h2 class="section-title">Metric Measurements</h2>
-    <fieldset>
-      <legend>Metric Conversions (express answers in exponential form)</legend>
+    <div class="title-row">
+      <h2 class="section-title">Metric Measurements</h2>
+      <span id="convHead"><strong>Metric Conversions</strong> (express answers in exponential form, e.g. 8.76e-4 mm)</span>
+      <span class="paper-links"><a href="OnPaper.html?level=1" target="_blank" rel="noopener">Level 1 on paper</a><a href="OnPaper.html?level=2" target="_blank" rel="noopener">Level 2 on paper</a></span>
+    </div>
+    <fieldset aria-labelledby="convHead">
 
       <div class="q grid-3" data-question-id="29">
         <div>
@@ -769,9 +785,12 @@ footer p{margin:4px 0}
     </fieldset>
 
     <!-- 12) Questions (Microscope Use, Metrics) -->
-    <h2 class="section-title">Questions (Microscope Use &amp; Metrics)</h2>
-    <fieldset>
-      <legend>Applied Practice</legend>
+    <div class="title-row">
+      <h2 class="section-title">Questions (Microscope Use &amp; Metrics)</h2>
+      <span id="practiceHead"><strong>Applied Practice</strong> (exponential form, e.g. 8.76e-4 mm)</span>
+      <span class="paper-links"><a href="OnPaper.html?level=1" target="_blank" rel="noopener">Level 1 on paper</a><a href="OnPaper.html?level=2" target="_blank" rel="noopener">Level 2 on paper</a></span>
+    </div>
+    <fieldset aria-labelledby="practiceHead">
 
       <div class="q" data-question-id="66">
         <label>66) Using a meter stick, measure the diameter of the lab table: ______ meters. Convert to: km, nm, µm, mm, cm (exponential form).</label>
@@ -896,7 +915,11 @@ footer p{margin:4px 0}
     </fieldset>
 
     <footer>
-      <p><strong>Submission:</strong> Save this page as PDF for records, or submit digitally per your instructor’s directions.</p>
+      <div class="submit-row">
+        <button type="button" id="submitBtn">Submit</button>
+        <button type="button" onclick="print()">Save as PDF</button>
+        <p id="submitMsg" role="status" aria-live="polite">Your answers save as you type. Press Submit when you are finished.</p>
+      </div>
     </footer>
   </main>
 <script>
@@ -910,6 +933,64 @@ footer p{margin:4px 0}
   cards.forEach(function (c, i) { c.classList.add('card'); c.classList.toggle('alt', i % 2 === 1); });
   document.querySelectorAll('.page textarea').forEach(function (t) {
     t.addEventListener('input', function () { t.style.height = 'auto'; t.style.height = (t.scrollHeight + 2) + 'px'; });
+  });
+})();
+</script>
+<script>
+// Answers are kept under lab1.retrieval.v1 (bios101-sync.js copies it to the student's account).
+// Submit stamps the date and says "Submitted" only after the account really has that copy.
+(function () {
+  var KEY = 'lab1.retrieval.v1', msg = document.getElementById('submitMsg'), btn = document.getElementById('submitBtn');
+  var fields = [].slice.call(document.querySelectorAll('.page input, .page textarea'));
+  function read() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
+  function write(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); return true; } catch (e) { return false; } }
+  function answers() {
+    var d = {};
+    fields.forEach(function (f) { if (f.type === 'radio' ? f.checked : f.value !== '') d[f.name] = f.value; });
+    return d;
+  }
+  var saved = read();
+  fields.forEach(function (f) {
+    if (!(f.name in saved)) return;
+    if (f.type === 'radio') f.checked = f.value === saved[f.name];
+    else { f.value = saved[f.name]; if (f.tagName === 'TEXTAREA') { f.style.height = 'auto'; f.style.height = (f.scrollHeight + 2) + 'px'; } }
+  });
+  if (saved.submitted) msg.textContent = saved.changedSinceSubmit
+    ? 'You changed answers after submitting on ' + saved.submitted + '. Press Submit again.'
+    : 'Submitted ' + saved.submitted + '.';
+  function typed() {
+    var d = answers(), old = read();
+    if (old.submitted) {
+      d.submitted = old.submitted; d.changedSinceSubmit = true;
+      msg.textContent = 'You changed answers after submitting on ' + old.submitted + '. Press Submit again.';
+    }
+    if (!write(d)) msg.textContent = 'This device could not save your answers. Use Save as PDF.';
+  }
+  document.querySelector('.page').addEventListener('input', typed);
+  document.querySelector('.page').addEventListener('change', typed);
+  btn.addEventListener('click', function () {
+    var d = answers();
+    if (!Object.keys(d).length) { msg.textContent = 'Nothing to submit yet. Answer the questions first.'; return; }
+    if (!window.BIOS101 || !BIOS101.getSession()) { msg.textContent = 'Not submitted. Sign in (top right), then press Submit. Your answers stay on this device.'; return; }
+    var blank = [].filter.call(document.querySelectorAll('.card'), function (c) {
+      return ![].some.call(c.querySelectorAll('input, textarea'), function (f) { return f.type === 'radio' ? f.checked : f.value.trim() !== ''; });
+    }).length;
+    var stamp = new Date().toLocaleString([], { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', second: '2-digit' });
+    d.submitted = stamp;
+    if (!write(d)) { msg.textContent = 'Not submitted. This device could not save your answers. Use Save as PDF.'; return; }
+    btn.disabled = true; msg.textContent = 'Sending…';
+    var until = Date.now() + 20000;
+    function done(text) { btn.disabled = false; msg.textContent = text; }
+    (function check() {
+      BIOS101.call('bios101_work_load', { p_names: [KEY] }).then(function (rows) {
+        var row = (rows || []).filter(function (r) { return r.name === KEY; })[0];
+        if (row && row.value && JSON.parse(row.value).submitted === stamp) return done('Submitted ' + stamp + '.' + (blank ? ' Blank questions: ' + blank + '.' : ''));
+        throw new Error('not there yet');
+      }).catch(function () {
+        if (Date.now() < until) return setTimeout(check, 1500);
+        done('Not submitted yet. Check your connection and press Submit again. Your answers are saved on this device.');
+      });
+    })();
   });
 })();
 </script>
