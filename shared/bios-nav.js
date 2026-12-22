@@ -32,12 +32,10 @@
   }
   // Which section a page is in, from its folder alone: used at once, so the bar has its color before
   // shared/labs.json arrives. build() then sets the final answer from the lab's step lists.
-  // The lab the student was last in (this tab). Metric pages opened from a lab keep that lab's bar.
-  function fromLab() { try { return sessionStorage.getItem('bios101.fromLab'); } catch (e) { return null; } }
   function guessStage(path) {
-    if (isMetric(path) && fromLab()) return 'pre';
+    if (isMetric(path)) return 'pre';   // Metric Conversion is a Lab 1 Pre-Lab step
     var m = /^\/101Labs\/(\d\d_[^/]+)\/([^/]+)\//.exec(path);
-    if (!m || isMetric(path)) return null;
+    if (!m) return null;
     return { prelab: 'pre', microscpy: 'pre', during_lab: 'in', 'during-lab': 'in', postlab: 'post' }[m[2]] || null;
   }
   function paintStage(k) {
@@ -249,14 +247,12 @@
     // "Start here" (student/index.html) is off the bar for now (Stephen, 12/17); the page itself stays
     // Metric Conversion: used in every lab
     var onPaper = path === BASE + PAPER, onMetric = isMetric(path);
-    // Opened from a lab whose steps include Metric Conversion (Lab 1, step 3): keep the lab bar, so the
-    // next step is one tap away. From the home page or a new tab, the Metric bar shows as before.
+    // Metric Conversion is a step of Lab 1, so its pages carry that lab's bar however they are opened
+    // (from the lab, the home page, a bookmark), and the next step is one tap away.
     var viaLab = null;
     if (onMetric) labs.forEach(function (lab) {
-      if (lab.n !== fromLab()) return;
-      ((lab.stages || {}).pre || []).forEach(function (t) { if (t.href === 'metric/index.html') { viaLab = t; here = lab; onMetric = false; } });
+      ((lab.stages || {}).pre || []).forEach(function (t) { if (!viaLab && t.href === 'metric/index.html') { viaLab = t; here = lab; onMetric = false; } });
     });
-    else try { if (here && here.n !== '0') sessionStorage.setItem('bios101.fromLab', here.n); else sessionStorage.removeItem('bios101.fromLab'); } catch (e) { /* private window */ }
     if (!here || here.n === '0' || onMetric) paintStage(null);   // only a lab's Pre/In/Post pages get a section color
     if (onMetric) {
       // the Metric bar: ← BIOS101 (landing page) · Metric Conversion · its links, the page you are on in gold
