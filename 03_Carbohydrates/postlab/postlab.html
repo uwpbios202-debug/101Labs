@@ -388,7 +388,6 @@
         @media (min-width: 900px) { .pair { grid-template-columns: 1fr 1fr; align-items: start; } }
         .image-container { margin: 0; padding: 6px; }
         .image-display { max-width: 100%; max-height: 70vh; }
-        #figureAudio { display: block; width: 100%; height: 44px; margin: 0 0 6px; }
         .recorder-box { margin: 0; padding: 8px 10px; }
         .recorder-box .instructions { margin: 2px 0; }
         .control-buttons { gap: 8px; margin: 6px 0; }
@@ -440,6 +439,7 @@
         }
     </style>
     <script src="/101Labs/shared/bios101-sync.js" data-work="lab3.postlab.v1"></script>
+    <link rel="stylesheet" href="figure-tour.css?v=3">
 </head>
 
 <body>
@@ -489,9 +489,9 @@
             <!-- Step 2: Image for Analysis -->
             <div class="section">
                 <h2 class="section-title">2. Image for Analysis</h2>
-                <audio id="figureAudio" controls preload="metadata" src="media/polysaccharides.mp3" aria-label="Narration: the starch, glycogen and cellulose picture"></audio>
+                <button type="button" id="tourOpen">&#9654; Listen and follow the picture (8 min)</button>
                 <div class="image-container">
-                    <a href="images/polymers.jpg" title="Open the picture full size"><img src="images/polymers.jpg"
+                    <a href="images/polymers.jpg" id="tourThumb" title="Magnify the picture and listen"><img src="images/polymers.jpg"
                         alt="From photosynthesis to polymers"
                         class="image-display"></a>
                 </div>
@@ -1419,5 +1419,15 @@
         });
     </script>
 <script src="/101Labs/shared/bios-nav.js"></script>
+    <dialog id="tour" aria-label="Magnified picture with narration">
+        <div class="tour-bar">
+            <audio id="figureAudio" controls preload="metadata" src="media/polysaccharides.mp3" aria-label="Narration: the starch, glycogen and cellulose picture"></audio>
+            <button type="button" id="tourWhole">Whole picture</button>
+            <button type="button" id="tourClose">Close</button>
+        </div>
+        <div id="tourAreas" aria-label="Jump to an area"></div>
+        <div id="tourStage"><div id="tourPic"><img src="images/polymers.jpg" alt="Starch, glycogen and cellulose in plants and animals"><div id="tourMark" hidden></div></div></div>
+    </dialog>
+    <script src="figure-tour.js?v=2"></script>
 </body>
 </html>
