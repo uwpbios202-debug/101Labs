@@ -586,10 +586,13 @@
         .fd-calc-title { margin: 0 0 6px; }
         .fd-calc { padding: 6px 10px; border: 1px solid #c9d1d8; border-radius: 8px; background: #fff; }
         .fd-calc-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 4px 0; }
-        .fd-calc-row > strong { min-width: 8.5em; }
+                .fd-words input.fd-input, .fd-calc-row .fd-words input.fd-input { width: 16ch; max-width: 72vw; }
+        .fd-words, .fd-calc-row .fraction { margin: 0; }
+        .fd-calc-row .fd-input:disabled { border-style: dashed; background: #f4f7f9; color: #000; -webkit-text-fill-color: #000; opacity: 1; }
+        .fd-calc-row .fd-btn:disabled { color: #000; }
         .fd-calc-row select.fd-input { width: auto; margin: 0; min-height: 44px; }
-        .fd-calc-row input.fd-input { width: 110px; margin: 0; min-height: 44px; text-align: center; }
-        .fd-calc-row .fd-btn { width: auto; margin: 0 0 0 8px; }
+        .fd-calc-row input.fd-input { width: 84px; margin: 0; min-height: 44px; text-align: center; }
+        .fd-calc-row .fd-btn { width: auto; margin: 0; }
         .fd-pads { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 12px; margin: 6px 0; }
         .fd-pad { margin: 0; text-align: center; }
         .fd-pad figcaption { font-weight: 700; }
@@ -1285,18 +1288,34 @@ Choose examples that are intuitive size references for general audiences (e.g., 
                         <p id="fd-objective-help" class="fd-muted">Choose the magnification that will allow this organism to be magnified as large as possible yet still be completely within the field-of-view.</p>
                     </li>
                     <li class="fd-step" style="display: block; margin-bottom: 1rem;">
-                        <p class="fd-calc-title"><strong>Calculate the <em>Hydra</em> length.</strong> First, from memory: the field diameter for your lens. Then count how many <em>Hydra</em> fit across it, using the length (not the width, and not the tentacles), for example 1.75.</p>
+                        <div class="fd-form-row">
+                            <label for="fd-field"><strong>Field diameter at this objective:</strong></label>
+                            <input id="fd-field" class="fd-input" type="number" step="0.01" placeholder="mm">
+                        </div>
+                        <p class="fd-muted">What is the diameter of the field-of-view for this lens? Type it from memory.</p>
+                        <div id="fd-feedback-field-check" class="fd-feedback-box"></div>
+                    </li>
+                    <li class="fd-step" style="display: block; margin-bottom: 1rem;">
+                        <div class="fd-form-row">
+                            <label for="fd-count"><strong>How many <em>Hydra</em> fit across the field?</strong></label>
+                            <input id="fd-count" class="fd-input" type="number" step="0.05" min="0" placeholder="e.g. 1.75" aria-describedby="fd-count-help">
+                        </div>
+                        <p id="fd-count-help" class="fd-muted">Using the length (not the width), approximate how many <em>Hydra</em> will fit across the diameter of the field-of-view (e.g. 1.75). Do not include the tentacles in the length estimate.</p>
+                    </li>
+                    <li class="fd-step" style="display: block; margin-bottom: 1rem;">
+                        <p class="fd-calc-title"><strong>Estimated <em>Hydra</em> length:</strong> first write the word formula. Then transfer your numbers from above into it.</p>
                         <div class="fd-calc">
                             <div class="fd-calc-row"><strong>Word formula:</strong> <span><em>Hydra</em> length =</span>
-                                <select id="fd-hw-top" class="fd-input" aria-label="Word formula: first term"><option value="">?</option><option value="count">number of Hydra across</option><option value="field">field diameter</option><option value="lens">lens magnification</option></select> <span>÷</span>
-                                <select id="fd-hw-bot" class="fd-input" aria-label="Word formula: second term"><option value="">?</option><option value="count">number of Hydra across</option><option value="field">field diameter</option><option value="lens">lens magnification</option></select></div>
-                            <div class="fd-calc-row"><strong>Plug in:</strong>
-                                <input id="fd-field" class="fd-input" type="number" step="0.01" placeholder="mm" aria-label="Field diameter at this lens, in mm"> <span>mm ÷</span>
-                                <input id="fd-count" class="fd-input" type="number" step="0.05" min="0" placeholder="how many" aria-label="How many Hydra fit across the field">
-                                <span>=</span> <input id="fd-hydra-length" class="fd-input" type="number" step="0.01" placeholder="mm" aria-label="Estimated Hydra length in mm"> <span>mm</span>
-                                <button class="fd-btn" onclick="calculateHydraLength()">Check my length</button></div>
+                                <div class="fraction fd-words"><span class="numerator"><input id="fd-hw-top" class="fd-input" type="text" autocomplete="off" placeholder="write in words" aria-label="Word formula: top of the fraction"></span>
+                                    <span class="denominator"><input id="fd-hw-bot" class="fd-input" type="text" autocomplete="off" placeholder="write in words" aria-label="Word formula: bottom of the fraction"></span></div>
+                                <button type="button" class="fd-btn" onclick="fdCheckWord()">Check formula</button></div>
+                            <div id="fd-feedback-word" class="fd-feedback-box" aria-live="polite"></div>
+                            <div class="fd-calc-row" id="fd-transfer"><strong>Transfer numbers:</strong>
+                                <div class="fraction"><span class="numerator"><input id="fd-plug-field" class="fd-input" type="number" step="0.01" placeholder="mm" aria-label="Transfer: field diameter in mm"></span>
+                                    <span class="denominator"><input id="fd-plug-count" class="fd-input" type="number" step="0.05" min="0" placeholder="how many" aria-label="Transfer: how many Hydra fit across"></span></div>
+                                <span>=</span> <button type="button" class="fd-btn" id="fd-calculate" onclick="fdCalculate()">Calculate</button> <input id="fd-hydra-length" class="fd-input" type="number" step="0.01" placeholder="mm" aria-label="Estimated Hydra length in mm"> <span>mm</span>
+                                <button class="fd-btn" id="fd-check-length" onclick="calculateHydraLength()">Check my length</button></div>
                         </div>
-                        <div id="fd-feedback-field-check" class="fd-feedback-box"></div>
                         <div id="fd-feedback-hydra" class="fd-feedback-box"></div>
                     </li>
                 </ol>
@@ -1456,7 +1475,7 @@ Choose examples that are intuitive size references for general audiences (e.g., 
 
             document.getElementById('fd-mem-hide').addEventListener('click', () => { fdMemHide(true); document.getElementById('fd-lens-4').focus(); });
             document.getElementById('fd-mem-show').addEventListener('click', () => fdMemHide(false));
-            ['fd-objective', 'fd-hw-top', 'fd-hw-bot', 'fd-field', 'fd-count', 'fd-hydra-length'].forEach(id =>
+            ['fd-objective', 'fd-hw-top', 'fd-hw-bot', 'fd-field', 'fd-count', 'fd-plug-field', 'fd-plug-count', 'fd-hydra-length'].forEach(id =>
                 document.getElementById(id).addEventListener('input', fdHydraChanged));
 
             // Start over: two taps, so one slip does not clear the work
@@ -1474,6 +1493,8 @@ Choose examples that are intuitive size references for general audiences (e.g., 
             });
 
             fdRestore();
+            fdWordLock();
+            ['fd-hw-top', 'fd-hw-bot'].forEach(id => document.getElementById(id).addEventListener('input', () => { fdWordLock(); fdSay('fd-feedback-word', '', ''); }));
             ['input', 'change', 'click'].forEach(ev => document.addEventListener(ev, () => setTimeout(() => { if (!clearing) fdSave(); })));
 
             // Initialize complete button
@@ -1611,6 +1632,37 @@ Choose examples that are intuitive size references for general audiences (e.g., 
             fdSay(fb, 'success', '✓ Yes, from memory.');
         }
 
+        // The word formula comes first; the number boxes open when it is right
+        function fdWordParts() {
+            const v = id => document.getElementById(id).value.trim().toLowerCase();
+            const top = v('fd-hw-top'), bot = v('fd-hw-bot');
+            return { top: /diam|field of view|fov|\b[lh]pd\b/.test(top) && !/number|how many|#/.test(top), bot: /(number|how many|#|\bno\b)/.test(bot) || /hydra|organism/.test(bot) && /fit|across|count/.test(bot), empty: !top || !bot };
+        }
+        function fdWordOk() { const w = fdWordParts(); return w.top && w.bot; }
+        function fdWordLock() {
+            const words = ['fd-hw-top', 'fd-hw-bot'].map(id => document.getElementById(id));
+            const size = Math.max(16, ...words.map(e => e.value.length + 3));
+            words.forEach(e => { e.style.width = size + 'ch'; });
+            const open = fdWordOk();
+            ['fd-plug-field', 'fd-plug-count', 'fd-calculate', 'fd-hydra-length', 'fd-check-length'].forEach(id => { document.getElementById(id).disabled = !open; });
+        }
+        function fdCheckWord() {
+            const w = fdWordParts(), fb = 'fd-feedback-word';
+            fdWordLock();
+            if (w.empty) return fdSay(fb, 'error', 'Write words on the top and on the bottom.');
+            if (!w.top) return fdSay(fb, 'error', 'Not yet. Top: what distance did you see across at this lens?');
+            if (!w.bot) return fdSay(fb, 'error', 'Not yet. Bottom: what did you count across the field?');
+            fdSay(fb, 'success', '✓ Yes. Now transfer your numbers.');
+        }
+
+        // Does the division on the transferred numbers, so no separate calculator is needed
+        function fdCalculate() {
+            const top = fdNum('fd-plug-field'), bot = fdNum('fd-plug-count'), box = document.getElementById('fd-hydra-length');
+            if (isNaN(top) || isNaN(bot) || bot <= 0) return fdSay('fd-feedback-hydra', 'error', 'Transfer both numbers first.');
+            fdHydraChanged();
+            box.value = Math.round(top / bot * 100) / 100;
+        }
+
         // Hydra length: field diameter ÷ how many fit across
         function calculateHydraLength() {
             const fb = 'fd-feedback-hydra', lens = document.getElementById('fd-objective').value;
@@ -1618,14 +1670,15 @@ Choose examples that are intuitive size references for general audiences (e.g., 
             fdHydraChanged();
 
             if (!lens) return fdSay(fb, 'error', 'Choose the objective lens you used.');
-            if (document.getElementById('fd-hw-top').value !== 'field' || document.getElementById('fd-hw-bot').value !== 'count')
-                return fdSay(fb, 'error', 'Check the word formula first: what do you divide, and by what?');
+            if (!fdWordOk()) return fdSay(fb, 'error', 'Write the word formula first.');
             if (isNaN(field)) return fdSay(fb, 'error', 'Type the field diameter for this lens.');
             if (field !== FD_BIG3[lens]) return fdSay(fb, 'error', `That is not the field diameter for the ${lens}X lens. Think back to your three numbers.`);
             if (isNaN(count) || count <= 0) return fdSay(fb, 'error', 'Type how many Hydra fit across the field.');
             if (count < 1) return fdSay(fb, 'error', lens === '4'
                 ? 'Less than 1 means the Hydra is longer than the field. Look again at 4X. Do not include the tentacles.'
                 : 'Less than 1 means the Hydra is longer than the field. Return to the 4X lens to estimate the length.');
+            if (fdNum('fd-plug-field') !== field || fdNum('fd-plug-count') !== count)
+                return fdSay(fb, 'error', 'Transfer the two numbers you recorded above into the same places as your words.');
             if (isNaN(length)) return fdSay(fb, 'error', 'Now divide, and type the Hydra length in mm.');
 
             // 5% leaves room for rounding, such as 1.1 for 1.14
@@ -1663,7 +1716,7 @@ Choose examples that are intuitive size references for general audiences (e.g., 
         const fdNamed = () => { let n = 0; return fdFields().map(el => [el.id || 'box' + n++, el]); };
         // Saves from before 12/18 are a plain list in page order. Before that morning the Copilot box came just ahead of the formula boxes.
         function fdFromList(list) {
-            const names = fdNamed().map(x => x[0]).filter(n => !/^fd-hw-/.test(n)), formula = /^(LPD|LPM|HPM)$/;
+            const names = fdNamed().map(x => x[0]).filter(n => !/^fd-(hw|plug)-/.test(n)), formula = /^(LPD|LPM|HPM)$/;
             if (list.length !== names.length) return null;
             const at = names.indexOf('fd-f1-lpd'), here = list[at];
             if (formula.test(list[at + 3]) || (here && !formula.test(here))) {
