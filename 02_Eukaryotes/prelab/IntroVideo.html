@@ -479,6 +479,33 @@
             break-inside: avoid;
         }
 
+        .again {
+            flex: 1 1 100%;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px 10px;
+            background-color: #0f3460;
+            border-radius: 8px;
+            border-left: 4px solid #FFD100;
+            padding: 8px 14px;
+        }
+        .again h3 { color: #FFD100; font-size: 1.1rem; margin: 0; }
+        .again p { margin: 0; color: #fff; }
+        .again .study { flex: 1 1 100%; font-weight: 700; }
+        .again ul { flex: 1 1 100%; margin: 0; padding-left: 20px; color: #fff; }
+        .again button {
+            min-height: 44px;
+            padding: 6px 16px;
+            border-radius: 10px;
+            border: 2px solid #FFD100;
+            background: transparent;
+            color: #fff;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .again button.go { background: #FFD100; color: #000; }
         .timestamp-indicator {
             position: absolute;
             top: 10px;
@@ -718,6 +745,9 @@
                 <div class="explanation-text" id="explanation-text"></div>
             </div>
 
+            <!-- filled in by paintAgain() -->
+            <section class="again" id="again" aria-live="polite"></section>
+
         <div class="instructions">
             <h3><i class="fas fa-info-circle"></i> How to Use This Quiz</h3>
             <ul>
@@ -727,13 +757,14 @@
                 <li>Answer each question on the right side and submit to see the correct answer</li>
                 <li>Navigate between questions using Previous/Next buttons</li>
                 <li>Your progress and score are tracked automatically</li>
+                <li>Practice again: the same questions from memory, without the video. The order is mixed each time</li>
             </ul>
         </div>
         </div>
     </div>
 
     <script>
-        const quizData = [
+        let quizData = [
             {number: 1, timestamp: "00:00:25", type: "Multiple Choice", question: "Which structure separates the inside of the cell from its environment?", options: ["Cell wall", "Cytoplasm", "Cell membrane", "Nucleus"], correctAnswer: "C", points: 1, explanation: "The plasma membrane (cell membrane) separates the inside of the cell from its environment. This is common to all cells.", hasTriggered: false},
             {number: 2, timestamp: "00:00:34", type: "Multiple Choice", question: "What are the three things ALL cells have in common?", options: ["Nucleus, mitochondria, and cell wall", "Cell membrane, cytoplasm, and DNA", "Ribosomes, chloroplasts, and flagella", "Cell wall, vacuole, and nucleus"], correctAnswer: "B", points: 1, explanation: "All cells have a cell membrane which separates the inside from the environment, cytoplasm (jelly-like fluid), and DNA (genetic material).", hasTriggered: false},
             {number: 3, timestamp: "00:01:26", type: "Fill in the Blank", question: "What does the word organelles mean? _______ _____.", correctAnswer: "little organ", points: 1, explanation: "Organ- derived from the Latin organum meaning 'instrument' or 'organ of the body'; -elle also from Latin, which indicates something very small.", hasTriggered: false},
@@ -801,6 +832,92 @@
         let score = 0;
         let isPlaying = false;
 
+        // Practice again: a round of the same questions, order and choices mixed, video quiet. The video quiz waits in `videoRun`
+        const allQuestions = quizData;
+        const lastTry = {};          // question number -> right or wrong, the last time it was answered
+        const againBox = document.getElementById('again');
+        let videoRun = null;
+
+        function mixed(list) {
+            const a = list.slice();
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
+            }
+            return a;
+        }
+
+        function practiceCopy(q, i) {
+            const copy = Object.assign({}, q, { number: i + 1, from: q.number });
+            if (!q.options || q.type === 'True/False') return copy;
+            const right = q.options['ABCD'.indexOf(q.correctAnswer)];
+            const order = mixed(q.options);
+            copy.options = order.map(o => o.replace(/^[A-D]\. /, ''));   // "A. " would not match its new place
+            copy.correctAnswer = 'ABCD'[order.indexOf(right)];
+            return copy;
+        }
+
+        function missedQuestions() {
+            return allQuestions.filter(q => lastTry[q.number] === false);
+        }
+
+        function showRun(run) {
+            quizData = run.quizData;
+            userAnswers = run.userAnswers;
+            score = run.score;
+            currentQuestionIndex = run.at;
+            totalQuestionsElement.textContent = totalPointsElement.textContent = quizData.length;
+            scoreElement.textContent = score;
+            updateQuestion();
+            updateProgress();
+            paintAgain();
+        }
+
+        function startPractice(list) {
+            if (!videoRun) videoRun = { quizData, userAnswers, score, at: currentQuestionIndex };
+            videoElement.pause();
+            showRun({ quizData: mixed(list).map(practiceCopy), userAnswers: new Array(list.length).fill(null), score: 0, at: 0 });
+            showQuestionCard();
+        }
+
+        function stopPractice() {
+            const run = videoRun;
+            videoRun = null;
+            showRun(run);
+            showQuestionCard();
+        }
+
+        function showQuestionCard() {
+            const nav = document.querySelector('.bios-nav');
+            const top = document.querySelector('.quiz-section').getBoundingClientRect().top - (nav ? nav.offsetHeight : 0) - 8;
+            if (top < 0 || top > 200) window.scrollBy(0, top);
+        }
+
+        function paintAgain() {
+            const missed = missedQuestions();
+            const done = videoRun && userAnswers.every(a => a !== null);
+            const btn = (id, text, go) => `<button type="button" id="${id}"${go ? ' class="go"' : ''}>${text}</button>`;
+            let html;
+
+            if (videoRun && !done) {
+                html = '<h3>Practice again</h3><p>Answer from memory. No video.</p>' + btn('again-stop', 'Back to the video quiz');
+            } else {
+                html = done ? `<h3>First try: ${score} of ${quizData.length}</h3>` : '<h3>Practice again</h3><p>From memory, without the video.</p>';
+                if (missed.length) html += btn('again-missed', `Only the ones I missed (${missed.length})`, true);
+                html += btn('again-all', `All questions (${allQuestions.length})`, done && !missed.length);
+                if (done) {
+                    html += btn('again-stop', 'Back to the video quiz');
+                    const round = quizData.filter((q, i) => lastTry[q.from] === false);
+                    if (round.length) html += '<p class="study">Study these:</p><ul>' + round.map(q => `<li>${q.question}</li>`).join('') + '</ul>';
+                }
+            }
+            againBox.innerHTML = html;
+            const on = (id, fn) => { const b = document.getElementById(id); if (b) b.addEventListener('click', fn); };
+            on('again-missed', () => startPractice(missedQuestions()));
+            on('again-all', () => startPractice(allQuestions));
+            on('again-stop', stopPractice);
+        }
+
         function timestampToSeconds(timestamp) {
             const parts = timestamp.split(':');
             return parseInt(parts[0]) * 3600 + parseInt(parts[1]) * 60 + parseInt(parts[2]);
@@ -817,6 +934,7 @@
             totalPointsElement.textContent = quizData.length;
             updateQuestion();
             updateProgress();
+            paintAgain();
 
             videoElement.addEventListener('timeupdate', () => {
                 timestampIndicator.textContent = `Time: ${formatTime(videoElement.currentTime)}`;
@@ -849,6 +967,7 @@
         }
 
         function checkForQuestionAtTimestamp() {
+            if (videoRun) return;   // practice round: the video does not change the question
             const currentTimestamp = videoElement.currentTime;
 
             for (let i = 0; i < quizData.length; i++) {
@@ -967,6 +1086,7 @@
         }
 
         function submitAnswer() {
+            if (userAnswers[currentQuestionIndex] !== null) return;   // Enter in the box cannot score twice
             const question = quizData[currentQuestionIndex];
             let isCorrect = false;
 
@@ -992,13 +1112,16 @@
                 scoreElement.textContent = score;
             }
 
+            lastTry[question.from || question.number] = isCorrect;
             showFeedback(isCorrect);
             submitButton.disabled = true;
             submitButton.textContent = 'Answer Submitted';
             updateProgress();
+            paintAgain();
+            if (videoRun) return;
 
             setTimeout(() => {
-                if (!isPlaying && currentQuestionIndex < quizData.length - 1) {
+                if (!videoRun && !isPlaying && currentQuestionIndex < quizData.length - 1) {
                     videoElement.play();
                 }
             }, 2000);
@@ -1050,6 +1173,7 @@
         }
 
         function jumpToTimestamp(timestamp) {
+            if (videoRun) return;
             const seconds = timestampToSeconds(timestamp);
             videoElement.currentTime = seconds;
 

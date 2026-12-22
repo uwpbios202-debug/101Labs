@@ -106,6 +106,8 @@ h2.sec{font-size:clamp(1.2rem,2vw,1.5rem);margin:2px 0 4px;letter-spacing:-.01em
 .hear:not(:has(button:not([hidden]))){display:none}
 .hear button,.say{min-height:44px;font-family:inherit;font-size:.95rem;font-weight:700;cursor:pointer;border-radius:10px;white-space:nowrap}
 .hear .go{background:var(--gold);color:#000;border:2px solid var(--gold);padding:6px 16px}
+.hear .go.quiet{background:rgba(0,0,0,.25);color:#fff;border:1px solid rgba(255,255,255,.5);padding:4px 12px;font-size:.85rem}
+.hear .go.quiet.on,.hear .go.quiet.next{border-color:var(--gold);color:var(--gold)}
 .hear .plain{background:none;border:0;color:#fff;text-decoration:underline;text-underline-offset:3px;padding:6px 8px;font-weight:600}
 .step-row{display:flex;align-items:flex-end;gap:10px}.step-row p{flex:1}
 .say{flex:none;background:rgba(0,0,0,.25);color:#fff;border:1px solid rgba(255,255,255,.5);padding:4px 12px;font-size:.85rem}
@@ -151,8 +153,8 @@ footer a{color:var(--gold)}
       <h1>Do the lab. <em>Master</em> the biology.</h1>
       <input class="search" id="q" type="search" placeholder="Search labs (try “DNA”, “cells”, “light”)" aria-label="Search labs">
       <div class="hear" id="hear">
-        <button class="go" data-clip="intro" data-sec="14" data-name="New here? Start" hidden></button>
-        <button class="go" data-clip="process" data-sec="26" data-name="The complete process" hidden></button>
+        <button class="go" data-clip="intro" data-sec="14" data-name="New here? Start" data-again="Intro" hidden></button>
+        <button class="go" data-clip="process" data-sec="26" data-name="The complete process" data-again="Complete process" hidden></button>
         <button class="plain" id="hearSkip" hidden>Skip</button>
         <button class="plain" id="hearReplay" aria-expanded="false" hidden>🔊 Replay</button>
       </div>
@@ -253,7 +255,7 @@ footer a{color:var(--gold)}
     filter=c.dataset.f; document.querySelectorAll('.chip').forEach(function(x){x.setAttribute('aria-pressed',x===c)}); render();}});
 
   /* Welcome narration. New: gold Start button + a play button on each card. Intro heard or skipped: the gold
-     button goes. Every Lab 1 step ticked: only the questions stay, with the audio behind Replay. Never plays by itself. */
+     button turns into two small ones, Intro and Complete process, that stay. Every Lab 1 step ticked: only the questions stay, with the audio behind Replay. Never plays by itself. */
   function welcome(labs){
     var KEY='bios101.welcome.v1', seen={}, ticks={}, au=new Audio(), cur=null, open=false, offer=false;
     try{seen=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
@@ -267,10 +269,11 @@ footer a{color:var(--gold)}
     function mark(c){seen[c]=1;try{localStorage.setItem(KEY,JSON.stringify(seen))}catch(e){}}
     function paint(){
       btns.forEach(function(b){
-        var c=b.dataset.clip, on=c===cur&&!au.paused, name=b.dataset.name, card=b.closest('.step');
-        b.hidden=!(c===cur||(settled?open:c==='intro'?!seen.intro:c==='process'?offer:true));
+        var c=b.dataset.clip, on=c===cur&&!au.paused, card=b.closest('.step');
+        var quiet=!settled&&!!b.dataset.again&&!!seen.intro&&!(c==='process'&&offer), name=quiet?b.dataset.again:b.dataset.name;
+        b.hidden=!(c===cur||(settled?open:c==='process'?offer||!!seen.intro:true));
         b.textContent=on?'⏸ Pause':'▶ '+(name?(c==='intro'&&settled?'Introduction':name)+' ('+b.dataset.sec+' sec)':b.dataset.sec+' sec');
-        b.classList.toggle('on',on);
+        b.classList.toggle('on',on); b.classList.toggle('quiet',quiet);
         if(card){
           b.setAttribute('aria-label',(on?'Pause ':'Listen: ')+card.querySelector('h3').firstChild.data.trim()+(on?'':', '+b.dataset.sec+' seconds'));
           card.classList.toggle('talking',on);
