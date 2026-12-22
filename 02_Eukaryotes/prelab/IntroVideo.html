@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Eukaryotic Cells Quiz</title>
+    <script src="/101Labs/shared/bios101-sync.js" data-work="lab2.introVideo.v1"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         * {
@@ -757,7 +758,8 @@
                 <li>Answer each question on the right side and submit to see the correct answer</li>
                 <li>Navigate between questions using Previous/Next buttons</li>
                 <li>Your progress and score are tracked automatically</li>
-                <li>Practice again: the same questions from memory, without the video. The order is mixed each time</li>
+                <li>5 quick questions: from memory, without the video. The ones you missed come first</li>
+                <li>The page remembers your missed questions and your place in the video</li>
             </ul>
         </div>
         </div>
@@ -834,7 +836,6 @@
 
         // Practice again: a round of the same questions, order and choices mixed, video quiet. The video quiz waits in `videoRun`
         const allQuestions = quizData;
-        const lastTry = {};          // question number -> right or wrong, the last time it was answered
         const againBox = document.getElementById('again');
         let videoRun = null;
 
@@ -857,10 +858,6 @@
             return copy;
         }
 
-        function missedQuestions() {
-            return allQuestions.filter(q => lastTry[q.number] === false);
-        }
-
         function showRun(run) {
             quizData = run.quizData;
             userAnswers = run.userAnswers;
@@ -874,6 +871,7 @@
         }
 
         function startPractice(list) {
+            settleIn();
             if (!videoRun) videoRun = { quizData, userAnswers, score, at: currentQuestionIndex };
             videoElement.pause();
             showRun({ quizData: mixed(list).map(practiceCopy), userAnswers: new Array(list.length).fill(null), score: 0, at: 0 });
@@ -893,29 +891,132 @@
             if (top < 0 || top > 200) window.scrollBy(0, top);
         }
 
+        // What the box says about the list: how many are left to fix
+        function status() {
+            const g = groups();
+            if (g.missed.length) return `${g.missed.length} question${g.missed.length > 1 ? 's' : ''} left to fix`;
+            if (g.recheck.length) return `${g.recheck.length} to check once more`;
+            if (g.fresh.length) return `Nothing left to fix. ${g.fresh.length} not tried yet`;
+            return 'Nothing left to fix';
+        }
+
         function paintAgain() {
-            const missed = missedQuestions();
             const done = videoRun && userAnswers.every(a => a !== null);
+            const tried = Object.keys(saved.q).length;
             const btn = (id, text, go) => `<button type="button" id="${id}"${go ? ' class="go"' : ''}>${text}</button>`;
+            const all = btn('again-all', `All ${allQuestions.length}`);
             let html;
 
             if (videoRun && !done) {
-                html = '<h3>Practice again</h3><p>Answer from memory. No video.</p>' + btn('again-stop', 'Back to the video quiz');
+                html = '<h3>Practice</h3><p>Answer from memory. No video.</p>' + btn('again-stop', 'Back to the video quiz');
+            } else if (done) {
+                const round = quizData.filter(q => saved.q[q.from].m);
+                html = `<h3>First try: ${score} of ${quizData.length}</h3><p>${status()}.</p>` + btn('again-quick', '5 more questions', true) + all + btn('again-stop', 'Back to the video quiz');
+                if (round.length) html += '<p class="study">Study these:</p><ul>' + round.map(q => `<li>${q.question}</li>`).join('') + '</ul>';
             } else {
-                html = done ? `<h3>First try: ${score} of ${quizData.length}</h3>` : '<h3>Practice again</h3><p>From memory, without the video.</p>';
-                if (missed.length) html += btn('again-missed', `Only the ones I missed (${missed.length})`, true);
-                html += btn('again-all', `All questions (${allQuestions.length})`, done && !missed.length);
-                if (done) {
-                    html += btn('again-stop', 'Back to the video quiz');
-                    const round = quizData.filter((q, i) => lastTry[q.from] === false);
-                    if (round.length) html += '<p class="study">Study these:</p><ul>' + round.map(q => `<li>${q.question}</li>`).join('') + '</ul>';
-                }
+                html = tried ? `<h3>${returning ? 'Welcome back. ' : ''}${status()}.</h3>` : '<h3>Practice</h3><p>From memory, without the video.</p>';
+                html += btn('again-quick', '5 quick questions', tried > 0) + all;
+                if (returning && saved.t > 2) html += btn('again-video', `Continue the video at ${Math.floor(saved.t / 60)}:${String(Math.floor(saved.t % 60)).padStart(2, '0')}`);
+                if (returning && userAnswers.some(a => a !== null)) html += btn('again-over', 'Start the video quiz over');
             }
             againBox.innerHTML = html;
             const on = (id, fn) => { const b = document.getElementById(id); if (b) b.addEventListener('click', fn); };
-            on('again-missed', () => startPractice(missedQuestions()));
+            on('again-quick', () => startPractice(quickFive()));
             on('again-all', () => startPractice(allQuestions));
             on('again-stop', stopPractice);
+            on('again-video', () => { settleIn(); videoElement.play(); window.scrollTo(0, 0); });
+            on('again-over', () => {
+                const b = document.getElementById('again-over');   // asks first, like the other pages: a second tap within 5 seconds
+                if (!b.dataset.sure) {
+                    b.dataset.sure = '1';
+                    b.textContent = 'Tap again to clear the video answers';
+                    setTimeout(() => { delete b.dataset.sure; b.textContent = 'Start the video quiz over'; }, 5000);
+                    return;
+                }
+                saved.a = {}; saved.t = 0; save(); settleIn();
+                videoElement.pause(); videoElement.currentTime = 0;
+                allQuestions.forEach(q => { q.hasTriggered = false; });
+                showRun({ quizData: allQuestions, userAnswers: new Array(allQuestions.length).fill(null), score: 0, at: 0 });
+                window.scrollTo(0, 0);
+            });
+        }
+
+        // A returning student finds the box on top. Once they choose, it goes back under the question
+        function settleIn() {
+            if (!returning) return;
+            returning = false;
+            document.querySelector('.instructions').before(againBox);
+            paintAgain();
+        }
+
+        // ---- Saved on the device, and to the account when signed in (bios101-sync.js) ----
+        // a = answers of the video quiz, t = place in the video,
+        // q = per question: m 1 = missed last time, w 1 = was missed, so it comes back once on another day, d = day last answered
+        const SAVE_KEY = 'lab2.introVideo.v1';
+        const today = () => new Date().toLocaleDateString('en-CA');
+        const saved = { a: {}, q: {}, t: 0 };
+        let returning = false;
+
+        function save() {
+            try { localStorage.setItem(SAVE_KEY, JSON.stringify(saved)); } catch (e) { /* storage is off: the page still works */ }
+        }
+
+        function savePlace() {
+            const t = videoElement.ended ? 0 : Math.floor(videoElement.currentTime);
+            if (t !== saved.t) { saved.t = t; save(); }
+        }
+
+        function restore() {
+            let old = null;
+            try { old = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) { /* damaged: start new */ }
+            if (!old || typeof old !== 'object') return;
+            const has = (o, n) => o && typeof o === 'object' && Object.prototype.hasOwnProperty.call(o, n);
+            allQuestions.forEach(q => {
+                if (has(old.a, q.number) && typeof old.a[q.number] === 'string') saved.a[q.number] = old.a[q.number];
+                if (has(old.q, q.number) && old.q[q.number] && typeof old.q[q.number] === 'object') {
+                    const e = old.q[q.number];
+                    saved.q[q.number] = { m: e.m ? 1 : 0, w: e.w ? 1 : 0, d: String(e.d || '') };
+                }
+            });
+            saved.t = old.t > 0 && isFinite(old.t) ? +old.t : 0;
+            if (Object.keys(saved.a).length === allQuestions.length) { saved.a = {}; saved.t = 0; }   // quiz finished: a new visit starts it fresh, the missed list stays
+            allQuestions.forEach((q, i) => {
+                if (saved.a[q.number] === undefined) return;
+                userAnswers[i] = saved.a[q.number];
+                if (saved.a[q.number] === (q.type === 'Fill in the Blank' ? q.correctAnswer.toLowerCase() : q.correctAnswer)) score += q.points;
+            });
+            scoreElement.textContent = score;
+            currentQuestionIndex = Math.max(0, userAnswers.indexOf(null));   // the first one not answered: no old answer on the screen
+            returning = Object.keys(saved.q).length > 0 || saved.t > 2;
+            if (returning) document.querySelector('.content-wrapper').prepend(againBox);
+            if (saved.t > 2) {
+                const go = () => { videoElement.currentTime = saved.t; };
+                if (videoElement.readyState > 0) go(); else videoElement.addEventListener('loadedmetadata', go, { once: true });
+            }
+        }
+
+        function remember(question, right) {
+            const n = question.from || question.number, e = saved.q[n];
+            const again = !right || !!(e && e.w && (e.m || e.d === today()));
+            saved.q[n] = { m: right ? 0 : 1, w: again ? 1 : 0, d: today() };
+            if (!videoRun) saved.a[n] = userAnswers[currentQuestionIndex];
+            save();
+        }
+
+        function groups() {
+            const g = { missed: [], recheck: [], fresh: [], rest: [] };
+            allQuestions.forEach(q => {
+                const e = saved.q[q.number];
+                (!e ? g.fresh : e.m ? g.missed : e.w && e.d < today() ? g.recheck : g.rest).push(q);
+            });
+            return g;
+        }
+
+        // Missed first, then the ones to check on another day, then new ones, then the longest ago
+        function quickFive() {
+            const g = groups();
+            const oldest = mixed(g.rest).sort((x, y) => saved.q[x.number].d < saved.q[y.number].d ? -1 : saved.q[x.number].d > saved.q[y.number].d ? 1 : 0);
+            return mixed(g.missed).concat(mixed(g.recheck), mixed(g.fresh), oldest).slice(0, 5);
         }
 
         function timestampToSeconds(timestamp) {
@@ -932,6 +1033,7 @@
         function initQuiz() {
             totalQuestionsElement.textContent = quizData.length;
             totalPointsElement.textContent = quizData.length;
+            restore();
             updateQuestion();
             updateProgress();
             paintAgain();
@@ -964,6 +1066,11 @@
             });
 
             videoElement.addEventListener('timeupdate', checkForQuestionAtTimestamp);
+            videoElement.addEventListener('timeupdate', () => {
+                if (!videoElement.paused && Math.abs(videoElement.currentTime - saved.t) >= 15) savePlace();
+            });
+            videoElement.addEventListener('pause', savePlace);
+            videoElement.addEventListener('ended', savePlace);
         }
 
         function checkForQuestionAtTimestamp() {
@@ -1112,7 +1219,7 @@
                 scoreElement.textContent = score;
             }
 
-            lastTry[question.from || question.number] = isCorrect;
+            remember(question, isCorrect);
             showFeedback(isCorrect);
             submitButton.disabled = true;
             submitButton.textContent = 'Answer Submitted';
@@ -1193,6 +1300,7 @@
         function stopVideo() {
             videoElement.pause();
             videoElement.currentTime = 0;
+            savePlace();
         }
 
         function seekBackward(seconds) {
