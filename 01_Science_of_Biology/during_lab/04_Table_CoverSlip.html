@@ -16,7 +16,6 @@ html { scroll-padding-top: 60px; }
 .pair { display: grid; gap: 8px 18px; }
 .ask { display: flex; flex-direction: column; justify-content: space-between; font-weight: 600; line-height: 1.35; }
 textarea { display: block; width: 100%; min-height: 76px; margin-top: 4px; padding: 8px 10px; border: 1px solid #fff; border-radius: 8px; background: #fff; color: #000; font: inherit; font-weight: 400; }
-#show-steps { margin-top: 8px; }
 .measure { display: flex; justify-content: space-between; align-items: center; gap: 4px 14px; font-weight: 600; }
 .measure > :last-child { flex: none; }
 .measure input { width: 100px; min-height: 44px; padding: 6px 10px; border: 1px solid #fff; border-radius: 8px; background: #fff; color: #000; font: inherit; }
@@ -49,7 +48,7 @@ textarea:focus-visible, input:focus-visible { outline: 3px solid #FFD100; outlin
   main .start:not(.wait) { flex-direction: column; align-items: flex-start; justify-content: center; }
 }
 @media print { textarea { field-sizing: content; } body { background: #fff; color: #000; } h1, h1 em, .card h2, .list .unit, .list .done { color: #000 !important; }
-  .card { border: 0; background: none; } main .list button { border-color: #999 !important; } .bios-nav, .top button, #print, #show-steps, .start, #ot-back, footer.end, .go { display: none !important; } }
+  .card { border: 0; background: none; } main .list button { border-color: #999 !important; } .bios-nav, .top button, #print, .start, #ot-back, footer.end, .go { display: none !important; } }
 </style>
 <style>
 .bios-nav {
@@ -152,16 +151,6 @@ textarea:focus-visible, input:focus-visible { outline: 3px solid #FFD100; outlin
         <button type="button" id="start-over">Start over</button>
     </div>
 
-    <section class="card" id="memory">
-        <h2>Memory challenge</h2>
-        <p>Answer from memory first.</p>
-        <div class="pair">
-        <label class="ask">1. What steps will you follow to set up units so they cancel correctly?<textarea id="reflection-1"></textarea></label>
-        <label class="ask">2. How will you keep exponent signs consistent when you move powers from the bottom track to the top track?<textarea id="reflection-2"></textarea></label>
-        </div>
-        <button type="button" id="show-steps" aria-haspopup="dialog">Check your answers: show the steps</button>
-    </section>
-
     <section class="card" id="table">
         <h2>1. Lab table</h2>
         <p>Using a meter stick, measure the diameter of the lab table.</p>
@@ -216,7 +205,7 @@ const THINGS = {
     coverslip: { from: 'cm', to: ['m', 'nm', 'um', 'mm', 'km'] }
 };
 const POWER = { km: 3, m: 0, cm: -2, mm: -3, um: -6, nm: -9 };
-const NOTES = ['reflection-1', 'reflection-2', 'wrapup-1', 'wrapup-2', 'initials-table', 'initials-coverslip'];
+const NOTES = ['wrapup-1', 'wrapup-2', 'initials-table', 'initials-coverslip'];
 const $ = id => document.getElementById(id);
 const show = u => u.replace('um', 'µm');
 let state = {};
@@ -290,7 +279,6 @@ for (const t in THINGS) $(t + '-levels').addEventListener('click', e => {
     if (!v) { if (!$(t + '-note').textContent) $(t + '-note').textContent = 'Type your measurement first.'; $(t + '-value').focus(); return; }
     convert(t, b.dataset.unit || units.find(u => !isDone(t, u, v)) || units[0]);
 });
-$('show-steps').addEventListener('click', () => OwnTrack.steps());
 
 function load() {
     state = Object.assign({ values: {}, notes: {}, done: {} }, read() || fromOldPage());
