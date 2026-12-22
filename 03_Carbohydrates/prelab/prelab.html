@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Carbohydrate Lab - Interactive Learning</title>
+    <title>Starting Point</title>
     <style>
         /* Pre-Lab: purple like its navbar; full width, one slim title row, the step tabs are on the navbar */
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -458,6 +458,7 @@
             const key = STEPS[location.hash.slice(1)] ? location.hash.slice(1) : 'start';
             if (key !== 'big' && isPlaying) { window.speechSynthesis.cancel(); isPlaying = false; updateAudioButton(); }
             Object.values(STEPS).forEach(id => document.getElementById(id).classList.toggle('active', id === STEPS[key]));
+            document.title = { start: 'Starting Point', big: 'Big Picture', reading: 'Read', deep: 'Deep Read', sort: 'Organize' }[key];   // the browser tab says the step, as the navbar does
             // built once, so going back to a step keeps what was typed and placed
             const init = { reading: initReading, deep: initDeepReading, sort: initOrganization }[key];
             if (init && !built[key]) { built[key] = true; init(); }
