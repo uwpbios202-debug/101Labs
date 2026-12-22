@@ -215,7 +215,12 @@ footer hr{margin:4px 0!important}
 .frac-line > input{flex:1 1 0;min-width:0;text-align:center}
 .frac{flex:1.4 1 0;min-width:0;display:flex;flex-direction:column;gap:4px}
 .frac span{display:block;border-top:3px solid #000}
-@media (max-width:600px){.question-card table{table-layout:fixed}.question-card table select{width:100%}}
+/* matching: the dropdown right beside its words (Stephen 12/22) */
+table.match{border-collapse:collapse;max-width:100%}
+table.match td{vertical-align:middle}
+table.match td:first-child{padding-right:12px!important}
+table.match select{width:100%;min-height:44px;font-size:1rem}
+@media (max-width:600px){table.match{width:100%}table.match td:first-child{width:45%;padding-right:6px!important}}
 .conv-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
 .conv-row .question-label{margin:0;white-space:nowrap}
 .conv-row input[type="number"]{width:120px;min-height:44px;background:#fff}
@@ -878,7 +883,7 @@ function init() {
         }
         else if (q.type === 'matching') {
             const table = document.createElement('table');
-            table.style.width = "100%";
+            table.className = "match";
             q.pairs.forEach((pair, pIdx) => {
                 const row = table.insertRow();
                 const cell1 = row.insertCell();
