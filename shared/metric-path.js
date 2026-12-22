@@ -96,12 +96,12 @@
 
   /* ---------- the strips on a metric page ---------- */
   var CSS = ':host{all:initial;display:block;width:100%}*{box-sizing:border-box}' +
-    '.in{font:400 14px/1.35 Inter,"Segoe UI Variable Text","Segoe UI",-apple-system,Roboto,Arial,sans-serif;color:#000;max-width:720px;margin:0 auto;padding:0 12px;-webkit-font-smoothing:antialiased}' +
-    '.end{background:none;border-top:1px solid #e4e2da}.end .in{padding:4px 12px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:flex-end}.end p{margin-right:auto;font-size:13px}' +
-    '.dark{border-color:rgba(255,255,255,.2)}.dark .in{max-width:1200px;padding:4px 20px;color:#fff}.dark p{font-size:15px}.dark a{color:#FFD100}.dark .go.go{background:#FFD100;color:#24123f}' +
+    '.in{font:400 max(16px, 14px)/1.35 Inter,"Segoe UI Variable Text","Segoe UI",-apple-system,Roboto,Arial,sans-serif;color:#000;max-width:720px;margin:0 auto;padding:0 12px;-webkit-font-smoothing:antialiased}' +
+    '.end{background:none;border-top:1px solid #e4e2da}.end .in{padding:4px 12px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:flex-end}.end p{margin-right:auto;font-size:max(16px, 13px)}' +
+    '.dark{border-color:rgba(255,255,255,.2)}.dark .in{max-width:1200px;padding:4px 20px;color:#fff}.dark p{font-size:max(16px, 15px)}.dark a{color:#FFD100}.dark .go.go{background:#FFD100;color:#24123f}' +
     'p{margin:0}a,button{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:44px;font:inherit;font-weight:600;color:#4B2E83;text-decoration:none}' +
-    '.go{padding:0 14px;border:0;border-radius:8px;background:#4B2E83;color:#fff;cursor:pointer;font-size:14px}' +
-    'a:focus-visible,button:focus-visible{outline:2px solid #C65C2D;outline-offset:2px}small{font-size:.8rem;color:#000;text-align:right}@media print{:host{display:none}}';
+    '.go{padding:0 14px;border:0;border-radius:8px;background:#4B2E83;color:#fff;cursor:pointer;font-size:max(16px, 14px)}' +
+    'a:focus-visible,button:focus-visible{outline:2px solid #C65C2D;outline-offset:2px}small{font-size:max(16px, .8rem);color:#000;text-align:right}@media print{:host{display:none}}';
   function strip(cls) {
     var host = document.createElement('div'), r = host.attachShadow({ mode: 'open' });
     host.className = 'metric-path-strip';
