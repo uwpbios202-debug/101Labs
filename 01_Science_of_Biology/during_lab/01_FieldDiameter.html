@@ -581,6 +581,8 @@
         .formula-builder > p { margin: 0; }
         .fd-f1 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
         .fd-f1 .fd-btn, .fd-lpd-do .fd-btn, .fd-recall .fd-btn { width: auto; margin: 0 0 0 8px; min-height: 44px; }
+        .fd-back { float: right; min-height: 44px; margin: 0 0 4px 8px; padding: 0 14px; border: 2px solid #016836; border-radius: 8px; background: #fff; color: #016836; font: 700 1rem 'Segoe UI', system-ui, sans-serif; cursor: pointer; }
+        .fd-card.fd-done:not(.fd-open) > .fd-back { display: none; }
         details.fd-copy-box textarea { display: block; width: 100%; margin: 4px 0; font: inherit; font-size: 1rem; }
         /* Lens colors (Stephen 12/18: 4x red, 10x yellow, 40x blue) */
         .fd-red { background: #d32f2f; } .fd-yellow { background: #ffd100; } .fd-blue { background: #1e78d6; }
@@ -1094,27 +1096,27 @@ Choose examples that are intuitive size references for general audiences (e.g., 
 
                         <ol style="padding-left: 1.2rem; font-size: 1rem; line-height: 1.6;">
                             <li style="margin-bottom: 0.75rem;">
-                                Bottom slide. The label reads "Hydra wm. budding".
+                                Bottom slide. The label reads "<em>Hydra</em> wm. budding".
                                 In your own words, what does w.m. tell you about how this specimen was
                                 prepared?
                                 <br>
                                 <textarea class="fd-input" rows="1" style="margin-top: 0.5rem; width: 100%;" aria-label="Your answer: Hydra wm. budding"></textarea>
                             </li>
                             <li style="margin-bottom: 0.75rem;">
-                                Top slide. The label reads "Hydra c.s. and l.s.".
+                                Top slide. The label reads "<em>Hydra</em> c.s. and l.s.".
                                 What do c.s. and l.s. each stand for, and how are
                                 those sections different?
                                 <br>
                                 <textarea class="fd-input" rows="1" style="margin-top: 0.5rem; width: 100%;" aria-label="Your answer: Hydra c.s. and l.s."></textarea>
                             </li>
                             <li>
-                                You went to the side table and picked up a slide that reads: "Hydra x.s.".
+                                You went to the side table and picked up a slide that reads: "<em>Hydra</em> x.s.".
                                 Predict what you would expect to see when you first focus this slide at 4x magnification.
                                 <br>
                                 <textarea class="fd-input" rows="1" style="margin-top: 0.5rem; width: 100%;" aria-label="Your answer: Hydra x.s."></textarea>
                             </li>
                             <li>
-                                Your instructor asks you to retrieve a freshly prepared wet-mount slide of living Anabaena. Based on standard microscope slide abbreviations, which one would you expect to see?.
+                                Your instructor asks you to retrieve a freshly prepared wet-mount slide of living <em>Anabaena</em>. Based on standard microscope slide abbreviations, which one would you expect to see?.
                                 <br>
                                 <textarea class="fd-input" rows="1" style="margin-top: 0.5rem; width: 100%;" aria-label="Your answer: living Anabaena wet-mount slide"></textarea>
                             </li>
@@ -1500,7 +1502,11 @@ Choose examples that are intuitive size references for general audiences (e.g., 
         function fdSay(id, kind, text) {
             const fb = document.getElementById(id);
             fb.className = 'fd-feedback-box ' + kind;
-            fb.textContent = text;
+            // genus names are written in italics
+            fb.replaceChildren(...text.split(/(Hydra|Anabaena)/).map((part, i) => {
+                if (i % 2 === 0) return document.createTextNode(part);
+                const em = document.createElement('em'); em.textContent = part; return em;
+            }));
         }
 
         // Round-up helper for LPD
@@ -1673,7 +1679,8 @@ Choose examples that are intuitive size references for general audiences (e.g., 
                     fields: Object.fromEntries(fdNamed().map(([k, el]) => [k, el.type === 'checkbox' ? el.checked : el.value])),
                     shown: FD_SHOWN.map(id => document.getElementById(id).style.display),
                     page2: document.getElementById('page1').classList.contains('fd-page-hidden'),
-                    state: validationState
+                    state: validationState,
+                    reached: window.fdReached
                 }));
             } catch (e) { /* private window: the page still works */ }
         }
@@ -1687,6 +1694,7 @@ Choose examples that are intuitive size references for general audiences (e.g., 
             document.getElementById('page1').classList.toggle('fd-page-hidden', d.page2);
             document.getElementById('page2').classList.toggle('fd-page-hidden', !d.page2);
             Object.assign(validationState, d.state);
+            window.fdReached = Math.max(window.fdReached || 0, d.reached || 0);
             document.getElementById('fd-btn-to-ruler').disabled = !validationState.step0Complete;
             document.getElementById('fd-btn-to-align').disabled = ![...document.querySelectorAll('.fd-seat')].every(x => x.checked);
             if (validationState.lpdRecorded) fdConfirmLPD();
@@ -1725,6 +1733,7 @@ Choose examples that are intuitive size references for general audiences (e.g., 
                 marker.textContent = check.value ? '✓' : '✗';
                 
                 li.textContent = check.label + ' ';
+                li.innerHTML = li.innerHTML.replace('Hydra', '<em>Hydra</em>');
                 li.appendChild(marker);
                 list.appendChild(li);
             });
@@ -1767,14 +1776,14 @@ Choose examples that are intuitive size references for general audiences (e.g., 
                     <li>LPD (4X): ${window.fdLPDActual ? window.fdLPDActual.toFixed(1) : '?'} mm (rounded to ${window.fdLPDRounded || '?'} mm)</li>
                     <li>HPD (10X): ${document.getElementById('fd-ans-10x').value || '?'} mm</li>
                     <li>HPD (40X): ${document.getElementById('fd-ans-40x').value || '?'} mm</li>
-                    <li>Hydra length: ${document.getElementById('fd-field').value} mm ÷ ${count} = ${hydraLength} mm (${objective}X lens)</li>
+                    <li><em>Hydra</em> length: ${document.getElementById('fd-field').value} mm ÷ ${count} = ${hydraLength} mm (${objective}X lens)</li>
                 </ul>
                 <p style="margin-top: 1rem;">Don't forget to complete your sketches of the c.s. and l.s. views in your lab notebook!</p>
                 <p><strong>Remember:</strong> Say your "Big Three" values out loud tonight before bed, and again in 24 hours!</p>
                 <p>On a scale of 1-10, how would you rate your confidence in your ability to retrieve this information on an assessment?</p>
                 <p>On a scale of 1-10, how would you rate your confidence in your ability to retrieve the size formula?</p>
                 <p>Are there any other questions or concerns about the microscope field diameter lab?</p>
-                <p><a class="fd-link" href="02_Anaena.html">Next: Anabaena: Background Knowledge →</a></p>
+                <p><a class="fd-link" href="02_Anaena.html">Next: <em>Anabaena</em>: Background Knowledge →</a></p>
             `;
 
             this.disabled = true;
@@ -1860,7 +1869,7 @@ Choose examples that are intuitive size references for general audiences (e.g., 
             var spot = document.getElementById('lbl-spot'); if (!spot) return;
             // boxes in % of the photo: left, top, width, height
             var S = [
-                [11.7, 6.7, 10.5, 4.7, '<b>HYDRA</b> – the organism on this slide.'],
+                [11.7, 6.7, 10.5, 4.7, '<b><em>HYDRA</em></b> – the organism on this slide.'],
                 [9.8, 12.9, 5.0, 4.4, '<b>c.s.</b> (or x.s.) – cross section or transverse section; the preparation is a section from the width of the specimen.'],
                 [18.5, 12.9, 4.8, 4.4, '<b>l.s.</b> – longitudinal section; the preparation is a section from the length of the specimen.'],
                 [19.9, 76.2, 8.3, 4.4, '<b>wm.</b> – whole mount; the object is mounted whole and is not sectioned. Do not confuse this with a wet mount.']
@@ -1893,10 +1902,11 @@ Choose examples that are intuitive size references for general audiences (e.g., 
             function update() {
                 if (busy) return; busy = true;
                 var now = -1; els.forEach(function (e, k) { if (shown(e)) now = k; });   // a step on the hidden page does not count
+                    window.fdReached = Math.max(window.fdReached || 0, now);
                 bar.style.top = navH() + 'px';
                 [].forEach.call(bar.children, function (b, k) {
                     b.classList.toggle('now', k === now); b.classList.toggle('done', k < now);
-                    b.disabled = k > now || !shown(els[k]);
+                    b.disabled = k > window.fdReached;
                     if (k === now) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
                 });
                 els.forEach(function (e, k) {
@@ -1915,7 +1925,26 @@ Choose examples that are intuitive size references for general audiences (e.g., 
             }
             bar.addEventListener('click', function (ev) {
                 var b = ev.target.closest('button'); if (!b || b.disabled) return;
-                var k = +b.dataset.k; if (k < cur) els[k].classList.add('fd-open'); go(k);
+                goStep(+b.dataset.k);
+            });
+            // Back and forward between every step already reached. Steps 2, 3 and 4 show one at a time.
+            function goStep(k) {
+                var two = k >= 5;
+                document.getElementById('page1').classList.toggle('fd-page-hidden', two);
+                document.getElementById('page2').classList.toggle('fd-page-hidden', !two);
+                if (two) [5, 6, 7].forEach(function (j) { els[j].style.display = j === k ? 'block' : 'none'; });
+                setTimeout(function () {
+                    update();
+                    if (k < cur) els[k].classList.add('fd-open');
+                    go(k);
+                }, 80);
+            }
+            els.forEach(function (e, k) {
+                if (!k) return;
+                var b = document.createElement('button'); b.type = 'button'; b.className = 'fd-back';
+                b.textContent = '← Back to Step ' + STEPS[k - 1][1];
+                b.addEventListener('click', function () { goStep(k - 1); });
+                e.insertBefore(b, e.firstChild);
             });
             els.forEach(function (e) {
                 var h = e.querySelector('h2'); if (!h) return;
