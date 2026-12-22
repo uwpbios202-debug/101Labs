@@ -180,12 +180,47 @@ p{margin:0 0 8px}
 .options-group input{margin-top:0}
 .btn{margin-top:6px;min-height:40px;padding:8px 16px}
 .feedback{margin-top:6px;padding:6px 10px}
-footer hr{margin:16px 0!important}
+h2{margin-top:8px!important}
+footer hr{margin:4px 0!important}
+@media (min-width:601px){.container{max-width:1240px}}
 @media (max-width:600px){body{padding:0}.container{padding:10px 12px;border-radius:0;box-shadow:none}h1{font-size:1.35rem}}
-/* Metric conversions: problem and answer box on one row, then Check / On paper / Photo */
-.conv-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
-.conv-row .question-label{margin:0;min-width:11.5em}
-.conv-row input[type="number"]{width:auto;flex:1 1 130px;max-width:260px;min-height:44px}
+/* Check Answer sits to the right of the answer box */
+.ans-row{display:flex;align-items:center;gap:8px}
+.ans-row input{flex:1 1 auto;min-width:0;max-width:260px;min-height:44px}
+.ans-row > div{min-width:0}
+.ans-row .btn{flex:0 0 auto;margin:0;min-height:44px}
+@media (max-width:600px){.ans-row{gap:6px}.ans-row .btn{padding:8px 10px;font-size:.9rem}}
+@media (max-width:480px){.question-card .conv-row{flex-wrap:nowrap}.question-card .conv-row .question-label{white-space:normal;flex:0 1 auto;min-width:4.5em}.question-card .conv-row input[type="number"]{flex:1 1 0;width:0;min-width:64px}.question-card .conv-row .btn{flex:0 0 auto}}
+/* Calculations: steps 1, 2, 3, each in its own outlined box; the step to do now has a thick outline, a filled-in one has a dark number (filled in, not marked right) */
+.calc-row{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px}
+.calc-step{flex:1 1 150px;min-width:0;display:flex;flex-direction:column;gap:4px;margin:0;padding:6px 8px 8px;border:2px solid #6b8f7a;border-radius:8px;background:#fff}
+.calc-step.now{border-color:#00502f;box-shadow:0 0 0 2px #00502f}
+.calc-step.s3{flex:0 1 250px}
+.calc-row.has-frac .s3{flex-basis:170px}
+.calc-head{display:flex;align-items:center;gap:6px;font-size:.95rem;font-weight:700;color:#000}
+.calc-num{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid #00502f;display:flex;align-items:center;justify-content:center;background:#fff;color:#00502f}
+.calc-step.now .calc-num,.calc-step.done .calc-num{background:#00502f;color:#fff}
+.calc-row input{width:100%;max-width:none;min-height:44px;margin:0;flex:1 1 auto}
+.calc-end{display:flex;gap:6px;flex:1}
+.calc-end input{flex:1 1 0;min-width:0}
+.calc-end .btn{margin:0;min-height:44px;padding:8px 12px;justify-content:center;white-space:nowrap}
+.calc-row.has-frac .calc-end{flex-direction:column}
+@media (max-width:760px){.calc-row .calc-step,.calc-row.has-frac .s3{flex:1 1 100%}.calc-row.has-frac .calc-end{flex-direction:row}}
+/* Metric conversions: problem, small answer box and Check Answer on one row; each problem card has its own shade */
+.question-card{border:0;border-radius:8px;padding:10px 12px;margin-bottom:8px;background:#dfeee4}
+.question-card.alt-shade{background:#ebe4f5}
+.question-card input[type="text"],.question-card input[type="number"],.question-card select{background:#fff}
+/* numbers plugged in as a fraction: optional "times" box, then top over bottom */
+.frac-line{display:flex;align-items:center;gap:6px}
+.frac-line > input{flex:1 1 0;min-width:0;text-align:center}
+.frac{flex:1.4 1 0;min-width:0;display:flex;flex-direction:column;gap:4px}
+.frac span{display:block;border-top:3px solid #000}
+@media (max-width:600px){.question-card table{table-layout:fixed}.question-card table select{width:100%}}
+.conv-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.conv-row .question-label{margin:0;white-space:nowrap}
+.conv-row input[type="number"]{width:120px;min-height:44px;background:#fff}
+.conv-row .btn{margin:0;min-height:44px}
+@media (max-width:600px){.question-card.conv{padding:10px 8px}.conv-row{gap:6px}.conv-row .question-label{font-size:.9rem}.conv-row input[type="number"]{width:88px;padding:8px 6px}.conv-row .btn{padding:8px;font-size:.9rem}}
 .conv-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .conv-btns .btn{margin:0;min-height:44px;justify-content:center;text-decoration:none}
 .conv-btns .btn.alt{background:#fff;color:var(--uwp-green);border:2px solid var(--uwp-green)}
@@ -193,7 +228,7 @@ footer hr{margin:16px 0!important}
 .conv-photo{margin-top:8px;font-size:.9rem}
 .conv-photo img{display:block;max-width:100%;max-height:420px;border:1px solid #999;margin-bottom:4px}
 .conv-photo .btn{margin:4px 0 0}
-@media (max-width:600px){.conv-row .question-label{min-width:0}.conv-btns .btn{flex:1 1 100%}}
+@media (max-width:600px){.conv-btns .btn{flex:1 1 100%}}
 </style>
 <script src="/101Labs/shared/bios101-sync.js" data-work="bio101_assessment_v1"></script>
 </head>
@@ -933,9 +968,109 @@ function init() {
         card.appendChild(btn);
 
         if (/Metric Conversions/.test(q.section)) paperLayout(q, card, label, inputContainer, btn);
+        else if (FORMULAS[q.id]) calcLayout(q, card, inputContainer, btn);
+        else if (['text', 'numeric', 'calculated', 'cloze'].includes(q.type)) {
+            const row = document.createElement('div');
+            row.className = 'ans-row';
+            card.insertBefore(row, inputContainer);
+            const hint = inputContainer.querySelector('small');
+            if (hint) card.insertBefore(hint, row.nextSibling);
+            if (q.type === 'cloze') row.append(inputContainer, btn);
+            else {
+                inputContainer.firstChild.setAttribute('aria-label', q.text);
+                row.append(inputContainer.firstChild, btn);
+                inputContainer.remove();
+            }
+        }
 
         root.appendChild(card);
     });
+    document.querySelectorAll('.question-card').forEach((c, i) => c.classList.toggle('alt-shade', i % 2 === 1));
+}
+
+// Calculation questions have three parts. The answer is checked; the formula and the numbers are the student's own words,
+// so once the answer is right the page shows a formula to compare with.
+const FORMULAS = {
+    q43: "times better = LM resolution limit ÷ EM resolution limit",
+    q47: "total magnification = ocular × objective",
+    q48: "total magnification = ocular × objective",
+    q49: "new field diameter = old field diameter × (old magnification ÷ new magnification)",
+    q50: "length of one cell = total length ÷ number of cells",
+    q51: "cell size = field diameter × fraction of the diameter the cell covers"
+};
+
+const FRACTIONS = ["q43", "q49", "q50", "q51"];   // the calculations that divide
+
+// Saved as three boxes (_na times, _nt top, _nb bottom); _n holds them as one line, "4.5 × 40/400".
+function fractionEntry(q) {
+    const set = document.createElement('div');
+    set.setAttribute('role', 'group');
+    set.setAttribute('aria-label', 'Numbers plugged in');
+    set.innerHTML = `<div class="frac-line"><input type="text" data-k="_na" aria-label="number in front (leave empty if there is none)">
+        <b aria-hidden="true">×</b><div class="frac"><input type="text" data-k="_nt" aria-label="top of the fraction" placeholder="top"><span></span><input type="text" data-k="_nb" aria-label="bottom of the fraction" placeholder="bottom"></div></div>`;
+    set.querySelectorAll('input').forEach(input => {
+        input.autocomplete = 'off';
+        input.inputMode = 'decimal';
+        input.value = userAnswers[q.id + input.dataset.k] || '';
+        input.addEventListener('keydown', e => { if (e.key === 'Enter') checkQuestion(q.id); });
+        input.addEventListener('input', () => {
+            saveAnswer(q.id + input.dataset.k, input.value);
+            const [a, t, b] = ['_na', '_nt', '_nb'].map(k => String(userAnswers[q.id + k] || '').trim());
+            saveAnswer(q.id + '_n', t && b ? (a ? `${a} × ` : '') + `${t}/${b}` : '');
+        });
+    });
+    return set;
+}
+
+function calcLayout(q, card, inputContainer, btn) {
+    const row = document.createElement('div');
+    row.className = 'calc-row';
+    card.insertBefore(row, inputContainer);
+    const step = (n, title, content, labelFor) => {
+        const box = document.createElement('div');
+        box.className = 'calc-step s' + n;
+        const head = document.createElement(labelFor ? 'label' : 'div');
+        head.className = 'calc-head';
+        head.innerHTML = `<span class="calc-num">${n}</span>${title}`;
+        if (labelFor) head.htmlFor = labelFor;
+        box.append(head, content);
+        row.appendChild(box);
+    };
+    const written = end => {
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.id = `work-${q.id}${end}`;
+        input.autocomplete = 'off';
+        input.value = userAnswers[q.id + end] || '';
+        input.addEventListener('input', () => saveAnswer(q.id + end, input.value));
+        input.addEventListener('keydown', e => { if (e.key === 'Enter') checkQuestion(q.id); });
+        return input;
+    };
+    const divides = FRACTIONS.includes(q.id);
+    row.classList.toggle('has-frac', divides);
+    step(1, 'Formula', written('_f'), `work-${q.id}_f`);
+    if (divides) step(2, 'Numbers plugged in', fractionEntry(q));
+    else step(2, 'Numbers plugged in', written('_n'), `work-${q.id}_n`);
+    const hint = inputContainer.querySelector('small');
+    const answer = inputContainer.firstChild, end = document.createElement('div');
+    end.className = 'calc-end';
+    end.append(answer, btn);
+    step(3, 'Answer', end, answer.id);
+    if (hint) card.insertBefore(hint, row.nextSibling);
+
+    // The first step still empty is the one to do now
+    const mark = () => {
+        const filled = [userAnswers[q.id + '_f'], userAnswers[q.id + '_n'], answer.value].map(v => !!String(v || '').trim());
+        const now = filled.indexOf(false);
+        [...row.children].forEach((box, i) => {
+            box.classList.toggle('done', filled[i]);
+            box.classList.toggle('now', i === now);
+            if (i === now) box.setAttribute('aria-current', 'step'); else box.removeAttribute('aria-current');
+        });
+    };
+    row.addEventListener('input', mark);
+    mark();
+    inputContainer.remove();
 }
 
 // One row for the problem and its answer; under it: Check Answer, the matching "on paper" level, and a photo of the paper work.
@@ -948,6 +1083,8 @@ function paperLayout(q, card, label, inputContainer, btn) {
     row.appendChild(inputContainer);
     inputContainer.style.display = 'contents';
     inputContainer.firstChild.setAttribute('aria-label', q.text);
+    row.appendChild(btn);
+    card.classList.add('conv');
 
     // Level 1: one side is a base unit (m, L, g). Level 2: from one prefix to another.
     const units = q.text.match(/^[\d.]+ (\S+) = _+ (\S+)$/);
@@ -970,7 +1107,7 @@ function paperLayout(q, card, label, inputContainer, btn) {
     file.accept = 'image/*';
     file.hidden = true;
     pick.onclick = () => file.click();
-    bar.append(btn, paper, pick, file);
+    bar.append(paper, pick, file);
 
     const box = document.createElement('div');
     box.className = 'conv-photo';
@@ -1088,6 +1225,12 @@ function checkQuestion(id) {
             isCorrect = (tfBool === q.boolCorrect && justMatch);
             if(!isCorrect) msg = "Either the True/False verdict or the justification is wrong.";
             break;
+    }
+
+    if (FORMULAS[id]) {
+        const written = end => String(userAnswers[id + end] || '').trim();
+        if (!written('_f') || !written('_n')) { isCorrect = false; msg = "Write the formula and your numbers first (steps 1 and 2)."; }
+        else if (isCorrect) msg = `Correct! Compare your formula with: ${FORMULAS[id]}`;
     }
 
     // Render Feedback
