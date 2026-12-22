@@ -2,7 +2,8 @@
  * A page loads this file, then calls Mastery.init({key, steps, next, photos, look}). Needs the shell in plastids.html
  * (#stepName #stepNum #barFill #stage #back #next). Step fields: name, intro, learn (html), build, items, kind:'retrieve',
  * predict, ladder, back, custom(S) = extra html, ready(S) = may Next open. cfg.fix(S) after load, cfg.after(S,api) after every render
- * (used by during-lab/bench.js). Quotes are Mastery.Q(text, manual page): tests check every one against the manual text. */
+ * (used by during-lab/bench.js). Practice again (Look back step): S.prac = one round {q:[[id,mixed choices,follow's]],at}, its answers sit in
+ * S.ans under 'P:'+id, S.last[id] = right on the first try last time. The first answers, writing and measurements are never changed by it. Quotes are Mastery.Q(text, manual page): tests check every one against the manual text. */
 (function(){
 'use strict';
 function Q(t,p){return {t:t,p:p};}
@@ -23,16 +24,50 @@ if(allFirst)STEPS.forEach(function(st){(st.items||[]).forEach(function(it){mix(i
 function load(){try{S=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){S=null;}
  if(!S||typeof S!=='object')S={};
  function o(v){return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}
- S.step=+S.step|0;S.sub=Math.max(0,+S.sub|0);S.ans=o(S.ans);S.txt=o(S.txt);S.ticks=o(S.ticks);S.hint=o(S.hint);S.seen=o(S.seen);S.ord=o(S.ord);S.retry=Array.isArray(S.retry)?S.retry:null;
+ S.step=+S.step|0;S.sub=Math.max(0,+S.sub|0);S.ans=o(S.ans);S.txt=o(S.txt);S.ticks=o(S.ticks);S.hint=o(S.hint);S.seen=o(S.seen);S.ord=o(S.ord);S.retry=Array.isArray(S.retry)?S.retry:null;S.last=o(S.last);
  for(var k in S.ans)if(!S.ans[k]||typeof S.ans[k]!=='object')delete S.ans[k];
  for(var j in S.ord)S.ord[j]=Math.max(0,+S.ord[j]|0);
  if(S.step<0||S.step>=STEPS.length)S.step=0;
+ if(S.prac&&!pracOk(S.prac))S.prac=null;
  if(cfg.fix)cfg.fix(S);}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 function list(si){var st=STEPS[si];if(!st.items)return [];var a=st.items.slice();
  if(st.kind==='retrieve'&&S.retry){S.retry.forEach(function(id){var o=st.items.filter(function(x){return x.id===id;})[0];if(o)a.push(retryOf(o));});}
  return a;}
 function retryOf(o){var c={};for(var k in o)c[k]=o[k];c.id=o.id+'*';c.q='Again: '+o.q;return c;}
+// ---- practice again ----
+function every(){var a=[];STEPS.forEach(function(st){(st.items||[]).forEach(function(x){a.push(x);});});return a;}
+function byId(id){return every().filter(function(x){return x.id===id;})[0];}
+function pair(x){return x.follow?[x,x.follow]:[x];}
+function firsts(x,pre){return pair(x).every(function(y){var a=S.ans[pre+y.id];return !a||a.first!==false;});}
+function answered(){return every().filter(function(x){return S.ans[x.id]&&S.ans[x.id].done;});}
+function missed(){return answered().filter(function(x){return typeof S.last[x.id]==='boolean'?!S.last[x.id]:!firsts(x,'');});}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function order(x){return shuffle(x.opts.map(function(o,i){return i;}));}
+function pracOk(p){
+ function fits(m,x){return Array.isArray(m)&&m.length===x.opts.length&&x.opts.every(function(o,i){return m.indexOf(i)>-1;});}
+ if(typeof p!=='object'||!Array.isArray(p.q)||!p.q.length)return false;
+ p.at=Math.min(p.q.length,Math.max(0,+p.at|0));
+ return p.q.every(function(q){var x=Array.isArray(q)&&byId(q[0]);return !!x&&fits(q[1],x)&&(!x.follow||fits(q[2],x.follow));});}
+function pracClear(){S.prac=null;for(var k in S.ans)if(k.indexOf('P:')===0)delete S.ans[k];}
+function pracStart(xs){pracClear();S.prac={at:0,q:shuffle(xs).map(function(x){return [x.id,order(x),x.follow?order(x.follow):0];})};save();render();window.scrollTo(0,0);}
+function pracItem(q){
+ function mixed(x,m){var c={};for(var k in x)c[k]=x[k];c.id='P:'+x.id;c.opts=m.map(function(i){return x.opts[i];});if(x.sw)c.sw=m.map(function(i){return x.sw[i];});c.a=m.indexOf(x.a);return c;}
+ var x=byId(q[0]),c=mixed(x,q[1]);if(x.follow)c.follow=mixed(x.follow,q[2]);return c;}
+function pracButtons(){
+ var n=missed().length,all=answered().length;
+ return '<div class="row">'+(n?'<button type="button" class="go" data-prac="missed">Only the ones I missed ('+n+')</button>':'')+'<button type="button"'+(n?'':' class="go"')+' data-prac="all">All questions ('+all+')</button></div>';}
+function pracCard(){
+ if(!answered().length)return '';
+ return '<section class="card" id="prac"><h2>Practice again</h2><p>Answer from memory. The choices are mixed each time.</p>'+(missed().length?'':'<p class="msg ok">No misses left. Try them all again on another day.</p>')+pracButtons()+'<p class="tiny">Your writing and first answers stay saved.</p></section>';}
+function pracEnd(){
+ var xs=S.prac.q.map(function(q){return byId(q[0]);}),miss=xs.filter(function(x){return !firsts(x,'P:');}),h='';
+ function wasSure(x){return pair(x).some(function(y){var a=S.ans['P:'+y.id];return a&&a.first===false&&a.sure==='sure';});}
+ function part(t,l){return l.length?'<p class="q">'+t+'</p><ul class="back">'+l.map(function(x){return '<li>'+esc(x.q)+' (p. '+x.quote.p+')</li>';}).join('')+'</ul>':'';}
+ h+='<section class="card" id="pracEnd"><h2>How you did</h2><p>First try: <mark>'+(xs.length-miss.length)+' of '+xs.length+'</mark>.</p>';
+ h+=part('You felt sure, but missed. Study these first:',miss.filter(wasSure))+part('You were not sure, and missed:',miss.filter(function(x){return !wasSure(x);}));
+ if(!miss.length)h+='<p class="msg ok">No misses this time.</p>';
+ return h+'<p class="q">Go again?</p>'+pracButtons()+'</section>';}
 function renderQ(it,cid,intro,extra){
  var a=S.ans[it.id]||(S.ans[it.id]={}),h='';
  h+='<section class="card qc '+(extra||'')+'" id="'+cid+'">'+(intro?'<p class="msg">'+esc(intro)+'</p>':'')+'<p class="q">'+esc(it.q)+'</p>';
@@ -83,16 +118,18 @@ function backCard(){
  var all=[];STEPS.forEach(function(s){(s.items||[]).forEach(function(x){all.push(x);if(x.follow)all.push(x.follow);});});
  var right=0,tot=0,sure=[],guess=[],lk=cfg.look||{label:'At the scope I will check…',ph:'One thing to look at again'};
  all.forEach(function(x){var a=S.ans[x.id];if(!a||a.first===undefined)return;tot++;if(a.first)right++;else if(a.sure==='sure')sure.push(x);else guess.push(x);});
- var h='<section class="card"><h2>What your answers show</h2><p>First try: <mark>'+right+' of '+tot+'</mark>.</p>';
+ var h=pracCard()+'<section class="card"><h2>What your answers show</h2><p>First try: <mark>'+right+' of '+tot+'</mark>.</p>';
  if(sure.length){h+='<p class="q">You felt sure, but missed. Look at these again:</p><ul class="back">';sure.forEach(function(x){h+='<li>'+esc(x.q)+' (p. '+x.quote.p+')</li>';});h+='</ul>';}
  if(guess.length){h+='<p class="q">You were not sure, and missed:</p><ul class="back">';guess.forEach(function(x){h+='<li>'+esc(x.q)+' (p. '+x.quote.p+')</li>';});h+='</ul>';}
  if(!sure.length&&!guess.length&&tot)h+='<p class="msg ok">No misses on the first try.</p>';
  h+=ta('look',lk.label,lk.ph);
  h+='<div class="row"><button type="button" id="prt">Print this page</button></div></section>';return h;}
 function render(){
- var st=STEPS[S.step],items=list(S.step),h='',lo=learnOnly(st),shown=lo?[]:items;
- el('stepName').textContent=st.name;el('stepNum').textContent='Step '+(S.step+1)+' of '+STEPS.length+(!lo&&items.length>1?' · question '+(Math.min(S.sub,items.length-1)+1)+' of '+items.length:'');
- el('barFill').style.width=Math.round((S.step)/(STEPS.length-1)*100)+'%';
+ var P=S.prac,pend=P&&P.at>=P.q.length,st=P?{name:'Practice again',items:P.q.map(pracItem)}:STEPS[S.step],items=P?st.items:list(S.step),sub=P?P.at:S.sub,h='',lo=!P&&learnOnly(st),shown=(lo||pend)?[]:items;
+ el('stepName').textContent=st.name;if(P)el('stepNum').textContent=pend?'Round done':'question '+(sub+1)+' of '+items.length;
+ else el('stepNum').textContent='Step '+(S.step+1)+' of '+STEPS.length+(!lo&&items.length>1?' · question '+(Math.min(S.sub,items.length-1)+1)+' of '+items.length:'');
+ el('barFill').style.width=Math.round(P?sub/items.length*100:S.step/(STEPS.length-1)*100)+'%';
+ if(pend)h+=pracEnd();
  if(st.intro&&!items.length)h+='<section class="card"><p>'+esc(st.intro)+'</p></section>';
  if(st.learn&&lo)h+=st.learn;
  if(st.build&&lo)h+=buildCard(st);
@@ -100,19 +137,20 @@ function render(){
  if(st.ladder)h+=ladderCard(st);
  if(st.back)h+=backCard();
  if(st.custom)h+=st.custom(S);
- var at=Math.min(S.sub,Math.max(items.length-1,0)),sh='';
+ var at=Math.min(sub,Math.max(items.length-1,0)),sh='';
  var it0=shown.length?shown[at]:null,a1=it0?(S.ans[it0.id]||(S.ans[it0.id]={})):null,a2=(it0&&it0.follow)?(S.ans[it0.follow.id]||(S.ans[it0.follow.id]={})):null,complete=!!(a1&&a1.done&&(!it0.follow||a2.done)),act=(it0&&it0.follow&&a1.done)?it0.follow:it0,actA=act?S.ans[act.id]:null,actCard=(act&&it0&&act!==it0)?'qcard2':'qcard';
  if(shown.length)h+=renderItem(shown,at,at===0?st.intro:'');
  stage.innerHTML=h;
  if(shown.length)bindItem(shown,at);
  bindText();bindKinds();
  var nx=el('next'),bk=el('back'),ok=true;
- bk.disabled=(S.step===0&&S.sub===0&&!S.seen[0]);
+ bk.disabled=!P&&(S.step===0&&S.sub===0&&!S.seen[0]);
  if(shown.length)ok=complete;
  if(st.build&&lo&&(S.ord[S.step]|0)<st.build.tiles.length)ok=false;
  if(st.ready&&!st.ready(S))ok=false;
- var last=(S.step===STEPS.length-1)&&(!items.length||S.sub>=items.length-1);
+ var last=!P&&(S.step===STEPS.length-1)&&(!items.length||S.sub>=items.length-1);
  nx.disabled=!ok;nx.textContent=last?'Done':(lo?'Next':(items.length&&S.sub<items.length-1?'Next question':'Next step'));
+ if(P)nx.textContent=pend?'Finish practice':(sub<items.length-1?'Next question':'See how you did');
  if(last)nx.disabled=false;
  var sheet=el('sheet');
  if(complete){var it=it0,both=it.follow?[it,it.follow]:[it],allFirst=both.every(function(x){return S.ans[x.id].first;});sh='<div class="in"><p class="msg ok">'+(allFirst?'Yes.':'Got it.')+' Here is where the manual says it:</p>'+both.map(function(x){return quote(x.quote)+(x.note?'<p class="msg">'+esc(x.note)+'</p>':'');}).join('')+'<div class="row"><button type="button" class="go" id="sheetNext">'+esc(nx.textContent)+'</button></div></div>';}
@@ -130,6 +168,7 @@ function bindKinds(){
   if(b.getAttribute('data-nest')===want){S.ord[S.step]=n+1;save();render();}else{b.classList.add('no');if(!b.parentNode.querySelector('.msg')){var m=document.createElement('p');m.className='msg bad';m.textContent=st.build.wrong;b.parentNode.appendChild(m);}}};});
  stage.querySelectorAll('[data-k]').forEach(function(c){c.onchange=function(){S.ticks[c.getAttribute('data-k')]=c.checked;save();};});
  stage.querySelectorAll('[data-hint]').forEach(function(b){b.onclick=function(){var k=b.getAttribute('data-hint');S.hint[k]=(S.hint[k]|0)+1;save();var y=window.scrollY;render();window.scrollTo(0,y);};});
+ stage.querySelectorAll('[data-prac]').forEach(function(b){b.onclick=function(){pracStart(b.getAttribute('data-prac')==='missed'?missed():answered());};});
  var p=el('prt');if(p)p.onclick=function(){window.print();};
  stage.querySelectorAll('[data-photos]').forEach(function(b){b.onclick=function(){var k=b.getAttribute('data-photos');if(!(S.txt[PH[k].guess]||'').trim()&&!nudged[k]){nudged[k]=true;var y=window.scrollY;render();window.scrollTo(0,y);return;}openPhotos(k);};});}
 // video pop-up: the player is only created when a student taps Watch
@@ -152,6 +191,8 @@ function openPhotos(k){dlg=el('photo');phK=k;phI=0;showPhoto();if(dlg.showModal)
 function closePhotos(focusBox){dlg.close();if(focusBox){var t=document.getElementById('t_'+PH[phK].box);if(t)t.focus();}}
 document.body.insertAdjacentHTML('beforeend','<div id="sheet" role="status" aria-live="polite" hidden></div>');
 el('next').onclick=function(){
+ if(S.prac){var P=S.prac;if(P.at>=P.q.length)pracClear();else{var x=byId(P.q[P.at][0]);S.last[x.id]=firsts(x,'P:');P.at++;}
+  save();render();window.scrollTo(0,0);return;}
  var st=STEPS[S.step],items=list(S.step);
  if(learnOnly(st)){S.seen[S.step]=true;S.sub=0;save();render();window.scrollTo(0,0);return;}
  if(items.length&&S.sub<items.length-1){S.sub++;save();render();window.scrollTo(0,0);return;}
@@ -160,12 +201,13 @@ el('next').onclick=function(){
  else{location.href=cfg.next;}
 };
 el('back').onclick=function(){
+ if(S.prac){if(S.prac.at>0)S.prac.at--;else pracClear();save();render();window.scrollTo(0,0);return;}
  var st=STEPS[S.step];
  if(S.sub>0){S.sub--;}
  else if(S.seen[S.step]&&(st.learn||st.build)){S.seen[S.step]=false;}
  else if(S.step>0){S.step--;var n=list(S.step).length;S.sub=n?n-1:0;}
  save();render();window.scrollTo(0,0);};
-var api={S:function(){return S;},STEPS:STEPS,save:save,render:render,go:function(i){S.step=i;S.sub=0;save();render();window.scrollTo(0,0);},reset:function(){localStorage.removeItem(KEY);load();render();}};
+var api={S:function(){return S;},STEPS:STEPS,save:save,render:render,go:function(i){pracClear();S.step=i;S.sub=0;save();render();window.scrollTo(0,0);},reset:function(){localStorage.removeItem(KEY);load();render();}};
 window.__mastery=api;if(cfg.expose)window[cfg.expose]=api;
 load();render();
 // swimmers: a small creature swims inside the question card. Its flagellum beats (a wave runs down it). Tap it to send it away and see the manual fact.
@@ -178,7 +220,7 @@ if(cfg.swimmers){
  var sk=Math.min(1,Math.max(.62,innerWidth/460));
  cfg.swimmers.forEach(function(c,i){c.w=Math.round(c.w*sk);if(c.amp)c.amp=Math.max(1.2,c.amp*Math.sqrt(sk));prep(c,function(){spawn(c,i);});});
  el('back').insertAdjacentHTML('afterend','<button type="button" id="swimReset" aria-label="Reset the cells: bring them back">↻ Cells</button>');
- el('swimReset').onclick=function(){live.slice().forEach(function(w){away(w,true);});tb.hidden=true;curKey=S.step+':'+S.sub;cfg.swimmers.forEach(function(c,i){if(c._h)spawn(c,i);});};
+ el('swimReset').onclick=function(){live.slice().forEach(function(w){away(w,true);});tb.hidden=true;curKey=spot();cfg.swimmers.forEach(function(c,i){if(c._h)spawn(c,i);});};
  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&live.length){live.slice().forEach(function(w){away(w,true);});}});
 }
 function prep(c,done){
@@ -221,8 +263,9 @@ function area(){
  return {x:l,y:t,w:Math.max(0,rt-l),h:Math.max(0,bt-t),visible:bt>t+20&&rt>l+20};
 }
 var curKey=null;
+function spot(){return S.step+':'+S.sub+(S.prac?':P'+S.prac.at:'');}
 function tick(now){
- var key=S.step+':'+S.sub;if(curKey===null)curKey=key;else if(key!==curKey){curKey=key;live.slice().forEach(function(w){away(w,true);});}
+ var key=spot();if(curKey===null)curKey=key;else if(key!==curKey){curKey=key;live.slice().forEach(function(w){away(w,true);});}
  var dt=last?Math.min(.05,(now-last)/1000):0;last=now;var a=area();
  box.style.cssText='left:'+a.x+'px;top:'+a.y+'px;width:'+a.w+'px;height:'+a.h+'px;display:'+(a.visible?'block':'none');
  live.forEach(function(w){

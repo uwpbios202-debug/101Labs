@@ -637,6 +637,7 @@ button:focus-visible, .choices label:has(input:focus-visible), input[type="text"
     // === Allowed sets ===
     const freshwaterSet = new Set(['paramecium','stentor','euglena','amoeba']);
     const ciliatedSet = new Set(['paramecium','stentor']);
+    const PROTIST_WORDS = 'freshwater protist protists proteus caudatum coeruleus';
 
     // === Close spelling counts (Stephen 12/20) ===
     function lev(a, b){
@@ -650,39 +651,50 @@ button:focus-visible, .choices label:has(input:focus-visible), input[type="text"
       }
       return d[a.length][b.length];
     }
-    // about 3 wrong letters in 10 (none allowed in words shorter than 4)
+    // about 3 wrong letters in 10 (1 in words of 4 or 5 letters, none in shorter words)
     function near(a, b){
       a = (a || '').trim().toLowerCase(); b = b.toLowerCase();
       if(!a) return false;
       if(a === b) return true;
       if(b.length < 4) return false;
-      return lev(a, b) <= Math.max(1, Math.ceil(b.length * 0.3));
-    }
-    // returns the matching word from the list, or '' (whole answer, or one word of it)
-    function fuzzy(text, list){
-      text = (text || '').trim().toLowerCase().replace(/[^a-z\s]/g, '');
-      if(!text) return '';
-      const words = Array.from(list);
-      for(const w of words){
-        if(near(text, w)) return w;
-        if(text.split(/\s+/).some(t => near(t, w))) return w;
-      }
-      return '';
+      return lev(a, b) <= (b.length <= 5 ? 1 : Math.ceil(b.length * 0.3));
     }
 
-    // every listed word found in the text: separated by comma, space, "and", or run together
-    function findAll(text, list){
-      const squashed = (text || '').toLowerCase().replace(/[^a-z]/g, '');
+    // EVERY thing typed must be right: one right word beside a wrong one is not right (Stephen 12/21).
+    // names = accepted answers, extra = words that change nothing. Returns the names found, or null if anything else is there.
+    const FILLER = 'a an the and or also both i we saw observed it its is are was in of'.split(' ');
+    function named(text, names, extra){
+      const words = (text || '').toLowerCase().replace(/[^a-z]+/g, ' ').trim().split(' ').filter(Boolean);
+      const skip = FILLER.concat((extra || '').split(' '));
       const found = new Set();
-      Array.from(list).forEach(function(w){
-        const tol = Math.max(1, Math.ceil(w.length * 0.3));
-        for(let len = w.length - tol; len <= w.length + tol; len++){
-          for(let i = 0; i + len <= squashed.length; i++){
-            if(lev(squashed.substr(i, len), w) <= tol){ found.add(w); return; }
-          }
+      // longest names first, so "contractile vacuole" is read as one
+      const list = Array.from(names).sort((x, y) => y.length - x.length);
+      // the closest name for this piece, or ''
+      const match = piece => {
+        const hits = list.filter(n => near(piece, n.replace(/ /g, '')));
+        return hits.sort((x, y) => lev(piece, x.replace(/ /g, '')) - lev(piece, y.replace(/ /g, '')))[0] || '';
+      };
+      let i = 0;
+      while(i < words.length){
+        if(skip.includes(words[i])){ i++; continue; }
+        // one word, or two words that make one name (spoken answers split words)
+        let n = match(words[i]), used = 1;
+        if(!n && i + 1 < words.length){ n = match(words[i] + words[i+1]); used = 2; }
+        if(n){ found.add(n); i += used; continue; }
+        // two names run together
+        let two = null;
+        for(let k = 4; k <= words[i].length - 4 && !two; k++){
+          const x = match(words[i].slice(0, k)), y = match(words[i].slice(k));
+          if(x && y) two = [x, y];
         }
-      });
+        if(!two) return null;
+        two.forEach(w => found.add(w)); i++;
+      }
       return found;
+    }
+    function allRight(text, names, extra, atLeast){
+      const found = named(text, names, extra);
+      return !!found && found.size >= (atLeast || 1);
     }
 
     // === Q1 ===
@@ -690,8 +702,7 @@ button:focus-visible, .choices label:has(input:focus-visible), input[type="text"
       const a = document.querySelector('input[name="q1a"]:checked');
       const b = document.querySelector('input[name="q1b"]:checked');
       const f = document.getElementById('q1-feedback');
-      const found = findAll(textVal('q1c'), freshwaterSet);
-      const namesOk = found.size >= 2;
+      const namesOk = allRight(textVal('q1c'), freshwaterSet, PROTIST_WORDS, 2);
       const ok = a && b && a.value === 'hypotonic' && b.value === 'enter' && namesOk;
       setFeedback(f,
         'Correct: Freshwater is hypotonic; water enters the cell. Examples include Paramecium, Stentor, Euglena, Amoeba.',
@@ -709,7 +720,7 @@ button:focus-visible, .choices label:has(input:focus-visible), input[type="text"
       const b = document.querySelector('input[name="q2b"]:checked');
       const c = textVal('q2c');
       const f = document.getElementById('q2-feedback');
-      const cOk = !!fuzzy(c, freshwaterSet);
+      const cOk = allRight(c, freshwaterSet, PROTIST_WORDS);
       const ok = a && b && a.value === 'contractile' && b.value === 'storage' && cOk;
       setFeedback(f,
         'Correct: Contractile vacuole handles osmoregulation in protists; the central vacuole in plants is for storage and turgor. Example with contractile vacuole: Stentor (also Paramecium).',
@@ -742,7 +753,7 @@ button:focus-visible, .choices label:has(input:focus-visible), input[type="text"
       const b = document.querySelector('input[name="q4b"]:checked');
       const c = textVal('q4c');
       const f = document.getElementById('q4-feedback');
-      const cOk = !!fuzzy(c, ciliatedSet);
+      const cOk = allRight(c, ciliatedSet, PROTIST_WORDS);
       const ok = a && b && a.value === 'same' && b.value === 'mucus' && cOk;
       setFeedback(f,
         'Correct: Cilia have the same internal 9+2 microtubule arrangement in protists and animal epithelia; in the trachea they move mucus upward. Example ciliated protists: Paramecium, Stentor.',
@@ -759,7 +770,7 @@ button:focus-visible, .choices label:has(input:focus-visible), input[type="text"
       const b = document.querySelector('input[name="q5b"]:checked');
       const c = textVal('q5c');
       const f = document.getElementById('q5-feedback');
-      const cOk = !!fuzzy(c, ['orange']);
+      const cOk = allRight(c, ['orange'], 'color bright dark light reddish yellowish carrot chromoplast chromoplasts');
       const ok = a && b && a.value === 'carotene' && b.value === 'chlorophyll' && cOk;
       setFeedback(f,
         'Correct: Carrot chromoplasts contain carotene; leaf chloroplasts contain chlorophyll. Observed carrot chromoplast color: orange.',
@@ -777,7 +788,7 @@ button:focus-visible, .choices label:has(input:focus-visible), input[type="text"
       const c = textVal('q6c');
       const f = document.getElementById('q6-feedback');
       const okSel = ['nucleus','organelles','size'].every(v=>vals.includes(v));
-      const cOk = !!fuzzy(c, ['nucleus','macronucleus','chloroplast','contractile vacuole','cilia','flagella']);
+      const cOk = allRight(c, ['nucleus','macronucleus','micronucleus','chloroplast','contractile vacuole','food vacuole','vacuole','cilia','cilium','flagella','flagellum'], 'organelle organelles');
       const ok = a && a.value === 'eukaryotic' && okSel && cOk;
       setFeedback(f,
         'Correct: The protists are eukaryotic, supported by observing a nucleus/macronucleus, membrane‑bound organelles, and typical eukaryotic size. Your fill‑in confirms a specific structure.',
@@ -795,7 +806,8 @@ button:focus-visible, .choices label:has(input:focus-visible), input[type="text"
       const b = document.querySelector('input[name="q7b"]:checked');
       const c = textVal('q7c');
       const f = document.getElementById('q7-feedback');
-      const cw = c.split(/\s+/); const cOk = cw.some(w => near(w, 'onion')) && cw.some(w => near(w, 'epidermal') || near(w, 'epidermis')); // onion epidermal cell
+      const found = named(c, ['onion','epidermal','epidermis'], 'cell cells plant skin from');
+      const cOk = !!found && found.has('onion') && (found.has('epidermal') || found.has('epidermis')); // onion epidermal cell
       const ok = a && b && a.value === 'plant' && b.value === 'cellwall' && cOk;
       setFeedback(f,
         'Correct: Onion epidermal cells are Eukarya → Plantae, identified by a rigid cell wall. Cell type: onion epidermal cell.',
@@ -809,7 +821,7 @@ button:focus-visible, .choices label:has(input:focus-visible), input[type="text"
       const b = document.querySelector('input[name="q8b"]:checked');
       const c = textVal('q8c');
       const f = document.getElementById('q8-feedback');
-      const cOk = !!fuzzy(c, ['cilia','flagella','pseudopodia']);
+      const cOk = allRight(c, ['cilia','cilium','flagella','flagellum','pseudopodia','pseudopodium','pseudopod'], 'structure structures movement');
       const ok = a && b && a.value === 'chloroplast' && b.value === 'chromoplast' && cOk;
       setFeedback(f,
         'Correct: Leaf parenchyma → chloroplasts; carrot root parenchyma → chromoplasts; movement structure = cilia/flagella/pseudopodia.',
@@ -823,7 +835,7 @@ button:focus-visible, .choices label:has(input:focus-visible), input[type="text"
       const b = document.querySelector('input[name="q9b"]:checked');
       const c = textVal('q9c');
       const f = document.getElementById('q9-feedback');
-      const cOk = !!fuzzy(c, ['chlorophyll','carotene']);
+      const cOk = allRight(c, ['chlorophyll','carotene','carotenoid'], 'pigment pigments b');
       const ok = a && b && a.value === 'chlorophyll' && b.value === 'orange' && cOk;
       setFeedback(f,
         'Correct: Green color in leaves → chlorophyll; carotene → orange; your pigment fill‑in is valid.',
@@ -837,7 +849,7 @@ button:focus-visible, .choices label:has(input:focus-visible), input[type="text"
       const b = document.querySelector('input[name="q10b"]:checked');
       const c = textVal('q10c');
       const f = document.getElementById('q10-feedback');
-      const cOk = !!fuzzy(c, ['green']);
+      const cOk = allRight(c, ['green'], 'color bright dark light chloroplast chloroplasts');
       const ok = a && b && a.value === 'orange' && b.value === 'green' && cOk;
       setFeedback(f,
         'Correct: Chromoplasts (carrot) → orange; chloroplasts (leaf) → green; Euglena chloroplasts are green.',
