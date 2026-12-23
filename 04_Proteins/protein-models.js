@@ -119,19 +119,22 @@ function globin(k, ox) {   // one chain with its heme: a flat ring with one iron
   if (ox) { m.atoms[p + 'o1'] = { t: 'O', p: add(mid, [0, .1, .95]) }; m.atoms[p + 'o2'] = { t: 'O', p: add(mid, [.45, .5, 1.45]) }; m.bonds.push([p + 'Fe', p + 'o1', 1], [p + 'o1', p + 'o2', 2]); m.groups.oxygen = [p + 'o1', p + 'o2']; }
   return m;
 }
-// built one group at a time, as Lab 3 builds its sugars: alpha carbon, amino group, carboxyl group, hydrogen, R
-var ORDER = ['alpha', 'amino', 'carboxyl', 'alphaH', 'r'];
+// built atom by atom, left to right, from the amino end to the carboxyl end. An atom shows its empty bonds until the next atom comes
+var PIECES = [[], ['N'], ['H1', 'H2'], ['CA'], ['HA'], null, ['C'], ['O'], ['OX', 'HX']];   // null = the whole R group
 function one(kind, r) {
   return function () {
-    var v = ORDER.map(function (g, i) {
-      var m = chain([kind], []), keep = {};
-      ORDER.slice(0, i + 1).forEach(function (k) { m.groups[k].forEach(function (id) { keep[id] = 1; }); });
-      Object.keys(m.atoms).forEach(function (id) { if (!keep[id]) delete m.atoms[id]; });
+    var keep = {}, v = PIECES.map(function (ids) {
+      var m = chain([kind], []), now = ids ? ids.map(function (i) { return 'a' + i; }) : m.groups.r, full = m.atoms;
+      now.forEach(function (id) { keep[id] = 1; });
+      m.open = m.bonds.filter(function (b) { return !keep[b[0]] !== !keep[b[1]]; }).map(function (b) { return keep[b[0]] ? [b[0], full[b[1]].p, b[2]] : [b[1], full[b[0]].p, b[2]]; });
       m.bonds = m.bonds.filter(function (b) { return keep[b[0]] && keep[b[1]]; });
+      m.atoms = {}; Object.keys(full).forEach(function (id) { if (keep[id]) m.atoms[id] = full[id]; });
       Object.keys(m.groups).forEach(function (k) { m.groups[k] = m.groups[k].filter(function (id) { return keep[id]; }); });
-      m.fresh = g; return m;
+      m.groups.fresh = ids && ids[0] === 'H1' ? m.groups.amino : ids && ids[0] === 'OX' ? m.groups.carboxyl : now;   // a finished group glows as a whole
+      m.fresh = 'fresh'; return m;
     });
-    v.says = ['Start: the alpha carbon', 'Add the amino group, –NH₂', 'Add the carboxyl group, –COOH', 'Add one hydrogen, –H', 'Add the R group, ' + r]; v.rest = 4; return v;
+    v.says = ['Nothing yet. You start on the left.', 'Start on the left: one nitrogen. It has 3 bonds.', 'Nitrogen and two hydrogens: this is the amino group, –NH₂.', 'Add the alpha carbon. It has 4 bonds.', 'Add one hydrogen to the alpha carbon.', 'Add the R group, ' + r + '.', 'Add a carbon. The carboxyl group starts here.', 'Add one oxygen with a double bond.', 'One oxygen with its hydrogen: now it is the carboxyl group, –COOH, an acid.'];
+    v.rest = 8; return v;
   };
 }
 var MODELS = {
@@ -150,7 +153,7 @@ function start(name) {
   var wide = name === 'polypeptide' || name === 'dipeptide' || name === 'fold' || name === 'denature' || name === 'hemoglobin';
   function has(id, g) { return (views[cur].groups[g] || []).indexOf(id) > -1; }
   function nameOf(id) { var k = ['water', 'iron', 'heme', 'oxygen', 'amino', 'carboxyl', 'alphaH', 'alpha', 'r', 'subunit', 'bead'].filter(function (g) { return has(id, g); })[0]; return WORD[k] || 'something else'; }
-  api = { el: el, views: views, cur: function () { return cur; }, show: show, light: light, find: function (g, cb, front) { waiting = g ? { g: g, cb: cb, front: front } : null; turnTo = !!g; box.classList.toggle('aim', !!g); }, still: function (x) { held = x; }, ok: true };
+  api = { el: el, views: views, cur: function () { return cur; }, show: show, light: light, find: function (g, cb, front) { waiting = g ? { g: g, cb: cb, front: front } : null; turnTo = !!g; box.classList.toggle('aim', !!g); }, still: function (x) { held = x; }, front: function () { if (all) all.rotation.set(0, .5, 0); stale = true; }, ok: true };
   var scene, cam, ren, all, bonds, tube, glow;
   try {
     scene = new THREE.Scene(); scene.background = new THREE.Color(0xf4f2ee); cam = new THREE.PerspectiveCamera(36, 1.4, .1, 300);
@@ -163,7 +166,7 @@ function start(name) {
   function ball(r) { var k = r.toFixed(2); return sphere[k] || (sphere[k] = new THREE.SphereGeometry(r, 24, 16)); }
   function spec(a) { return a.t === 'B' ? [a.c, a.r || .44] : KIT[a.t]; }
   function reach(v) { var w = 0, h = 0; Object.keys(v.atoms).forEach(function (i) { var p = v.atoms[i].p; w = Math.max(w, wide ? Math.abs(p[0]) + Math.abs(p[2]) * .3 : Math.hypot(p[0], p[2])); h = Math.max(h, Math.hypot(p[1], p[2] * .5)); }); return [w + .8, h + .8]; }
-  function dist(i) { var r = reach(views[i]), t = Math.tan(cam.fov * Math.PI / 360); return Math.max(r[0] / (t * cam.aspect), r[1] / t) + (wide ? 1.5 : r[0] * .6); }
+  function dist(i) { var r = reach(views[i]), t = Math.tan(cam.fov * Math.PI / 360); return Math.max(r[0] / (t * cam.aspect), r[1] / t) + (wide ? 1 + r[0] * .3 : r[0] * .6); }
   function zoom(i) { return dist(views.says ? views.length - 1 : i); }   // a molecule being built stays the same size
   function fit() { var w = box.clientWidth, h = box.clientHeight; if (!w || !h) return; ren.setSize(w, h); stale = true; cam.aspect = w / h; cam.updateProjectionMatrix(); if (cur > -1) far = [zoom(cur), zoom(cur)]; }
   if (window.ResizeObserver) new ResizeObserver(fit).observe(box); window.addEventListener('resize', fit);
@@ -184,9 +187,11 @@ function start(name) {
   function light(g) { stale = true; Object.keys(atoms).forEach(function (id) { atoms[id].userData.glow.visible = !!g && g.split(' ').some(function (x) { return has(id, x); }); }); }
   function stick() {
     while (bonds.children.length) { var c = bonds.children.pop(); c.geometry.dispose(); }
-    views[cur].bonds.forEach(function (b) {
-      var A = atoms[b[0]], B = atoms[b[1]]; if (!A || !B) return;
-      var d = new THREE.Vector3().subVectors(B.position, A.position), l = d.length(), n = d.clone().normalize(), off = new THREE.Vector3().crossVectors(n, new THREE.Vector3(1, 0, 0)).normalize();
+    var list = views[cur].bonds.map(function (b) { return [atoms[b[0]], atoms[b[1]] && atoms[b[1]].position, b[2]]; });
+    (views[cur].open || []).forEach(function (b) { var A = atoms[b[0]]; list.push([A, A.position.clone().lerp(new THREE.Vector3(b[1][0], b[1][1], b[1][2]), .6), b[2]]); });   // an empty bond
+    list.forEach(function (b) {
+      var A = b[0], B = b[1]; if (!A || !B) return;
+      var d = new THREE.Vector3().subVectors(B, A.position), l = d.length(), n = d.clone().normalize(), off = new THREE.Vector3().crossVectors(n, new THREE.Vector3(1, 0, 0)).normalize();
       (b[2] === 2 ? [-.11, .11] : [0]).forEach(function (o) {
         var c = new THREE.Mesh(new THREE.CylinderGeometry(b[2] === 2 ? .055 : .085, b[2] === 2 ? .055 : .085, l, 10), tube);
         c.position.copy(A.position).addScaledVector(d, .5).addScaledVector(off, o); c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), n); bonds.add(c);
