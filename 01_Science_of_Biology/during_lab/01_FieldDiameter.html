@@ -428,11 +428,13 @@
         .fov-tip { margin: 4px 0 0; font-size: 1rem; color: #000; }
         /* LPD on one line (12/17) */
         /* Big Three cards (12/17): readable labels, little green space, 3 across on phones too */
-        #fd-big3 { gap: 8px !important; margin: 8px 0 !important; flex-wrap: nowrap !important; }
-        #fd-big3 > div { padding: 8px 6px !important; min-width: 0 !important; }
-        #fd-big3 h3 { margin: 0 !important; padding: 0 !important; border: 0 !important; color: #fff !important; font-size: 1.05rem !important; font-weight: 800; }
-        #fd-big3 h1 { font-size: 2.2rem !important; line-height: 1.1 !important; margin: 2px 0 !important; color: #fff !important; }
-        #fd-big3 p { color: #fff !important; font-size: 1rem; }
+        #fd-big3 { gap: 6px !important; margin: 6px 0 !important; flex-wrap: nowrap !important; }
+        #fd-big3 > div { padding: 5px 5px 6px !important; min-width: 0 !important; line-height: 1.2; }
+        #fd-big3 h3 { margin: 0 !important; padding: 0 !important; border: 0 !important; color: #fff !important; font-size: 1.05rem !important; line-height: 1.15 !important; font-weight: 800; }
+        #fd-big3 h1 { font-size: 2.2rem !important; line-height: 1 !important; margin: 0 0 2px !important; padding: 0 !important; color: #fff !important; }
+        #fd-big3 p { color: #fff !important; font-size: 1rem; line-height: 1.2; }
+        #fd-big3 .fd-stripe { margin-bottom: 3px; }
+        @media (min-width: 700px) { #fd-big3 .fd-stor br { display: none; } #fd-big3 .fd-stor::before { content: " · "; } }
         /* slide labels: a spotlight steps through the words that matter (12/17) */
         .lbl-pic { position: relative; overflow: hidden; border-radius: 8px; line-height: 0; }
         .lbl-pic img { width: 100%; display: block; }
@@ -444,7 +446,8 @@
         @media (prefers-reduced-motion: reduce) { .lbl-spot { transition: none; animation: none !important; } }
         .lbl-fig figcaption { margin: 6px 0 4px; font-size: 1rem; line-height: 1.35; }
         .lbl-fig figcaption b.k { display: block; color: #016836; font-size: 1rem; }
-        .lbl-nav { display: flex; gap: 6px; }
+        .lbl-nav { display: flex; flex-wrap: wrap; gap: 6px; }
+        #lbl-listen[hidden] { display: none !important; }
         .lbl-nav .fd-btn { margin: 0 !important; min-height: 44px; width: auto !important; padding: 0 16px; font-size: 1rem; }
         .fd-lpd { margin: 6px 0; padding: 8px 10px; background: #f3f2ee; border-radius: 6px; }
         .fd-lpd-name { margin: 0 0 6px; font-size: 1rem; line-height: 1.35; }
@@ -541,6 +544,7 @@
         .fd-progress button { flex: 0 0 auto; min-width: 40px; min-height: 36px; padding: 0 8px; border: 2px solid #c9d1d8; border-radius: 18px; background: #fff; color: #000; font: 700 1rem 'Segoe UI', system-ui, sans-serif; cursor: pointer; }
         .fd-progress button.done { border-color: #016836; color: #016836; }
         .fd-progress button.now { background: #016836; border-color: #016836; color: #fff; }
+        .fd-progress button.ready { background: #ffd100; border-color: #016836; color: #000; }
         .fd-progress button:disabled { cursor: default; border-style: dashed; }
         @media (max-width: 560px) {
             .fov-steps { grid-template-columns: 1fr; }
@@ -573,6 +577,7 @@
         .fd-lpd .fd-lpd-do { margin: 6px 0; padding-left: 1.3rem; }
         .fd-lpd-do li { margin-bottom: 6px; font-weight: 700; }
         .fd-lpd-do li > span { white-space: nowrap; }
+        @media (max-width: 600px) { .fd-lpd-do li > span { white-space: normal; } .fd-lpd-do .fd-btn { max-width: 100%; margin: 4px 0 0 !important; } }   /* the long Next button ran off the phone screen */
         .fd-lpd-do label { font-weight: 400; margin-right: 6px; }
         .fd-lpd-do .fd-input { width: 84px; min-height: 44px; margin: 0; border: 2px solid #016836; background: #fff; text-align: center; font-size: 16px; }
         details.fd-copy-box { margin: 8px 0; padding: 0 12px; border: 1px solid #c9d1d8; border-radius: 8px; background: #fff; }
@@ -1018,14 +1023,14 @@
                         <span class="fd-num fd-stripe fd-red"></span>
                         <h3>4x</h3>
                         <h1 style="font-size: 3rem; color: #fff; margin:0;"><span class="fd-num">5</span> <span style="font-size:1rem">mm</span></h1>
-                        <p style="margin:0;"><b class="fd-num">Red lens</b><br>Scanning<span class="fd-num"><br>storage lens</span></p>
+                        <p style="margin:0;"><b class="fd-num">Red lens</b><br>Low Power<span class="fd-num fd-stor"><br>storage lens</span></p>
                     </div>
                     <div
                         style="background: #006938; color: white; padding: 2rem; border-radius: 8px; text-align: center; flex: 1; min-width: 150px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
                         <span class="fd-num fd-stripe fd-yellow"></span>
                         <h3>10x</h3>
                         <h1 style="font-size: 3rem; color: #fff; margin:0;"><span class="fd-num">2</span> <span style="font-size:1rem">mm</span></h1>
-                        <p style="margin:0;"><b class="fd-num">Yellow lens</b><br>Low Power</p>
+                        <p style="margin:0;"><b class="fd-num">Yellow lens</b><br>High Power</p>
                     </div>
                     <div
                         style="background: #006938; color: white; padding: 2rem; border-radius: 8px; text-align: center; flex: 1; min-width: 150px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
@@ -1072,7 +1077,7 @@ Choose examples that are intuitive size references for general audiences (e.g., 
                 </div>
 
                 <div id="fd-slide-abbrev"
-                    style="margin-top: 3rem; padding-top: 2rem; border-top: 1px dashed var(--uwp-border);">
+                    style="margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--uwp-border);">
                     <h2 class="fd-section-title">Mini-Mastery: Reading Permanent Slide Labels</h2>
 
                     <div style="display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: flex-start;">
@@ -1082,7 +1087,7 @@ Choose examples that are intuitive size references for general audiences (e.g., 
                                 <div class="lbl-spot" id="lbl-spot" aria-hidden="true"></div>
                             </div>
                             <figcaption id="lbl-cap" aria-live="polite"></figcaption>
-                            <div class="lbl-nav"><button type="button" class="fd-btn fd-btn-secondary" id="lbl-back">← Back</button><button type="button" class="fd-btn" id="lbl-next">Next →</button></div>
+                            <div class="lbl-nav"><button type="button" class="fd-btn fd-btn-secondary" id="lbl-back">← Back</button><button type="button" class="fd-btn" id="lbl-next">Next →</button><button type="button" class="fd-btn fd-btn-secondary" id="lbl-listen" aria-pressed="false" hidden>▶ Listen</button></div>
                         </figure>
 
                         <div style="flex: 1 1 260px;">
@@ -1114,7 +1119,7 @@ Choose examples that are intuitive size references for general audiences (e.g., 
 
                     <div
                         style="background-color: #fafafa; border: 1px solid #e0e0e0; border-radius: 6px; margin-top: 1.5rem; padding: 1rem;">
-                        <h3 style="margin-top: 0; margin-bottom: 0.75rem; font-size: 1rem;">Check Your Understanding
+                        <h3 id="fd-cu-title" tabindex="-1" style="margin-top: 0; margin-bottom: 0.75rem; font-size: 1rem; outline: none;">Check Your Understanding
                         </h3>
                         <p class="fd-muted" style="margin-bottom: 0.75rem;">
                             Answer these from memory first, then glance back at the image and list above to confirm.
@@ -1144,7 +1149,8 @@ Choose examples that are intuitive size references for general audiences (e.g., 
                             <li>
                                 Your instructor asks you to retrieve a freshly prepared wet-mount slide of living <em>Anabaena</em>. Based on standard microscope slide abbreviations, which one would you expect to see?
                                 <br>
-                                <div class="fd-cu"><textarea class="fd-input" rows="1" aria-label="Your answer: living Anabaena wet-mount slide"></textarea></div>
+                                <div class="fd-cu"><textarea class="fd-input" rows="1" data-cu="4" aria-label="Your answer: living Anabaena wet-mount slide"></textarea><button type="button" class="fd-btn" data-cu-check="4">Check Answer</button></div>
+                                <div id="fd-cu-4" class="fd-feedback-box" aria-live="polite"></div>
                             </li>
                         </ol>
 
@@ -1287,8 +1293,8 @@ Choose examples that are intuitive size references for general audiences (e.g., 
                             <label for="fd-objective"><strong>Objective lens used:</strong></label>
                             <select id="fd-objective" class="fd-input" aria-describedby="fd-objective-help">
                                 <option value="">Choose…</option>
-                                <option value="4">4X (Scanning)</option>
-                                <option value="10">10X (Low Power)</option>
+                                <option value="4">4X (Low Power, scanning)</option>
+                                <option value="10">10X (High Power)</option>
                                 <option value="40">40X (High Power)</option>
                             </select>
                         </div>
@@ -1629,6 +1635,7 @@ Choose examples that are intuitive size references for general audiences (e.g., 
             fdSay('fd-feedback-mem', 'success', '✓ All from memory. Set an alarm for 24 hours from now and say them out loud again.');
             validationState.memorizationCorrect = true;
             document.getElementById('fd-btn-to-est').style.display = 'inline-block';
+            window.fdReached = Math.max(window.fdReached || 0, 7); if (window.fdBarUpdate) fdBarUpdate();   // Step 4 lights up in the top row
         }
 
         // One more recall at the end of Step 4. It does not block the Complete button.
@@ -1892,6 +1899,14 @@ Choose examples that are intuitive size references for general audiences (e.g., 
             if (/longitud/.test(t)) return ['error', 'Not yet. x.s. is another way to write c.s.'];
             if (/cross|transverse|circ|round|ring/.test(t)) return ['success', '✓ Yes. x.s. = cross section: a slice across the width, so at 4X you expect a round outline.'];
             return ['error', 'Not yet. What kind of section does x.s. mean, and what shape would that slice have?'];
+        },
+        4: function (t) {
+            var no = /\b(none|no|not|nothing|neither|isn.?t|doesn.?t|don.?t|won.?t|wouldn.?t|without)\b/.test(t), temp = /temporary|not permanent/.test(t);
+            if (/c\.? ?s\b|x\.? ?s\b|l\.? ?s\b|cross|longitud/.test(t) && !no) return ['error', 'Not yet. c.s. and l.s. mean the specimen was cut. Was this living Anabaena cut?'];
+            if (/\bw\.? ?m\b|whole/.test(t) && !no && !temp) return ['error', 'Not yet. w.m. means whole mount, on a permanent slide. Is a freshly prepared slide permanent?'];
+            if (no || temp) return ['success', '✓ Yes. None of them. These abbreviations are on the labels of permanent slides. A wet mount is a temporary slide you prepare yourself. Do not confuse it with w.m., whole mount.'];
+            if (/wet/.test(t)) return ['warn', 'It is a wet mount. Now say it: would you see w.m., c.s. or l.s. on it, or none of them?'];
+            return ['error', 'Not yet. The abbreviations are for permanent slides. Is a wet mount permanent or temporary?'];
         }
     };
     document.querySelectorAll('[data-cu-check]').forEach(function (b) {
@@ -1993,10 +2008,32 @@ Choose examples that are intuitive size references for general audiences (e.g., 
                 var b = S[i]; spot.style.left = b[0] + '%'; spot.style.top = b[1] + '%'; spot.style.width = b[2] + '%'; spot.style.height = b[3] + '%';
                 spot.classList.toggle('again'); spot.setAttribute('data-i', i);
                 cap.innerHTML = '<b class="k">' + (i + 1) + ' of ' + S.length + '</b>' + b[4];
-                back.disabled = i === 0; next.disabled = i === S.length - 1;
+                back.disabled = i === 0; next.textContent = i === S.length - 1 ? 'Next: Questions' : 'Next →';
             }
-            back.addEventListener('click', function () { if (i > 0) { i--; show(); } });
-            next.addEventListener('click', function () { if (i < S.length - 1) { i++; show(); } });
+            function questions() {
+                var h = document.getElementById('fd-cu-title'), n = document.querySelector('.bios-nav'), p = document.querySelector('.fd-progress');
+                h.focus({ preventScroll: true });
+                window.scrollTo({ top: h.getBoundingClientRect().top + window.scrollY - (n ? n.offsetHeight : 0) - (p ? p.offsetHeight : 0) - 10, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+            }
+            // Listen: one clip per label (media/labels/1.mp3 to 4.mp3); each clip moves on to the next label, the last one to the questions.
+            // Set RECORDED to true when Stephen's clips are in the folder; until then the button stays hidden.
+            var RECORDED = window.LBL_TEST || false, listen = document.getElementById('lbl-listen'), au = null, on = false;
+            function sound(yes) { on = yes; listen.textContent = yes ? '❚❚ Pause' : '▶ Listen'; listen.setAttribute('aria-pressed', yes); }
+            function stop() { if (on) { sound(false); au.pause(); } }
+            function play() {
+                if (!au) {
+                    au = new Audio();
+                    au.addEventListener('ended', function () { if (!on) return; if (i < S.length - 1) { i++; show(); play(); } else { sound(false); questions(); } });
+                }
+                var src = 'media/labels/' + (i + 1) + '.mp3';
+                if (au.getAttribute('src') !== src || au.ended) au.src = src;
+                sound(true);
+                au.play().catch(function (e) { if (e && e.name === 'AbortError') return; sound(false); listen.textContent = 'Sound did not load'; });
+            }
+            listen.hidden = !RECORDED;
+            listen.addEventListener('click', function () { if (on) stop(); else play(); });
+            back.addEventListener('click', function () { if (i > 0) { i--; show(); if (on) play(); } });
+            next.addEventListener('click', function () { if (i < S.length - 1) { i++; show(); if (on) play(); } else { stop(); questions(); } });
             show();
         })();
     </script>
@@ -2020,7 +2057,7 @@ Choose examples that are intuitive size references for general audiences (e.g., 
                 bar.style.top = navH() + 'px';
                 [].forEach.call(bar.children, function (b, k) {
                     b.classList.toggle('now', k === now); b.classList.toggle('done', k < now);
-                    b.disabled = k > window.fdReached;
+                    b.disabled = k > window.fdReached; b.classList.toggle('ready', k > now && !b.disabled);
                     if (k === now) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
                 });
                 els.forEach(function (e, k) {
@@ -2068,6 +2105,7 @@ Choose examples that are intuitive size references for general audiences (e.g., 
             var mo = new MutationObserver(function () { if (!busy) update(); });
             els.forEach(function (e) { mo.observe(e, { attributes: true, attributeFilter: ['style'] }); });
             ['page1', 'page2'].forEach(function (id) { var p = document.getElementById(id); if (p) mo.observe(p, { attributes: true, attributeFilter: ['class'] }); });
+            window.fdBarUpdate = update;
             update(); setTimeout(function () { ready = true; }, 300);
         })();
     </script>
