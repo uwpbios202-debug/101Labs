@@ -22,8 +22,13 @@ function drag(e) { e.dataTransfer.setData("aa", e.target.dataset.code); }
 
 function dropAA(e) {
   e.preventDefault();
-  const code = e.dataTransfer.getData("aa");
+  addAA(e.dataTransfer.getData("aa"));
+}
+
+// Tap, click, Enter or a drop: all add the amino acid to the C end of the chain
+function addAA(code) {
   const aa = aminoAcids.find(a => a.code === code);
+  if (!aa) return;
 
   const chain = document.getElementById("chain");
 
@@ -75,6 +80,11 @@ function createPool() {
     d.dataset.code = aa.code;
     d.draggable = true;
     d.ondragstart = drag;
+    d.tabIndex = 0;
+    d.setAttribute("role", "button");
+    d.setAttribute("aria-label", "Add " + aa.code);
+    d.onclick = () => addAA(aa.code);
+    d.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); addAA(aa.code); } };
     pool.appendChild(d);
   });
 }
