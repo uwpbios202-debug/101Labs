@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Water</title>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab3.water.v1"></script>
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
+<style>
+/* Lab 3 Pre-Lab: Water (manual p. 3-1, part A). The kit colors: oxygen blue, hydrogen white, bonds white tubes. */
+:root { --g: #4B2E83; --g2: #5f3fa0; --line: #d9d0ea; --bg: #f7f5fb; }
+main { max-width: 1400px; padding: 6px 12px 10px; }
+.top h1 { font-size: 1.4rem; } .kick { font-size: 1rem; }
+.w { display: grid; gap: 10px; margin-top: 6px; align-items: start; }
+
+.model { background: #fff; border: 2px solid var(--g2); border-radius: 10px; padding: 8px; }
+#mol { display: block; width: 100%; height: min(52vh, 420px); background: #dfe6f1; border-radius: 8px; touch-action: pan-y; cursor: grab; }
+.model .row { margin: 8px 0 0; } .model p { margin: 6px 0 0; }
+button { min-height: 44px; padding: 6px 14px; } button:hover { background: #efeaf8; } button.go:hover { background: var(--g2); }
+button:focus-visible, input:focus-visible, canvas:focus-visible { outline: 3px solid #1a5fb4; outline-offset: 2px; }
+button[aria-pressed="true"] { background: var(--g); color: #fff; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.steps > li { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 0 10px; background: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 6px 12px 8px 8px; }
+.steps > li.now { border: 3px solid var(--gold); } .steps > li.done { border-color: #1f7a3d; }
+.num { width: 34px; height: 34px; border-radius: 50%; background: var(--g); color: #fff; font-weight: 700; display: grid; place-items: center; }
+.done .num { background: #1f7a3d; }
+.steps h2 { margin: 2px 0; font-size: 1.12rem; color: var(--g); } .steps p { margin: 0 0 2px; }
+.steps .row { margin: 6px 0 0; } button.opt { flex: 0 1 auto; }
+input { font: inherit; font-weight: 700; min-height: 44px; width: 8em; padding: 6px 10px; border: 2px solid #8a7ab0; border-radius: 8px; }
+.msg { margin: 6px 0 0; } .msg:empty { display: none; } .msg p { margin: 0; }
+@media (min-width: 900px) {
+  .w { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); } .model { position: sticky; top: 56px; } #mol { height: min(66vh, 500px); }
+  .steps > li > div { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 10px; align-items: start; }      /* the reply sits beside the buttons */
+  .steps h2, .steps li > div > p { grid-column: 1 / -1; }
+}
+.end { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+.end a { display: inline-flex; align-items: center; text-decoration: none; min-height: 44px; padding: 6px 16px; border-radius: 10px; background: var(--g); color: #fff; font-weight: 700; }
+@media (max-width: 700px) { main { padding: 4px 8px 8px; } #mol { height: 230px; } .top h1 { font-size: 1.25rem; } }
+</style>
+</head>
+<body>
+<main>
+<div class="top"><h1>Water: the solvent of life</h1><p class="kick">Lab manual p. 3-1 · <b id="count" aria-live="polite"></b></p></div>
+<div class="w">
+<section class="model" aria-label="Model of a water molecule">
+<canvas id="mol" tabindex="0" role="img" aria-label="Water molecule: one blue oxygen joined to two white hydrogens. Drag, or use the arrow keys, to turn it."></canvas>
+<div class="row"><button type="button" id="chg" aria-pressed="false" hidden>Show charges</button><button type="button" id="spin" aria-pressed="false">Spin</button><button type="button" id="front">Front view</button></div>
+<p><b>Drag it to turn it.</b> Blue = oxygen. White = hydrogen. White tube = bond.</p>
+</section>
+<ol class="steps" id="steps">
+<li data-s="f"><span class="num">1</span><div><h2>What is the molecular formula of water?</h2><p>Count the atoms on the model.</p>
+<div class="row"><input id="f" aria-label="Molecular formula of water" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12"><button type="button" class="go" id="fGo">Check</button></div><div class="msg" role="status"></div></div></li>
+<li data-s="b"><span class="num">2</span><div><h2>The bonds are polar covalent bonds</h2><p><b>Covalent:</b> the electrons are being shared.</p><p><b>Polar:</b> how are they being shared?</p>
+<div class="row"><button type="button" class="opt">equally</button><button type="button" class="opt" data-ok>not equally</button></div><div class="msg" role="status"></div></div></li>
+<li data-s="c"><span class="num">3</span><div><h2>Which atom has the partial negative charge?</h2>
+<div class="row"><button type="button" class="opt" data-ok>oxygen</button><button type="button" class="opt">hydrogen</button></div><div class="msg" role="status"></div></div></li>
+<li data-s="p"><span class="num">4</span><div><h2>Are water molecules polar or nonpolar?</h2><p>Look at the charges on the model.</p>
+<div class="row"><button type="button" class="opt" data-ok>polar</button><button type="button" class="opt">nonpolar</button></div><div class="msg" role="status"></div></div></li>
+</ol>
+</div>
+<div class="end"><a href="prelab.html#start">Next: Starting Point</a><button type="button" id="again" hidden>Try it again</button></div>
+</main>
+<script>
+(function () {
+'use strict';
+var KEY = 'lab3.water.v1', S = {}, $ = function (i) { return document.getElementById(i); };
+try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { S = {}; }
+S.done = S.done || {};
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private window */ } }
+var YES = {
+  f: '<b>H₂O.</b> Two hydrogens and one oxygen.',
+  b: 'They are <b>not</b> being shared equally.',
+  c: 'Oxygen has a <b>partial negative</b> charge (δ⁻).<br>Each hydrogen has a <b>partial positive</b> charge (δ⁺).<br>See them on the model.',
+  p: '<b>Polar.</b> The charges are spread unevenly.<br>The whole molecule is still <b>electrically neutral</b>.<br>Because it is polar, water is an <b>excellent solvent</b>. It dissolves many substances, especially polar and ionic compounds.'
+}, NO = {
+  f: 'Not yet. Write the letter for each element. Then write how many atoms it has.',
+  b: 'Not yet. A polar bond has two different ends.',
+  c: 'Not yet. Each hydrogen has a partial positive charge.',
+  p: 'Not yet. One side is δ⁻ and the other side is δ⁺.'
+}, ORDER = ['f', 'b', 'c', 'p'], charges = false;
+function li(k) { return document.querySelector('[data-s="' + k + '"]'); }
+function say(k, ok) { var m = li(k).querySelector('.msg'); m.className = 'msg ' + (ok ? 'ok' : 'bad'); m.innerHTML = ok ? YES[k] : NO[k]; }
+function paint() {
+  var n = ORDER.filter(function (k) { return S.done[k]; }).length, now = ORDER.filter(function (k) { return !S.done[k]; })[0];
+  ORDER.forEach(function (k) {
+    var e = li(k), d = !!S.done[k]; e.classList.toggle('done', d); e.classList.toggle('now', k === now); e.querySelector('.num').textContent = d ? '✓' : ORDER.indexOf(k) + 1;
+    if (d) { say(k, true); e.querySelectorAll('.opt').forEach(function (b) { b.disabled = true; b.classList.remove('no'); b.classList.toggle('yes', b.hasAttribute('data-ok')); }); }
+  });
+  $('f').disabled = $('fGo').disabled = !!S.done.f; if (S.done.f) $('f').value = 'H₂O';
+  $('count').textContent = n + ' of 4 done'; $('again').hidden = !n; $('chg').hidden = !S.done.c;
+}
+function right(k) { S.done[k] = 1; save(); if (k === 'c') setCharges(true); paint(); }
+function formula() {
+  var v = $('f').value.replace(/₂/g, '2').replace(/[\s.]/g, '').toUpperCase(); if (!v) return;
+  if (v === 'H2O' || v === 'H20') right('f'); else say('f', false);      // a zero typed for the letter O counts
+}
+$('fGo').onclick = formula; $('f').onkeydown = function (e) { if (e.key === 'Enter') formula(); };
+document.querySelectorAll('.opt').forEach(function (b) { b.onclick = function () {
+  var k = b.closest('[data-s]').dataset.s; if (b.hasAttribute('data-ok')) right(k); else { b.classList.add('no'); say(k, false); }
+}; });
+$('again').onclick = function () {
+  S.done = {}; save(); setCharges(false); $('f').value = '';
+  document.querySelectorAll('.opt').forEach(function (b) { b.disabled = false; b.classList.remove('yes', 'no'); });
+  document.querySelectorAll('.msg').forEach(function (m) { m.className = 'msg'; m.innerHTML = ''; }); paint(); $('f').focus();
+};
+
+/* ---- The model, drawn on a plain canvas so it needs nothing from the internet ---- */
+var cv = $('mol'), g = cv.getContext('2d'), rx = 0, ry = 0, spinning = false, A = 104.5 / 2 * Math.PI / 180, L = 1.95;
+var ATOMS = [{ e: 'O', p: [0, .62, 0], r: .82, c: ['#8fb8ff', '#1f5fd0', '#0b2f7a'] },
+  { e: 'H', p: [-L * Math.sin(A), .62 - L * Math.cos(A), 0], r: .52, c: ['#ffffff', '#f1f1f4', '#a9adba'] },
+  { e: 'H', p: [L * Math.sin(A), .62 - L * Math.cos(A), 0], r: .52, c: ['#ffffff', '#f1f1f4', '#a9adba'] }];
+function turn(p) { var cy = Math.cos(ry), sy = Math.sin(ry), x = p[0] * cy + p[2] * sy, z = -p[0] * sy + p[2] * cy, cx = Math.cos(rx), sx = Math.sin(rx); return [x, p[1] * cx - z * sx, p[1] * sx + z * cx]; }
+function draw() {
+  var d = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight; if (!W) return;
+  if (cv.width !== Math.round(W * d) || cv.height !== Math.round(H * d)) { cv.width = Math.round(W * d); cv.height = Math.round(H * d); }
+  g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H);
+  var u = Math.min(W / 5.4, H / 3.9), at = function (p) { var k = 7 / (7 - p[2]); return [W / 2 + p[0] * u * k, H / 2 - p[1] * u * k, k]; };
+  var T = ATOMS.map(function (a) { return { a: a, p: turn(a.p) }; }), O = T[0], items = T.map(function (t) { return { z: t.p[2], f: function () { ball(t); } }; });
+  T.slice(1).forEach(function (t) { var v = t.p.map(function (n, i) { return (n - O.p[i]) / L; }), s = O.p.map(function (n, i) { return n + v[i] * .76; }), e = t.p.map(function (n, i) { return n - v[i] * .46; });
+    items.push({ z: (s[2] + e[2]) / 2 - .01, f: function () { tube(s, e); } }); });
+  items.sort(function (a, b) { return a.z - b.z; }).forEach(function (i) { i.f(); });
+  if (charges) T.forEach(function (t) {
+    var s = at(t.p), n = t.a.e === 'O', o = Math.hypot(t.p[0], t.p[1]) || 1, far = (t.a.r + .42) * u * s[2], x = s[0] + (n ? 0 : t.p[0] / o * far), y = s[1] + (n ? -far : -t.p[1] / o * far), r = Math.max(15, u * .3);
+    x = Math.max(r + 2, Math.min(W - r - 2, x)); y = Math.max(r + 2, Math.min(H - r - 2, y));
+    g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = '#FFD100'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#000'; g.stroke(); word(n ? 'δ⁻' : 'δ⁺', x, y, r * 1.15, '#000');
+  });
+  function ball(t) {
+    var s = at(t.p), r = t.a.r * u * s[2], k = g.createRadialGradient(s[0] - r * .35, s[1] - r * .4, r * .1, s[0], s[1], r); k.addColorStop(0, t.a.c[0]); k.addColorStop(.55, t.a.c[1]); k.addColorStop(1, t.a.c[2]);
+    g.beginPath(); g.arc(s[0], s[1], r, 0, 7); g.fillStyle = k; g.fill(); g.lineWidth = 1.5; g.strokeStyle = '#1d2440'; g.stroke(); word(t.a.e, s[0], s[1], r * .95, t.a.e === 'O' ? '#fff' : '#000');
+  }
+  function tube(p, q) {
+    var a = at(p), b = at(q); g.lineCap = 'butt';
+    [[.36, '#1d2440'], [.3, '#c9cedb'], [.16, '#ffffff']].forEach(function (w) { g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineWidth = w[0] * u; g.strokeStyle = w[1]; g.stroke(); });
+  }
+  function word(t, x, y, px, c) { g.font = '700 ' + px + 'px "Segoe UI", system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = c; g.fillText(t, x, y + px * .05); }
+}
+function setCharges(on) { charges = on; $('chg').setAttribute('aria-pressed', on); $('chg').textContent = on ? 'Hide charges' : 'Show charges'; draw(); }
+function setSpin(on) { spinning = on; $('spin').setAttribute('aria-pressed', on); $('spin').textContent = on ? 'Stop' : 'Spin'; if (on) requestAnimationFrame(tick); }
+function tick() { if (!spinning) return; ry += .015; draw(); requestAnimationFrame(tick); }
+$('chg').onclick = function () { setCharges(!charges); };
+$('spin').onclick = function () { setSpin(!spinning); };
+$('front').onclick = function () { setSpin(false); rx = ry = 0; draw(); };
+var last = null;
+cv.onpointerdown = function (e) { last = [e.clientX, e.clientY]; setSpin(false); try { cv.setPointerCapture(e.pointerId); } catch (x) { /* fine */ } };
+cv.onpointermove = function (e) { if (!last) return; ry += (e.clientX - last[0]) * .012; rx += (e.clientY - last[1]) * .012; last = [e.clientX, e.clientY]; draw(); };
+cv.onpointerup = cv.onpointercancel = function () { last = null; };
+cv.onkeydown = function (e) { var k = { ArrowLeft: [0, -.15], ArrowRight: [0, .15], ArrowUp: [-.15, 0], ArrowDown: [.15, 0] }[e.key]; if (!k) return; e.preventDefault(); rx += k[0]; ry += k[1]; draw(); };
+window.addEventListener('resize', draw);
+if (window.ResizeObserver) new ResizeObserver(draw).observe(cv);      // also when a scroll bar comes or goes
+charges = !!S.done.c; paint(); setCharges(charges);
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>
