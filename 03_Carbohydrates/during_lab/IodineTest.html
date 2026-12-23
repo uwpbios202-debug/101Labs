@@ -79,6 +79,19 @@ function box(k, label, ph) {
     return '<label class="t" for="n_' + k + '">' + label + '</label><textarea id="n_' + k + '" data-save="' + k + '" placeholder="' + esc(ph) + '">' + esc(saved.n[k] || '') + '</textarea>';
 }
 
+// Stephen's photo of the iodine test. It shows only after the sample is tested, one slide at a time; once both are tested, the whole photo.
+var PHOTO = {
+    packing: ['iodine-packing.jpg', 495, 300, 'Packing material on a glass slide after a drop of iodine. The piece is black.'],
+    cotton: ['iodine-cotton.jpg', 363, 230, 'Cotton on a glass slide after a drop of iodine. The cotton is yellow, not black.'],
+    both: ['iodine-both.jpg', 813, 577, 'Two glass slides beside a bottle of iodine. The packing material is black. The cotton is yellow, not black.']
+};
+function photo(name) {
+    var pack = slugify(samples[0]), cot = slugify(samples[1]), id = slugify(name);
+    if (id !== pack && id !== cot) return '';
+    var other = saved.s[id === pack ? cot : pack], p = PHOTO[other && other.tested ? 'both' : id === pack ? 'packing' : 'cotton'];
+    return '<img id="photo" src="../images/' + p[0] + '" width="' + p[1] + '" height="' + p[2] + '" alt="' + p[3] + '" style="display:block;width:auto;max-width:100%;height:auto;max-height:44vh;border-radius:8px;margin-top:8px">';
+}
+
 // ---- The steps, one on the screen at a time ----
 var steps = [];
 steps.push({ id: 'goal', name: 'Goal', html: function () {
@@ -128,7 +141,7 @@ samples.forEach(function (name, i) {
         else if (!st.tested) h += '<p class="msg">Locked: <b>' + esc(st.pred) + '</b>. Now add iodine to the sample.</p><div class="row"><button type="button" class="go" id="test-' + id + '">Test with Iodine</button></div>';
         else {
             var obs = actualResults[name], match = st.pred === obs;
-            h += '<div class="result" id="result-' + id + '"><span class="swatch" id="swatch-' + id + '" style="background:' + COLOR[obs] + '"></span><p><b>Result: ' + obs + '.</b><br>You predicted ' + esc(st.pred) + '. ' + (match ? '<b>✓ Match</b>' : '<b>✗ Not a match</b>') + '</p></div>';
+            h += '<div class="result" id="result-' + id + '"><span class="swatch" id="swatch-' + id + '" style="background:' + COLOR[obs] + '"></span><p><b>Result: ' + obs + '.</b><br>You predicted ' + esc(st.pred) + '. ' + (match ? '<b>✓ Match</b>' : '<b>✗ Not a match</b>') + '</p></div>' + photo(name);
         }
         return card(esc(name), h);
     } });
