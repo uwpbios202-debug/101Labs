@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amino Acid Structure</title>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab4.amino.v1"></script>
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
+<link rel="stylesheet" href="/101Labs/03_Carbohydrates/during_lab/lab3-draw.css?v=3">
+<link rel="stylesheet" href="/101Labs/05_Lipids/bench5.css?v=2">
+<link rel="stylesheet" href="/101Labs/04_Proteins/bench4.css?v=1">
+</head>
+<body class="b5 b4 b5-pre">
+<main>
+<div class="top">
+<h1>Amino Acid Structure</h1>
+<p class="kick">I. Amino Acids · Lab manual p. 4-1</p>
+<details id="stepsMenu"><summary>All steps</summary><div id="stepsList"></div></details>
+</div>
+<div class="prog"><div class="lab"><span id="stepName"></span><span id="stepNum"></span></div><div class="bar"><i id="barFill"></i></div></div>
+<div id="stage"></div>
+<div class="nextrow"><button id="back" type="button">Back</button><button id="next" type="button" class="go">Next</button></div>
+</main>
+<script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
+<script src="/101Labs/04_Proteins/manual4.js?v=1"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="/101Labs/04_Proteins/protein-models.js?v=1"></script>
+<script src="/101Labs/01_Science_of_Biology/during_lab/sketch-pad.js?v=2"></script>
+<script src="/101Labs/04_Proteins/bench4.js?v=1"></script>
+<script>
+(function () {
+'use strict';
+var I = Mastery.I, quote = Mastery.quote, M = M4;
+function card(t, qs) { return '<section class="card"><h2>' + t + '</h2>' + qs.map(function (q) { return typeof q === 'string' ? q : quote(q); }).join('') + '</section>'; }
+var T = { mol: 'amino', molTitle: 'Any amino acid', side: '<p class="kit"><span><i style="background:#f2c230"></i>yellow = R. It is different in each amino acid.</span></p>' };
+Bench4.init({ key: 'lab4.amino.v1', noClock: true, next: '../fold/index.html', look: { label: 'Which group is hardest to remember?', ph: 'The … group, because…' }, steps: [
+ { name: 'Guess', mol: T.mol, molTitle: T.molTitle, side: T.side, intro: 'Look at the molecule. Turn it with your finger. Then guess.', items: [
+  I('g1', 'Which atom sits at the center?', ['carbon', 'nitrogen', 'oxygen'], 0, M.alpha, 'It is black in the model.'),
+  I('g2', 'The yellow ball is called R. What is R?', ['a side chain that changes', 'always oxygen', 'a water molecule'], 0, M.rgroup, 'It is what makes each amino acid different.')] },
+ { name: 'Build it', mol: T.mol, molTitle: T.molTitle, side: T.side, view: 0, seq: [
+  { id: 'b1', type: 'act', make: true, view: 0, lead: 'Watch one amino acid being built', quotes: [M.alpha], more: 'Press <b>Next →</b> on the model. Say the name of each new piece out loud.', btn: 'It has all five pieces' }] },
+ { name: 'Find the groups', mol: T.mol, molTitle: T.molTitle, side: T.side, doneMsg: 'You found all five. Every amino acid has them.', seq: [
+  { id: 'f1', type: 'find', ok: 'amino', view: 4, lead: 'Tap the amino group', ask: 'Tap any atom in it.', hint: 'It has the nitrogen (red) with two hydrogens.', quote: M.groups },
+  { id: 'f2', type: 'find', ok: 'carboxyl', lead: 'Tap the carboxyl group', ask: 'Tap any atom in it.', hint: 'It has a carbon and both oxygens (blue).', quote: M.groups },
+  { id: 'f3', type: 'find', ok: 'alpha', lead: 'Tap the alpha carbon', ask: 'It is the center of the molecule.', hint: 'It is the black carbon that holds the R group.', quote: M.alpha },
+  { id: 'f4', type: 'find', ok: 'alphaH', lead: 'Tap the hydrogen on the alpha carbon', ask: 'Only one hydrogen is right.', hint: 'Follow the bonds out from the center carbon.' },
+  { id: 'f5', type: 'find', ok: 'r', lead: 'Tap the R group', ask: 'It is also called the side chain.', hint: 'It is the big yellow ball here.', quote: M.rgroup }] },
+ { name: 'Questions 1 to 3', mol: T.mol, molTitle: T.molTitle, doneMsg: 'Saved on <a href="/101Labs/04_Proteins/postlab/sheet.html">My Lab 4 Sheet</a> (lab manual p. 4-1).', seq: [
+  { id: 'q1', type: 'pick', lead: 'Question 1', q: 'What element is found in amino acids besides carbon, oxygen, and hydrogen?', opts: ['phosphorus', 'nitrogen', 'sodium'], a: 1, quote: M.nitrogen, hint: 'It is red in the model.' },
+  { id: 'q2', type: 'pick', lead: 'Question 2', q: 'Name the two functional groups that are found in amino acids.', opts: ['hydroxyl and phosphate', 'a hydrogen atom and R', 'carboxyl and amino'], a: 2, quote: M.groups, hint: 'You tapped them first.' },
+  { id: 'q3', type: 'pick', lead: 'Question 3', q: 'What other two partners are bonded to the alpha carbon atom in the center?', opts: ['a hydrogen atom and the R group', 'two oxygen atoms', 'water and nitrogen'], a: 0, quote: M.alpha, hint: 'Count the four bonds on the center carbon.' }] },
+ { name: 'Sketch it', doneMsg: 'Saved on <a href="/101Labs/04_Proteins/postlab/sheet.html">My Lab 4 Sheet</a> (lab manual p. 4-1).', seq: [
+  { id: 's1', type: 'draw', lens: 'amino acid', lead: 'Draw the general amino acid', quote: M.copy, more: 'Start with the alpha carbon in the middle. Give it four bonds.', list: [['t1', 'alpha carbon'], ['t2', 'amino group'], ['t3', 'carboxyl group'], ['t4', 'hydrogen atom'], ['t5', 'R group (side chain)']] }] },
+ { name: 'Say it from memory', kind: 'retrieve', intro: 'No looking back. Misses come around once more.', items: [
+  I('r1', 'The alpha carbon holds an amino group, a carboxyl group, a hydrogen and…', ['an R group', 'a second amino group', 'a phosphate group'], 0, M.alpha, 'It is different in each amino acid.'),
+  I('r2', 'Which group has nitrogen in it?', ['the amino group', 'the carboxyl group', 'neither'], 0, M.groups, 'The other one has two oxygens: – COOH.'),
+  I('r3', 'What makes one amino acid different from another?', ['its R group', 'its alpha carbon', 'its amino group'], 0, M.unique, 'The other groups are the same in all of them.')] },
+ { name: 'Look back', back: true }
+] });
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>

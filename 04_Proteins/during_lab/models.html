@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amino Acids</title>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab4.models.v1"></script>
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
+<link rel="stylesheet" href="/101Labs/05_Lipids/bench5.css?v=2">
+<link rel="stylesheet" href="/101Labs/04_Proteins/bench4.css?v=1">
+</head>
+<body class="b5 b4 b5-in">
+<main>
+<div class="top">
+<h1>Amino Acids</h1>
+<p class="kick">Build the models · Lab manual p. 4-1, 4-2</p>
+<details id="stepsMenu"><summary>All steps</summary><div id="stepsList"></div></details>
+</div>
+<div class="prog"><div class="lab"><span id="stepName"></span><span id="stepNum"></span></div><div class="bar"><i id="barFill"></i></div></div>
+<div id="stage"></div>
+<div class="nextrow"><button id="back" type="button">Back</button><button id="next" type="button" class="go">Next</button></div>
+</main>
+<script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
+<script src="/101Labs/04_Proteins/manual4.js?v=1"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="/101Labs/04_Proteins/protein-models.js?v=1"></script>
+<script src="/101Labs/04_Proteins/bench4.js?v=1"></script>
+<script>
+(function () {
+'use strict';
+var I = Mastery.I, quote = Mastery.quote, M = M4;
+function card(t, qs) { return '<section class="card"><h2>' + t + '</h2>' + qs.map(function (q) { return typeof q === 'string' ? q : quote(q); }).join('') + '</section>'; }
+var KIT = '<section class="card"><h2>Your model pieces</h2><div class="tbl"><table><tr><th>Atom</th><th>Electrons</th><th>Color</th></tr><tr><td>Carbon (C)</td><td>tetrahedral electrons</td><td>black</td></tr><tr><td>Nitrogen (N)</td><td>triple electrons</td><td>red</td></tr><tr><td>Oxygen (O)</td><td>double electrons</td><td>blue</td></tr><tr><td>Hydrogen (H)</td><td>single electron</td><td>white</td></tr></table></div><p>A covalent bond is a white plastic tube. Lab manual p. 4-2.</p></section>';
+function count(n, tip) { return function (v) { return v === n ? '' : tip; }; }
+Bench4.init({ key: 'lab4.models.v1', next: 'peptidebonds.html', look: { label: 'How will I tell these four apart on an exam?', ph: 'I look at…' }, steps: [
+ { name: 'Warm up', intro: 'Two quick guesses. Nothing is graded. Say how sure you are first.', side: '<section class="card"><h2>What you will do</h2><ul><li>Build four amino acids: glycine, alanine, valine, threonine.</li><li>Find the R group on each one.</li><li>Keep all four. You will join them next.</li></ul>' + quote(M.memorize) + '</section>', items: [
+  I('c1', 'You build four different amino acids. What will be different?', ['only the R group', 'the amino group', 'the alpha carbon'], 0, M.unique, 'Three of the four bonds on the alpha carbon are the same every time.'),
+  I('c2', 'Which amino acid is the simplest?', ['glycine', 'valine', 'alanine'], 0, M.glycine, 'Its R group is one single atom.')] },
+ { name: 'Glycine', mol: 'glycine', molTitle: 'Glycine', side: KIT, seq: [
+  { id: 'g0', type: 'act', lead: 'Get your pieces', more: 'You need all four colors and white tubes.', btn: 'Got them' },
+  { id: 'g1', type: 'act', lead: 'Build glycine', make: true, view: 0, quotes: [M.glycine], more: 'Press <b>Next →</b> on the model. Each time a piece flies in, add the same piece to yours.', btn: 'It is built' },
+  { id: 'g2', type: 'find', view: 4, ok: 'r', lead: 'Tap the R group of glycine', ask: 'It is one atom.', hint: 'It is a hydrogen on the alpha carbon, on the side where the other amino acids have their side chain.', quote: M.glycine }] },
+ { name: 'Alanine', mol: 'alanine', molTitle: 'Alanine', seq: [
+  { id: 'a1', type: 'act', lead: 'Build alanine', make: true, view: 0, more: 'Press <b>Next →</b> on the model. Each time a piece flies in, add the same piece to yours. Only the last piece is new: R is –CH₃.', btn: 'It is built' },
+  { id: 'a2', type: 'find', view: 4, ok: 'r', lead: 'Tap the R group of alanine', ask: 'Tap any atom in it.', hint: 'It has one carbon and no oxygen.' },
+  { id: 'a3', type: 'num', hi: 'r', lead: 'Count the R group', label: 'How many hydrogens are in the R group of alanine?', unit: 'hydrogens', check: count(3, 'Count only the white balls on the glowing group.') }] },
+ { name: 'Valine', mol: 'valine', molTitle: 'Valine', seq: [
+  { id: 'v1', type: 'act', lead: 'Build valine', make: true, view: 0, more: 'Press <b>Next →</b> on the model. Each time a piece flies in, add the same piece to yours. Now R is a CH that holds two CH₃.', btn: 'It is built' },
+  { id: 'v2', type: 'find', view: 4, ok: 'r', lead: 'Tap the R group of valine', ask: 'Tap any atom in it.', hint: 'It branches like the letter V.' },
+  { id: 'v3', type: 'num', hi: 'r', lead: 'Count the R group', label: 'How many carbons are in the R group of valine?', unit: 'carbons', check: count(3, 'Count only the black balls on the glowing group.') }] },
+ { name: 'Threonine', mol: 'threonine', molTitle: 'Threonine', seq: [
+  { id: 't1', type: 'act', lead: 'Build threonine', make: true, view: 0, more: 'Press <b>Next →</b> on the model. Each time a piece flies in, add the same piece to yours. Now R is a CH that holds one OH and one CH₃. The manual does not draw this one, but you need it on the next page.', btn: 'It is built' },
+  { id: 't2', type: 'find', view: 4, ok: 'r', lead: 'Tap the R group of threonine', ask: 'Tap any atom in it.', hint: 'This side chain has its own oxygen.' },
+  { id: 't3', type: 'num', hi: 'r', lead: 'Count the R group', label: 'How many oxygens are in the R group of threonine?', unit: 'oxygen', check: count(1, 'Do not count the carboxyl group. Look at the glowing group.') }] },
+ { name: 'Shade and check', side: card('What to remember', [M.unique, M.rgroup]), doneMsg: 'Keep your four models. You join them on the next page.', seq: [
+  { id: 'k1', type: 'act', lead: 'Shade the R groups in your lab manual', quotes: [M.shade], btn: 'They are yellow' },
+  { id: 'k2', type: 'act', lead: 'Show your instructor', quotes: [M.checkaa], btn: 'They were checked' }] },
+ { name: 'Say it from memory', kind: 'retrieve', intro: 'No looking back. Misses come around once more.', items: [
+  I('r1', 'R is one hydrogen. Which amino acid is it?', ['glycine', 'alanine', 'valine'], 0, M.glycine, 'The simplest one.'),
+  I('r2', 'Which two groups are on every model you built?', ['an amino group and a carboxyl group', 'two amino groups', 'a phosphate group and a hydroxyl group'], 0, M.groups, 'The two names are in “amino acid”: – NH₂ and – COOH.'),
+  I('r3', 'What decides how an amino acid behaves?', ['its R group', 'its alpha carbon', 'its color'], 0, M.rgroup, 'The one thing that was different.')] },
+ { name: 'Look back', back: true }
+] });
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>

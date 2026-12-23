@@ -4,58 +4,60 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Questions</title>
-<link rel="stylesheet" href="/101Labs/shared/question-page.css">
-<link rel="stylesheet" href="/101Labs/shared/coming-soon.css">
-<link rel="stylesheet" href="/101Labs/shared/lab-hub.css">
-
-<link rel="stylesheet" href="/101Labs/04_Proteins/lab4.css?v=7">
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab4.questions.v1"></script>
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
+<link rel="stylesheet" href="/101Labs/05_Lipids/bench5.css?v=2">
+<link rel="stylesheet" href="/101Labs/04_Proteins/bench4.css?v=1">
 </head>
-<body class="l4 l4-hub l4-post">
+<body class="b5 b4 b5-post">
 <main>
+<div class="top">
 <h1>Questions</h1>
-<p class="from">From the lab manual, Exercise 4. Keep your manual closed until you answer.</p>
-<div class="cards">
-<section class="card">
-<h2>How to use this page</h2>
-<ol><li>Read one question. Answer it out loud without looking.</li><li>Ask yourself: sure, kind of, or guessing?</li><li>Open your manual and check.</li><li>Put a star next to each one you missed. Start there next time.</li></ol>
-<p class="do"><a href="../ProteinLingo.html">ProteinLingo: practice 5 words</a></p>
-</section>
-<section class="card">
-<h2>Proteins <small>pages 4-14, 4-15</small></h2>
-<ol><li>What is the primary function of an enzyme?</li><li>Explain the test that was used and explain what it means if the color was blue versus if the color was yellow.</li></ol>
-<p>Name specific examples of the following types of proteins that you studied in this exercise:</p>
-<ul class="short"><li>Contractile proteins</li><li>Structural proteins</li><li>Transport protein</li><li>Enzymatic protein</li></ul>
-</section>
-<section class="card">
-<h2>Enzymes <small>pages 4-4, 4-5</small></h2>
-<ol><li>What is the “activation energy”?</li><li>What accounts for the specificity of an enzyme?</li><li>Explain in detail what happens when an enzyme (a type of protein) goes through a change called denaturation</li><li>Explain the difference between “competitive inhibitors” and “noncompetitive inhibitors”</li></ol>
-</section>
-<section class="card">
-<h2>Your lipase results <small>pages 4-8, 4-15</small></h2>
-<ol><li>Based on your results, what is the optimum temperature for lipase activity?</li><li>Was lipase denatured at 100 °C?</li><li>Was lipase denatured at 0 °C?</li><li>Explain how you judged.</li><li>Was the inhibitor effective? How can you tell?</li></ol>
-<p>Name the independent variable (what was changed)</p>
-<p>Name the dependent variable (what was measured)</p>
-</section>
-<section class="card">
-<h2>Use it: pineapple and gelatin <small>page 4-8</small></h2>
-<p>Gelatin consists of a protein meshwork that holds water.</p>
-<p>Pineapple contains a protein-digesting enzyme.</p>
-<ol><li>Explain why the directions warn not to use frozen or fresh pineapple</li><li>Explain why canned pineapple can be used successfully in gelatin</li></ol>
-</section>
-<section class="card">
-<h2>Hemoglobin <small>pages 4-12, 4-13</small></h2>
-<ol><li>What is the primary function of hemoglobin?</li><li>How does the shape of a sickled erythrocyte (RBC) differ from the shape of a normal RBC?</li><li>How is the flow of blood affected by the abnormal sickle-shaped erythrocytes?</li><li>What symptoms does this lead to throughout the body?</li></ol>
-</section>
-<section class="card">
-<h2>More for this lab</h2>
-<ul>
-<li><a data-soon="mastery_hub.html">Mastery Hub</a></li>
-</ul>
-</section>
+<p class="kick">Additional questions about proteins · Lab manual p. 4-14, 4-15</p>
+<details id="stepsMenu"><summary>All steps</summary><div id="stepsList"></div></details>
 </div>
-<footer class="end"><a href="../index.html">← Lab 4 goals</a></footer>
+<div class="prog"><div class="lab"><span id="stepName"></span><span id="stepNum"></span></div><div class="bar"><i id="barFill"></i></div></div>
+<div id="stage"></div>
+<div class="nextrow"><button id="back" type="button">Back</button><button id="next" type="button" class="go">Next</button></div>
 </main>
-<script src="/101Labs/04_Proteins/rate.js?v=1"></script>
+<script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
+<script src="/101Labs/04_Proteins/manual4.js?v=1"></script>
+<script src="/101Labs/04_Proteins/bench4.js?v=1"></script>
+<script>
+(function () {
+'use strict';
+var I = Mastery.I, quote = Mastery.quote, M = M4;
+function card(t, qs) { return '<section class="card"><h2>' + t + '</h2>' + qs.map(function (q) { return typeof q === 'string' ? q : quote(q); }).join('') + '</section>'; }
+var HOW = '<section class="card"><h2>How to use this page</h2><ol><li>Say your answer out loud.</li><li>Write it in one or two sentences.</li><li>Stuck? Take a hint.</li><li>Open <a href="sheet.html">My Lab 4 Sheet</a> and compare.</li></ol></section>';
+function same(g, ids, words, tip) { var a = ids.map(function (k) { return g(k).replace(/[^a-z]/g, ''); }); return a.some(function (x) { return !x; }) ? 'Fill in every box.' : a.slice().sort().join() === words.slice().sort().join() ? '' : tip; }
+Bench4.init({ key: 'lab4.questions.v1', noClock: true, next: 'sheet.html', look: { label: 'What will I study first before the exam?', ph: 'First…' }, steps: [
+ { name: 'Quick recall', kind: 'retrieve', intro: 'Eight questions from the whole lab. No looking back.', items: [
+  I('r1', 'What is different in each of the 20 amino acids?', ['the R group', 'the amino group', 'the carboxyl group'], 0, M.unique, 'It was yellow.'),
+  I('r2', 'Two amino acids join. What leaves?', ['water', 'oxygen gas', 'an R group'], 0, M.water, 'Dehydration.'),
+  I('r3', 'Primary structure is…', ['the order of the amino acids', 'a coil', 'four chains together'], 0, M.primary, 'The first level.'),
+  I('r4', 'Lipase turns the milk yellow because it makes…', ['fatty acids', 'amino acids', 'water'], 0, M.drop, 'Yellow is acidic.'),
+  I('r5', 'Boiled lipase stops working because it is…', ['denatured', 'used up', 'too cold'], 0, M.denature, 'Its shape is lost.'),
+  I('r6', 'Under the dark keratin layer of the tongue are…', ['living squamous cells', 'muscle fibers', 'red blood cells'], 0, M.live, 'They have nuclei.'),
+  I('r7', 'Collagen gives strength. Elastin gives…', ['elasticity', 'color', 'movement'], 0, M.strength, 'It is in the name.'),
+  I('r8', 'Sickle-cell disease starts with a change in…', ['one DNA base pair', 'the heme group', 'the cell membrane'], 0, M.point, 'A point mutation.')] },
+ { name: 'Enzymes at work', side: HOW, doneMsg: 'Compare with what you wrote in lab: <a href="sheet.html">My Lab 4 Sheet</a>.', seq: [
+  { id: 'q1', type: 'text', lead: 'Question 1', label: 'What is the primary function of an enzyme?', ph: 'An enzyme…', hints: ['Speed.'], key: quote(M.catalyst) },
+  { id: 'q2', type: 'row', lead: 'Question 2', more: 'Name two other digestive enzymes, what each one breaks, and what it makes. Textbook p. 908, Figure 41.11.', rows: [['Example', ['x1', 'x2', 'x3'], 9], ['Enzyme, substrate, products', ['a1', 'a2', 'a3'], 9], ['Enzyme, substrate, products', ['b1', 'b2', 'b3'], 9]] },
+  { id: 'q3', type: 'text', lead: 'Question 3', label: 'Explain how you evaluated whether the lipid molecules had been hydrolyzed or not. What does it mean if the color was blue? Yellow?', ph: 'We used… Blue means… Yellow means…', hints: ['What did the indicator show?'], key: quote(M.indicator) + quote(M.drop) }] },
+ { name: 'The variables', side: HOW, doneMsg: 'Compare with your lipase table: <a href="sheet.html">My Lab 4 Sheet</a>.', seq: [
+  { id: 'v1', type: 'text', line: true, lead: 'Independent variable', label: 'Name the independent variable (what was changed).', ph: 'We changed…', hints: ['Look at the top row of Table 4-1.'] },
+  { id: 'v2', type: 'text', line: true, lead: 'Dependent variable', label: 'Name the dependent variable (what was measured).', ph: 'We measured…', hints: ['What did you write every 5 minutes?'] },
+  { id: 'v3', type: 'text', lead: 'Control variables', label: 'Name at least two control variables (what remained constant).', ph: '1) … 2) …', hints: ['How much milk was in each tube? How much enzyme?'] }] },
+ { name: 'Name the proteins', side: HOW, doneMsg: 'All seven. You saw every one of them in this lab.', seq: [
+  { id: 'n1', type: 'row', lead: 'Contractile proteins (2)', rows: [['They move muscle', ['m1', 'm2'], 8]], check: function (g) { return same(g, ['m1', 'm2'], ['actin', 'myosin'], 'One makes thin filaments. The other makes thick filaments.'); } },
+  { id: 'n2', type: 'row', lead: 'Structural proteins (3)', rows: [['They support', ['s1', 's2', 's3'], 8]], check: function (g) { return same(g, ['s1', 's2', 's3'], ['collagen', 'elastin', 'keratin'], 'Two are fibers in connective tissue. One is in the dark top layer. Check your spelling too.'); } },
+  { id: 'n3', type: 'row', lead: 'Transport protein (1)', rows: [['It carries oxygen', ['h1'], 10]], check: function (g) { return same(g, ['h1'], ['hemoglobin'], 'It is in red blood cells.'); } },
+  { id: 'n4', type: 'row', lead: 'Enzymatic protein (1)', rows: [['It breaks lipids', ['l1'], 10]], check: function (g) { return same(g, ['l1'], ['lipase'], 'Lip- plus -ase.'); } }] },
+ { name: 'Look back', back: true, end: '<div class="links"><a href="../ProteinLingo.html">ProteinLingo: practice 5 words</a></div>' }
+] });
+})();
+</script>
 <script src="/101Labs/shared/bios-nav.js"></script>
 </body>
 </html>

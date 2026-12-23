@@ -1,0 +1,286 @@
+/* Lab 4 step pages: one action on the screen, the way Labs 2, 3 and 5 work. On top of ../02_Eukaryotes/prelab/mastery.js (load that first, then
+ * manual4.js, then protein-models.js if the page has a molecule, then this). Raise ?v= in the pages when this changes.
+ * Bench4.init({key, steps, next, look, fix, changed}); step fields besides mastery.js's: seq:[...], mol:'glycine', view:0, molTitle, side (html or function), doneMsg, end.
+ * seq items {id,type,lead,...}; any item may have view:n (the molecule glides there) and hi:'amino' (that group glows):
+ *   act    quotes[], more, btn              one thing to do with your hands (make:true = the molecule is built with it, view by view, as in Lab 3)
+ *   timer  quotes[], btn, set(S)            the same, and it starts the lipase clock (it shows on every Lab 4 In-Lab page)
+ *   find   ok:'amino', ask, hint, quote     tap that group on the 3D molecule
+ *   text   label, ph, hints[], key(html), line   write; key = compare with it; line = one-line box
+ *   ask    q, opts, hints[], why            any choice is saved: the manual does not print the answer (why:false = a guess or what you saw)
+ *          with a, x: checked; most:true = a lab result: "Most groups find…", any answer is kept
+ *   pick   q, opts, a, quote, hint          the manual states the answer: checked, then its sentence shows
+ *   num    label, unit, check(v)            a number that is checked
+ *   draw   lens, quote, list[[id,label]]    drawing pad (Lab 1 sketch-pad.js) and the labels to tick
+ *   grid   boxes[[id,label,quote or ''],..] several short boxes on one screen
+ *   row    rows[[label,[ids],width],..], check(get)   small blanks on one line, like the manual's ___ ___ ___
+ *   cmp    of                               did your guess match?
+ */
+(function () {
+'use strict';
+var esc = Mastery.esc, quote = Mastery.quote, S, A, C, flash = {}, said = {}, wantFocus = false, pads = {}, mols = {}, molAt = '';
+var LIP = 'lab4.lipase.v1', ROOT = '/101Labs/04_Proteins/', TIMES = [0, 5, 10, 15, 20, 25, 30];
+function el(id) { return document.getElementById(id); }
+function o(v) { return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; }
+function att(s) { return esc(s).replace(/"/g, '&quot;'); }
+function val(id) { var v = S.v[id]; return v === undefined || v === null ? '' : String(v); }
+function num(id) { var t = val(id).trim().replace(',', '.').replace(/\s/g, ''); return /^(\d+\.?\d*|\.\d+)$/.test(t) ? parseFloat(t) : NaN; }
+function cur(st) { return st.seq.filter(function (x) { return x.id === S.at; })[0] || st.seq.filter(function (x) { return !S.done[x.id]; })[0] || null; }
+function stepDone(st) {
+  if (st.seq) return st.seq.every(function (x) { return S.done[x.id]; });
+  if (st.items) return st.items.every(function (x) { return S.ans[x.id] && S.ans[x.id].done; });
+  return st.full ? st.full(S) : false;
+}
+function idsOf(it) { return it.rows.reduce(function (a, r) { return a.concat(r[1]); }, []); }
+function brief(it) {
+  if (it.type === 'text' || it.type === 'cmp') return val(it.id) || '(left blank)';
+  if (it.type === 'num') return val(it.id) + ' ' + it.unit;
+  if (it.type === 'pick' || it.type === 'ask') return it.opts[+S.v[it.id]] || '';
+  if (it.type === 'draw') return it.list.filter(function (k) { return S.ticks[k[0]]; }).length + ' of ' + it.list.length + ' labels';
+  if (it.type === 'grid') return it.boxes.filter(function (b) { return val(b[0]).trim(); }).length + ' of ' + it.boxes.length + ' written';
+  if (it.type === 'row') return idsOf(it).map(val).filter(Boolean).join(', ') || '(left blank)';
+  return '';
+}
+function hintsHtml(it) {
+  return (it.hints || []).slice(0, S.hint[it.id] | 0).map(function (x, i) { return '<p class="msg">Hint ' + (i + 1) + (typeof x === 'string' ? ': ' + x + '</p>' : ':</p>' + quote(x)); }).join('');
+}
+function hintBtn(it) { var n = S.hint[it.id] | 0; return it.hints && n < it.hints.length ? '<button type="button" data-bhint>' + (n ? 'Another hint' : 'Give me a hint') + '</button>' : ''; }
+function go(t) { return '<div class="row"><button type="button" class="go" data-ok4>' + esc(t || 'Go on') + '</button></div>'; }
+function options(it, name, on) { return '<div class="row">' + it.opts.map(function (x, i) { return '<button type="button" class="opt' + (on && i === it.a ? ' yes' : '') + '" data-' + name + '="' + i + '" aria-pressed="' + (val(it.id) === String(i) && (on || it.a === undefined)) + '"' + (on && !it.most ? ' disabled' : '') + '>' + esc(x) + '</button>'; }).join('') + '</div>'; }
+function open(it) {
+  var h = '<p class="q" id="nowLead" tabindex="-1">' + esc(it.lead) + '</p>', f = flash[it.id] || '';
+  if (it.type === 'act' || it.type === 'timer') {
+    h += (it.quotes || []).map(quote).join('') + (it.more ? '<p>' + it.more + '</p>' : '') + go(it.btn || 'Done');
+  } else if (it.type === 'find') {
+    h += '<p>' + it.ask + '</p>';
+    if (f === 'yes' || (S.done[it.id] && f !== 'no')) h += '<p class="msg ok">' + (S.v[it.id] === 'shown' ? 'There it is, glowing.' : 'Yes. That is it.') + '</p>' + (it.quote ? quote(it.quote) : '') + go();
+    else h += (f === 'no' ? '<p class="msg bad" role="alert">That is ' + esc(said[it.id]) + '. ' + esc(it.hint) + '</p>' : '<p class="msg">' + esc(it.hint) + '</p>') + '<div class="row"><button type="button" data-showme>Show me</button></div>';
+  } else if (it.type === 'text') {
+    var keyed = it.key && f === 'key';
+    if (it.quote) h += quote(it.quote);
+    h += '<label class="t" for="b_' + it.id + '">' + esc(it.label) + '</label><div class="ans">' + (it.line
+      ? '<input class="line" type="text" autocomplete="off" id="b_' + it.id + '" data-v="' + it.id + '" placeholder="' + att(it.ph || '') + '" value="' + att(val(it.id)) + '">'
+      : '<textarea id="b_' + it.id + '" data-v="' + it.id + '" placeholder="' + att(it.ph || '') + '">' + esc(val(it.id)) + '</textarea>') +
+      (keyed ? '' : '<div class="ansb"><button type="button" class="go" data-text>' + (it.key ? 'Check mine' : 'Save and go on') + '</button>' + hintBtn(it) + '</div>') + '</div>' + hintsHtml(it);
+    if (keyed) h += '<div class="key"><p><b>Compare it with yours:</b></p>' + it.key + '</div><p class="q">Does yours say the same thing?</p><div class="row"><button type="button" class="go" data-rate="Same idea">Same idea</button><button type="button" data-rate="Fixed it">I fixed mine</button><button type="button" data-rate="Not yet">Not yet, show me again later</button></div>';
+    else if (f === 'blank') h += '<p class="msg bad" role="alert">Write something first, even a rough idea. Or tap again to go on.</p>';
+  } else if (it.type === 'ask' && it.a !== undefined) {
+    var mine = S.v[it.id], good = +mine === it.a, over = mine !== undefined && f !== 'no' && (f === 'yes' || S.done[it.id]) && (good || it.most);
+    h += '<p>' + esc(it.q) + '</p>' + options(it, 'ask', over);
+    if (over) h += (good ? '<p class="msg ok">Yes. ' + esc(it.x) + '</p>' : '<p class="msg">You saw something different, and that can happen. Most groups find: <b>' + esc(it.opts[it.a]) + '</b>. ' + esc(it.x) + ' Show your instructor.</p>') + go();
+    else h += (f === 'no' ? '<p class="msg bad" role="alert">Not yet. ' + (it.hints ? 'Use the hint and try again.' : 'Try again.') + '</p>' : '') + hintsHtml(it) + (it.hints ? '<div class="row">' + hintBtn(it) + '</div>' : '');
+  } else if (it.type === 'ask') {
+    h += '<p>' + esc(it.q) + '</p>' + options(it, 'ask', false) + hintsHtml(it) + (it.hints ? '<div class="row">' + hintBtn(it) + '</div>' : '');
+    if (it.why !== false) h += '<p class="tiny">Your manual asks this but does not print the answer. Your choice is saved so you can check it with your instructor.</p>';
+  } else if (it.type === 'pick') {
+    var got = f === 'yes' || (S.done[it.id] && f !== 'no');
+    h += '<p>' + esc(it.q) + '</p>' + options(it, 'pick', got);
+    if (got) h += '<p class="msg ok">Yes. Here is where the manual says it:</p>' + quote(it.quote) + (it.quote2 ? quote(it.quote2) : '') + go();
+    else if (f === 'no') h += '<p class="msg bad" role="alert">Not yet. Hint: ' + esc(it.hint) + '</p>';
+  } else if (it.type === 'num') {
+    h += (it.quotes || []).map(quote).join('') + '<label class="t" for="b_' + it.id + '">' + esc(it.label) + '</label><div class="row numrow"><input type="text" inputmode="numeric" autocomplete="off" id="b_' + it.id + '" data-v="' + it.id + '" value="' + att(val(it.id)) + '"><span>' + esc(it.unit) + '</span><button type="button" class="go" data-num>Check</button></div>';
+    if (f) h += '<p class="msg bad" role="alert">' + esc(f) + '</p>';
+  } else if (it.type === 'row') {
+    if (it.quote) h += quote(it.quote);
+    h += (it.more ? '<p>' + it.more + '</p>' : '') + '<div class="rows">' + it.rows.map(function (r) {
+      return '<div class="rw"><span>' + esc(r[0]) + '</span><span class="cells">' + r[1].map(function (id, i) { return '<input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" data-v="' + id + '" id="b_' + id + '" style="width:' + (r[2] || 7) + 'em" aria-label="' + att(r[0] + (r[1].length > 1 ? ', blank ' + (i + 1) : '')) + '" value="' + att(val(id)) + '">'; }).join('') + '</span></div>';
+    }).join('') + '</div>' + hintsHtml(it) + (f ? '<p class="msg bad" role="alert">' + esc(f) + '</p>' : '') + '<div class="row"><button type="button" class="go" data-rowok>' + (it.check ? 'Check' : 'Save and go on') + '</button>' + hintBtn(it) + '</div>';
+  } else if (it.type === 'draw') {
+    h += '<div class="sk"><div>' + (it.quotes || [it.quote]).map(quote).join('') + (it.more ? '<p>' + it.more + '</p>' : '') + '</div><div class="sk-pad"></div><div><p class="q">Tick each label once it is on your sketch:</p>' +
+      it.list.map(function (k) { return '<label class="tick"><input type="checkbox" data-bk="' + k[0] + '"' + (S.ticks[k[0]] ? ' checked' : '') + '><span>' + esc(k[1]) + '</span></label>'; }).join('') +
+      '<p class="tiny">Draw here or on paper. Leave a box empty if you cannot find it: it comes back on the last step.</p>' + go('My sketch is done') + '</div></div>';
+  } else if (it.type === 'grid') {
+    h += (it.more ? '<p>' + it.more + '</p>' : '') + '<div class="defs">' + it.boxes.map(function (b) {
+      return '<div class="def"><label class="t" for="b_' + b[0] + '">' + esc(b[1]) + '</label><textarea id="b_' + b[0] + '" data-v="' + b[0] + '" placeholder="' + att(b[3] || it.ph || '') + '">' + esc(val(b[0])) + '</textarea>' +
+        (b[2] || it.look ? '<details class="more"><summary>' + (b[2] ? 'Check with the manual' : 'Where to look') + '</summary>' + (b[2] ? quote(b[2]) : '<p>' + it.look + '</p>') + '</details>' : '') + '</div>';
+    }).join('') + '</div>' + go('Save and go on');
+  } else if (it.type === 'cmp') {
+    h += '<p><b>Your guess was:</b> ' + (val(it.of) ? esc(it.opts ? it.opts[+val(it.of)] : val(it.of)) : '(no guess written)') + '</p><p>There is no wrong answer here.</p><div class="row">';
+    ['It matched', 'Partly', 'It surprised me'].forEach(function (x) { h += '<button type="button" data-cmp="' + x + '">' + x + '</button>'; }); h += '</div>';
+  }
+  return h;
+}
+function seqCard(st) {
+  var c = cur(st), left = 0, h = '<section class="card bench"><ol class="seq">';
+  st.seq.forEach(function (it) {
+    if (c && it.id === c.id) h += '<li class="now">' + open(it) + '</li>';
+    else if (S.done[it.id]) { var b = brief(it); h += '<li class="done"><button type="button" data-re="' + it.id + '" aria-label="Open again: ' + att(it.lead) + '"><i aria-hidden="true">✓</i><span>' + esc(it.lead) + (b ? ': <em>' + esc(b.length > 110 ? b.slice(0, 110) + '…' : b) + '</em>' : '') + '</span></button></li>'; }
+    else left++;
+  });
+  h += '</ol>';
+  if (left) h += '<p class="tiny">' + left + ' more after this.</p>';
+  if (!c) h += '<p class="msg ok">' + (st.doneMsg || 'This step is done.') + '</p>';
+  return h + '</section>';
+}
+// ---- the column beside the task: the molecule, then the step's own card ----
+var KEY = '<p class="kit"><span><i style="background:#222"></i>carbon</span><span><i style="background:#d3222a"></i>nitrogen</span><span><i style="background:#1f6fdb"></i>oxygen</span><span><i style="background:#fff"></i>hydrogen</span></p>';
+var BALLS = /^(fold|denature|hemoglobin)$/;
+function wideItem(st) { var c = st.seq && cur(st); return !!c && (c.type === 'draw' || (c.type === 'grid' && !st.mol)); }
+function sideOn(st) { return !!(st.side || st.mol) && !(S && S.prac) && !wideItem(st); }
+function aside(st) {
+  var h = '<div class="aside' + (st.mol ? ' has-mol' : '') + '">';
+  if (st.mol) h += '<section class="card mol"><h2>' + esc(st.molTitle || '') + ' </h2><div id="molSlot"></div>' + (st.items ? '' : '<div class="mol-ctrl"><button type="button" id="molPrev">← Back</button><p id="molSay" aria-live="polite"></p><button type="button" id="molNext" class="go">Next →</button></div>') + (BALLS.test(st.mol) ? '<p class="tiny">' + (st.molNote || 'A simple model: one ball is one amino acid.') + '</p>' : KEY) + '</section>';
+  return h + (typeof st.side === 'function' ? st.side(api4) : st.side || '') + '</div>';
+}
+function molecule(st) {
+  var slot = el('molSlot'); if (!slot || !window.ProteinModel) return;
+  var m = mols[st.mol] || (mols[st.mol] = ProteinModel(st.mol)), it = st.seq && cur(st), last = st.seq && st.seq.filter(function (x) { return x.view !== undefined && S.done[x.id]; }).pop();
+  slot.appendChild(m.el);
+  var rest = st.view !== undefined ? st.view : m.views.rest || 0, v = it && it.view !== undefined ? it.view : last ? last.view : rest, here = S.step + '|' + (it ? it.id : '');
+  if (molAt !== here || m.cur() < 0) { if (m.cur() !== v) m.show(v, m.cur() < 0); molAt = here; }   // a hint or a wrong tap leaves the view alone
+  var aim = it && it.type === 'find' && !(flash[it.id] === 'yes' || S.done[it.id]);
+  function paint() {   // which view, what it says, what glows
+    var i = m.cur(), n = m.views.length, say = (m.views.says || st.views || [])[i] || '', a = el('molPrev'), b = el('molNext');
+    m.light(aim ? '' : it && it.type === 'find' ? it.ok : it && it.hi || (it && it.make ? m.views[i].fresh : '') || '');
+    m.el.firstChild.setAttribute('aria-label', '3D model: ' + (st.molTitle || '') + ' ' + say + '. Drag to turn it.');
+    if (!a) return;
+    el('molSay').innerHTML = '<b>View ' + (i + 1) + ' of ' + n + '</b>' + (say ? '<br>' + esc(say) : ''); a.disabled = i === 0; b.disabled = i === n - 1;
+  }
+  if (el('molPrev')) { el('molPrev').onclick = function () { m.show(m.cur() - 1); paint(); }; el('molNext').onclick = function () { m.show(m.cur() + 1); paint(); }; }
+  paint();
+  m.still(!!aim);
+  m.find(aim ? it.ok : null, aim ? function (yes, name) {
+    if (yes) { flash[it.id] = 'yes'; S.v[it.id] = 'found'; } else { flash[it.id] = 'no'; said[it.id] = name; }
+    A.save(); redraw();
+  } : null);
+  window.__mol = m;   // for the tests
+}
+function finish(id) { S.done[id] = 1; if (S.at === id) S.at = ''; delete flash[id]; wantFocus = true; A.save(); A.render(); }
+function redraw() { var y = window.scrollY; A.render(); window.scrollTo(0, y); }
+function drawOn(k, slot) {
+  S.sk = o(S.sk); if (!window.SketchPad) return;
+  if (!pads[k]) {
+    var d = document.createElement('div'); slot.appendChild(d);
+    var pad = window.SketchPad(d, { onChange: function () { S.sk = o(S.sk); S.sk[k] = pad.data(); A.save(); } });
+    pad.load(S.sk[k]); pads[k] = d;
+  } else slot.appendChild(pads[k]);
+}
+// ---- the lipase clock, on every Lab 4 In-Lab page: the 10-minute bath, then a color every 5 minutes ----
+function mmss(ms) { var s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
+function clockSays() {
+  var L = C.key === LIP && S ? S : null; if (!L) { try { L = o(JSON.parse(localStorage.getItem(LIP))); } catch (e) { L = {}; } }
+  var v = o(L.v), now = Date.now(), t0 = +L.t0 || 0, bath = +L.bath || 0, i;
+  if (t0) {
+    var min = (now - t0) / 6e4, due = -1; if (min > 180) return null;
+    function blank(t) { return ['z', 'r', 'i'].some(function (k) { return !String(v['c' + t + k] === undefined ? '' : v['c' + t + k]).trim(); }); }
+    for (i = 0; i < TIMES.length; i++) if (TIMES[i] <= min && blank(TIMES[i])) { due = TIMES[i]; break; }
+    if (due >= 0) return { up: 1, now: due, t: 'Record the ' + due + ' min color now.' };
+    for (i = 0; i < TIMES.length; i++) if (TIMES[i] > min) return { t: 'Lipase: ' + TIMES[i] + ' min color in ' + mmss(t0 + TIMES[i] * 6e4 - now) + '. You can do other steps while you wait.' };
+    return null;
+  }
+  if (bath && now - bath < 72e5) return now < bath ? { t: 'Tubes in the baths: ' + mmss(bath - now) + ' left.' } : { up: 1, t: 'The 10 minutes are up. Pour the enzyme.' };
+  return null;
+}
+function clock() {
+  var b = el('hour'); if (!b || C.noClock) return;
+  var c = clockSays(); b.hidden = !c; if (!c) return;
+  b.className = c.up ? 'up' : ''; if (el('hourMsg').textContent !== c.t) el('hourMsg').textContent = c.t;
+  el('hourGo').hidden = !c.up || C.key === LIP;
+  document.querySelectorAll('[data-min]').forEach(function (r) { r.classList.toggle('due', +r.getAttribute('data-min') === c.now); });
+}
+function menu() {
+  el('stepsList').innerHTML = A.STEPS.map(function (st, i) { return '<button type="button" data-go="' + i + '"' + (i === S.step ? ' aria-current="step"' : '') + '><b>' + (stepDone(st) ? '✓' : i + 1) + '</b> ' + esc(st.name) + '</button>'; }).join('');
+  el('stepsList').querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { el('stepsMenu').open = false; S.at = ''; A.go(+b.getAttribute('data-go')); }; });
+}
+function after(s, api) {
+  S = s; A = api; var st = A.STEPS[S.step], stage = el('stage'), side = sideOn(st);
+  document.body.classList.toggle('two', side);
+  if (side) { stage.insertAdjacentHTML('beforeend', aside(st)); if (st.mol) molecule(st); }
+  menu(); clock();
+  function on(sel, fn) { stage.querySelectorAll(sel).forEach(function (b) { b.onclick = function () { fn(b); }; }); }
+  on('[data-go]', function (b) { S.at = b.getAttribute('data-item') || ''; wantFocus = true; A.go(+b.getAttribute('data-go')); });
+  stage.querySelectorAll('[data-bk]').forEach(function (c) { c.onchange = function () { S.ticks[c.getAttribute('data-bk')] = c.checked; A.save(); }; });
+  stage.querySelectorAll('[data-v]').forEach(function (t) {
+    t.oninput = function () { var id = t.getAttribute('data-v'); S.v[id] = t.value; if (C.changed) C.changed(id, S); A.save(); };
+    if (t.tagName === 'INPUT') t.onkeydown = function (e) { if (e.key !== 'Enter') return; e.preventDefault(); var all = [].slice.call(stage.querySelectorAll('input[data-v]')), n = all[all.indexOf(t) + 1], g = stage.querySelector('[data-num],[data-text],[data-rowok]'); if (n) n.focus(); else if (g) g.click(); };
+  });
+  if (C.shown) C.shown(S, stage);
+  var prt = el('prt'); if (prt) { prt.textContent = 'See or print My Lab 4 Sheet'; prt.onclick = function () { location.href = ROOT + 'postlab/sheet.html'; }; }
+  var over = el('startOver'), armed = 0;
+  if (over) over.onclick = function () {
+    if (!armed) { over.textContent = 'Tap again to erase this page'; armed = setTimeout(function () { armed = 0; over.textContent = 'Start this page over'; }, 5000); return; }
+    clearTimeout(armed); pads = {}; flash = {}; A.reset(); window.scrollTo(0, 0);
+  };
+  if (!st.seq || S.prac) return;
+  var it = cur(st); on('[data-re]', function (b) { S.at = b.getAttribute('data-re'); delete flash[S.at]; wantFocus = true; A.save(); A.render(); });
+  if (!it) { focusNow(); return; }
+  if (it.type === 'draw') drawOn(it.id, stage.querySelector('.sk-pad'));
+  on('[data-ok4]', function () { if (it.set) it.set(S); finish(it.id); });
+  on('[data-showme]', function () { S.v[it.id] = 'shown'; flash[it.id] = 'yes'; A.save(); redraw(); });
+  on('[data-text]', function () {
+    if (!val(it.id).trim() && flash[it.id] !== 'blank') { flash[it.id] = 'blank'; redraw(); return; }
+    if (it.key) { flash[it.id] = 'key'; redraw(); return; }
+    finish(it.id);
+  });
+  on('[data-rate]', function (b) { S.v[it.id + '_r'] = b.getAttribute('data-rate'); finish(it.id); });
+  on('[data-bhint]', function () { S.hint[it.id] = (S.hint[it.id] | 0) + 1; A.save(); redraw(); });
+  on('[data-ask]', function (b) {
+    var i = +b.getAttribute('data-ask');
+    if (it.a === undefined) { S.v[it.id] = i; finish(it.id); return; }
+    if (i === it.a || it.most) { S.v[it.id] = i; flash[it.id] = 'yes'; } else { flash[it.id] = 'no'; if (it.hints && !S.hint[it.id]) S.hint[it.id] = 1; }
+    A.save(); redraw(); var g = stage.querySelector('[data-ok4]'); if (g) g.focus({ preventScroll: true });
+  });
+  on('[data-pick]', function (b) { var i = +b.getAttribute('data-pick'); if (i === it.a) { S.v[it.id] = i; flash[it.id] = 'yes'; } else flash[it.id] = 'no'; A.save(); redraw(); });
+  on('[data-num]', function () {
+    var n = num(it.id), m = isNaN(n) ? 'Type a number, for example 2.' : it.check(n);
+    if (m) { flash[it.id] = m; A.save(); redraw(); var t = el('b_' + it.id); if (t) t.focus(); } else finish(it.id);
+  });
+  on('[data-rowok]', function () {
+    var m = '', some = idsOf(it).some(function (x) { return val(x).trim(); });
+    if (!some && flash[it.id] !== 'Write something first, even a guess. Or tap again to go on.') m = 'Write something first, even a guess. Or tap again to go on.';
+    else if (some && it.check) m = it.check(function (x) { return val(x).trim().toLowerCase(); });
+    if (m) { flash[it.id] = m; A.save(); redraw(); } else finish(it.id);
+  });
+  on('[data-cmp]', function (b) { S.v[it.id] = b.getAttribute('data-cmp'); finish(it.id); });
+  focusNow();
+}
+function focusNow() {
+  if (!wantFocus) return; wantFocus = false;
+  var q = el('nowLead'), nx = el('next');
+  if (q) {
+    q.focus({ preventScroll: true });
+    var nav = document.querySelector('.bios-nav'), top = (nav ? nav.getBoundingClientRect().bottom : 0) + 8, slot = innerWidth < 900 && document.querySelector('.has-mol'), r = (slot || q.closest('li')).getBoundingClientRect(), end = q.closest('li').getBoundingClientRect().bottom;
+    if (r.top < top || end > innerHeight - 8) window.scrollTo(0, Math.max(0, window.scrollY + r.top - top));
+  } else if (!nx.disabled) nx.focus({ preventScroll: false });
+}
+// ---- last step: what to go back to ----
+function review() {
+  var miss = [], notyet = [], sur = [], asks = [], differ = [], shown = [], h = '';
+  A.STEPS.forEach(function (st, i) { (st.seq || []).forEach(function (it) {
+    var v = S.v[it.id];
+    if (it.type === 'draw') it.list.forEach(function (k) { if (!S.ticks[k[0]]) miss.push([k, it]); });
+    if (it.type === 'text' && S.v[it.id + '_r'] === 'Not yet') notyet.push([it, i]);
+    if (it.type === 'find' && v === 'shown') shown.push([it, i]);
+    if (it.type === 'cmp' && (v === 'Partly' || v === 'It surprised me')) sur.push(it);
+    if (it.type === 'ask' && v !== undefined) { if (it.most && +v !== it.a) differ.push(it); else if (it.a === undefined && it.why !== false) asks.push(it); }
+  }); });
+  function again(l) { return '<div class="row">' + l.map(function (m) { return '<button type="button" data-go="' + m[1] + '" data-item="' + m[0].id + '">' + esc(m[0].lead) + '</button>'; }).join('') + '</div>'; }
+  function lines(l) { return '<ul class="back">' + l.map(function (it) { return '<li>' + esc(it.q) + ' <mark>' + esc(it.opts[+S.v[it.id]]) + '</mark></li>'; }).join('') + '</ul>'; }
+  if (shown.length) h += '<p class="q">You looked these up on the molecule. Try to find them yourself now:</p>' + again(shown);
+  if (miss.length) h += '<p class="q">Not on your sketch yet. Find it, or ask the instructor:</p>' + miss.map(function (m) { return '<label class="tick"><input type="checkbox" data-bk="' + m[0][0] + '"><span>' + esc(m[0][1]) + ' (' + esc(m[1].lens) + ')</span></label>'; }).join('');
+  if (notyet.length) h += '<p class="q">You said “not yet”. Try these again:</p>' + again(notyet);
+  sur.forEach(function (it) { h += '<p><b>' + (S.v[it.id] === 'Partly' ? 'Partly matched your guess' : 'This surprised you') + ':</b> ' + esc(it.about || it.lead) + '</p>'; });
+  if (differ.length) h += '<p class="q">Your result was different from most groups. Show your instructor:</p>' + lines(differ);
+  if (asks.length) h += '<p class="q">Check these with your instructor. The manual does not print the answers:</p>' + lines(asks);
+  return '<section class="card"><h2>Before you go on</h2>' + (h || '<p class="msg ok">Nothing left open on this page.</p>');
+}
+var api4 = { val: function (id) { return val(id); }, num: num, S: function () { return S; }, esc: esc, quote: quote };
+function init(cfg) {
+  C = cfg;
+  document.querySelector('.prog').insertAdjacentHTML('afterend', '<div id="hour" role="status" hidden><span id="hourMsg"></span> <a id="hourGo" class="btn" href="' + ROOT + 'during_lab/Lipase.html" hidden>Open Lipase</a></div>');
+  cfg.steps.forEach(function (st) {
+    if (st.seq) st.ready = function () { return stepDone(st); };
+    var own = st.custom;
+    st.custom = function (s) {
+      S = s; A = A || { STEPS: cfg.steps };
+      if (S.prac) return '';
+      return (st.seq ? seqCard(st) : '') + (own ? own(s) : '') + (st.back ? review() + (st.end || '') + '<div class="row"><button type="button" id="startOver">Start this page over</button></div></section>' : '');
+    };
+  });
+  var fix0 = cfg.fix;
+  cfg.fix = function (s) { S = s; s.done = o(s.done); s.v = o(s.v); s.at = typeof s.at === 'string' ? s.at : ''; if (fix0) fix0(s); };
+  cfg.after = after;
+  Mastery.init(cfg);
+  setInterval(clock, 1000); document.addEventListener('visibilitychange', clock);
+}
+window.Bench4 = { init: init, TIMES: TIMES };
+})();

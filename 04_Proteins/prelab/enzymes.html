@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Enzymes</title>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab4.enzymes.v1"></script>
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
+<link rel="stylesheet" href="/101Labs/05_Lipids/bench5.css?v=2">
+<link rel="stylesheet" href="/101Labs/04_Proteins/bench4.css?v=1">
+</head>
+<body class="b5 b4 b5-pre">
+<main>
+<div class="top">
+<h1>Enzymes</h1>
+<p class="kick">III. Enzyme Activity · Lab manual p. 4-3 to 4-5 · Textbook pp. 153-159</p>
+<details id="stepsMenu"><summary>All steps</summary><div id="stepsList"></div></details>
+</div>
+<div class="prog"><div class="lab"><span id="stepName"></span><span id="stepNum"></span></div><div class="bar"><i id="barFill"></i></div></div>
+<div id="stage"></div>
+<div class="nextrow"><button id="back" type="button">Back</button><button id="next" type="button" class="go">Next</button></div>
+</main>
+<script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
+<script src="/101Labs/04_Proteins/manual4.js?v=1"></script>
+<script src="/101Labs/04_Proteins/bench4.js?v=1"></script>
+<script>
+(function () {
+'use strict';
+var I = Mastery.I, quote = Mastery.quote, M = M4;
+function card(t, qs) { return '<section class="card"><h2>' + t + '</h2>' + qs.map(function (q) { return typeof q === 'string' ? q : quote(q); }).join('') + '</section>'; }
+Bench4.init({ key: 'lab4.enzymes.v1', noClock: true, next: '../during_lab/models.html', look: { label: 'Which question do I want to ask in lab?', ph: 'I want to ask…' }, steps: [
+ { name: 'Put it in order', side: card('Enzymes at work', [M.catalyst, M.thousand]), build: { title: 'What an enzyme does, over and over', prompt: 'Tap the four events in order. Start with <mark>the enzyme is free</mark>.', show: [2, 0, 3, 1],
+   tiles: [{ id: 'a', label: 'the enzyme is free' }, { id: 'b', label: 'the substrate binds to it' }, { id: 'c', label: 'they form an enzyme-substrate complex' }, { id: 'd', label: 'the product is released' }],
+   wrong: 'Not that one yet. What must happen before it?', done: '<ol class="stack"><li>the enzyme is free</li><li>the substrate binds to it</li><li>they form an enzyme-substrate complex</li><li>the product is released, and the enzyme is free again</li></ol>' + quote(M.again) } },
+ { name: 'Questions 1 to 5', side: card('Read this', [M.catalyst, M.substrate]), doneMsg: 'Saved on <a href="/101Labs/04_Proteins/postlab/sheet.html">My Lab 4 Sheet</a> (lab manual p. 4-4).', seq: [
+  { id: 'q1', type: 'text', lead: 'Question 1', label: 'Enzymes are catalytic proteins. What is a catalyst?', ph: 'A catalyst…', hints: ['Two things: what it does to the speed, and what happens to it.'], key: quote(M.catalyst) },
+  { id: 'q2', type: 'text', lead: 'Question 2', label: 'What is the “activation energy”?', ph: 'It is the energy…', hints: ['A reaction needs a push to start.', 'Textbook p. 153.'] },
+  { id: 'q3', type: 'ask', lead: 'Question 3', q: 'Enzymes … the barrier of activation energy.', opts: ['lower', 'increase'], hints: ['They make the reaction go faster. Is a smaller push or a bigger push faster?', 'Textbook p. 154.'] },
+  { id: 'q4', type: 'text', lead: 'Question 4', label: 'Define substrate.', ph: 'A substrate is…', hints: ['In your lab, lipids are the substrate of lipase.'], key: quote(M.substrate) },
+  { id: 'q5', type: 'ask', lead: 'Question 5', q: 'The “active site” is a restricted region located on the…', opts: ['substrate', 'enzyme'], hints: ['Which one does the work?', 'Textbook p. 155.'] }] },
+ { name: 'Questions 6 to 9', side: card('Read this', [M.specific, M.depends, M.optimum]), doneMsg: 'Saved on <a href="/101Labs/04_Proteins/postlab/sheet.html">My Lab 4 Sheet</a> (lab manual p. 4-4).', seq: [
+  { id: 'q6', type: 'text', lead: 'Question 6', label: 'What accounts for the specificity of an enzyme? Explain and include “induced fit” in your answer.', ph: 'The active site…', hints: ['Think of a hand closing around a ball.', 'Textbook p. 155.'] },
+  { id: 'q7', type: 'pick', lead: 'Question 7', q: 'How many substrate molecules does a typical enzyme act on per second?', opts: ['about ten', 'about a thousand', 'about a billion'], a: 1, quote: M.thousand, hint: 'It was on the first step of this page.' },
+  { id: 'q8', type: 'text', lead: 'Question 8', label: 'What are some environmental factors that affect enzyme activity?', ph: 'Temperature, …', hints: ['The manual names three in one sentence.'], key: quote(M.denature) },
+  { id: 'q9', type: 'grid', lead: 'Question 9', more: 'Define what is meant by an enzyme’s…', look: 'Textbook p. 156.', boxes: [['q9a', 'optimum temperature', M.optimum, 'It is the temperature…'], ['q9b', 'optimum pH', '', 'It is the pH…']] }] },
+ { name: 'Questions 11 and 12', side: card('Where is question 10?', ['<p>Question 10 (denaturation) is on <a href="../fold/index.html">Protein Folding</a>.</p><p>You will use an inhibitor called <b>Orlistat</b> in the lipase experiment.</p>']), doneMsg: 'Saved on <a href="/101Labs/04_Proteins/postlab/sheet.html">My Lab 4 Sheet</a> (lab manual p. 4-4, 4-5).', seq: [
+  { id: 'q11', type: 'text', lead: 'Question 11', label: 'What are cofactors?', ph: 'Cofactors are…', hints: ['Co- means together. A helper.', 'Textbook p. 156.'] },
+  { id: 'q11b', type: 'text', line: true, lead: 'Question 11, second half', label: 'What name is given to a cofactor that is an organic molecule?', ph: 'one word', hints: ['Many vitamins are used to make them.', 'Textbook p. 156.'] },
+  { id: 'q12', type: 'grid', lead: 'Question 12', more: 'Explain the difference.', look: 'Textbook p. 156. Where on the enzyme does each one bind?', boxes: [['q12a', 'competitive inhibitors', '', 'They bind…'], ['q12b', 'noncompetitive inhibitors', '', 'They bind…']] }] },
+ { name: 'Say it from memory', kind: 'retrieve', intro: 'No looking back. Misses come around once more.', items: [
+  I('r1', 'After the product leaves, the enzyme…', ['is free to work again', 'is used up', 'turns into substrate'], 0, M.again, 'It is not consumed.'),
+  I('r2', 'The name of an enzyme usually ends in…', ['-ase', '-ose', '-ine'], 0, M.ase, 'You will use lip… in lab.'),
+  I('r3', 'The temperature where an enzyme works best is its…', ['optimum temperature', 'room temperature', 'boiling point'], 0, M.optimum, 'Maximum efficiency.')] },
+ { name: 'Look back', back: true }
+] });
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>
