@@ -7,6 +7,7 @@
 <script src="/101Labs/shared/bios101-sync.js" data-work="lab3.iodine.v1"></script>
 <link rel="stylesheet" href="../../02_Eukaryotes/prelab/mastery.css?v=3">
 <link rel="stylesheet" href="../../02_Eukaryotes/during-lab/bench.css?v=1">
+<link rel="stylesheet" href="lab3-draw.css?v=3">
 <style>
 /* Iodine Test: one step on the screen at a time (same look as the Lab 2 bench pages) */
 .sample-pick{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 2px}
@@ -30,6 +31,12 @@ th{background:#e8f3ea;color:var(--g)}
 details.more p,details.more ul{margin:0 0 8px}
 #stepsList i{font-style:normal;color:#1f7a3d;margin-left:4px}
 @media (max-width:600px){th:nth-child(1),td:nth-child(1),th:nth-child(6),td:nth-child(6){display:none}}
+.picks{display:grid;gap:8px;margin-top:8px}
+.picks button{text-align:left;min-height:44px}
+.picks button[aria-pressed="true"]{border-width:3px;background:#e8f3ea}
+.ansrow{display:flex;gap:8px;max-width:520px;margin:6px 0}
+.ansrow input{flex:1 1 auto;min-width:0;min-height:44px;padding:4px 10px;border:2px solid #6b8f7a;border-radius:8px;font:inherit;color:#000}
+.sk textarea{min-height:60px}
 /* use the width of the screen */
 body main,body:not(.two) main,body.wide main{max-width:1400px}
 </style>
@@ -45,6 +52,7 @@ body main,body:not(.two) main,body.wide main{max-width:1400px}
 <div id="stage"></div>
 <div class="nextrow"><button id="back" type="button">Back</button><button id="next" type="button" class="go">Next</button></div>
 </main>
+<script src="/101Labs/01_Science_of_Biology/during_lab/sketch-pad.js?v=2"></script>
 <script>
 (function () {
 'use strict';
@@ -65,11 +73,11 @@ var SPECTRUM = 'linear-gradient(90deg, #000 0%, rgb(35,0,50) 25%, rgb(50,0,78) 5
 var COLOR = { 'Blue/Black': SPECTRUM, 'No change': '#FABA31' };
 
 // Saved on the device and (signed in) to the account: lab3.iodine.v1
-// s = each sample {pred, locked, tested, exp}, n = Activity B boxes, log = results rows, at = step shown
+// s = each sample {pred, locked, tested, exp}, n = Activity B boxes, log = results rows, at = step shown, t = label ticks, sk = the two potato sketches, q3 = question 3
 var KEY = 'lab3.iodine.v1';
 var saved = {};
 try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { saved = {}; }
-saved.s = saved.s || {}; saved.n = saved.n || {}; saved.log = saved.log || [];
+saved.s = saved.s || {}; saved.n = saved.n || {}; saved.log = saved.log || []; saved.t = saved.t || {};
 function persist() { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {} }
 
 function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -77,6 +85,21 @@ function slugify(text) { return text.toLowerCase().replace(/[^a-z0-9]+/g, '-').r
 function card(title, body) { return '<section class="card"><h2 id="nowLead" tabindex="-1">' + title + '</h2>' + body + '</section>'; }
 function box(k, label, ph) {
     return '<label class="t" for="n_' + k + '">' + label + '</label><textarea id="n_' + k + '" data-save="' + k + '" placeholder="' + esc(ph) + '">' + esc(saved.n[k] || '') + '</textarea>';
+}
+
+function quote(text, page) { return '<p class="quote">' + text + '<small>Lab manual p. ' + page + '</small></p>'; }
+function sketch(top, rest) { return '<div class="sk"><div>' + top + '</div><div class="sk-pad"></div><div>' + rest + '</div></div>'; }
+function ticks(items) {
+    return items.map(function (i) { return '<label class="tick"><input type="checkbox" data-tick="' + i[0] + '"' + (saved.t[i[0]] ? ' checked' : '') + '><span>' + i[1] + '</span></label>'; }).join('');
+}
+// the drawing pad of the Sunflower and Pear pages, with purple for the iodine color. Made once, moved back in when its step is shown again
+var pads = {}, INK = [['#000000', 'Black'], ['#5b1a8b', 'Purple'], ['#105877', 'Blue'], ['#B07800', 'Gold'], ['#016836', 'Green']];
+function drawOn(k, slot) {
+    saved.sk = saved.sk || {};
+    if (pads[k]) { slot.appendChild(pads[k]); return; }
+    var el = document.createElement('div'); slot.appendChild(el);
+    var pad = window.SketchPad(el, { colors: INK, onChange: function () { saved.sk[k] = pad.data(); persist(); } });
+    pad.load(saved.sk[k]); pads[k] = el;
 }
 
 // Stephen's photo of the iodine test. It shows only after the sample is tested, one slide at a time; once both are tested, the whole photo.
@@ -156,19 +179,51 @@ steps.push({ id: 'log', name: 'Results Log', html: function () {
         '<div class="tbl"><table><thead><tr><th scope="col">#</th><th scope="col">Sample</th><th scope="col">Predicted</th><th scope="col">Observed</th><th scope="col">Match?</th><th scope="col">Timestamp</th></tr></thead><tbody id="resultsBody">' + rows + '</tbody></table></div>' +
         '<div class="row"><button type="button" id="exportCsv">Export results</button><button type="button" id="resetAll">Reset all</button></div><p class="msg bad" id="resetMsg" hidden></p>');
 } });
-steps.push({ id: 'b-before', name: 'Activity B: before iodine', done: function () { return !!saved.n.before; }, html: function () {
-    return card('Activity B — Microscopic Iodine Test: before iodine',
-        '<ol><li>Prepare a thin potato wet mount. Start at 4×, then 10×.</li><li><strong>Before iodine:</strong> find clear cells and identify <em>amyloplasts</em> and <em>cell walls</em>.</li></ol>' +
-        '<p class="warn"><strong>Watch out:</strong> Try not to tip the slide as you place it on the microscope stage</p>' +
-        box('before', 'Label: cell wall; amyloplasts and note color', 'Observations (lighting, focus, locations of amyloplasts, wall outline)...'));
+// Activity B follows manual pages 3-8 and 3-9: make the slide, sketch, add iodine, sketch again, questions 3 and 4
+steps.push({ id: 'b-slide', name: 'Activity B: make the slide', html: function () {
+    return card('Activity B: make the potato slide',
+        '<ol><li>Add two drops of water to a slide and then add a tiny thin piece of potato.</li><li>Finish by adding a cover slip on top.</li><li>Begin with the shortest scanning lens (4X). Scan the edges of the potato piece to find a very thin area.</li><li>Now change to the 10X lens. You will not use the longest 40X lens for this slide.</li><li>Adjust the iris diaphragm lever for the best lighting.</li></ol>' +
+        '<p class="warn"><strong>Watch out:</strong> Try not to tip the slide as you place it on the microscope stage. If the stage becomes wet, stop immediately and ask the instructor for assistance.</p>' +
+        '<p class="tiny">Lab manual p. 3-8</p>');
 } });
-steps.push({ id: 'b-after', name: 'Activity B: after iodine', done: function () { return !!saved.n.after; }, html: function () {
-    return card('Activity B: after iodine',
-        '<ol start="3"><li>Add one drop of iodine; observe for ~2 minutes.</li></ol>' +
+steps.push({ id: 'b-before', name: 'Activity B: before iodine', draw: 'before', done: function () { return !!(saved.t.wall1 && saved.t.amy1); }, html: function () {
+    return card('1) Sketch without iodine: 10X lens', sketch(
+        quote('These large parenchyma cells contain small circular organelles called amyloplasts (a type of colorless plastid, p. 111). These plastids look like small clear “bubbles” inside the cells.', '3-8'),
+        '<p class="q">Sketch several potato parenchyma cells, then tick each label you added:</p>' +
+        ticks([['wall1', 'cell walls (outline shape of one parenchyma cell)'], ['amy1', 'amyloplasts (organelles within the cells)']]) +
+        box('before', 'Notes', 'What do you see before iodine?')));
+} });
+steps.push({ id: 'b-iodine', name: 'Activity B: add iodine', html: function () {
+    return card('Activity B: add iodine',
+        '<ol><li>Carefully add a drop of iodine to the water on the slide.</li><li>Try to view the same area of cells that you were observing before.</li><li>Observe the cells for at least two minutes as the iodine penetrates the cells.</li></ol>' +
         '<div class="row" style="align-items:center"><button type="button" id="timerBtn">Start 2-minute timer</button><span class="timer" id="timer" aria-live="off"></span></div>' +
-        '<ol start="4"><li><strong>After iodine:</strong> record your results: What happened to the amyloplasts? What happened to the Cell walls? Why?</li></ol>' +
-        box('after', 'Label: amyloplasts, cell wall and note color change (if any)', 'Where did color appear? Which structures stayed clear?'));
+        '<p class="warn"><strong>Watch out:</strong> Be very careful to avoid getting iodine on the microscope stage or lenses. If this happens, have the instructor clean them immediately.</p>' +
+        '<p class="tiny">Lab manual p. 3-9</p>');
 } });
+steps.push({ id: 'b-after', name: 'Activity B: after iodine', draw: 'after', done: function () { return !!(saved.t.wall2 && saved.t.amy2 && saved.t.starch2); }, html: function () {
+    return card('2) Sketch with iodine added: 10X lens', sketch(
+        quote('Make a second sketch of the parenchyma cells with iodine added (use a colored pencil to show color changes).', '3-9'),
+        '<p class="q">Color what changed, then tick each label you added:</p>' +
+        ticks([['wall2', 'cell wall'], ['amy2', 'amyloplasts'], ['starch2', 'location of starch molecules']]) +
+        box('after', 'Notes', 'Where did color appear? Which structures stayed clear?')));
+} });
+var Q3 = ['distributed freely throughout the cytoplasm (the entire cell turns purple)', 'enclosed within the amyloplasts (only the membrane-bound organelles turn purple)'];
+function wallRight() { return /^\s*cel+ul+ose\W*$/i.test(saved.n.q4 || ''); }
+steps.push({ id: 'b-q3', name: 'Activity B: question 3', done: function () { return saved.q3 === 1; }, html: function () {
+    var a = saved.q3;
+    return card('3) Where are the starch molecules?', '<p class="q">Based on your observations, the starch molecules are…</p>' +
+        '<div class="picks" role="group" aria-label="Your answer">' + Q3.map(function (o, k) { return '<button type="button" data-q3="' + k + '" aria-pressed="' + (a === k) + '">' + o + '</button>'; }).join('') + '</div>' +
+        '<div role="status" aria-live="polite">' + (a === 1 ? '<p class="msg ok">✓ Yes. The starch is inside the amyloplasts.</p>' : a === 0 ? '<p class="msg bad">Not yet. Look at your second sketch. Is the whole cell purple, or only the small “bubbles”?</p>' : '') + '</div>');
+} });
+steps.push({ id: 'b-q4', name: 'Activity B: question 4', done: wallRight, html: function () {
+    return card('4) Why didn’t the cell walls turn purple?', '<label class="t" for="n_q4">Which particular carbohydrate is the primary structural component of plant cell walls?</label>' +
+        '<div class="ansrow"><input type="text" id="n_q4" data-save="q4" autocomplete="off" autocapitalize="off" spellcheck="false" value="' + esc(saved.n.q4 || '') + '"><button type="button" class="go" id="q4Go">Check</button></div>' +
+        '<div role="status" aria-live="polite" id="q4Say">' + (wallRight() ? q4Said() : '') + '</div>');
+} });
+function q4Said() {
+    if (wallRight()) return '<p class="msg ok">✓ Yes. The walls are cellulose, not starch.</p>' + quote('Plant cell walls are all made of cellulose, yet not all cell walls have the same thickness and strength.', '3-9');
+    return '<p class="msg bad">' + (!(saved.n.q4 || '').trim() ? 'Type your answer first.' : /starch|amyl/i.test(saved.n.q4) ? 'Not yet. Starch does change color with iodine. The walls did not.' : 'Not yet. Think of your cotton slide. What is cotton made of?') + '</p>';
+}
 steps.push({ id: 'claim', name: 'Claim', done: function () { return !!saved.n.claim; }, html: function () {
     return card('Claim – Evidence – Reasoning: 1. Claim', box('claim', 'Claim', 'Iodine binds to...'));
 } });
@@ -216,6 +271,7 @@ function show(i, focus) {
     next.textContent = s.sample ? (at + 1 < steps.length && steps[at + 1].sample ? 'Next sample' : 'Next') : 'Next';
     next.className = (!s.sample || (st && st.tested)) ? 'go' : '';
     menu();
+    if (s.draw && window.SketchPad) drawOn(s.draw, stage.querySelector('.sk-pad'));
     if (focus) { var h = document.getElementById('nowLead'); if (h) h.focus(); window.scrollTo(0, 0); }
 }
 function say(text) { var m = document.getElementById('msg'); if (m) { m.textContent = text; m.hidden = !text; } }
@@ -230,7 +286,8 @@ document.getElementById('stepsList').addEventListener('click', function (e) {
 
 stage.addEventListener('input', function (e) {
     var t = e.target;
-    if (t.hasAttribute('data-save')) { saved.n[t.getAttribute('data-save')] = t.value; persist(); }
+    if (t.hasAttribute('data-save')) { saved.n[t.getAttribute('data-save')] = t.value; persist(); menu(); if (t.id === 'n_q4') document.getElementById('q4Say').innerHTML = ''; }
+    if (t.hasAttribute('data-tick')) { saved.t[t.getAttribute('data-tick')] = t.checked; persist(); menu(); }
     if (t.hasAttribute('data-exp')) { var id = t.getAttribute('data-exp'); (saved.s[id] || (saved.s[id] = {})).exp = t.value; persist(); }
 });
 stage.addEventListener('click', function (e) {
@@ -252,7 +309,12 @@ stage.addEventListener('click', function (e) {
         }
         return;
     }
-    if (b.id === 'timerBtn') {
+    if (b.hasAttribute('data-q3')) {
+        saved.q3 = +b.getAttribute('data-q3'); persist(); show(at, false);
+        stage.querySelector('[data-q3="' + saved.q3 + '"]').focus();
+    } else if (b.id === 'q4Go') {
+        document.getElementById('q4Say').innerHTML = q4Said();
+    } else if (b.id === 'timerBtn') {
         var end = Date.now() + 120000, out = document.getElementById('timer');
         if (timerId) clearInterval(timerId);
         b.textContent = 'Restart timer';
@@ -282,6 +344,8 @@ stage.addEventListener('click', function (e) {
         document.body.appendChild(a); a.click(); URL.revokeObjectURL(url); a.remove();
     }
 });
+
+stage.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'n_q4') document.getElementById('q4Go').click(); });
 
 show(at, false);
 })();
