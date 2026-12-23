@@ -1,11 +1,12 @@
 /* Lab 5 step pages. Works on top of ../02_Eukaryotes/prelab/mastery.js (load that first, then manual5.js, then this). Same idea as Lab 2's
- * bench.js, which stays as it is. Raise ?v= in the pages when this changes. No answer is shown that the lab manual does not print.
+ * bench.js, which stays as it is. Raise ?v= in the pages when this changes. Answers the manual does not print come from the key Stephen approved on 12/22/2026 (a + x).
  * Bench5.init({key, steps, next, look, fix}) ; step fields besides mastery.js's: seq:[...], side (html or function), doneMsg, end.
  * seq items {id,type,lead,...}:
  *   act   quotes[], btn                    one thing to do with your hands
  *   hour  quotes[]                         starts the one-hour clock (it shows on every Lab 5 In-Lab page)
  *   text  label, ph, hints[], key(html), line   write; key = compare with it; line = one-line box
  *   ask   q, opts, hints[], why            any choice is saved: the manual does not print the answer (why:false = a guess or what you saw)
+ *         with a, x: checked against Stephen's key; x = the reason shown. most:true = a lab result: "Most groups find…", any answer is kept
  *   pick  q, opts, a, quote, hint          the manual states the answer: checked, then its sentence shows
  *   num   label, unit, check(v)            a number that is checked
  *   wt    label                            a weight in grams
@@ -59,6 +60,15 @@ function open(it) {
     else {
       if (f === 'blank') h += '<p class="msg bad" role="alert">Write something first, even a rough idea. Or tap again to go on.</p>';
       h += '<div class="row"><button type="button" class="go" data-text>' + (it.key ? 'Check mine' : 'Save and go on') + '</button>' + hintBtn(it) + '</div>';
+    }
+  } else if (it.type === 'ask' && it.a !== undefined) {
+    var mine = S.v[it.id], good = +mine === it.a, over = mine !== undefined && f !== 'no' && (f === 'yes' || S.done[it.id]) && (good || it.most);
+    h += '<p>' + esc(it.q) + '</p><div class="row">' + it.opts.map(function (x, i) { return '<button type="button" class="opt' + (over && i === it.a ? ' yes' : '') + '" data-ask="' + i + '" aria-pressed="' + (over && String(mine) === String(i)) + '"' + (over && !it.most ? ' disabled' : '') + '>' + esc(x) + '</button>'; }).join('') + '</div>';
+    if (over) h += (good && !it.most ? '<p class="msg ok">Yes. ' + esc(it.x) + '</p>'
+      : '<p class="msg' + (good ? ' ok' : '') + '">' + (good ? 'Yes. ' : 'You saw something different, and that can happen. ') + 'Most groups find: <b>' + esc(it.opts[it.a]) + '</b>. ' + esc(it.x) + (good ? '' : ' Check for a leak, then show your instructor.') + '</p>') + '<div class="row"><button type="button" class="go" data-ok5>Go on</button></div>';
+    else {
+      if (f === 'no') h += '<p class="msg bad" role="alert">Not yet. ' + (it.hints ? 'Use the hint and try again.' : 'Try again.') + '</p>';
+      h += hintsHtml(it) + (it.hints ? '<div class="row">' + hintBtn(it) + '</div>' : '');
     }
   } else if (it.type === 'ask') {
     h += '<p>' + esc(it.q) + '</p><div class="row">' + it.opts.map(function (x, i) { return '<button type="button" class="opt" data-ask="' + i + '" aria-pressed="' + (val(it.id) === String(i)) + '">' + esc(x) + '</button>'; }).join('') + '</div>' + hintsHtml(it);
@@ -162,7 +172,14 @@ function after(s, api) {
   });
   on('[data-rate]', function (b) { S.v[it.id + '_r'] = b.getAttribute('data-rate'); finish(it.id); });
   on('[data-bhint]', function () { S.hint[it.id] = (S.hint[it.id] | 0) + 1; A.save(); redraw(); });
-  on('[data-ask]', function (b) { S.v[it.id] = +b.getAttribute('data-ask'); finish(it.id); });
+  on('[data-ask]', function (b) {
+    if (it.a === undefined) return;
+    var i = +b.getAttribute('data-ask');
+    if (i === it.a || it.most) { S.v[it.id] = i; flash[it.id] = 'yes'; }
+    else { flash[it.id] = 'no'; if (it.hints && !S.hint[it.id]) S.hint[it.id] = 1; }
+    A.save(); redraw(); var g = stage.querySelector('[data-ok5]'); if (g) g.focus({ preventScroll: true });
+  });
+  if (it.a === undefined) on('[data-ask]', function (b) { S.v[it.id] = +b.getAttribute('data-ask'); finish(it.id); });
   on('[data-pick]', function (b) { var i = +b.getAttribute('data-pick'); if (i === it.a) { S.v[it.id] = i; flash[it.id] = 'yes'; } else flash[it.id] = 'no'; A.save(); redraw(); });
   on('[data-num]', function () {
     var n = num(it.id), m = '';
@@ -190,16 +207,19 @@ function focusNow() {
 }
 // ---- last step: what to go back to ----
 function review() {
-  var miss = [], notyet = [], sur = [], asks = [], h = '';
+  var miss = [], notyet = [], sur = [], asks = [], redo = [], differ = [], h = '';
   A.STEPS.forEach(function (st, i) { (st.seq || []).forEach(function (it) {
     if (it.type === 'draw') it.list.forEach(function (k) { if (!S.ticks[k[0]]) miss.push([k, it]); });
     if (it.type === 'text' && S.v[it.id + '_r'] === 'Not yet') notyet.push([it, i]);
     if (it.type === 'cmp' && (S.v[it.id] === 'Partly' || S.v[it.id] === 'It surprised me')) sur.push(it);
-    if (it.type === 'ask' && it.why !== false && S.v[it.id] !== undefined) asks.push([it, i]);
+    if (it.type === 'ask' && it.a !== undefined && S.v[it.id] !== undefined) { if (+S.v[it.id] !== it.a) (it.most ? differ : redo).push([it, i]); }
+    else if (it.type === 'ask' && it.why !== false && S.v[it.id] !== undefined) asks.push([it, i]);
   }); });
   if (miss.length) h += '<p class="q">Not on your sketch yet. Find it, or ask the instructor:</p>' + miss.map(function (m) { return '<label class="tick"><input type="checkbox" data-bk="' + m[0][0] + '"><span>' + esc(m[0][1]) + ' (' + esc(m[1].lens) + ')</span></label>'; }).join('');
   if (notyet.length) h += '<p class="q">You said “not yet”. Try these again:</p><div class="row">' + notyet.map(function (m) { return '<button type="button" data-go="' + m[1] + '" data-item="' + m[0].id + '">' + esc(m[0].lead) + '</button>'; }).join('') + '</div>';
   sur.forEach(function (it) { h += '<p><b>' + (S.v[it.id] === 'Partly' ? 'Partly matched your guess' : 'This surprised you') + ':</b> ' + esc(it.about || it.lead) + '</p>'; });
+  if (redo.length) h += '<p class="q">Answered before this page could check it. Try again:</p><div class="row">' + redo.map(function (m) { return '<button type="button" data-go="' + m[1] + '" data-item="' + m[0].id + '">' + esc(A.STEPS[m[1]].name + ': ' + m[0].lead) + '</button>'; }).join('') + '</div>';
+  if (differ.length) h += '<p class="q">Your result was different from most groups. Show your instructor:</p><ul class="back">' + differ.map(function (m) { return '<li>' + esc(m[0].q) + ' <mark>' + esc(m[0].opts[+S.v[m[0].id]]) + '</mark></li>'; }).join('') + '</ul>';
   if (asks.length) h += '<p class="q">Check these with your instructor. The manual does not print the answers:</p><ul class="back">' + asks.map(function (m) { return '<li>' + esc(m[0].q) + ' <mark>' + esc(m[0].opts[+S.v[m[0].id]]) + '</mark></li>'; }).join('') + '</ul>';
   return '<section class="card"><h2>Before you go on</h2>' + (h || '<p class="msg ok">Nothing left open on this page.</p>');
 }
