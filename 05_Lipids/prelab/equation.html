@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Solution Equation</title>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab5.equation.v1"></script>
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
+<link rel="stylesheet" href="../bench5.css?v=3">
+<link rel="stylesheet" href="../water-first.css?v=8">
+</head>
+<body class="b5 b5-pre eq-first">
+<main>
+<div class="top">
+<h1>The Solution Equation</h1>
+<p class="kick">What makes a solution, and which way water moves</p>
+<details id="stepsMenu"><summary>All steps</summary><div id="stepsList"></div></details>
+</div>
+<div class="prog"><div class="lab"><span id="stepName"></span><span id="stepNum"></span></div><div class="bar"><i id="barFill"></i></div></div>
+<div id="stage"></div>
+<div class="nextrow"><button id="back" type="button">Back</button><button id="clearStep" type="button" hidden>Clear this step</button><button id="next" type="button" class="go">Next</button></div>
+</main>
+<script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench4"></script>
+<script src="../manual5.js?v=2"></script>
+<script src="../water-first.js?v=10"></script>
+<script src="../bench5.js?v=7"></script>
+<script>
+(function () {
+'use strict';
+var N = WaterFirst.num, ONE = WaterFirst.one;
+function more(id, a, x) { return { id: id, type: 'ask', a: a, x: x, lead: 'The side with more solute', q: 'Which side has more solute?', mark: 'more solute', opts: ['outside the cell', 'inside the cell', 'the same'], hints: ['Compare the two solute numbers.'] }; }
+function ton(id, a, x) { return { id: id, type: 'ask', a: a, x: x, lead: 'The tonicity', q: 'Compared to the cell, the outside solution is…', mark: 'outside', opts: ['hypertonic', 'hypotonic', 'isotonic'], hints: ['hyper- = more, hypo- = less, iso- = equal. It is about solute.'] }; }
+function way(id, a, x) { return { id: id, type: 'ask', a: a, x: x, lead: 'The way water moves', q: 'Water moves by osmosis…', opts: ['into the cell', 'out of the cell', 'equally both ways'], hints: ['Water moves toward more solute.'] }; }
+function step(name, k, out, inn, t, go, items) { return { name: name, side: function (b) { return WaterFirst.sides(b, { out: out, inn: inn, more: k + '1', ton: [k + '2', t], go: [k + '3', go] }); }, seq: items }; }
+Bench5.init({ key: 'lab5.equation.v1', noClock: true, next: 'osmosis.html', look: { label: 'How will you remember solute + solvent = solution?', ph: 'I will…' }, steps: [
+ { name: 'The equation', side: function (b) { var d = b.S().done; return ONE('A 10% NaCl solution', { solute: 'NaCl', solvent: 'water', name: 'salt water', s: 10 }, { solute: d.e1, solvent: d.e2, solved: d.e3 }); }, seq: [
+  { id: 'e1', type: 'ask', a: 0, x: 'NaCl is the solute. It is what is dissolved.', lead: 'Find the solute', q: 'In a 10% NaCl solution, what is dissolved (solute)?', opts: ['NaCl', 'water'], hints: ['The solute is what gets dissolved.'] },
+  { id: 'e2', type: 'ask', a: 1, x: 'Water is the solvent. The NaCl is dissolved in it.', lead: 'Find the solvent', q: 'What is the NaCl dissolved in (solvent)?', opts: ['NaCl', 'water'], hints: ['The solvent does the dissolving.'] },
+  N('e3', 'Plug in and solve', '10% solute + ?% water = 100%', 90, 'The whole solution is 100%. Take away the solute: 100 − 10 = ?')] },
+ { name: 'Your turn', side: function (b) { return WaterFirst.list(b, 'Three solutions', [['f1', '5% NaCl solution', 5], ['f2', 'Distilled water', 0], ['f3', 'You know the water', 20, 'w']]); }, seq: [
+  N('f1', '5% NaCl solution', '5% solute + ?% water = 100%', 95, '100 − 5 = ?'),
+  N('f2', 'Distilled water', '0% solute + ?% water = 100%', 100, 'Distilled water has no solute. 100 − 0 = ?'),
+  N('f3', 'Now find the solute', '?% solute + 80% water = 100%', 20, '100 − 80 = ?', '% solute')] },
+ step('5% outside, 1% inside', 'a', 5, 1, 'hypertonic', 'out', [more('a1', 0, '5% is more than 1%.'), ton('a2', 0, 'Hyper- means more. There is more solute outside.'), way('a3', 1, 'Water moves by osmosis, out of the cell, toward more solute.')]),
+ step('Distilled water outside, 1% inside', 'b', 0, 1, 'hypotonic', 'in', [more('b1', 1, 'Distilled water has no solute.'), ton('b2', 1, 'Hypo- means less. There is less solute outside.'), way('b3', 0, 'Water moves by osmosis, into the cell, toward more solute.')]),
+ step('1% outside, 1% inside', 'c', 1, 1, 'isotonic', 'same', [more('c1', 2, 'Both sides are 1% solute.'), ton('c2', 2, 'Iso- means equal. The solute is equal.'), way('c3', 2, 'No side has more solute, so there is no net movement.')]),
+ { name: 'From memory', seq: [
+  { id: 'm1', type: 'text', line: true, lead: 'Write the word equation. No looking back.', label: 'Three words', ph: '', key: WaterFirst.WORDS, read: WaterFirst.read, hints: ['Three words: what gets dissolved, what does the dissolving, and what they make.', 'solu__ + solv___ = solu____', WaterFirst.WORDS] },
+  N('m2', 'New number', 'A solution is 30% solute. What percent is water?', 70, 'The whole solution is 100%.'),
+  { id: 'm3', type: 'ask', a: 0, x: 'Water moves by osmosis.', lead: 'Finish the sentence', q: 'Water moves by…', opts: ['osmosis', 'diffusion', 'dialysis'], hints: ['Only one of these words is about water.'] },
+  { id: 'm4', type: 'ask', a: 1, x: 'Solute moves by diffusion. Through a selectively permeable membrane, we call it dialysis.', lead: 'Finish the sentence', q: 'Purple dye spreads out in open water. The solute moves by…', opts: ['osmosis', 'diffusion', 'dialysis'], hints: ['There is no membrane here.'] },
+  { id: 'm5', type: 'ask', a: 0, x: '8% is more solute than 1%.', lead: 'New numbers', q: 'Outside is 8% solute. Inside the cell is 1%. The outside solution is…', opts: ['hypertonic', 'hypotonic', 'isotonic'], hints: ['Which side has more solute?'] },
+  { id: 'm6', type: 'ask', a: 1, x: 'Water moves by osmosis, toward more solute.', lead: 'So water moves…', q: 'Outside is 8% solute. Inside is 1%.', opts: ['into the cell', 'out of the cell', 'equally both ways'], hints: ['Water moves toward more solute.'] }] },
+ { name: 'Look back', back: true }
+] });
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>

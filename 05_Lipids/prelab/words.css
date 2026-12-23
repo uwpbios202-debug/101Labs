@@ -1,0 +1,44 @@
+/* Words to Know (Lab 5 Pre-Lab). Purple comes from body.b5-pre in ../bench5.css */
+.b5 .w3 { display: grid; gap: 8px; }
+.w-box { border: 2px solid var(--line); border-radius: 10px; padding: 8px 12px; background: #fff; }
+.w-box.now { border: 3px solid var(--gold); }
+.w-box.ok { border-color: #1f7a3d; }
+.w-box h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 1.1rem; }
+.w-box h2:focus { outline: none; }
+.w-box h2 b { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: var(--g); color: #fff; font-size: 1rem; }
+.w-box.ok h2 b { background: #1f7a3d; }
+.w-box p { margin: 6px 0 0; }
+.w-word { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 0 8px; }
+.w-word strong { font-size: 1.9rem; line-height: 1.15; color: var(--g); }
+.w-slow { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.w-slow input { width: 24px; height: 24px; }
+.w-parts { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px 8px; margin: 6px 0 0; }
+.w-part { padding: 4px 12px; border: 2px solid var(--g2); border-radius: 8px; background: #f7f5fb; text-align: center; }
+.w-part b { display: block; font-size: 1.2rem; color: var(--g); }
+.w-plus { align-self: center; font-weight: 700; }
+.w-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 8px; }
+.w-list .w-box { display: grid; grid-template-columns: 1fr auto; grid-auto-rows: auto; align-content: start; align-items: center; gap: 2px 8px; }
+.w-list strong { font-size: 1.15rem; color: var(--g); }
+.w-list i { font-style: normal; color: #1f7a3d; }
+.w-go { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; }
+.w-list p { grid-column: 1 / -1; margin: 0; }
+@media print { .nextrow, .w-list button, .w-slow, #wPrint, #wAgain, .bios-nav { display: none !important; } .w-list .w-box { break-inside: avoid; } }
+/* full width, boxes 1 to 4 in one column */
+.b5.two #stage { grid-template-columns: minmax(0, 1fr) !important; }
+/* one bright card: the card or box you are on is white with a gold edge, the others alternate between three light purples (Stephen, 12/22/2026) */
+.w-box { background: #cdbde6; }
+.w-box:nth-child(3n+2) { background: #f5f1fb; }
+.w-box:nth-child(3n) { background: #e2d8f1; }
+/* 1, 2 or 3 cards in a row. Three in a row: each row starts one shade later, so no card matches the one above it */
+.w-list { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 680px) { .w-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1000px) {
+  .w-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .w-list .w-box:nth-child(9n+1), .w-list .w-box:nth-child(9n+6), .w-list .w-box:nth-child(9n+8) { background: #cdbde6; }
+  .w-list .w-box:nth-child(9n+2), .w-list .w-box:nth-child(9n+4), .w-list .w-box:nth-child(9n) { background: #f5f1fb; }
+  .w-list .w-box:nth-child(9n+3), .w-list .w-box:nth-child(9n+5), .w-list .w-box:nth-child(9n+7) { background: #e2d8f1; }
+}
+.w-box.now, .w-list .w-box.now:nth-child(n) { background: #fff; border: 3px solid var(--gold); box-shadow: 0 2px 10px rgba(75, 46, 131, .3); }
+.w-list .w-box { border-width: 3px; cursor: pointer; }
+.w-list .w-box strong { overflow-wrap: anywhere; }
+@media print { .w-box:nth-child(n), .w-list .w-box:nth-child(n) { background: #fff; border: 1px solid #000; box-shadow: none; } }

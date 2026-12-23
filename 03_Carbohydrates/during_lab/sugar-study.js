@@ -2,15 +2,15 @@
    Also keeps the card in view after a button press. Needs sugar-builder.js first. Saved as lab3.<sugar>.v1 (bios101-sync.js). */
 (function () {
   var sb = document.querySelector('.sb[data-model]'); if (!sb) return;
-  var model = sb.getAttribute('data-model'), KEY = 'lab3.' + model + '.v1';
-  var CAN = {
+  var model = sb.getAttribute('data-model'), L5 = window.SB_STUDY, KEY = L5 ? L5.key : 'lab3.' + model + '.v1';   // SB_STUDY {key, can, guess}: the Lab 5 lipid pages
+  var CAN = L5 ? L5.can : {
     glucose: ['Number the carbons of glucose, 1 to 6.', 'Say what is above and below the plane of the ring.', 'Tell alpha (α) glucose from beta (β) glucose.'],
     fructose: ['Say how many sides the fructose ring has.', 'Number the carbons of fructose, 1 to 6.', 'Explain why glucose and fructose are structural isomers.'],
     sucrose: ['Name the two sugars that make sucrose.', 'Say what leaves in a dehydration reaction.', 'Explain what hydrolysis does.'],
     maltose: ['Say which form of glucose builds maltose.', 'Name the two carbons that link.', 'Say what leaves when the link forms.']
   }[model];
   // view number (from 0): [question asked before that view shows, choices, right choice]
-  var GUESS = {
+  var GUESS = L5 ? L5.guess : {
     glucose: { 1: ['Which atom in the ring gets no number?', ['Oxygen', 'Carbon'], 0], 4: ['To change alpha to beta, what happens to the –OH on carbon 1?', ['It just turns around', 'Its bond breaks and re-forms'], 1] },
     fructose: { 1: ['How many sides does the fructose ring have?', ['5', '6'], 0], 4: ['Glucose and fructose: same molecular formula?', ['Same', 'Different'], 0] },
     sucrose: { 2: ['The two sugars join. What leaves?', ['Water', 'Oxygen gas'], 0], 4: ['To split sucrose again, what must be added?', ['Water', 'Nothing'], 0] },

@@ -7,6 +7,8 @@
  *   text  label, ph, hints[], key(html), line   write; key = compare with it; line = one-line box
  *   ask   q, opts, hints[], why            any choice is saved: the manual does not print the answer (why:false = a guess or what you saw)
  *         with a, x: checked against Stephen's key; x = the reason shown. most:true = a lab result: "Most groups find…", any answer is kept
+ *         mark: a word of q to highlight
+ *   text  with read(typed) -> { ok, say }: the page checks it, instead of the student comparing with the key
  *   pick  q, opts, a, quote, hint          the manual states the answer: checked, then its sentence shows
  *   num   label, unit, check(v)            a number that is checked
  *   wt    label                            a weight in grams
@@ -50,11 +52,14 @@ function open(it) {
   if (it.type === 'act' || it.type === 'hour') {
     h += (it.quotes || []).map(quote).join('') + (it.more ? '<p>' + it.more + '</p>' : '');
     h += '<div class="row"><button type="button" class="go" data-ok5>' + esc(it.btn || 'Done') + '</button></div>';
+  } else if (it.read && f && f.ok) {
+    h += '<p>You wrote: <b>' + esc(val(it.id)) + '</b></p><p class="msg ok">' + f.say + '</p>' + it.key + '<div class="row"><button type="button" class="go" data-ok5>Go on</button></div>';
   } else if (it.type === 'text') {
     if (it.quote) h += quote(it.quote);
     h += '<label class="t" for="b_' + it.id + '">' + esc(it.label) + '</label>' + (it.line
       ? '<input class="line" type="text" autocomplete="off" id="b_' + it.id + '" data-v="' + it.id + '" placeholder="' + esc(it.ph || '') + '" value="' + esc(val(it.id)).replace(/"/g, '&quot;') + '">'
       : '<textarea id="b_' + it.id + '" data-v="' + it.id + '" placeholder="' + esc(it.ph || '') + '">' + esc(val(it.id)) + '</textarea>');
+    if (f && f.say) h += '<p class="msg bad" role="alert">Not yet. ' + f.say + '</p>';
     h += hintsHtml(it);
     if (it.key && f === 'key') h += '<div class="key"><p><b>Compare it with yours:</b></p>' + it.key + '</div><p class="q">Does yours say the same thing?</p><div class="row"><button type="button" class="go" data-rate="Same idea">Same idea</button><button type="button" data-rate="Fixed it">I fixed mine</button><button type="button" data-rate="Not yet">Not yet, show me again later</button></div>';
     else {
@@ -63,7 +68,7 @@ function open(it) {
     }
   } else if (it.type === 'ask' && it.a !== undefined) {
     var mine = S.v[it.id], good = +mine === it.a, over = mine !== undefined && f !== 'no' && (f === 'yes' || S.done[it.id]) && (good || it.most);
-    h += '<p>' + esc(it.q) + '</p><div class="row">' + it.opts.map(function (x, i) { return '<button type="button" class="opt' + (over && i === it.a ? ' yes' : '') + '" data-ask="' + i + '" aria-pressed="' + (over && String(mine) === String(i)) + '"' + (over && !it.most ? ' disabled' : '') + '>' + esc(x) + '</button>'; }).join('') + '</div>';
+    h += '<p>' + (it.mark ? esc(it.q).replace(it.mark, '<mark>' + it.mark + '</mark>') : esc(it.q)) + '</p><div class="row">' + it.opts.map(function (x, i) { return '<button type="button" class="opt' + (over && i === it.a ? ' yes' : '') + '" data-ask="' + i + '" aria-pressed="' + (over && String(mine) === String(i)) + '"' + (over && !it.most ? ' disabled' : '') + '>' + esc(x) + '</button>'; }).join('') + '</div>';
     if (over) h += (good && !it.most ? '<p class="msg ok">Yes. ' + esc(it.x) + '</p>'
       : '<p class="msg' + (good ? ' ok' : '') + '">' + (good ? 'Yes. ' : 'You saw something different, and that can happen. ') + 'Most groups find: <b>' + esc(it.opts[it.a]) + '</b>. ' + esc(it.x) + (good ? '' : ' Check for a leak, then show your instructor.') + '</p>') + '<div class="row"><button type="button" class="go" data-ok5>Go on</button></div>';
     else {
@@ -159,6 +164,12 @@ function after(s, api) {
     if (!armed) { over.textContent = 'Tap again to erase this page'; armed = setTimeout(function () { armed = 0; over.textContent = 'Start this page over'; }, 5000); return; }
     clearTimeout(armed); pads = {}; flash = {}; A.reset(); window.scrollTo(0, 0);
   };
+  // a page with a #clearStep button: empties only the step that is open, so it can be done again
+  var clr = el('clearStep');
+  if (clr) {
+    clr.hidden = !st.seq || !!S.prac || !st.seq.some(function (x) { return S.done[x.id] || val(x.id) || S.hint[x.id] || flash[x.id]; });
+    clr.onclick = function () { st.seq.forEach(function (x) { delete S.done[x.id]; delete S.v[x.id]; delete S.v[x.id + '_r']; delete S.hint[x.id]; delete flash[x.id]; }); S.at = ''; wantFocus = true; A.save(); A.render(); };
+  }
   if (!st.seq || S.prac) return;
   var it = cur(st); if (!it) { on('[data-re]', reopen); focusNow(); return; }
   if (it.type === 'draw') drawOn(it.id, stage.querySelector('.sk-pad'));
@@ -166,6 +177,7 @@ function after(s, api) {
   on('[data-ok5]', function () { if (it.type === 'hour') S.tm = Date.now() + 36e5; finish(it.id); });
   on('[data-re]', reopen);
   on('[data-text]', function () {
+    if (it.read) { flash[it.id] = it.read(val(it.id)); A.save(); redraw(); var g = stage.querySelector('[data-ok5]') || el('b_' + it.id); if (g) g.focus({ preventScroll: true }); return; }
     if (!val(it.id).trim() && flash[it.id] !== 'blank') { flash[it.id] = 'blank'; redraw(); return; }
     if (it.key) { flash[it.id] = 'key'; redraw(); return; }
     finish(it.id);

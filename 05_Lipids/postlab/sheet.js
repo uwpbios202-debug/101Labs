@@ -5,7 +5,7 @@
 var esc = Mastery.esc, ROOT = '/101Labs/05_Lipids/';
 var PAGES = [
   ['Pre-Lab: my 11 terms', 'p. 4-15', 'prelab/prelab.html'],
-  ['Fatty acids and fats', 'p. 5-1, 5-2', 'during_lab/fat.html'],
+  ['Fatty acids and fats', 'p. 5-1, 5-2', 'during_lab/fat.html', 'during_lab/glycerol.html'],
   ['Adipose tissue', 'p. 5-3', 'during_lab/Adipose.html'],
   ['Phospholipids and membranes', 'p. 5-4', 'during_lab/membrane.html'],
   ['The “cells”', 'p. 5-7, 5-8', 'during_lab/06_membrane_model_analysis.html'],
@@ -61,7 +61,7 @@ function section(p, cfg) {
     if (x) h += '<h3>' + esc(st.name) + '</h3><div class="sh-grid">' + x + '</div>';
   });
   var left = total - t0 - (done - d0);
-  return '<section class="card sh-sec"><h2>' + p[0] + ' <small>Lab manual ' + p[1] + '</small></h2>' + h + (left ? '<p class="sh-go"><a class="btn" href="' + ROOT + p[2] + '">Finish this part (' + left + ' left)</a></p>' : '') + '</section>';
+  return '<section class="card sh-sec"><h2>' + p[0] + ' <small>Lab manual ' + p[1] + '</small></h2>' + h + (left ? '<p class="sh-go"><a class="btn" href="' + ROOT + (p[3] || p[2]) + '">Finish this part (' + left + ' left)</a></p>' : '') + '</section>';
 }
 function show(list) {
   total = done = 0;

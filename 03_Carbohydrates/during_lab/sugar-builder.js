@@ -13,6 +13,7 @@
   var D2R = Math.PI / 180, R6 = 1.45, R5 = 1.25, SUB = 1.05;
   var COLORS = { C: 0x222222, H: 0xffffff, O: 0x1f6fdb };
   var SIZES = { C: 0.36, H: 0.22, O: 0.33 };
+  Object.assign(COLORS, window.SB_COLORS); Object.assign(SIZES, window.SB_SIZES);   // Lab 5 lipids add their own atoms and models (05_Lipids/during_lab/lipid-models.js)
 
   // ---- one sugar ring with its groups. kind: 'glc' (alpha glucose) or 'fru' (beta fructose) ----
   function sugar(kind, pre, off, flip) {
@@ -133,7 +134,17 @@
     }
   };
 
+  Object.assign(MODELS, window.SB_MODELS);
+
   // ---- rendering ----
+  function words(text) {   // a label with words (states with tags)
+    var c = document.createElement('canvas'), g = c.getContext('2d'), F = 'bold 40px system-ui,sans-serif'; g.font = F;
+    var w = c.width = Math.ceil(g.measureText(text).width) + 36; c.height = 60; g = c.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, w, 60); g.strokeStyle = '#006836'; g.lineWidth = 6; g.strokeRect(3, 3, w - 6, 54);
+    g.fillStyle = '#000'; g.font = F; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, w / 2, 32);
+    var s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false }));
+    s.userData.ratio = w / 60; s.renderOrder = 12; return s;
+  }
   function label(text, bg, fg) {
     var c = document.createElement('canvas'); c.width = c.height = 64;
     var g = c.getContext('2d');
@@ -264,6 +275,8 @@
     var dl = new THREE.DirectionalLight(0xffffff, .7); dl.position.set(4, 8, 6); scene.add(dl);
     var group = new THREE.Group(); scene.add(group); group.rotation.x = root.dataset.tilt ? +root.dataset.tilt : .35;   // data-tilt: look down on the ring more
 
+    var tagGroup = new THREE.Group(); group.add(tagGroup);
+    if (root.dataset.turn) group.rotation.y = +root.dataset.turn;
     var spheres = {}, sprites = {}, bondGroup = new THREE.Group(); group.add(bondGroup);
     var bondMat = new THREE.MeshPhongMaterial({ color: 0xbdbdbd });
     var glowMat = new THREE.MeshBasicMaterial({ color: 0xffd100, transparent: true, opacity: .45, depthWrite: false });
@@ -273,7 +286,17 @@
       return [Math.max(hr, 2.6) + .45, Math.max(vr, 1.6) + .45];
     }
     var camFrom = 20, camTo = 20, pluck = false;
+    var wide = 0, wideTo = 0;   // still models: step back when the student turns them
+    function tagPx() { return view.clientWidth < 420 ? 20 : 26; }   // height of a word label on the screen
+    function snug(i) {   // still models: the closest the camera can stand with every atom and label in view
+      var q = new THREE.Quaternion().setFromEuler(new THREE.Euler(+root.dataset.tilt || .35, +root.dataset.turn || 0, 0)), tv = Math.tan(camera.fov * D2R / 2) * .95, th = tv * camera.aspect, d = 6, h = tagPx();
+      function need(p, r, px, py) { var v = new THREE.Vector3(p[0], p[1], p[2]).applyQuaternion(q); d = Math.max(d, (Math.abs(v.x) + r) / (th * (1 - px)) + v.z, (Math.abs(v.y) + r) / (tv * (1 - py)) + v.z); }   // px, py: share of the half picture a label needs
+      Object.keys(states[i].atoms).forEach(function (id) { need(states[i].atoms[id].p, Math.max(.55, SIZES[states[i].atoms[id].t] + .2), 0, 0); });
+      (states[i].tags || []).forEach(function (t) { need(t.p, 0, Math.min(.7, 1.1 * h * words(t.t).userData.ratio / Math.max(view.clientWidth, 1)), h / Math.max(view.clientHeight, 1)); });
+      return d;
+    }
     function distFor(i) {
+      if (root.dataset.still) return snug(i);
       var r = reach(states[i]), v = camera.fov * D2R, hf = 2 * Math.atan(Math.tan(v / 2) * camera.aspect);
       return (G && i > 1 ? .82 : 1) * Math.max(r[0] / Math.tan(hf / 2), (r[1] + r[0] * .35) / Math.tan(v / 2)) + r[0] * .3 + (G && i > 2 ? 1.5 : 0);   // glucose: closer, with room to pull groups off carbon 1
     }
@@ -318,6 +341,8 @@
       });
       Object.keys(sprites).forEach(function (id) { if (!s.nums[id]) { group.remove(sprites[id]); delete sprites[id]; } });
       camFrom = camera.position.z; camTo = distFor(cur);
+      while (tagGroup.children.length) tagGroup.remove(tagGroup.children[0]);
+      (s.tags || []).forEach(function (t) { var w = words(t.t), k = camTo * .728 / Math.max(view.clientHeight, 1) * tagPx(); w.scale.set(k * w.userData.ratio, k, 1); w.position.set(t.p[0], t.p[1], t.p[2]); tagGroup.add(w); });   // same height on the screen at any zoom
       t0 = performance.now();
       if (G) view3(was);
       if (R) {
@@ -330,7 +355,7 @@
       }
       root.dispatchEvent(new Event('sbview'));
     }
-    function setSpin(on) { auto = on; spin.textContent = on ? 'Stop turning' : 'Turn the model'; spin.setAttribute('aria-pressed', String(on)); }
+    function setSpin(on) { auto = on; if (on && root.dataset.still) wideTo = 1; spin.textContent = on ? 'Stop turning' : 'Turn the model'; spin.setAttribute('aria-pressed', String(on)); }
     function view3(was) {   // glucose: where each step looks from, and what it shows
       var tau = Math.PI * 2, y = Math.round(group.rotation.y / tau) * tau;
       var tilt = cur === 1 ? Math.PI / 2 : cur === 0 ? +root.dataset.tilt || .35 : .28;   // step 2 from the top, then from the side
@@ -354,6 +379,10 @@
         cyl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
         cyl.userData = { a: b[0], b: b[1] };
         bondGroup.add(cyl);
+        if (b[2] === 2) {   // double bond: two bars side by side
+          var off = new THREE.Vector3(-d.y, d.x, 0); if (off.length() < .1) off.set(1, 0, 0); off.setLength(.13);
+          var two = cyl.clone(); two.geometry = cyl.geometry.clone(); cyl.position.add(off); two.position.sub(off); bondGroup.add(two);
+        }
       });
     }
     var auto = true, drag = null, lastFrame = 0;
@@ -371,6 +400,10 @@
         } else spheres[id].position.lerpVectors(from[id], to[id], pluck ? 1 : e);
       });
       camera.position.set(0, 0, (camFrom + (camTo - camFrom) * e) * (pluck && camera.aspect < 1.2 ? 1 + .4 * Math.max(0, Math.min(1, k * 6, (1 - k) * 6)) : 1));   // narrow screen: step back for the move
+      if (root.dataset.still) {
+        wide += (wideTo - wide) * .12; var rr = reach(states[cur]);
+        if (wide > .01) camera.position.z += wide * Math.max(0, rr[0] / (Math.tan(camera.fov * D2R / 2) * camera.aspect) + rr[0] * .5 - camera.position.z);
+      }
       if ((G || R) && turnTo && !drag && k <= 1 && !done) {
         group.rotation.x = turnFrom[0] + (turnTo[0] - turnFrom[0]) * Math.min(1, k * (pluck ? 4 : 1));
         if (!auto) group.rotation.y = turnFrom[1] + (turnTo[1] - turnFrom[1]) * Math.min(1, k * (pluck ? 4 : 1));
@@ -424,6 +457,7 @@
     el.addEventListener('pointerdown', function (e) { drag = { x: e.clientX, y: e.clientY }; el.setPointerCapture(e.pointerId); });
     el.addEventListener('pointermove', function (e) {
       if (!drag) return;
+      if (root.dataset.still) wideTo = 1;
       group.rotation.y += (e.clientX - drag.x) * .01; group.rotation.x = Math.max(-1.4, Math.min(1.4, group.rotation.x + (e.clientY - drag.y) * .01));
       drag = { x: e.clientX, y: e.clientY };
     });
@@ -431,7 +465,8 @@
     prev.addEventListener('click', function () { show(cur - 1); });
     next.addEventListener('click', function () { show(cur + 1); });
     spin.addEventListener('click', function () { setSpin(!auto); });
-    fit(); show(0); lastFrame = 0; requestAnimationFrame(loop);
+    fit(); show(0); lastFrame = 0; if (root.dataset.still) setSpin(false);   // long molecules start facing the reader
+    requestAnimationFrame(loop);
     root.sbShow = show;
   }
   function boot() { document.querySelectorAll('.sb[data-model]').forEach(start); }

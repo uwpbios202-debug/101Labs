@@ -1,0 +1,27 @@
+/* The solution equation (water-first.js): every row uses the same five columns, so each value sits under its word. Solute orange, water blue */
+.b5 .eq { display: grid; gap: 8px; }
+.eq-row { display: grid; grid-template-columns: minmax(0, 1fr) 1.2em minmax(0, 1fr) 1.2em minmax(0, 1fr); align-items: center; padding: 6px 10px 8px; border: 2px solid var(--line); border-radius: 10px; background: #fff; text-align: center; font-size: 1.3rem; }
+.eq-row i { font-style: normal; font-weight: 700; }
+.b5 .eq-l { grid-column: 1 / -1; margin: 0 0 2px; text-align: left; font-size: 1rem; font-weight: 700; color: var(--g); }
+.eq-row small { display: block; font-size: 1rem; font-weight: 400; line-height: 1.25; }
+.eq-words { border: 3px solid var(--g); }
+.eq-s { color: #8a4300; } .eq-w { color: #0b4f9e; }
+.eq-q { display: inline-block; min-width: 2.2em; border: 2px dashed #000; border-radius: 8px; background: #fff6d6; color: #000; }
+.eq-solve { padding: 6px 10px 8px; border-radius: 10px; background: #e4f0fc; font-size: 1.3rem; font-weight: 700; }
+.b5 .wf-go { margin: 8px 0 0; padding: 8px 12px; border-radius: 8px; background: #e4f0fc; font-weight: 700; font-size: 1.1rem; } .wf-go span { color: #0b4f9e; }
+/* two sides: outside | inside, the line between them is the membrane */
+.sd { display: grid; grid-template-columns: 1fr 1fr; border: 2px solid var(--line); border-radius: 10px; text-align: center; }
+.sd-box { padding: 6px 10px 8px; } .sd-box + .sd-box { border-left: 6px dashed var(--g); }
+.b5 .sd .eq-l { text-align: center; } .sd-n { font-size: 1.8rem; } .sd-t { display: block; min-height: 1.6em; font-size: 1.15rem; }
+.sd { overflow: hidden; } .sd-m { display: block; min-height: 1.5em; font-weight: 700; } .sd-box.sd-more { background: #fff1bf; }
+.b5 .sd-rule { margin: 8px 0 0; }
+.sd-arrow { grid-column: 1 / -1; padding: 6px; text-align: center; border-top: 2px solid var(--line); background: linear-gradient(90deg, transparent calc(50% - 3px), var(--g) calc(50% - 3px), var(--g) calc(50% + 3px), transparent calc(50% + 3px)); }
+.sd-arrow span { display: inline-block; padding: 4px 18px; border-radius: 8px; background: #e4f0fc; color: #0b4f9e; font-size: 1.4rem; font-weight: 700; }
+/* what just changed: two blinks, then it stays gold */
+.b5 .eq-new, .b5 .sd-box.eq-new { background: #ffe27a; border-radius: 8px; }
+.eq-blink { animation: eq-blink .7s ease-in-out 2; }
+@keyframes eq-blink { 0%, 100% { background: #ffe27a; box-shadow: 0 0 0 0 #f2c230; } 50% { background: #fff; box-shadow: 0 0 0 6px #f2c230; } }
+@media (prefers-reduced-motion: reduce) { .eq-blink { animation: none; } }
+@media (max-width: 480px) { .eq-row, .eq-solve { font-size: 1.12rem; padding: 5px 6px 7px; } }
+/* phone: on the equation page the equation comes first, so a change is on the screen when it blinks */
+@media (max-width: 899px) { .eq-first.two #stage > .card:not(.bench) { order: -1; } .eq-first .eq { gap: 5px; } .eq-first .eq-l { margin: 0; } .eq-first .eq-row, .eq-first .eq-solve { padding: 2px 6px 4px; } .eq-first .seq li.done button { padding: 4px; } }
