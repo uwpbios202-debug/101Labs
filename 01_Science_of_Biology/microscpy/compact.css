@@ -35,7 +35,8 @@
 .app-container :is(.feedback, .fd-feedback-box, .mag-feedback, .mag-result) { padding: 8px 10px; margin: 8px 0 0; }
 .app-container :is(.mag-feedback, .mag-result):empty { display: none; }
 .app-container .demo-display { margin: 8px 0; padding: 8px; }
-.app-container #contrastDisplay { min-height: 110px; } .app-container #magDisplay { min-height: 110px; }
+.app-container #contrastDisplay { min-height: 110px; } .app-container #magDisplay { height: 256px; padding: 0; } .app-container #magImage { flex: none; transition: none; }
+.app-container .slider { min-height: 32px; cursor: pointer; }
 .app-container .slider { margin: 6px 0; }
 .app-container .image-comparison { margin: 4px 0; gap: 8px; }
 .app-container .lens-controls { margin-top: 6px; }
@@ -71,6 +72,13 @@
   /* lesson words on the left, the demo beside them */
   .app-container .module.active:has(> .interactive-demo) > :is(.concept-box, .analogy-box) { grid-column: 1; }
   .app-container .module.active > .interactive-demo { grid-column: 2; grid-row: 2 / span 2; }
+  .app-container #module-magnification.active { grid-template-rows: auto auto auto 1fr; }
+  .app-container #module-magnification.active > .interactive-demo { grid-row: 2 / span 3; display: flex; flex-direction: column; }
+  .app-container #module-magnification.active > .interactive-demo > .demo-display { flex: 1 0 256px; }
+  .app-container #module-magnification.active > .interactive-demo + .question-box { grid-column: 1; }
+  .app-container #module-magnification.active > .question-box + .question-box { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; }
+  .app-container #module-magnification.active > .question-box + .question-box > :not(.option) { grid-column: 1 / -1; margin: 0; }
+  .app-container #module-magnification.active > .question-box + .question-box > .option { margin: 0; }
   .app-container #module-working-distance.active { grid-template-rows: auto auto auto 1fr; }
   .app-container #module-working-distance.active > .question-box { grid-column: 1; }
   .app-container #module-working-distance.active > .interactive-demo { grid-row: 2 / span 3; }
