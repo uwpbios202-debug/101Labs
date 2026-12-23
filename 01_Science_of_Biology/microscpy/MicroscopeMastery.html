@@ -2169,14 +2169,6 @@ body{background:#f5f2fa}
                     <p>This interactive tool will guide you through measuring, calculating, and memorizing microscope
                         field diameters. These numbers (5mm, 2mm, 0.5mm) will be used throughout your next year of
                         study.</p>
-                    <div style="margin-top: 1rem;">
-                        <label><strong>Student Name:</strong></label><br>
-                        <input type="text" id="fd-studentName" placeholder="e.g. Jane Doe">
-                    </div>
-                    <div style="margin-top: 1rem;">
-                        <label><strong>Lab Section:</strong></label><br>
-                        <input type="text" id="fd-labSection" placeholder="e.g. BIOS101-L02">
-                    </div>
                     <button class="fd-btn" onclick="fdInitLab()">Enter Lab</button>
                 </div>
 
@@ -2465,8 +2457,7 @@ body{background:#f5f2fa}
                 <div id="fd-certificate-area" class="fd-hidden">
                     <h1 class="cert-title">Certificate of Mastery</h1>
                     <p>This certifies that</p>
-                    <div style="font-size: 2rem; font-family: cursive; border-bottom: 2px solid #333; display: inline-block; min-width: 300px; margin: 1rem 0;"
-                        id="fd-cert-name-display"></div>
+                    <div style="font-size: 2rem; font-family: cursive; border-bottom: 2px solid #333; display: inline-block; min-width: 300px; min-height: 2.6rem; margin: 1rem 0;"></div>
                     <p>has mastered Microscope Field Diameter & Estimation</p>
                     <div style="margin: 2rem 0; font-size: 1.2rem;">
                         <p><strong>Memorized Values:</strong></p>
@@ -2474,7 +2465,6 @@ body{background:#f5f2fa}
                         <p>10x Field: 2 mm</p>
                         <p>40x Field: 0.5 mm</p>
                     </div>
-                    <p>Section: <span id="fd-cert-section-display"></span></p>
                     <p>Date: <span id="fd-cert-date"></span></p>
                     <div
                         style="margin-top: 3rem; border-top: 1px solid #ccc; width: 250px; margin-left: auto; margin-right: auto;">
@@ -3050,19 +3040,11 @@ body{background:#f5f2fa}
 
         // ===== FIELD DIAMETER MASTERY FUNCTIONS (from original) =====
         const fdState = {
-            name: '',
-            section: '',
             lpd: 5,
             progress: 0
         };
 
         function fdInitLab() {
-            const name = document.getElementById('fd-studentName').value;
-            const section = document.getElementById('fd-labSection').value;
-            if (!name || !section) { alert("Please enter name and section."); return; }
-
-            fdState.name = name;
-            fdState.section = section;
             fdUpdateProgress(10);
             fdTransition('fd-step-setup', 'fd-step-measure');
         }
@@ -3273,8 +3255,6 @@ body{background:#f5f2fa}
                     document.getElementById('fd-certificate-area').classList.remove('fd-hidden');
                     document.getElementById('fd-step-exam').classList.add('fd-hidden');
                     document.getElementById('fd-print-controls').classList.remove('fd-hidden');
-                    document.getElementById('fd-cert-name-display').innerText = fdState.name;
-                    document.getElementById('fd-cert-section-display').innerText = fdState.section;
                     document.getElementById('fd-cert-date').innerText = new Date().toLocaleDateString();
                 }, 2000);
             } else {
