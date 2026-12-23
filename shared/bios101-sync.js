@@ -123,6 +123,7 @@
     'lab4.tongue.v1': 'Cat Tongue',
     'lab4.hemoglobin.v1': 'Hemoglobin',
     'lab4.questions.v1': 'Lab 4 Questions',
+    'lab4.build.v1': 'Build a Protein',
     'lab4.study.v1': 'Lab 4 studying',
     'photosynthesis_ch6_goals_tracker': 'Lab 6 checkmarks',
     'mitosis_ch8_tracker': 'Lab 7 checkmarks',
