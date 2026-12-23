@@ -1,6 +1,30 @@
 /* Lab 5 video quizzes (Stephen 12/22): the question is always the top card.
    "How to use this quiz" sits under it, closed, and opens only with its button, so the page fits one screen.
    Before the video starts, "Press Play" and the equation reminder (if the quiz has one) show in the question's place. */
+/* Is a typed answer right? Case, commas, "and" and % do not matter ("high low" = "high, low"; "90%" = "90"), higher = high, lower = low.
+   One slip in a long word still counts, and the right spelling is shown. One slip never turns hypotonic into hypertonic (that takes two). */
+window.sameAnswer = function (typed, question) {
+  var key = question.correctAnswer;
+  if (question.type !== 'Fill in the Blank') return String(typed).toUpperCase() === key.toUpperCase();
+  function list(t) { return String(t).toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(function (w) { return w && !/^(and|to|then|the|a|an)$/.test(w); }).map(function (w) { return w === 'higher' ? 'high' : w === 'lower' ? 'low' : w; }); }
+  function slip(a, b) {      // at most one letter wrong, missing, added, or two swapped
+    if (a === b) return true;
+    var i = 0; while (i < a.length && a[i] === b[i]) i++;
+    return a.slice(i + 1) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i) || a.slice(i) === b.slice(i + 1) || (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2));
+  }
+  var a = list(typed), k = list(key), wrong = [];
+  if (key === 'central vacuole' && a.length === 1) k = ['vacuole'];
+  var ok = a.length === k.length && k.every(function (w, i) {
+    if (a[i] === w) return true;
+    if (w.length < 6 || !slip(a[i], w)) return false;
+    wrong.push(a[i] + ' ➜ ' + w); return true;
+  });
+  if (ok && wrong.length) setTimeout(function () {
+    var f = document.getElementById('feedbackContainer'), p = document.createElement('p');
+    p.innerHTML = '<b>Check your spelling:</b> ' + wrong.join(', '); f.appendChild(p);      // letters and digits only, see list()
+  }, 0);
+  return ok;
+};
 (function () {
   var help = document.getElementById('instructions'), q = document.getElementById('questionContent');
   if (!help || !q) return;

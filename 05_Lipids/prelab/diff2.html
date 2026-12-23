@@ -397,7 +397,7 @@
                         <li>Questions will appear automatically at specific points in the video</li>
                         <li>The video will pause when a question appears</li>
                         <li>Select your answer and click "Submit Answer"</li>
-                        <li>After viewing feedback, click "Continue" to resume the video</li>
+                        <li>After your answer, the video starts again on its own</li>
                         <li>Your score will be tracked throughout the quiz</li>
                     </ul>
 
@@ -672,7 +672,7 @@ function bqMsg(t){var b=document.getElementById('submitBtn'),m=document.getEleme
         function onYouTubeIframeAPIReady() {
             // Using HTML5 video instead of YouTube
             const videoContainer = document.getElementById('youtube-player');
-            videoContainer.innerHTML = '<video id="local-video" controls style="width: 100%; aspect-ratio: 16/9;"><source src="PassiveTransport.mp4" type="video/mp4">Your browser does not support the video tag.</video>';
+            videoContainer.innerHTML = '<video id="local-video" controls style="width: 100%; aspect-ratio: 16/9;"><source src="Osmosis.mp4" type="video/mp4">Your browser does not support the video tag.</video>';
 
             // Create a player-like object to match YouTube API
             const videoElement = document.getElementById('local-video');
@@ -874,7 +874,7 @@ function bqMsg(t){var b=document.getElementById('submitBtn'),m=document.getEleme
                 return;
             }
 
-            const isCorrect = userAnswer.toUpperCase() === currentQuestion.correctAnswer.toUpperCase();
+            const isCorrect = sameAnswer(userAnswer, currentQuestion);
 
             if (isCorrect) {
                 score += currentQuestion.points;
@@ -961,7 +961,7 @@ function bqMsg(t){var b=document.getElementById('submitBtn'),m=document.getEleme
 
         document.getElementById('retakeBtn').addEventListener('click', resetQuiz);
     </script>
-<script src="quiz-help.js?v=2"></script>
+<script src="quiz-help.js?v=3"></script>
 <script src="/101Labs/shared/bios-nav.js"></script>
 </body>
 
