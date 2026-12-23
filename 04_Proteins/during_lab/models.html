@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
 <link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
 <link rel="stylesheet" href="/101Labs/05_Lipids/bench5.css?v=2">
-<link rel="stylesheet" href="/101Labs/04_Proteins/bench4.css?v=4">
+<link rel="stylesheet" href="/101Labs/04_Proteins/bench4.css?v=5">
 </head>
 <body class="b5 b4 b5-in">
 <main>
@@ -24,8 +24,8 @@
 <script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
 <script src="/101Labs/04_Proteins/manual4.js?v=1"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="/101Labs/04_Proteins/protein-models.js?v=3"></script>
-<script src="/101Labs/04_Proteins/bench4.js?v=4"></script>
+<script src="/101Labs/04_Proteins/protein-models.js?v=4"></script>
+<script src="/101Labs/04_Proteins/bench4.js?v=5"></script>
 <script>
 (function () {
 'use strict';
@@ -52,7 +52,11 @@ Bench4.init({ key: 'lab4.models.v1', next: 'peptidebonds.html', look: { label: '
   { id: 'a0', fade: true, type: 'read', view: 8, lead: 'Read alanine, left to right', ask: 'Tap the three groups in order. Say each name out loud. Then you build it in the same order.', parts: [['amino', 'amino group', 'It has the nitrogen (red).'], ['alpha', 'alpha carbon', 'It is the black carbon in the center. It holds the R group.'], ['carboxyl', 'carboxylic acid', 'It is the carboxyl group, –COOH, with two oxygens (blue).']], end: '<b>Amino</b> group on the left, carboxylic <b>acid</b> on the right: <b>amino acid</b>. The alpha carbon joins them.' },
   { id: 'a1', type: 'make', kind: 'alanine', r: ['–CH₃', 'One carbon with three hydrogens.'], lead: 'Build alanine, left to right', more: 'Decide which atom comes next. It appears only when you are right. Add it to your own model each time.' },
   { id: 'a2', type: 'find', view: 8, ok: 'r', lead: 'Tap the R group of alanine', ask: 'Tap any atom in it.', hint: 'It has one carbon and no oxygen.' },
-  { id: 'a3', type: 'num', hi: 'r', lead: 'Count the R group', label: 'How many hydrogens are in the R group of alanine?', unit: 'hydrogens', check: count(3, 'Count only the white balls on the glowing group.') }] },
+  { id: 'a3', type: 'num', hi: 'r', lead: 'Count the R group', label: 'How many hydrogens are in the R group of alanine?', unit: 'hydrogens', check: count(3, 'Count only the white balls on the glowing group.') },
+  // methyl: Stephen's teaching (12/23), not in the manual, so no quote and no page number
+  { id: 'a4', type: 'act', hi: 'r', lead: 'Learn a functional group: methyl', more: 'The glowing group has a name: the <b>methyl group</b>.<br><b>1 carbon + 3 hydrogens = –CH₃</b><br>Find it on your own model: one black ball, three white balls.<br>Say it out loud: “methyl, C H 3”.', btn: 'I found it and said it' },
+  { id: 'a5', type: 'row', hi: 'r', lead: 'Write the methyl group', more: 'Write its formula with letters and a number. The number can be normal size.', rows: [['Methyl group', ['mf'], 6]], hints: ['Look at the glowing group. What is the black ball?', 'Start with the letter for carbon. Then the letter for hydrogen. Then how many hydrogens.'], check: function (g) { var a = g('mf').replace('₃', '3').replace(/[^a-z0-9]/g, ''); return a === 'ch3' || a === 'h3c' ? '' : 'Not yet. Count the black balls and the white balls on the glowing group.'; } },
+  { id: 'a6', type: 'ask', hi: 'r', lead: 'Compare the groups', q: 'Alanine has all three of these groups. Which one is NOT in every amino acid?', opts: ['the amino group', 'the methyl group', 'the carboxyl group'], a: 1, x: 'Methyl is the R group of alanine. Glycine has only one hydrogen there.', hints: ['Think of glycine. Which of these groups did it not have?'] }] },
  { name: 'Valine', mol: 'valine', molTitle: 'Valine', seq: [
   { id: 'v0', fade: true, type: 'read', view: 8, lead: 'Read valine, left to right', ask: 'Tap the three groups in order. Say each name out loud. Then you build it in the same order.', parts: [['amino', 'amino group', 'It has the nitrogen (red).'], ['alpha', 'alpha carbon', 'It is the black carbon in the center. It holds the R group.'], ['carboxyl', 'carboxylic acid', 'It is the carboxyl group, –COOH, with two oxygens (blue).']], end: '<b>Amino</b> group on the left, carboxylic <b>acid</b> on the right: <b>amino acid</b>. The alpha carbon joins them.' },
   { id: 'v1', type: 'make', kind: 'valine', r: ['–CH(CH₃)₂', 'It branches: a CH that holds two CH₃.'], lead: 'Build valine, left to right', more: 'Decide which atom comes next. It appears only when you are right. Add it to your own model each time.' },
@@ -60,9 +64,10 @@ Bench4.init({ key: 'lab4.models.v1', next: 'peptidebonds.html', look: { label: '
   { id: 'v3', type: 'num', hi: 'r', lead: 'Count the R group', label: 'How many carbons are in the R group of valine?', unit: 'carbons', check: count(3, 'Count only the black balls on the glowing group.') }] },
  { name: 'Threonine', mol: 'threonine', molTitle: 'Threonine', seq: [
   { id: 't0', fade: true, type: 'read', view: 8, lead: 'Read threonine, left to right', ask: 'Tap the three groups in order. Say each name out loud. Then you build it in the same order.', parts: [['amino', 'amino group', 'It has the nitrogen (red).'], ['alpha', 'alpha carbon', 'It is the black carbon in the center. It holds the R group.'], ['carboxyl', 'carboxylic acid', 'It is the carboxyl group, –COOH, with two oxygens (blue).']], end: '<b>Amino</b> group on the left, carboxylic <b>acid</b> on the right: <b>amino acid</b>. The alpha carbon joins them.' },
-  { id: 't1', type: 'make', kind: 'threonine', r: ['–CH(OH)CH₃', 'It has its own oxygen: a CH that holds one OH and one CH₃.'], lead: 'Build threonine, left to right', more: 'Decide which atom comes next. It appears only when you are right. Add it to your own model each time. The manual does not draw threonine, but you need it on the next page.' },
-  { id: 't2', type: 'find', view: 8, ok: 'r', lead: 'Tap the R group of threonine', ask: 'Tap any atom in it.', hint: 'This side chain has its own oxygen.' },
-  { id: 't3', type: 'num', hi: 'r', lead: 'Count the R group', label: 'How many oxygens are in the R group of threonine?', unit: 'oxygen', check: count(1, 'Do not count the carboxyl group. Look at the glowing group.') }] },
+  { id: 't1', type: 'make', kind: 'threonine', r: ['–CH(OH)CH₃', 'It has its own oxygen: a CH that holds one hydroxyl group and one methyl group.'], lead: 'Build threonine, left to right', more: 'Decide which atom comes next. It appears only when you are right. Add it to your own model each time. The manual does not draw threonine, but you need it on the next page.' },
+  { id: 't2', type: 'find', view: 8, ok: 'r', lead: 'Tap the R group of threonine', ask: 'Tap any atom in it.', hint: 'This side chain has its own hydroxyl group, –OH.' },
+  { id: 't3', type: 'num', hi: 'r', lead: 'Count the R group', label: 'How many oxygens are in the R group of threonine?', unit: 'oxygen', check: count(1, 'Do not count the carboxyl group. Look at the glowing group.') },
+  { id: 't4', type: 'row', view: 5, hi: 'r', lead: 'Name the two groups in this R group', more: 'Threonine is the first R group here with two different functional groups. Say each name out loud as you write it.', rows: [['–OH is the … group', ['oh'], 9], ['–CH₃ is the … group', ['me'], 9]], hints: ['One of them you learned on alanine. The other one also ends –COOH.', 'They start with h and m: h______ and m_____.'], check: function (g) { var a = /^hydroxyl/.test(g('oh')), b = /^methyl/.test(g('me')); return a && b ? '' : a ? 'Hydroxyl is right. Look again at –CH₃.' : b ? 'Methyl is right. Look again at –OH.' : 'Not yet. Use a hint if you need it.'; } }] },
  { name: 'Shade and check', side: card('What to remember', [M.unique, M.rgroup]), doneMsg: 'Keep your four models. You join them on the next page.', seq: [
   { id: 'k1', type: 'act', lead: 'Shade the R groups in your lab manual', quotes: [M.shade], btn: 'They are yellow' },
   { id: 'k2', type: 'act', lead: 'Show your instructor', quotes: [M.checkaa], btn: 'They were checked' }] },

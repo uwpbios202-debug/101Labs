@@ -133,7 +133,7 @@ function one(kind, r) {
       m.groups.fresh = ids && ids[0] === 'H1' ? m.groups.amino : ids && ids[0] === 'OX' ? m.groups.carboxyl : now;   // a finished group glows as a whole
       m.fresh = 'fresh'; return m;
     });
-    v.says = ['Nothing yet. You start on the left.', 'Start on the left: one nitrogen. It has 3 bonds.', 'Nitrogen and two hydrogens: this is the amino group, –NH₂.', 'Add the alpha carbon. It has 4 bonds.', 'Add one hydrogen to the alpha carbon.', 'Add the R group, ' + r + '.', 'Add a carbon. The carboxyl group starts here.', 'Add one oxygen with a double bond.', 'One oxygen with its hydrogen: now it is the carboxyl group, –COOH, an acid.'];
+    v.says = ['Nothing yet. You start on the left.', 'Start on the left: one nitrogen. It has 3 bonds.', 'Nitrogen and two hydrogens: this is the amino group, –NH₂.', 'Add the alpha carbon. It has 4 bonds.', 'Add one hydrogen to the alpha carbon.', 'Add the R group, ' + r + '.', 'Add a carbon. The carboxyl group starts here.', 'Add one oxygen with a double bond.', 'Add the hydroxyl group, –OH. Now it is the carboxyl group, –COOH, an acid.'];
     v.rest = 8; return v;
   };
 }

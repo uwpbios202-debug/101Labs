@@ -45,7 +45,7 @@ var PLAN = [
   null,
   ['One bond is left, on the right. Which atom starts the carboxyl group?', ['carbon', 'nitrogen', 'hydrogen'], 'The word starts the same way: carbo-.'],
   ['Which atom joins this carbon with a double bond?', ['oxygen', 'hydrogen', 'nitrogen'], 'It needs exactly 2 bonds.'],
-  ['The carboxyl carbon has one bond left. What finishes –COOH?', ['oxygen with a hydrogen', 'two hydrogens', 'nitrogen with a hydrogen'], 'You have C and O. What is still missing from –COOH?']];
+  ['The carboxyl carbon has one bond left. What finishes –COOH?', ['the hydroxyl group, –OH', 'two hydrogens', 'nitrogen with a hydrogen'], 'You have C and O. What is still missing from –COOH?']];
 function ask4(it, n) {
   var p = PLAN[n] || (it.kind ? ['What is the R group of ' + it.kind + '?', [it.r[0]].concat(RS.filter(function (x) { return x !== it.r[0]; })), it.r[1]] : ['One bond points down. What goes there, and is different in each amino acid?', ['the R group', 'a water molecule', 'a phosphate group'], it.r[1]]);
   var k = p[1].length, turn = (n * 2 + (it.kind || 'any').length) % k;   // not always in the same place
