@@ -364,5 +364,5 @@ function init(cfg) {
   Mastery.init(cfg);
   setInterval(clock, 1000); document.addEventListener('visibilitychange', clock);
 }
-window.Bench4 = { init: init, TIMES: TIMES };
+window.Bench4 = { init: init, TIMES: TIMES, ask4: ask4, ATOMS: PLAN.length };   // ask4, ATOMS: postlab/study.js
 })();
