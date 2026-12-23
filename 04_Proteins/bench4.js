@@ -108,7 +108,7 @@ function seqCard(st) {
   });
   h += '</ol>';
   if (left) h += '<p class="tiny">' + left + ' more after this.</p>';
-  if (!c) h += '<p class="msg ok">' + (st.doneMsg || 'This step is done.') + '</p>';
+  if (!c) h += '<p class="msg ok">' + (st.doneMsg || 'This step is done.') + '</p><div class="row"><button type="button" class="go" data-nextnow>Next step</button></div>';
   return h + '</section>';
 }
 // ---- the column beside the task: the molecule, then the step's own card ----
@@ -119,6 +119,7 @@ function sideOn(st) { return !!(st.side || st.mol) && !(S && S.prac) && !wideIte
 function aside(st) {
   var h = '<div class="aside' + (st.mol ? ' has-mol' : '') + '">';
   if (st.mol) h += '<section class="card mol"><h2>' + esc(st.molTitle || '') + ' </h2><div id="molSlot"></div>' + (st.items ? '' : '<div class="mol-ctrl"><button type="button" id="molPrev">← Back</button><p id="molSay" aria-live="polite"></p><button type="button" id="molNext" class="go">Next →</button></div>') + (BALLS.test(st.mol) ? '<p class="tiny">' + (st.molNote || 'A simple model: one ball is one amino acid.') + '</p>' : KEY) + '</section>';
+  if (st.mol && st.side) h += '</div><div class="aside under">';   // on a computer: under the task, beside the molecule, so nothing needs scrolling
   return h + (typeof st.side === 'function' ? st.side(api4) : st.side || '') + '</div>';
 }
 function molecule(st) {
@@ -140,12 +141,23 @@ function molecule(st) {
   m.still(!!aim);
   m.find(aim ? it.ok : null, aim ? function (yes, name) {
     if (yes) { flash[it.id] = 'yes'; S.v[it.id] = 'found'; } else { flash[it.id] = 'no'; said[it.id] = name; }
-    A.save(); redraw();
+    wantFocus = true; A.save(); redraw();
   } : null);
   window.__mol = m;   // for the tests
 }
-function finish(id) { S.done[id] = 1; if (S.at === id) S.at = ''; delete flash[id]; wantFocus = true; A.save(); A.render(); }
-function redraw() { var y = window.scrollY; A.render(); window.scrollTo(0, y); }
+function finish(id) { S.done[id] = 1; if (S.at === id) S.at = ''; delete flash[id]; wantFocus = true; A.save(); redraw(); }
+function redraw() { var y = window.scrollY, w = wantFocus; wantFocus = false; A.render(); window.scrollTo(0, y); if (w) { wantFocus = true; focusNow(); } }   // the page stays where it is
+// "Clear this step": only the open step goes back to empty
+function clearStep(st) {
+  function no(k) { [S.v, S.done, S.ticks, S.hint, S.sk || {}, S.ans, flash, pads].forEach(function (m) { delete m[k]; }); }
+  (st.seq || []).forEach(function (it) {
+    no(it.id); no(it.id + '_r'); (it.list || it.boxes || []).forEach(function (k) { no(k[0]); }); if (it.rows) idsOf(it).forEach(no);
+    if (it.id === 'w2' && C.key === LIP) S.bath = 0; if (it.id === 'z2' && C.key === LIP) S.t0 = 0;
+  });
+  (st.items || []).forEach(function (x) { no(x.id); no('P:' + x.id); });
+  if (st.full) Object.keys(S.v).forEach(function (k) { if (/^c\d/.test(k)) S.v[k] = ''; });
+  S.ord[S.step] = 0; delete S.seen[S.step]; S.retry = null; S.sub = 0; S.at = ''; molAt = ''; A.save(); redraw();
+}
 function drawOn(k, slot) {
   S.sk = o(S.sk); if (!window.SketchPad) return;
   if (!pads[k]) {
@@ -200,12 +212,16 @@ function after(s, api) {
     if (!armed) { over.textContent = 'Tap again to erase this page'; armed = setTimeout(function () { armed = 0; over.textContent = 'Start this page over'; }, 5000); return; }
     clearTimeout(armed); pads = {}; flash = {}; A.reset(); window.scrollTo(0, 0);
   };
+  var clr = el('clearStep'), sure = 0; clr.hidden = !!(S.prac || st.back); clr.textContent = 'Clear this step';
+  clr.onclick = function () { if (!sure) { clr.textContent = 'Tap again to clear'; sure = setTimeout(function () { sure = 0; clr.textContent = 'Clear this step'; }, 5000); return; } clearTimeout(sure); clearStep(st); };
+  document.body.classList.toggle('inseq', !!st.seq && !S.prac);
   if (!st.seq || S.prac) return;
+  on('[data-nextnow]', function () { el('next').click(); });
   var it = cur(st); on('[data-re]', function (b) { S.at = b.getAttribute('data-re'); delete flash[S.at]; wantFocus = true; A.save(); A.render(); });
   if (!it) { focusNow(); return; }
   if (it.type === 'draw') drawOn(it.id, stage.querySelector('.sk-pad'));
   on('[data-ok4]', function () { if (it.set) it.set(S); finish(it.id); });
-  on('[data-showme]', function () { S.v[it.id] = 'shown'; flash[it.id] = 'yes'; A.save(); redraw(); });
+  on('[data-showme]', function () { S.v[it.id] = 'shown'; flash[it.id] = 'yes'; wantFocus = true; A.save(); redraw(); });
   on('[data-text]', function () {
     if (!val(it.id).trim() && flash[it.id] !== 'blank') { flash[it.id] = 'blank'; redraw(); return; }
     if (it.key) { flash[it.id] = 'key'; redraw(); return; }
@@ -235,12 +251,12 @@ function after(s, api) {
 }
 function focusNow() {
   if (!wantFocus) return; wantFocus = false;
-  var q = el('nowLead'), nx = el('next');
-  if (q) {
-    q.focus({ preventScroll: true });
-    var nav = document.querySelector('.bios-nav'), top = (nav ? nav.getBoundingClientRect().bottom : 0) + 8, slot = innerWidth < 900 && document.querySelector('.has-mol'), r = (slot || q.closest('li')).getBoundingClientRect(), end = q.closest('li').getBoundingClientRect().bottom;
-    if (r.top < top || end > innerHeight - 8) window.scrollTo(0, Math.max(0, window.scrollY + r.top - top));
-  } else if (!nx.disabled) nx.focus({ preventScroll: false });
+  var q = el('nowLead') || document.querySelector('[data-nextnow]'); if (!q) return;
+  q.focus({ preventScroll: true });
+  // move only when the task is off the screen, and only as far as needed
+  var nav = document.querySelector('.bios-nav'), top = (nav ? nav.getBoundingClientRect().bottom : 0) + 8, slot = innerWidth < 900 && document.querySelector('.has-mol'), box = q.closest('li') || q, r = (slot || box).getBoundingClientRect(), end = box.getBoundingClientRect().bottom, by = 0;
+  if (r.top < top && (!slot || box.getBoundingClientRect().top < top)) by = r.top - top; else if (end > innerHeight - 8) by = Math.max(0, Math.min(end - innerHeight + 8, box.getBoundingClientRect().top - top));
+  if (by) window.scrollTo(0, Math.max(0, window.scrollY + by));
 }
 // ---- last step: what to go back to ----
 function review() {
@@ -267,6 +283,7 @@ var api4 = { val: function (id) { return val(id); }, num: num, S: function () { 
 function init(cfg) {
   C = cfg;
   document.querySelector('.prog').insertAdjacentHTML('afterend', '<div id="hour" role="status" hidden><span id="hourMsg"></span> <a id="hourGo" class="btn" href="' + ROOT + 'during_lab/Lipase.html" hidden>Open Lipase</a></div>');
+  el('stepsMenu').insertAdjacentHTML('beforebegin', '<button type="button" id="clearStep">Clear this step</button>');
   cfg.steps.forEach(function (st) {
     if (st.seq) st.ready = function () { return stepDone(st); };
     var own = st.custom;
