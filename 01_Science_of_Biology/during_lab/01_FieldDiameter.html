@@ -447,6 +447,27 @@
         .lbl-fig figcaption { margin: 6px 0 4px; font-size: 1rem; line-height: 1.35; }
         .lbl-fig figcaption b.k { display: block; color: #016836; font-size: 1rem; }
         .lbl-nav { display: flex; flex-wrap: wrap; gap: 6px; }
+        /* Step 4 in 5 parts (Stephen 12/23): one part on the screen at a time */
+        .fd-part[hidden], #validation-summary[hidden], #fd-optional[hidden] { display: none !important; }
+        .fd-parts { display: flex; gap: 4px; margin: 4px 0 8px; clear: both; }
+        .fd-parts button { flex: 1 1 0; min-width: 0; padding: 2px 4px !important; border: 2px solid #016836; background: #fff; color: #016836; font: 700 1rem 'Segoe UI', system-ui, sans-serif; cursor: pointer; }
+        .fd-parts button[aria-current] { background: #016836; color: #fff; }
+        .fd-part-nav { display: flex; gap: 8px; margin-top: 10px; } .fd-part-nav .fd-btn { margin: 0; width: auto; }
+        .fd-part .fd-two { list-style: none; margin: 0; padding: 0; }
+        .fd-find { margin: 4px 0; padding-left: 1.6rem; } .fd-find li { margin-bottom: 6px; }
+        .fd-lenses { display: grid; gap: 8px; margin-top: 8px; }
+        .fd-lens { display: flex; flex-direction: column; padding: 8px 10px; border: 2px solid #016836; border-radius: 8px; background: #fff; } .fd-lens h3 { margin: 0 0 4px !important; }
+        .fd-careful { margin: 0 0 6px; padding: 4px 8px; border-left: 4px solid #d32f2f; background: #fdecea; }
+        .fd-tm-q { margin: auto 0 4px; font-weight: 700; }
+        .fd-tm { display: flex; align-items: center; gap: 6px; } .fd-tm .fd-input { width: 84px; min-height: 44px; margin: 0; text-align: center; font-size: 16px; } .fd-tm .fd-btn { width: auto; margin: 0; }
+        .fd-return { display: flex; gap: 8px; align-items: flex-start; min-height: 44px; } .fd-return input { flex: none; margin-top: 4px; }
+        .fd-reflect textarea { display: block; width: 100%; min-height: 56px; margin: 4px 0 0; font: inherit; font-size: 1rem; }
+        #validation-list { margin: 4px 0; padding-left: 1.2rem; } #validation-list li { margin-bottom: 4px; } #validation-list .fd-btn { width: auto; margin: 0 0 0 6px; } #fd-optional { margin: 4px 0 0; }
+        #fd-step-estimate .fd-form-row:has(select) { grid-template-columns: 1fr auto; } #fd-objective { width: auto !important; min-width: 172px; }
+        #fd-plug-field, #fd-plug-count { width: 112px !important; }
+        @media (min-width: 900px) { .fd-lenses { grid-template-columns: repeat(3, minmax(0, 1fr)); } .fd-two { columns: 2; column-gap: 24px; } .fd-two .fd-step { break-inside: avoid; } }
+        @media (max-width: 600px) { #fd-step-estimate .fd-parts { gap: 3px; } #fd-step-estimate .fd-parts button { min-height: 44px !important; padding: 2px 0 !important; font-size: 13px !important; line-height: 1.15 !important; } .fd-parts b { display: block; font-size: 16px; } }
+        @media print { .fd-part[hidden] { display: block !important; } .fd-parts, .fd-part-nav { display: none; } }
         #lbl-listen[hidden], #fd-mem-left[hidden], #fd-mem-next[hidden] { display: none !important; }
         .lbl-nav .fd-btn { margin: 0 !important; min-height: 44px; width: auto !important; padding: 0 16px; font-size: 1rem; }
         .fd-lpd { margin: 6px 0; padding: 8px 10px; background: #f3f2ee; border-radius: 6px; }
@@ -1172,6 +1193,8 @@ Choose examples that are intuitive size references for general audiences (e.g., 
             <section id="fd-step-estimate" class="fd-card" style="display: none;" aria-label="Estimate specimen size">
                 <h2 class="fd-section-title">Step 4: Estimate the Length of <em>Hydra</em></h2>
 
+                <nav class="fd-parts" aria-label="Parts of Step 4"><button type="button" data-part="1" onclick="fdPart(1, true)"><b>1</b> <span>Get ready</span></button><button type="button" data-part="2" onclick="fdPart(2, true)"><b>2</b> <span>Find it</span></button><button type="button" data-part="3" onclick="fdPart(3, true)"><b>3</b> <span>Estimate</span></button><button type="button" data-part="4" onclick="fdPart(4, true)"><b>4</b> <span>Sketch</span></button><button type="button" data-part="5" onclick="fdPart(5, true)"><b>5</b> <span>Finish</span></button></nav>
+                <div class="fd-part" id="fd-part-1">
                 <div class="fd-note">
                     <strong>Background:</strong> The lab manual notes that <em>Hydra</em> can extend to 25-30 mm when
                     hungry, but
@@ -1185,7 +1208,7 @@ Choose examples that are intuitive size references for general audiences (e.g., 
                     <h3>Technical Checks</h3>
                     <p>Confirm these steps (by checking the box) before getting the slide.</p>
 
-                    <ol style="list-style: none; padding: 0;">
+                    <ol class="fd-two">
                         <li class="fd-step">
                             <label><input type="checkbox" class="fd-check" /> Power cord is plugged in; on/off
                                 switch is
@@ -1218,79 +1241,55 @@ Choose examples that are intuitive size references for general audiences (e.g., 
                     </ol>
                 </section>
 
+                <div class="fd-part-nav"><button type="button" class="fd-btn" onclick="fdPart(2, true)">Next: Find it</button></div>
+                </div>
+                <div class="fd-part" id="fd-part-2" hidden>
                 <h3>Markings on the <em>Hydra</em> Slide</h3>
-                <p>Your slide contains both a cross section (c.s.) and a longitudinal section (l.s.) mounts, located
-                    side-by-side. You will use the <strong>l.s. (longitudinal section)</strong> to estimate
-                    <strong>length</strong>.
-                </p>
-
-                <ol style="padding-left: 1.5rem;">
-                    <li class="fd-step" style="display: list-item; margin-bottom: 1rem;">
-                        Retrieve a permanently prepared slide on the side counter.
-                    </li>
-                    <li class="fd-step" style="display: list-item; margin-bottom: 1rem;">
-                        Observe the markings on the slide. How many <em>sections</em> are present?
-                        <br><span class="fd-muted">There should be two (2): a cross section (c.s.) and a longitudinal
-                            section (l.s.).</span>
-                    </li>
-                    <li class="fd-step" style="display: list-item; margin-bottom: 1rem;">
-                        Seat the <em>Hydra</em> slide on the microscope stage, then locate the
-                        <strong>longitudinal section (l.s.)</strong> using the stage adjustment knobs. It is critical to center
-                            the <em>Hydra</em> at 4X magnification, because doing so compensates for small alignment
-                            errors in the microscope and greatly increases the chance that the specimen will stay in
-                            view at higher magnifications.
-                    </li>
-                    <li class="fd-step" style="display: list-item; margin-bottom: 1rem;">
-                        Bring the <strong>longitudinal section (l.s.) into focus</strong> at <strong>4X</strong> using
-                        the coarse focus knob. Use the fine focus knob to sharpen the image. Adjust the illumination as
-                        needed using the diaphragm lever.
-                    </li>
-                    <li class="fd-step" style="display: list-item; margin-bottom: 1rem;">
-                        The l.s. shows the full length of the body from base to tentacles. Identify these key anatomical
-                        parts of the <em>Hydra</em>.
-                    </li>
-                    <li class="fd-step" style="display: list-item; margin-bottom: 1rem;">
-                        Calculate the total magnification: where; total magnification = ocular magnification × objective
-                        magnification.
-                    </li>
-                    <li class="fd-step" style="display: list-item; margin-bottom: 1rem;">
-                        Carefully turn the revolving nosepiece clockwise to click the <strong>10X</strong> lens into
-                        place. Remember that the coarse focus adjustment should <strong>not</strong> be moved when using
-                        the 10X or 40X lenses. Bring the <strong>longitudinal section (l.s.) into focus</strong> at
-                        <strong>10X</strong> using the <strong>fine</strong> focus knob. Adjust the illumination as
-                        needed using the diaphragm lever.
-                    </li>
-                    <li class="fd-step" style="display: list-item; margin-bottom: 1rem;">
-                        Calculate the total magnification: where; total magnification = ocular magnification × objective
-                        magnification.
-                    </li>
-                    <li class="fd-step" style="display: list-item; margin-bottom: 1rem;">
-                        Carefully turn the revolving nosepiece clockwise to click the <strong>40X</strong> lens into
-                        place.
-                        Bring the <strong>longitudinal section (l.s.) into focus</strong> at <strong>40X</strong> using
-                        the
-                        <strong>fine</strong> focus knob, and adjust the illumination as needed with the diaphragm
-                        lever.
-                        <strong>Note:</strong> Your microscope's 40X objective lens may have dye residue that reduces
-                        resolution.
-                        Please let your instructor know if you experience difficulty focusing at 40X.
-                    </li>
-
-                    <li class="fd-step" style="display: list-item; margin-bottom: 1rem;">
-                        Calculate the total magnification: where; total magnification = ocular magnification × objective
-                        magnification.
-                    </li>
-                    <li class="fd-step" style="display: list-item; margin-bottom: 1.5rem;">
-                        Return to the magnification at which the entire <em>Hydra</em> fits within the field of view. Do
-                        <em>not</em> include any broken tentacles extending above the body when estimating length.
-                        <br><span class="fd-muted">Measure from the base (basal disc) to the mouth region where the
-                            tentacles attach.</span>
-                    </li>
-                    <li class="fd-step" style="display: list-item; margin-bottom: 1.5rem;">
-                        How many <em>Hydra</em> fit in the field of view?
-                    </li>
+                <p>Your slide contains both a cross section (c.s.) and a longitudinal section (l.s.), located side-by-side. You will use the <strong>l.s. (longitudinal section)</strong> to estimate <strong>length</strong>.</p>
+                <ol class="fd-find">
+                    <li>Retrieve a permanently prepared slide on the side counter.</li>
+                    <li>Observe the markings on the slide. How many <em>sections</em> are present?
+                        <br>You should find a longitudinal section (l.s.) and a cross section (c.s.). Usually there are two c.s. mounts on one slide, one above the other.</li>
                 </ol>
-
+                <div class="fd-lenses">
+                    <section class="fd-lens">
+                        <h3><span class="fd-dot fd-red"></span>4X lens</h3>
+                        <ol class="fd-find" start="3">
+                            <li>Seat the <em>Hydra</em> slide on the microscope stage, then locate the <strong>l.s.</strong> using the stage adjustment knobs. It is critical to center the <em>Hydra</em> at 4X: it greatly increases the chance that the specimen will stay in view at higher magnifications.</li>
+                            <li>Bring the <strong>l.s. into focus</strong> using the <strong>coarse</strong> focus knob. Use the fine focus knob to sharpen the image. Adjust the illumination as needed using the diaphragm lever.</li>
+                            <li>The l.s. shows the full length of the body from base to tentacles. Identify these key structures of the <em>Hydra</em>.</li>
+                        </ol>
+                            <p class="fd-tm-q">Calculate the total magnification: ocular magnification × objective magnification.</p>
+                            <div class="fd-tm"><input type="number" class="fd-input" id="fd-tm-4" inputmode="numeric" aria-label="Total magnification with the 4X lens"> <b>X</b> <button type="button" class="fd-btn" onclick="fdCheckTotal(4)">Check</button></div>
+                            <div id="fd-feedback-tm-4" class="fd-feedback-box" aria-live="polite"></div>
+                    </section>
+                    <section class="fd-lens">
+                        <h3><span class="fd-dot fd-yellow"></span>10X lens</h3>
+                        <ol class="fd-find" start="6">
+                            <li>Carefully turn the revolving nosepiece clockwise to click the <strong>10X</strong> lens into place. The coarse focus adjustment should <strong>not</strong> be moved when using the 10X or 40X lenses.</li>
+                            <li>Bring the <strong>l.s. into focus</strong> using the <strong>fine</strong> focus knob. Adjust the illumination as needed using the diaphragm lever.</li>
+                        </ol>
+                            <p class="fd-tm-q">Calculate the total magnification: ocular magnification × objective magnification.</p>
+                            <div class="fd-tm"><input type="number" class="fd-input" id="fd-tm-10" inputmode="numeric" aria-label="Total magnification with the 10X lens"> <b>X</b> <button type="button" class="fd-btn" onclick="fdCheckTotal(10)">Check</button></div>
+                            <div id="fd-feedback-tm-10" class="fd-feedback-box" aria-live="polite"></div>
+                    </section>
+                    <section class="fd-lens">
+                        <h3><span class="fd-dot fd-blue"></span>40X lens</h3>
+                        <p class="fd-careful"><strong>Careful:</strong> this lens is long and may crack or break the slide. Do <strong>not</strong> move the coarse focus.</p>
+                        <ol class="fd-find" start="8">
+                            <li>Center and focus the l.s. at 10X. Then turn the revolving nosepiece clockwise, very slowly, until the <strong>40X</strong> lens clicks into place.</li>
+                            <li>Bring the <strong>l.s. into focus</strong> using the <strong>fine</strong> focus knob, and adjust the illumination as needed with the diaphragm lever.</li>
+                            <li><strong>Lost it?</strong> Do not search at 40X. Turn back to 10X, center and focus, then try 40X again. The 40X lens may also have dye residue. Tell your instructor if it is hard to focus.</li>
+                        </ol>
+                            <p class="fd-tm-q">Calculate the total magnification: ocular magnification × objective magnification.</p>
+                            <div class="fd-tm"><input type="number" class="fd-input" id="fd-tm-40" inputmode="numeric" aria-label="Total magnification with the 40X lens"> <b>X</b> <button type="button" class="fd-btn" onclick="fdCheckTotal(40)">Check</button></div>
+                            <div id="fd-feedback-tm-40" class="fd-feedback-box" aria-live="polite"></div>
+                    </section>
+                </div>
+                <div class="fd-part-nav"><button type="button" class="fd-btn fd-btn-secondary" onclick="fdPart(1, true)">← Get ready</button><button type="button" class="fd-btn" onclick="fdPart(3, true)">Next: Estimate</button></div>
+                </div>
+                <div class="fd-part" id="fd-part-3" hidden>
+                <p style="margin: 0 0 6px;">Return to the magnification at which the entire <em>Hydra</em> fits within the field of view. Do <em>not</em> include any broken tentacles extending above the body when estimating length. Measure from the base (basal disc) to the mouth region where the tentacles attach.</p>
                 <h3>Make Your Estimation</h3>
                 <ol start="4" style="padding-left: 1.5rem;">
                     <li class="fd-step" style="display: block; margin-bottom: 1rem;">
@@ -1298,7 +1297,7 @@ Choose examples that are intuitive size references for general audiences (e.g., 
                             <label for="fd-objective"><strong>Objective lens used:</strong></label>
                             <select id="fd-objective" class="fd-input" aria-describedby="fd-objective-help">
                                 <option value="">Choose…</option>
-                                <option value="4">4X (Low Power, scanning)</option>
+                                <option value="4">4X (Low Power)</option>
                                 <option value="10">10X (High Power)</option>
                                 <option value="40">40X (High Power)</option>
                             </select>
@@ -1331,7 +1330,7 @@ Choose examples that are intuitive size references for general audiences (e.g., 
                             <div class="fd-calc-row" id="fd-transfer"><strong>Transfer numbers:</strong>
                                 <div class="fraction"><span class="numerator"><input id="fd-plug-field" class="fd-input" type="number" step="0.01" placeholder="mm" aria-label="Transfer: field diameter in mm"></span>
                                     <span class="denominator"><input id="fd-plug-count" class="fd-input" type="number" step="0.05" min="0" placeholder="how many" aria-label="Transfer: how many Hydra fit across"></span></div>
-                                <span>=</span> <button type="button" class="fd-btn" id="fd-calculate" onclick="fdCalculate()">Calculate</button> <input id="fd-hydra-length" class="fd-input" type="number" step="0.01" placeholder="mm" aria-label="Estimated Hydra length in mm"> <span>mm</span>
+                                <span>=</span> <button type="button" class="fd-btn" id="fd-calculate" onclick="fdCalculate()">Calculate</button> <input id="fd-hydra-length" class="fd-input" type="number" step="0.01" aria-label="Estimated Hydra length in mm"> <span>mm</span>
                                 <button class="fd-btn" id="fd-check-length" onclick="calculateHydraLength()">Check my length</button></div>
                         </div>
                         <div id="fd-feedback-hydra" class="fd-feedback-box"></div>
@@ -1350,6 +1349,9 @@ Choose examples that are intuitive size references for general audiences (e.g., 
                     </ul>
                 </div>
 
+                <div class="fd-part-nav"><button type="button" class="fd-btn fd-btn-secondary" onclick="fdPart(2, true)">← Find it</button><button type="button" class="fd-btn" onclick="fdPart(4, true)">Next: Sketch</button></div>
+                </div>
+                <div class="fd-part" id="fd-part-4" hidden>
                 <h3>Sketching Exercise</h3>
                 <p>Sketch both the cross section (c.s.) and longitudinal section (l.s.) at 4X. Draw with your finger, a stylus or the mouse, and draw it in your lab notebook too.</p>
                 <div class="fd-pads">
@@ -1365,30 +1367,20 @@ Choose examples that are intuitive size references for general audiences (e.g., 
                     </figure>
                 </div>
 
+                <div class="fd-part-nav"><button type="button" class="fd-btn fd-btn-secondary" onclick="fdPart(3, true)">← Estimate</button><button type="button" class="fd-btn" onclick="fdPart(5, true)">Next: Finish</button></div>
+                </div>
+                <div class="fd-part" id="fd-part-5" hidden>
+                <label class="fd-return"><input type="checkbox" id="fd-ref-slide"> <span>Carefully remove the slide from your microscope and return it to the slide tray on a side counter. Always hold the slide by the edges to avoid leaving fingerprints.</span></label>
                 <div class="metacognition-prompt fd-reflect">
                     <h3>Metacognitive Reflection</h3>
                     <ol style="padding-left: 1.5rem;">
-                    <li style="margin-bottom: 1rem;">
-                        How did you calculate the high-power field diameters (HPD) at 10× and 40× using the
-                        magnification ratio formula?
-                        <br>
-                        <em class="fd-muted">(Explain your reasoning, not just the steps.)</em>
-                    </li>
-                    <li style="margin-bottom: 1rem;">
-                        How did you apply your HPD values to estimate the size of <em>Hydra</em>, and how confident are
-                        you in your estimate?
-                    </li>
-                    <li style="margin-bottom: 1rem;">
-                        Does your estimated size make biological sense?
-                        <br>
-                        <em class="fd-muted">If not, what would you recheck or revise?</em>
-                    </li>
-                </ol>
-                </div>
-
-                <div class="fd-note" id="validation-summary" style="display: none;">
-                    <strong>Validation Status:</strong>
-                    <ul id="validation-list" style="margin: 0.5rem 0; padding-left: 1.5rem;"></ul>
+                        <li><label for="fd-ref-1">How did you calculate the high-power field diameters (HPD) at 10× and 40× using the magnification ratio formula? <em>(Explain your reasoning, not just the steps.)</em></label>
+                            <textarea id="fd-ref-1" class="fd-input" rows="2"></textarea></li>
+                        <li><label for="fd-ref-2">How did you apply your HPD values to estimate the size of <em>Hydra</em>, and how confident are you in your estimate?</label>
+                            <textarea id="fd-ref-2" class="fd-input" rows="2"></textarea></li>
+                        <li><label for="fd-ref-3">Does your estimated size make biological sense? <em>If not, what would you recheck or revise?</em></label>
+                            <textarea id="fd-ref-3" class="fd-input" rows="2"></textarea></li>
+                    </ol>
                 </div>
 
                 <div class="fd-lpd">
@@ -1397,14 +1389,21 @@ Choose examples that are intuitive size references for general audiences (e.g., 
                     <p class="fd-recall"><span class="fd-dot fd-red"></span><b>Red lens</b><span><input type="number" class="fd-input" id="fd-red-lens" data-recall aria-label="Red lens: magnification"> x</span><span><input type="number" class="fd-input" id="fd-red-size" step="0.1" data-recall aria-label="Red lens: field diameter in mm"> mm</span><button type="button" class="fd-btn" onclick="fdCheckRedLens()">Check the red lens</button></p>
                     <div id="fd-feedback-red" class="fd-feedback-box" aria-live="polite"></div>
                 </div>
+                <div class="fd-note" id="validation-summary" aria-live="polite">
+                    <strong id="validation-title">Before you can finish:</strong>
+                    <ul id="validation-list"></ul>
+                    <p id="fd-optional" hidden></p>
+                </div>
                 <button id="fd-btn-complete" class="fd-btn" disabled>Complete Assignment</button>
                 <div id="fd-feedback-complete" class="fd-feedback-box"></div>
+                <div class="fd-part-nav"><button type="button" class="fd-btn fd-btn-secondary" onclick="fdPart(4, true)">← Sketch</button></div>
+                </div>
             </section>
 
             <section class="fd-card" aria-label="Help and notes">
                 <h2 class="fd-section-title">Need Help with Calculations?</h2>
                 <p>Asking questions is evidence that your brain is actively working to understand, make connections, and
-                    go deeper into the ideas in front of you. Do not hesitate to ask</p>
+                    go deeper into the ideas in front of you. Do not hesitate to ask.</p>
             </section>
         </main>
     </div>
@@ -1491,6 +1490,8 @@ Choose examples that are intuitive size references for general audiences (e.g., 
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             });
 
+            ['input', 'change'].forEach(ev => document.getElementById('fd-part-5').addEventListener(ev, updateValidationSummary));
+            fdPart(1);
             document.getElementById('fd-mem-hide').addEventListener('click', () => { fdMemHide(true); document.getElementById('fd-lens-4').focus(); });
             document.getElementById('fd-mem-show').addEventListener('click', () => fdMemHide(false));
             ['fd-objective', 'fd-hw-top', 'fd-hw-bot', 'fd-field', 'fd-count', 'fd-plug-field', 'fd-plug-count', 'fd-hydra-length'].forEach(id =>
@@ -1735,7 +1736,7 @@ Choose examples that are intuitive size references for general audiences (e.g., 
         const fdNamed = () => { let n = 0; return fdFields().map(el => [el.id || 'box' + n++, el]); };
         // Saves from before 12/18 are a plain list in page order. Before that morning the Copilot box came just ahead of the formula boxes.
         function fdFromList(list) {
-            const names = fdNamed().map(x => x[0]).filter(n => !/^fd-(hw|plug)-/.test(n)), formula = /^(LPD|LPM|HPM)$/;
+            const names = fdNamed().map(x => x[0]).filter(n => !/^fd-(hw|plug|tm|ref)-/.test(n)), formula = /^(LPD|LPM|HPM)$/;
             if (list.length !== names.length) return null;
             const at = names.indexOf('fd-f1-lpd'), here = list[at];
             if (formula.test(list[at + 3]) || (here && !formula.test(here))) {
@@ -1751,7 +1752,9 @@ Choose examples that are intuitive size references for general audiences (e.g., 
                     shown: FD_SHOWN.map(id => document.getElementById(id).style.display),
                     page2: document.getElementById('page1').classList.contains('fd-page-hidden'),
                     state: validationState,
-                    reached: window.fdReached
+                    reached: window.fdReached,
+                    part: window.fdPartNow || 1,
+                    done: !!window.fdDone
                 }));
             } catch (e) { /* private window: the page still works */ }
         }
@@ -1771,43 +1774,51 @@ Choose examples that are intuitive size references for general audiences (e.g., 
             if (validationState.lpdRecorded) fdConfirmLPD();
             updateValidationSummary();
             updateCompleteButton();
+            fdPart(d.part || (document.getElementById('fd-count').value ? 3 : 1));
+            const done = document.getElementById('fd-btn-complete');
+            if (d.done && !done.disabled) handleComplete.call(done);
+        }
+
+        // Step 4 shows one of its 5 parts at a time; every part is always open
+        function fdPart(n, move) {
+            window.fdPartNow = n = Math.min(5, Math.max(1, +n || 1));
+            document.querySelectorAll('.fd-part').forEach(p => { p.hidden = p.id !== 'fd-part-' + n; });
+            document.querySelectorAll('.fd-parts button').forEach(b => { if (+b.dataset.part === n) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+            updateValidationSummary();
+            if (move && window.fdGo) fdGo(7);
+        }
+        function fdCheckTotal(lens) {
+            const v = fdNum('fd-tm-' + lens), fb = 'fd-feedback-tm-' + lens;
+            if (isNaN(v)) return fdSay(fb, 'error', 'Type your total magnification first.');
+            if (v === lens * 10) fdSay(fb, 'success', `✓ Yes. 10X × ${lens}X = ${lens * 10}X.`);
+            else fdSay(fb, 'error', v === lens ? 'That is the objective alone. Multiply it by the ocular.' : 'Not yet. Find the number marked on the oculars. Multiply it by the number on this lens.');
+            updateValidationSummary();
         }
 
         // Update validation summary
         function updateValidationSummary() {
-            const summary = document.getElementById('validation-summary');
-            const list = document.getElementById('validation-list');
-            
-            if (!validationState.hydraLengthCalculated) {
-                summary.style.display = 'none';
-                return;
-            }
-
-            summary.style.display = 'block';
-            list.innerHTML = '';
-
-            const checks = [
-                { id: 'step0', label: 'Technical checks completed', value: validationState.step0Complete },
-                { id: 'lpd', label: 'LPD measured and recorded', value: validationState.lpdRecorded },
-                { id: 'formula', label: '10x formula correct', value: validationState.formula10xCorrect },
-                { id: 'math10x', label: '10x calculation correct', value: validationState.math10xCorrect },
-                { id: 'math40x', label: '40x calculation correct', value: validationState.math40xCorrect },
-                { id: 'memorization', label: '"Big Three" memorized', value: validationState.memorizationCorrect },
-                { id: 'hydra', label: 'Hydra length calculated', value: validationState.hydraLengthCalculated },
-                { id: 'biological', label: 'Hydra is less than 2 mm', value: validationState.hydraLengthValid }
-            ];
-
-            checks.forEach(check => {
-                const li = document.createElement('li');
-                const marker = document.createElement('span');
-                marker.className = `validation-marker ${check.value ? 'valid' : 'invalid'}`;
-                marker.textContent = check.value ? '✓' : '✗';
-                
-                li.textContent = check.label + ' ';
-                li.innerHTML = li.innerHTML.replace('Hydra', '<em>Hydra</em>');
-                li.appendChild(marker);
-                list.appendChild(li);
-            });
+            const list = document.getElementById('validation-list'), more = document.getElementById('fd-optional'), v = validationState;
+            // what is still missing, and where it is: [done, words, step in the top row, part of Step 4]
+            const need = [
+                [v.step0Complete, 'Step 0: check every box', 0], [v.lpdRecorded, 'Step 1C: record your LPD', 3],
+                [v.formula10xCorrect, 'Step 2: check the formula', 5], [v.math10xCorrect, 'Step 2: calculate the 10X field', 5], [v.math40xCorrect, 'Step 2: calculate the 40X field', 5],
+                [v.memorizationCorrect, 'Step 3: type the Big Three from memory', 6], [v.hydraLengthCalculated, 'Estimate: check your Hydra length', 7, 3]
+            ].filter(x => !x[0]);
+            document.getElementById('validation-title').textContent = need.length ? 'Before you can finish:' : window.fdDone ? '✓ Assignment complete.' : '✓ Everything needed is done. Tap Complete Assignment.';
+            list.replaceChildren(...need.map(x => {
+                const li = document.createElement('li'), b = document.createElement('button');
+                li.append(...x[1].split(/(Hydra)/).map((t, k) => { if (k % 2 === 0) return t; const em = document.createElement('em'); em.textContent = t; return em; }));
+                b.type = 'button'; b.className = 'fd-btn'; b.textContent = 'Go'; b.setAttribute('aria-label', 'Go to ' + x[1]);
+                b.onclick = () => { if (x[3]) fdPart(x[3], true); else fdGoStep(x[2]); };
+                li.append(b); return li;
+            }));
+            const el = id => document.getElementById(id), extra = [];
+            if ([4, 10, 40].some(l => fdNum('fd-tm-' + l) !== l * 10)) extra.push('total magnifications');
+            if (document.querySelectorAll('canvas[data-drawn="1"]').length < 2) extra.push('sketches');
+            if (!el('fd-ref-slide').checked) extra.push('slide back in its tray');
+            if ([1, 2, 3].some(n => !el('fd-ref-' + n).value.trim())) extra.push('reflection');
+            more.hidden = !extra.length;
+            more.textContent = 'Also open: ' + extra.join(', ') + '. These do not stop you from finishing.';
         }
 
         // Update complete button
@@ -1818,6 +1829,8 @@ Choose examples that are intuitive size references for general audiences (e.g., 
             // A Hydra over 2 mm gets a warning but can still be turned in
             const allValid = Object.entries(validationState).every(([k, v]) => k === 'hydraLengthValid' || v === true);
             completeBtn.disabled = !allValid;
+            window.fdDone = false;
+            fdSay('fd-feedback-complete', '', '');
 
             if (allValid) {
                 completeBtn.textContent = 'Complete Assignment (Ready)';
@@ -1857,8 +1870,10 @@ Choose examples that are intuitive size references for general audiences (e.g., 
                 <p><a class="fd-link" href="02_Anabaena_Size.html">Next: <em>Anabaena</em> →</a></p>
             `;
 
+            window.fdDone = true;
             this.disabled = true;
             this.textContent = 'Assignment Complete ✓';
+            updateValidationSummary();
         }
     </script>
 <script>
@@ -2125,7 +2140,7 @@ Choose examples that are intuitive size references for general audiences (e.g., 
             var mo = new MutationObserver(function () { if (!busy) update(); });
             els.forEach(function (e) { mo.observe(e, { attributes: true, attributeFilter: ['style'] }); });
             ['page1', 'page2'].forEach(function (id) { var p = document.getElementById(id); if (p) mo.observe(p, { attributes: true, attributeFilter: ['class'] }); });
-            window.fdBarUpdate = update;
+            window.fdBarUpdate = update; window.fdGo = go; window.fdGoStep = goStep;
             update(); setTimeout(function () { ready = true; }, 300);
         })();
     </script>
