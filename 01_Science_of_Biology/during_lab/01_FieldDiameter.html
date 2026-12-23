@@ -447,7 +447,7 @@
         .lbl-fig figcaption { margin: 6px 0 4px; font-size: 1rem; line-height: 1.35; }
         .lbl-fig figcaption b.k { display: block; color: #016836; font-size: 1rem; }
         .lbl-nav { display: flex; flex-wrap: wrap; gap: 6px; }
-        #lbl-listen[hidden] { display: none !important; }
+        #lbl-listen[hidden], #fd-mem-left[hidden], #fd-mem-next[hidden] { display: none !important; }
         .lbl-nav .fd-btn { margin: 0 !important; min-height: 44px; width: auto !important; padding: 0 16px; font-size: 1rem; }
         .fd-lpd { margin: 6px 0; padding: 8px 10px; background: #f3f2ee; border-radius: 6px; }
         .fd-lpd-name { margin: 0 0 6px; font-size: 1rem; line-height: 1.35; }
@@ -1072,6 +1072,7 @@ Choose examples that are intuitive size references for general audiences (e.g., 
                         <p class="fd-recall fd-store"><span><b>Storage lens:</b> which lens must be in place when you store the microscope?</span> <span><input type="number" class="fd-input" id="fd-mem-store" data-recall aria-label="Storage lens: magnification"> x</span></p>
                         <div id="fd-feedback-mem" class="fd-feedback-box" aria-live="polite"></div>
                         <button class="fd-btn" onclick="fdCheckMemorization()">Check from memory</button>
+                        <button type="button" class="fd-btn" id="fd-mem-next" hidden>Next: Step 4, Estimate</button>
                         <button type="button" class="fd-btn fd-btn-secondary" id="fd-mem-show">Show the answers again</button>
                     </div>
                 </div>
@@ -1161,7 +1162,11 @@ Choose examples that are intuitive size references for general audiences (e.g., 
                         </p>
                     </div>
                 </div>
-                <button id="fd-btn-to-est" class="fd-btn" style="display: none; margin-top: 2rem; width: 100%;">Next: Step 4, Estimate</button>
+                <div id="fd-mem-left" class="fd-note" style="margin: 10px 0 0;" aria-live="polite">
+                    <strong id="fd-mem-left-say">One thing left before Step 4:</strong> type the Big Three from memory.
+                    <button type="button" class="fd-btn" id="fd-mem-go">Go to the memory check ↑</button>
+                </div>
+                <button id="fd-btn-to-est" class="fd-btn" style="display: none; margin-top: 10px; width: 100%;">Next: Step 4, Estimate</button>
             </div>
 
             <section id="fd-step-estimate" class="fd-card" style="display: none;" aria-label="Estimate specimen size">
@@ -1635,7 +1640,7 @@ Choose examples that are intuitive size references for general audiences (e.g., 
             fdSay('fd-feedback-mem', 'success', '✓ All from memory. Set an alarm for 24 hours from now and say them out loud again.');
             validationState.memorizationCorrect = true;
             document.getElementById('fd-btn-to-est').style.display = 'inline-block';
-            window.fdReached = Math.max(window.fdReached || 0, 7); if (window.fdBarUpdate) fdBarUpdate();   // Step 4 lights up in the top row
+            window.fdReached = Math.max(window.fdReached || 0, 7); if (window.fdBarUpdate) fdBarUpdate(); if (window.fdStep3End) fdStep3End();   // Step 4 lights up in the top row
         }
 
         // One more recall at the end of Step 4. It does not block the Complete button.
@@ -1909,11 +1914,26 @@ Choose examples that are intuitive size references for general audiences (e.g., 
             return ['error', 'Not yet. The abbreviations are for permanent slides. Is a wet mount permanent or temporary?'];
         }
     };
+    // The end of Step 3 never stops without a word: the memory check still open -> a button that goes there; all done -> Next: Step 4
+    function allRight() { return [1, 2, 3, 4].every(function (n) { var t = document.querySelector('[data-cu="' + n + '"]').value.trim().toLowerCase(); return t && rules[n](t)[0] === 'success'; }); }
+    window.fdStep3End = function () {
+        var mem = validationState.memorizationCorrect, all = allRight();
+        document.getElementById('fd-mem-left').hidden = mem;
+        document.getElementById('fd-mem-left-say').textContent = all ? '✓ All 4 questions are right. One thing left before Step 4:' : 'Before Step 4:';
+        document.getElementById('fd-mem-next').hidden = !(mem && all);
+    };
+    document.getElementById('fd-mem-next').addEventListener('click', function () { document.getElementById('fd-btn-to-est').click(); });
+    document.getElementById('fd-mem-go').addEventListener('click', function () {
+        var c = document.getElementById('fd-big3'), n = document.querySelector('.bios-nav'), p = document.querySelector('.fd-progress');
+        window.scrollTo({ top: c.getBoundingClientRect().top + window.scrollY - (n ? n.offsetHeight : 0) - (p ? p.offsetHeight : 0) - 10, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        document.getElementById('fd-mem-hide').focus({ preventScroll: true });
+    });
+    document.addEventListener('DOMContentLoaded', function () { setTimeout(window.fdStep3End, 0); });
     document.querySelectorAll('[data-cu-check]').forEach(function (b) {
         var n = b.dataset.cuCheck, box = document.querySelector('[data-cu="' + n + '"]');
         b.addEventListener('click', function () {
             var t = box.value.trim().toLowerCase(), r = t ? rules[n](t) : ['error', 'Type your answer first.'];
-            fdSay('fd-cu-' + n, r[0], r[1]);
+            fdSay('fd-cu-' + n, r[0], r[1]); fdStep3End();
         });
         box.addEventListener('input', function () { box.style.height = 'auto'; box.style.height = Math.max(44, box.scrollHeight + 2) + 'px'; fdSay('fd-cu-' + n, '', ''); });
     });
