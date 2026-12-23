@@ -81,6 +81,7 @@
     'lab3.sunflower.v1': 'Sunflower Stem',
     'lab3.pear.v1': 'Pear Tissue',
     'lab3.postlab.v1': 'Lab 3 Post-Lab',
+    'lab3.questions.v1': 'Lab 3 Questions',
     'proteins_ch4_goals_tracker': 'Lab 4 checkmarks',
     'lipids_ch5_goals_tracker': 'Lab 5 checkmarks',
     'lab5.stepsDone': 'Lab 5 step checkmarks',
