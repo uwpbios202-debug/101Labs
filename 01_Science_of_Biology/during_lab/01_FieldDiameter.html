@@ -1490,6 +1490,7 @@ Choose examples that are intuitive size references for general audiences (e.g., 
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             });
 
+            [4, 10, 40].forEach(l => document.getElementById('fd-tm-' + l).addEventListener('input', () => { fdSay('fd-feedback-tm-' + l, '', ''); updateCompleteButton(); updateValidationSummary(); }));
             ['input', 'change'].forEach(ev => document.getElementById('fd-part-5').addEventListener(ev, updateValidationSummary));
             fdPart(1);
             document.getElementById('fd-mem-hide').addEventListener('click', () => { fdMemHide(true); document.getElementById('fd-lens-4').focus(); });
@@ -1776,7 +1777,7 @@ Choose examples that are intuitive size references for general audiences (e.g., 
             updateCompleteButton();
             fdPart(d.part || (document.getElementById('fd-count').value ? 3 : 1));
             const done = document.getElementById('fd-btn-complete');
-            if (d.done && !done.disabled) handleComplete.call(done);
+            if (d.done && validationState.hydraLengthCalculated) handleComplete.call(done);
         }
 
         // Step 4 shows one of its 5 parts at a time; every part is always open
@@ -1787,6 +1788,8 @@ Choose examples that are intuitive size references for general audiences (e.g., 
             updateValidationSummary();
             if (move && window.fdGo) fdGo(7);
         }
+        // Total magnification is required (Stephen 12/23): the manual has a blank for each lens
+        function fdTotalsOk() { return [4, 10, 40].every(l => fdNum('fd-tm-' + l) === l * 10); }
         function fdCheckTotal(lens) {
             const v = fdNum('fd-tm-' + lens), fb = 'fd-feedback-tm-' + lens;
             if (isNaN(v)) return fdSay(fb, 'error', 'Type your total magnification first.');
@@ -1802,7 +1805,7 @@ Choose examples that are intuitive size references for general audiences (e.g., 
             const need = [
                 [v.step0Complete, 'Step 0: check every box', 0], [v.lpdRecorded, 'Step 1C: record your LPD', 3],
                 [v.formula10xCorrect, 'Step 2: check the formula', 5], [v.math10xCorrect, 'Step 2: calculate the 10X field', 5], [v.math40xCorrect, 'Step 2: calculate the 40X field', 5],
-                [v.memorizationCorrect, 'Step 3: type the Big Three from memory', 6], [v.hydraLengthCalculated, 'Estimate: check your Hydra length', 7, 3]
+                [v.memorizationCorrect, 'Step 3: type the Big Three from memory', 6], [fdTotalsOk(), 'Find it: total magnification with the 4X, 10X and 40X lens', 7, 2], [v.hydraLengthCalculated, 'Estimate: check your Hydra length', 7, 3]
             ].filter(x => !x[0]);
             document.getElementById('validation-title').textContent = need.length ? 'Before you can finish:' : window.fdDone ? '✓ Assignment complete.' : '✓ Everything needed is done. Tap Complete Assignment.';
             list.replaceChildren(...need.map(x => {
@@ -1813,7 +1816,6 @@ Choose examples that are intuitive size references for general audiences (e.g., 
                 li.append(b); return li;
             }));
             const el = id => document.getElementById(id), extra = [];
-            if ([4, 10, 40].some(l => fdNum('fd-tm-' + l) !== l * 10)) extra.push('total magnifications');
             if (document.querySelectorAll('canvas[data-drawn="1"]').length < 2) extra.push('sketches');
             if (!el('fd-ref-slide').checked) extra.push('slide back in its tray');
             if ([1, 2, 3].some(n => !el('fd-ref-' + n).value.trim())) extra.push('reflection');
@@ -1827,7 +1829,7 @@ Choose examples that are intuitive size references for general audiences (e.g., 
             if (!completeBtn) return;
 
             // A Hydra over 2 mm gets a warning but can still be turned in
-            const allValid = Object.entries(validationState).every(([k, v]) => k === 'hydraLengthValid' || v === true);
+            const allValid = Object.entries(validationState).every(([k, v]) => k === 'hydraLengthValid' || v === true) && fdTotalsOk();
             completeBtn.disabled = !allValid;
             window.fdDone = false;
             fdSay('fd-feedback-complete', '', '');
