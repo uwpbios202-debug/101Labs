@@ -141,6 +141,9 @@ function after(s, api) {
     t.oninput = function () { var id = t.getAttribute('data-v'); S.v[id] = t.value; if (C.changed) C.changed(id, S); A.save(); };
     if (t.tagName === 'INPUT') t.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); var g = stage.querySelector('[data-num],[data-text]'); if (g) g.click(); } };
   });
+  // printing one step is no record of the lab: the button opens the sheet with every answer
+  var prt = el('prt');
+  if (prt && C.key !== 'lab5.dialysis.v1' && C.key !== 'lab5.comparison.v1') { prt.textContent = 'See or print My Lab 5 Sheet'; prt.onclick = function () { location.href = '/101Labs/05_Lipids/postlab/sheet.html'; }; }
   var over = el('startOver'), armed = 0;
   if (over) over.onclick = function () {
     if (!armed) { over.textContent = 'Tap again to erase this page'; armed = setTimeout(function () { armed = 0; over.textContent = 'Start this page over'; }, 5000); return; }
