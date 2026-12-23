@@ -5,6 +5,7 @@
  *   act    quotes[], more, btn              one thing to do with your hands (make:true = the molecule is built with it, view by view, as in Lab 3)
  *   timer  quotes[], btn, set(S)            the same, and it starts the lipase clock (it shows on every Lab 4 In-Lab page)
  *   find   ok:'amino', ask, hint, quote     tap that group on the 3D molecule
+ *   read   parts[[group,word],..], end, quote   tap the groups in order, left to right; the words build up the name
  *   text   label, ph, hints[], key(html), line   write; key = compare with it; line = one-line box
  *   ask    q, opts, hints[], why            any choice is saved: the manual does not print the answer (why:false = a guess or what you saw)
  *          with a, x: checked; most:true = a lab result: "Most groups find…", any answer is kept
@@ -31,10 +32,12 @@ function stepDone(st) {
   return st.full ? st.full(S) : false;
 }
 function idsOf(it) { return it.rows.reduce(function (a, r) { return a.concat(r[1]); }, []); }
+function readAt(it) { return Math.min(it.parts.length, +S.v[it.id] || 0); }
 function brief(it) {
   if (it.type === 'text' || it.type === 'cmp') return val(it.id) || '(left blank)';
   if (it.type === 'num') return val(it.id) + ' ' + it.unit;
   if (it.type === 'pick' || it.type === 'ask') return it.opts[+S.v[it.id]] || '';
+  if (it.type === 'read') return it.parts.map(function (p) { return p[1]; }).join(' – ');
   if (it.type === 'draw') return it.list.filter(function (k) { return S.ticks[k[0]]; }).length + ' of ' + it.list.length + ' labels';
   if (it.type === 'grid') return it.boxes.filter(function (b) { return val(b[0]).trim(); }).length + ' of ' + it.boxes.length + ' written';
   if (it.type === 'row') return idsOf(it).map(val).filter(Boolean).join(', ') || '(left blank)';
@@ -54,6 +57,11 @@ function open(it) {
     h += '<p>' + it.ask + '</p>';
     if (f === 'yes' || (S.done[it.id] && f !== 'no')) h += '<p class="msg ok">' + (S.v[it.id] === 'shown' ? 'There it is, glowing.' : 'Yes. That is it.') + '</p>' + (it.quote ? quote(it.quote) : '') + go();
     else h += (f === 'no' ? '<p class="msg bad" role="alert">That is ' + esc(said[it.id]) + '. ' + esc(it.hint) + '</p>' : '<p class="msg">' + esc(it.hint) + '</p>') + '<div class="row"><button type="button" data-showme>Show me</button></div>';
+  } else if (it.type === 'read') {
+    var n = readAt(it), all = n >= it.parts.length;
+    h += '<p>' + it.ask + '</p><p class="reads" aria-live="polite">' + it.parts.map(function (p, i) { return '<span class="' + (i < n ? 'in' : i === n ? 'due' : '') + '">' + (i < n ? esc(p[1]) : i + 1) + '</span>'; }).join('<b aria-hidden="true">–</b>') + '</p>';
+    if (all) h += '<p class="msg ok">' + it.end + '</p>' + (it.quote ? quote(it.quote) : '') + go();
+    else h += '<p class="msg' + (f === 'no' ? ' bad" role="alert">That is ' + esc(said[it.id]) + '. ' : '">') + 'Now tap the <b>' + esc(it.parts[n][1]) + '</b>. ' + esc(it.parts[n][2]) + '</p><div class="row"><button type="button" data-showread>Show me</button></div>';
   } else if (it.type === 'text') {
     var keyed = it.key && f === 'key';
     if (it.quote) h += quote(it.quote);
@@ -128,21 +136,23 @@ function molecule(st) {
   slot.appendChild(m.el);
   var rest = st.view !== undefined ? st.view : m.views.rest || 0, v = it && it.view !== undefined ? it.view : last ? last.view : rest, here = S.step + '|' + (it ? it.id : '');
   if (molAt !== here || m.cur() < 0) { if (m.cur() !== v) m.show(v, m.cur() < 0); molAt = here; }   // a hint or a wrong tap leaves the view alone
-  var aim = it && it.type === 'find' && !(flash[it.id] === 'yes' || S.done[it.id]);
+  var rd = it && it.type === 'read' ? readAt(it) : -1, want = rd < 0 ? it && it.ok : rd < it.parts.length ? it.parts[rd][0] : '', lit = rd < 0 ? '' : it.parts.slice(0, rd).map(function (p) { return p[0]; }).join(' ');
+  var aim = rd >= 0 ? !!want : it && it.type === 'find' && !(flash[it.id] === 'yes' || S.done[it.id]);
   function paint() {   // which view, what it says, what glows
     var i = m.cur(), n = m.views.length, say = (m.views.says || st.views || [])[i] || '', a = el('molPrev'), b = el('molNext');
-    m.light(aim ? '' : it && it.type === 'find' ? it.ok : it && it.hi || (it && it.make ? m.views[i].fresh : '') || '');
+    m.light(rd >= 0 ? lit : aim ? '' : it && it.type === 'find' ? it.ok : it && it.hi || (it && it.make ? m.views[i].fresh : '') || '');
     m.el.firstChild.setAttribute('aria-label', '3D model: ' + (st.molTitle || '') + ' ' + say + '. Drag to turn it.');
     if (!a) return;
     el('molSay').innerHTML = '<b>View ' + (i + 1) + ' of ' + n + '</b>' + (say ? '<br>' + esc(say) : ''); a.disabled = i === 0; b.disabled = i === n - 1;
   }
   if (el('molPrev')) { el('molPrev').onclick = function () { m.show(m.cur() - 1); paint(); }; el('molNext').onclick = function () { m.show(m.cur() + 1); paint(); }; }
   paint();
-  m.still(!!aim);
-  m.find(aim ? it.ok : null, aim ? function (yes, name) {
+  m.still(!!aim || rd >= 0);
+  m.find(aim ? want : null, aim ? function (yes, name) {
+    if (rd >= 0) { if (yes) { S.v[it.id] = rd + 1; delete flash[it.id]; } else { flash[it.id] = 'no'; said[it.id] = name; } wantFocus = true; A.save(); redraw(); return; }
     if (yes) { flash[it.id] = 'yes'; S.v[it.id] = 'found'; } else { flash[it.id] = 'no'; said[it.id] = name; }
     wantFocus = true; A.save(); redraw();
-  } : null);
+  } : null, rd >= 0);
   window.__mol = m;   // for the tests
 }
 function finish(id) { S.done[id] = 1; if (S.at === id) S.at = ''; delete flash[id]; wantFocus = true; A.save(); redraw(); }
@@ -222,6 +232,7 @@ function after(s, api) {
   if (it.type === 'draw') drawOn(it.id, stage.querySelector('.sk-pad'));
   on('[data-ok4]', function () { if (it.set) it.set(S); finish(it.id); });
   on('[data-showme]', function () { S.v[it.id] = 'shown'; flash[it.id] = 'yes'; wantFocus = true; A.save(); redraw(); });
+  on('[data-showread]', function () { S.v[it.id] = readAt(it) + 1; delete flash[it.id]; wantFocus = true; A.save(); redraw(); });
   on('[data-text]', function () {
     if (!val(it.id).trim() && flash[it.id] !== 'blank') { flash[it.id] = 'blank'; redraw(); return; }
     if (it.key) { flash[it.id] = 'key'; redraw(); return; }

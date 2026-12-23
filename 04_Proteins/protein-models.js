@@ -150,7 +150,7 @@ function start(name) {
   var wide = name === 'polypeptide' || name === 'dipeptide' || name === 'fold' || name === 'denature' || name === 'hemoglobin';
   function has(id, g) { return (views[cur].groups[g] || []).indexOf(id) > -1; }
   function nameOf(id) { var k = ['water', 'iron', 'heme', 'oxygen', 'amino', 'carboxyl', 'alphaH', 'alpha', 'r', 'subunit', 'bead'].filter(function (g) { return has(id, g); })[0]; return WORD[k] || 'something else'; }
-  api = { el: el, views: views, cur: function () { return cur; }, show: show, light: light, find: function (g, cb) { waiting = g ? { g: g, cb: cb } : null; turnTo = !!g; box.classList.toggle('aim', !!g); }, still: function (x) { held = x; }, ok: true };
+  api = { el: el, views: views, cur: function () { return cur; }, show: show, light: light, find: function (g, cb, front) { waiting = g ? { g: g, cb: cb, front: front } : null; turnTo = !!g; box.classList.toggle('aim', !!g); }, still: function (x) { held = x; }, ok: true };
   var scene, cam, ren, all, bonds, tube, glow;
   try {
     scene = new THREE.Scene(); scene.background = new THREE.Color(0xf4f2ee); cam = new THREE.PerspectiveCamera(36, 1.4, .1, 300);
@@ -181,7 +181,7 @@ function start(name) {
     if (first || jump || calm) Object.keys(to).forEach(function (id) { atoms[id].position.copy(to[id]); from[id] = to[id].clone(); });
     far = [first || jump ? zoom(i) : far[1], zoom(i)]; t0 = performance.now(); moving = true; light('');
   }
-  function light(g) { stale = true; Object.keys(atoms).forEach(function (id) { atoms[id].userData.glow.visible = !!g && has(id, g); }); }
+  function light(g) { stale = true; Object.keys(atoms).forEach(function (id) { atoms[id].userData.glow.visible = !!g && g.split(' ').some(function (x) { return has(id, x); }); }); }
   function stick() {
     while (bonds.children.length) { var c = bonds.children.pop(); c.geometry.dispose(); }
     views[cur].bonds.forEach(function (b) {
@@ -201,7 +201,7 @@ function start(name) {
     var k = Math.min(1, (now - t0) / D), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
     if (moving) { Object.keys(to).forEach(function (id) { atoms[id].position.lerpVectors(from[id], to[id], e); }); stick(); if (k >= 1) moving = false; }
     cam.position.set(0, 0, far[0] + (far[1] - far[0]) * e);
-    if (turnTo && !moving) { turnTo = false; face(waiting.g); }
+    if (turnTo && !moving) { turnTo = false; face(waiting.g, waiting.front); }
     if (auto && !held && !drag) { swing += .011; all.rotation.y += wide ? .0035 * Math.cos(swing) : .005; }
     ren.render(scene, cam);
   }
@@ -224,11 +224,11 @@ function start(name) {
   }
   function where(id, rim) { var r = cv.getBoundingClientRect(), q = atoms[id].getWorldPosition(new THREE.Vector3()); if (rim) q.x += atoms[id].geometry.parameters.radius; q.project(cam); return [r.left + (q.x + 1) / 2 * r.width, r.top + (1 - q.y) / 2 * r.height]; }
   // before a student has to tap a group: turn the molecule until some of that group is in plain sight
-  function face(g) {
+  function face(g, front) {   // front = keep the amino group on the left
     var want = Object.keys(atoms).filter(function (id) { return has(id, g); }), y0 = all.rotation.y, best = null, most = 0;
     function open(id) { var q = where(id), e = where(id, 1), r = Math.hypot(e[0] - q[0], e[1] - q[1]) * .6; return [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]].filter(function (d) { return pick(q[0] + d[0], q[1] + d[1]) === id; }).length; }
     cam.updateMatrixWorld();
-    [[0, y0], [0, 0], [0, .5], [0, -.5], [.5, .3], [-.5, .3], [.5, -.4], [0, 1.1], [0, -1.1], [.9, 0], [-.9, 0], [0, 3.1]].some(function (a) {
+    [[0, y0], [0, 0], [0, .5], [0, -.5], [.5, .3], [-.5, .3], [.5, -.4], [0, 1.1], [0, -1.1], [.9, 0], [-.9, 0], [0, 3.1]].filter(function (a) { return !front || Math.abs(a[1]) <= .5; }).some(function (a) {
       all.rotation.set(a[0], a[1], 0); all.updateMatrixWorld(true); var n = Math.max.apply(null, want.map(open)); if (n > most) { most = n; best = a; } return n === 5;
     });
     if (best) all.rotation.set(best[0], best[1], 0);
