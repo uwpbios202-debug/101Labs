@@ -539,6 +539,24 @@
     box.setAttribute('data-html', html); box.innerHTML = html; box.classList.remove('open');
     fitRow();
   }
+  // The "All steps" list of a lab page closes when you tap anywhere else, or press Esc (Stephen 12/22)
+  var STEPS_OPEN = '#stepsMenu[open], details.hs-menu[open]';
+  document.addEventListener('pointerdown', function (e) {
+    document.querySelectorAll(STEPS_OPEN).forEach(function (d) { if (!d.contains(e.target)) d.open = false; });
+  }, true);
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    document.querySelectorAll(STEPS_OPEN).forEach(function (d) { d.open = false; d.querySelector('summary').focus(); });
+  });
+  // On a phone the button can sit on the left: move the open list so it stays on the screen
+  document.addEventListener('toggle', function (e) {
+    var d = e.target; if (!d.open || !d.matches || !d.matches(STEPS_OPEN)) return;
+    var list = d.querySelector('div'); if (!list) return;
+    list.style.right = '';
+    var r = list.getBoundingClientRect(), max = document.documentElement.clientWidth - 8;
+    if (r.left < 8) list.style.right = (r.left - 8) + 'px';
+    else if (r.right > max) list.style.right = (r.right - max) + 'px';
+  }, true);
   document.addEventListener('click', function (e) {
     var box = document.querySelector('nav.bios-nav .bios-acct'), me = box && box.querySelector('.bios-me');
     if (!me) return;
