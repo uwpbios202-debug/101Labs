@@ -28,8 +28,12 @@
 'use strict';
 var I = Mastery.I, quote = Mastery.quote, M = M5;
 function card(t, qs) { return '<section class="card"><h2>' + t + '</h2>' + qs.map(quote).join('') + '</section>'; }
+// Stephen's photo of the two eggs. It shows after the guess is saved, because the first question is "Guess before you look".
+function eggs(b) {
+  return '<section class="card"><h2>' + (b.S().done.g ? 'The two eggs</h2><img src="images/egg-membrane.jpg" width="616" height="434" style="display:block;width:100%;max-width:616px;height:auto;max-height:46vh;object-fit:contain;object-position:left;border-radius:8px;margin-bottom:8px" alt="Two raw eggs, each with some shell removed at one end. The left egg sits on brown paper in a dish. Its label says Raw egg with shell removed but membrane intact. The right egg is in a beaker of water. Its label says Raw egg with membrane intact placed in distilled water for 4 hours.">' : 'Example A</h2>') + [M.eggA, M.eggshell, M.eggin].map(quote).join('') + '</section>';
+}
 Bench5.init({ key: 'lab5.egg.v1', next: '02_simple_diffusion_demo.html', look: { label: 'How is this egg like Cell 1 or Cell 2?', ph: 'It is like Cell … because…' }, steps: [
- { name: 'Look at the eggs', side: card('Example A', [M.eggA, M.eggshell, M.eggin]), doneMsg: 'Saved on <a href="../postlab/sheet.html">My Lab 5 Sheet</a> (lab manual p. 5-9).', seq: [
+ { name: 'Look at the eggs', side: eggs, doneMsg: 'Saved on <a href="../postlab/sheet.html">My Lab 5 Sheet</a> (lab manual p. 5-9).', seq: [
   { id: 'g', type: 'ask', why: false, lead: 'Guess before you look', q: 'After hours in distilled water, the egg’s membrane will have…', opts: ['expanded', 'shrunk away from the shell', 'stayed the same'] },
   { id: 'o1', type: 'text', lead: 'The egg that was NOT in water', label: 'Describe its appearance. Note the location of the plasma membrane with regard to the outer shell.', ph: 'The membrane is…' },
   { id: 'o2', type: 'text', lead: 'The egg in distilled water', label: 'Describe its appearance after an extended period of time.', ph: 'The membrane is…' },
