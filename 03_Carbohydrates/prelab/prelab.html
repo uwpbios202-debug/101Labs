@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Starting Point</title>
+    <script src="/101Labs/shared/bios101-sync.js" data-work="lab3.prelab.v1"></script>
     <style>
         /* Pre-Lab: purple like its navbar; full width, one slim title row, the step tabs are on the navbar */
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -115,6 +116,7 @@
                     <div class="familiarity-level" id="familiarityLevel"></div>
                 </div>
                 <button class="btn btn-continue" onclick="moveToLook()">Continue to Visual Learning →</button>
+                <button class="btn" onclick="answerAgain()" style="background: #333; color: #fff;">Answer again</button>
             </div>
         </div>
         
@@ -292,9 +294,14 @@
             "Are you familiar with phloem and xylem?"
         ];
         
-        let currentQuestion = 0;
-        let yesCount = 0;
-        let selectedTerms = [];
+        // Saved on the device and (signed in) to the account: q = questions answered, yes, terms, notes (one per sentence), i = sentence, sum = summary, place = word -> box
+        const KEY = 'lab3.prelab.v1';
+        let work = {};
+        try { work = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { work = {}; }
+        function keep(part) { Object.assign(work, part); try { localStorage.setItem(KEY, JSON.stringify(work)); } catch (e) { /* private window */ } }
+        let currentQuestion = Math.min(work.q || 0, questions.length);
+        let yesCount = work.yes || 0;
+        let selectedTerms = work.terms || [];
         let audioContext = null;
         let isPlaying = false;
         
@@ -302,7 +309,7 @@
         let sentences = [];
         let currentSentenceIndex = 0;
         let readingPhase = 'start'; // start, reading, recalling, verifying
-        let recallNotes = [];
+        let recallNotes = work.notes || [];
         
         // Organization variables
         const organizationData = {
@@ -456,6 +463,14 @@
         function answer(isYes) {
             if (isYes) yesCount++;
             currentQuestion++;
+            keep({ q: currentQuestion, yes: yesCount });
+            displayQuestion();
+        }
+
+        function answerAgain() {
+            currentQuestion = 0; yesCount = 0; keep({ q: 0, yes: 0 });
+            document.getElementById('questionContainer').style.display = '';
+            document.getElementById('resultsSection').style.display = 'none';
             displayQuestion();
         }
         
@@ -493,14 +508,26 @@
         function initDeepReading() {
             // Split paragraph into sentences
             sentences = readingText.match(/[^.!?]+[.!?]+/g).map(s => s.trim());
-            currentSentenceIndex = 0;
+            currentSentenceIndex = Math.min(work.i || 0, sentences.length);
             readingPhase = 'start';
+            const summary = document.getElementById('finalSummary');
+            summary.value = work.sum || '';
+            summary.oninput = () => keep({ sum: summary.value });
+            if (currentSentenceIndex >= sentences.length) return showFinalSummary();
+            if (currentSentenceIndex) return updateCheerleader(`Welcome back! You are on sentence ${currentSentenceIndex + 1} of ${sentences.length}.`,
+                '<button class="btn btn-yes" onclick="startSentenceCycle()">Keep going</button> <button class="btn" onclick="readAgain()" style="background: #333; color: #fff;">Start over</button>');
             
             // Show begin button
             updateCheerleader("Let's get started! Click 'Begin' when you're ready to dive deep into understanding carbohydrates!", 
                 '<button class="btn btn-yes" onclick="startSentenceCycle()">Begin Deep Reading</button>');
         }
         
+        function readAgain() {
+            keep({ i: 0 });
+            document.getElementById('finalSummarySection').style.display = 'none';
+            initDeepReading();
+        }
+
         function updateCheerleader(message, buttons = '') {
             document.getElementById('cheerleaderText').innerHTML = message;
             document.getElementById('cheerleaderButtons').innerHTML = buttons;
@@ -543,6 +570,7 @@
                     <button class="btn btn-yes" onclick="moveToVerify()">Submit My Learning</button>
                 </div>
             `;
+            document.getElementById('recallInput').value = recallNotes[currentSentenceIndex] || '';
         }
         
         function moveToVerify() {
@@ -552,7 +580,8 @@
                 return;
             }
             
-            recallNotes.push(recall);
+            recallNotes[currentSentenceIndex] = recall;
+            keep({ notes: recallNotes });
             readingPhase = 'verifying';
             
             // Generate comprehension question based on sentence
@@ -605,11 +634,6 @@
                     correctIndex: 2
                 },
                 {
-                    question: "What is the function of cellulose in plants?",
-                    options: ["Energy storage", "Forms cell walls for structure", "Transport sugar", "Make DNA"],
-                    correctIndex: 1
-                },
-                {
                     question: "Where is starch stored in plant cells?",
                     options: ["Cell walls", "Amyloplasts", "Nucleus", "Phloem"],
                     correctIndex: 1
@@ -618,11 +642,6 @@
                     question: "What do parenchyma cells do?",
                     options: ["Provide rigid support", "Store starch", "Transport water", "Make cellulose"],
                     correctIndex: 1
-                },
-                {
-                    question: "What makes sclerenchyma cells rigid?",
-                    options: ["Starch", "Water", "Thick lignified walls", "Sugar"],
-                    correctIndex: 2
                 },
                 {
                     question: "What does phloem transport?",
@@ -669,6 +688,7 @@
         
         function nextSentence() {
             currentSentenceIndex++;
+            keep({ i: currentSentenceIndex });
             document.getElementById('interactionArea').innerHTML = '';
             startSentenceCycle();
         }
@@ -679,12 +699,13 @@
             
             updateCheerleader(
                 `🌟 Wow! You made it through ALL the sentences! You've been doing amazing work. Now for the ultimate challenge - can you summarize the ENTIRE paragraph without looking back? This shows you really understand the big picture!`,
-                ''
+                '<button class="btn" onclick="readAgain()" style="background: #333; color: #fff;">Read the sentences again</button>'
             );
             
             document.getElementById('finalSummarySection').style.display = 'block';
         }
         
+        let placeWatch = null;
         function initOrganization() {
             // Create shuffled term bank
             const allTerms = Object.values(organizationData).flat();
@@ -708,6 +729,21 @@
             
             // Add drag and drop event listeners
             setupDragAndDrop();
+
+            // put the words back where they were, then save every move
+            const organize = document.getElementById('organize');
+            organize.querySelectorAll('.draggable-term').forEach(el => {
+                const box = work.place && work.place[el.dataset.term] && organize.querySelector(`.drop-zone-content[data-level="${work.place[el.dataset.term]}"]`);
+                if (box) box.appendChild(el);
+            });
+            if (!placeWatch) {
+                placeWatch = new MutationObserver(() => {
+                    const place = {};
+                    organize.querySelectorAll('.drop-zone-content .draggable-term').forEach(el => { place[el.dataset.term] = el.closest('.drop-zone-content').dataset.level; });
+                    if (JSON.stringify(place) !== JSON.stringify(work.place || {})) keep({ place: place });
+                });
+                ['termBank', 'dropZones'].forEach(id => placeWatch.observe(document.getElementById(id), { childList: true, subtree: true }));
+            }
         }
         
         function setupDragAndDrop() {
@@ -800,6 +836,7 @@
         function resetOrganization() {
             document.getElementById('organizationFeedback').innerHTML = '';
             document.getElementById('completeSection').style.display = 'none';
+            keep({ place: {} });
             initOrganization();
         }
         
@@ -808,9 +845,10 @@
             bioTerms.forEach(term => {
                 const regex = new RegExp(`\\b${term}\\b`, 'gi');
                 highlightedText = highlightedText.replace(regex, 
-                    `<span class="bio-term" onclick="toggleTerm('${term}')">${term}</span>`);
+                    `<span class="bio-term" onclick="toggleTerm('${term}')">$&</span>`);
             });
             document.getElementById('readingContent').innerHTML = highlightedText;
+            document.querySelectorAll('.bio-term').forEach(el => el.classList.toggle('selected', selectedTerms.includes(el.textContent.toLowerCase())));
         }
         
         function toggleTerm(term) {
@@ -827,6 +865,7 @@
             } else {
                 selectedTerms.push(term);
             }
+            keep({ terms: selectedTerms });
             updateSelectedTerms();
         }
         

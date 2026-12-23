@@ -337,7 +337,7 @@
           var mark = function () {
             var on = here1.filter(function (a) { return a.hash === location.hash; })[0] || here1[0];
             here1.forEach(function (a) { a.classList.toggle('now', a === on); if (a === on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-            if (stepsPanel) { stepsPanel.set(here1.indexOf(on)); var open = nav3.querySelector('#biosPanel'); if (open) open.classList.remove('open'); }   // the phone's step button
+            if (stepsPanel) { stepsPanel.set([].indexOf.call(sub.children, on)); var open = nav3.querySelector('#biosPanel'); if (open) open.classList.remove('open'); }   // the phone's step button
             if (sub.scrollWidth > sub.clientWidth) sub.scrollLeft += on.getBoundingClientRect().left - sub.getBoundingClientRect().left - sub.clientWidth / 3;
           };
           window.addEventListener('hashchange', mark); setTimeout(mark, 0);

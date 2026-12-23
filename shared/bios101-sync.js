@@ -72,6 +72,7 @@
     'lab2.amoeba.v1': 'Amoeba',
     'carbs_lab_tracker_v2': 'Lab 3 checkmarks',
     'lab3.water.v1': 'Water',
+    'lab3.prelab.v1': 'Lab 3 Pre-Lab',
     'lab3.glucose.v1': 'Glucose',
     'lab3.fructose.v1': 'Fructose',
     'lab3.sucrose.v1': 'Sucrose',
