@@ -214,7 +214,7 @@ function init(cfg) {
       S = s; A = A || { STEPS: cfg.steps };
       if (S.prac) return '';
       return (st.seq ? seqCard(st) : '') + (st.items ? '' : sideOn(st) ? sideOf(st) : '') +
-        (st.back ? review() + (st.end || '') + '<div class="row"><button type="button" id="startOver">Start this page over</button></div></section>' : '') + (own ? own(s) : '');
+        (st.back && !cfg.fixList ? review() + (st.end || '') + '<div class="row"><button type="button" id="startOver">Start this page over</button></div></section>' : '') + (own ? own(s) : '');
     };
     // a side card next to questions: mastery.js draws the question after custom, so it is placed by after()
   });

@@ -56,7 +56,7 @@ function pracOk(p){
  p.at=Math.min(p.q.length,Math.max(0,+p.at|0));
  return p.q.every(function(q){var x=Array.isArray(q)&&byId(q[0]);return !!x&&fits(q[1],x)&&(!x.follow||fits(q[2],x.follow));});}
 function pracClear(){S.prac=null;for(var k in S.ans)if(k.indexOf('P:')===0)delete S.ans[k];}
-function pracStart(xs){pracClear();S.prac={at:0,q:shuffle(xs).map(function(x){return [x.id,order(x),x.follow?order(x.follow):0];})};save();render();window.scrollTo(0,0);}
+function pracStart(xs,fix){pracClear();S.prac={at:0,q:shuffle(xs).map(function(x){return [x.id,order(x),x.follow?order(x.follow):0];})};if(fix)S.prac.fix=1;save();render();window.scrollTo(0,0);}
 function pracItem(q){
  function mixed(x,m){var c={};for(var k in x)c[k]=x[k];c.id='P:'+x.id;c.opts=m.map(function(i){return x.opts[i];});if(x.sw)c.sw=m.map(function(i){return x.sw[i];});c.a=m.indexOf(x.a);return c;}
  var x=byId(q[0]),c=mixed(x,q[1]);if(x.follow)c.follow=mixed(x.follow,q[2]);return c;}
@@ -119,6 +119,17 @@ function ladderCard(st){var h='';
   if(n<L.hints.length)h+='<div class="row"><button type="button" data-hint="'+L.k+'">'+(n?'Another hint':'Give me a hint')+'</button></div>';
   h+=ta(L.k,L.box,'');h+='</section>';});
  return h;}
+// cfg.fixList (Lab 5 Dialysis, Stephen 12/22): one card. Each missed question is a row with its topic and its own button; it turns green when fixed. Then the writing box opens.
+function topicOf(x){var t='';STEPS.forEach(function(s){if((s.items||[]).indexOf(x)>-1)t=s.topic||s.name;});return x.topic||t;}
+function fixCard(){
+ var xs=answered(),lk=cfg.look,rows=xs.filter(function(x){return !firsts(x,'')||lastOf(x).m;}),left=rows.filter(function(x){return lastOf(x).m;}).length,right=xs.filter(function(x){return firsts(x,'');}).length,h='<section class="card" id="fix">';
+ if(!xs.length)return h+'<h2>Nothing to look back at yet</h2><p>Answer the questions first. Then this page shows what to fix.</p></section>';
+ h+='<h2>'+right+' of '+xs.length+' right on the first try. '+(left?left+' to fix.':rows.length?'All fixed.':'Nothing to fix.')+'</h2>';
+ if(rows.length)h+='<ul class="fixes">'+rows.map(function(x){var m=lastOf(x).m;
+  return '<li class="'+(m?'':'ok')+'"><span><b>'+esc(topicOf(x))+':</b> '+esc(x.q)+'</span>'+(m?'<button type="button" class="go" data-fix="'+x.id+'" aria-label="Fix it: '+esc(topicOf(x))+', '+esc(x.q).replace(/"/g,'&quot;')+'">'+(S.last[x.id]?'Try again':'Fix it')+'</button>':'<strong>✓ Fixed</strong>')+'</li>';}).join('')+'</ul>';
+ if(!left||(S.txt.look||'').trim())h+=ta('look',lk.label,lk.ph);
+ else h+='<p>Fix '+(left>2?'all '+left:left>1?'both':'it')+', and one last question opens here.</p>';
+ return h+'<div class="row"><button type="button" data-prac="all">'+(xs.length>1?'Practice all '+xs.length:'Practice it again')+'</button><button type="button" id="prt">Print this page</button><button type="button" id="startOver">Start this page over</button></div></section>';}
 function backCard(){
  var all=[];STEPS.forEach(function(s){(s.items||[]).forEach(function(x){all.push(x);if(x.follow)all.push(x.follow);});});
  var right=0,tot=0,sure=[],guess=[],lk=cfg.look||{label:'At the scope I will check…',ph:'One thing to look at again'};
@@ -130,7 +141,7 @@ function backCard(){
  h+=ta('look',lk.label,lk.ph);
  h+='<div class="row"><button type="button" id="prt">Print this page</button></div></section>';return h;}
 function render(){
- var P=S.prac,pend=P&&P.at>=P.q.length,st=P?{name:'Practice again',items:P.q.map(pracItem)}:STEPS[S.step],items=P?st.items:list(S.step),sub=P?P.at:S.sub,h='',lo=!P&&learnOnly(st),shown=(lo||pend)?[]:items;
+ var P=S.prac,pend=P&&P.at>=P.q.length,st=P?{name:P.fix?'Fix it':'Practice again',items:P.q.map(pracItem)}:STEPS[S.step],items=P?st.items:list(S.step),sub=P?P.at:S.sub,h='',lo=!P&&learnOnly(st),shown=(lo||pend)?[]:items;
  el('stepName').textContent=st.name;if(P)el('stepNum').textContent=pend?'Round done':'question '+(sub+1)+' of '+items.length;
  else el('stepNum').textContent='Step '+(S.step+1)+' of '+STEPS.length+(!lo&&items.length>1?' · question '+(Math.min(S.sub,items.length-1)+1)+' of '+items.length:'');
  el('barFill').style.width=Math.round(P?sub/items.length*100:S.step/(STEPS.length-1)*100)+'%';
@@ -140,7 +151,7 @@ function render(){
  if(st.build&&lo)h+=buildCard(st);
  if(st.predict)h+=predictCard(st);
  if(st.ladder)h+=ladderCard(st);
- if(st.back)h+=backCard();
+ if(st.back)h+=cfg.fixList?fixCard():backCard();
  if(st.custom)h+=st.custom(S);
  var at=Math.min(sub,Math.max(items.length-1,0)),sh='';
  var it0=shown.length?shown[at]:null,a1=it0?(S.ans[it0.id]||(S.ans[it0.id]={})):null,a2=(it0&&it0.follow)?(S.ans[it0.follow.id]||(S.ans[it0.follow.id]={})):null,complete=!!(a1&&a1.done&&(!it0.follow||a2.done)),act=(it0&&it0.follow&&a1.done)?it0.follow:it0,actA=act?S.ans[act.id]:null,actCard=(act&&it0&&act!==it0)?'qcard2':'qcard';
@@ -155,7 +166,7 @@ function render(){
  if(st.ready&&!st.ready(S))ok=false;
  var last=!P&&(S.step===STEPS.length-1)&&(!items.length||S.sub>=items.length-1);
  nx.disabled=!ok;nx.textContent=last?'Done':(lo?'Next':(items.length&&S.sub<items.length-1?'Next question':'Next step'));
- if(P)nx.textContent=pend?'Finish practice':(sub<items.length-1?'Next question':'See how you did');
+ if(P)nx.textContent=pend?'Finish practice':(sub<items.length-1?'Next question':P.fix?'Back to my list':'See how you did');
  if(last)nx.disabled=false;
  var sheet=el('sheet');
  if(complete){var it=it0,both=it.follow?[it,it.follow]:[it],allFirst=both.every(function(x){return S.ans[x.id].first;});sh='<div class="in"><p class="msg ok">'+(allFirst?'Yes.':'Got it.')+' Here is where the manual says it:</p>'+both.map(function(x){return quote(x.quote)+(x.note?'<p class="msg">'+esc(x.note)+'</p>':'');}).join('')+'<div class="row"><button type="button" class="go" id="sheetNext">'+esc(nx.textContent)+'</button></div></div>';}
@@ -174,6 +185,7 @@ function bindKinds(){
  stage.querySelectorAll('[data-k]').forEach(function(c){c.onchange=function(){S.ticks[c.getAttribute('data-k')]=c.checked;save();};});
  stage.querySelectorAll('[data-hint]').forEach(function(b){b.onclick=function(){var k=b.getAttribute('data-hint');S.hint[k]=(S.hint[k]|0)+1;save();var y=window.scrollY;render();window.scrollTo(0,y);};});
  stage.querySelectorAll('[data-prac]').forEach(function(b){b.onclick=function(){returning=false;pracStart(b.getAttribute('data-prac')==='all'?answered():quick());};});
+ stage.querySelectorAll('[data-fix]').forEach(function(b){b.onclick=function(){returning=false;pracStart([byId(b.getAttribute('data-fix'))],1);};});
  var p=el('prt');if(p)p.onclick=function(){window.print();};
  stage.querySelectorAll('[data-photos]').forEach(function(b){b.onclick=function(){var k=b.getAttribute('data-photos');if(!(S.txt[PH[k].guess]||'').trim()&&!nudged[k]){nudged[k]=true;var y=window.scrollY;render();window.scrollTo(0,y);return;}openPhotos(k);};});}
 // video pop-up: the player is only created when a student taps Watch
@@ -196,7 +208,7 @@ function openPhotos(k){dlg=el('photo');phK=k;phI=0;showPhoto();if(dlg.showModal)
 function closePhotos(focusBox){dlg.close();if(focusBox){var t=document.getElementById('t_'+PH[phK].box);if(t)t.focus();}}
 document.body.insertAdjacentHTML('beforeend','<div id="sheet" role="status" aria-live="polite" hidden></div>');
 el('next').onclick=function(){
- if(S.prac){var P=S.prac;if(P.at>=P.q.length)pracClear();else{var x=byId(P.q[P.at][0]);remember(x);P.at++;}
+ if(S.prac){var P=S.prac;if(P.at>=P.q.length)pracClear();else{var x=byId(P.q[P.at][0]);remember(x);P.at++;if(P.fix&&P.at>=P.q.length)pracClear();}
   save();render();window.scrollTo(0,0);return;}
  var st=STEPS[S.step],items=list(S.step);
  if(learnOnly(st)){S.seen[S.step]=true;S.sub=0;save();render();window.scrollTo(0,0);return;}
