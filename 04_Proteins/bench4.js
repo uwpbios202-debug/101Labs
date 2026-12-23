@@ -191,6 +191,14 @@ function molecule(st) {
 }
 function finish(id) { S.done[id] = 1; if (S.at === id) S.at = ''; delete flash[id]; wantFocus = true; A.save(); redraw(); }
 function redraw() { var y = window.scrollY, w = wantFocus; wantFocus = false; A.render(); window.scrollTo(0, y); if (w) { wantFocus = true; focusNow(); } }   // the page stays where it is
+// Clear: the work as it was is kept until the student leaves the page, so one tap brings it back. Not in localStorage: the next student on this computer must not find it
+var undo = null;
+function cleared(snap, what) {
+  undo = snap; var b = el('clearedBar'); b.hidden = false;
+  b.innerHTML = '<span>' + what + '</span> <button type="button" id="undoClear">Undo</button>';
+  el('undoClear').onclick = function () { var x = JSON.parse(undo); pads = {}; flash = {}; molAt = ''; Object.keys(S).forEach(function (k) { delete S[k]; }); Object.keys(x).forEach(function (k) { S[k] = x[k]; }); undo = null; b.hidden = true; A.save(); A.render(); window.scrollTo(0, 0); };
+}
+function clearAll() { var snap = JSON.stringify(S); pads = {}; flash = {}; molAt = ''; A.reset(); A.save(); window.scrollTo(0, 0); cleared(snap, 'All ' + A.STEPS.length + ' steps are empty. You are back at step 1.'); }
 // "Clear this step": only the open step goes back to empty
 function clearStep(st) {
   function no(k) { [S.v, S.done, S.ticks, S.hint, S.sk || {}, S.ans, flash, pads].forEach(function (m) { delete m[k]; }); }
@@ -256,10 +264,12 @@ function after(s, api) {
   var over = el('startOver'), armed = 0;
   if (over) over.onclick = function () {
     if (!armed) { over.textContent = 'Tap again to erase this page'; armed = setTimeout(function () { armed = 0; over.textContent = 'Start this page over'; }, 5000); return; }
-    clearTimeout(armed); pads = {}; flash = {}; A.reset(); window.scrollTo(0, 0);
+    clearTimeout(armed); clearAll();
   };
   var clr = el('clearStep'), sure = 0; clr.hidden = !!(S.prac || st.back); clr.textContent = 'Clear this step';
-  clr.onclick = function () { if (!sure) { clr.textContent = 'Tap again to clear'; sure = setTimeout(function () { sure = 0; clr.textContent = 'Clear this step'; }, 5000); return; } clearTimeout(sure); clearStep(st); };
+  clr.onclick = function () { if (!sure) { clr.textContent = 'Tap again to clear'; sure = setTimeout(function () { sure = 0; clr.textContent = 'Clear this step'; }, 5000); return; } clearTimeout(sure); var snap = JSON.stringify(S); clearStep(st); cleared(snap, 'This step is empty.'); };
+  var all = el('clearAll'), sure2 = 0, name2 = 'Clear all ' + A.STEPS.length + ' steps'; all.hidden = !!S.prac; all.textContent = name2;
+  all.onclick = function () { if (!sure2) { all.textContent = 'Tap again to clear all ' + A.STEPS.length; sure2 = setTimeout(function () { sure2 = 0; all.textContent = name2; }, 5000); return; } clearTimeout(sure2); clearAll(); };
   document.body.classList.toggle('inseq', !!st.seq && !S.prac);
   if (!st.seq || S.prac) return;
   on('[data-nextnow]', function () { el('next').click(); });
@@ -337,7 +347,8 @@ var api4 = { val: function (id) { return val(id); }, num: num, S: function () { 
 function init(cfg) {
   C = cfg;
   document.querySelector('.prog').insertAdjacentHTML('afterend', '<div id="hour" role="status" hidden><span id="hourMsg"></span> <a id="hourGo" class="btn" href="' + ROOT + 'during_lab/Lipase.html" hidden>Open Lipase</a></div>');
-  el('stepsMenu').insertAdjacentHTML('beforebegin', '<button type="button" id="clearStep">Clear this step</button>');
+  el('stepsMenu').insertAdjacentHTML('beforebegin', '<button type="button" id="clearStep">Clear this step</button><button type="button" id="clearAll">Clear all steps</button>');
+  document.querySelector('.prog').insertAdjacentHTML('afterend', '<div id="clearedBar" role="status" hidden></div>');
   cfg.steps.forEach(function (st) {
     if (st.seq) st.ready = function () { return stepDone(st); };
     var own = st.custom;

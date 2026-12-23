@@ -70,8 +70,10 @@ body.b4 { color: #000; }
 @media (min-width: 900px) { .b4.two #stage:has(.has-mol) { grid-template-rows: auto 1fr; } .b4 .has-mol { grid-column: 2; grid-row: 1 / span 3; } .b4 .under { grid-column: 1; align-content: start; } }
 .b4.inseq #next { display: none; }   
 #clearStep { margin-left: auto; }
-#clearStep[hidden] { display: none; }
-@media print { #clearStep { display: none; } }
+#clearStep[hidden], #clearAll[hidden], #clearedBar[hidden] { display: none; }
+#clearStep[hidden] + #clearAll { margin-left: auto; }
+#clearedBar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 0 8px; padding: 6px 12px; background: #fff6d6; border: 2px solid #f2c230; border-radius: 8px; color: #000; }
+@media print { #clearStep, #clearAll, #clearedBar { display: none !important; } }
 /* read the molecule, left to right */
 .reads { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0 !important; font-weight: 700; }
 .reads span { padding: 3px 10px; border: 2px dashed #54534A; border-radius: 8px; background: #fff; }
@@ -94,3 +96,8 @@ body.b4 { color: #000; }
 .pop { animation: pop .6s ease-out .5s both; } @keyframes pop { from { opacity: 0; transform: scale(.6); } 60% { opacity: 1; transform: scale(1.15); } to { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .pop { animation: none; } }
 @media (max-width: 600px) { #molWords { gap: 4px; min-height: 0; margin: 0 0 4px !important; } #molWords span { padding: 2px 7px; } }
+/* phone: title and All steps on one line, the two clear buttons under them */
+@media (max-width: 600px) {
+  .b4 .top h1 { order: 0; flex: 1 1 60%; } .b4 #stepsMenu { order: 1; margin-left: auto; } .b4 .top .kick { order: 4; }
+  .b4 #clearStep, .b4 #clearStep[hidden] + #clearAll { order: 2; margin-left: 0; } .b4 #clearAll { order: 3; }
+}
