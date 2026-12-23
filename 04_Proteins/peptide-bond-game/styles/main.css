@@ -104,3 +104,21 @@ svg {
 #rxnBtn {
   display: none;
 }
+
+/* No extra white space: the page is as tall as what is on it, and the empty stage says what to do */
+.lab { max-width: 1400px; height: auto; }
+.lab > header { padding: 4px 12px; align-items: center; gap: 12px; }
+.lab > header h1 { margin: 0; font-size: 1.5rem; }
+.lab hr { margin: 4px 0 8px; } .lab #hint { margin: 0 0 8px; }
+aside button { min-height: 44px; }
+.layout, .layout main { min-width: 0; } .layout { grid-template-columns: 220px minmax(0, 1fr); }
+.stage { padding: 8px; min-height: 260px; box-sizing: border-box; }
+.stage:empty { justify-content: center; } .stage:empty::before { content: "Your amino acids show here"; font-weight: bold; }
+.stage svg { display: block; }
+@media (max-width: 700px) {
+  .lab > header { padding: 4px 8px; } .lab > header h1 { font-size: 1.2rem; }
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  aside { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 6px 8px; border-right: 0; }
+  aside button { margin: 0; padding: 4px; } aside hr { display: none; } .lab #hint, aside #rxnBtn, aside button:last-child { grid-column: 1 / -1; margin: 0; }
+  .stage:empty { min-height: 80px; }
+}

@@ -305,7 +305,38 @@
 .checklist-item input[type="checkbox"] { flex: none; width: 24px !important; height: 24px !important; }
 .checklist-item label { flex: 1; padding: 10px 0; cursor: pointer; }
 </style>
-<link rel="stylesheet" href="/101Labs/05_Lipids/lab5.css?v=1">
+<link rel="stylesheet" href="/101Labs/05_Lipids/lab5.css?v=2">
+<style>
+/* No extra white space: picture and words side by side in every phase */
+body.l5-quiz header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 0 16px; padding: 6px 12px; border-bottom-width: 3px; }
+body.l5-quiz header p { font-size: 1rem; }
+.phase-card { margin: 0; padding: 8px 14px; } .phase-card > * { min-width: 0; }
+.phase-header { margin: 0; padding-bottom: 6px; gap: 10px; } .phase-header > div { gap: 10px !important; } .phase-header h2 { margin: 0; font-size: 1.3rem; line-height: 1.3; }
+.phase-number { flex: none; width: 36px; height: 36px; }
+.phase-card button { min-height: 44px; padding: 6px 16px; margin-top: 0 !important; } .phase-card .color-btn { min-height: 40px; padding: 0; }
+.phase-card h3 { margin: 0; } .checklist h3, .high-yield h3 { margin-bottom: 2px; }
+.reference-image, .high-yield, .checklist, .canvas-container, .notes-area, .compare, .progress-bar, .backrow { margin: 0; }
+.reference-image { max-width: none; } .high-yield, .checklist { padding: 8px 12px; } .checklist-item { margin: 0; padding: 0 4px; } .high-yield li { margin: 2px 0; } .high-yield ul { margin-top: 0; }
+.canvas-container { padding: 8px; } .canvas-container canvas { width: 100%; max-width: 800px; height: auto; }
+.tools, .color-picker { gap: 8px; margin: 4px 0; } .timer { margin: 0; padding: 4px 14px; font-size: 1.2rem; }
+.progress-bar { height: auto; } .progress-fill { padding: 4px 10px; text-align: center; background: var(--uwp-green); }
+.phase-card.active { display: grid; gap: 8px 12px; align-items: start; }
+@media (min-width: 900px) {
+  .phase-card.active { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .phase-card > .phase-header, .phase-card > .phase-header + p, #phase1 > .checklist, #phase3 > .compare { grid-column: 1 / -1; }
+  #phase1 > .checklist { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; } #phase1 > .checklist h3 { grid-column: 1 / -1; }
+  #phase2.active, #phase5.active { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+  #phase2 > .canvas-container { grid-row: 3 / span 3; } #phase2.active { grid-template-rows: auto auto auto 1fr auto; } #labels { height: 100%; }
+  #phase5 > .canvas-container { grid-row: 3 / span 6; } #phase5.active { grid-template-rows: repeat(7, auto) 1fr; }
+  #phase3.active { grid-template-rows: auto auto auto auto auto auto 1fr auto; }
+  #phase3 > h3:nth-of-type(1), #phase3 > .checklist { grid-column: 1; } #phase3 > h3:nth-of-type(1) { grid-row: 4; } #phase3 > .checklist { grid-row: 5 / span 3; }
+  #phase3 > :is(h3:nth-of-type(n+2), .notes-area) { grid-column: 2; }
+  #phase3 > h3:nth-of-type(2) { grid-row: 4; } #gaps { grid-row: 5; } #phase3 > h3:nth-of-type(3) { grid-row: 6; } #why-missed { grid-row: 7; height: 100%; }
+  #phase3 > button { grid-row: 8; grid-column: 2; justify-self: start; } #phase3 > .backrow { grid-row: 8; grid-column: 1; }
+  #phase4 > h3, #research { grid-column: 1 / -1; } #phase4 > .backrow { grid-column: 1; grid-row: 6; } #phase4 > button { grid-column: 2; grid-row: 6; justify-self: start; }
+}
+@media (max-width: 600px) { body.l5-quiz .container { padding: 4px 0; } .phase-card { padding: 6px 8px; } .phase-card.active { border-left-width: 5px; } .phase-header { flex-wrap: wrap; } .compare { grid-template-columns: 1fr; } }
+</style>
 </head>
 <body class="l5 l5-pre l5-quiz">
     <header>
@@ -584,7 +615,7 @@ Use your textbook (pp. 74-75, 98, 126-129) to understand:
             drawing = true;
             const rect = canvas.getBoundingClientRect();
             ctx.beginPath();
-            ctx.moveTo(e.clientX - rect.left, e.clientY - rect.top);
+            ctx.moveTo((e.clientX - rect.left) * canvas.width / rect.width, (e.clientY - rect.top) * canvas.height / rect.height);
         }
         
         function draw(e) {
@@ -593,7 +624,7 @@ Use your textbook (pp. 74-75, 98, 126-129) to understand:
             ctx.strokeStyle = currentColor;
             ctx.lineWidth = 2;
             ctx.lineCap = 'round';
-            ctx.lineTo(e.clientX - rect.left, e.clientY - rect.top);
+            ctx.lineTo((e.clientX - rect.left) * canvas.width / rect.width, (e.clientY - rect.top) * canvas.height / rect.height);
             ctx.stroke();
         }
         
@@ -625,7 +656,7 @@ Use your textbook (pp. 74-75, 98, 126-129) to understand:
             drawing = true;
             const rect = canvas2.getBoundingClientRect();
             ctx2.beginPath();
-            ctx2.moveTo(e.clientX - rect.left, e.clientY - rect.top);
+            ctx2.moveTo((e.clientX - rect.left) * canvas2.width / rect.width, (e.clientY - rect.top) * canvas2.height / rect.height);
         }
         
         function draw2(e) {
@@ -634,7 +665,7 @@ Use your textbook (pp. 74-75, 98, 126-129) to understand:
             ctx2.strokeStyle = currentColor;
             ctx2.lineWidth = 2;
             ctx2.lineCap = 'round';
-            ctx2.lineTo(e.clientX - rect.left, e.clientY - rect.top);
+            ctx2.lineTo((e.clientX - rect.left) * canvas2.width / rect.width, (e.clientY - rect.top) * canvas2.height / rect.height);
             ctx2.stroke();
         }
         

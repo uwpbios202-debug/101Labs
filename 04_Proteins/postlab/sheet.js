@@ -40,7 +40,7 @@ function item(it, S) {
   if (it.type === 'grid') return it.boxes.map(function (b) { return '<div class="sh-q"><p><b>' + esc(b[1]) + '</b></p>' + answer((S.v || {})[b[0]]) + '</div>'; }).join('');
   if (it.type === 'draw') {
     q = picture((S.sk || {})[it.id]); total++; if (q) done++;
-    return '<div class="sh-q sh-draw"><p><b>' + esc(it.lead) + '</b></p>' + (q ? '<img alt="My sketch: ' + esc(it.lens) + '" src="' + q + '">' : '<div class="sh-box">No drawing saved here. Draw it in this box.</div>') +
+    return '<div class="sh-q sh-draw"><p><b>' + esc(it.lead) + '</b></p>' + (q ? '<img alt="My sketch: ' + esc(it.lens) + '" src="' + q + '">' : '<div class="sh-box">No drawing saved here.<span class="sh-ink"> Draw it in this box.</span></div>') +
       '<p>Labels: ' + it.list.map(function (k) { return ((S.ticks || {})[k[0]] ? '☑ ' : '☐ ') + esc(k[1]); }).join(' &nbsp; ') + '</p></div>';
   }
   return '';
