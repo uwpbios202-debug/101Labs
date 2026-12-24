@@ -3,6 +3,22 @@
 (function () {
   var $ = function (id) { return document.getElementById(id); };
 
+  // ---- Back and Next on one line, at the end of every step ----
+  document.querySelectorAll('#microscope-mastery-app .module, #field-diameter-mastery-app .fd-card').forEach(function (step) {
+    var kids = Array.from(step.children), foot = kids.find(function (e) { return e.id === 'ap-ends'; });
+    var next = kids.find(function (e) { return /^fd-btn-to-/.test(e.id); }) || kids.filter(function (e) { return e.matches('.btn, .fd-btn'); }).pop();
+    if (!foot) {
+      foot = document.createElement('div');
+      if (next) { step.insertBefore(foot, next); foot.appendChild(next); } else step.appendChild(foot);
+    }
+    foot.classList.add('foot');
+    var back = document.createElement('button');
+    back.type = 'button'; back.className = 'btn btn-outline to-all'; back.innerHTML = '← <span class="long">Back to </span>All Modules'; back.setAttribute('aria-label', 'Back to All Modules');
+    back.onclick = function () { returnToLanding(); };
+    foot.insertBefore(back, foot.firstChild);
+  });
+  ['microscope-mastery-app', 'field-diameter-mastery-app'].forEach(function (id) { $(id).lastElementChild.classList.add('back-row'); });
+
   // ---- the answers of every question are mixed at each visit; the right one gets every letter equally often ----
   function mix(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   var decks = {};

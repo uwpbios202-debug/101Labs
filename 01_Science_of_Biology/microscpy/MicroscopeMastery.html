@@ -1390,7 +1390,7 @@ body{background:#f5f2fa}
 #landing-page .footer{line-height:1.3}
 </style>
 <link rel="stylesheet" href="compact.css?v=4">
-<link rel="stylesheet" href="mag-apply.css?v=4">
+<link rel="stylesheet" href="mag-apply.css?v=5">
 </head>
 
 <body>
@@ -2983,12 +2983,16 @@ body{background:#f5f2fa}
             el.style.display = 'block';
             el.className = isCorrect ? 'fd-feedback-box correct' : 'fd-feedback-box incorrect';
             el.innerHTML = (isCorrect ? '✅ ' : '❌ ') + msg;
-            const line = el.closest('.calc-line');
-            if (line) requestAnimationFrame(() => {   // the line goes to the top when what comes next is below the screen
+            // the formula, its answer and what comes next stay on the screen
+            const line = el.closest('.calc-line') || el, card = el.closest('.fd-card');
+            requestAnimationFrame(() => {
+                const go = isCorrect && card && card.querySelector('[id^="fd-btn-to-"]:not(.fd-hidden)');
                 const next = isCorrect && line.id.startsWith('fd-build') && document.querySelector(line.id === 'fd-build-10' ? '#fd-plug-10' : '#fd-est-calc-area');
                 const nav = document.querySelector('.bios-nav'), head = (nav ? nav.getBoundingClientRect().height : 0) + 8;
-                const top = line.getBoundingClientRect().top, end = (next || line).getBoundingClientRect().bottom;
-                if (top < head || end > innerHeight - 8) window.scrollBy({ top: top - head, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+                const top = line.getBoundingClientRect().top - head;
+                const over = (next || line).getBoundingClientRect().bottom - innerHeight + 12, far = go ? go.getBoundingClientRect().bottom - innerHeight + 12 : 0;
+                const by = top < 0 ? top : over > 0 && !go ? top : far > 0 ? Math.min(far, top) : over > 0 ? top : 0;
+                if (by) window.scrollBy({ top: by, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
             });
         }
 
@@ -3185,7 +3189,7 @@ body{background:#f5f2fa}
     </script>
 <script src="/101Labs/shared/next-step.js" data-in="#landing-page .modules-section"></script>
 <script src="/101Labs/shared/bios-nav.js"></script>
-<script src="mag-apply.js?v=2"></script>
+<script src="mag-apply.js?v=3"></script>
 </body>
 
 </html>

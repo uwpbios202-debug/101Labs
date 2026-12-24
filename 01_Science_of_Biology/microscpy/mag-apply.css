@@ -32,7 +32,7 @@
   #microscope-mastery-app .question-box > .option.option { margin: 0; min-height: 38px; }
   #microscope-mastery-app .question-box > :not(.option) { grid-column: 1 / -1; margin: 0; }
 }
-.app-container :is(#btn-apply, #btn-mag):disabled { background: #e4e0ec; color: #000; box-shadow: none; cursor: default; transform: none; }
+.app-container .foot .btn:disabled { background: #e4e0ec; color: #000; box-shadow: none; cursor: default; transform: none; }
 
 /* Application Question */
 #module-application [hidden] { display: none !important; }
@@ -94,3 +94,17 @@
   .app-container #fd-build-10 .fd-btn, .app-container #fd-build-est .fd-btn { padding: 4px 8px; width: 78px; line-height: 1.15; }
 }
 @media (max-width: 370px) { .app-container .calc-eq { flex-wrap: wrap; } .app-container .fd-card .calc-eq.words select { width: 140px; } }
+
+/* Back and Next on one line; the old Back row only shows when no step is open (the certificate) */
+.app-container .foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.app-container .foot > :is(.btn, .fd-btn) { margin: 0; box-shadow: none; }
+.app-container:is(:has(.module.active > .foot), :has(.fd-card:not(.fd-hidden) > .foot)) > .back-row { display: none; }
+/* Next is earned: it pulses gold three times */
+.app-container .foot :is([id^="fd-btn-to-"], [id^="btn-"]:not(:disabled)) { animation: nextUp 1s ease-in-out 3; }
+@keyframes nextUp { 50% { transform: scale(1.07); box-shadow: 0 0 0 6px #ffc845; } }
+@media (max-width: 480px) { .app-container .foot > :is(.btn, .fd-btn) { padding: 6px 10px; font-size: .95rem; } }
+@media (prefers-reduced-motion: reduce) { .app-container .foot * { animation: none !important; } }
+@media (max-width: 480px) {
+  .app-container .foot:not(#ap-ends) { flex-wrap: nowrap; }
+  .app-container .foot .to-all { flex: none; } .app-container .foot .long { display: none; }
+}
