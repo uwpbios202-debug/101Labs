@@ -1390,7 +1390,7 @@ body{background:#f5f2fa}
 #landing-page .footer{line-height:1.3}
 </style>
 <link rel="stylesheet" href="compact.css?v=4">
-<link rel="stylesheet" href="mag-apply.css?v=3">
+<link rel="stylesheet" href="mag-apply.css?v=4">
 </head>
 
 <body>
@@ -2206,10 +2206,9 @@ body{background:#f5f2fa}
 
                     <div style="background: #fff3cd; border: 1px solid #ffeeba; padding: 1rem; margin-bottom: 1rem;">
                        <p><strong>Teaching Point:</strong> Remember the three (3) objective lenses? The Low Power objective lens that provides 4x Magnification; and the two High Power objective lenses that provide 10x & 40x Magnification.</p>
-                       <p>The 4x lens provides Low Power Magnification   (LPM)</p>
+                       <div class="lens-lines"><p>The 4x lens provides Low Power Magnification   (LPM)</p>
                        <p>The 10x lens provides High Power Magnification (HPM)<sub>(10x)</sub></p>
-                       <p>The 40x lens provides High Power Magnification (HPM)<sub>(40x)</sub></p>
-                        
+                       <p>The 40x lens provides High Power Magnification (HPM)<sub>(40x)</sub></p></div>
                        
                         In this calculation, the 4x lens is your <strong>Low Power magnification (LPM) lens</strong>.
                         Both the 10x lens AND the 40x lens are considered <strong>High Power magnification (HPM) lenses</strong> relative to
@@ -2220,64 +2219,20 @@ body{background:#f5f2fa}
 <h3>Part A: The 10x Objective lens</h3>
                     <p>Our goal is to determine (calculate) the diameter for the 10x lens. Let's use a simple formula</p>
 
-                    <div class="formula-builder">
-                        <p><strong>1. Build the Formula:</strong></p>
-                        <p>Select the correct variables to construct the equation.</p>
-                        <div style="font-size: 1.2rem; margin: 1rem 0;">
-                            HPD =
-                            <select id="fd-f1-lpd">
-                                <option value="">?</option>
-                                <option value="HPM">HPM</option>
-                                <option value="LPD">LPD</option>
-                            </select>
-                            × (
-                            <div class="fraction">
-                                <span class="numerator">
-                                    <select id="fd-f1-top">
-                                        <option value="">?</option>
-                                        <option value="LPM">LPM</option>
-                                        <option value="HPM">HPM</option>
-                                    </select>
-                                </span>
-                                <span class="denominator">
-                                    <select id="fd-f1-bot">
-                                        <option value="">?</option>
-                                        <option value="LPM">LPM</option>
-                                        <option value="HPM">HPM</option>
-                                    </select>
-                                </span>
-                            </div>
-                            )
-                        </div>
+                    <div class="calc-line blue" id="fd-build-10">
+                        <p class="calc-t"><strong>1. Build the Formula:</strong> select the correct variables.</p>
+                        <span class="calc-eq">HPD = <select id="fd-f1-lpd" aria-label="First variable"><option value="">?</option><option value="HPM">HPM</option><option value="LPD">LPD</option></select> × ( <span class="fraction"><span class="numerator"><select id="fd-f1-top" aria-label="Top of the fraction"><option value="">?</option><option value="LPM">LPM</option><option value="HPM">HPM</option></select></span><span class="denominator"><select id="fd-f1-bot" aria-label="Bottom of the fraction"><option value="">?</option><option value="LPM">LPM</option><option value="HPM">HPM</option></select></span></span> )</span>
                         <button class="fd-btn" onclick="fdCheckFormula('10x')">Check Formula</button>
+                        <div id="fd-feedback-formula-10x" class="fd-feedback-box" role="status"></div>
                     </div>
-                    <div id="fd-feedback-formula-10x" class="fd-feedback-box"></div>
-
-                    <div id="fd-calc-input-10x" class="fd-hidden"
-                        style="margin-top: 2rem; border-top: 1px dashed #ccc; padding-top: 1rem;">
-                        <p><strong>2. Plug in the numbers:</strong></p>
-                        <div class="formula-container">
-                            Diameter =
-                            <input type="number" id="fd-val-lpd-10" style="width: 120px; text-align: center;"
-                                placeholder="LPD">
-                            × (
-                            <div class="fraction">
-                                <span class="numerator">
-                                    <input type="number" id="fd-val-lpm-10" style="width: 100px; text-align: center;"
-                                        placeholder="LPM">
-                                </span>
-                                <span class="denominator">
-                                    <input type="number" id="fd-val-hpm-10" style="width: 100px; text-align: center;"
-                                        placeholder="HPM">
-                                </span>
-                            </div>
-                            )
+                    <div id="fd-calc-input-10x" class="fd-hidden">
+                        <div class="calc-line" id="fd-plug-10">
+                            <p class="calc-t"><strong>2. Plug in the numbers for the 10x lens:</strong> what is the diameter?</p>
+                            <span class="calc-eq">Diameter = <input type="number" id="fd-val-lpd-10" step="any" placeholder="LPD" aria-label="LPD"> × ( <span class="fraction"><span class="numerator"><input type="number" id="fd-val-lpm-10" step="any" placeholder="LPM" aria-label="LPM, top of the fraction"></span><span class="denominator"><input type="number" id="fd-val-hpm-10" step="any" placeholder="HPM" aria-label="HPM, bottom of the fraction"></span></span> ) = <span class="calc-ans"><input type="number" id="fd-ans-10x" step="any" placeholder="?" aria-label="Diameter in mm"> mm</span></span>
+                            <button class="fd-btn" onclick="fdCheckMath('10x')">Check Math</button>
+                            <div id="fd-feedback-math-10x" class="fd-feedback-box" role="status"></div>
                         </div>
-                        <p><strong>3. Result:</strong> What is the diameter?</p>
-                        <input type="number" id="fd-ans-10x" placeholder="mm">
-                        <button class="fd-btn" onclick="fdCheckMath('10x')">Check Math</button>
                     </div>
-                    <div id="fd-feedback-math-10x" class="fd-feedback-box"></div>
 
                     <hr style="margin: 2rem 0;">
 
@@ -2287,45 +2242,18 @@ body{background:#f5f2fa}
                         <p>Now calculate for the 40x lens. Remember, 40x is now the "High Power" (HPM) relative to the
                             4x (LPM).</p>
 
-                        <div class="formula-builder">
-                            <p><strong>1. Build the Formula:</strong></p>
-                            <div style="font-size: 1.2rem; margin: 1rem 0;">
-                                HPD = LPD × (
-                                <div class="fraction">
-                                    <span class="numerator">LPM</span>
-                                    <span class="denominator">HPM</span>
-                                </div>
-                                )
-                            </div>
-                            <p><em>(Formula remains the same, variables change)</em></p>
+                        <div class="calc-line blue">
+                            <p class="calc-t"><strong>1. The Formula:</strong></p>
+                            <span class="calc-eq">HPD = LPD × ( <span class="fraction"><span class="numerator">LPM</span><span class="denominator">HPM</span></span> )</span>
+                            <em class="calc-note">(Formula remains the same, variables change)</em>
                         </div>
-
-                        <div style="margin-top: 1rem;">
-                            <p><strong>2. Plug in the numbers:</strong></p>
-                            <div class="formula-container">
-                                Diameter =
-                                <input type="number" id="fd-val-lpd-40" style="width: 120px; text-align: center;"
-                                    placeholder="LPD">
-                                × (
-                                <div class="fraction">
-                                    <span class="numerator">
-                                        <input type="number" id="fd-val-lpm-40"
-                                            style="width: 100px; text-align: center;" placeholder="LPM">
-                                    </span>
-                                    <span class="denominator">
-                                        <input type="number" id="fd-val-hpm-40"
-                                            style="width: 100px; text-align: center;" placeholder="HPM">
-                                    </span>
-                                </div>
-                                )
-                            </div>
-                            <p><strong>3. Result:</strong> What is the diameter? <em>Activity check - when in lab rotate
-                                    the revolving nosepiece and recite the field diameter for each objective lens while
-                                    looking into the microscope.</em></p>
-                            <input type="number" id="fd-ans-40x" placeholder="mm">
+                        <div class="calc-line" id="fd-plug-40">
+                            <p class="calc-t"><strong>2. Plug in the numbers for the 40x lens:</strong> what is the diameter?</p>
+                            <span class="calc-eq">Diameter = <input type="number" id="fd-val-lpd-40" step="any" placeholder="LPD" aria-label="LPD"> × ( <span class="fraction"><span class="numerator"><input type="number" id="fd-val-lpm-40" step="any" placeholder="LPM" aria-label="LPM, top of the fraction"></span><span class="denominator"><input type="number" id="fd-val-hpm-40" step="any" placeholder="HPM" aria-label="HPM, bottom of the fraction"></span></span> ) = <span class="calc-ans"><input type="number" id="fd-ans-40x" step="any" placeholder="?" aria-label="Diameter in mm"> mm</span></span>
                             <button class="fd-btn" onclick="fdCheckMath('40x')">Check Math</button>
+                            <div id="fd-feedback-math-40x" class="fd-feedback-box" role="status"></div>
                         </div>
-                        <div id="fd-feedback-math-40x" class="fd-feedback-box"></div>
+                        <p><em>Activity check - when in lab rotate the revolving nosepiece and recite the field diameter for each objective lens while looking into the microscope.</em></p>
                     </div>
 
                     </div>
@@ -2394,26 +2322,12 @@ body{background:#f5f2fa}
                     </div>
                     <p style="text-align:center;">View at <strong>40x Objective</strong> (Field Diameter = 0.5mm)</p>
 
-                    <div class="formula-builder">
-                        <p><strong>1. Build the Word Formula:</strong></p>
-                        <div style="font-size: 1.2rem; margin: 1rem 0;">
-                            Length =
-                            <select id="fd-est-top">
-                                <option value="">?</option>
-                                <option value="Number">Number that fit</option>
-                                <option value="Diameter">Field Diameter</option>
-                            </select>
-                            /
-                            <select id="fd-est-bot">
-                                <option value="">?</option>
-                                <option value="Number">Number that fit</option>
-                                <option value="Diameter">Field Diameter</option>
-                            </select>
-                        </div>
-                        <p style="font-size: 0.9rem; color: #000;">(L = D / N)</p>
+                    <div class="calc-line blue" id="fd-build-est">
+                        <p class="calc-t"><strong>1. Build the Word Formula:</strong> (L = D / N)</p>
+                        <span class="calc-eq words">Length = <span class="fraction"><span class="numerator"><select id="fd-est-top" aria-label="Top of the fraction"><option value="">?</option><option value="Number">Number that fit</option><option value="Diameter">Field Diameter</option></select></span><span class="denominator"><select id="fd-est-bot" aria-label="Bottom of the fraction"><option value="">?</option><option value="Number">Number that fit</option><option value="Diameter">Field Diameter</option></select></span></span></span>
                         <button class="fd-btn" onclick="fdCheckEstFormula()">Check Formula</button>
+                        <div id="fd-feedback-est-formula" class="fd-feedback-box" role="status"></div>
                     </div>
-                    <div id="fd-feedback-est-formula" class="fd-feedback-box"></div>
 
                     <div id="fd-est-calc-area" class="fd-hidden" style="margin-top: 2rem;">
                         <p><strong>2. Calculate:</strong></p>
@@ -2424,10 +2338,10 @@ body{background:#f5f2fa}
                         </div>
 
                         <label>Length in mm:</label>
-                        <input type="number" id="fd-est-ans-mm" placeholder="mm (decimal)">
+                        <input type="number" id="fd-est-ans-mm" step="any" placeholder="mm (decimal)">
 
                         <label>Convert to micrometers (µm):</label>
-                        <input type="number" id="fd-est-ans-um" placeholder="µm">
+                        <input type="number" id="fd-est-ans-um" step="any" placeholder="µm">
 
                         <button class="fd-btn" onclick="fdCheckEstMath()">Check Estimate</button>
                         <div id="fd-feedback-est-math" class="fd-feedback-box"></div>
@@ -3069,6 +2983,13 @@ body{background:#f5f2fa}
             el.style.display = 'block';
             el.className = isCorrect ? 'fd-feedback-box correct' : 'fd-feedback-box incorrect';
             el.innerHTML = (isCorrect ? '✅ ' : '❌ ') + msg;
+            const line = el.closest('.calc-line');
+            if (line) requestAnimationFrame(() => {   // the line goes to the top when what comes next is below the screen
+                const next = isCorrect && line.id.startsWith('fd-build') && document.querySelector(line.id === 'fd-build-10' ? '#fd-plug-10' : '#fd-est-calc-area');
+                const nav = document.querySelector('.bios-nav'), head = (nav ? nav.getBoundingClientRect().height : 0) + 8;
+                const top = line.getBoundingClientRect().top, end = (next || line).getBoundingClientRect().bottom;
+                if (top < head || end > innerHeight - 8) window.scrollBy({ top: top - head, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+            });
         }
 
         function fdSubmitMeasurement() {
@@ -3167,15 +3088,16 @@ body{background:#f5f2fa}
             const mm = parseFloat(document.getElementById('fd-est-ans-mm').value);
             const um = parseFloat(document.getElementById('fd-est-ans-um').value);
 
-            const validMM = (mm >= 0.16 && mm <= 0.17);
-            const validUM = (um >= 160 && um <= 170);
+            // 0.5 mm / 92 cells = 0.0054 mm = 5.4 µm; rounded to 0.005 and 5 is right too
+            const validMM = (mm >= 0.005 && mm <= 0.0055);
+            const validUM = (um >= 5 && um <= 5.5);
 
             if (validMM && validUM) {
                 fdShowFeedback('fd-feedback-est-math', true, "Excellent! You are ready for the final exam.");
                 document.getElementById('fd-btn-to-exam').classList.remove('fd-hidden');
                 fdUpdateProgress(85);
             } else {
-                fdShowFeedback('fd-feedback-est-math', false, "Math check: 0.5 divided by 3. Then multiply by 1000 for µm.");
+                fdShowFeedback('fd-feedback-est-math', false, "Math check: 0.5 divided by 92. Then multiply by 1000 for µm.");
             }
         }
 
