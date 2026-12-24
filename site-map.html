@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Site Map | BIOS101 Labs</title>
+<meta name="description" content="Every BIOS101 lab page in semester order, checked against the lab manual.">
+<style>
+:root { --pre: #4B2E83; --in: #016836; --post: #00626E; --gold: #FFD100; --line: #c9d6cd; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 400 16px/1.4 Inter, "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; color: #000; background: #f1f6f0; }
+h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid #1a5fb4; outline-offset: 2px; }
+.hero { background: linear-gradient(160deg, #014a27, #01311a); color: #fff; }
+.hero > div, main { max-width: 1400px; margin: 0 auto; padding: 10px 20px; }
+.hero > div { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; }
+h1 { font-size: 1.5rem; color: var(--gold); }
+.hero ol { display: flex; flex-wrap: wrap; gap: 2px 16px; }
+.views { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.views button { min-height: 44px; padding: 4px 14px; border: 2px solid #fff; border-radius: 10px; background: none; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.views button[aria-pressed=true] { background: var(--gold); border-color: var(--gold); color: #000; }
+main { padding-top: 10px; padding-bottom: 14px; }
+/* the semester: one line down the left, a stop for each week */
+.path { position: relative; display: grid; gap: 10px; padding-left: 26px; }
+.path::before { content: ""; position: absolute; left: 8px; top: 14px; bottom: 14px; width: 4px; background: var(--in); border-radius: 2px; }
+.stop { position: relative; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; min-width: 0; }
+.stop::before { content: ""; position: absolute; left: -26px; top: 14px; width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 4px solid var(--in); }
+.stop.exam { background: #01311a; color: #fff; } .stop.exam::before { background: var(--gold); }
+.stop.exam a { color: var(--gold); } .stop.exam h2, .stop.exam summary { color: var(--gold); }
+.stop.now { border: 3px solid var(--gold); } .stop.now::before { background: var(--gold); }
+.head { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; }
+h2 { font-size: 1.2rem; line-height: 1.3; color: #014a27; }
+h2 a, .head > a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; }
+.tag { padding: 1px 10px; border-radius: 99px; background: var(--gold); color: #000; font-weight: 700; }
+.flow { display: grid; gap: 8px; margin-top: 4px; }
+@media (min-width: 900px) { .flow { grid-template-columns: minmax(0, 4fr) minmax(0, 6fr) minmax(0, 3fr); } }
+.stage { border: 2px solid var(--c); border-radius: 10px; padding: 6px 8px; min-width: 0; }
+.stage h3 { font-size: 1rem; color: var(--c); margin-bottom: 4px; }
+.stage ol, .more { display: flex; flex-wrap: wrap; gap: 6px; }
+.stage a, .more a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 2px 10px; border: 1px solid var(--c, #014a27); border-radius: 8px; color: #000; font-weight: 600; text-decoration: none; background: #fff; }
+.stage a:hover, .more a:hover { text-decoration: underline; background: #fff8d6; }
+.stage a b { display: inline-grid; place-items: center; min-width: 24px; height: 24px; border-radius: 12px; background: var(--c); color: #fff; }
+.more { align-items: center; }
+.foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; margin-top: 4px; } .foot details { margin: 0; } .foot details[open] { flex: 1 1 100%; }
+.none { display: inline-flex; align-items: center; min-height: 44px; padding: 2px 10px; border: 2px dashed #000; border-radius: 8px; font-weight: 600; }
+details { margin-top: 6px; }
+summary { min-height: 44px; display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 700; color: #014a27; }
+summary::before { content: "▸"; } details[open] > summary::before { content: "▾"; }
+summary:hover { text-decoration: underline; }
+/* the manual check */
+.rows li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 14px; padding: 4px 0; border-top: 1px solid var(--line); }
+@media (min-width: 900px) { .rows li { grid-template-columns: 10.5rem minmax(0, 1fr) minmax(0, 1fr); align-items: center; } }
+.rows .t span { white-space: nowrap; }
+.rows a { display: inline-flex; align-items: center; min-height: 44px; margin-right: 12px; color: #014a27; font-weight: 600; }
+@media (hover: hover) and (min-width: 900px) { .rows a { min-height: 30px; } }
+.st { justify-self: start; font-weight: 700; padding: 0 10px; border-radius: 8px; border: 2px solid transparent; }
+.s2 { background: #dff5e6; } .s1 { background: #fff3bf; } .s0 { background: #fff; border: 2px dashed #000; }
+.exam .rows li { border-color: rgba(255, 255, 255, .3); } .exam .st { color: #000; }
+.key { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-bottom: 10px; } .key li { display: flex; flex-wrap: wrap; gap: 0 8px; align-items: center; }
+.gap h2 { padding: 2px 0; } .gap { margin-bottom: 10px; } .gap::before { display: none; }
+@media (max-width: 600px) { .hero > div, main { padding-left: 10px; padding-right: 10px; } .path { padding-left: 20px; } .path::before { left: 5px; } .stop { padding: 6px 8px; } .stop::before { left: -20px; width: 14px; height: 14px; } .views { margin-left: 0; } }
+@media print { .views, nav { display: none !important; } }
+</style>
+</head>
+<body>
+<header class="hero"><div>
+  <h1>Site Map</h1>
+  <ol><li>Follow the line down: one stop is one lab.</li><li>In each lab: Pre-Lab, then In-Lab, then Post-Lab.</li></ol>
+  <div class="views"><button type="button" id="vAll" aria-pressed="true">The semester</button><button type="button" id="vGap" aria-pressed="false">Not finished yet</button></div>
+</div></header>
+<main>
+  <div id="all"><div class="path" id="path"><p>Loading the labs…</p></div></div>
+  <div id="gap" hidden></div>
+</main>
+<script>
+(function () {
+'use strict';
+var BASE = '/101Labs/', L1 = '01_Science_of_Biology/', L2 = '02_Eukaryotes/', L3 = '03_Carbohydrates/', L4 = '04_Proteins/', L5 = '05_Lipids/', L6 = '06_Photosynthetic_Pigments/', L7 = '07_Nucleic Acids/', L8 = '08_Mitosis/', L9 = '09_Meiosis/', L10 = '10_Genetics/';
+var PRE = 'prelab/prelab.html', IN = 'during_lab/in-lab.html', POST = 'postlab/postlab.html';
+/* The lab manual, topic by topic. The steps above each check come from shared/labs.json; this list is kept by hand.
+ * [manual pages, topic, 2 = has its own page or steps | 1 = short page, the work is in the manual | 0 = not on the site, [link name, address] ..., or a note]
+ * When a page is built: change the number and the link here. */
+var MANUAL = {
+ 1: [
+  ['1-1', 'Science and non-science', 2, ['Mastery Hub', L1 + 'postlab/mastery_hub.html']],
+  ['1-2', 'Pseudoscience', 2, ['Pseudoscience', L1 + 'prelab/Pseudoscience.html']],
+  ['1-3 to 1-5', 'The scientific method', 2, ['Scientific Method', L1 + 'prelab/Overview.html']],
+  ['1-6 to 1-8', 'Experimental testing: Coleus and cinnamon studies', 2, ['Science Detective', L1 + 'prelab/ScienceDetective.html'], ['Mastery Hub', L1 + 'postlab/mastery_hub.html']],
+  ['1-9', 'Review questions', 2, ['Mastery Hub', L1 + 'postlab/mastery_hub.html']],
+  ['1-10 to 1-12', 'Metric measurements', 2, ['Metric Conversion', 'metric/index.html']],
+  ['1-13, 1-14', 'Microscopy and its review questions', 2, ['Microscopy', L1 + 'microscpy/MicroscopeMastery.html'], ['Retrieval', L1 + 'prelab/retrieval.html']],
+  ['1-15 to 1-17', 'Microscope structures and their functions', 2, ['Microscope Labeling', L1 + 'microscpy/MicroscopeAnatomy.html']],
+  ['1-17 to 1-21', 'Hydra slide, working distance, field diameter', 2, ['Field Diameter', L1 + 'during_lab/01_FieldDiameter.html']],
+  ['1-22, 1-23', 'Prokaryotic cells: Anabaena', 2, ['Anabaena', L1 + 'during_lab/02_Anabaena_Size.html']],
+  ['1-24', 'Eukaryotic cells: your cheek cells', 2, ['Cheek Cells', L1 + 'during_lab/03_Cheek.html']],
+  ['1-25', 'Microscope storage', 2, ['Run Sheet', L1 + 'during_lab/run_sheet.html']],
+  ['1-25, 1-26', 'Table and coverslip, last questions', 2, ['Table & Cover Slip', L1 + 'during_lab/04_Table_CoverSlip.html'], ['Retrieval', L1 + 'prelab/retrieval.html']],
+  ['after 1-26', 'Pre-Lab for Lab 2: cell tables', 2, ['Cell Row Challenge', L2 + 'postlab/postlab.html#rows']]],
+ 2: [
+  ['2-1, 2-2', 'Cell size is limited: the cubes', 2, ['Cell Detective', L2 + 'during-lab/Eukaryote_Cell Detective.html']],
+  ['2-3', 'Onion cells', 2, ['Onion', L2 + 'during-lab/Eukaryote_Onion.html']],
+  ['2-4', 'Carrot root cells', 2, ['Carrot', L2 + 'during-lab/Eukaryote_Carrot.html']],
+  ['2-5', 'Leaf cells', 1, ['Plastids', L2 + 'prelab/plastids.html'], 'Photos in the Pre-Lab. No In-Lab page yet.'],
+  ['2-6, 2-7', 'Euglena', 2, ['Euglena', L2 + 'during-lab/Eukaryote_Euglena.html'], ['Flagella', L2 + 'prelab/flagella.html']],
+  ['2-7', 'Bull sperm cells', 2, ['Sperm', L2 + 'during-lab/Eukaryote_Sperm.html']],
+  ['2-8', 'Paramecium', 2, ['Paramecium', L2 + 'during-lab/Eukaryote_Paramecium.html'], ['Cilia', L2 + 'prelab/cilia.html']],
+  ['2-9', 'Stentor', 2, ['Stentor', L2 + 'during-lab/Eukaryote_Stentor.html']],
+  ['2-10', 'Ciliated epithelium of the trachea', 2, ['Ciliated Epithelium', L2 + 'during-lab/Eukaryote_CPCE.html']],
+  ['2-11', 'Amoeba', 2, ['Amoeba', L2 + 'during-lab/Eukaryote_Amoeba.html'], ['Pseudopodia', L2 + 'prelab/pseudopodia.html']],
+  ['2-12', 'Human blood smear: neutrophil', 2, ['Neutrophil', L2 + 'during-lab/Eukaryote_Neutrophil.html']],
+  ['2-12', 'Table of cell structures: animal and plant', 2, ['Animal vs Plant Compare', L2 + 'postlab/postlab.html#compare']],
+  ['2-13', 'Review questions', 2, ['In-Lab Quiz', L2 + 'during-lab/inlab_quiz.html']]],
+ 3: [
+  ['3-1', 'Water', 2, ['Water', L3 + 'prelab/water.html']],
+  ['3-1, 3-2', 'Organic chemistry review questions', 2, ['Questions', L3 + 'postlab/questions.html']],
+  ['3-3', 'Carbohydrates: read', 2, ['Read', L3 + 'prelab/prelab.html#reading'], ['Deep Read', L3 + 'prelab/prelab.html#deep']],
+  ['3-4, 3-5', 'Glucose and fructose', 2, ['Glucose', L3 + 'during_lab/glucose.html'], ['Fructose', L3 + 'during_lab/fructose.html']],
+  ['3-5, 3-6', 'Sucrose and maltose', 2, ['Sucrose', L3 + 'during_lab/sucrose.html'], ['Maltose', L3 + 'during_lab/maltose.html']],
+  ['3-7', 'Polysaccharide questions', 2, ['Questions', L3 + 'postlab/questions.html']],
+  ['3-8, 3-9', 'Iodine test: starch, cellulose, potato', 2, ['Iodine Test', L3 + 'during_lab/IodineTest.html']],
+  ['3-9 to 3-13', 'Cell walls, vascular tissue, sunflower stem', 2, ['Sunflower Stem', L3 + 'during_lab/SunFlower.html']],
+  ['3-14', 'Pear', 2, ['Pear', L3 + 'during_lab/Pear.html']],
+  ['3-15', 'Review questions', 2, ['Questions', L3 + 'postlab/questions.html']]],
+ 4: [
+  ['4-1', 'Amino acid structure', 2, ['Amino Acid Structure', L4 + 'prelab/amino.html']],
+  ['4-2', 'Build the amino acids', 2, ['Amino Acids', L4 + 'during_lab/models.html']],
+  ['4-2', 'Join two: the dipeptide', 2, ['Dipeptide', L4 + 'during_lab/peptidebonds.html']],
+  ['4-3', 'The polypeptide and hydrolysis', 2, ['Polypeptide', L4 + 'during_lab/polypeptide.html']],
+  ['4-3', 'Four levels of protein structure', 2, ['Protein Folding', L4 + 'fold/index.html']],
+  ['4-3 to 4-5', 'Enzyme activity', 2, ['Enzymes', L4 + 'prelab/enzymes.html']],
+  ['4-5 to 4-8', 'Lipase experiment', 2, ['Lipase', L4 + 'during_lab/Lipase.html']],
+  ['4-9 to 4-11', 'Structural and contractile proteins: cat tongue', 2, ['Cat Tongue', L4 + 'during_lab/CatTongue.html']],
+  ['4-12 to 4-14', 'Hemoglobin and sickle-cell disease', 2, ['Hemoglobin', L4 + 'during_lab/Hemoglobin.html']],
+  ['4-14, 4-15', 'Additional questions about proteins', 2, ['Questions', L4 + POST]],
+  ['after 4-15', 'Pre-Lab for Lab 5: definitions', 2, ['Words', L5 + 'prelab/words.html']]],
+ 5: [
+  ['5-1, 5-2', 'Glycerol, fatty acids, fat', 2, ['Glycerol', L5 + 'during_lab/glycerol.html'], ['Fatty Acids', L5 + 'during_lab/fatty-acids.html'], ['Fat', L5 + 'during_lab/fat-model.html']],
+  ['5-3', 'Adipose tissue', 2, ['Adipose Tissue', L5 + 'during_lab/Adipose.html']],
+  ['5-4', 'Phospholipids and the lipid bilayer', 2, ['Phospholipid', L5 + 'during_lab/phospholipid.html'], ['Lipid Bilayer', L5 + 'during_lab/membrane.html']],
+  ['5-5', 'Diffusion, osmosis, dialysis', 2, ['Diffusion', L5 + 'prelab/diffusion.html'], ['Osmosis', L5 + 'prelab/osmosis.html'], ['Dialysis', L5 + 'prelab/dialysis.html']],
+  ['5-5 to 5-8', 'The dialysis “cells” experiment', 2, ['Start the Cells', L5 + 'during_lab/03_membrane_model_setup.html'], ['Finish the Cells', L5 + 'during_lab/06_membrane_model_analysis.html']],
+  ['5-9', 'Example A: egg', 2, ['Egg', L5 + 'during_lab/05_macroscopic_osmosis_egg.html']],
+  ['5-10', 'Example B: purple dye', 2, ['Purple Dye', L5 + 'during_lab/02_simple_diffusion_demo.html']],
+  ['5-10', 'Example C: starch bags', 2, ['Starch Bags', L5 + 'during_lab/04_visualizing_selectivity.html']],
+  ['5-11', 'Example D: potato', 2, ['Potato', L5 + 'during_lab/07_tissue_turgor_potato.html']],
+  ['5-12, 5-13', 'Example E: red onion', 2, ['Red Onion', L5 + 'during_lab/08_cellular_plasmolysis_onion.html']],
+  ['5-13', 'Water balance of cells', 2, ['Water Balance', L5 + 'postlab/water-balance.html']]],
+ 6: [
+  ['6-1, 6-2', 'Pigments and chromatography: read', 1, ['Pre-Lab', L6 + PRE]],
+  ['6-3, 6-4', 'Paper chromatography experiment', 1, ['In-Lab', L6 + IN]],
+  ['6-4, 6-5', 'Chromatography and leaf color questions', 1, ['Post-Lab', L6 + POST]],
+  ['6-6 to 6-11', 'Absorption spectra: spectrophotometer and graph', 1, ['In-Lab', L6 + IN]],
+  ['6-12, 6-13', 'Absorption spectra questions', 1, ['Post-Lab', L6 + POST]],
+  ['6-14', 'Leaf model and lily leaf epidermis', 1, ['In-Lab', L6 + IN]],
+  ['6-15, 6-16', 'Leaf structure questions', 1, ['Post-Lab', L6 + POST]]],
+ 7: [
+  ['7-1', 'Nucleic acids: read', 1, ['Pre-Lab', L7 + PRE]],
+  ['7-1', 'DNA replication worksheet', 1, ['In-Lab', L7 + IN], 'Your instructor hands out the worksheet.'],
+  ['7-2', 'Build a DNA molecule', 1, ['In-Lab', L7 + IN]],
+  ['7-2, 7-3', 'Semiconservative replication', 1, ['In-Lab', L7 + IN]],
+  ['7-4', 'Genetic code: from gene to protein', 1, ['Pre-Lab', L7 + PRE]],
+  ['7-5', 'Chromatin packing', 1, ['Pre-Lab', L7 + PRE]],
+  ['7-5 to 7-7', 'Spinach DNA extraction', 1, ['In-Lab', L7 + IN]],
+  ['7-7', 'Genomics and bioinformatics', 0],
+  ['7-8 to 7-11', 'Human karyotypes A, B and C', 1, ['In-Lab', L7 + IN]],
+  ['7-12, 7-13', 'Apoptosis', 1, ['In-Lab', L7 + IN]],
+  ['7-14', 'Mitosis and meiosis: first look', 1, ['In-Lab', L7 + IN]],
+  ['after 7-14', 'Pre-Lab for Lab 8', 1, ['Lab 8 Pre-Lab', L8 + PRE]]],
+ 8: [
+  ['8-1 to 8-3', 'The cell cycle with beads', 1, ['In-Lab', L8 + IN]],
+  ['8-4, 8-5', 'Onion root tip slide', 1, ['In-Lab', L8 + IN]],
+  ['8-6', 'Whitefish embryo slide', 1, ['In-Lab', L8 + IN]],
+  ['8-7', 'Roundworm eggs slide', 1, ['In-Lab', L8 + IN]],
+  ['8-8, 8-9', 'Onion root tip squash', 1, ['In-Lab', L8 + IN]],
+  ['8-10', 'Review questions', 1, ['In-Lab', L8 + IN]],
+  ['syllabus', 'Lab 8 Online Mitosis Exercise', 0, 'Ask your instructor.']],
+ 9: [
+  ['9-1', 'Asexual and sexual reproduction: Hydra budding', 1, ['Pre-Lab', L9 + PRE], ['In-Lab', L9 + IN]],
+  ['9-2', 'Sexual life cycles', 1, ['In-Lab', L9 + IN]],
+  ['9-3, 9-4', 'Meiosis: name the stage', 1, ['In-Lab', L9 + IN]],
+  ['9-5', 'Meiosis in animals: testis slide', 1, ['In-Lab', L9 + IN]],
+  ['9-6', 'Meiosis in flowering plants: anther slide', 1, ['In-Lab', L9 + IN]],
+  ['9-7 to 9-9', 'The mechanics of meiosis with beads', 1, ['In-Lab', L9 + IN]],
+  ['9-10, 9-11', 'Nondisjunction', 1, ['In-Lab', L9 + IN]],
+  ['9-12', 'Review questions: mitosis and meiosis', 1, ['In-Lab', L9 + IN]],
+  ['after 9-12', 'Pre-Lab for Lab 10: genetics words', 1, ['Lab 10 Pre-Lab', L10 + PRE]],
+  ['syllabus', 'Lab 9 Online Meiosis Exercise', 0, 'Ask your instructor.']],
+ 10: [
+  ['10-1, 10-2', 'Symbols and genotypes', 1, ['In-Lab', L10 + IN]],
+  ['10-2, 10-3', 'Punnett squares: one trait and two traits', 1, ['In-Lab', L10 + IN]],
+  ['10-4, 10-5', 'Corn cob counting', 1, ['In-Lab', L10 + IN]],
+  ['10-5, 10-6', 'Incomplete dominance: snapdragons', 1, ['In-Lab', L10 + IN]],
+  ['10-6, 10-7', 'Codominance: blood types', 1, ['In-Lab', L10 + IN]],
+  ['10-7', 'X-linked genes', 1, ['In-Lab', L10 + IN]],
+  ['10-8 to 10-12', 'Pedigrees', 1, ['In-Lab', L10 + IN]],
+  ['10-13 to 10-15', 'Genotypes and phenotypes with beads', 1, ['In-Lab', L10 + IN]]],
+ e1: [
+  ['Lab 4', 'Study for the exam', 2, ['Study Lab 4', L4 + 'postlab/study.html']],
+  ['Labs 1, 2, 3, 5', 'Study for the exam', 0, 'Use the Post-Lab pages of each lab.'],
+  ['syllabus', 'Concept Question', 0, 'Your instructor hands out the question.']],
+ e2: [
+  ['Labs 6 to 10', 'Study for the exam', 0, 'Use your lab manual.'],
+  ['syllabus', 'Concept Question', 0, 'Your instructor hands out the question.']]
+};
+// Labs with no step list yet: the short pages that exist. null = that Post-Lab is still an empty page
+var SHORT = { 6: [PRE, IN, POST], 7: [PRE, IN, null], 8: [PRE, IN, null], 9: [PRE, IN, null], 10: [PRE, IN, null] };
+var MORE = {
+ 1: [['Oil Immersion (optional)', L1 + 'microscpy/oil.html'], ['Train Track Advanced (optional)', L1 + 'advanced/TrainTrackAdv.html']],
+ 2: [['EukaryLingo: words', L2 + 'prelab/EukaryLingo.html']], 3: [['CarboLingo: words', L3 + 'CarboLingo.html']], 4: [['ProteinLingo: words', L4 + 'ProteinLingo.html']], 5: [['LipiLingo: words', L5 + 'LipiLingo.html']],
+ 6: [['LeafLingo: words', L6 + 'LeafLingo.html']], 8: [['CycLingo: words', L8 + 'CycLingo.html']] };
+var QUIZ = { 2: 1, 3: 2, 4: 3, 5: 4, 7: 5, 8: 6, 9: 7, 10: 8 };   // manual syllabus: the quiz at the start of this lab covers the lab before
+var STAGES = [['pre', 'Pre-Lab', 'before class'], ['in', 'In-Lab', 'in class'], ['post', 'Post-Lab', 'after class']];
+var SAY = ['Not on the site yet', 'Short page', 'On the site'], MON = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+function el(id) { return document.getElementById(id); }
+function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+function url(p) { var q = p.split('#'); return BASE + q[0].split('/').map(encodeURIComponent).join('/') + (q[1] ? '#' + q[1] : ''); }
+function a(name, p) { return '<a href="' + url(p) + '">' + esc(name) + '</a>'; }
+function week(iso) { var m = /^(\d+)-(\d+)-(\d+)$/.exec(iso || ''); if (!m) return null; var s = new Date(+m[1], m[2] - 1, +m[3]), f = new Date(+m[1], m[2] - 1, +m[3] + 4); return { s: s, e: new Date(+m[1], m[2] - 1, +m[3] + 7), t: MON[s.getMonth()] + ' ' + s.getDate() + '–' + (f.getMonth() === s.getMonth() ? '' : MON[f.getMonth()] + ' ') + f.getDate() }; }
+function row(r) {
+  var links = r.slice(3).map(function (x) { return typeof x === 'string' ? '<span>' + esc(x) + '</span>' : a(x[0], x[1]); }).join(' ');
+  return '<li><span class="st s' + r[2] + '">' + (r[2] === 2 ? '✓ ' : '') + SAY[r[2]] + '</span><span class="t"><b>' + esc(r[1]) + '</b> <span>· ' + (/^[\d]/.test(r[0]) ? 'p. ' : '') + esc(r[0]) + '</span></span><span>' + (links || 'Use your lab manual.') + '</span></li>';
+}
+function n(l, k) { return l.filter(function (r) { return r[2] === k; }).length; }
+function check(key) {
+  var l = MANUAL[key], t = [n(l, 2) ? n(l, 2) + ' of ' + l.length + ' topics on the site' : '', n(l, 1) ? n(l, 1) + (n(l, 1) === 1 ? ' short page' : ' on short pages') : '', n(l, 0) ? n(l, 0) + ' not on the site yet' : ''].filter(Boolean).join(' · ');
+  return '<details><summary>' + (/^e/.test(key) ? 'Exam study: ' : 'Lab manual check: ') + t + '</summary><ul class="rows">' + l.map(row).join('') + '</ul></details>';
+}
+function stage(lab, g, i) {
+  var steps = (lab.stages || {})[g[0]], short = (SHORT[lab.n] || [])[i], h = '<section class="stage" style="--c:var(--' + g[0] + ')"><h3>' + g[1] + ' · ' + g[2] + '</h3>';
+  if (steps && steps.length) h += '<ol>' + steps.map(function (s, k) { return '<li><a href="' + url(s.href) + '"><b>' + (k + 1) + '</b>' + esc(s.label) + '</a></li>'; }).join('') + '</ol>';
+  else h += short ? '<ol><li>' + a(g[1] + ': short page', lab.folder + '/' + short) + '</li></ol>' : '<span class="none">Not on the site yet</span>';
+  return h + '</section>';
+}
+function stop(lab) {
+  var w = week(lab.week), t = new Date(), now = w && t >= w.s && t < w.e, more = (lab.n === '8' ? [] : [['Lab ' + lab.n + ' page', lab.folder + '/index.html']]).concat(MORE[lab.n] || []);
+  return '<article class="stop' + (now ? ' now' : '') + '" id="lab' + lab.n + '"><div class="head"><h2>Lab ' + lab.n + ' · ' + esc(lab.title) + '</h2>' + (w ? '<span>' + w.t + '</span>' : '') + (now ? '<span class="tag">This week</span>' : '') + (QUIZ[lab.n] ? '<span>Starts with Quiz ' + QUIZ[lab.n] + '</span>' : '') + '</div>' +
+    '<div class="flow">' + STAGES.map(function (g, i) { return stage(lab, g, i); }).join('') + '</div><div class="foot"><div class="more">' + more.map(function (m) { return a(m[0], m[1]); }).join('') + '</div>' + check(lab.n) + '</div></article>';
+}
+function exam(k, labs, when) { return '<article class="stop exam" id="exam' + k + '"><div class="head"><h2>Lab Exam ' + k + '</h2><span>Covers Labs ' + labs + '</span><span>' + when + '</span><span>Your instructor gives the date.</span>' + a('Mock exams (sign in)', 'student/exam.html') + '</div>' + check('e' + k) + '</article>'; }
+function view(gap) { el('all').hidden = gap; el('gap').hidden = !gap; el('vAll').setAttribute('aria-pressed', !gap); el('vGap').setAttribute('aria-pressed', gap); }
+el('vAll').onclick = function () { view(false); history.replaceState(null, '', location.pathname); };
+el('vGap').onclick = function () { view(true); history.replaceState(null, '', '#not-finished'); };
+fetch(BASE + 'shared/labs.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (all) {
+  var labs = all.filter(function (l) { return l.n !== '0'; }), h = '<article class="stop"><div class="head"><h2>Start here</h2>' + a('Sign in', 'account/index.html') + a('My Dashboard', 'student/index.html') + a('My Grades', 'student/my-grades.html') + a('Study sessions', 'student/study.html') + a('Live slides', 'student/live.html') + a('All labs', 'index.html') + '</div></article>';
+  labs.forEach(function (l) { h += stop(l); if (l.n === '5') h += exam(1, '1 to 5', 'After Lab 5, before Lab 6'); if (l.n === '10') h += exam(2, '6 to 10', 'After Lab 10'); });
+  el('path').innerHTML = h;
+  var every = [], g = '';
+  labs.map(function (l) { return [l.n, 'Lab ' + l.n + ' · ' + l.title, l]; }).concat([['e1', 'Lab Exam 1'], ['e2', 'Lab Exam 2']]).forEach(function (x) {
+    var l = MANUAL[x[0]].slice(); if (x[2] && SHORT[x[0]] && !SHORT[x[0]][2] && !(x[2].stages || {}).post) l.push(['the whole section', 'Post-Lab', 0]);
+    every = every.concat(l); l = l.filter(function (r) { return r[2] < 2; }).sort(function (p, q) { return p[2] - q[2]; });
+    if (l.length) g += '<section class="stop gap"><h2>' + esc(x[1]) + '</h2><ul class="rows">' + l.map(row).join('') + '</ul></section>';
+  });
+  g = '<ul class="key"><li><span class="st s2">✓ On the site</span>' + n(every, 2) + ' topics</li><li><span class="st s1">Short page</span>' + n(every, 1) + ' topics. Read the page, do the work in your lab manual.</li><li><span class="st s0">Not on the site yet</span>' + n(every, 0) + ' topics</li></ul>' + g;
+  el('gap').innerHTML = g; view(location.hash === '#not-finished');
+  if (/^#(lab|exam)\d+$/.test(location.hash) && el(location.hash.slice(1))) el(location.hash.slice(1)).scrollIntoView();
+}).catch(function () { el('path').innerHTML = '<p>The list of labs did not load. Check your connection, then open this page again.</p>'; });
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>
