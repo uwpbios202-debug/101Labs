@@ -22,7 +22,7 @@
 </main>
 <script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
 <script src="../manual5.js?v=2"></script>
-<script src="../bench5.js?v=4"></script>
+<script src="../bench5.js?v=8"></script>
 <script>
 (function () {
 'use strict';
@@ -31,7 +31,7 @@ function card(t, qs) { return '<section class="card"><h2>' + t + '</h2>' + qs.ma
 var CELLS = '<section class="card"><h2>The cells at a glance</h2><div class="tbl"><table><tr><th></th><th>Inside the bag</th><th>In the beaker</th></tr><tr><th>Cell 1</th><td>10 ml of a 10% NaCl solution</td><td>distilled water (no solutes)</td></tr><tr><th>Cell 2</th><td>10 ml of distilled water</td><td>10% NaCl solution</td></tr><tr><th>Instructor’s Cell</th><td>10 ml of a 10% NaCl solution</td><td>10% NaCl solution</td></tr></table></div><p class="tiny">Lab manual p. 5-6</p></section>';
 var W = ['gain weight', 'lose weight', 'stay the same'];
 Bench5.init({ key: 'lab5.cells.v1', next: 'glycerol.html', look: { label: 'While I wait I will…', ph: 'What I want to finish in this hour' }, steps: [
- { name: 'Warm up', intro: 'Three quick guesses. Nothing is graded. Say how sure you are first.', side: '<section class="card"><h2>What you will do</h2><ul><li>Make two bags that act like cells.</li><li>Weigh them.</li><li>Put them in their beakers and start the hour.</li></ul><p><b>Bring to your bench:</b> 2 strips of dialysis tubing, 4 clips, 2 beakers, 10% NaCl solution, distilled water, paper towel.</p><p class="tiny">Your place and your answers save as you go.</p></section>', items: [
+ { name: 'Warm up', intro: 'Three quick guesses. Nothing is graded. Say how sure you are first.', side: '<section class="card"><h2>What you will do</h2><ul><li>Make two bags that act like cells.</li><li>Weigh them.</li><li>Put them in their beakers and start the hour.</li></ul><p><b>Bring to your bench:</b> 2 strips of dialysis tubing, 4 clips, 2 beakers, 10% NaCl solution, distilled water, paper towel.</p><div class="row"><button type="button" data-go="2">Make the bags now</button></div><p class="tiny">Short on time? Start the hour first. Your guesses come back while you wait. Your answers save as you go.</p></section>', items: [
   I('c1', 'What does the dialysis tubing stand for in this experiment?', ['a plasma membrane', 'a cell wall', 'a nucleus'], 0, M.simulate, 'It lets some substances pass, but not others.'),
   I('c2', 'Osmosis is the passive transport of…', ['water', 'solutes', 'proteins'], 0, M.osmosis, 'It is the substance that solutes are dissolved in here.'),
   I('c3', 'Dialysis is the passive transport of…', ['solutes', 'water', 'cells'], 0, M.dialysis, 'NaCl is one of these.')] },
@@ -58,7 +58,7 @@ Bench5.init({ key: 'lab5.cells.v1', next: 'glycerol.html', look: { label: 'While
   { id: 's1', type: 'act', lead: 'Cell 1 goes in distilled water', quotes: [M.cell1out] },
   { id: 's2', type: 'act', lead: 'Cell 2 goes in the salt solution', quotes: [M.cell2out] },
   { id: 's3', type: 'hour', lead: 'Record the time and start the clock', quotes: [M.hour], btn: 'Start the hour' }] },
- { name: 'Look back', back: true, end: quote(M.while1) + '<p class="q">Next: build a fat.</p>' }
+ { name: 'Look back', back: true, end: function (b) { return ([1, 2, 3].every(function (i) { return b.S().done['p' + i]; }) ? '' : '<p class="q">Your cells are working. Guess now, before you weigh them again:</p><div class="row"><button type="button" class="go" data-go="1">Make my guesses</button></div>') + quote(M.while1) + '<p class="q">Next: build a fat.</p>'; } }
 ] });
 })();
 </script>

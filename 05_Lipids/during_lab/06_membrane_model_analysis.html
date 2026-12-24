@@ -22,7 +22,7 @@
 </main>
 <script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
 <script src="../manual5.js?v=2"></script>
-<script src="../bench5.js?v=4"></script>
+<script src="../bench5.js?v=8"></script>
 <script>
 (function () {
 'use strict';
@@ -39,8 +39,10 @@ function table(b) {
   '<p class="tiny">Your instructor gives you the last row. Type it here.</p>' + (b.S().done.b8 ? '' : '<p><b>DO NOT EMPTY YOUR CELLS YET!</b></p>') + '</section>';
 }
 function guess(i) { var v = START.v && START.v['p' + i]; return v === undefined ? '' : 'You guessed it would ' + W[v] + '.'; }
-Bench5.init({ key: 'lab5.cellsEnd.v1', next: '../postlab/water-balance.html', look: { label: 'One thing I would tell a classmate about these cells', ph: 'The bag…' },
- fix: function (s) { ['i1', 'i2'].forEach(function (k) { if (s.v[k] === undefined && START.v && START.v[k]) s.v[k] = START.v[k]; }); },
+Bench5.init({ key: 'lab5.cellsEnd.v1',
+ todo: { do: ['Weigh both cells again.', 'Test for NaCl with silver nitrate.', 'Explain what moved, and which way.'], bring: 'your two cells in their beakers, paper towel, 2 test tubes, silver nitrate.' },
+  next: '../postlab/water-balance.html', look: { label: 'One thing I would tell a classmate about these cells', ph: 'The bag…' },
+ fix: function (s) { [['w7', 'a7'], ['w5', 'b5']].forEach(function (k) { if (s.done[k[1]] && !s.done[k[0]]) s.done[k[0]] = 1; }); ['i1', 'i2'].forEach(function (k) { if (s.v[k] === undefined && START.v && START.v[k]) s.v[k] = START.v[k]; }); },
  changed: function (id, s) { ({ i1: ['d1'], e1: ['d1'], i2: ['d2'], e2: ['d2'] }[id] || []).forEach(function (k) { delete s.done[k]; }); },
  steps: [
  { name: 'Weigh them again', side: table, doneMsg: 'Saved on <a href="../postlab/sheet.html">My Lab 5 Sheet</a> (lab manual p. 5-7).', seq: [
@@ -56,7 +58,7 @@ Bench5.init({ key: 'lab5.cellsEnd.v1', next: '../postlab/water-balance.html', lo
   { id: 'x2', type: 'text', lead: 'Cell 2', label: 'Explanation of why the weight changed. ' + guess(2), ph: 'Cell 2 changed because…', hints: ['Turn Cell 1 around: what is inside, what is outside?', M.osmosis] }] },
  { name: 'The Instructor’s Cell', side: table, doneMsg: 'Saved on <a href="../postlab/sheet.html">My Lab 5 Sheet</a> (lab manual p. 5-7).', seq: [
   { id: 'n0', type: 'act', lead: 'Get the Instructor’s Cell weights', quotes: [M.inscellin, M.inscell, M.provide], more: 'Type them in the last row of Table 5-1.', btn: 'They are in the table' },
-  { id: 'n1', type: 'ask', a: 2, x: '10% NaCl on both sides.', lead: 'Question 1', q: 'The solution in the beaker (10% NaCl) is … compared to the solution (10% NaCl) inside the Instructor’s Cell.', opts: ['hypertonic', 'hypotonic', 'isotonic'], hints: ['Compare the two numbers: 10% and 10%.', 'The words hypertonic, hypotonic and isotonic are in your Pre-Lab Osmosis video.'] },
+  { id: 'n1', type: 'ask', a: 2, x: '10% NaCl on both sides.', lead: 'Question 1', q: 'The solution in the beaker (10% NaCl) is … compared to the solution (10% NaCl) inside the Instructor’s Cell.', opts: ['hypertonic', 'hypotonic', 'isotonic'], hints: ['Compare the two numbers: 10% and 10%.', 'Hypertonic: more solute. Hypotonic: less solute. Isotonic: the same amount of solute.'] },
   { id: 'n2', type: 'text', lead: 'Question 2', label: 'Explain whether there was a weight change and explain why or why not. ' + guess(3), ph: 'The weight…', hints: ['Is one side higher in solute than the other?'] },
   { id: 'n3', type: 'pick', lead: 'Question 3', q: 'At equilibrium, the molecules…', opts: ['stop moving', 'move equally in and out'], a: 1, quote: M.equil, hint: 'The manual calls it a dynamic equilibrium.' },
   { id: 'n4', type: 'pick', lead: 'Question 4', q: 'If a substance undergoes diffusion, it will diffuse … its concentration gradient.', opts: ['down', 'against'], a: 0, quote: M.down, hint: 'From crowded to less crowded.' }] },
@@ -67,7 +69,8 @@ Bench5.init({ key: 'lab5.cellsEnd.v1', next: '../postlab/water-balance.html', lo
   { id: 'a4', type: 'ask', a: 0, x: 'Silver nitrate turned the beaker solution cloudy white.', most: true, lead: 'Question 1', q: 'Did any molecules of NaCl diffuse out of “cell 1”?', opts: ['yes', 'no'], hints: [M.cloudy] },
   { id: 'a5', type: 'ask', a: 0, x: 'It is what is dissolved.', lead: 'Question 2', q: 'The NaCl in the solution is the…', opts: ['solute', 'solvent'], hints: ['Which one is dissolved in the other?', M.cell1out] },
   { id: 'a6', type: 'pick', lead: 'Question 3', q: 'The diffusion of the NaCl is an example of…', opts: ['osmosis', 'dialysis'], a: 1, quote: M.dialysis, hint: 'NaCl is not water.' },
-  { id: 'a7', type: 'ask', a: 0, x: 'Distilled water outside, 10% NaCl inside.', lead: 'Question 4', q: 'At the beginning, the solution in the beaker was … when compared to “cell 1”.', opts: ['hypotonic', 'hypertonic', 'isotonic'], hints: ['The beaker started with no solutes.', 'The words are in your Pre-Lab Osmosis video.'] },
+  { id: 'w7', type: 'ask', a: 1, x: '10% NaCl inside, distilled water outside.', lead: 'The side with more solute', q: 'At the beginning, which side had more solute?', opts: ['the beaker', 'the inside of “cell 1”'], hints: ['What did you pour into the bag? What was in the beaker?'] },
+  { id: 'a7', type: 'ask', a: 0, x: 'Distilled water outside, 10% NaCl inside.', lead: 'Question 4', q: 'At the beginning, the solution in the beaker was … when compared to “cell 1”.', opts: ['hypotonic', 'hypertonic', 'isotonic'], hints: ['The beaker started with no solutes.', 'Hypertonic: more solute. Hypotonic: less solute. Isotonic: the same amount of solute.'] },
   { id: 'a8', type: 'ask', a: 0, x: 'The bag’s weight changed.', most: true, lead: 'Question 5', q: 'Was there any net movement of water?', opts: ['yes', 'no'], hints: ['Look at the weight change in Table 5-1.'] },
   { id: 'a9', type: 'ask', a: 0, x: 'The bag gained weight.', most: true, lead: 'Which way?', q: 'The water moved … “cell 1”.', opts: ['into', 'out of'], hints: ['Did the bag get heavier or lighter?'] },
   { id: 'a10', type: 'text', lead: 'Your evidence', label: 'What is the evidence? Explain why this occurred.', ph: 'I know because…', hints: ['Use your numbers from Table 5-1.', M.osmosis] },
@@ -78,7 +81,8 @@ Bench5.init({ key: 'lab5.cellsEnd.v1', next: '../postlab/water-balance.html', lo
   { id: 'b2', type: 'act', lead: 'Add one drop of silver nitrate', quotes: [M.silver] },
   { id: 'b3', type: 'ask', why: false, lead: 'What you see', q: 'Did a cloudy white precipitate form?', opts: ['yes, cloudy white', 'no, still clear'] },
   { id: 'b4', type: 'ask', a: 0, x: 'Cell 2 started with pure water. The test found NaCl inside.', most: true, lead: 'Question 1', q: 'The dialysis membrane … permeable to NaCl.', opts: ['is', 'is not'], hints: ['Cell 2 started with pure water inside. Is there NaCl in it now?'] },
-  { id: 'b5', type: 'ask', a: 1, x: '10% NaCl outside, distilled water inside.', lead: 'Question 2', q: 'At the beginning, the solution in the beaker was … when compared to “cell 2”.', opts: ['hypotonic', 'hypertonic', 'isotonic'], hints: ['The beaker started with 10% NaCl.', 'The words are in your Pre-Lab Osmosis video.'] },
+  { id: 'w5', type: 'ask', a: 0, x: '10% NaCl outside, distilled water inside.', lead: 'The side with more solute', q: 'At the beginning, which side had more solute?', opts: ['the beaker', 'the inside of “cell 2”'], hints: ['What did you pour into the bag? What was in the beaker?'] },
+  { id: 'b5', type: 'ask', a: 1, x: '10% NaCl outside, distilled water inside.', lead: 'Question 2', q: 'At the beginning, the solution in the beaker was … when compared to “cell 2”.', opts: ['hypotonic', 'hypertonic', 'isotonic'], hints: ['The beaker started with 10% NaCl.', 'Hypertonic: more solute. Hypotonic: less solute. Isotonic: the same amount of solute.'] },
   { id: 'b6', type: 'ask', a: 0, x: 'The bag’s weight changed.', most: true, lead: 'Question 3', q: 'Was there any net movement of water?', opts: ['yes', 'no'], hints: ['Look at the weight change in Table 5-1.'] },
   { id: 'b7', type: 'ask', a: 1, x: 'The bag lost weight.', most: true, lead: 'Which way?', q: 'The water moved … “cell 2”.', opts: ['into', 'out of'], hints: ['Did the bag get heavier or lighter?'] },
   { id: 'b8', type: 'text', lead: 'Your evidence', label: 'What is the evidence? Explain why this occurred.', ph: 'I know because…', hints: ['Use your numbers from Table 5-1.', M.osmosis] }] },

@@ -86,10 +86,20 @@ function listCard() {
       (w.parts.length ? '<p>' + w.parts.map(function (p) { return w.move ? esc(p[0]) + ' <b>' + esc(p[1]) + '</b>' : '<b>' + esc(p[0]) + '</b> (' + esc(p[1]) + ')'; }).join(w.move ? '<br>' : ' + ') + '</p>' : '') +
       '<p>' + esc(meaning(w)) + '</p><div class="w-go"><button type="button" data-open="' + i + '" aria-label="Practice ' + w.w + '">Practice</button><button type="button" data-tell="' + i + '" aria-label="Explain ' + w.w + '">🔊 Explain it</button></div></div>'; }).join('') + '</div></div>';
 }
+// ---- in my words: the 5 terms the manual asks for but does not define (p. 4-15). Saved with the other six of Read First (lab5.readFirst.v1, t7 to t11), where My Lab 5 Sheet reads them ----
+var MINE = 'lab5.readFirst.v1', FIVE = [['t7', 7, 'Hypertonic solution'], ['t8', 8, 'Hypotonic solution'], ['t9', 9, 'Isotonic solution'], ['t10', 10, 'Plasmolysis'], ['t11', 11, 'Turgor pressure']];
+function mine() { var x; try { x = JSON.parse(localStorage.getItem(MINE)); } catch (e) { /* start empty */ } x = o(x); x.v = o(x.v); return x; }
+function myCard() {
+  var v = mine().v;
+  return '<div class="card"><h2>In my words</h2><p>The manual asks for these 5 terms (p. 4-15). Write first. Then open the check under the box.</p><div class="defs">' + FIVE.map(function (f) {
+    return '<div class="def"><label class="t" for="m_' + f[0] + '">' + f[2] + '</label><textarea id="m_' + f[0] + '" data-mine="' + f[0] + '" placeholder="In my words…">' + esc(v[f[0]] || '') + '</textarea><details class="more"><summary>Check it</summary><p>' + esc(meaning(W[f[1]])) + '</p></details></div>'; }).join('') +
+    '</div><p>Saved on <a href="../postlab/sheet.html">My Lab 5 Sheet</a>.</p></div>';
+}
 function openWord(i) { hush(); if (i > -1) active = i; S.open = i; focusOn = true; if (S.step !== 0) api.go(0); else { api.save(); api.render(); } window.scrollTo(0, 0); }
 var STEPS = [
   { name: 'All words', custom: function (s) { S = s; return W[S.open] ? wordCard(W[S.open]) : listCard(); }, ok: function () { return W.every(done); } },
-  { name: 'From memory', custom: function (s) { S = s; return memCard(); }, ok: function () { return !S.mem.q.length; } }
+  { name: 'From memory', custom: function (s) { S = s; return memCard(); }, ok: function () { return !S.mem.q.length; } },
+  { name: 'In my words', custom: function (s) { S = s; return myCard(); }, ok: function () { var v = mine().v; return FIVE.every(function (f) { return String(v[f[0]] || '').trim(); }); } }
 ];
 function again() { hush(); focusOn = true; api.save(); var y = window.scrollY; api.render(); window.scrollTo(0, y); }
 Mastery.init({ key: 'lab5.words.v1', next: 'cellmembraneVideoQuiz.html', steps: STEPS,
@@ -108,6 +118,7 @@ Mastery.init({ key: 'lab5.words.v1', next: 'cellmembraneVideoQuiz.html', steps: 
     on('[data-pick]', function (b) { var i = +b.getAttribute('data-pick'), k = w.id + at(w); if (i === 0) { S.w[w.id] = at(w) + 1; delete bad[k]; } else (bad[k] = o(bad[k]))[i] = 1; again(); });
     on('[data-mem]', function (b) { var x = +b.getAttribute('data-mem'), n = S.mem.q[0], k = 'm' + n; if (x === n) { S.mem.q.shift(); if (bad[k]) S.mem.q.push(n); delete bad[k]; } else { (bad[k] = o(bad[k]))[x] = 1; if (S.mem.miss.indexOf(n) < 0) S.mem.miss.push(n); } again(); });
     on('#wAgain', function () { S.mem = { n: N, q: mixed(N, 'again' + Date.now()), miss: [] }; again(); });
+    stage.querySelectorAll('[data-mine]').forEach(function (t) { t.oninput = function () { var x = mine(); x.v[t.getAttribute('data-mine')] = t.value; try { localStorage.setItem(MINE, JSON.stringify(x)); } catch (e) { /* full: the page still works */ } }; });
     on('#wPrint', function () { window.print(); });
     var c = document.getElementById('wSlow'); if (c) c.onchange = function () { S.slow = c.checked; api.save(); };
     if (focusOn) { focusOn = false; var q = document.getElementById('nowLead'), nx = document.getElementById('next'); if (q) { q.focus({ preventScroll: true }); var r = (q.closest('.w-box') || q).getBoundingClientRect(); if (r.top < 60 || r.bottom > innerHeight) window.scrollTo(0, Math.max(0, scrollY + r.top - 64)); } else if (!nx.disabled) nx.focus(); }

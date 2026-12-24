@@ -1,5 +1,7 @@
 /* Lab 5 step pages. Works on top of ../02_Eukaryotes/prelab/mastery.js (load that first, then manual5.js, then this). Same idea as Lab 2's
  * bench.js, which stays as it is. Raise ?v= in the pages when this changes. Answers the manual does not print come from the key Stephen approved on 12/22/2026 (a + x).
+ * cfg.todo {do:[...], bring:html, go:html} = "What you will do", on top of the first step's side card until its first action is done.
+ * cfg.sheet [{name, seq, page}] = blanks of this page's record that are written on another page (My Lab 5 Sheet reads them). st.mount(stage, api) runs after the step is drawn; st.finished(S) = its tick.
  * Bench5.init({key, steps, next, look, fix}) ; step fields besides mastery.js's: seq:[...], side (html or function), doneMsg, end.
  * seq items {id,type,lead,...}:
  *   act   quotes[], btn                    one thing to do with your hands
@@ -28,6 +30,7 @@ function num(id) { var t = val(id).trim().replace(',', '.').replace(/[−–]/g,
 function read(k) { try { return o(JSON.parse(localStorage.getItem(k))); } catch (e) { return {}; } }
 function cur(st) { return st.seq.filter(function (x) { return x.id === S.at; })[0] || st.seq.filter(function (x) { return !S.done[x.id]; })[0] || null; }
 function stepDone(st) {
+  if (st.finished) return st.finished(S);
   if (st.seq) return st.seq.every(function (x) { return S.done[x.id]; });
   if (st.items) return st.items.every(function (x) { return S.ans[x.id] && S.ans[x.id].done; });
   return false;
@@ -105,7 +108,13 @@ function open(it) {
   return h;
 }
 function drawing(st) { var c = st.seq && cur(st); return !!c && (c.type === 'draw' || c.type === 'grid'); }
-function sideOf(st) { return typeof st.side === 'function' ? st.side(api5) : st.side || ''; }
+function todo() {
+  var d = C.todo; return '<p class="q">What you will do</p><ul>' + d.do.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' + (d.go ? '<p><b>Go to:</b> ' + d.go + '</p>' : '') + (d.bring ? '<p><b>Bring to your bench:</b> ' + d.bring + '</p>' : '');
+}
+function sideOf(st) {
+  var h = typeof st.side === 'function' ? st.side(api5) : st.side || '';
+  return C.todo && st === C.steps[0] && st.seq && !S.done[st.seq[0].id] ? h.replace('<section class="card">', '<section class="card">' + todo()) : h;
+}
 function sideOn(st) { return !!st.side && !(S && S.prac) && !drawing(st); }
 function seqCard(st) {
   var c = cur(st), left = 0, h = '<section class="card bench"><ol class="seq">';
@@ -246,7 +255,7 @@ function init(cfg) {
       S = s; A = A || { STEPS: cfg.steps };
       if (S.prac) return '';
       return (st.seq ? seqCard(st) : '') + (st.items ? '' : sideOn(st) ? sideOf(st) : '') +
-        (st.back && !cfg.fixList ? review() + (st.end || '') + '<div class="row"><button type="button" id="startOver">Start this page over</button></div></section>' : '') + (own ? own(s) : '');
+        (st.back && !cfg.fixList ? review() + ((typeof st.end === 'function' ? st.end(api5) : st.end) || '') + '<div class="row"><button type="button" id="startOver">Start this page over</button></div></section>' : '') + (own ? own(s) : '');
     };
     // a side card next to questions: mastery.js draws the question after custom, so it is placed by after()
   });
@@ -256,6 +265,7 @@ function init(cfg) {
     S = s; A = api; var st = api.STEPS[s.step];
     if (st.items && sideOn(st)) el('stage').insertAdjacentHTML('beforeend', '<div class="aside">' + sideOf(st) + '</div>');
     after(s, api);
+    if (st.mount && !s.prac) st.mount(el('stage'), api);
   };
   Mastery.init(cfg);
   setInterval(clock, 5000); document.addEventListener('visibilitychange', clock);

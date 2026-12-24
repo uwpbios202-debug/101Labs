@@ -22,7 +22,7 @@
 </main>
 <script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
 <script src="../manual5.js?v=2"></script>
-<script src="../bench5.js?v=4"></script>
+<script src="../bench5.js?v=8"></script>
 <script>
 (function () {
 'use strict';
@@ -32,7 +32,9 @@ function card(t, qs) { return '<section class="card"><h2>' + t + '</h2>' + qs.ma
 function eggs(b) {
   return '<section class="card"><h2>' + (b.S().done.g ? 'The two eggs</h2><img src="images/egg-membrane.jpg" width="616" height="434" style="display:block;width:100%;max-width:616px;height:auto;max-height:46vh;object-fit:contain;object-position:left;border-radius:8px;margin-bottom:8px" alt="Two raw eggs, each with some shell removed at one end. The left egg sits on brown paper in a dish. Its label says Raw egg with shell removed but membrane intact. The right egg is in a beaker of water. Its label says Raw egg with membrane intact placed in distilled water for 4 hours.">' : 'Example A</h2>') + [M.eggA, M.eggshell, M.eggin].map(quote).join('') + '</section>';
 }
-Bench5.init({ key: 'lab5.egg.v1', next: '02_simple_diffusion_demo.html', look: { label: 'How is this egg like Cell 1 or Cell 2?', ph: 'It is like Cell … because…' }, steps: [
+Bench5.init({ key: 'lab5.egg.v1',
+ todo: { do: ['Guess what the water did to the egg.', 'Describe two eggs.', 'Say which way the water moved.'], go: 'the raw eggs, one of them in a beaker of distilled water.' },
+  next: '02_simple_diffusion_demo.html', fix: function (s) { [['w1', 'q1']].forEach(function (k) { if (s.done[k[1]] && !s.done[k[0]]) s.done[k[0]] = 1; }); }, look: { label: 'How is this egg like Cell 1 or Cell 2?', ph: 'It is like Cell … because…' }, steps: [
  { name: 'Look at the eggs', side: eggs, doneMsg: 'Saved on <a href="../postlab/sheet.html">My Lab 5 Sheet</a> (lab manual p. 5-9).', seq: [
   { id: 'g', type: 'ask', why: false, lead: 'Guess before you look', q: 'After hours in distilled water, the egg’s membrane will have…', opts: ['expanded', 'shrunk away from the shell', 'stayed the same'] },
   { id: 'o1', type: 'text', lead: 'The egg that was NOT in water', label: 'Describe its appearance. Note the location of the plasma membrane with regard to the outer shell.', ph: 'The membrane is…' },
@@ -40,7 +42,8 @@ Bench5.init({ key: 'lab5.egg.v1', next: '02_simple_diffusion_demo.html', look: {
   { id: 'o3', type: 'ask', why: false, lead: 'What you saw', q: 'Has the egg membrane expanded or shrunk away from the shell?', opts: ['expanded', 'shrunk away from the shell'] },
   { id: 'm', type: 'cmp', lead: 'Look back at your guess', about: 'the egg in distilled water', of: 'g', opts: ['expanded', 'shrunk away from the shell', 'stayed the same'] }] },
  { name: 'Explain it', side: card('What is on each side', [M.eggcell, M.eggin, M.exchange]), doneMsg: 'Saved on <a href="../postlab/sheet.html">My Lab 5 Sheet</a> (lab manual p. 5-9).', seq: [
-  { id: 'q1', type: 'ask', a: 0, x: 'It has no solutes. The egg has many.', lead: 'Question 1', q: 'The distilled water (containing no solutes) outside of the cell is … when compared to contents within the egg.', opts: ['hypotonic', 'hypertonic'], hints: ['Think about which side has more solute.', 'The words hypertonic, hypotonic and isotonic are in your Pre-Lab Osmosis video.'] },
+  { id: 'w1', type: 'ask', a: 1, x: 'Distilled water has no solutes. The egg has many.', lead: 'The side with more solute', q: 'Which side has more solute?', opts: ['the distilled water', 'the inside of the egg'], hints: ['Read what an egg cell contains.'] },
+  { id: 'q1', type: 'ask', a: 0, x: 'It has no solutes. The egg has many.', lead: 'Question 1', q: 'The distilled water (containing no solutes) outside of the cell is … when compared to contents within the egg.', opts: ['hypotonic', 'hypertonic'], hints: ['Think about which side has more solute.', 'Hypertonic: more solute. Hypotonic: less solute. Isotonic: the same amount of solute.'] },
   { id: 'q2', type: 'ask', a: 1, x: 'Water moves toward the higher solute side. The membrane bulged out.', lead: 'Question 2', q: 'Your observations support that water has moved … the egg.', opts: ['out of', 'into'], hints: ['Use what you saw. Which way must water go for that to happen?'] },
   { id: 'q3', type: 'pick', lead: 'Question 3', q: 'Water moves to where there is a … solute concentration.', opts: ['higher', 'lower'], a: 0, quote: M.osmosis, hint: 'Water goes toward the side with less water.' },
   { id: 'q4', type: 'pick', lead: 'Question 4', q: 'This egg demonstration illustrates…', opts: ['dialysis', 'osmosis'], a: 1, quote: M.osmosis, hint: 'What moved: water, or a solute?' }] },

@@ -56,12 +56,13 @@ function table(S) {
 }
 function section(p, cfg) {
   var S = read(cfg.key), cells = p[2].indexOf('06_') > -1, h = cells ? table(S) : '', t0 = total, d0 = done;
-  cfg.steps.forEach(function (st) {
+  cfg.steps.concat(cfg.sheet || []).forEach(function (st) {
     var x = (st.seq || []).filter(function (it) { return !(cells && (it.id === 'x1' || it.id === 'x2')); }).map(function (it) { return item(it, S); }).join('');
     if (x) h += '<h3>' + esc(st.name) + '</h3><div class="sh-grid">' + x + '</div>';
   });
-  var left = total - t0 - (done - d0);
-  return '<section class="card sh-sec"><h2>' + p[0] + ' <small>Lab manual ' + p[1] + '</small></h2>' + h + (left ? '<p class="sh-go"><a class="btn" href="' + ROOT + (p[3] || p[2]) + '">Finish this part (' + left + ' left)</a></p>' : '') + '</section>';
+  var left = total - t0 - (done - d0), go = p[3] || p[2];
+  if (cfg.sheet && cfg.steps.every(function (st) { return (st.seq || []).every(function (it) { return it.type !== 'grid' || it.boxes.every(function (b) { return String((S.v || {})[b[0]] || '').trim(); }); }); })) go = cfg.sheet[0].page;
+  return '<section class="card sh-sec"><h2>' + p[0] + ' <small>Lab manual ' + p[1] + '</small></h2>' + h + (left ? '<p class="sh-go"><a class="btn" href="' + ROOT + go + '">Finish this part (' + left + ' left)</a></p>' : '') + '</section>';
 }
 function show(list) {
   total = done = 0;

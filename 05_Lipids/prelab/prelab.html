@@ -22,13 +22,17 @@
 </main>
 <script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
 <script src="../manual5.js?v=2"></script>
-<script src="../bench5.js?v=4"></script>
+<script src="../bench5.js?v=8"></script>
 <script>
 (function () {
 'use strict';
 var I = Mastery.I, quote = Mastery.quote, M = M5;
 function card(t, qs) { return '<section class="card"><h2>' + t + '</h2>' + qs.map(quote).join('') + '</section>'; }
-Bench5.init({ key: 'lab5.readFirst.v1', noClock: true, next: 'words.html', look: { label: 'Which term do I need to look at again?', ph: 'I will go back to…' }, steps: [
+Bench5.init({ key: 'lab5.readFirst.v1', noClock: true, next: 'words.html',
+ // written on words.html, after the words are taught; saved here so they stay with the other six
+ sheet: [{ name: 'The other 5 terms', page: 'prelab/words.html', seq: [
+  { id: 'd2', type: 'grid', lead: 'Now these five', more: 'The manual asks for these but does not define them. Look them up, then write.', ph: 'In my words…', boxes: [['t7', 'Hypertonic solution', ''], ['t8', 'Hypotonic solution', ''], ['t9', 'Isotonic solution', ''], ['t10', 'Plasmolysis', ''], ['t11', 'Turgor pressure', '']] }] }],
+ look: { label: 'Which term do I need to look at again?', ph: 'I will go back to…' }, steps: [
  { name: 'Lipids', intro: 'Guess first. Nothing is graded. Say how sure you are.', side: card('Lipids', [M.common, M.jobs]), items: [
   I('l1', 'Lipids mix with water…', ['poorly, if at all', 'very well', 'only when it is cold'], 0, M.lipids, 'The word for this is hydrophobic.'),
   I('l2', 'What are the subunits of a fat?', ['glycerol and three fatty acids', 'glucose and fructose', 'amino acids'], 0, M.subunits, 'You will build one in lab.'),
@@ -37,9 +41,8 @@ Bench5.init({ key: 'lab5.readFirst.v1', noClock: true, next: 'words.html', look:
  { name: 'Membranes', side: card('Phospholipids', [M.two, M.heads]), items: [
   I('m1', 'In water, where do the hydrophobic tails go?', ['to the middle of the bilayer', 'out toward the water', 'they break off'], 0, M.bilayer, 'They stay away from water.'),
   I('m2', 'A membrane that lets some substances through, but not others, is…', ['selectively permeable', 'saturated', 'isotonic'], 0, M.perm, 'It selects.')] },
- { name: 'Your 11 terms', doneMsg: 'This is the Pre-Lab Assignment for Exercise 5 (p. 4-15). It is saved on <a href="../postlab/sheet.html">My Lab 5 Sheet</a>.', seq: [
-  { id: 'd1', type: 'grid', lead: 'Define each term in your own words', more: 'Write first. Then open the check under the box.', ph: 'In my words…', look: '', boxes: [['t1', 'Selectively permeable membrane', M.perm], ['t2', 'Active Transport', M.active], ['t3', 'Passive Transport', M.passive], ['t4', 'Diffusion', M.kinetic], ['t5', 'Osmosis', M.osmosis], ['t6', 'Dialysis', M.dialysis]] },
-  { id: 'd2', type: 'grid', lead: 'Now these five', more: 'The manual asks for these but does not define them. Look them up, then write.', ph: 'In my words…', look: 'Textbook pp. 134-135, or the <a href="osmosis.html">Osmosis video</a>.', boxes: [['t7', 'Hypertonic solution', ''], ['t8', 'Hypotonic solution', ''], ['t9', 'Isotonic solution', ''], ['t10', 'Plasmolysis', ''], ['t11', 'Turgor pressure', '']] }] },
+ { name: 'Your first 6 terms', doneMsg: 'Saved on <a href="../postlab/sheet.html">My Lab 5 Sheet</a>. The Pre-Lab Assignment (p. 4-15) has 11 terms. The other 5 come after you practice them on the next page, <b>Words</b>.', seq: [
+  { id: 'd1', type: 'grid', lead: 'Define each term in your own words', more: 'Write first. Then open the check under the box.', ph: 'In my words…', look: '', boxes: [['t1', 'Selectively permeable membrane', M.perm], ['t2', 'Active Transport', M.active], ['t3', 'Passive Transport', M.passive], ['t4', 'Diffusion', M.kinetic], ['t5', 'Osmosis', M.osmosis], ['t6', 'Dialysis', M.dialysis]] }] },
  { name: 'Look back', back: true, end: '<p class="q">Textbook pages for this lab</p><ul><li><b>Lipids:</b> pp. 72-75</li><li><b>Phospholipids and membranes:</b> pp. 74-75, 98, 126-129</li><li><b>Water balance of cells:</b> pp. 134-135</li></ul><div class="links"><a href="../LipiLingo.html">LipiLingo: practice 5 words</a><a href="cellmembraneDITKI.html">Draw the membrane from memory</a></div>' }
 ] });
 })();

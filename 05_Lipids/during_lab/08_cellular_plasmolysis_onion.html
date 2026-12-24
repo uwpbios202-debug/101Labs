@@ -24,23 +24,27 @@
 <script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
 <script src="../manual5.js?v=2"></script>
 <script src="/101Labs/01_Science_of_Biology/during_lab/sketch-pad.js?v=2"></script>
-<script src="../bench5.js?v=4"></script>
+<script src="../bench5.js?v=8"></script>
 <script>
 (function () {
 'use strict';
 var I = Mastery.I, quote = Mastery.quote, M = M5;
 function card(t, qs) { return '<section class="card"><h2>' + t + '</h2>' + qs.map(quote).join('') + '</section>'; }
-Bench5.init({ key: 'lab5.onion.v1', next: '06_membrane_model_analysis.html', look: { label: 'What did the microscope show you that the potato could not?', ph: 'I could see…' }, steps: [
+Bench5.init({ key: 'lab5.onion.v1',
+ todo: { do: ['Guess where the red color will be.', 'Make two sketches with the 40X lens.', 'Say which cells show plasmolysis.'], go: 'the demonstration microscopes with red onion cells.', bring: 'pencil, lab manual.' },
+  next: '06_membrane_model_analysis.html', fix: function (s) { [['w1', 'q1'], ['w3', 'q3']].forEach(function (k) { if (s.done[k[1]] && !s.done[k[0]]) s.done[k[0]] = 1; }); }, look: { label: 'What did the microscope show you that the potato could not?', ph: 'I could see…' }, steps: [
  { name: 'Cells in distilled water', side: card('Example E', [M.redonion, M.level]), doneMsg: 'First sketch done. Now the salt solution.', seq: [
   { id: 'g', type: 'text', lead: 'Guess before you look', label: 'Where will the red color be in a cell in distilled water? And in a cell in 10% NaCl?', ph: 'In water: … In salt: …' },
   { id: 's1', type: 'draw', lens: 'distilled water', lead: 'Sketch: onion cells in distilled water, 40X lens', quote: M.redonion, list: [['t1', 'cell wall'], ['t2', 'plasma membrane'], ['t3', 'cytoplasm']] },
-  { id: 'q1', type: 'ask', a: 1, x: '0% solute outside, about 1% inside.', lead: 'Question 1', q: 'The distilled water is … when compared to contents within the leaf cells (about 1% solute).', opts: ['hypertonic', 'hypotonic'], hints: ['Think about which side has more solute.', 'The words hypertonic, hypotonic and isotonic are in your Pre-Lab Osmosis video.'] },
-  { id: 'q2', type: 'ask', a: 0, x: 'Water entered and pushes on the wall.', lead: 'Question 2', q: 'These cells … turgor pressure.', opts: ['have', 'don’t have'], hints: ['Compare with the potato slices in distilled water.', 'Turgor pressure: textbook pp. 134-135.'] }] },
+  { id: 'w1', type: 'ask', a: 1, x: 'Distilled water has no solute. The cells have about 1%.', lead: 'The side with more solute', q: 'Which side has more solute?', opts: ['outside the cells', 'inside the cells'], hints: ['Distilled water is 0% solute. The cells are about 1%.'] },
+  { id: 'q1', type: 'ask', a: 1, x: '0% solute outside, about 1% inside.', lead: 'Question 1', q: 'The distilled water is … when compared to contents within the leaf cells (about 1% solute).', opts: ['hypertonic', 'hypotonic'], hints: ['Think about which side has more solute.', 'Hypertonic: more solute. Hypotonic: less solute. Isotonic: the same amount of solute.'] },
+  { id: 'q2', type: 'ask', a: 0, x: 'Water entered and pushes on the wall.', lead: 'Question 2', q: 'These cells … turgor pressure.', opts: ['have', 'don’t have'], hints: ['Compare with the potato slices in distilled water.', 'Turgor pressure: water enters a plant cell and pushes on the cell wall. Textbook pp. 134-135.'] }] },
  { name: 'Cells in 10% NaCl', side: card('Look closely', [M.level]), doneMsg: 'Both sketches are done.', seq: [
   { id: 's2', type: 'draw', lens: '10% NaCl', lead: 'Sketch: onion cells in 10% NaCl solution, 40X lens', quote: M.level, list: [['t4', 'cell wall'], ['t5', 'plasma membrane'], ['t6', 'cytoplasm']] },
   { id: 'm', type: 'cmp', lead: 'Look back at your guess', about: 'where the red color was', of: 'g' }] },
  { name: 'Compare them', side: card('From the potato', [M.plasmo]), doneMsg: 'Saved on <a href="../postlab/sheet.html">My Lab 5 Sheet</a> (lab manual p. 5-13).', seq: [
-  { id: 'q3', type: 'ask', a: 0, x: '10% solute outside, about 1% inside.', lead: 'Question 1', q: 'The 10% NaCl solution is … when compared to contents within the leaf cells (about 1% solute).', opts: ['hypertonic', 'hypotonic'], hints: ['Think about which side has more solute.', 'The words hypertonic, hypotonic and isotonic are in your Pre-Lab Osmosis video.'] },
+  { id: 'w3', type: 'ask', a: 0, x: '10% is more than 1%.', lead: 'The side with more solute', q: 'Which side has more solute now?', opts: ['outside the cells', 'inside the cells'], hints: ['Compare 10% and 1%.'] },
+  { id: 'q3', type: 'ask', a: 0, x: '10% solute outside, about 1% inside.', lead: 'Question 1', q: 'The 10% NaCl solution is … when compared to contents within the leaf cells (about 1% solute).', opts: ['hypertonic', 'hypotonic'], hints: ['Think about which side has more solute.', 'Hypertonic: more solute. Hypotonic: less solute. Isotonic: the same amount of solute.'] },
   { id: 'q4', type: 'pick', lead: 'Question 2', q: 'Which of the two onion cell sketches illustrates plasmolysis?', opts: ['cells in distilled water', 'cells in 10% salt water'], a: 1, quote: M.plasmo, hint: 'Remember which potato slices went limp.' },
   { id: 'q5', type: 'text', lead: 'How do they differ?', label: 'How do the cells that show plasmolysis differ in appearance compared to the cells that remained normal?', ph: 'In the plasmolyzed cells…', hints: ['Look at the plasma membrane and the cell wall in your two sketches.'] },
   { id: 'q6', type: 'ask', a: 1, x: 'Water moved toward the higher solute side, outside the cell.', lead: 'Question 3', q: 'Water … the cells that experienced plasmolysis.', opts: ['entered', 'left'], hints: [M.osmosis] },
