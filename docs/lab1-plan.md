@@ -14,10 +14,10 @@ Rule for every part: build it, test it at phone and computer size, publish it, t
 - [x] Copy this plan to the repo as `docs/lab1-plan.md`, with the date and commit beside each finished part. The repo is public, so nothing private goes in it.
 
 ## Part 1. Retrieval
-- [ ] **1A. Sort all the questions.** List each one with its manual page: before class, after class, or already asked in Science Detective. Nothing from the manual is dropped.
-- [ ] **1B. Rebuild Retrieval (Pre-Lab).** Short sets on science, the scientific method, metric and the microscope. Tap to answer, get a hint after a miss, skip, stop anytime. Same look as Lab 3 Questions.
-- [ ] **1C. Move the cell size questions to the Post-Lab.** Hydra, Anabaena, cheek cell, lab table. Show the student's own class results instead of asking them to type the numbers again.
-- [ ] **1D. Protect saved work.** Answers already typed stay saved, and the student can still open and print them. The page address stays the same. The menu shows an honest time.
+- [x] **1A. Sort all the questions.** List each one with its manual page: before class, after class, or already asked in Science Detective. Nothing from the manual is dropped. *Done 12/23/2026: see the table at the end.*
+- [x] **1B. Rebuild Retrieval (Pre-Lab).** Short sets on science, the scientific method, metric and the microscope. Tap to answer, get a hint after a miss, skip, stop anytime. Same look as Lab 3 Questions. *Done 12/23/2026: 37 questions in 8 sets.*
+- [x] **1C. Move the cell size questions to the Post-Lab.** Hydra, Anabaena, cheek cell, lab table. Show the student's own class results instead of asking them to type the numbers again. *Done 12/23/2026: new page: Cell Sizes, 14 questions in 4 sets, step 1 of the Post-Lab.*
+- [x] **1D. Protect saved work.** Answers already typed stay saved, and the student can still open and print them. The page address stays the same. The menu shows an honest time. *Done 12/23/2026: button "My earlier answers".*
 
 ## Part 2. Mastery Hub, built for ADHD
 - [ ] **2A. One big button.** The page opens with "Start: 5 questions" and nothing else to decide. A small "Choose a topic" link sits below it.
@@ -46,3 +46,22 @@ Rule for every part: build it, test it at phone and computer size, publish it, t
 ## Not in this plan
 - No electron microscope lesson, as you decided. Its existing questions stay and point to p. 1-13 and 1-14.
 - Field Diameter, Table & Cover Slip and the Run Sheet are not rebuilt.
+
+## Part 1A: where every question of the old Retrieval page went
+| Old question | Manual page | Now |
+|---|---|---|
+| 1 to 3: science, non-science | 1-1, 1-2 | Retrieval, set 1 |
+| 4 to 12: Coleus | 1-6, 1-7 | Retrieval, set 4. Also in Science Detective (hints only) |
+| 13, 14: qualitative, quantitative | 1-7 | Retrieval, set 3 |
+| 15 to 22: cinnamon | 1-8 | Retrieval, set 5. Also in Science Detective (hints only) |
+| 23 to 28: review questions | 1-9 | Retrieval, sets 2 and 3 |
+| 29 to 34: metric | 1-10 | Retrieval, set 6 |
+| 35 to 41: LM and EM | 1-14 | Retrieval, set 7 |
+| 42 to 46: labels, magnification, working distance | 1-15 to 1-19 | Retrieval, set 8 |
+| 47 to 49, 76: field diameters | 1-20, 1-26 | Cell Sizes, set 1 |
+| 50 to 54, 56 to 65: Hydra, Anabaena, cheek cell | 1-21 to 1-24 | Measured on the In-Lab pages. Cell Sizes shows the results |
+| 55, 73, 75: two kinds of cells | 1-22, 1-26 | Cell Sizes, set 4 |
+| 66, 67: table and coverslip | 1-25 | Table & Cover Slip (In-Lab) |
+| 68 to 72: using the microscope | 1-25, 1-26 | Cell Sizes, sets 1 and 3 |
+| 74: earlier estimates | 1-26 | Cell Sizes, results at the top |
+| 77 to 79: estimate the length | 1-26 | Cell Sizes, set 2 |

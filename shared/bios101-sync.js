@@ -24,6 +24,7 @@
   var NAMES = {
     'lab1.runSheet': 'Run Sheet',
     'lab1.retrieval.v1': 'Lab 1 Retrieval',
+    'lab1.cellSizes.v1': 'Lab 1 Cell Sizes',
     'lab1.hydraSketch.v1': 'Hydra sketches',
     'lab1.stepsDone': 'Lab 1 checkmarks',
     'bios101.fieldDiameter.v1': 'Field Diameter',
