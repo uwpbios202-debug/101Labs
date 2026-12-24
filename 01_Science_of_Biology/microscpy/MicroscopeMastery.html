@@ -904,21 +904,6 @@
             text-align: center;
         }
 
-        .scope-view {
-            width: 300px;
-            height: 300px;
-            background: #fff;
-            border: 15px solid #333;
-            border-radius: 50%;
-            margin: 1rem auto;
-            position: relative;
-            overflow: hidden;
-            box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.2);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
         .fov-circle {
             width: 350px;
             height: 350px;
@@ -1390,7 +1375,9 @@ body{background:#f5f2fa}
 #landing-page .footer{line-height:1.3}
 </style>
 <link rel="stylesheet" href="compact.css?v=4">
-<link rel="stylesheet" href="mag-apply.css?v=5">
+<link rel="stylesheet" href="mag-apply.css?v=6">
+<link rel="stylesheet" href="../during_lab/own-track.css?v=2">
+<link rel="stylesheet" href="size-calc.css?v=1">
 </head>
 
 <body>
@@ -2309,43 +2296,8 @@ body{background:#f5f2fa}
 
                 <div id="fd-step-estimate" class="fd-card fd-hidden">
                     <h2>Step 4: Estimating Specimen Size</h2>
-                    <p>Now that you know the field diameter, you can estimate the organism's size.</p>
-
-                    <div class="scope-view" style="border-color: #4B2E83;">
-                        <svg width="300" height="300" viewBox="0 0 300 300">
-                            <circle cx="150" cy="150" r="140" fill="#fff" stroke="none" />
-                            <path d="M10,150 Q75,140 80,150 T150,150" stroke="green" stroke-width="5" fill="none" />
-                            <path d="M80,150 Q145,160 150,150 T220,150" stroke="green" stroke-width="5" fill="none" />
-                            <path d="M150,150 Q215,140 220,150 T290,150" stroke="green" stroke-width="5" fill="none" />
-                            <line x1="0" y1="150" x2="300" y2="150" stroke="#ccc" stroke-dasharray="5,5" />
-                        </svg>
-                    </div>
-                    <p style="text-align:center;">View at <strong>40x Objective</strong> (Field Diameter = 0.5mm)</p>
-
-                    <div class="calc-line blue" id="fd-build-est">
-                        <p class="calc-t"><strong>1. Build the Word Formula:</strong> (L = D / N)</p>
-                        <span class="calc-eq words">Length = <span class="fraction"><span class="numerator"><select id="fd-est-top" aria-label="Top of the fraction"><option value="">?</option><option value="Number">Number that fit</option><option value="Diameter">Field Diameter</option></select></span><span class="denominator"><select id="fd-est-bot" aria-label="Bottom of the fraction"><option value="">?</option><option value="Number">Number that fit</option><option value="Diameter">Field Diameter</option></select></span></span></span>
-                        <button class="fd-btn" onclick="fdCheckEstFormula()">Check Formula</button>
-                        <div id="fd-feedback-est-formula" class="fd-feedback-box" role="status"></div>
-                    </div>
-
-                    <div id="fd-est-calc-area" class="fd-hidden" style="margin-top: 2rem;">
-                        <p><strong>2. Calculate:</strong></p>
-                        <p>Based on the image, about <strong>92</strong> cells organized in a filament fit across the diameter (0.5mm).
-                        </p>
-                        <div class="formula-container">
-                            Length = 0.5mm / 92
-                        </div>
-
-                        <label>Length in mm:</label>
-                        <input type="number" id="fd-est-ans-mm" step="any" placeholder="mm (decimal)">
-
-                        <label>Convert to micrometers (µm):</label>
-                        <input type="number" id="fd-est-ans-um" step="any" placeholder="µm">
-
-                        <button class="fd-btn" onclick="fdCheckEstMath()">Check Estimate</button>
-                        <div id="fd-feedback-est-math" class="fd-feedback-box"></div>
-                    </div>
+                    <p>Put the cells end to end along the red line, the diameter. How many fit?</p>
+                    <div id="fd-size-calc"></div>
 
                     <button id="fd-btn-to-exam" class="fd-btn fd-hidden" onclick="fdNextStep('fd-step-exam')">Go to
                         Final Exam</button>
@@ -2987,7 +2939,7 @@ body{background:#f5f2fa}
             const line = el.closest('.calc-line') || el, card = el.closest('.fd-card');
             requestAnimationFrame(() => {
                 const go = isCorrect && card && card.querySelector('[id^="fd-btn-to-"]:not(.fd-hidden)');
-                const next = isCorrect && line.id.startsWith('fd-build') && document.querySelector(line.id === 'fd-build-10' ? '#fd-plug-10' : '#fd-est-calc-area');
+                const next = isCorrect && line.id.startsWith('fd-build') && document.querySelector('#fd-plug-10');
                 const nav = document.querySelector('.bios-nav'), head = (nav ? nav.getBoundingClientRect().height : 0) + 8;
                 const top = line.getBoundingClientRect().top - head;
                 const over = (next || line).getBoundingClientRect().bottom - innerHeight + 12, far = go ? go.getBoundingClientRect().bottom - innerHeight + 12 : 0;
@@ -3076,35 +3028,6 @@ body{background:#f5f2fa}
             }
         }
 
-        function fdCheckEstFormula() {
-            const top = document.getElementById('fd-est-top').value;
-            const bot = document.getElementById('fd-est-bot').value;
-
-            if (top === 'Diameter' && bot === 'Number') {
-                fdShowFeedback('fd-feedback-est-formula', true, "Correct! Length = Diameter / Number that fit.");
-                document.getElementById('fd-est-calc-area').classList.remove('fd-hidden');
-            } else {
-                fdShowFeedback('fd-feedback-est-formula', false, "Incorrect. Think: You have the total Diameter, you need to divide it by how many fit.");
-            }
-        }
-
-        function fdCheckEstMath() {
-            const mm = parseFloat(document.getElementById('fd-est-ans-mm').value);
-            const um = parseFloat(document.getElementById('fd-est-ans-um').value);
-
-            // 0.5 mm / 92 cells = 0.0054 mm = 5.4 µm; rounded to 0.005 and 5 is right too
-            const validMM = (mm >= 0.005 && mm <= 0.0055);
-            const validUM = (um >= 5 && um <= 5.5);
-
-            if (validMM && validUM) {
-                fdShowFeedback('fd-feedback-est-math', true, "Excellent! You are ready for the final exam.");
-                document.getElementById('fd-btn-to-exam').classList.remove('fd-hidden');
-                fdUpdateProgress(85);
-            } else {
-                fdShowFeedback('fd-feedback-est-math', false, "Math check: 0.5 divided by 92. Then multiply by 1000 for µm.");
-            }
-        }
-
         const fdQuestions = [
             {
                 q: "What is the memorized field diameter for the 4x objective?",
@@ -3190,6 +3113,16 @@ body{background:#f5f2fa}
 <script src="/101Labs/shared/next-step.js" data-in="#landing-page .modules-section"></script>
 <script src="/101Labs/shared/bios-nav.js"></script>
 <script src="mag-apply.js?v=3"></script>
+<script src="/101Labs/shared/bios101-reftables.js"></script>
+<script src="../during_lab/own-track.js?v=2"></script>
+<script src="size-calc.js?v=1"></script>
+<script>
+    SizeCalc.mount(document.getElementById('fd-size-calc'), { done: function () {
+        document.getElementById('fd-btn-to-exam').classList.remove('fd-hidden');
+        fdUpdateProgress(85);
+        document.getElementById('fd-btn-to-exam').scrollIntoView({ block: 'nearest' });   // the answer and Next, both on the screen
+    } });
+</script>
 </body>
 
 </html>
