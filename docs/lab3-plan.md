@@ -1,5 +1,7 @@
 # Lab 3 plan: same flow and style as Labs 1 and 2
 
+**FINISHED 12/24/2026, live and tested.** Two things wait for Stephen: the "What you will do" card on Pear (their own changes to that page are not published), and a look on a real phone.
+
 Written 12/24/2026. Each part is built, tested at phone and computer size, published and ticked before the next one starts.
 
 ## Part 0. Put the plan in the repo and clean up old plans
@@ -29,7 +31,7 @@ Written 12/24/2026. Each part is built, tested at phone and computer size, publi
 - [x] Add a Study step at the end: one big button that skips what they know, like Lab 1. It reuses the Lab 3 Questions.
 
 ## Part 5. Final check
-- [ ] Walk all of Lab 3 on phone and computer, signed out and with saved work. Then update the site map and `HANDOFF.md`.
+- [x] Walk all of Lab 3 on phone and computer, signed out and with saved work. Then update the site map and `HANDOFF.md`.
 
 ## Not changing
 - Biologist's Eye, Draw Molecules, Water and the molecule builders.
