@@ -46,6 +46,19 @@ main .three .option { text-align: center; margin: 0; padding: 6px 4px; }
 .blank input.right { background: #e6f4ea; border-color: #7be0a0; }
 .blank input.wrong { background: #fdecea; border-color: #ffb3a7; }
 input:focus-visible, textarea:focus-visible { outline: 3px solid #FFD100; outline-offset: 2px; }
+/* one cube: the picture beside three steps, one outlined box each */
+.learn { display: grid; gap: 10px; }
+.learn figure { margin: 0; text-align: center; }
+.learn figure svg { display: block; margin: 0 auto 4px; max-width: 100%; }
+.step { margin: 0 0 6px; padding: 6px 10px; border: 1px solid rgba(255,255,255,.35); border-radius: 10px; }
+.step:last-child { margin: 0; }
+.step.now { border: 2px solid #FFD100; background: rgba(255,255,255,.09); }
+.step b { color: #FFD100; }
+.step p { margin: 2px 0 0; }
+.step .blank { margin: 6px 0 0; }
+.step .blank label { flex: 0 1 auto; }
+@media (max-width: 699px) { .step .blank label { flex-basis: 100%; } }
+@media (min-width: 700px) { .learn { grid-template-columns: 220px minmax(0, 1fr); gap: 16px; align-items: center; } }
 /* the growing cube: one slider, two bars */
 .beside { display: flex; align-items: center; gap: 14px; }
 .beside .cube { flex: none; width: 120px; }
@@ -58,6 +71,8 @@ input:focus-visible, textarea:focus-visible { outline: 3px solid #FFD100; outlin
 table { width: 100%; border-collapse: collapse; }
 th, td { padding: 5px 8px; text-align: left; vertical-align: top; border-bottom: 1px solid rgba(255,255,255,.25); }
 th { color: #FFD100; }
+.sum td + td { white-space: nowrap; }
+.sum th, .sum td { padding: 5px 4px; }
 textarea { display: block; width: 100%; min-height: 92px; margin-bottom: 8px; padding: 8px 10px; border: 1px solid #fff; border-radius: 8px; background: #fff; color: #000; font: inherit; field-sizing: content; }
 .ask { display: block; margin: 0 0 6px; }
 .again { margin: 0 0 8px; padding-left: 22px; }
@@ -69,11 +84,6 @@ main .feedback a { color: inherit; display: inline-block; padding: 4px 0; }
   .sides { grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: 16px; }
   .sides .cells { grid-template-columns: repeat(3, 1fr); }
   .sides .cells button:last-child:nth-child(odd) { grid-column: auto; }
-  .sides:has(.cube) { grid-template-columns: 150px minmax(0, 1fr); gap: 16px; }
-  .sides:has(.cube) > div:last-child { display: flex; flex-wrap: wrap; align-items: center; gap: 0 28px; }
-  .sides:has(.cube) .blank { flex: 0 0 auto; }
-  .sides:has(.cube) .blank label { flex: none; }
-  .sides:has(.cube) .nav, .sides:has(.cube) .feedback { flex: 1 1 100%; }
   /* the game: 12 questions in 3 columns, as tall as the cells beside them */
   .sides:has(.asks) { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
   .sides .asks { grid-template-columns: repeat(3, 1fr); }
@@ -280,10 +290,15 @@ const TABLE = [
   ['ribosome', 2, 'Read page 2-3: which organelles do plant and animal cells share?', SHARED]
 ].map(([n, a, hint, why, note]) => ({ t: 'kind', q: `<em>${n[0].toUpperCase() + n.slice(1)}</em>: which cells have it?`, name: n, a, hint, why, note }));
 // Case 5: the manual's cubes, pages 2-1 and 2-2
-const cube = (n, side) => ({ t: 'cube', name: n + ' cube', q: `${n} cube: each side is ${side} cm`, side, want: [6 * side * side, side ** 3, 6 / side] });
+// help 1 = the formula and the numbers are given, 2 = the formula is given, 3 = on your own (a miss brings the formula back)
+const cube = (name, q, side, help) => ({ t: 'cube', name, q, side, help, want: [6 * side * side, side ** 3, 6 / side] });
 const SIZE = [
-  cube('Smallest', 2), cube('Medium', 4), cube('Largest', 8),
-  { t: 'num', q: 'When the cube was doubled in size, the surface area increased by a factor of four. What about the volume?', want: 8, hint: 'Divide the medium volume by the smallest volume.', why: M('as a cell becomes larger its volume increases more rapidly than its surface area') },
+  cube('Smallest cube', 'Single small cube: each side is 2 cm', 2, 1),
+  cube('Medium cube', 'Medium cube (single cube doubled): each side is 4 cm', 4, 2),
+  cube('Largest cube', 'Largest cube (medium cube doubled): each side is 8 cm', 8, 3),
+  { t: 'num', q: 'When the cube was doubled in size, the surface area increased by a factor of four. What was the factor of increase for the volume?', want: 8, hint: 'Divide the medium volume by the smallest volume: 64 ÷ 8.', note: 'Surface area: 96 ÷ 24 = 4 times bigger. Volume: 64 ÷ 8 = 8 times bigger.' },
+  { t: 'mc', q: 'As a cube (or a cell) becomes larger, its volume increases ______ rapidly than its surface area.', opts: ['more', 'less'], hint: 'Volume went up 8 times. Surface area went up 4 times.', why: M('as a cell becomes larger its volume increases more rapidly than its surface area') },
+  { t: 'mc', q: 'As the cube size increased, the ratio of surface area to volume ______.', opts: ['decreased', 'increased'], hint: 'Read your three ratios: 3, then 1.5, then 0.75.', note: 'The ratio went from 3 to 1.5 to 0.75. The bigger cube has less surface for each cm³ inside.' },
   { t: 'mc', q: 'A large cell has a ______ surface area to volume ratio compared to a small cell.', opts: ['smaller', 'larger'], hint: 'Compare your ratios: largest cube and smallest cube.', why: M('a critical factor in determining cell size is the ratio of its surface area to its volume.') },
   { t: 'mc', q: 'A smaller surface area to volume ratio is ______ for a cell.', opts: ['disadvantageous', 'advantageous'], hint: 'Molecules come in through the plasma membrane. Is there enough of it?', why: M('the number of molecules required by the cell could not be transported into the cell fast enough to sustain its needs.') },
   { t: 'mc', q: 'How are large eukaryotic organisms different from smaller ones?', opts: ['They have more small cells', 'They have larger cells'], hint: 'Which size of cell has the better ratio?', why: M('Large eukaryotic organisms do not have larger cells than smaller organisms, instead they have more small cells.') },
@@ -315,7 +330,8 @@ const ASK = [
 ];
 
 /* ---------- saved work ---------- */
-const fresh = () => ({ c: 0, r: [[], [], [], [], []], solved: 0, best: 0, text: ['', ''] });
+// size: 2 = the Cell size case as rebuilt 12/24. Older answers to it were to other questions, so that one case starts again
+const fresh = () => ({ size: 2, c: 0, r: [[], [], [], [], []], solved: 0, best: 0, text: ['', '', ''] });
 function load() {
   const s = fresh();
   try {
@@ -323,7 +339,8 @@ function load() {
     s.r = s.r.map((_, i) => Array.isArray(d.r?.[i]) ? d.r[i].slice(0, CASES[i].items.length).map(x => x ? 1 : 0) : []);
     if (Number.isInteger(d.c) && d.c >= 0 && d.c <= REPORT) s.c = d.c;
     for (const n of ['solved', 'best']) if (Number.isInteger(d[n]) && d[n] > 0) s[n] = d[n];
-    for (const i of [0, 1]) if (typeof d.text?.[i] === 'string') s.text[i] = d.text[i];
+    if (d.size !== 2) s.r[4] = [];
+    for (const i of [0, 1, 2]) if (typeof d.text?.[i] === 'string') s.text[i] = d.text[i];
   } catch {}
   return s;
 }
@@ -357,6 +374,7 @@ function draw(move) {
   else {
     const items = CASES[S.c].items, i = S.r[S.c].length;
     if (i >= items.length) closed();
+    else if (items === SIZE && i === 0 && !met) meet();
     else if (items === SIZE && i === 3 && !grown) grow();
     else ({ who, multi, mc, kind: mc, order, cube: cubes, num })[items[i].t](items[i], `<div class="count">${i + 1} of ${items.length}</div>`);
   }
@@ -431,48 +449,88 @@ function order(it, count) {
 }
 const drawCube = s => { const a = s * 16, d = Math.round(a * .35), w = a + d + 4; return `<svg width="${w}" height="${w}" viewBox="-2 -2 ${w} ${w}" role="img" aria-label="Cube with ${s} cm sides"><g stroke="#fff" stroke-width="1.5"><path d="M0 ${d}h${a}v${a}h-${a}z" fill="#0a8a4a"/><path d="M0 ${d}l${d}-${d}h${a}l-${d} ${d}z" fill="#3fb573"/><path d="M${a} ${d}l${d}-${d}v${a}l-${d} ${d}z" fill="#066437"/></g></svg>`; };
 const read = v => { const t = v.trim().replace(',', '.').replace(/\s*(:\s*1|cm\S*)\s*$/i, ''); return t === '' ? null : Number(t); };
-const PARTSOF = [['Surface area', 'cm²', '6 sides. Find the area of one side, then multiply by 6.'], ['Volume', 'cm³', 'Length × width × height.'], ['Surface area to volume ratio', ': 1', 'Divide the surface area by the volume.']];
+const svg = (w, h, inside, say) => `<svg width="${w}" height="${h}" viewBox="-1 -1 ${w} ${h}" role="img" aria-label="${say}"><g stroke="#fff" stroke-width="1">${inside}</g></svg>`;
+const lines = (n, f) => Array.from({ length: n - 1 }, (_, i) => f((i + 1) / n)).join('');
+// the cube unfolded: 6 sides, each marked in 1 cm squares
+const drawNet = s => svg(170, 128, [[1, 0], [0, 1], [1, 1], [2, 1], [3, 1], [1, 2]].map(([x, y]) => `<g transform="translate(${x * 42} ${y * 42})"><path d="M0 0h42v42h-42z" fill="#0a8a4a" stroke-width="2"/><path stroke-opacity=".6" d="${lines(s, t => `M${t * 42} 0v42M0 ${t * 42}h42`)}"/></g>`).join(''), `The cube unfolded into 6 square sides, each ${s} cm by ${s} cm`);
+// the cube cut into 1 cm blocks
+const drawBlocks = s => { const a = 90, d = 34; return svg(128, 128, `<g stroke-width="2"><path d="M0 ${d}h${a}v${a}h-${a}z" fill="#0a8a4a"/><path d="M0 ${d}l${d}-${d}h${a}l-${d} ${d}z" fill="#3fb573"/><path d="M${a} ${d}l${d}-${d}v${a}l-${d} ${d}z" fill="#066437"/></g><path fill="none" stroke-opacity=".7" d="${lines(s, t => `M${t * a} ${d}v${a}M0 ${d + t * a}h${a}M${t * a} ${d}l${d}-${d}M${t * d} ${d - t * d}h${a}M${a + t * d} ${d - t * d}v${a}M${a} ${d + t * a}l${d}-${d}`)}"/>`, `The cube cut into 1 cm blocks, ${s} long, ${s} wide and ${s} high`); };
+// the ratio: this much surface for one block of inside
+const drawRatio = r => svg(200, 58, `${[0, 1, 2].filter(i => r > i).map(i => `<path d="M${i * 40} 14h${36 * Math.min(1, r - i)}v36h-${36 * Math.min(1, r - i)}z" fill="#7be0a0"/>`).join('')}<text x="${Math.ceil(r) * 40 + 6}" y="39" fill="#fff" stroke="none" font-size="22" font-weight="700">:</text><g transform="translate(${Math.ceil(r) * 40 + 22} 0)"><path d="M0 14h36v36h-36z" fill="#FFD100"/><path d="M0 14l12-12h36l-12 12z" fill="#ffe680"/><path d="M36 14l12-12v36l-12 12z" fill="#c9a400"/></g>`, `${r} squares of surface for 1 block of inside`);
+// each blank: label, answer, unit, the formula in words, the same with numbers
+function lesson(it) {
+  const s = it.side, [sa, v, ratio] = it.want, one = s * s, full = it.help === 1;
+  const side = ['cm²', 'One side is a square. Multiply side × side.', `${s} × ${s}`], six = ['cm²', 'A cube has 6 sides. Multiply the area of one side by 6.', `${s} × ${s} = ${one}, then ${one} × 6`];
+  return [
+    { name: 'Surface area', is: 'the area of all the outside sides', formula: 'area of one side × 6 sides', art: drawNet(s), cap: 'Unfold the cube. It has 6 sides.',
+      blanks: it.help === 3 ? [['Surface area =', sa, ...six]] : [[full ? `One side: ${s} cm × ${s} cm =` : 'One side =', one, ...side], [full ? 'All 6 sides: that number × 6 =' : 'All 6 sides =', sa, ...six]] },
+    { name: 'Volume', is: 'the space inside', formula: 'length × width × height', art: drawBlocks(s), cap: 'Each small block is 1 cm³.',
+      blanks: [[full ? `${s} cm × ${s} cm × ${s} cm =` : 'Volume =', v, 'cm³', 'Multiply length × width × height.', `${s} × ${s} × ${s}`]] },
+    { name: 'Surface area to volume ratio', is: 'how much outside there is for each 1 cm³ inside', formula: 'divide each side of the ratio by the volume number', art: drawBlocks(s), cap: 'Compare the outside with the inside.',
+      blanks: [[full ? `${sa} : ${v}. Divide both by ${v}. ${sa} ÷ ${v} =` : `${sa} : ${v} =`, ratio, ': 1', 'Divide each side of the ratio by the volume number.', `${sa} ÷ ${v}`]] }
+  ];
+}
 function cubes(it, count) {
-  let misses = 0;
-  $('card').innerHTML = `${count}${title(it.q)}<div class="sides"><div class="cube">${drawCube(it.side)}</div><div>${PARTSOF.map((x, n) => `<div class="blank"><label for="b${n}">${x[0]}</label><input id="b${n}" inputmode="decimal" autocomplete="off"><span>${x[1]}</span></div>`).join('')}${check}${tail}</div></div>`;
-  const ins = [0, 1, 2].map(n => $('b' + n));
-  const test = () => {
-    const got = ins.map(e => read(e.value)), ok = got.map((v, n) => v !== null && Math.abs(v - it.want[n]) < .006);
-    ins.forEach((e, n) => e.className = got[n] === null ? '' : ok[n] ? 'right' : 'wrong');
-    if (ok.every(Boolean)) { ins.forEach(e => e.readOnly = true); return finish(!misses, '<p>All three are right.</p>'); }
-    const n = ok.indexOf(false);
-    if (got[n] !== null) misses++;
-    ins[n].focus({ preventScroll: true });
-    say(`<b>${PARTSOF[n][0]}:</b> ${PARTSOF[n][2]}`);
+  const steps = lesson(it), all = steps.flatMap((p, n) => p.blanks.map(b => ({ n, b })));
+  let at = 0, misses = 0;
+  $('card').innerHTML = `${count}${title(it.q)}<div class="learn"><figure id="art"></figure><div id="steps"></div></div>${tail}`;
+  const show = focus => {
+    const end = at === all.length, now = end ? 9 : all[at].n;
+    const p = steps[Math.min(now, 2)];
+    $('art').innerHTML = end ? drawRatio(it.want[2]) + `<figcaption>${it.want[2]} cm² of surface for each 1 cm³ inside.</figcaption>` : p.art + `<figcaption>${p.cap}</figcaption>`;
+    $('steps').innerHTML = steps.map((p, n) => {
+      const rows = all.map((x, k) => x.n !== n || k > at ? '' : k < at ? `<p>${x.b[0]} <strong>${x.b[1]} ${x.b[2]}</strong></p>` : `<div class="blank"><label for="b0">${x.b[0]}</label><input id="b0" inputmode="decimal" autocomplete="off"><span>${x.b[2]}</span><button type="button" id="check">Check</button></div>`).join('');
+      return `<div class="step${n === now ? ' now' : ''}"${n === now ? ' aria-current="step"' : ''}><b>${n + 1}. ${p.name}</b>${it.help === 1 && n <= now ? ` = ${p.is}` : ''}${n === now && it.help < 3 ? `<p>Formula: ${p.formula}</p>` : ''}${rows}</div>`;
+    }).join('');
+    if (end) return;
+    let tries = 0;
+    const e = $('b0'), b = all[at].b;
+    const test = () => {
+      const got = read(e.value);
+      if (got === null) return say('Type a number first.');
+      if (Math.abs(got - b[1]) < .006) {
+        at++; $('fb').className = 'feedback'; $('fb').innerHTML = ''; show(true);
+        if (at === all.length) finish(!misses, `<p>${it.want[0]} : ${it.want[1]} is the same as ${it.want[2]} : 1.</p>`);
+        return;
+      }
+      misses++; e.className = 'wrong'; say(`Not yet. ${b[3]}${tries++ || it.help === 1 ? ` <b>${b[4]}</b>` : ''}`); e.focus({ preventScroll: true });
+    };
+    $('check').onclick = test;
+    e.onkeydown = x => { if (x.key === 'Enter') { x.preventDefault(); test(); } };
+    if (focus) e.focus({ preventScroll: true });
   };
-  $('check').onclick = test;
-  ins.forEach((e, n) => e.onkeydown = x => { if (x.key !== 'Enter' || e.readOnly) return; x.preventDefault(); if (n < 2 && read(ins[n + 1].value) === null) ins[n + 1].focus(); else test(); });
+  show();
+}
+// before the first cube: what the words mean. Not scored
+let met = false;
+function meet() {
+  $('card').innerHTML = `${title('Think of a cube as a cell')}<div class="learn"><figure>${drawBlocks(2)}</figure><div><p class="clue"><b>Surface area</b> is the outside. On a cell, that is the plasma membrane. Nutrients come in through it.</p><p class="clue"><b>Volume</b> is the inside. The inside needs the nutrients.</p><p class="clue"><b>The ratio</b> compares them. Is there enough outside to feed the inside?</p><p>You will measure three cubes. Each cube is double the one before.</p></div></div>${tail}`;
+  $('next').hidden = false; $('next').textContent = 'Start with the small cube'; $('next').onclick = () => { met = true; draw(true); };
 }
 // after the three cubes: watch one cube grow. Not a question, so nothing is scored or saved
 let grown = false;
 function grow() {
   const most = 512, box = 177;
-  $('card').innerHTML = `${title('Watch the cube grow')}<div class="grow"><div class="beside"><div class="cube" id="big"></div><div><p><label for="side">Drag the slider from 2 cm to 8 cm. Watch the two bars.</label></p><p class="said">Each side: <span id="cm"></span> cm</p><p class="said">Surface area to volume ratio: <span id="ratio"></span> : 1</p></div></div><input type="range" id="side" min="2" max="8" step="1" value="2"><div class="meter">Surface area: <span id="sa"></span> cm²<div><i id="saBar"></i></div></div><div class="meter vol">Volume: <span id="vol"></span> cm³<div><i id="volBar"></i></div></div></div>${tail}`;
+  $('card').innerHTML = `${title('Watch the cube double')}<div class="grow"><div class="beside"><div class="cube" id="big"></div><div><p><label for="side">Slide to double the cube. Watch the two bars.</label></p><p class="said">Each side: <span id="cm"></span> cm</p><p class="said">Surface area to volume ratio: <span id="ratio"></span> : 1</p></div></div><input type="range" id="side" min="1" max="3" step="1" value="1"><div class="meter">Surface area: <span id="sa"></span> cm²<div><i id="saBar"></i></div></div><div class="meter vol">Volume: <span id="vol"></span> cm³<div><i id="volBar"></i></div></div></div>${tail}`;
   const e = $('side'), show = () => {
-    const s = +e.value, sa = 6 * s * s, v = s ** 3, w = Math.round(s * 16 * 1.35) + 4;
+    const s = 2 ** e.value, sa = 6 * s * s, v = s ** 3, w = Math.round(s * 16 * 1.35) + 4;
     // the same frame for every size, so the cube really grows
     $('big').innerHTML = drawCube(s).replace(/width="\d+" height="\d+" viewBox="[^"]+"/, `width="120" height="120" viewBox="-2 ${w - box - 2} ${box} ${box}"`);
     $('cm').textContent = s; $('sa').textContent = sa; $('vol').textContent = v; $('ratio').textContent = +(6 / s).toFixed(2);
     $('saBar').style.width = 100 * sa / most + '%'; $('volBar').style.width = 100 * v / most + '%';
     e.setAttribute('aria-valuetext', `${s} cm. Surface area ${sa}, volume ${v}, ratio ${+(6 / s).toFixed(2)} to 1`);
-    if (s === 8 && !$('fb').innerHTML) say(manual(SIZE[3].why), true);
   };
   e.oninput = show; show();
   $('next').hidden = false; $('next').onclick = () => { grown = true; draw(true); };
 }
 function num(it, count) {
   let misses = 0;
-  $('card').innerHTML = `${count}${title(it.q)}<table><tr><th>Cube</th><th>Surface area</th><th>Volume</th></tr>${SIZE.slice(0, 3).map(c => `<tr><td>${c.name}</td><td>${c.want[0]} cm²</td><td>${c.want[1]} cm³</td></tr>`).join('')}</table><div class="blank" style="margin-top:8px"><label for="b0">Volume: factor of increase</label><input id="b0" inputmode="decimal" autocomplete="off"></div>${check}${tail}`;
+  $('card').innerHTML = `${count}${title(it.q)}<table class="sum"><tr><th>Cube</th><th>Surface area</th><th>Volume</th><th>Ratio</th></tr>${SIZE.slice(0, 3).map(c => `<tr><td>${c.name}</td><td>${c.want[0]} cm²</td><td>${c.want[1]} cm³</td><td>${c.want[2]} : 1</td></tr>`).join('')}</table><div class="blank" style="margin-top:8px"><label for="b0">Volume: factor of increase</label><input id="b0" inputmode="decimal" autocomplete="off"></div>${check}${tail}`;
   const e = $('b0');
   $('check').onclick = () => {
     const v = read(e.value);
     if (v === null) return say('Type a number first.');
-    if (v === it.want) { e.className = 'right'; e.readOnly = true; return finish(!misses, manual(it.why)); }
+    if (v === it.want) { e.className = 'right'; e.readOnly = true; return finish(!misses, `<p>${it.note}</p>`); }
     misses++; e.className = 'wrong'; say('Not yet. ' + it.hint);
   };
   e.onkeydown = x => { if (x.key === 'Enter' && !e.readOnly) { x.preventDefault(); $('check').click(); } };
@@ -483,7 +541,7 @@ function closed() {
   const r = S.r[S.c], m = missed(S.c), next = S.c + 1;
   $('card').innerHTML = `${title('Case closed: ' + CASES[S.c].tab)}<p>${sum(r)} of ${r.length} right on the first try.</p>${m.length ? `<h3>Look at these again</h3><ul class="again">${m.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}<div class="row"><button type="button" id="on">Next: ${CASES[next].tab}</button><button type="button" class="plain" id="redo">Do this case again</button></div>`;
   $('on').onclick = () => go(next);
-  $('redo').onclick = () => { S.r[S.c] = []; grown = false; go(S.c); };
+  $('redo').onclick = () => { S.r[S.c] = []; grown = met = false; go(S.c); };
 }
 
 /* ---------- case 6: the game ---------- */
@@ -529,11 +587,11 @@ function solved() {
 }
 
 /* ---------- report ---------- */
-const WRITE = [M('Unicellular protist organisms are examples of ( eukaryotic or prokaryotic ) cells. Describe evidence (observations from the lab) that supports your answer.'), M('Explain why it is advantageous for this plant cell to contain numerous small chloroplasts instead of one huge chloroplast that fills most of the cell')];
+const WRITE = [M('Unicellular protist organisms are examples of ( eukaryotic or prokaryotic ) cells. Describe evidence (observations from the lab) that supports your answer.'), M('Explain why it is advantageous for this plant cell to contain numerous small chloroplasts instead of one huge chloroplast that fills most of the cell'), 'Is a smaller surface area to volume ratio advantageous or disadvantageous for a cell? Explain why.'];
 function report() {
   const row = (i, a, b) => `<tr><td>${done(i) ? '✓ ' : ''}${CASES[i].tab}</td><td>${a}</td><td>${b}</td></tr>`;
   $('card').innerHTML = `${title('My case report')}<div class="sides"><div><table><tr><th>Case</th><th>First try</th><th>Look again</th></tr>${S.r.map((r, i) => row(i, r.length ? `${sum(r)} of ${CASES[i].items.length}` : 'Not started', missed(i).map(x => `<div>${esc(x)}</div>`).join(''))).join('')}${row(GAME, S.solved ? 'Solved: ' + S.solved : 'Not started', S.best ? `Fewest questions: ${S.best}` : '')}</table></div><div>${WRITE.map((q, n) => `<label class="ask" for="t${n}">${n + 1}. ${q}</label><textarea id="t${n}">${esc(S.text[n])}</textarea>`).join('')}<div class="row"><button type="button" id="print">Print my report</button></div></div></div>`;
-  [0, 1].forEach(n => $('t' + n).oninput = e => { S.text[n] = e.target.value; save(); });
+  WRITE.forEach((_, n) => $('t' + n).oninput = e => { S.text[n] = e.target.value; save(); });
   $('print').onclick = () => print();
 }
 $('pick').onclick = e => { const b = e.target.closest('button'); if (b) go(+b.dataset.c); };
@@ -543,7 +601,7 @@ let sure = 0;
 $('start-over').onclick = e => {
   const b = e.currentTarget;
   if (!sure) { b.textContent = 'Erase everything?'; sure = setTimeout(() => { sure = 0; b.textContent = 'Start over'; }, 4000); return; }
-  clearTimeout(sure); sure = 0; b.textContent = 'Start over'; S = fresh(); G = null; grown = false; save(); draw(true);
+  clearTimeout(sure); sure = 0; b.textContent = 'Start over'; S = fresh(); G = null; grown = met = false; save(); draw(true);
 };
 draw();
 </script>
