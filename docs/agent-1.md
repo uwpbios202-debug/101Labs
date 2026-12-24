@@ -1,0 +1,61 @@
+# Agent 1: the planner
+
+**Doing now:** nothing. The steps of round 1 are finished and wait for review.
+**Exact next action:** after the review, step 2.4 of `docs/study-planner-plan.md`.
+
+## Finished (branch agent-1, not published)
+- 0.3 da3f451: the dates of the semester are in `shared/semester.json`.
+- 1.2 2298d5a: `student/plan-dates.js`, exams and due dates of every class.
+- 0.4 c9767be: `shared/records.js`, `docs/records.md`.
+- 1.7 61a3c7c: BIOS101 lab exams and lecture exams.
+- 2.1 f962ec4: rounds by kind of work, with a guess the student can change.
+- 2.2 353bf72: three questions for each class. Hard: the best time first, one more look before an exam.
+- 2.3 f330f8d: Today. One thing, why, Start. The rule is the comment above `weigh()` in `student/planner.js`.
+
+## Tests (in 101Labs/.claude-tools, outside git)
+New: plan-students (the students A to H), test-semester 51/0, test-records 43/0, test-dates 67/0, test-exams 33/0, test-rounds 155/0, test-classes 23/0, test-next 181/0 (all 10 screen sizes).
+The older planner tests pass unchanged: test-planner, -sync, -read, -drag, test-speak, test-speak-parse, test-two-tabs, test-space.
+Student F is left out of the comparison in test-semester since 2.3: F sees the example, and the example has more dates now.
+
+**Not tested:** a real phone, a real voice, a signed-in account, a real calendar app, text at 200%, test-plan-private with the new `nu.` names (it reads the main folder).
+
+## Open
+- A syllabus cannot change the lab weeks. There is no row kind for that.
+- Exam dates of BIOS 101 are not known yet. The page says so.
+
+**Needed from agent 2:** `student/syllabus.html`. Then the main session sets `SYLLABUS_OPEN` to true.
+
+## For agent 2: how dates get into the plan (step 1.2)
+Load on `student/syllabus.html`, in this order:
+```html
+<script src="/101Labs/shared/bios101-sync.js" data-work="bios101.studyPlan.v1"></script>   <!-- in the head -->
+<script src="plan-dates.js?v=1"></script>
+```
+`planner.js` is not needed. It also works for a student who has no plan yet: the dates wait.
+
+**`StudyPlan.addDates(list, options)`** adds a checked list. Call it once, when the student taps "Add these dates".
+- **A row:** `{course, kind, name, date, time, pts, src, sure}`
+  - `course` "CHEM 102". May be left out when `options.course` is given. "BIOS 101 lab" and "BIOS 101 lecture" are the class BIOS 101.
+  - `kind` one of: `quiz` `lecture-exam` `lab-exam` `practical` `assignment` `project` `presentation` `reading` `no-class` `final`
+  - `name` "Exam 1". Empty: the name of the kind.
+  - `date` "YYYY-MM-DD". For a range, send one row for each day (`no-class`) or the last day (due).
+  - `time` "HH:MM" (24 hours) or "". `pts` a number or null. `src` the line of the syllabus.
+  - `sure` is not saved. The tap of the student makes a row sure. Send no row that the student has not accepted.
+- **Options:** `course` for all rows · `dry: true` works everything out and saves nothing (use it to show old and new date before the tap) · `whole: true` the list is the full syllabus of `course`, so also tell what is gone.
+- **Gives back:** `{saved, added, same, changed, bad, gone, undo}`
+  - `saved` false: the device is full, or the plan was changed in another tab. Tell the student.
+  - `added` `[{row, id}]` new in the plan.
+  - `same` `[{row, id}]` was there already. No double. Missing facts were filled in.
+  - `changed` `[{row, id, old: {id, course, kind, name, date, time, pts, src}}]` same class, kind and name, but another day or time. **Not saved.** Ask the student. "Use the new date": call again with `{...row, id: id}`. "Keep both": call again with `{...row, both: true}`. "Keep the old one": do nothing.
+  - `bad` `[{row, why}]` not saved. `why` is `kind` or `date` (empty, "TBA", or a day that does not exist).
+  - `gone` (only with `whole`) dates from an earlier syllabus of this class that are not in this list. **Nothing is taken out.** Ask, then `StudyPlan.remove(id)`.
+  - `undo` give it to `StudyPlan.undo(undo)`. Each call has its own: keep them all, and undo the last one first.
+
+**Also there**
+- `StudyPlan.classes()` `[{course, dates, syllabus, teacher, first, last, sure, grade, topic}]` every class of the student once, for the cards. `dates` = how many are in the plan.
+- `StudyPlan.setClass('CHEM 102', {syllabus: 'added'})` or `'none'`, `teacher`, `first`, `last`. Only the names you give change. "" takes one away.
+- `StudyPlan.dates('CHEM 102')` what is in the plan, sorted. `StudyPlan.remove(id)` gives an undo.
+- `StudyPlan.KINDS[kind].name` the words the student sees: "Lecture exam", "Homework".
+- `StudyPlan.same(a, b)` are two names the same class? `StudyPlan.real(date)` does the day exist?
+
+**The button** "Add my syllabi" in the planner opens `student/syllabus.html`. It is off: `SYLLABUS_OPEN = false` near the top of `student/planner.js`.

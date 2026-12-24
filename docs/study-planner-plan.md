@@ -13,7 +13,7 @@ Version 6, 12/24/2026. **It is the only plan.** Everything written before is mer
 - **Status 12/24/2026:** Stephen said "go". 0.1 and 0.2 are done. Building goes on.
 - **One main session and two agents.** See Part A.
 - **Approvals are already granted.** See "Approved in advance" in Part A. Do not stop to ask.
-- **Next task:** agent 1: step 0.3. Agent 2: step 1.1. The newest state is in `docs/agent-1.md` and `docs/agent-2.md`, and at the top of `../101Labs-preview/HANDOFF.md`.
+- **Next task:** agent 1: step 2.4. Agent 2: steps 1.1 to 1.5 and 1.8. The newest state is in `docs/agent-1.md` and `docs/agent-2.md`, and at the top of `../101Labs-preview/HANDOFF.md`.
 - **Uncommitted in the main folder:** `shared/bios-nav.js`, `01_Science_of_Biology/new.html` and `shared/lab-path.js` belong to the Lab 1 sample: do not stage them.
 
 The main session keeps this block up to date. Agents write in their own notes.
@@ -256,12 +256,14 @@ The plan itself is never saved. `build()` works it out each time.
 - **Do:** say on the page "Spring 2025 pages, check your syllabus". The readings come from the Spring 2025 lab syllabus. Two rounds for each lab is a guess.
 - **Done when:** `test-planner-read` passes live, and H's plan still opens.
 
-### [ ] 0.3 One file for the semester
+### [x] 0.3 One file for the semester
+- **Done 12/24/2026,** commit da3f451. Tests: test-semester 51. Not tried on a real phone or signed in.
 - **Do:** move `SEM`, `QUIZ` and `EXAM` out of `planner.js` into a new `shared/semester.json`, with a source and a "confirmed" mark for each date.
 - **Do:** a date that is not confirmed is never shown as a fact.
 - **Done when:** the plan of every test student is the same before and after, and a made-up next semester needs changes in data files only.
 
-### [ ] 0.4 Records that can outlive the course
+### [x] 0.4 Records that can outlive the course
+- **Done 12/24/2026,** commit c9767be. Tests: test-records 43. Not tried on a real phone or signed in.
 - **Why now:** cheap before the first new record is saved, hard after.
 - **Do:** one page, `docs/records.md`, that describes each new kind of record: idea, link, explanation, proof of understanding, review. Only the kinds that Phases 1 to 5 use. The others wait for Part F.
 - **Every new record has:** its own id, a version number, dates made and changed, and where it came from.
@@ -298,7 +300,8 @@ For the class: course number, instructor name, first and last day.
 - **Tests:** the BIOS 101 Spring 2025 lab syllabus (in `.claude-tools/manual/pages.json`) and at least 8 made-up syllabi in different layouts.
 - **Done when:** every date is found or listed as "not sure", no wrong date is marked sure, and the 2025 syllabus is named as old.
 
-### [ ] 1.2 A due date knows its class and kind
+### [x] 1.2 A due date knows its class and kind
+- **Done 12/24/2026,** commit 2298d5a. Tests: test-dates 67 at 320, 390, 1366. Not tried on a real phone or signed in.
 - **Do:** new optional fields on `own`: `course`, `kind`, `time`, `pts`, `src` (the syllabus line). Old entries without them keep working.
 - **Do:** one function that takes a checked list and adds it, for agent 2 to use in 1.4.
 - **Do:** the "+ Task or exam" window asks for the class and the kind.
@@ -356,7 +359,8 @@ For the class: course number, instructor name, first and last day.
 - At the end, a count to compare: "4 exams, 8 quizzes, 6 assignments. Is that right?"
 - The reader opens to students only after it passes 1.8.
 
-### [ ] 1.7 Spring 2027 exams
+### [x] 1.7 Spring 2027 exams
+- **Done 12/24/2026,** commit 61a3c7c. Tests: test-exams 33. The days are still empty: nobody has given them. Not tried on a real phone or signed in.
 **Found in the repo**
 - Classes January 27 to May 10, spring break March 22 to 28, finals May 11 to 14 (UWP registrar's page, read 12/24/2026).
 - Lab weeks, in `shared/labs.json`: Lab 1 February 1 through Lab 5 March 1, then Lab 6 March 29 through Lab 10 April 26.
@@ -393,20 +397,23 @@ For the class: course number, instructor name, first and last day.
 
 ## Phase 2. The next best thing to do
 
-### [ ] 2.1 How much time each kind needs
+### [x] 2.1 How much time each kind needs
+- **Done 12/24/2026,** commit f962ec4. Tests: test-rounds 155 at 320, 390, 1366. Not tried on a real phone or signed in.
 - **Do:** first guess by kind, always shown and easy to change. Homework 2 rounds, quiz 2, presentation 4, project 6. These are guesses until 4.1 learns.
 - **Do:** split big work into named parts on different days: plan, first draft, finish. The last part ends the day before it is due.
 - **Reuse:** `tasks()` and the 7, 3 and 1 day pattern for exams.
 - **Needs:** 1.2.
 - **Done when:** D's project is spread over at least 3 days, and no test student gets the first round on the last night.
 
-### [ ] 2.2 What makes this student different
+### [x] 2.2 What makes this student different
+- **Done 12/24/2026,** commit 353bf72. Tests: test-classes 23 at 320, 390, 1366. Not tried on a real phone or signed in.
 - **Ask at most three things for each class,** by tapping, all can be skipped: How sure do you feel? (sure, okay, hard) What grade do you want? Which topic is hardest?
 - **Use it:** a hard class gets the best time of day and one more look before an exam.
 - **Private:** the answers are part of the plan, which only the student sees (0.1).
 - **Done when:** the same schedule with a different hard class gives a clearly different week.
 
-### [ ] 2.3 Today: one thing, and why
+### [x] 2.3 Today: one thing, and why
+- **Done 12/24/2026,** commit f330f8d. Tests: test-next 181 at ten sizes, test-planner-navbar 9. Not tried on a real phone or signed in.
 - **Do:** the planner opens on one card: the task, the class, the minutes, the reason, **Start**. Example: "Chem quiz in 2 days. You marked it hard."
 - **The order is a fixed rule, written in the code:** time left against work left, then exam or quiz before other work, then a hard class, then "Shaky" topics.
 - **Do:** "Not this one" shows the next choice. "I have 15 minutes" gives a short round that fits.
@@ -711,6 +718,10 @@ Two different questions. Never mix them.
 ## List for the final run-through
 Both agents report here through their notes: date, step, what was decided, where to look.
 - 0.1: remove the old copies of saved plans.
+- 2.1: the first guesses for rounds: exam 2 each time, reading 2, homework 2, quiz 2, presentation 4, project 6.
+- 2.2: a student who wants an A and does not feel sure also gets one more look before an exam.
+- 2.3: "I have 15 minutes" starts a 12-minute round. Two of them count as one round of 25.
+- 1.7: an exam with only a start time holds one hour in the plan.
 
 ## Where the steps of version 2 went
 0 is 0.2. 1 is 1.1. 2 is 1.3, 1.5 and 1.6. 3 is 1.4. 4 is 2.5. 5 is 2.3. 6 is 2.4. 7 is 1.2, 2.1 and 4.3. 8 is 3.2. 9 is 2.6. 10 is 3.3. "The plan learns" is 4.1 and 3.4. 12 is 4.4. 13 is 4.2. 14 is 0.3 and 6.3. 15 is 6.1.
@@ -731,6 +742,7 @@ New in version 3: 0.1, 1.7, 2.2, 3.1, 6.2, and photos in 1.6. Added later the sa
 - Cadaret and Yates, 2018 (first practice after 5 days or after 1 day): **not checked.** The page did not open. Do not build a rule on it before someone has read it.
 
 ## Bugs and gaps found
+- 12/24/2026: the new Today card moved this week's lab to the end of the navbar (both used the class name `now`). Found in review, fixed. `test-planner-navbar.mjs` watches it.
 - 12/24/2026: Study page questions stop for good after two right days. Fixed by 5.4. Open.
 - 12/24/2026: Lab 2 has no Study page. Decide in 5.4 if it needs one.
 - 12/24/2026: "View as student" includes the study plan, and the instructor page prints it (0.1). **Closed and checked live 12/24/2026.**

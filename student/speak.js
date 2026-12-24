@@ -18,6 +18,7 @@ function days(d) { return d.length === 7 ? 'Every day' : ORDER.filter(function (
 function when(it) { var f = P.often(it); return it.online ? 'Online, no class time' : (it.days.length ? days(it.days) : 'Day?') + ', ' + (it.start ? clock(it.start) + (it.end ? ' to ' + clock(it.end) : '') : 'time?') + (f ? ', ' + f + (it.every > 1 && it.from ? ' from ' + date(first(it)) : '') : ''); }
 function first(it) { var d = P.dt(it.from), i = 0; while (i++ < 40 && (it.days.indexOf(d.getDay()) < 0 || !P.on(it, P.iso(d)) || P.iso(d) < o.sem.first)) d.setDate(d.getDate() + 1); return P.iso(d); }
 function date(k) { var a = k.split('-'), d = new Date(+a[0], a[1] - 1, +a[2]); return DAYS[d.getDay()] + ', ' + MON[d.getMonth()] + ' ' + d.getDate(); }
+function what(x) { return { practical: 'lab practical', 'lab-exam': 'lab exam', 'lecture-exam': 'lecture exam', quiz: 'quiz', final: 'final exam' }[x.kind] || 'exam'; }
 function newId() { return 'v' + Date.now().toString(36) + (++nid); }
 
 // ---- what was understood, with the changes made by hand ----
@@ -32,7 +33,7 @@ function question(r) {   // the first thing that is missing
   var it = r.lab && P.missing(r.lab) ? r.lab : null, m; if (!it) it = r.items.filter(function (x) { return P.missing(x); })[0];
   if (it) { m = P.missing(it); if (m === 'week' || m === 'nth') return { it: it, name: it.name, pick: m, q: m === 'week' ? it.name + ': which is the first one?' : it.name + ': which ' + days(it.days) + ' of the month?' }; return { it: it, name: it.name, q: (m === 'days' ? 'Which day is ' : m === 'end' ? 'When does it end: ' : m === 'time' ? 'What time is ' : 'When is ') + it.name + '?' }; }
   if (o.first && !r.lab) return { it: null, name: 'BIOS 101 lab', q: 'When is your BIOS 101 lab?' };
-  var e = r.own.filter(function (x) { return !x.due; })[0]; if (e) return { own: e, name: e.name + ' exam', q: 'What date is the ' + e.name + ' exam?' };
+  var e = r.own.filter(function (x) { return !x.due; })[0]; if (e) return { own: e, name: e.name + ' ' + what(e), q: 'What date is the ' + e.name + ' ' + what(e) + '?' };
   return null;
 }
 function clashes(l) {
@@ -70,7 +71,7 @@ function row(it) {
 }
 function paint() {
   var mine = (words + live).trim(), example = !mine, r = seen = read(example ? (o.first ? EX1 : EX2) : mine), h = '', q = example ? null : question(r), all = (r.lab ? [r.lab] : []).concat(r.items), rows = all.map(row);
-  r.own.forEach(function (x) { rows.push('<li style="--c:' + o.cat.practice[1] + '"><span class="dot"></span><span class="grow"><b>' + esc(x.name) + (x.exam ? ' exam' : '') + '</b> ' + (x.due ? (x.exam ? '' : 'due ') + date(x.due) : 'Date?') + '</span><button type="button" class="b" data-gone="' + esc(x.key) + '" aria-label="Remove ' + esc(x.name) + '">✕</button></li>'); });
+  r.own.forEach(function (x) { rows.push('<li style="--c:' + o.cat.practice[1] + '"><span class="dot"></span><span class="grow"><b>' + esc(x.name) + (x.exam ? ' ' + what(x) : '') + '</b> ' + (x.due ? (x.exam ? '' : 'due ') + date(x.due) : 'Date?') + '</span><button type="button" class="b" data-gone="' + esc(x.key) + '" aria-label="Remove ' + esc(x.name) + '">✕</button></li>'); });
   Object.keys(r.ex).forEach(function (k) { rows.push('<li style="--c:' + o.cat.practice[1] + '"><span class="dot"></span><span class="grow"><b>BIOS101 Lab Exam ' + k + '</b> ' + date(r.ex[k]) + '</span></li>'); });
   r.drop.forEach(function (x) { rows.push('<li style="--c:#d62f2f"><span class="dot"></span><span class="grow"><b>Take out: ' + esc(x.name) + '</b>' + (x.days ? ' on ' + days(x.days) : '') + '</span><button type="button" class="b" data-gone="' + esc(x.key) + '">Keep it</button></li>'); });
   var s = r.set, me = []; if (s.wake) me.push('Wake up ' + clock(s.wake)); if (s.sleep) me.push('Sleep ' + clock(s.sleep)); ['b', 'l', 'd'].forEach(function (k) { if (r.meals[k]) me.push({ b: 'Breakfast ', l: 'Lunch ', d: 'Dinner ' }[k] + clock(r.meals[k].start)); }); if (s.diet) me.push(s.diet.charAt(0).toUpperCase() + s.diet.slice(1)); if (s.best) me.push('Best study time: ' + { am: 'morning', pm: 'afternoon', eve: 'evening' }[s.best]); if (s.max) me.push('Study up to ' + s.max / 60 + ' h a day');
