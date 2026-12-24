@@ -160,7 +160,7 @@ function parse(text, o) {
   function kindOf(p) {
     var x = p.txt, c = p.course; if (/\b(drop|dropped|dropping|cancel|cancelled|canceled|remove|delete|quit|no longer|no more|not taking|stopped|(?:don't|dont|do not|doesn't) (?:have|work|go|take|need))\b/.test(x) || /^no (?!wait)/.test(x)) return 'drop';
     if (/\b(major|majoring|minor|freshman|sophomore|degree|graduate)\b/.test(x)) return '';
-    if (/\b(exams?|midterms?|tests?|finals?|quiz|quizzes)\b/.test(x)) return 'exam'; if (/\b(due|assignment|homework|essay|term paper|paper|presentation)\b/.test(x)) return 'task';
+    if (/\b(exams?|midterms?|tests?|finals?|quiz|quizzes|practicals?)\b/.test(x)) return 'exam'; if (/\b(due|assignment|homework|essay|term paper|paper|presentation)\b/.test(x)) return 'task';
     if (c) return 'class'; if (/\b(wake|waking|get up|getting up)\b/.test(x)) return 'wake'; if (/\b(bed ?time|bed|sleep|asleep|sleeping)\b/.test(x)) return 'sleep';
     if (/^(?:\W|\b(?:i|eat|have|usually|my|and|at|is|then|a|for|always|take)\b)*(breakfast|lunch|dinner|supper)\b(?!\s+(?:with|meeting|shift|rush))/.test(x)) return 'meal';
     if (/\bworkouts?\b|\bwork out\b|\b(gym|run|running|jog|jogging|yoga|pilates|exercise|therapy|meditate|meditation|nap|swim|walk|walking)\b/.test(x)) return 'well';
@@ -194,7 +194,7 @@ function parse(text, o) {
       if (!c) { b = p.bare.filter(function (w) { return !/^(class|classes|course|online|lecture|lab|labs|discussion|seminar|asynchronous|virtual)$/.test(w) && w !== 'and'; }); c = b.length ? sentence(trim(b).join(' ')) : part ? lastCourse || (part === 'lab' ? 'BIOS 101' : '') : ''; }
       if (k === 'class') { if (c) lastCourse = c; if (!c) return 'Class'; return c + (part ? ' ' + part : ''); } if (k === 'drop' && part) return c + ' ' + part; return c;
     }
-    b = p.bare.filter(function (w) { return k === 'exam' ? !/^(exams?|midterms?|tests?|finals?|quiz|quizzes|big|\d)$/.test(w) : k === 'task' ? w !== 'due' : k === 'drop' ? !/^(drop|dropped|dropping|cancel|cancelled|canceled|remove|delete|quit|no|longer|more|not|taking|stopped|don't|dont|do|anymore|class|work_)$/.test(w) : true; });
+    b = p.bare.filter(function (w) { return k === 'exam' ? !/^(exams?|midterms?|tests?|finals?|quiz|quizzes|practicals?|big|\d)$/.test(w) : k === 'task' ? w !== 'due' : k === 'drop' ? !/^(drop|dropped|dropping|cancel|cancelled|canceled|remove|delete|quit|no|longer|more|not|taking|stopped|don't|dont|do|anymore|class|work_)$/.test(w) : true; });
     b = trim(b).join(' '); if (k === 'exam' && !b) return lastCourse || 'BIOS 101'; if (k === 'drop' && !b && /\bwork/.test(x)) return 'Work'; return b ? sentence(b) : '';
   }
 
@@ -280,7 +280,7 @@ function parse(text, o) {
       var d = x.date; if (!d && x.days) { var z = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1); while (z.getDay() !== x.days[0]) z.setDate(z.getDate() + 1); d = iso(z); }
       var le = /\blab exam\b/.test(x.txt) && /BIOS|^$|^Lab$/.test(x.name) && x.txt.match(/\blab exam (?:number )?(1|2|one|two)\b/); if (le) { if (d) out.ex[NUM[le[1]] || +le[1]] = d; else out.unused.push({ txt: x.txt }); return; }
       if (!d && x.kind === 'task') { out.unused.push({ txt: x.txt }); return; }
-      var ow = { name: x.name, due: d || '', exam: x.kind === 'exam' ? 1 : 0 }; if (x.kind === 'task') { var tw = (x.txt.match(/\b(assignment|homework|essay|paper|presentation)\b/) || [''])[0]; if (tw && ow.name.toLowerCase().indexOf(tw) < 0) ow.name += ' ' + tw; }
+      var ow = { name: x.name, due: d || '', exam: x.kind === 'exam' ? 1 : 0, course: (x.name.match(/^[A-Z]{2,5} \d{3}[A-Z]?/) || [''])[0], kind: x.kind === 'exam' ? (/\bpractical\b/.test(x.txt) ? 'practical' : /\blab (?:exam|test)\b/.test(x.txt) ? 'lab-exam' : /\blecture (?:exam|test)\b/.test(x.txt) ? 'lecture-exam' : /\bquiz/.test(x.txt) ? 'quiz' : /\bfinals?\b/.test(x.txt) ? 'final' : '') : /\bpresentation\b/.test(x.txt) ? 'presentation' : /\b(?:essay|paper|project)\b/.test(x.txt) ? 'project' : /\b(?:homework|assignment)\b/.test(x.txt) ? 'assignment' : '' }; /* a kind only when it was said */ if (x.kind === 'task') { var tw = (x.txt.match(/\b(assignment|homework|essay|paper|presentation)\b/) || [''])[0]; if (tw && ow.name.toLowerCase().indexOf(tw) < 0) ow.name += ' ' + tw; }
       out.own = out.own.filter(function (y) { return !(norm(y.name) === norm(ow.name) && y.exam === ow.exam && (y.due === ow.due || !y.due)); }); if (!(ow.due === '' && out.own.some(function (y) { return norm(y.name) === norm(ow.name) && y.exam; }))) out.own.push(ow); return;
     }
     if (!x.days && !x.a && !x.online && (!x.kind || /\b(kids?|children|son|daughter|friends|family|bus|drive)\b/.test(x.txt))) { out.unused.push({ txt: x.txt }); return; }
@@ -337,7 +337,7 @@ function apply(plan, r, id) {   // gives a new {set, items, own, ex}; what was n
     p.items.push(x);
   });
   p.items.forEach(function (it) { delete it.fresh; });
-  r.own.forEach(function (o) { if (!o.due) return; if (p.own.some(function (y) { return norm(y.name) === norm(o.name) && y.due === o.due; })) return; var x = { id: id(), name: o.name, n: 1, due: o.due, made: Date.now() }; if (o.exam) x.exam = 1; p.own.push(x); });
+  r.own.forEach(function (o) { if (!o.due) return; if (p.own.some(function (y) { return norm(y.course && norm(y.name).indexOf(norm(y.course)) < 0 ? y.course + y.name : y.name) === norm(o.name) && y.due === o.due && (y.kind || '') === (o.kind || ''); })) return; var x = { id: id(), name: o.name, due: o.due, made: Date.now() }; if (o.exam && o.kind !== 'quiz') x.exam = 1; if (o.kind) x.kind = o.kind; else x.n = 1; if (o.course) x.course = o.course; p.own.push(x); });
   Object.keys(r.ex).forEach(function (k) { p.ex[k] = r.ex[k]; });
   return p;
 }
