@@ -113,7 +113,7 @@ var SETS = [
     'Structural biology defines protein organization as: primary (sequence), secondary (local folding like α-helices), tertiary (3D fold of one chain), quaternary (multiple chains associating). This terminology extends to polysaccharides: a single cellulose chain is analogous to \'primary\' (glucose sequence + glycosidic bonds), but microfibrils represent ~80 parallel cellulose chains held together by inter-chain hydrogen bonds—analogous to quaternary structure (multi-chain assembly).')] },
  { name: 'Carbon', qs: [
   { id: 'a1', src: 'Manual p. 3-2, question 1', parts: [
-   pick('How many valence electrons does a carbon atom have?', ['2', '4', '6'], 1, 'Look at the black carbon in the kit. Count its holes.', 'Valence electrons: <b>4</b>'),
+   pick('How many valence electrons does a carbon atom have?', ['2', '4', '6'], 1, 'Look at the black carbon in the kit. Count its pegs.', 'Valence electrons: <b>4</b>'),
    pick('So how many single covalent bonds does it form?', ['4', '1', '8'], 0, 'One bond for each valence electron.', 'Single covalent bonds: <b>4</b>')] },
   { id: 'a2', src: 'Manual p. 3-2, question 2', parts: [
    pick('Besides carbon, tap the other five most common elements in living things.', ['hydrogen', 'sodium', 'oxygen', 'sulfur', 'helium', 'nitrogen', 'iron', 'phosphorus'], [0, 2, 3, 5, 7], 'Not one of the five. Manual p. 3-1 names most of them.', '<b>Hydrogen, oxygen, nitrogen, phosphorus, sulfur</b>')] },

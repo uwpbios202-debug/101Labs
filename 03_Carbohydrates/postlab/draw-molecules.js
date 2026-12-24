@@ -9,7 +9,15 @@ window.DrawMolecules = (function () {
 var RECORDED = false, FOLDER = 'media/draw/';
 var NEED = { H: 1, O: 2, N: 3, C: 4 }, INK = { C: ['#222', '#fff'], O: ['#1f6fdb', '#fff'], N: ['#d3222a', '#fff'], H: ['#fff', '#000'] }, NAME = { C: 'Carbon', O: 'Oxygen' };
 var STEPS = ['Read', 'Place', 'Join', 'Add', 'Count', 'Fix', 'Check'];
-var RULE = 'Let us draw ball and stick models. Here is the only rule you need. In these molecules, every atom makes a set number of bonds. Hydrogen makes one. Oxygen makes two. Nitrogen makes three. Carbon makes four. Forgot? Pick up the atom from your model kit and count the holes. One hole is one bond. Counting bonds is the key to drawing the model from a formula.';
+// the rule, one atom at a time: [words, atom]. Each counted word ("One.") puts one bond on the ball; the bonds leave when the next atom comes. The kit has PEGS, not holes (Stephen)
+var RULES = [
+ ['Let us draw ball and stick models. Here is the only rule you need. In these molecules, every atom makes a set number of bonds.'],
+ ['Pick up a hydrogen. Hydrogen makes one bond. Place it on the ball. One. Hydrogen is full.', 'H'],
+ ['Pick up an oxygen. Oxygen makes two bonds. Place them on the ball. One. Two. Oxygen is full. Now look at the angle. The two bonds lean to the same side. Remember that angle. You will need it for the last molecule.', 'O'],
+ ['Pick up a nitrogen. Nitrogen makes three bonds. Place them on the ball. One. Two. Three. Nitrogen is full.', 'N'],
+ ['Pick up a carbon. Carbon makes four bonds. Place them on the ball. One. Two. Three. Four. Carbon is full.', 'C'],
+ ['Forgot? Pick up the atom from your model kit and count the pegs. One peg is one bond. Counting bonds is the key to drawing the model from a formula.']
+], R = RULES.length;
 var NOW = 'Now it is your turn. The drawing is hidden. Draw it yourself, from memory, one step at a time. Then tap show me, and compare. If something is different, fix it before you go on.';
 // kind: the label. Never name the double or triple bond there: the student finds it by counting (Stephen)
 var MOLS = [
@@ -22,9 +30,9 @@ var MOLS = [
     [2, 'Carbon three enters. It sits to the right of carbon two. All three carbons are here, standing in a row.', { a: [2] }],
     [3, 'Now join the neighbors. Draw one line from carbon one to carbon two. One line is one bond. Carbon one now has one bond. Carbon two also has one bond.', { b: [[0, 1]] }],
     [3, 'Draw one line from carbon two to carbon three. Carbon two is in the middle, so it now has two bonds. Carbon three has one.', { b: [[1, 2]] }],
-    [4, 'Now the hydrogens. Look at your kit. Every hydrogen has one hole, so it makes one bond, and only one.', {}],
+    [4, 'Now the hydrogens. Look at your kit. Every hydrogen has one peg, so it makes one bond, and only one.', {}],
     [4, 'Before you add any, count what each carbon still needs. Carbon one has one, so it needs three more. Carbon two has two, so it needs two more. Carbon three has one, so it needs three more. Write the numbers beside the carbons. Three. Two. Three.', { f: [0, 1, 2] }],
-    [4, 'Here is the order. Give one hydrogen to carbon one, then one to carbon two, then one to carbon three. Then go back to carbon one and go around again. If a carbon is full, skip it.', { f: [0, 1, 2] }],
+    [4, 'Here is the order. Give one hydrogen to carbon one, then one to carbon two, then one to carbon three. Then go back to carbon one and go around again. Each time you add a hydrogen, change the number beside that carbon. If a carbon is full, skip it.', { f: [0, 1, 2] }],
     [4, 'Round one. Above. Hydrogen one enters. It goes above carbon one. Draw the line. Carbon one has two. It needs two more.', { a: [3], b: [[0, 3]] }],
     [4, 'Hydrogen two enters. It goes above carbon two. Draw the line. Carbon two has three. It needs one more.', { a: [4], b: [[1, 4]] }],
     [4, 'Hydrogen three enters. It goes above carbon three. Draw the line. Carbon three has two. It needs two more.', { a: [5], b: [[2, 5]] }],
@@ -58,7 +66,7 @@ var MOLS = [
     [6, 'One more. So carbon one is one short, and carbon two is one short, and they are neighbors. They fix it together. Draw a second line between them.', { b: [[0, 1]] }],
     [7, 'Check again. Put your pencil on carbon one. One. Two. Three. Four. Now carbon two. One. Two. Three. Four. Both are full.', { f: [0, 1] }],
     [7, 'Read the formula again. Two carbons. Four hydrogens. It matches. Two lines between the same two atoms is a double bond. You did not guess it. You counted, and the count told you. You just drew C two H four.', { f: [0, 1] }]] },
- { f: 'C₂H₂', kind: 'third', box: [-3.2, -0.8, 8.4, 3.1], pill: 1.15,
+ { f: 'C₂H₂', kind: 'third', box: [-3.2, -1.7, 8.4, 4], pill: 1.15,
    atoms: [['C', 0, 0], ['C', 2, 0], ['H', -1.7, 0], ['H', 3.7, 0]],
    beats: [
     [1, 'Third molecule. C two H two. Read the formula. Two carbons. Two hydrogens. Only two hydrogens. Something interesting is about to happen.', {}],
@@ -76,26 +84,26 @@ var MOLS = [
     [7, 'Check again. Put your pencil on carbon one. One line goes to the hydrogen. Three lines go to carbon two. One plus three is four. Full.', { f: [0] }],
     [7, 'Put your pencil on carbon two. Three lines go to carbon one. One line goes to the hydrogen. Three plus one is four. Full.', { f: [1] }],
     [7, 'Read the formula again. Two carbons. Two hydrogens. It matches. Three lines between the same two atoms is a triple bond. You just drew C two H two. Its name is acetylene.', { f: [0, 1] }]] },
- { f: 'CO₂', kind: 'you decide', box: [-4.2, -0.8, 8.4, 3.1], pill: 1.15,
+ { f: 'CO₂', kind: 'you decide', box: [-4.2, -1.1, 8.4, 3.7], pill: 1.45,
    atoms: [['C', 0, 0], ['O', -2, 0], ['O', 2, 0]],
    beats: [
     [1, 'Last molecule. C O two. This time you make the decisions. Read the formula. One carbon. Two oxygens. The small two belongs to the oxygen, not to the carbon.', {}],
     [2, 'The atom that makes the most bonds goes in the middle. Which one is it?', {}, { o: ['oxygen', 'carbon'], a: 1, no: 'Look at the rule. Oxygen makes 2 bonds. Carbon makes 4.' }],
     [2, 'Carbon. The carbon enters, and it takes the middle. It needs four bonds. It has zero.', { a: [0] }],
-    [2, 'Oxygen one enters. It sits on the left side of the carbon. Oxygen needs two bonds.', { a: [1] }],
-    [2, 'Oxygen two enters. It sits on the right side of the carbon. It also needs two bonds.', { a: [2] }],
+    [2, 'Oxygen one enters. It sits on the left side of the carbon. Turn it until both pegs lean toward the carbon. Oxygen needs two bonds.', { a: [1] }],
+    [2, 'Oxygen two enters. It sits on the right side of the carbon. Turn it until both pegs lean toward the carbon. It also needs two bonds.', { a: [2] }],
     [3, 'Join the neighbors. Draw one line from the carbon to oxygen one. The carbon has one. Oxygen one has one.', { b: [[0, 1]] }],
     [3, 'Draw one line from the carbon to oxygen two. The carbon has two. Oxygen two has one.', { b: [[0, 2]] }],
     [4, 'Hydrogens. Look at the formula. There is no H. So there is nothing to add. Go straight to the count.', {}],
     [5, 'Put your pencil on the carbon and count the lines. How many more bonds does it need?', { f: [0] }, { o: ['1', '2', '3'], a: 1, no: 'Count the lines that touch the carbon. Carbon needs 4.' }],
     [5, 'Two more. Now put your pencil on one oxygen. How many more bonds does it need?', { f: [1, 2] }, { o: ['0', '1', '2'], a: 1, no: 'Count the lines that touch it. Oxygen needs 2.' }],
-    [6, 'One more. So each oxygen is one short, and the carbon is two short. Draw a second line from the carbon to oxygen one. Oxygen one has two. Full. The carbon has three.', { b: [[0, 1]] }],
+    [6, 'One more. So each oxygen is one short, and the carbon is two short. Remember the angle. The second peg of oxygen one already leans toward the carbon. Draw a second line from the carbon to oxygen one. Oxygen one has two. Full. The carbon has three.', { b: [[0, 1]] }],
     [6, 'Draw a second line from the carbon to oxygen two. Oxygen two has two. Full. The carbon has four. Full.', { b: [[0, 2]] }],
     [7, 'Check again. The carbon has two lines on the left and two lines on the right. That is four. Each oxygen has two. Every atom is full.', { f: [0, 1, 2] }],
     [7, 'Read the formula again. One carbon. Two oxygens. It matches. Two lines on the left is a double bond. Two lines on the right is another double bond. You just drew C O two.', { f: [0, 1, 2] }]] }
 ];
-// every spoken clip in order: 1 = the rule, then the beats, last = now it is your turn (played after each molecule)
-function clips() { var l = [RULE]; MOLS.forEach(function (m) { m.first = l.length + 1; m.beats.forEach(function (b) { l.push(b[1]); }); }); l.push(NOW); return l; }
+// every spoken clip in order: 1 to 6 = the rule, then the beats, last = now it is your turn (played after each molecule)
+function clips() { var l = RULES.map(function (r) { return r[0]; }); MOLS.forEach(function (m) { m.first = l.length + 1; m.beats.forEach(function (b) { l.push(b[1]); }); }); l.push(NOW); return l; }
 var CLIPS = clips();
 var DIGIT = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8 };
 function shown(t) {   // the spoken words as they stand on the screen
@@ -131,11 +139,22 @@ function state(m, n, early) {   // early: the lines of beat n are not drawn yet 
   var has = m.atoms.map(function (a, i) { return Object.keys(bonds).reduce(function (s, k) { return s + (k.split('-').indexOf(String(i)) > -1 ? bonds[k] : 0); }, 0); });
   return { on: on, bonds: bonds, fresh: fresh, has: has, look: (m.beats[n] && m.beats[n][2].f) || [] };
 }
-function picture(m, n, asked, early) {
+// nums: how many of the numbers beside the carbons are written already (left out = all); a number = what that carbon still needs, and it goes when the carbon is full
+function picture(m, n, asked, early, nums) {
   var s = state(m, n, early), h = '', no = {}, say = [];
   Object.keys(s.bonds).forEach(function (k) {
     var p = k.split('-'), a = m.atoms[p[0]], b = m.atoms[p[1]], c = s.bonds[k], dx = b[1] - a[1], dy = b[2] - a[2], l = Math.hypot(dx, dy), i;
     for (i = 0; i < c; i++) { var o = (i - (c - 1) / 2) * .27, x = -dy / l * o, y = dx / l * o; h += '<line class="' + (s.fresh.b[k] && i === c - 1 ? 'new' : '') + '" x1="' + (a[1] + x) + '" y1="' + (a[2] + y) + '" x2="' + (b[1] + x) + '" y2="' + (b[2] + y) + '"/>'; }
+  });
+  var wrote = -1; m.beats.forEach(function (b, i) { if (/Write the numbers/.test(b[1])) wrote = i; });
+  m.atoms.forEach(function (a, i) {      // oxygen: the pegs that are still free lean toward the carbon
+    if (a[0] !== 'O' || !s.on[i]) return; var d = a[1] < 0 ? 1 : -1;
+    [-1, 1].slice(s.has[i]).forEach(function (y) { h += '<line class="peg" style="stroke:#1f6fdb;stroke-width:.2" x1="' + (a[1] + d * .3) + '" y1="' + y * .38 + '" x2="' + (a[1] + d * .57) + '" y2="' + y * .73 + '"/>'; });
+  });
+  if (wrote > -1 && n >= wrote && !asked) m.atoms.forEach(function (a, i) {
+    var left = NEED.C - s.has[i]; if (a[0] !== 'C' || !left || (n === wrote && nums !== undefined && i >= nums)) return;
+    var x = m.atoms.length > 8 ? 1 : 0, y = m.atoms.length > 8 ? -.78 : -1.2, b = m.beats[n][2].b, now = n === wrote ? nums === undefined || i === nums - 1 : !early && b && b[0].indexOf(i) > -1;
+    h += '<text class="need' + (now ? ' fresh' : '') + '" x="' + (a[1] + x) + '" y="' + (a[2] + y) + '" font-size=".72">' + left + '</text>';
   });
   m.atoms.forEach(function (a, i) {
     if (!s.on[i]) return; var r = a[0] === 'H' ? .4 : .5, full = s.has[i] === NEED[a[0]], many = m.atoms.filter(function (x) { return x[0] === a[0]; }).length > 1;
@@ -148,19 +167,33 @@ function picture(m, n, asked, early) {
   });
   return '<svg class="dm-svg" viewBox="' + m.box.join(' ') + '" role="img" aria-label="' + (say.join('. ') || 'Empty. No atom is placed yet.') + '">' + h + '</svg>';
 }
+/* ---- the rule: a big ball with its pegs; bonds come in and leave. on = bonds in place, fresh = the last one is new (Infinity = all come in, one after the other), gone = the atom before, leaving ---- */
+// oxygen: both pegs lean to one side (104 degrees, as in the Water page), so both can point to the same carbon (Stephen)
+var SPOT = { H: [[1, 0]], O: [[.616, -.788], [.616, .788]], N: [[0, -1], [.866, .5], [-.866, .5]], C: [[0, -1], [1, 0], [0, 1], [-1, 0]] };
+function sticks(s, on, how) {
+  return SPOT[s].map(function (d, i) { return '<line class="peg" x1="' + d[0] * .9 + '" y1="' + d[1] * .9 + '" x2="' + d[0] * 1.28 + '" y2="' + d[1] * 1.28 + '" style="stroke:#222;stroke-width:.34"/><line class="peg" x1="' + d[0] * .9 + '" y1="' + d[1] * .9 + '" x2="' + d[0] * 1.24 + '" y2="' + d[1] * 1.24 + '" style="stroke:' + INK[s][0] + ';stroke-width:.24"/>'; }).join('') +
+    SPOT[s].slice(0, on).map(function (d, i) { var c = how === 'out' ? 'leave' : how === Infinity || (how && i === on - 1) ? 'come' : ''; return '<line class="stick ' + c + '" style="--x:' + d[0] * 2.4 + 'px;--y:' + d[1] * 2.4 + 'px;animation-delay:' + (how === Infinity ? .9 + i * .9 : 0) + 's" x1="' + d[0] * 1.02 + '" y1="' + d[1] * 1.02 + '" x2="' + d[0] * 2.1 + '" y2="' + d[1] * 2.1 + '"/>'; }).join('');
+}
+function bigBall(s, on, how, cls) { return '<g class="' + (cls || '') + '">' + sticks(s, on, how) + '<circle r="1" fill="' + INK[s][0] + '" stroke="' + (on === NEED[s] && how !== Infinity ? '#1f9d4d' : '#222') + '" stroke-width=".12"/><text font-size="1.1" fill="' + INK[s][1] + '">' + s + '</text></g>'; }
+function rule(r, on, fresh, gone) {
+  var s = RULES[r][1], all = ['H', 'O', 'N', 'C'];
+  if (!s) return '<div class="dm-big">' + all.map(function (x) { return '<span><svg class="dm-svg" viewBox="-2.3 -2.3 4.6 4.6" role="img" aria-label="' + x + '">' + bigBall(x, r ? NEED[x] : 0) + '</svg>' + (r ? '<b>' + NEED[x] + (NEED[x] > 1 ? ' bonds' : ' bond') + '</b>' : '') + '</span>'; }).join('') + '</div>';
+  var n = fresh === Infinity ? NEED[s] : on;
+  return '<svg class="dm-svg dm-rulepic" viewBox="-4.6 -2.3 9.2 4.6" role="img" aria-label="' + n + ' of ' + NEED[s] + ' bonds on the ball">' + (gone ? bigBall(gone, NEED[gone], 'out', 'goes') : '') + bigBall(s, n, fresh, gone ? 'in later' : fresh === Infinity || !on ? 'in' : '') + '</svg><p class="dm-tray"><b>' + (fresh === Infinity ? NEED[s] + (NEED[s] > 1 ? ' bonds' : ' bond') : on + ' of ' + NEED[s] + (NEED[s] > 1 ? ' bonds' : ' bond') + (on === NEED[s] ? ' ✓' : '')) + '</b></p>';
+}
 function ball(s) { return '<i class="ball" style="background:' + INK[s][0] + ';color:' + INK[s][1] + '">' + s + '</i>'; }
 function tray(m, n) { var s = state(m, n), left = m.atoms.filter(function (a, i) { return !s.on[i]; }); return '<p class="dm-tray"><b>' + (left.length ? 'Still to place:' : 'All atoms are placed.') + '</b> ' + left.map(function (a) { return ball(a[0]); }).join('') + '</p>'; }
 
-/* ---- the lesson. o = { m: molecule, b: beat (-1 = the rule, last + 1 = draw it yourself), save(m, b), done() } ---- */
+/* ---- the lesson. o = { m: molecule, b: beat (-6 to -1 = the rule, last + 1 = draw it yourself), save(m, b), done() } ---- */
 var play = false, sound = false;
 function open(box, o) {
-  var m = Math.min(Math.max(o.m || 0, 0), MOLS.length - 1), b = Math.min(Math.max(o.b === undefined ? -1 : o.b, -1), MOLS[m].beats.length), start = o.m === undefined, reveal = false, right = {};
+  var m = Math.min(Math.max(o.m || 0, 0), MOLS.length - 1), b = Math.min(Math.max(o.b === undefined ? -R : o.b, m ? 0 : -R), MOLS[m].beats.length), start = o.m === undefined, reveal = false, right = {};
   play = false;
   function to(mm, bb) { m = mm; b = bb; reveal = false; start = false; o.save(m, b); draw(true); }
   function next() { if (b < MOLS[m].beats.length) to(m, b + 1); else if (m < MOLS.length - 1) to(m + 1, 0); else { quiet(); play = false; o.done(); } }
-  function back() { if (b > (m ? 0 : -1)) to(m, b - 1); else if (m) to(m - 1, MOLS[m - 1].beats.length); }
+  function back() { if (b > (m ? 0 : -R)) to(m, b - 1); else if (m) to(m - 1, MOLS[m - 1].beats.length); }
   function waits() { var x = MOLS[m].beats[b]; return !!(x && x[3] && !right[m + '-' + b]); }
-  function voice() { if (!sound) return; var last = b === MOLS[m].beats.length; speak(b < 0 ? 1 : last ? CLIPS.length : MOLS[m].first + b, function () { if (play && !last && !waits()) next(); }); }
+  function voice() { if (!sound) return; var last = b === MOLS[m].beats.length; speak(b < 0 ? b + R + 1 : last ? CLIPS.length : MOLS[m].first + b, function () { if (play && !last && !waits()) next(); }); }
   function draw(talk, hint) {
     var M = MOLS[m], x = M.beats[b], last = b === M.beats.length, ask = x && x[3], step = x ? x[0] : last ? 8 : 0, h;
     h = '<div class="dm' + (start ? '' : ' run') + '"><div class="dm-top"><h2 tabindex="-1">How to draw a ball and stick model</h2><p class="dm-rule"><b>Bonds:</b> ' + ['H', 'O', 'N', 'C'].map(function (s) { return '<span>' + ball(s) + ' <b>' + NEED[s] + '</b></span>'; }).join('') + '</p><button type="button" class="soft" id="dmSkip">Skip<span> to the questions</span></button></div>' +
@@ -168,15 +201,15 @@ function open(box, o) {
     if (start) h += '<p class="dm-say">Four molecules. One atom and one line at a time. Have a pencil and paper ready.</p><div class="dm-go"><button type="button" class="go" id="dmSound">▶ Start with sound</button><button type="button" id="dmRead">Read it myself</button></div>';
     else {
       h += '<ol class="dm-steps">' + STEPS.map(function (t, i) { return '<li class="' + (i + 1 === step ? 'now' : i + 1 < step ? 'past' : '') + '"' + (i + 1 === step ? ' aria-current="step"' : '') + '><b>' + (i + 1) + '</b><span>' + t + '</span></li>'; }).join('') + '</ol><div class="dm-two"><div class="dm-pic">' +
-        (b < 0 ? '<div class="dm-big">' + ['H', 'O', 'N', 'C'].map(function (s) { return '<span>' + ball(s) + '<b>' + NEED[s] + (NEED[s] > 1 ? ' bonds' : ' bond') + '</b></span>'; }).join('') + '</div>' : last && !reveal ? '<div class="dm-hide"><b>' + M.f + '</b><button type="button" class="go" id="dmShow">Show me</button></div>' : picture(M, b, waits()) + (last ? '' : tray(M, b))) +
-        '</div><div class="dm-words"><p class="dm-say" aria-live="polite">' + shown(b < 0 ? RULE : last ? NOW : x[1]) + '</p>' +
+        (b < 0 ? rule(b + R, 0, Infinity, b + R > 0 && RULES[b + R - 1][1]) : last && !reveal ? '<div class="dm-hide"><b>' + M.f + '</b><button type="button" class="go" id="dmShow">Show me</button></div>' : picture(M, b, waits()) + (last ? '' : tray(M, b))) +
+        '</div><div class="dm-words"><p class="dm-say" aria-live="polite">' + shown(b < 0 ? RULES[b + R][0] : last ? NOW : x[1]) + '</p>' +
         (ask ? '<div class="opts dm-ask">' + ask.o.map(function (t, i) { var y = right[m + '-' + b] && i === ask.a; return '<button type="button" data-a="' + i + '" class="' + (y ? 'y' : hint && hint.indexOf(i) > -1 ? 'x' : '') + '"' + (y || right[m + '-' + b] || (hint && hint.indexOf(i) > -1) ? ' disabled' : '') + '>' + (y ? '✓ ' : '') + t + '</button>'; }).join('') + '</div>' + (hint ? '<p class="msg" role="alert">Not that one. ' + ask.no + '</p>' : '') : '') +
-        '</div></div><div class="dm-bar"><button type="button" id="dmBack" aria-label="Back"' + (m === 0 && b < 0 ? ' disabled' : '') + '>←<span> Back</span></button><button type="button" id="dmPlay">' + (play ? '❚❚ Pause' : '▶ Play') + '</button><button type="button" id="dmAgain" aria-label="Say it again">↺<span> Again</span></button><span class="dm-no">' + (b < 0 ? 'The rule' : last ? 'Your turn' : b + 1 + ' of ' + M.beats.length) + '</span><button type="button" class="go" id="dmNext"' + (waits() ? ' disabled' : '') + '>' + (last ? (m < MOLS.length - 1 ? 'Next: ' + MOLS[m + 1].f : 'Go to the questions') : 'Next →') + '</button></div>';
+        '</div></div><div class="dm-bar"><button type="button" id="dmBack" aria-label="Back"' + (m === 0 && b === -R ? ' disabled' : '') + '>←<span> Back</span></button><button type="button" id="dmPlay">' + (play ? '❚❚ Pause' : '▶ Play') + '</button><button type="button" id="dmAgain" aria-label="Say it again">↺<span> Again</span></button><span class="dm-no">' + (b < 0 ? 'The rule: ' + (b + R + 1) + ' of ' + R : last ? 'Your turn' : b + 1 + ' of ' + M.beats.length) + '</span><button type="button" class="go" id="dmNext"' + (waits() ? ' disabled' : '') + '>' + (last ? (m < MOLS.length - 1 ? 'Next: ' + MOLS[m + 1].f : 'Go to the questions') : 'Next →') + '</button></div>';
     }
     box.innerHTML = h + '</div>';
     function on(id, f) { var e = document.getElementById(id); if (e) e.onclick = f; }
     on('dmSkip', function () { quiet(); play = false; o.done(); });
-    on('dmSound', function () { play = sound = true; to(0, -1); }); on('dmRead', function () { play = sound = false; to(0, -1); });
+    on('dmSound', function () { play = sound = true; to(0, -R); }); on('dmRead', function () { play = sound = false; to(0, -R); });
     on('dmNext', next); on('dmBack', back); on('dmAgain', function () { sound = true; draw(true); });
     on('dmPlay', function () { play = !play; if (play) { sound = true; draw(true); } else { quiet(); sound = false; draw(false); } });
     on('dmShow', function () { quiet(); reveal = true; draw(false); });
@@ -190,5 +223,5 @@ function open(box, o) {
   }
   draw(false);
 }
-return { open: open, stop: function () { play = false; quiet(); }, mols: MOLS, clips: CLIPS, state: state, need: NEED, steps: STEPS, picture: picture, tray: tray, shown: shown, ball: ball };
+return { open: open, stop: function () { play = false; quiet(); }, mols: MOLS, clips: CLIPS, state: state, need: NEED, steps: STEPS, picture: picture, tray: tray, shown: shown, ball: ball, rules: RULES, rule: rule };
 })();
