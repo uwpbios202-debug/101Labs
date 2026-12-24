@@ -63,7 +63,7 @@
     var c = S.cell, b = c.box || [0, 1], w = len() / (b[1] - b[0]), h = w * c.wh[1] / c.wh[0], g = el('g', { class: 'sc-item' }, $('items'));
     el('rect', { x: -Math.max(len(), 44) / 2, y: -Math.max(h * .7, 44) / 2, width: Math.max(len(), 44), height: Math.max(h * .7, 44), fill: 'transparent' }, g);
     var im = el('image', { x: -len() / 2 - b[0] * w, y: -h * (c.mid || .5), width: w, height: h }, g);
-    im.setAttribute('href', 'cells/' + c.id + '.webp');
+    im.setAttribute('href', 'cells/' + c.id + '.webp?v=2');
     var t = { g: g, x: x, y: y, r: 0 }; items.push(t); place(t);
     g.addEventListener('pointerdown', function (e) { grab(e, t); }); hold(g);
     return t;
@@ -185,7 +185,7 @@
   function closeUp(c) {
     var w = c.wh[0], h = c.wh[1], b = c.box || [0, 1], v = c.chain ? 360 : w, a = b[0] * v, z = b[1] * v, u = v / 100;
     if (c.chain) { a = 120; z = 160; }
-    $('close').innerHTML = '<svg style="--ar:' + ((v + 6 * u) / (h + 9 * u)).toFixed(3) + '" viewBox="' + [-3 * u, 0, v + 6 * u, h + 9 * u].join(' ') + '" role="img" aria-label="' + c.name + ' up close"><image href="cells/' + c.id + '.webp" width="' + w + '" height="' + h + '"/>' +
+    $('close').innerHTML = '<svg style="--ar:' + ((v + 6 * u) / (h + 9 * u)).toFixed(3) + '" viewBox="' + [-3 * u, 0, v + 6 * u, h + 9 * u].join(' ') + '" role="img" aria-label="' + c.name + ' up close"><image href="cells/' + c.id + '.webp?v=2" width="' + w + '" height="' + h + '"/>' +
       '<path d="M' + a + ' ' + (h + u) + 'v' + 6 * u + 'M' + z + ' ' + (h + u) + 'v' + 6 * u + 'M' + a + ' ' + (h + 4 * u) + 'H' + z + '" stroke="#8a1c5a" stroke-width="' + 1.2 * u + '" fill="none"/></svg>' +
       '<figcaption>Close-up. The line marks the <span class="sc-chip a">' + c.dim + '</span></figcaption>';
   }

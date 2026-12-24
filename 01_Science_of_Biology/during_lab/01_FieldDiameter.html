@@ -601,8 +601,6 @@
         @media (max-width: 600px) { .fd-lpd-do li > span { white-space: normal; } .fd-lpd-do .fd-btn { max-width: 100%; margin: 4px 0 0 !important; } }   /* the long Next button ran off the phone screen */
         .fd-lpd-do label { font-weight: 400; margin-right: 6px; }
         .fd-lpd-do .fd-input { width: 84px; min-height: 44px; margin: 0; border: 2px solid #016836; background: #fff; text-align: center; font-size: 16px; }
-        details.fd-copy-box { margin: 8px 0; padding: 0 12px; border: 1px solid #c9d1d8; border-radius: 8px; background: #fff; }
-        details.fd-copy-box > summary { min-height: 44px; }
         /* Check button beside its answer (Stephen 12/22) */
         .formula-builder > p { margin: 0; }
         .fd-f1 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -619,16 +617,10 @@
         .fd-calc-row select.fd-input { width: auto; margin: 0; min-height: 44px; }
         .fd-calc-row input.fd-input { width: 84px; margin: 0; min-height: 44px; text-align: center; }
         .fd-calc-row .fd-btn { width: auto; margin: 0; }
-        .fd-pads { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 12px; margin: 6px 0; }
-        .fd-pad { margin: 0; text-align: center; }
-        .fd-pad figcaption { font-weight: 700; }
-        .fd-pad canvas { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; margin: 4px 0; border: 2px solid #016836; border-radius: 8px; background: #fff; touch-action: none; cursor: crosshair; }
-        .fd-pad button { min-height: 44px; padding: 0 18px; border: 2px solid #016836; border-radius: 8px; background: #fff; color: #016836; font: 700 1rem 'Segoe UI', system-ui, sans-serif; cursor: pointer; }
         .fd-cu { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
         .fd-cu textarea.fd-input { flex: 1 1 auto; min-width: 0; width: auto; height: 44px; min-height: 44px; margin: 0; resize: vertical; overflow: hidden; }
         .fd-cu .fd-btn { flex: none; width: auto; margin: 0; white-space: nowrap; }
         @media (max-width: 500px) { .fd-cu { flex-wrap: wrap; } .fd-cu textarea.fd-input { flex-basis: 100%; } }
-        details.fd-copy-box textarea { display: block; width: 100%; margin: 4px 0; font: inherit; font-size: 1rem; }
         /* Lens colors (Stephen 12/18: 4x red, 10x yellow, 40x blue) */
         .fd-red { background: #d32f2f; } .fd-yellow { background: #ffd100; } .fd-blue { background: #1e78d6; }
         .fd-stripe { display: block; height: 10px; margin: 0 4px 6px; border: 1px solid #fff; border-radius: 5px; }
@@ -732,11 +724,12 @@
 <script src="/101Labs/shared/bios101-sync.js" data-work="bios101.fieldDiameter.v1 lab1.hydraSketch.v1"></script>
 <style>
 /* Compact buttons (Stephen 12/22): no taller than the text needs. A little taller for fingers. */
-.fd-container button:not([data-k]), .fd-top button, .fd-container .fd-btn, .fd-top .fd-btn, .fd-back, .fd-pad button, .fov-pick button, .fov-knobs button, .lbl-nav .fd-btn, .fov-steps .fov-nav .fd-btn {
+.fd-container button:not([data-k]), .fd-top button, .fd-container .fd-btn, .fd-top .fd-btn, .fd-back, .fov-pick button, .fov-knobs button, .lbl-nav .fd-btn, .fov-steps .fov-nav .fd-btn {
     min-height: 30px !important; height: auto; padding: 2px 10px !important; font-size: 16px !important; line-height: 1.4 !important; border-radius: 6px !important; }
 .fd-back { border-width: 1px !important; }
-@media (pointer: coarse) { .fd-container button:not([data-k]), .fd-top button, .fd-container .fd-btn, .fd-top .fd-btn, .fd-back, .fd-pad button, .fov-pick button, .fov-knobs button, .lbl-nav .fd-btn, .fov-steps .fov-nav .fd-btn { min-height: 40px !important; } }
+@media (pointer: coarse) { .fd-container button:not([data-k]), .fd-top button, .fd-container .fd-btn, .fd-top .fd-btn, .fd-back, .fov-pick button, .fov-knobs button, .lbl-nav .fd-btn, .fov-steps .fov-nav .fd-btn { min-height: 40px !important; } }
 </style>
+<link rel="stylesheet" href="field-zoom.css?v=1">
 </head>
 
 <body>
@@ -1063,22 +1056,9 @@
                     </div>
                 </div>
 
-                <details class="fd-fold fd-copy-box">
-                    <summary><strong>Optional: picture 5 mm with everyday objects</strong></summary>
-                    <ol>
-                        <li>Copy this prompt and paste it into Copilot.
-                            <textarea readonly rows="5" class="fd-input" aria-label="Prompt for Copilot">
-List everyday, highly recognizable objects that most people can easily visualize, each with a maximum size of 5 millimeters or smaller.
-
-The items should be common, non-technical, and culturally familiar, avoiding specialized tools, scientific terms, or obscure objects.
-
-Choose examples that are intuitive size references for general audiences (e.g., students), ensure each item is clearly within or below the 5 mm range, and favor objects that remain recognizable without magnification.
-                            </textarea>
-                            <button type="button" class="fd-btn" id="fd-copy-prompt" onclick="copyPrompt()">Copy Prompt</button></li>
-                        <li><label for="fd-copilot-text">Paste the list of objects from Copilot here.</label>
-                            <textarea id="fd-copilot-text" class="fd-input" rows="3"></textarea></li>
-                    </ol>
-                </details>
+                <h3 class="fz-title" id="fz-title">Picture 5, 2 and 0.5 mm</h3>
+                <div id="field-zoom"></div>
+                <input type="hidden" id="fd-copilot-text"><!-- the old Copilot box: keeps its place, so older saved work still loads -->
 
                 <div
                     class="fd-mem-box" style="background: var(--uwp-white-birch); text-align: center; border-radius: 8px; border: 1px solid var(--uwp-border);">
@@ -1353,18 +1333,18 @@ Choose examples that are intuitive size references for general audiences (e.g., 
                 </div>
                 <div class="fd-part" id="fd-part-4" hidden>
                 <h3>Sketching Exercise</h3>
-                <p>Sketch both the cross section (c.s.) and longitudinal section (l.s.) at 4X. Draw with your finger, a stylus or the mouse, and draw it in your lab notebook too.</p>
-                <div class="fd-pads">
-                    <figure class="fd-pad">
-                        <figcaption><em>Hydra</em>, c.s. (4X lens)</figcaption>
-                        <canvas data-sketch="cs" width="600" height="400" role="img" aria-label="Drawing space: Hydra cross section"></canvas>
-                        <div><button type="button" data-undo="cs">Undo</button> <button type="button" data-clear="cs">Clear</button></div>
-                    </figure>
-                    <figure class="fd-pad">
-                        <figcaption><em>Hydra</em>, l.s. (4X lens)</figcaption>
-                        <canvas data-sketch="ls" width="600" height="400" role="img" aria-label="Drawing space: Hydra longitudinal section"></canvas>
-                        <div><button type="button" data-undo="ls">Undo</button> <button type="button" data-clear="ls">Clear</button></div>
-                    </figure>
+                <p>Sketch both sections at 4X.</p>
+                <div class="hy-tabs" role="group" aria-label="Choose a sketch"><button type="button" data-hy="cs">1. c.s.</button><button type="button" data-hy="ls">2. l.s.</button></div>
+                <ul id="hy-paper" hidden><li>c.s. (4X lens): cut across the width. There are usually two on one slide, one above the other.</li><li>l.s. (4X lens): cut along the length. It is beside the c.s., not at the same level.</li></ul>
+                <div class="hy-two">
+                <div class="hy-pane" data-pane="cs">
+                    <p><b><em>Hydra</em>, c.s. (4X lens)</b> · Cross section: cut across the width. There are usually two on one slide, one above the other.</p>
+                    <div data-sketch="cs"></div>
+                </div>
+                <div class="hy-pane" data-pane="ls" hidden>
+                    <p><b><em>Hydra</em>, l.s. (4X lens)</b> · Longitudinal section: cut along the length. It is beside the c.s., not at the same level.</p>
+                    <div data-sketch="ls"></div>
+                </div>
                 </div>
 
                 <div class="fd-part-nav"><button type="button" class="fd-btn fd-btn-secondary" onclick="fdPart(3, true)">← Estimate</button><button type="button" class="fd-btn" onclick="fdPart(5, true)">Next: Finish</button></div>
@@ -1524,16 +1504,6 @@ Choose examples that are intuitive size references for general audiences (e.g., 
             }
         }
 
-        // Copy prompt function
-        function copyPrompt() {
-            const textarea = document.querySelector('.fd-copy-box textarea');
-            textarea.select();
-            document.execCommand('copy');
-            const btn = document.getElementById('fd-copy-prompt');
-            btn.textContent = '✓ Copied';
-            setTimeout(() => { btn.textContent = 'Copy Prompt'; }, 2000);
-        }
-
         // The three field diameters students memorize
         const FD_BIG3 = { 4: 5, 10: 2, 40: 0.5 };
         const fdNum = id => parseFloat(document.getElementById(id).value);
@@ -1625,6 +1595,7 @@ Choose examples that are intuitive size references for general audiences (e.g., 
         const fdMemIds = { 4: 'fd-mem-4', 10: 'fd-mem-10', 40: 'fd-mem-40' };
         function fdMemHide(hide) {
             document.getElementById('fd-big3').classList.toggle('fd-hide-nums', hide);
+            ['field-zoom', 'fz-title'].forEach(id => { document.getElementById(id).hidden = hide; });   // it shows the same three numbers
             document.getElementById('fd-big3').setAttribute('aria-hidden', hide);
             document.getElementById('fd-mem-test').style.display = hide ? 'block' : 'none';
             document.getElementById('fd-mem-hide').style.display = hide ? 'none' : 'inline-block';
@@ -1732,7 +1703,7 @@ Choose examples that are intuitive size references for general audiences (e.g., 
         const FD_SHOWN = ['fd-step-get-ruler', 'fd-step-seat-ruler', 'fd-step-align', 'fd-step-replace-ruler', 'fd-calc-input-10x', 'fd-section-40x',
             'fd-step-calculate', 'fd-step-memorize', 'fd-step-estimate', 'fd-btn-to-ruler', 'fd-btn-to-seat', 'fd-btn-to-align', 'fd-btn-to-mem', 'fd-btn-to-est'];
         const fdFields = () => [...document.querySelectorAll('.fd-container input, .fd-container select, .fd-container textarea:not([readonly])')]
-            .filter(el => !el.hasAttribute('data-recall'));
+            .filter(el => !el.hasAttribute('data-recall') && !el.closest('.sp'));
         // Each box is saved under its own name (boxes with no id: their number among the boxes with no id), so moving a box never mixes up saved work
         const fdNamed = () => { let n = 0; return fdFields().map(el => [el.id || 'box' + n++, el]); };
         // Saves from before 12/18 are a plain list in page order. Before that morning the Copilot box came just ahead of the formula boxes.
@@ -1816,7 +1787,7 @@ Choose examples that are intuitive size references for general audiences (e.g., 
                 li.append(b); return li;
             }));
             const el = id => document.getElementById(id), extra = [];
-            if (document.querySelectorAll('canvas[data-drawn="1"]').length < 2) extra.push('sketches');
+            if (window.fdSketched && fdSketched() < 2) extra.push('sketches');
             if (!el('fd-ref-slide').checked) extra.push('slide back in its tray');
             if ([1, 2, 3].some(n => !el('fd-ref-' + n).value.trim())) extra.push('reflection');
             more.hidden = !extra.length;
@@ -1878,28 +1849,47 @@ Choose examples that are intuitive size references for general audiences (e.g., 
             updateValidationSummary();
         }
     </script>
+<script src="sketch-pad.js?v=2"></script>
+<script src="paper-sketch.js?v=1"></script>
+<script src="field-zoom.js?v=1"></script>
 <script>
-// Sketch pads: finger, stylus or mouse. Kept as two small pictures under lab1.hydraSketch.v1 (copied to the account).
+window.fdZoom = FieldZoom(document.getElementById('field-zoom'));
+// The two Hydra sketches use the lab's drawing tools (sketch-pad.js), in the colors of the stained slides. Kept under lab1.hydraSketch.v1 (copied to the account).
 (function () {
-    var KEY = 'lab1.hydraSketch.v1', saved = {};
+    var KEY = 'lab1.hydraSketch.v1', saved = {}, pads = {}, part = document.getElementById('fd-part-4');
+    var INK = [['#C8102E', 'Red'], ['#7A0F2B', 'Dark red'], ['#E0408A', 'Pink'], ['#F3A6C8', 'Light pink'], ['#000000', 'Black']];
     try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { /* nothing saved */ }
-    document.querySelectorAll('canvas[data-sketch]').forEach(function (cv) {
-        var k = cv.dataset.sketch, ctx = cv.getContext('2d'), past = [], last = null;
-        function keep() { if (cv.dataset.drawn) saved[k] = cv.toDataURL('image/png'); else delete saved[k];
-            try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) { /* storage full or off */ } }
-        function show(src) { ctx.clearRect(0, 0, cv.width, cv.height); cv.dataset.drawn = src ? '1' : '';
-            if (src) { var img = new Image(); img.onload = function () { ctx.drawImage(img, 0, 0); }; img.src = src; } }
-        function at(e) { var r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; }
-        function line(a, b) { ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.strokeStyle = '#000'; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
-        cv.addEventListener('pointerdown', function (e) { e.preventDefault(); past.push(cv.dataset.drawn ? cv.toDataURL() : ''); if (past.length > 20) past.shift();
-            cv.setPointerCapture(e.pointerId); last = at(e); line(last, [last[0] + .1, last[1]]); cv.dataset.drawn = '1'; });
-        cv.addEventListener('pointermove', function (e) { if (!last) return; var p = at(e); line(last, p); last = p; });
-        ['pointerup', 'pointercancel'].forEach(function (n) { cv.addEventListener(n, function () { if (last) { last = null; keep(); } }); });
-        document.querySelector('[data-undo="' + k + '"]').addEventListener('click', function () { if (!past.length) return; var src = past.pop(); show(src);
-            if (src) saved[k] = src; else delete saved[k]; try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) { } });
-        document.querySelector('[data-clear="' + k + '"]').addEventListener('click', function () { if (!cv.dataset.drawn) return; past.push(cv.toDataURL()); show(''); keep(); });
-        show(saved[k] || '');
+    function drawn(k) { var d = pads[k] && pads[k].data(); return !!d && (d.items.length > 0 || !!d.base); }
+    window.fdSketched = function () { var p = saved.paper; if (p && p.on) return p.ticks.filter(Boolean).length; return Object.keys(pads).filter(drawn).length; };
+    function tabs() { part.querySelectorAll('[data-hy]').forEach(function (b, i) { b.textContent = (drawn(b.dataset.hy) ? '✓ ' : '') + (i + 1) + '. ' + (i ? 'l.s.' : 'c.s.'); }); }
+    function show(k) {
+        part.querySelectorAll('[data-pane]').forEach(function (p) { p.hidden = p.dataset.pane !== k; });
+        part.querySelectorAll('[data-hy]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.hy === k); });
+    }
+    function keep(k) {
+        if (k) { if (drawn(k)) saved[k] = pads[k].data(); else delete saved[k]; }
+        try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) { /* storage full or off */ }
+        tabs(); if (window.validationState) updateValidationSummary();
+    }
+    // a sketch from before 12/24 was a 600 x 400 picture: it stays as the background, in its own shape
+    function old(k, src) {
+        var img = new Image();
+        img.onload = function () {
+            var c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 600; c.height = 360;
+            x.fillStyle = '#fff'; x.fillRect(0, 0, 600, 360); x.drawImage(img, 30, 0, 540, 360);
+            if (!drawn(k)) { pads[k].load({ items: [], base: c.toDataURL() }); keep(k); }
+        };
+        img.src = src;
+    }
+    ['cs', 'ls'].forEach(function (k) {
+        var box = part.querySelector('[data-sketch="' + k + '"]');
+        pads[k] = SketchPad(box, { colors: INK, onChange: function () { keep(k); } });
+        box.querySelector('canvas').id = 'sketch-' + k; box.querySelector('[data-act="clear"]').removeAttribute('id');   // two pads on one page
+        if (typeof saved[k] === 'string') old(k, saved[k]); else if (saved[k]) pads[k].load(saved[k]);
     });
+    part.querySelectorAll('[data-hy]').forEach(function (b) { b.addEventListener('click', function () { show(b.dataset.hy); }); });
+    show('cs'); tabs();
+    PaperSketch({ pad: [part.querySelector('.hy-tabs'), part.querySelector('.hy-two')], list: document.getElementById('hy-paper'), only: true, get: function () { return saved.paper; }, set: function (s) { saved.paper = s; keep(); } });
 })();
 </script>
 <script>

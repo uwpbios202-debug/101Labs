@@ -705,7 +705,7 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
         </section>
 
         <section id="calculation" class="locked-section">
-            <h2>Step 3: Calculation & Equation Application</h2>
+            <h2>Steps 3 and 4: Calculation & Equation Application</h2>
 
             <div class="panel">
                 <div class="equation-box">
@@ -749,7 +749,7 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
         </section>
 
         <section id="analysis" class="locked-section">
-            <h2>Step 4: Biological Sense-Making & Analysis</h2>
+            <h2>Step 5: Biological Sense-Making & Analysis</h2>
 
             <div class="panel">
                 <div class="emphasis-box">
@@ -871,6 +871,7 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
     <script src="/101Labs/shared/bios101-reftables.js"></script>
     <script src="own-track.js?v=2"></script>
     <script src="sketch-pad.js?v=2"></script>
+    <script src="paper-sketch.js?v=1"></script>
     <script>
         // ========== STATE MANAGEMENT ==========
         let appState = {
@@ -885,15 +886,19 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
             cellCount: null,
             cellSizeMM: null,
             cellSizeUM: null,
-            track: null   // the mm number the student took through the train track
+            track: null,   // the mm number the student took through the train track
+            paper: null   // { on, ticks } when the sketch is on paper (paper-sketch.js)
         };
 
-        let pad;
+        let pad, paper;
 
         // ========== INITIALIZATION ==========
         document.addEventListener('DOMContentLoaded', function () {
             pad = SketchPad(document.getElementById('sketchPad'), { onChange: () => { markNeeds(); if (!appState.observationComplete) say('observationFeedback', '', ''); saveState(); } });
             setupEventListeners();
+            const needList = document.getElementById('needList');
+            paper = PaperSketch({ pad: [document.getElementById('sketchPad')], list: needList, title: needList.previousElementSibling, get: () => appState.paper,
+                set: s => { appState.paper = s; markNeeds(); if (!appState.observationComplete) say('observationFeedback', '', ''); saveState(); } });
             loadSavedState();
             showTrack();
             markNeeds();
@@ -989,12 +994,16 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
         // ========== WHAT THE SKETCH NEEDS ==========
         function needs() {
             const words = pad.labels().join('\n');
-            return [['a bracket', pad.has('bracket')], ['the label "filament"', /filament/i.test(words)],
+            const list = [['a bracket', pad.has('bracket')], ['the label "filament"', /filament/i.test(words)],
                 ['the label "photosynthetic cell"', /photosynthetic/i.test(words)], ['the label "heterocyst cell"', /hetero/i.test(words)]];
+            const p = appState.paper;   // on paper: the student taps off each label
+            return p && p.on ? list.map((n, i) => [n[0], !!p.ticks[i]]) : list;
         }
         function markNeeds() {
             needs().forEach((n, i) => document.querySelectorAll('#needList li')[i].classList.toggle('done', n[1]));
-            document.getElementById('sketchLabels').value = pad.labels().join('\n');
+            const p = appState.paper;
+            document.getElementById('sketchLabels').value = p && p.on ? 'Drawn on paper: ' + needs().filter(n => n[1]).map(n => n[0]).join(', ') : pad.labels().join('\n');
+            if (paper) paper.show();
         }
 
         // ========== SECTION COMPLETION FUNCTIONS ==========
@@ -1016,7 +1025,7 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
             const feedback = document.getElementById('observationFeedback');
             const missing = needs().filter(n => !n[1]).map(n => n[0]);
             if (missing.length) {
-                say('observationFeedback', 'incorrect', '<strong>Still missing on your picture:</strong> ' + missing.join(', ') + '.');
+                say('observationFeedback', 'incorrect', '<strong>Still missing on your ' + (appState.paper && appState.paper.on ? 'paper. Draw it, then tap it' : 'picture') + ':</strong> ' + missing.join(', ') + '.');
                 return;
             }
 
@@ -1221,11 +1230,11 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
         }
 
         // ========== NAVIGATION & UI ==========
-        function unlockSection(sectionId) {
+        function unlockSection(sectionId, stay) {   // stay = saved work coming back: open the step, but leave the page at the top
             const section = document.getElementById(sectionId);
             section.classList.remove('locked-section');
             updateProgress();
-            setTimeout(() => {
+            if (!stay) setTimeout(() => {
                 section.scrollIntoView({ behavior: 'smooth' });
             }, 300);
         }
@@ -1317,11 +1326,11 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
         }
 
         function updateUIBasedOnState() {
-            if (appState.reflectionComplete) unlockSection('observation');
-            if (appState.observationComplete) unlockSection('measurement');
+            if (appState.reflectionComplete) unlockSection('observation', true);
+            if (appState.observationComplete) unlockSection('measurement', true);
             if (appState.measurementValid) {
                 document.getElementById('proceedToCalculation').style.display = 'inline-block';
-                unlockSection('calculation');
+                unlockSection('calculation', true);
             }
             if (appState.equationCorrect) {
                 document.getElementById('substitutionBox').style.display = 'block';
@@ -1329,7 +1338,7 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
             }
             if (appState.calculationCorrect) {
                 document.getElementById('proceedToAnalysis').style.display = 'inline-block';
-                unlockSection('analysis');
+                unlockSection('analysis', true);
                 if (appState.cellSizeMM && appState.cellSizeUM) {
                     document.getElementById('displayResults').innerHTML = `
                         <strong>${round3(appState.cellSizeMM)} mm</strong> = <strong>${+appState.cellSizeUM.toFixed(3)} μm</strong>
@@ -1338,7 +1347,7 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
             }
             if (appState.analysisComplete) {
                 document.getElementById('proceedToWrapup').style.display = 'inline-block';
-                unlockSection('wrap-up');
+                unlockSection('wrap-up', true);
             }
             if (appState.analysisComplete) {
                 document.getElementById('completionBadge').style.display = 'block';
