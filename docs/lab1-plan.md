@@ -27,11 +27,11 @@ Rule for every part: build it, test it at phone and computer size, publish it, t
 - [x] **2E. Keep what you already approved.** The train tracks, the three outlined calculation steps and the answer checking stay. Saved answers carry over. *Done 12/23/2026: button "My earlier answers"; earlier right answers count.*
 
 ## Part 3. Teach before asking
-- [ ] **3A. Heterocyst.** Manual quote from p. 1-23 on the Anabaena page, before the labeling.
-- [ ] **3B. Prokaryotic and eukaryotic cells.** Manual quotes from p. 1-22 before Anabaena and Cheek Cells, plus one quick tap question.
+- [x] **3A. Heterocyst.** Manual quote from p. 1-23 on the Anabaena page, before the labeling. *Done 12/23/2026: in Step 1, just above the list of labels.*
+- [x] **3B. Prokaryotic and eukaryotic cells.** Manual quotes from p. 1-22 before Anabaena and Cheek Cells, plus one quick tap question. *Done 12/23/2026: a card at the top of both pages.*
 
 ## Part 4. Smaller things
-- [ ] **4A. Science reading (p. 1-1 to 1-5).** Short cards in the manual's words on the Scientific Method and Pseudoscience pages. Only the ideas the questions ask about.
+- [x] **4A. Science reading (p. 1-1 to 1-5).** Short cards in the manual's words on the Scientific Method and Pseudoscience pages. Only the ideas the questions ask about. *Done 12/23/2026: 7 cards on Scientific Method, 4 on Pseudoscience.*
 - [ ] **4B. Lab 1 Study page for Lab Exam 1.** One big button that goes through Lab 1 again in the same order and skips what they know, like Lab 4. It comes last because it reuses the questions from Parts 1 and 2.
 
 ## Part 5. Final check
