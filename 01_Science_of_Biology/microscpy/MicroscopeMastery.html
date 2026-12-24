@@ -930,35 +930,6 @@
             overflow: hidden;
         }
 
-        .fov-guideline {
-            position: absolute;
-            width: 100%;
-            top: 50%;
-            border-top: 1px dashed #ccc;
-        }
-
-        .ruler-scale {
-            position: absolute;
-            height: 60px;
-            background-image:
-                repeating-linear-gradient(90deg, black 0, black 1px, transparent 1px, transparent 10%),
-                repeating-linear-gradient(90deg, black 0, black 1px, transparent 1px, transparent 2%);
-            background-size: 100% 100%, 100% 50%;
-            background-repeat: no-repeat;
-            background-position: bottom;
-            border-bottom: 2px solid black;
-            top: 55%;
-            left: 0px;
-            width: 108.7%;
-        }
-
-        .ruler-number {
-            position: absolute;
-            bottom: 5px;
-            font-size: 14px;
-            font-weight: bold;
-        }
-
         #certificate-area {
             border: 10px double var(--primary-blue);
             padding: 3rem;
@@ -1419,7 +1390,7 @@ body{background:#f5f2fa}
 #landing-page .footer{line-height:1.3}
 </style>
 <link rel="stylesheet" href="compact.css?v=4">
-<link rel="stylesheet" href="mag-apply.css?v=2">
+<link rel="stylesheet" href="mag-apply.css?v=3">
 </head>
 
 <body>
@@ -2192,17 +2163,21 @@ body{background:#f5f2fa}
                         with a physical ruler.</p>
 
                     <div style="margin: 2rem 0;">
-                        <div class="fov-circle">
-                            <div class="fov-guideline"></div>
-
-                            <div class="ruler-scale">
-                                <span class="ruler-number" style="left: 1%;">0</span>
-                                <span class="ruler-number" style="left: 21%;">1</span>
-                                <span class="ruler-number" style="left: 41%;">2</span>
-                                <span class="ruler-number" style="left: 61%;">3</span>
-                                <span class="ruler-number" style="left: 81%;">4</span>
-                                <span class="ruler-number" style="left: 99%;">5</span>
-                            </div>
+                        <div class="fov-circle mm-view">
+                            <!-- drawn to scale: field = 344 units = 4.65 mm. The ruler's edge lies on the diameter, 0 at the left edge -->
+                            <svg viewBox="0 0 352 352" role="img" aria-label="Field of view at 4x with a millimeter ruler along the diameter. 0 is at the left edge. The right edge is between the 4.6 and the 4.7 mm lines.">
+                                <defs><clipPath id="mmClip"><circle cx="176" cy="176" r="172"/></clipPath></defs>
+                                <circle cx="176" cy="176" r="172" fill="#fff"/>
+                                <g clip-path="url(#mmClip)">
+                                    <rect x="0" y="56" width="352" height="120" fill="#e9edf0"/>
+                                    <g stroke="#000" fill="none"><path id="mmTenth" stroke-width="1" d="M11.4 176V156M18.8 176V156M26.19 176V156M33.59 176V156M48.39 176V156M55.78 176V156M63.18 176V156M70.58 176V156M85.38 176V156M92.77 176V156M100.17 176V156M107.57 176V156M122.37 176V156M129.76 176V156M137.16 176V156M144.56 176V156M159.35 176V156M166.75 176V156M174.15 176V156M181.55 176V156M196.34 176V156M203.74 176V156M211.14 176V156M218.54 176V156M233.33 176V156M240.73 176V156M248.13 176V156M255.53 176V156M270.32 176V156M277.72 176V156M285.12 176V156M292.52 176V156M307.31 176V156M314.71 176V156M322.11 176V156M329.51 176V156M344.3 176V156"/><path id="mmHalf" stroke-width="1.6" d="M40.99 176V138M114.97 176V138M188.95 176V138M262.92 176V138M336.9 176V138"/><path id="mmLong" stroke-width="3" d="M4.0 176V112M77.98 176V112M151.96 176V112M225.94 176V112M299.91 176V112"/><path stroke-width="2.5" d="M0 176H352"/></g>
+                                    <g font-size="20" font-weight="700"><text x="13" y="150" text-anchor="middle">0</text><text x="77.98" y="104" text-anchor="middle">1</text><text x="151.96" y="104" text-anchor="middle">2</text><text x="225.94" y="104" text-anchor="middle">3</text><text x="299.91" y="104" text-anchor="middle">4</text></g>
+                                    <text x="176" y="78" text-anchor="middle" font-size="16" font-weight="700">millimeter (mm) ruler</text>
+                                </g>
+                                <path d="M77.98 182V192H151.96V182" fill="none" stroke="#c0392b" stroke-width="3"/>
+                                <text x="114.97" y="212" text-anchor="middle" font-size="18" font-weight="700" fill="#c0392b">1 mm</text>
+                                <circle cx="176" cy="176" r="174" fill="none" stroke="#5b7fae" stroke-width="4"/>
+                            </svg>
                         </div>
                     </div>
 
@@ -2214,10 +2189,10 @@ body{background:#f5f2fa}
                             UP to the next whole number to make calculations easier.</p>
                     </div>
 
-                    <label>1. Enter the raw estimated measurement (e.g., 4.6):</label><br>
-                    <input type="number" id="fd-rawMeasurement" step="0.1" placeholder="mm"><br>
+                    <label>1. Enter the raw estimated measurement in millimeters (mm):</label><br>
+                    <input type="number" id="fd-rawMeasurement" step="any" placeholder="mm"><br>
 
-                    <label>2. Enter the ROUNDED UP whole number (This is your LPD):</label><br>
+                    <label>2. Enter the ROUNDED UP whole number. This is your <strong>Low Power Diameter (LPD)</strong>:</label><br>
                     <input type="number" id="fd-roundedMeasurement" placeholder="mm">
 
                     <button class="fd-btn" onclick="fdSubmitMeasurement()">Submit Measurement</button>
@@ -3098,9 +3073,10 @@ body{background:#f5f2fa}
 
         function fdSubmitMeasurement() {
             const raw = parseFloat(document.getElementById('fd-rawMeasurement').value);
-            const rounded = parseInt(document.getElementById('fd-roundedMeasurement').value);
+            const rounded = parseFloat(document.getElementById('fd-roundedMeasurement').value);
 
-            if (raw < 4.5 || raw > 4.9) {
+            // the ruler reads 4.65 mm; an empty box is not an answer
+            if (!(raw >= 4.55 && raw <= 4.75)) {
                 fdShowFeedback('fd-feedback-measure', false, "Look closer at the ruler. The edge is past the halfway mark between 4 and 5.");
                 return;
             }
