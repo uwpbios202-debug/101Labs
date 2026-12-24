@@ -77,13 +77,13 @@ function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e
 var YES = {
   f: '<b>H₂O.</b> Two hydrogens and one oxygen.',
   b: 'They are <b>not</b> being shared equally.<br>The glow is thicker around oxygen.',
-  c: 'Oxygen has a <b>partial negative</b> charge (δ⁻).<br>Each hydrogen has a <b>partial positive</b> charge (δ⁺).<br>See them on the model.',
+  c: 'Oxygen has a <b>partial negative</b> charge (δ⁻). It has more of the glow.<br>Each hydrogen has a <b>partial positive</b> charge (δ⁺). It has less of the glow.',
   p: '<b>Polar.</b> The charges are spread unevenly.<br>The whole molecule is still <b>electrically neutral</b>.<br>Because it is polar, water is an <b>excellent solvent</b>. It dissolves many substances, especially polar and ionic compounds.',
   h: '<b>Hydrogen.</b> It is δ⁺ and the oxygen is δ⁻. They attract.<br>The dashed line is a <b>hydrogen bond</b>.<br>It is <b>not</b> a covalent bond.<br>Hydrogen bonds “hold liquid water molecules together” (manual, Lab 7).'
 }, NO = {
   f: 'Not yet. Write the letter for each element. Then write how many atoms it has.',
   b: 'Not yet. Look at the glow again. Is it the same around each atom?',
-  c: 'Not yet. Each hydrogen has a partial positive charge.',
+  c: 'Not yet. Electrons are negative. Which atom has more of the glow?',
   p: 'Not yet. One side is δ⁻ and the other side is δ⁺.',
   h: 'Not yet. The oxygen with the ring is δ⁻. Opposite charges attract.'
 }, ORDER = ['f', 'b', 'c', 'p', 'h'], charges = false;
@@ -101,7 +101,7 @@ function paint() {
   $('watchB').textContent = S.seen.b ? '↻ Watch again' : '▶ Watch the atoms come together';
   $('watchH').textContent = S.seen.h ? '↻ Watch again' : '▶ Watch the second water';
 }
-function right(k) { settle(); S.done[k] = 1; save(); paint(); if (k === 'c') { charges = true; show('kit'); } if (k === 'h') bond(); }
+function right(k) { settle(); S.done[k] = 1; save(); paint(); if (k === 'c') { charges = true; back = 'kit'; show(S.seen.b ? 'cloud' : 'kit'); } if (k === 'p') show(back = 'kit'); if (k === 'h') bond(); }
 function formula() {
   var v = $('f').value.replace(/₂/g, '2').replace(/[\s.]/g, '').toUpperCase(); if (!v) return;
   if (v === 'H2O' || v === 'H20') right('f'); else say('f', false);      // a zero typed for the letter O counts
@@ -123,6 +123,8 @@ var BLUE = ['#8fb8ff', '#1f5fd0', '#0b2f7a'], WHITE = ['#ffffff', '#f1f1f4', '#a
 var view = 'kit', back = 'kit', mix = 1, near = 1, dash = 0, film = 0, CALM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 function O(x, y, r, up) { return { e: 'O', p: [x, y, 0], r: r, c: BLUE, up: up || [0, 1] }; }
 function H(o, deg, len, r, up) { var x = Math.cos(deg * D), y = Math.sin(deg * D); return { e: 'H', p: [o.p[0] + x * len, o.p[1] + y * len, 0], r: r, c: WHITE, o: o, up: up || [x, y] }; }
+function come() { return ease(Math.min(1, mix / .55)); }      // first the atoms come together
+function pull() { return ease(Math.max(0, (mix - .55) / .45)); }      // then the shared electrons are pulled toward oxygen
 function ease(t) { return t < .5 ? 2 * t * t : 1 - Math.pow(2 - 2 * t, 2) / 2; }
 function atoms() {
   var o, q, b, far;
@@ -132,7 +134,7 @@ function atoms() {
     var h1 = H(q, 188, L, .52, [0, 1]), h2 = H(q, 292.5, L, .52); q.second = h1.second = h2.second = true;
     return [o, H(o, 147.75, L, .52), H(o, 252.25, L, .52), q, h1, h2];
   }
-  if (view === 'cloud') { far = L + (1 - ease(mix)) * 2.4; o = O(0, .62 + (far - L) * .3, .62); return [o, H(o, 270 - 52.25, far, .42), H(o, 270 + 52.25, far, .42)]; }
+  if (view === 'cloud') { far = L + (1 - come()) * 2.4; o = O(0, .62 + (far - L) * .3, .62); return [o, H(o, 270 - 52.25, far, .42), H(o, 270 + 52.25, far, .42)]; }
   o = O(0, .62, .82); return [o, H(o, 270 - 52.25, L, .52), H(o, 270 + 52.25, L, .52)];
 }
 function turn(p) { var cy = Math.cos(ry), sy = Math.sin(ry), x = p[0] * cy + p[2] * sy, z = -p[0] * sy + p[2] * cy, cx = Math.cos(rx), sx = Math.sin(rx); return [x, p[1] * cx - z * sx, p[1] * sx + z * cx]; }
@@ -141,29 +143,29 @@ function draw() {
   var d = window.devicePixelRatio || 1, W = cv.clientWidth, H0 = cv.clientHeight; if (!W) return;
   if (cv.width !== Math.round(W * d) || cv.height !== Math.round(H0 * d)) { cv.width = Math.round(W * d); cv.height = Math.round(H0 * d); }
   g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H0);
-  var m = ease(mix), eye = view === 'two' ? 16 : 7, u = view === 'two' ? Math.min(W / 8.9, H0 / 5) : view === 'cloud' ? Math.min(W / (9.6 - 3.4 * m), H0 / (6.6 - 1.7 * m)) : Math.min(W / 5.4, H0 / 3.9);
+  var m = come(), pl = pull(), eye = view === 'two' ? 16 : 7, u = view === 'two' ? Math.min(W / 8.9, H0 / 5) : view === 'cloud' ? Math.min(W / (9.6 - 3.4 * m), H0 / (6.6 - 1.7 * m)) : Math.min(W / 5.4, H0 / 3.9);
   var at = function (p) { var k = eye / (eye - p[2]); return [W / 2 + p[0] * u * k, H0 / 2 - p[1] * u * k, k]; };
   if (view === 'cloud') { g.fillStyle = '#0d1424'; g.fillRect(0, 0, W, H0); }
   var list = atoms(), T = list.map(function (a) { return { a: a, p: turn(a.p) }; }), of = function (a) { return T[list.indexOf(a)]; }, items = T.map(function (t) { return { z: t.p[2], f: function () { ball(t); } }; });
   if (view === 'cloud') {      // a soft glow, never dots: a dot would look like one electron
     g.globalCompositeOperation = 'lighter';
-    T.forEach(function (t) { if (t.a.o) { glow(t.p, 1.45, .6 - .3 * m); glow(mid(of(t.a.o).p, t.p, .4), 1.05, .42 * m); } else glow(t.p, 2.05, .62 + .33 * m); });
+    T.forEach(function (t) { if (t.a.o) { glow(mid(t.p, of(t.a.o).p, .3 * pl), 1.45 - .4 * pl, .62 - .4 * pl); glow(mid(of(t.a.o).p, t.p, .55 - .3 * pl), 1.05, .5 * m); } else glow(t.p, 1.8 + .6 * pl, .5 + .5 * pl); });
     g.globalCompositeOperation = 'source-over';
   }
   T.forEach(function (t) {
-    if (!t.a.o || (view === 'cloud' && mix < 1)) return;
+    if (!t.a.o || (view === 'cloud' && mix < .55)) return;
     var o = of(t.a.o), s = mid(o.p, t.p, o.a.r * .92 / L), e = mid(o.p, t.p, 1 - t.a.r * .88 / L);
     items.push({ z: (s[2] + e[2]) / 2 - .01, f: function () { tube(s, e); } });
   });
   if (view === 'two' && dash > 0) items.push({ z: (T[0].p[2] + T[4].p[2]) / 2, f: function () { dashes(mid(T[4].p, T[0].p, .6 / 2.9), mid(T[4].p, T[0].p, (.6 + 1.4 * dash) / 2.9)); } });
   items.sort(function (a, b) { return a.z - b.z; }).forEach(function (i) { i.f(); });
   spots = T.filter(function (t) { return t.a.second; }).map(function (t) { var s = at(t.p); return { e: t.a.e, x: s[0], y: s[1], r: Math.max(24, t.a.r * u * s[2] + 6) }; });
-  if (charges && view !== 'cloud') T.forEach(function (t) {
+  if (charges && (view !== 'cloud' || mix === 1)) T.forEach(function (t) {
     var s = at(t.p), n = t.a.e === 'O', v = t.a.up, r = Math.max(15, u * .3), far = Math.max((t.a.r + .42) * u * s[2], t.a.r * u * s[2] + r * .75), w, l;
     if (n || view === 'two') w = v; else { l = Math.hypot(t.p[0], t.p[1]) || 1; w = [t.p[0] / l, t.p[1] / l]; }
     var x = s[0] + w[0] * far, y = s[1] - w[1] * far; if (view === 'two' && x > W + r) return;
     if (view !== 'two' || near === 1) x = Math.max(r + 2, Math.min(W - r - 2, x)); y = Math.max(r + 2, Math.min(H0 - r - 2, y));
-    g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = '#FFD100'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#000'; g.stroke(); word(n ? 'δ⁻' : 'δ⁺', x, y, r * 1.15, '#000');
+    g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = view === 'cloud' ? '#fff' : '#FFD100'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#000'; g.stroke(); word(n ? 'δ⁻' : 'δ⁺', x, y, r * 1.15, '#000');
   });
   function mid(a, b, k) { return a.map(function (n, i) { return n + (b[i] - n) * k; }); }
   function glow(p, size, power) {
@@ -194,12 +196,12 @@ function draw() {
 var ONE = 'Water molecule: one blue oxygen joined to two white hydrogens. ', TURN = 'Drag, or use the arrow keys, to turn it.';
 function show(v) {
   view = v; var c, l;
-  if (v === 'cloud') { c = film ? '<b>Watch the gold glow.</b> It shows where the electrons are likely to be.' : '<b>Gold glow</b> = where the electrons are likely to be. Where is it thicker?'; l = 'One oxygen and two hydrogens in a gold glow that shows where the electrons are likely to be. The glow is thick around oxygen and thin around each hydrogen. '; }
+  if (v === 'cloud') { c = film ? (mix < .55 ? '<b>Gold glow</b> = where the electrons are likely to be.' : '<b>Watch where the glow goes.</b>') : charges ? '<b>More glow</b> = more electrons = δ⁻.<br><b>Less glow</b> = fewer electrons = δ⁺.' : '<b>Gold glow</b> = where the electrons are likely to be. Where is it thicker?'; l = 'One oxygen and two hydrogens in a gold glow that shows where the electrons are likely to be. The glow is thick around oxygen and thin around each hydrogen. '; }
   else if (v === 'two') { c = S.done.h ? '<b>Dashed line</b> = hydrogen bond. White tube = covalent bond.' : near < 1 ? '<b>Watch.</b> A second water molecule comes near.' : '<b>Tap an atom</b> of the second water, or use the buttons.'; l = 'Two water molecules. A hydrogen of the second water points at the oxygen of the first. ' + (S.done.h ? 'A dashed line, the hydrogen bond, joins them. ' : ''); }
   else { c = '<b>Drag it to turn it.</b> Blue = oxygen. White = hydrogen. White tube = bond.'; l = ONE; }
   if ($('cap').innerHTML !== c) $('cap').innerHTML = c;
   cv.setAttribute('aria-label', l + TURN);
-  $('chg').setAttribute('aria-pressed', charges && v !== 'cloud'); $('ele').setAttribute('aria-pressed', v === 'cloud'); draw();
+  $('chg').setAttribute('aria-pressed', charges); $('ele').setAttribute('aria-pressed', v === 'cloud'); draw();
 }
 /* One short film at a time. A device set to "less motion" goes straight to the last picture. */
 function stop() { cancelAnimationFrame(film); film = 0; }
@@ -211,12 +213,12 @@ function inView() { var q = cv.getBoundingClientRect(); if (q.top < 50 || q.bott
 function seen(k) { if (!S.seen[k]) { S.seen[k] = 1; save(); } paint(); }
 function choices(k) { if (getComputedStyle(document.querySelector('.model')).position !== 'sticky') return; var e = li(k).querySelectorAll('.pick'); e[0].scrollIntoView({ block: 'nearest' }); e[e.length - 1].scrollIntoView({ block: 'nearest' }); }      // never left under the model
 function bond() { near = 1; back = 'two'; charges = true; play(900, function (k) { dash = k; }, function () { show('two'); }); show('two'); }
-$('watchB').onclick = function () { rx = ry = 0; back = 'kit'; play(5500, function (k) { mix = k; }, function () { seen('b'); show('cloud'); choices('b'); }); show('cloud'); inView(); };
+$('watchB').onclick = function () { rx = ry = 0; back = 'kit'; play(7500, function (k) { var was = mix; mix = k; if (was < .55 && k >= .55 && film) show('cloud'); }, function () { seen('b'); show('cloud'); choices('b'); }); show('cloud'); inView(); };
 $('watchH').onclick = function () { rx = ry = 0; dash = 0; back = 'two'; charges = true; play(3500, function (k) { near = k; }, function () { seen('h'); if (S.done.h) bond(); else { show('two'); choices('h'); } }); show('two'); inView(); };
 function settle() { stop(); mix = near = 1; dash = S.done.h ? 1 : 0; ['b', 'h'].forEach(function (k) { if (view === (k === 'b' ? 'cloud' : 'two')) seen(k); }); }      // a button pressed during a film ends it
 function setSpin(on) { spinning = on; $('spin').setAttribute('aria-pressed', on); $('spin').textContent = on ? 'Stop' : 'Spin'; if (on) requestAnimationFrame(tick); }
 function tick() { if (!spinning) return; ry += .015; draw(); requestAnimationFrame(tick); }
-$('chg').onclick = function () { settle(); if (view === 'cloud') { charges = true; show(back); } else { charges = !charges; show(view); } };
+$('chg').onclick = function () { settle(); charges = !charges; show(view); };
 $('ele').onclick = function () { settle(); if (view === 'cloud') show(back); else { back = view; show('cloud'); } };
 $('spin').onclick = function () { setSpin(!spinning); };
 $('front').onclick = function () { setSpin(false); rx = ry = 0; draw(); };
@@ -234,7 +236,7 @@ cv.onkeydown = function (e) { var k = { ArrowLeft: [0, -.15], ArrowRight: [0, .1
 window.addEventListener('resize', draw);
 if (window.ResizeObserver) new ResizeObserver(draw).observe(cv);      // also when a scroll bar comes or goes
 charges = !!S.done.c; paint(); dash = S.done.h ? 1 : 0;
-if (S.done.h || (S.done.p && S.seen.h)) { charges = true; back = 'two'; show('two'); } else if (S.seen.b && !S.done.c) show('cloud'); else show('kit');
+if (S.done.h || (S.done.p && S.seen.h)) { charges = true; back = 'two'; show('two'); } else if (S.seen.b && !S.done.p) show('cloud'); else show('kit');
 })();
 </script>
 <script src="/101Labs/shared/bios-nav.js"></script>
