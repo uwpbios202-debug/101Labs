@@ -1,5 +1,7 @@
 # Lab 1 repair plan
 
+**FINISHED 12/23/2026. Nothing here is waiting.** Later change: Field Diameter, Anabaena and Cheek Cells were upgraded on 12/24/2026.
+
 Started 12/23/2026. A tick means live and tested.
 
 Goal: teach first, then ask. Small sets, one question at a time, feedback right away.
