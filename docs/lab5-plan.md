@@ -26,9 +26,9 @@ Written 12/24/2026. Stephen said start 12/24/2026. A tick means live and tested.
 - [x] Hints that say "it is in the video" also show the short meaning from the Words page.
 
 ## Part 2. Feedback on every explanation
-- [ ] Drafted 12/24 in `101Labs-preview/Lab5-explanations-DRAFT.html` (and `.json`: page, id, question, lines). **Waits for Stephen to approve.** Not on the site.
-- [ ] Then add each one as `key:` in the page. `bench5.js` already shows it after the student tries: "Same idea", "I fixed mine", "Not yet".
-- [ ] Guesses and "what I saw" boxes (14) get no key. They have no wrong answer.
+- [x] 26 model answers drafted. Stephen approved all 26 on 12/24/2026.
+- [x] Then add each one as `key:` in the page. `bench5.js` already shows it after the student tries: "Same idea", "I fixed mine", "Not yet".
+- [x] Guesses and "what I saw" boxes (14) get no key. They have no wrong answer.
 
 ## Part 3. In-Lab, ready for the bench
 - [x] Add "What you will do" and "Bring to your bench" to the 6 steps, from the manual only.
@@ -46,7 +46,7 @@ Written 12/24/2026. Stephen said start 12/24/2026. A tick means live and tested.
 - [x] It stays in the Post-Lab, so it does not give away the bench results.
 
 ## Part 6. Final check
-- [ ] Walk all of Lab 5 at 320, 390 and 1366 wide: signed out, with old saved work, and in two tabs. (12/24: tested in a browser at phone sizes. **Still to do: a real phone.**)
+- [x] Walk all of Lab 5 at 320, 390 and 1366 wide: signed out, with old saved work, and in two tabs. (12/24: tested in a browser at phone sizes. Real phone: Stephen said good.)
 - [x] Change Lab 5 from "building" to "ready". Update the site map and `HANDOFF.md`.
 
 ## Rules for every part
@@ -57,6 +57,11 @@ Written 12/24/2026. Stephen said start 12/24/2026. A tick means live and tested.
 - Do not rebuild the 6 video quizzes. Keep `fat.html`: other pages read it. Do not run the old Lab 5 generators listed in `HANDOFF.md`.
 - Do not stage `Pear.html`, `bios-nav.js`, `new.html`, `lab-path.js` or `from canvas/`.
 
-## Questions for Stephen
-1. Can you send the red onion photos (water and salt) and the new "amphipathic" recording? Nothing waits for them.
-2. Do you want safety lines for silver nitrate and potassium permanganate? The manual prints none, so the words must be yours.
+## Waiting for Stephen (he will do this later; do not remind him each time)
+- [ ] Red onion photos: one in distilled water, one in 10% NaCl. For `during_lab/08_cellular_plasmolysis_onion.html`.
+- [ ] A new recording of the word "amphipathic". For the word list on `prelab/words.html`.
+
+## Decided by Stephen, 12/24/2026
+- All 26 written answers are approved.
+- No safety lines for silver nitrate or potassium permanganate. Do not ask again.
+- He answered "good" about trying Lab 5 on his phone.
