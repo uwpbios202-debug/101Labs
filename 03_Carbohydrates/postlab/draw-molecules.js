@@ -3,10 +3,10 @@
  * Four molecules: C3H8 (single bonds), C2H4 (double), C2H2 (triple), CO2 (the student answers). Every beat = one spoken clip = one change in the drawing.
  * The words on the screen are the spoken words (numbers written as digits), so change them only here, then write the script again: node .claude-tools/draw-script.mjs
  * Beat: [step 1-7, words, what changes, question]. Changes: a = atom enters, b = one more line between two atoms, f = look at these atoms. Question: { o: choices, a: right one, no: hint }.
- * Clips: media/draw/<number>.mp3, numbered as in clips(). RECORDED = false: the voice of the student's own device reads the words. */
+ * Clips: media/draw/<number>.mp3, numbered as in clips(). Stephen's recording, cut by 101Labs-preview/narration/draw-molecules/real.py. RECORDED = false, or a missing file: the voice of the student's own device reads the words. */
 window.DrawMolecules = (function () {
 'use strict';
-var RECORDED = false, FOLDER = 'media/draw/';
+var RECORDED = true, FOLDER = 'media/draw/';
 var NEED = { H: 1, O: 2, N: 3, C: 4 }, INK = { C: ['#222', '#fff'], O: ['#1f6fdb', '#fff'], N: ['#d3222a', '#fff'], H: ['#fff', '#000'] }, NAME = { C: 'Carbon', O: 'Oxygen' };
 var STEPS = ['Read', 'Place', 'Join', 'Add', 'Count', 'Fix', 'Check'];
 // the rule, one atom at a time: [words, atom]. Each counted word ("One.") puts one bond on the ball; the bonds leave when the next atom comes. The kit has PEGS, not holes (Stephen)
