@@ -12,6 +12,8 @@
  *   under its owner's mark: not shown, not uploaded, and back when the owner signs in again.
  *   Work typed signed out has no owner. The next person to sign in is asked once: "Is this work yours?" Nothing of it is
  *   sent before the answer. "No" puts it away under "unowned": never shown, sent or asked about again, and not deleted.
+ *   The same page in two tabs: a tab whose work was changed by the other one may not save its old copy over it. It opens again with
+ *   the newest work when the student comes back to it.
  *   Sign-out: save, then remove. If saving fails, nothing is removed and the student stays signed in.
  */
 (function () {
@@ -152,7 +154,8 @@
   var LOAD = 'bios101_work_load', SAVE = 'bios101_work_save';
 
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-  function set(k, v) { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); }
+  var rawSet = window.Storage && Storage.prototype.setItem, rawRemove = window.Storage && Storage.prototype.removeItem;
+  function set(k, v) { if (v === null) rawRemove.call(localStorage, k); else rawSet.call(localStorage, k, v); }
   function json(s) { try { return JSON.parse(s); } catch (e) { return null; } }
   function hash(s) {
     if (s === null || s === undefined) return '-';
@@ -637,9 +640,35 @@
     }).catch(trouble).then(done);
   }
 
+  // ---- The same page open in two tabs ----
+  // Pages keep their work in memory and save all of it at once. held = what this page last read or wrote; when the device holds
+  // something else, another tab changed it: this page's save is refused, and the page opens again with the newest work.
+  var held = {}, behind = false;
+  function stale() { return behind || page.some(function (n) { return get(n) !== held[n]; }); }
+  function renew() { if (stop || asking || signingOut || !stale()) return false; behind = true; if (!document.hidden) reload(); return true; }
+  function guard() {
+    page.forEach(function (n) { held[n] = get(n); });
+    function own(box, k) { try { return box === window.localStorage && page.indexOf(k) >= 0; } catch (e) { return false; } }
+    Storage.prototype.setItem = function (k, v) {
+      k = String(k); if (!own(this, k)) return rawSet.call(this, k, v);
+      if (behind || get(k) !== held[k]) { behind = true; setTimeout(renew, 0); return; }
+      rawSet.call(this, k, v); held[k] = String(v);
+    };
+    Storage.prototype.removeItem = function (k) {
+      k = String(k); if (!own(this, k)) return rawRemove.call(this, k);
+      if (behind || get(k) !== held[k]) { behind = true; setTimeout(renew, 0); return; }
+      rawRemove.call(this, k); held[k] = null;
+    };
+    window.addEventListener('focus', renew);
+    window.addEventListener('pageshow', renew);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) renew(); });
+    ['pointerdown', 'keydown'].forEach(function (t) { window.addEventListener(t, function (e) { if (renew()) { e.preventDefault(); e.stopImmediatePropagation(); } }, true); });
+  }
+
   window.BIOS101Sync = { names: NAMES };
   boot();
   if (stop) return;
+  if (page.length && rawSet) guard();
   tick();
   if (who) start();
   setInterval(tick, 1000);
