@@ -7,7 +7,12 @@
 var KEY = 'lab3.questions.v1', app = document.getElementById('app'), S = {};
 try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { S = {}; }
 S.q = S.q || {};
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private window */ } }
+// takes what is on the device now, puts in (or clears) the questions in l and the place; so a second tab of the page loses nothing
+function save(l) {
+  var x; try { x = JSON.parse(localStorage.getItem(KEY)); } catch (e) { /* private window */ }
+  if (x && typeof x === 'object' && !Array.isArray(x)) { x.q = x.q && typeof x.q === 'object' ? x.q : {}; (l || []).forEach(function (q) { if (S.q[q.id]) x.q[q.id] = S.q[q.id]; else delete x.q[q.id]; }); x.id = S.id; x.again = S.again; S = x; }
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private window */ }
+}
 
 /* ---- small drawings in the kit colors: [symbol, x, y] and [from, to, how many bonds]; '' = the rest of the molecule ---- */
 var INK = { C: ['#222', '#fff'], O: ['#1f6fdb', '#fff'], N: ['#d3222a', '#fff'], H: ['#fff', '#000'] };
@@ -185,9 +190,9 @@ function on(sel, f) { app.querySelectorAll(sel).forEach(function (b) { b.onclick
 
 /* ---- Clear: this question, a finished set, or everything; two taps, then Undo. The old answers are kept only in memory until the page is left, so the next student on this computer cannot find them ---- */
 var undo = null;
-function wipe(qs, what) { undo = { q: {}, what: what, id: qs.length === 1 ? qs[0].id : null }; qs.forEach(function (q) { if (S.q[q.id]) { undo.q[q.id] = S.q[q.id]; delete S.q[q.id]; } }); save(); }
+function wipe(qs, what) { save(); undo = { q: {}, what: what, id: qs.length === 1 ? qs[0].id : null }; qs.forEach(function (q) { if (S.q[q.id]) { undo.q[q.id] = S.q[q.id]; delete S.q[q.id]; } }); save(qs); }
 function bar(q) { return undo && (!q || undo.id === q.id) ? '<div id="clearedBar" role="status"><span>' + undo.what + '</span><button type="button" id="undo">Undo</button></div>' : ''; }
-function undoOn(back) { on('#undo', function () { Object.keys(undo.q).forEach(function (k) { S.q[k] = undo.q[k]; }); undo = null; save(); back(); }); }
+function undoOn(back) { on('#undo', function () { Object.keys(undo.q).forEach(function (k) { S.q[k] = undo.q[k]; }); save(Object.keys(undo.q).map(by)); undo = null; back(); }); }
 function twice(sel, sure, f) { on(sel, function (b) { if (b.dataset.sure) return f(); var name = b.textContent; b.dataset.sure = 1; b.textContent = sure; setTimeout(function () { delete b.dataset.sure; b.textContent = name; }, 5000); }); }
 
 function home(focus) {
@@ -200,9 +205,9 @@ function home(focus) {
   undoOn(function () { home(true); });
   twice('#clearAll', 'Tap again to clear all ' + ALL.length, function () { wipe(ALL, 'All ' + ALL.length + ' questions are empty.'); home(true); });
   on('[data-set]', function (b) { open(+b.dataset.set); });
-  on('#again', function () { S.again = miss.map(function (q) { return q.id; }); miss.forEach(function (q) { S.q[q.id] = { p: 0, w: S.q[q.id].w, d: 1, r: 1 }; }); show(by(S.again[0]), true); });
+  on('#again', function () { S.again = miss.map(function (q) { return q.id; }); miss.forEach(function (q) { S.q[q.id] = { p: 0, w: S.q[q.id].w, d: 1, r: 1 }; }); save(miss); show(by(S.again[0]), true); });
 }
-function open(i) { S.again = null; var l = left(i); if (l.length) show(l[0], true); else review(i); }
+function open(i) { S.again = null; save(); var l = left(i); if (l.length) show(l[0], true); else review(i); }
 function review(i) {
   put('<div class="head"><h1 tabindex="-1">' + SETS[i].name + '</h1><button type="button" class="end" id="home">All sets</button></div><div class="q">' + SETS[i].qs.map(function (q) { return '<p class="src">' + q.src + '</p><ul class="got">' + q.parts.map(function (p) { return '<li>' + p.yes + '</li>'; }).join('') + (st(q).w ? '<li>' + esc(st(q).w) + '</li>' : '') + '</ul>'; }).join('') + '</div><div class="foot"><button type="button" class="soft" id="clearSet">Clear this set</button></div>', 'h1');
   twice('#clearSet', 'Tap again to clear this set', function () { wipe(SETS[i].qs, SETS[i].name + ' is empty.'); home(true); });
@@ -214,7 +219,7 @@ function follow(q) {      // the next open question of this set, after q, then f
   var qs = SETS[q.set].qs, k = qs.indexOf(q), order = qs.slice(k + 1).concat(qs.slice(0, k)); return order.filter(function (x) { return !done(x); })[0];
 }
 function show(q, focus, hint) {
-  S.id = q.id; var s = st(q), p = q.parts[s.p], many = p && Array.isArray(p.a), h; save();
+  S.id = q.id; var s = st(q), p = q.parts[s.p], many = p && Array.isArray(p.a), h; save([q]);
   var clr = !S.again && touched(s) ? '<button type="button" class="soft" id="clearQ">Clear this question</button>' : '';
   h = bar(q) + '<div class="head"><h1>' + (S.again ? 'Practice' : SETS[q.set].name) + '</h1>' + (S.again ? '<p><b>' + (S.again.indexOf(q.id) + 1) + ' of ' + S.again.length + '</b></p>' : dots(q.set, q)) + '<button type="button" class="end" id="home">All sets</button></div><section class="q' + (q.fig ? ' look' : '') + '"><div><p class="src">' + q.src + '</p>';
   if (s.p) h += '<ul class="got">' + q.parts.slice(0, s.p).map(function (x) { return '<li>' + x.yes + '</li>'; }).join('') + '</ul>';
@@ -241,8 +246,8 @@ function show(q, focus, hint) {
     if (many) { s.g = (s.g || []).concat(i); if (s.g.length < p.a.length) return show(q); }
     s.p++; s.x = s.g = null; if (s.p === q.parts.length && !q.write) s.d = 1; show(q, true);
   });
-  var w = document.getElementById('w'); if (w) w.oninput = function () { s.w = w.value; save(); };
-  on('#next', function () { s.d = 1; var n = follow(q); if (n) show(n, true); else finish(q); });
+  var w = document.getElementById('w'); if (w) w.oninput = function () { s.w = w.value; save([q]); };
+  on('#next', function () { s.d = 1; save([q]); var n = follow(q); if (n) show(n, true); else finish(q); });
 }
 function finish(q) {
   var was = S.again, i = q.set; S.id = null; S.again = null; save();
