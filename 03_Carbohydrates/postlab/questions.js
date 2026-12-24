@@ -1,7 +1,7 @@
 /* Lab 3 Post-Lab: 10 questions about the Biologist's Eye picture (look(), 12/23: they were on that page), then the 25 written questions of manual pages 3-2, 3-7 (4 to 10) and 3-15, for a student with ADHD.
  * Eight small sets, one question on the screen, long questions cut into taps. A wrong tap is crossed out with a hint; nothing is ever failed.
  * Part: { q, o: choices, a: right one, no: hint, yes: line kept on the screen }; a: [..] = tap them all. write = last, in their own words.
- * Saved as lab3.questions.v1: q[id] = { p: part, x: wrong taps in this part, g: right taps so far, m: missed once, d: done, w: words }, set, id. */
+ * Saved as lab3.questions.v1: q[id] = { p: part, x: wrong taps in this part, g: right taps so far, m: missed once, d: done, w: words, h: [molecule, beat] in the drawing lesson, hd: lesson seen }, set, id. */
 (function () {
 'use strict';
 var KEY = 'lab3.questions.v1', app = document.getElementById('app'), S = {};
@@ -20,7 +20,7 @@ function pic(say, atoms, bonds) {
   var xs = atoms.map(function (a) { return a[1]; }), ys = atoms.map(function (a) { return a[2]; }), x0 = Math.min.apply(0, xs) - .5, y0 = Math.min(-1, Math.min.apply(0, ys)) - .5, w = Math.max.apply(0, xs) + .5 - x0, h = Math.max(1, Math.max.apply(0, ys)) + .5 - y0;
   return '<svg viewBox="' + [x0, y0, w, h].join(' ') + '" role="img" aria-label="' + say + '">' + bonds.map(function (b) {
     var p = atoms[b[0]], q = atoms[b[1]], dx = q[1] - p[1], dy = q[2] - p[2], l = Math.hypot(dx, dy), n = b[2] || 1;
-    return (n === 1 ? [0] : [-.11, .11]).map(function (o) { return '<line x1="' + (p[1] - dy / l * o) + '" y1="' + (p[2] + dx / l * o) + '" x2="' + (q[1] - dy / l * o) + '" y2="' + (q[2] + dx / l * o) + '" stroke="#444" stroke-width=".1"/>'; }).join('');
+    return (n === 1 ? [0] : n === 2 ? [-.11, .11] : [-.2, 0, .2]).map(function (o) { return '<line x1="' + (p[1] - dy / l * o) + '" y1="' + (p[2] + dx / l * o) + '" x2="' + (q[1] - dy / l * o) + '" y2="' + (q[2] + dx / l * o) + '" stroke="#444" stroke-width=".1"/>'; }).join('');
   }).join('') + atoms.map(function (a) { return a[0] ? '<circle cx="' + a[1] + '" cy="' + a[2] + '" r="' + (a[0] === 'H' ? .32 : .4) + '" fill="' + INK[a[0]][0] + '" stroke="#222" stroke-width=".05"/><text x="' + a[1] + '" y="' + a[2] + '" fill="' + INK[a[0]][1] + '">' + a[0] + '</text>' : ''; }).join('') + '</svg>';
 }
 var OH = pic('O bonded to H', [['', 0, 0], ['O', 1.1, 0], ['H', 2.1, 0]], [[0, 1], [1, 2]]);
@@ -29,8 +29,9 @@ var COOH = pic('C with a double bond to O and a single bond to O H', [['', 0, 0]
 var NH2 = pic('N bonded to two H', [['', 0, 0], ['N', 1, 0], ['H', 1.75, -.85], ['H', 1.75, .85]], [[0, 1], [1, 2], [1, 3]]);
 var C2H4 = pic('two C with a double bond, each with two H', [['C', 1, 0], ['C', 2.3, 0], ['H', .3, -.8], ['H', .3, .8], ['H', 3, -.8], ['H', 3, .8]], [[0, 1, 2], [0, 2], [0, 3], [1, 4], [1, 5]]);
 var CO2 = pic('C between two O, each a double bond', [['O', 0, 0], ['C', 1.3, 0], ['O', 2.6, 0]], [[0, 1, 2], [1, 2, 2]]);
+var C2H2 = pic('two C with a triple bond, each with one H', [['H', 0, 0], ['C', 1, 0], ['C', 2.4, 0], ['H', 3.4, 0]], [[0, 1], [1, 2, 3], [2, 3]]);
 var C3H8 = pic('three C in a row with eight H', [['C', 1, 0], ['C', 2, 0], ['C', 3, 0], ['H', 0, 0], ['H', 4, 0], ['H', 1, -1], ['H', 1, 1], ['H', 2, -1], ['H', 2, 1], ['H', 3, -1], ['H', 3, 1]], [[0, 1], [1, 2], [0, 3], [2, 4], [0, 5], [0, 6], [1, 7], [1, 8], [2, 9], [2, 10]]);
-var GROUPS = [COOH, OH, NH2, CO], MOLS = [C3H8, C2H4, CO2];
+var GROUPS = [COOH, OH, NH2, CO], MOLS = [C3H8, C2H4, C2H2, CO2];
 var TERMS = ['many units joined in a chain', 'one small unit', 'splitting by adding water', 'joining by taking out water'];
 function pick(q, o, a, no, yes) { return { q: q, o: o, a: a, no: no, yes: yes }; }
 
@@ -116,10 +117,11 @@ var SETS = [
    pick('So how many single covalent bonds does it form?', ['4', '1', '8'], 0, 'One bond for each valence electron.', 'Single covalent bonds: <b>4</b>')] },
   { id: 'a2', src: 'Manual p. 3-2, question 2', parts: [
    pick('Besides carbon, tap the other five most common elements in living things.', ['hydrogen', 'sodium', 'oxygen', 'sulfur', 'helium', 'nitrogen', 'iron', 'phosphorus'], [0, 2, 3, 5, 7], 'Not one of the five. Manual p. 3-1 names most of them.', '<b>Hydrogen, oxygen, nitrogen, phosphorus, sulfur</b>')] },
-  { id: 'a4', src: 'Manual p. 3-2, question 4', parts: [
-   pick('Tap C₂H₄', MOLS, 1, 'Count the black carbons. You need 2.', 'C₂H₄: 2 carbons with a <b>double bond</b>, 4 hydrogens'),
-   pick('Tap CO₂', MOLS, 2, 'One carbon, two blue oxygens.', 'CO₂: 1 carbon, a <b>double bond</b> to each oxygen'),
-   pick('Tap C₃H₈', MOLS, 0, 'Count the black carbons. You need 3.', 'C₃H₈: 3 carbons in a row, 8 hydrogens. Now draw all three in your manual.')] }] },
+  { id: 'a4', src: 'Manual p. 3-2, question 4', how: 1, parts: [      // how: the drawing lesson (draw-molecules.js) comes first; its place is saved in q.a4.h
+   pick('Tap C₂H₄', MOLS, 1, 'You need 2 black carbons and 4 hydrogens.', 'C₂H₄: 2 carbons with a <b>double bond</b>, 4 hydrogens'),
+   pick('Tap C₂H₂', MOLS, 2, 'You need 2 black carbons and only 2 hydrogens.', 'C₂H₂: 2 carbons with a <b>triple bond</b>, 2 hydrogens'),
+   pick('Tap CO₂', MOLS, 3, 'One carbon, two blue oxygens.', 'CO₂: 1 carbon, a <b>double bond</b> to each oxygen'),
+   pick('Tap C₃H₈', MOLS, 0, 'Count the black carbons. You need 3.', 'C₃H₈: 3 carbons in a row, 8 hydrogens. Now draw C₂H₄, CO₂ and C₃H₈ in your manual.')] }] },
  { name: 'Groups and words', qs: [
   { id: 'a3', src: 'Manual p. 3-2, question 3', parts: [
    pick('Tap the hydroxyl group', GROUPS, 1, 'It is just –OH.', 'Hydroxyl: <b>–OH</b>'),
@@ -181,11 +183,11 @@ var SETS = [
 var ALL = []; SETS.forEach(function (s, i) { s.qs.forEach(function (q) { q.set = i; ALL.push(q); }); });
 function by(id) { return ALL.filter(function (q) { return q.id === id; })[0]; }
 function st(q) { return S.q[q.id] || (S.q[q.id] = { p: 0 }); }
-function touched(s) { return !!(s && (s.p || s.d || s.w || (s.x || []).length || (s.g || []).length)); }
+function touched(s) { return !!(s && (s.p || s.h || s.d || s.w || (s.x || []).length || (s.g || []).length)); }
 function done(q) { return !!(S.q[q.id] && S.q[q.id].d); }
 function left(i) { return SETS[i].qs.filter(function (q) { return !done(q); }); }
 function dots(i, now) { return '<span class="dots" role="img" aria-label="' + (SETS[i].qs.length - left(i).length) + ' of ' + SETS[i].qs.length + ' done">' + SETS[i].qs.map(function (q) { return '<i class="' + (q === now ? 'c' : done(q) ? 'd' : '') + '"></i>'; }).join('') + '</span>'; }
-function put(h, focus) { app.innerHTML = h; if (focus) { var f = app.querySelector(focus); if (f) f.focus({ preventScroll: true }); window.scrollTo(0, 0); } }
+function put(h, focus) { DrawMolecules.stop(); app.innerHTML = h; if (focus) { var f = app.querySelector(focus); if (f) f.focus({ preventScroll: true }); window.scrollTo(0, 0); } }
 function on(sel, f) { app.querySelectorAll(sel).forEach(function (b) { b.onclick = function () { f(b); }; }); }
 
 /* ---- Clear: this question, a finished set, or everything; two taps, then Undo. The old answers are kept only in memory until the page is left, so the next student on this computer cannot find them ---- */
@@ -220,6 +222,7 @@ function follow(q) {      // the next open question of this set, after q, then f
 }
 function show(q, focus, hint) {
   S.id = q.id; var s = st(q), p = q.parts[s.p], many = p && Array.isArray(p.a), h; save([q]);
+  if (q.how && !s.hd && !s.d && !s.p && !S.again) return lesson(q, focus);
   var clr = !S.again && touched(s) ? '<button type="button" class="soft" id="clearQ">Clear this question</button>' : '';
   h = bar(q) + '<div class="head"><h1>' + (S.again ? 'Practice' : SETS[q.set].name) + '</h1>' + (S.again ? '<p><b>' + (S.again.indexOf(q.id) + 1) + ' of ' + S.again.length + '</b></p>' : dots(q.set, q)) + '<button type="button" class="end" id="home">All sets</button></div><section class="q' + (q.fig ? ' look' : '') + '"><div><p class="src">' + q.src + '</p>';
   if (s.p) h += '<ul class="got">' + q.parts.slice(0, s.p).map(function (x) { return '<li>' + x.yes + '</li>'; }).join('') + '</ul>';
@@ -229,7 +232,8 @@ function show(q, focus, hint) {
       return '<button type="button" data-o="' + i + '" class="' + (svg ? 'pic ' : many ? 'chip ' : '') + (x ? 'x' : y ? 'y' : '') + '"' + (x || y ? ' disabled' : '') + '>' + (y ? '✓ ' : '') + o + '</button>'; }).join('') + '</div>';
     if (hint) h += '<p class="msg" role="alert">Not that one. ' + hint + '</p>';
     var skip = !s.p && follow(q) ? '<button type="button" class="soft" id="skip">Skip for now</button>' : '';
-    if (skip || clr) h += '<div class="foot">' + skip + clr + '</div>';
+    var how = q.how && !S.again ? '<button type="button" class="soft" id="how">How to draw them</button>' : '';
+    if (skip || clr || how) h += '<div class="foot">' + how + skip + clr + '</div>';
   } else {
     if (q.why) h += '<details class="why"><summary>Why?</summary><p>' + q.why + '</p></details>';
     if (q.write) h += '<label for="w">' + q.write[0] + '</label><textarea id="w" placeholder="' + q.write[1] + '">' + esc(s.w || '') + '</textarea>';
@@ -240,6 +244,7 @@ function show(q, focus, hint) {
   undoOn(function () { show(q, true); });
   twice('#clearQ', 'Tap again to clear', function () { wipe([q], 'This question is empty.'); show(q, true); });
   on('#skip', function () { show(follow(q), true); });
+  on('#how', function () { delete s.h; lesson(q, true); });
   on('[data-o]', function (b) {
     var i = +b.dataset.o, right = many ? p.a.indexOf(i) > -1 : i === p.a;
     if (!right) { s.x = (s.x || []).concat(i); s.m = 1; return show(q, false, p.no); }
@@ -248,6 +253,15 @@ function show(q, focus, hint) {
   });
   var w = document.getElementById('w'); if (w) w.oninput = function () { s.w = w.value; save([q]); };
   on('#next', function () { s.d = 1; save([q]); var n = follow(q); if (n) show(n, true); else finish(q); });
+}
+function lesson(q, focus) {      // how to draw a molecule, before the taps
+  var s = st(q);
+  function keep() { S.id = q.id; S.q[q.id] = s; save([q]); }
+  keep();
+  put(bar(q) + '<div class="head"><h1>' + SETS[q.set].name + '</h1>' + dots(q.set, q) + '<button type="button" class="end" id="home">All sets</button></div><section class="q" id="how1"></section>');
+  on('#home', function () { home(true); }); undoOn(function () { show(q, true); });
+  DrawMolecules.open(document.getElementById('how1'), { m: s.h && s.h[0], b: s.h && s.h[1], save: function (m, b) { s.h = [m, b]; keep(); }, done: function () { s.hd = 1; delete s.h; keep(); show(q, true); } });
+  if (focus) { app.querySelector('#how1 h2').focus({ preventScroll: true }); window.scrollTo(0, 0); }
 }
 function finish(q) {
   var was = S.again, i = q.set; S.id = null; S.again = null; save();
