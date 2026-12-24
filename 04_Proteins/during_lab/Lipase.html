@@ -94,13 +94,13 @@ Bench4.init({ key: 'lab4.lipase.v1', next: 'models.html', look: { label: 'If I r
   { id: 't4', type: 'pick', lead: 'Stop and check', q: 'Which tube gets the inhibitor?', opts: ['tube 1', 'tube 2', 'tube 3', 'all of them'], a: 2, quote: M.inhibitor, hint: 'Look at the Orlistat column.' },
   { id: 't5', type: 'act', lead: 'Orlistat: 1 ml in tube 3 only', quotes: [M.inhibitor], btn: 'It is in tube 3' },
   { id: 't6', type: 'act', lead: 'Lipase: 2 ml in each E tube', quotes: [M.enzyme], btn: 'Three E tubes are ready' }] },
- { name: 'Warm and cool', side: TUBES, doneMsg: 'Lipase and milk are still in separate tubes. Do not mix them until the 10 minutes are up.', seq: [
+ { name: 'Warm and cool', side: TUBES, help: [['The enzyme went in too early', 'Stop. Tell your instructor before you go on.', M.ten], ['I mixed up the tubes', 'Read the numbers on the tubes. Then look at the table on this page.', null]], doneMsg: 'Lipase and milk are still in separate tubes. Do not mix them until the 10 minutes are up.', seq: [
   { id: 'w1', type: 'act', lead: 'Put each pair in its bath', quotes: [M.place], btn: 'All six are in' },
   { id: 'w2', type: 'timer', lead: 'Start the 10 minutes', quotes: [M.ten], btn: 'Start 10 minutes', set: function (S) { S.bath = Date.now() + 6e5; } }] },
  { name: 'Time 0', side: TUBES, doneMsg: 'The clock is running. It shows on every Lab 4 In-Lab page, so you can work while you wait.', seq: [
   { id: 'z1', type: 'act', lead: 'Get ready', more: 'Wait for the 10 minutes. Decide who pours, who mixes and who writes.', btn: 'We are ready' },
   { id: 'z2', type: 'timer', lead: 'Pour, then start the clock', quotes: [M.pour, M.mix], btn: 'Poured. Start the clock', set: function (S) { S.t0 = Date.now(); } }] },
- { name: 'Table 4-1', custom: table, side: GRAPH, full: function (S) { return TIMES.every(function (t) { return ['b', 'z', 'r', 'i'].every(function (k) { return n(S, t, k) !== null; }); }); } },
+ { name: 'Table 4-1', custom: table, help: [['No tube turns yellow', 'Did the enzyme go into every tube at Time 0? Tell your instructor.', M.pour], ['All the tubes look the same', 'Hold them side by side for a moment.', M.sidebyside], ['I missed a reading', 'Leave that box empty. Write the next one on time.', null]], side: GRAPH, full: function (S) { return TIMES.every(function (t) { return ['b', 'z', 'r', 'i'].every(function (k) { return n(S, t, k) !== null; }); }); } },
  { name: 'Questions 1 to 4', side: GRAPH, doneMsg: 'Saved on <a href="/101Labs/04_Proteins/postlab/sheet.html">My Lab 4 Sheet</a> (lab manual p. 4-7).', seq: [
   { id: 'q1', type: 'ask', a: 1, x: 'The body is about 37°C. Of the three baths, 21°C is the closest.', lead: 'Question 1', q: 'Which of the water baths is closest to the temperature of the environment where lipase is normally located in the human body?', opts: ['100°C', '21°C', '0°C'], hints: ['What is your body temperature, in °C?'] },
   { id: 'q2', type: 'pick', lead: 'Question 2', q: 'What is the specific substrate for lipase?', opts: ['glycerol', 'Orlistat', 'lipids (triglycerides)'], a: 2, quote: M.lipase, hint: 'The substrate is what gets broken.' },
