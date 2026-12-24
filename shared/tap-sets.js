@@ -9,7 +9,12 @@ window.TapSets = function (cfg) {
 var KEY = cfg.key, SETS = cfg.sets, app = document.getElementById('app'), S = {};
 try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { S = {}; }
 S.q = S.q && typeof S.q === 'object' ? S.q : {};
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private window */ } }
+// takes what is on the device now, puts in the questions in l and the place; so a second tab of the page loses nothing
+function save(l) {
+  var x; try { x = JSON.parse(localStorage.getItem(KEY)); } catch (e) { /* private window */ }
+  if (x && typeof x === 'object' && !Array.isArray(x)) { x.q = x.q && typeof x.q === 'object' ? x.q : {}; (l || []).forEach(function (q) { x.q[q.id] = S.q[q.id]; }); x.id = S.id; x.again = S.again; S = x; }
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private window */ }
+}
 var ALL = []; SETS.forEach(function (s, i) { s.qs.forEach(function (q) { q.set = i; ALL.push(q); }); });
 function by(id) { return ALL.filter(function (q) { return q.id === id; })[0]; }
 function st(q) { return S.q[q.id] || (S.q[q.id] = { p: 0 }); }
@@ -33,19 +38,19 @@ function home(focus) {
     '<div class="sets">' + SETS.map(function (s, k) { var l = left(k).length; return '<button type="button" data-set="' + k + '" class="' + (!l ? 'all' : k === i ? 'now' : '') + '"><span class="no">' + (l ? k + 1 : '✓') + '</span><span><b>' + s.name + '</b>' + (l ? s.qs.length + ' questions' : 'Done. Look back.') + '</span>' + dots(k) + '</button>'; }).join('') + '</div>' +
     '<div class="foot">' + (older().length ? '<button type="button" class="soft" id="old">My earlier answers</button>' : '') + (n ? '<button type="button" class="soft" id="print">Print my answers</button>' : '') + '</div>');
   on('[data-set]', function (b) { open(+b.dataset.set); });
-  on('[data-again]', function (b) { var l = b.dataset.again === 'miss' ? miss : ALL; S.again = l.map(function (q) { return q.id; }); l.forEach(function (q) { S.q[q.id] = { p: 0, w: S.q[q.id].w, d: 1 }; }); show(by(S.again[0]), true); });
+  on('[data-again]', function (b) { var l = b.dataset.again === 'miss' ? miss : ALL; S.again = l.map(function (q) { return q.id; }); l.forEach(function (q) { S.q[q.id] = { p: 0, w: S.q[q.id].w, d: 1 }; }); save(l); show(by(S.again[0]), true); });
   on('#old', function () { list('My earlier answers', '<ul class="old">' + older().map(function (x) { return '<li><b>' + x[1] + '</b><br>' + esc(S[x[0]]) + '</li>'; }).join('') + '</ul>'); });
   on('#print', function () { list(cfg.title, SETS.map(function (s) { var d = s.qs.filter(done); return d.length ? '<h2>' + s.name + '</h2>' + d.map(function (q) { return '<p class="src">Manual ' + q.src + '</p>' + learned(q); }).join('') : ''; }).join('')); window.print(); });
   if (focus) { app.querySelector('h1').focus({ preventScroll: true }); window.scrollTo(0, 0); }
 }
 function list(name, h) { put('<div class="head"><h1 tabindex="-1">' + name + '</h1><button type="button" class="end" id="home">All sets</button></div><div class="q">' + h + '</div>', 'h1'); on('#home', function () { home(true); }); }
-function open(i) { S.again = null; var l = left(i); if (l.length) show(l[0], true); else list(SETS[i].name, SETS[i].qs.map(function (q) { return '<p class="src">Manual ' + q.src + '</p>' + learned(q); }).join('')); }
+function open(i) { S.again = null; save(); var l = left(i); if (l.length) show(l[0], true); else list(SETS[i].name, SETS[i].qs.map(function (q) { return '<p class="src">Manual ' + q.src + '</p>' + learned(q); }).join('')); }
 function follow(q) {      // the next open question of this set, after q, then from the start of the set (skipped ones)
   if (S.again) return by(S.again[S.again.indexOf(q.id) + 1]);
   var qs = SETS[q.set].qs, k = qs.indexOf(q), order = qs.slice(k + 1).concat(qs.slice(0, k)); return order.filter(function (x) { return !done(x); })[0];
 }
 function show(q, focus, hint) {
-  S.id = q.id; var s = st(q), p = q.parts[s.p], many = p && Array.isArray(p.a), typed = p && p.num !== undefined, story = SETS[q.set].story, first = SETS[q.set].qs[0] === q && !s.p && !S.again, h; save();
+  S.id = q.id; var s = st(q), p = q.parts[s.p], many = p && Array.isArray(p.a), typed = p && p.num !== undefined, story = SETS[q.set].story, first = SETS[q.set].qs[0] === q && !s.p && !S.again, h; save([q]);
   h = '<div class="head"><h1>' + (S.again ? 'Practice' : SETS[q.set].name) + '</h1>' + (S.again ? '<p><b>' + (S.again.indexOf(q.id) + 1) + ' of ' + S.again.length + '</b></p>' : dots(q.set, q)) + '<button type="button" class="end" id="home">All sets</button></div>' +
     (story ? '<details class="story"' + (first ? ' open' : '') + '><summary>' + (first ? 'Read this first' : 'Read it again') + '</summary>' + story + '</details>' : '') + '<section class="q"><p class="src">Manual ' + q.src + '</p>';
   if (s.p) h += '<ul class="got">' + q.parts.slice(0, s.p).map(function (x) { return '<li>' + x.yes + '</li>'; }).join('') + '</ul>';
@@ -81,8 +86,8 @@ function show(q, focus, hint) {
     if (many) { s.g = (s.g || []).concat(i); if (s.g.length < p.a.length) return show(q); }
     on1();
   });
-  var w = document.getElementById('w'); if (w) w.oninput = function () { s.w = w.value; save(); };
-  on('#next', function () { s.d = 1; var n = follow(q); if (n) show(n, true); else finish(q); });
+  var w = document.getElementById('w'); if (w) w.oninput = function () { s.w = w.value; save([q]); };
+  on('#next', function () { s.d = 1; save([q]); var n = follow(q); if (n) show(n, true); else finish(q); });
 }
 function finish(q) {
   var was = S.again, i = q.set; S.id = null; S.again = null; save();

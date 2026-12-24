@@ -10,7 +10,12 @@ window.Recall = function (cfg) {
 var KEY = cfg.key, T = cfg.topics, app = document.getElementById('app'), ALL = [], S = {}, now = null, BY5 = cfg.by !== 'topic';
 T.forEach(function (t, i) { t.qs.forEach(function (q) { q.t = i; ALL.push(q); }); });
 function load() { var x; try { x = JSON.parse(localStorage.getItem(KEY)); } catch (e) { /* start empty */ } S = x && typeof x === 'object' && !Array.isArray(x) ? x : {}; }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private window */ } }
+// writes the open round and the questions in l; everything else stays as it is on the device now, so a second tab of the page loses nothing
+function save(l) {
+  var x; try { x = JSON.parse(localStorage.getItem(KEY)); } catch (e) { /* private window */ }
+  if (x && typeof x === 'object' && !Array.isArray(x)) { x._p = x._p && typeof x._p === 'object' ? x._p : {}; (l || []).forEach(function (q) { x._p[q.id] = S._p[q.id]; }); x._run = S._run; S = x; }
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private window */ }
+}
 function day() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 function by(id) { return ALL.filter(function (q) { return q.id === id; })[0]; }
 function rec(q) { return S._p[q.id] || {}; }
@@ -62,7 +67,7 @@ function said(q) {
     : q.type === 'tf-justify' ? [v.tf === 'true' ? 'Yes' : v.tf === 'false' ? 'No' : '', q.justifyOptions[v.just]].filter(Boolean).join('. ') : v;
   return [S[q.id + '_f'], S[q.id + '_n'], a].filter(Boolean).join(' → ');
 }
-load(); if (!S._p || typeof S._p !== 'object') { S._p = {}; ALL.forEach(function (q) { if (wasRight(q)) S._p[q.id] = { n: 1, d: '' }; }); if (Object.keys(S._p).length) save(); }
+load(); if (!S._p || typeof S._p !== 'object') { S._p = {}; ALL.forEach(function (q) { if (wasRight(q)) S._p[q.id] = { n: 1, d: '' }; }); if (Object.keys(S._p).length) save(ALL.filter(function (q) { return S._p[q.id]; })); }
 
 // ---- the home screen: one big button ----
 function finished(i) { return T[i].qs.every(known); }
@@ -85,7 +90,7 @@ function home(focus, open) {
     '<button type="button" class="go big" id="go">' + label + '</button>' + progress() + (cfg.note || '') +
     '<div class="foot"><button type="button" class="soft" id="pick" aria-expanded="' + !!open + '">Choose a topic</button>' + (had.length ? '<button type="button" class="soft" id="old">My earlier answers</button>' : '') + '</div>' +
     '<div class="sets" id="topics"' + (open ? '' : ' hidden') + '>' + T.map(function (t, i) { var n = t.qs.filter(known).length; return '<button type="button" data-t="' + i + '" class="' + (finished(i) ? 'all' : '') + '"><span class="no">' + (finished(i) ? '✓' : i + 1) + '</span><span><b>' + t.name + '</b>You know ' + n + ' of ' + t.qs.length + '</span></button>'; }).join('') + '</div>');
-  on('#go', function () { if (left) return ask(); if (!d && weak) { ALL.filter(missed).forEach(function (q) { delete S._p[q.id].t; }); save(); } round(); });
+  on('#go', function () { if (left) return ask(); if (!d && weak) { var l = ALL.filter(missed); l.forEach(function (q) { delete S._p[q.id].t; }); save(l); } round(); });
   on('#pick', function (b) { var t = el('topics'); t.hidden = !t.hidden; b.setAttribute('aria-expanded', !t.hidden); });
   on('[data-t]', function (b) { round(+b.dataset.t); });
   on('#old', function () { put('<div class="head"><h1 tabindex="-1">My earlier answers</h1><button type="button" class="end" id="home">Back</button></div><div class="q"><ul class="old">' + had.map(function (q) { return '<li><b>' + q.text + '</b><br>' + esc(said(q)) + '</li>'; }).join('') + '</ul><div class="foot"><button type="button" class="soft" id="print">Print</button></div></div>', 'h1'); on('#home', function () { home(true); }); on('#print', function () { window.print(); }); });
@@ -149,7 +154,7 @@ function result(yes) {
     else { r.n = 0; r.m = (r.m || 0) + 1; spot = Math.min(run.at + 4, run.l.length); if (spot > run.at + 1 || !BY5) run.l.splice(spot, 0, { id: q.id, back: 1 }); else spot = -1; }
     S._p[q.id] = r;
   } else if (!BY5) r.t = day();
-  run.at++; save();
+  run.at++; save([q]);
   app.querySelectorAll('#body button, #body input, #body textarea').forEach(function (b) { b.disabled = true; });
   s.innerHTML = '<div class="msg ' + (yes ? 'ok' : 'bad') + '">' + (yes ? '<b>Yes.</b> ' + (item.back ? 'You have it now. It comes back next time, to make sure it stays.' : 'You know it.') : 'The answer:<br>' + answer(q)) + (q.why ? '<p>' + q.why + '</p>' : '') + (q.formula ? '<p>' + (yes ? 'Compare your formula with: ' : '') + '<b>' + q.formula + '</b></p>' : '') + (yes ? '' : '<p>' + (spot > -1 ? 'It comes back in a few questions.' : 'It comes back next time.') + '</p>') + '</div>';
   el('under').innerHTML = (!yes && T[q.t].link ? '<a class="btn" target="_blank" rel="noopener" href="' + T[q.t].link + '">See it in the lab</a>' : '') + '<button type="button" class="go" id="nx">' + (run.at < run.l.length ? 'Next' : 'Finish') + '</button>';

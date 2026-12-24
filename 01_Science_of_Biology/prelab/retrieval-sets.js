@@ -4,7 +4,7 @@
 'use strict';
 function pick(q, o, a, no, yes) { return { q: q, o: o, a: a, no: no, yes: yes }; }
 function type(q, num, unit, no, yes, tip) { return { q: q, num: num, unit: unit, no: no, yes: yes, tip: tip || '' }; }
-var TIP = 'You can type 3.2 x 10^-3 or 0.0032.';
+function tip(level) { return 'You can type 3.2 x 10^-3 or 0.0032. <a class="paper" target="_blank" rel="noopener" href="OnPaper.html?level=' + level + '">Do it on paper: Level ' + level + '</a>'; }
 var SETS = [
  { name: 'What is science?', qs: [
   { id: 's1', src: 'p. 1-1', parts: [
@@ -63,12 +63,12 @@ var SETS = [
   { id: 'd8', src: 'p. 1-8, question 8', parts: [pick('Can this experiment prove the hypothesis?', ['Yes, the levels dropped', 'No, it can only support it'], 1, 'Can any hypothesis be proven correct?', '<b>No.</b> The results support it. A hypothesis can never be proven correct.')],
    write: ['Your turn: explain why not.', 'It cannot be proven because…'] }] },
  { name: 'Metric conversions', qs: [
-  { id: 'm1', src: 'p. 1-10', parts: [type('4.8 m = ? km', 0.0048, 'km', '1 km = 1000 m. Kilometers are bigger, so the number gets smaller.', '4.8 m = <b>4.8 × 10⁻³ km</b>', TIP)] },
-  { id: 'm2', src: 'p. 1-10', parts: [type('709 cm = ? mm', 7090, 'mm', '1 cm = 10 mm. Millimeters are smaller, so the number gets bigger.', '709 cm = <b>7.09 × 10³ mm</b>', TIP)] },
-  { id: 'm3', src: 'p. 1-10', parts: [type('21.2 L = ? mL', 21200, 'mL', '1 L = 1000 mL. Milliliters are smaller, so the number gets bigger.', '21.2 L = <b>2.12 × 10⁴ mL</b>', TIP)] },
-  { id: 'm4', src: 'p. 1-10', parts: [type('55 µg = ? g', 0.000055, 'g', '1 g = 1,000,000 µg. Grams are bigger, so the number gets smaller.', '55 µg = <b>5.5 × 10⁻⁵ g</b>', TIP)] },
-  { id: 'm5', src: 'p. 1-10', parts: [type('334 nm = ? m', 3.34e-7, 'm', '1 m = 1,000,000,000 nm. Meters are bigger, so the number gets smaller.', '334 nm = <b>3.34 × 10⁻⁷ m</b>', TIP)] },
-  { id: 'm6', src: 'p. 1-10', parts: [type('0.0076 km = ? mm', 7600, 'mm', 'Go to meters first: 1 km = 1000 m. Then 1 m = 1000 mm.', '0.0076 km = <b>7.6 × 10³ mm</b>', TIP)] }] },
+  { id: 'm1', src: 'p. 1-10', parts: [type('4.8 m = ? km', 0.0048, 'km', '1 km = 1000 m. Kilometers are bigger, so the number gets smaller.', '4.8 m = <b>4.8 × 10⁻³ km</b>', tip(1))] },
+  { id: 'm2', src: 'p. 1-10', parts: [type('709 cm = ? mm', 7090, 'mm', '1 cm = 10 mm. Millimeters are smaller, so the number gets bigger.', '709 cm = <b>7.09 × 10³ mm</b>', tip(2))] },
+  { id: 'm3', src: 'p. 1-10', parts: [type('21.2 L = ? mL', 21200, 'mL', '1 L = 1000 mL. Milliliters are smaller, so the number gets bigger.', '21.2 L = <b>2.12 × 10⁴ mL</b>', tip(1))] },
+  { id: 'm4', src: 'p. 1-10', parts: [type('55 µg = ? g', 0.000055, 'g', '1 g = 1,000,000 µg. Grams are bigger, so the number gets smaller.', '55 µg = <b>5.5 × 10⁻⁵ g</b>', tip(1))] },
+  { id: 'm5', src: 'p. 1-10', parts: [type('334 nm = ? m', 3.34e-7, 'm', '1 m = 1,000,000,000 nm. Meters are bigger, so the number gets smaller.', '334 nm = <b>3.34 × 10⁻⁷ m</b>', tip(1))] },
+  { id: 'm6', src: 'p. 1-10', parts: [type('0.0076 km = ? mm', 7600, 'mm', 'Go to meters first: 1 km = 1000 m. Then 1 m = 1000 mm.', '0.0076 km = <b>7.6 × 10³ mm</b>', tip(2))] }] },
  { name: 'Two kinds of microscopes', qs: [
   { id: 'e1', src: 'p. 1-14, questions 1 and 2', parts: [
    pick('When was the light microscope (LM) invented?', ['about 1590', 'about 1790', 'about 1950'], 0, 'Scientists already used them in the 1600s.', 'Light microscope: <b>about 1590</b>'),
