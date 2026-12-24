@@ -26,7 +26,7 @@ Written 12/24/2026. Stephen said start 12/24/2026. A tick means live and tested.
 - [x] Hints that say "it is in the video" also show the short meaning from the Words page.
 
 ## Part 2. Feedback on every explanation
-- [ ] Draft the 26 model answers in one file outside the repo. Stephen corrects and approves them.
+- [ ] Drafted 12/24 in `101Labs-preview/Lab5-explanations-DRAFT.html` (and `.json`: page, id, question, lines). **Waits for Stephen to approve.** Not on the site.
 - [ ] Then add each one as `key:` in the page. `bench5.js` already shows it after the student tries: "Same idea", "I fixed mine", "Not yet".
 - [ ] Guesses and "what I saw" boxes (14) get no key. They have no wrong answer.
 
@@ -46,8 +46,8 @@ Written 12/24/2026. Stephen said start 12/24/2026. A tick means live and tested.
 - [x] It stays in the Post-Lab, so it does not give away the bench results.
 
 ## Part 6. Final check
-- [ ] Walk all of Lab 5 at 320, 390 and 1366 wide: signed out, with old saved work, and in two tabs. Then try it on a real phone.
-- [ ] Change Lab 5 from "building" to "ready". Update the site map and `HANDOFF.md`.
+- [ ] Walk all of Lab 5 at 320, 390 and 1366 wide: signed out, with old saved work, and in two tabs. (12/24: tested in a browser at phone sizes. **Still to do: a real phone.**)
+- [x] Change Lab 5 from "building" to "ready". Update the site map and `HANDOFF.md`.
 
 ## Rules for every part
 - Build, test in preview, push, test live, tick. Then start the next part.
