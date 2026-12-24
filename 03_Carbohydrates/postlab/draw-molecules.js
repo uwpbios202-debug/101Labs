@@ -11,8 +11,9 @@ var NEED = { H: 1, O: 2, N: 3, C: 4 }, INK = { C: ['#222', '#fff'], O: ['#1f6fdb
 var STEPS = ['Read', 'Place', 'Join', 'Add', 'Count', 'Fix', 'Check'];
 var RULE = 'Let us draw ball and stick models. Here is the only rule you need. In these molecules, every atom makes a set number of bonds. Hydrogen makes one. Oxygen makes two. Nitrogen makes three. Carbon makes four. Forgot? Pick up the atom from your model kit and count the holes. One hole is one bond. Counting bonds is the key to drawing the model from a formula.';
 var NOW = 'Now it is your turn. The drawing is hidden. Draw it yourself, from memory, one step at a time. Then tap show me, and compare. If something is different, fix it before you go on.';
+// kind: the label. Never name the double or triple bond there: the student finds it by counting (Stephen)
 var MOLS = [
- { f: 'C₃H₈', kind: 'single bonds', box: [-2.2, -2.1, 8.4, 5.8], pill: 2.55,
+ { f: 'C₃H₈', kind: 'first', box: [-2.2, -2.1, 8.4, 5.8], pill: 2.55,
    atoms: [['C', 0, 0], ['C', 2, 0], ['C', 4, 0], ['H', 0, -1.5], ['H', 2, -1.5], ['H', 4, -1.5], ['H', 0, 1.5], ['H', 2, 1.5], ['H', 4, 1.5], ['H', -1.6, 0], ['H', 5.6, 0]],
    beats: [
     [1, 'First molecule. C three H eight. Read the formula. Three carbons. Eight hydrogens. That is all you get. Not one atom more, and not one atom less.', {}],
@@ -38,7 +39,7 @@ var MOLS = [
     [5, 'Put your pencil on carbon three. Count the lines. One. Two. Three. Four. Good.', { f: [2] }],
     [6, 'Is any carbon short? No. So there is nothing to fix. Every line stays a single bond.', { f: [0, 1, 2] }],
     [7, 'Last check. Read the formula again. Three carbons. Eight hydrogens, and each one has one line. Every atom is full. You just drew C three H eight.', { f: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10] }]] },
- { f: 'C₂H₄', kind: 'a double bond', box: [-3.2, -1.8, 8.4, 5.2], pill: 2.25,
+ { f: 'C₂H₄', kind: 'second', box: [-3.2, -1.8, 8.4, 5.2], pill: 2.25,
    atoms: [['C', 0, 0], ['C', 2, 0], ['H', -1.2, -1.2], ['H', 3.2, -1.2], ['H', -1.2, 1.2], ['H', 3.2, 1.2]],
    beats: [
     [1, 'Second molecule. C two H four. Read the formula. Two carbons. Four hydrogens.', {}],
@@ -57,7 +58,7 @@ var MOLS = [
     [6, 'One more. So carbon one is one short, and carbon two is one short, and they are neighbors. They fix it together. Draw a second line between them.', { b: [[0, 1]] }],
     [7, 'Check again. Put your pencil on carbon one. One. Two. Three. Four. Now carbon two. One. Two. Three. Four. Both are full.', { f: [0, 1] }],
     [7, 'Read the formula again. Two carbons. Four hydrogens. It matches. Two lines between the same two atoms is a double bond. You did not guess it. You counted, and the count told you. You just drew C two H four.', { f: [0, 1] }]] },
- { f: 'C₂H₂', kind: 'a triple bond', box: [-3.2, -0.8, 8.4, 3.1], pill: 1.15,
+ { f: 'C₂H₂', kind: 'third', box: [-3.2, -0.8, 8.4, 3.1], pill: 1.15,
    atoms: [['C', 0, 0], ['C', 2, 0], ['H', -1.7, 0], ['H', 3.7, 0]],
    beats: [
     [1, 'Third molecule. C two H two. Read the formula. Two carbons. Two hydrogens. Only two hydrogens. Something interesting is about to happen.', {}],
@@ -121,17 +122,17 @@ function speak(n, then) {
 }
 
 /* ---- the drawing after beat n ---- */
-function state(m, n) {
+function state(m, n, early) {   // early: the lines of beat n are not drawn yet (draw.html, until the voice says so)
   var on = {}, bonds = {}, fresh = { a: {}, b: {} };
   m.beats.slice(0, n + 1).forEach(function (b, i) {
     (b[2].a || []).forEach(function (k) { on[k] = 1; if (i === n) fresh.a[k] = 1; });
-    (b[2].b || []).forEach(function (p) { var k = p.join('-'); bonds[k] = (bonds[k] || 0) + 1; if (i === n) fresh.b[k] = 1; });
+    if (!early || i < n) (b[2].b || []).forEach(function (p) { var k = p.join('-'); bonds[k] = (bonds[k] || 0) + 1; if (i === n) fresh.b[k] = 1; });
   });
   var has = m.atoms.map(function (a, i) { return Object.keys(bonds).reduce(function (s, k) { return s + (k.split('-').indexOf(String(i)) > -1 ? bonds[k] : 0); }, 0); });
   return { on: on, bonds: bonds, fresh: fresh, has: has, look: (m.beats[n] && m.beats[n][2].f) || [] };
 }
-function picture(m, n, asked) {
-  var s = state(m, n), h = '', no = {}, say = [];
+function picture(m, n, asked, early) {
+  var s = state(m, n, early), h = '', no = {}, say = [];
   Object.keys(s.bonds).forEach(function (k) {
     var p = k.split('-'), a = m.atoms[p[0]], b = m.atoms[p[1]], c = s.bonds[k], dx = b[1] - a[1], dy = b[2] - a[2], l = Math.hypot(dx, dy), i;
     for (i = 0; i < c; i++) { var o = (i - (c - 1) / 2) * .27, x = -dy / l * o, y = dx / l * o; h += '<line class="' + (s.fresh.b[k] && i === c - 1 ? 'new' : '') + '" x1="' + (a[1] + x) + '" y1="' + (a[2] + y) + '" x2="' + (b[1] + x) + '" y2="' + (b[2] + y) + '"/>'; }
@@ -189,5 +190,5 @@ function open(box, o) {
   }
   draw(false);
 }
-return { open: open, stop: function () { play = false; quiet(); }, mols: MOLS, clips: CLIPS, state: state, need: NEED };
+return { open: open, stop: function () { play = false; quiet(); }, mols: MOLS, clips: CLIPS, state: state, need: NEED, steps: STEPS, picture: picture, tray: tray, shown: shown, ball: ball };
 })();
