@@ -3,6 +3,25 @@
 (function () {
   var $ = function (id) { return document.getElementById(id); };
 
+  // ---- the answers of every question are mixed at each visit; the right one gets every letter equally often ----
+  function mix(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  var decks = {};
+  document.querySelectorAll('#microscope-mastery-app .question-box').forEach(function (box) {
+    var all = Array.from(box.querySelectorAll('.option')), n = all.length;
+    if (n < 2) return;
+    var text = all.map(function (o) { return o.textContent.trim().replace(/^[A-D]\)\s*/, '').replace(/\s+/g, ' '); });
+    var longest = Math.max.apply(null, text.map(function (t) { return t.length; }));
+    if (longest <= 16) box.classList.add('short');
+    if (longest <= 5 && n === 4) box.classList.add('tiny');
+    if (n === 3) box.classList.add('three');
+    var right = all.findIndex(function (o) { return /\btrue\b/.test(o.getAttribute('onclick')); });
+    if (!decks[n] || !decks[n].length) decks[n] = mix(all.map(function (o, i) { return i; }));
+    var place = decks[n].pop(), order = mix(all.map(function (o, i) { return i; }).filter(function (i) { return i !== right; }));
+    order.splice(place, 0, right);
+    var end = all[n - 1].nextSibling;
+    order.forEach(function (i, k) { all[i].textContent = 'ABCD'[k] + ') ' + text[i]; box.insertBefore(all[i], end); });
+  });
+
   // ---- total magnification = ocular x objective, one lens at a time ----
   var timers = [];
   function lens(n, glow) {

@@ -1,7 +1,6 @@
 /* Microscope Mastery, Concept 1: the formula in color, the compact Quick Check, and the Application Question.
    One color per word, the same everywhere: ocular purple, objective = the color of its lens, total green, actual brown, appears plum. */
-#module-magnification > h2 { font-weight: 700; }
-#module-magnification > h2 .def { color: #000; font-weight: 400; font-size: 1.05rem; }
+#microscope-mastery-app .module > h2 .def { color: #000; font-weight: 400; font-size: 1.05rem; }
 .mf { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 4px 0; }
 .mf .t { display: inline-flex; flex-direction: column; align-items: center; padding: 4px 10px; border-radius: 8px; color: #fff; font-weight: 700; line-height: 1.25; text-align: center; }
 .mf .t b { font-size: 1.25rem; }
@@ -18,10 +17,21 @@
 .lens-pick button[aria-pressed="true"], .cell-pick button[aria-pressed="true"] { background: #4B2E83; color: #fff; }
 .cell-pick button.done::after { content: " ✓"; }
 
-/* Quick Check: two answers on a row */
-.app-container #quick-mag { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; align-content: start; }
-.app-container #quick-mag > * { margin: 0 !important; }
-.app-container #quick-mag > :not(.option) { grid-column: 1 / -1; }
+/* every question: answers side by side. Short answers also on a phone, very short ones four on a row */
+#microscope-mastery-app .question-box.short { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; align-content: start; }
+#microscope-mastery-app .question-box > .option { margin: 0; }
+#microscope-mastery-app .question-box > .option + .option { margin-top: 4px; }
+#microscope-mastery-app .question-box.short > .option + .option { margin-top: 0; }
+#microscope-mastery-app .question-box.short > :not(.option) { grid-column: 1 / -1; margin: 0; }
+#microscope-mastery-app .question-box.tiny { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 480px) { #microscope-mastery-app .question-box.tiny > .option { justify-content: center; padding: 4px 2px; white-space: nowrap; } }
+@media (min-width: 900px) {
+  #microscope-mastery-app .module .question-box { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; align-content: start; }
+  #microscope-mastery-app .module .question-box.tiny { grid-template-columns: repeat(4, 1fr); }
+  #microscope-mastery-app .module .question-box.three { grid-template-columns: repeat(3, 1fr); }
+  #microscope-mastery-app .question-box > .option.option { margin: 0; min-height: 38px; }
+  #microscope-mastery-app .question-box > :not(.option) { grid-column: 1 / -1; margin: 0; }
+}
 .app-container :is(#btn-apply, #btn-mag):disabled { background: #e4e0ec; color: #000; box-shadow: none; cursor: default; transform: none; }
 
 /* Application Question */
