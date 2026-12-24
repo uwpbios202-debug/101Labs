@@ -42,7 +42,7 @@
       row.appendChild(label); row.appendChild(btns); box.appendChild(row);
     });
     if (when === 'after') { box.appendChild(el('p', 'sm-verdict')).setAttribute('aria-live', 'polite'); var back = el('button', 'sm-again', 'Look at the model again'); back.type = 'button'; box.appendChild(back);
-      back.addEventListener('click', function () { var go = document.querySelector('.hs-list [data-go="1"]'); if (go) go.click(); }); verdict(); }
+      back.addEventListener('click', function () { var n = [].indexOf.call(document.querySelectorAll('[data-steps] section.st-card'), sb), go = document.querySelector('.hs-list [data-go="' + n + '"]'); if (go) go.click(); }); verdict(); }
   }
   function verdict() {
     var p = after.querySelector('.sm-verdict'), back = after.querySelector('.sm-again'); if (!p) return;

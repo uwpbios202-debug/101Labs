@@ -21,9 +21,9 @@ Written 12/24/2026. Each part is built, tested at phone and computer size, publi
 - [x] Each step gets its own title in place of "Carbohydrate Lab Journey". Saved answers stay.
 
 ## Part 3. In-Lab
-- [ ] Add "What you will do" and "Bring to your bench" to all 7 steps, using the lab manual. Sunflower no longer opens on a blank pad.
-- [ ] Iodine Test: split the 22 steps into Activity A (test the samples) and Activity B (potato slide). Every step and saved answer stays.
-- [ ] Sugar pages: same background and white cards as the other stations, and "Next: Fructose →". The builders do not change.
+- [x] Add "What you will do" and "Bring to your bench" to the In-Lab steps, using the lab manual. Pear waits (see below). Sunflower no longer opens on a blank pad.
+- [x] Iodine Test: split the 22 steps into Activity A (test the samples) and Activity B (potato slide). Every step and saved answer stays.
+- [x] Sugar pages: same background and white cards as the other stations, and "Next: Fructose →". The builders do not change.
 
 ## Part 4. Post-Lab
 - [ ] Add a Study step at the end: one big button that skips what they know, like Lab 1. It reuses the Lab 3 Questions.

@@ -7,9 +7,9 @@
 <script src="/101Labs/shared/bios101-sync.js" data-work="lab3.iodine.v1"></script>
 <link rel="stylesheet" href="../../02_Eukaryotes/prelab/mastery.css?v=3">
 <link rel="stylesheet" href="../../02_Eukaryotes/during-lab/bench.css?v=1">
-<link rel="stylesheet" href="lab3-draw.css?v=3">
+<link rel="stylesheet" href="lab3-draw.css?v=4">
 <style>
-/* Iodine Test: one step on the screen at a time (same look as the Lab 2 bench pages) */
+/* Iodine Test (#test) and Potato Cells (#potato): two In-Lab steps on one page, one saved record. One step on the screen at a time (same look as the Lab 2 bench pages) */
 .sample-pick{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 2px}
 .sample-pick button{flex:1 1 140px}
 .sample-pick button[aria-pressed="true"]{background:var(--g);color:#fff;border-color:var(--g)}
@@ -44,8 +44,8 @@ body main,body:not(.two) main,body.wide main{max-width:1400px}
 <body>
 <main id="content">
 <div class="top">
-<h1>Iodine Tests</h1>
-<p class="kick">Starch vs Cellulose &amp; Starch Localization · Lab 3 In-Lab</p>
+<h1 id="partTitle">Iodine Test</h1>
+<p class="kick" id="partKick"></p>
 <details id="stepsMenu"><summary>All steps</summary><div id="stepsList"></div></details>
 </div>
 <div class="prog"><div class="lab"><span id="stepName"></span><span id="stepNum"></span></div><div class="bar"><i id="barFill"></i></div></div>
@@ -73,7 +73,7 @@ var SPECTRUM = 'linear-gradient(90deg, #000 0%, rgb(35,0,50) 25%, rgb(50,0,78) 5
 var COLOR = { 'Blue/Black': SPECTRUM, 'No change': '#FABA31' };
 
 // Saved on the device and (signed in) to the account: lab3.iodine.v1
-// s = each sample {pred, locked, tested, exp}, n = Activity B boxes, log = results rows, at = step shown, t = label ticks, sk = the two potato sketches, q3 = question 3
+// s = each sample {pred, locked, tested, exp}, n = Activity B boxes, log = results rows, at / atB = step shown in Iodine Test / in Potato Cells, t = label ticks, sk = the two potato sketches, q3 = question 3
 var KEY = 'lab3.iodine.v1';
 var saved = {};
 try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { saved = {}; }
@@ -117,6 +117,9 @@ function photo(name) {
 
 // ---- The steps, one on the screen at a time ----
 var steps = [];
+steps.push({ id: 'todoA', name: 'What you will do', html: function () {
+    return card('What you will do', '<div class="todo"><div><ul><li>Predict what iodine does to 7 samples, and say why.</li><li>Lock your prediction. Then test the sample.</li><li>See which samples have starch.</li></ul></div><div><p><b>Bring to your bench:</b></p><ul><li>4 slides per group and a piece of paper</li><li>The samples</li><li>Iodine</li><li>Lab manual, page 3-8</li></ul></div></div>');
+} });
 steps.push({ id: 'goal', name: 'Goal', html: function () {
     return card('Goal',
         '<p>To apply the concept of molecular geometry to macroscopic observations, students will use the iodine test to differentiate between α-glucose polymers (starch found in rice, corn, and potatoes) and β-glucose polymers (cellulose found in cotton). By testing everyday items, students will demonstrate that:</p>' +
@@ -179,6 +182,9 @@ steps.push({ id: 'log', name: 'Results Log', html: function () {
         '<div class="tbl"><table><thead><tr><th scope="col">#</th><th scope="col">Sample</th><th scope="col">Predicted</th><th scope="col">Observed</th><th scope="col">Match?</th><th scope="col">Timestamp</th></tr></thead><tbody id="resultsBody">' + rows + '</tbody></table></div>' +
         '<div class="row"><button type="button" id="exportCsv">Export results</button><button type="button" id="resetAll">Reset all</button></div><p class="msg bad" id="resetMsg" hidden></p>');
 } });
+steps.push({ id: 'todoB', name: 'What you will do', html: function () {
+    return card('What you will do', '<div class="todo"><div><ul><li>Make a wet mount of a tiny thin piece of potato.</li><li>Start at 4X. Then change to 10X.</li><li>Make two sketches: without iodine and with iodine. Draw here or on paper.</li><li>Find where the starch is.</li><li>Write your claim, evidence and reasoning.</li></ul></div><div><p><b>Bring to your bench:</b></p><ul><li>Slide, cover slip, water</li><li>A tiny thin piece of potato</li><li>Iodine</li><li>Pencil and colored pencils</li><li>Lab manual, pages 3-8 and 3-9</li></ul></div></div>');
+} });
 // Activity B follows manual pages 3-8 and 3-9: make the slide, sketch, add iodine, sketch again, questions 3 and 4
 steps.push({ id: 'b-slide', name: 'Activity B: make the slide', html: function () {
     return card('Activity B: make the potato slide',
@@ -234,15 +240,28 @@ steps.push({ id: 'reasoning', name: 'Reasoning', done: function () { return !!sa
     return card('Claim – Evidence – Reasoning: 3. Reasoning', box('reasoning', 'Reasoning', 'Explain the structure of the polymers.'));
 } });
 steps.push({ id: 'reflect', name: 'Reflection', html: function () {
-    var left = steps.filter(function (s) { return s.done && !s.done(); }).map(function (s) { return s.name; });
+    var open = function (p) { return all.filter(function (s) { return partOf(s) === p && s.done && !s.done(); }).map(function (s) { return esc(s.name); }).join(', '); }, here = open('potato'), before = open('test');
     return card('Reflection',
         '<ol><li>How does the starch vs cellulose test connect to sunflower stem tissues?</li><li>Where is starch likely found in stems (cortex/pith parenchyma) and why?</li><li>Why do collenchyma and sclerenchyma not show starch staining?</li></ol>' +
-        (left.length ? '<p class="msg">Still open: ' + left.map(esc).join(', ') + '. Use <b>All steps</b> to go back.</p>' : '<p class="msg ok">Every step is done.</p>'));
+        (here ? '<p class="msg">Still open: ' + here + '. Use <b>All steps</b> to go back.</p>' : '') +
+        (before ? '<p class="msg">Still open in the <a href="#test">Iodine Test</a>: ' + before + '.</p>' : '') +
+        (!here && !before ? '<p class="msg ok">Every step is done.</p>' : ''));
 } });
 
 // ---- Showing one step ----
 var stage = document.getElementById('stage'), back = document.getElementById('back'), next = document.getElementById('next');
-var at = Math.max(0, steps.map(function (s) { return s.id; }).indexOf(saved.at));
+var all = steps, at = 0, part = 'test';
+function partOf(s) { return /^(todoB|b-|claim|evidence|reasoning|reflect)/.test(s.id) ? 'potato' : 'test'; }
+// work saved when both parts were one list of 22 steps
+if (!saved.atB && saved.at && partOf({ id: saved.at }) === 'potato') { saved.atB = saved.at; saved.at = 'log'; }
+function usePart() {
+    part = location.hash === '#potato' ? 'potato' : 'test';
+    steps = all.filter(function (s) { return partOf(s) === part; });
+    at = Math.max(0, steps.map(function (s) { return s.id; }).indexOf(part === 'potato' ? saved.atB : saved.at));
+    document.title = document.getElementById('partTitle').textContent = part === 'potato' ? 'Potato Cells' : 'Iodine Test';
+    document.getElementById('partKick').textContent = part === 'potato' ? 'Where is the starch? · Lab 3 In-Lab · manual pages 3-8 and 3-9' : 'Starch vs Cellulose · Lab 3 In-Lab · manual page 3-8';
+}
+window.addEventListener('hashchange', function () { usePart(); show(at, true); });
 var timerId = null, resetArmed = null;
 
 function addLog(name, st) {
@@ -259,16 +278,17 @@ function show(i, focus) {
     if (timerId) { clearInterval(timerId); timerId = null; }
     if (resetArmed) { clearTimeout(resetArmed); resetArmed = null; }
     at = Math.min(Math.max(i, 0), steps.length - 1);
-    saved.at = steps[at].id; persist();
+    saved[part === 'potato' ? 'atB' : 'at'] = steps[at].id; persist();
     var s = steps[at];
     stage.innerHTML = s.html();
     document.getElementById('stepName').textContent = s.name;
     document.getElementById('stepNum').textContent = 'Step ' + (at + 1) + ' of ' + steps.length;
     document.getElementById('barFill').style.width = Math.round((at + 1) / steps.length * 100) + '%';
     back.disabled = at === 0;
-    next.hidden = at === steps.length - 1;
+    var last = at === steps.length - 1;
+    next.hidden = last && part === 'potato';   // there, next-step.js shows the way on
     var st = s.sample && saved.s[slugify(s.sample)];
-    next.textContent = s.sample ? (at + 1 < steps.length && steps[at + 1].sample ? 'Next sample' : 'Next') : 'Next';
+    next.textContent = last ? 'Next: Potato Cells →' : s.sample ? (at + 1 < steps.length && steps[at + 1].sample ? 'Next sample' : 'Next') : 'Next';
     next.className = (!s.sample || (st && st.tested)) ? 'go' : '';
     menu();
     if (s.draw && window.SketchPad) drawOn(s.draw, stage.querySelector('.sk-pad'));
@@ -277,7 +297,7 @@ function show(i, focus) {
 function say(text) { var m = document.getElementById('msg'); if (m) { m.textContent = text; m.hidden = !text; } }
 
 back.addEventListener('click', function () { show(at - 1, true); });
-next.addEventListener('click', function () { show(at + 1, true); });
+next.addEventListener('click', function () { if (at === steps.length - 1) location.hash = 'potato'; else show(at + 1, true); });
 document.getElementById('stepsList').addEventListener('click', function (e) {
     var b = e.target.closest('[data-go]'); if (!b) return;
     document.getElementById('stepsMenu').open = false;
@@ -347,6 +367,7 @@ stage.addEventListener('click', function (e) {
 
 stage.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'n_q4') document.getElementById('q4Go').click(); });
 
+usePart();
 show(at, false);
 })();
 </script>
