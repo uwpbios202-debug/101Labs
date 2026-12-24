@@ -21,8 +21,20 @@
     conv.forEach(function (c, k) { steps.push({ t: 'cancel', k: k }); });
     conv.forEach(function (c, k) { steps.push({ t: 'flip', k: k }); });
     steps.push({ t: 'answer' });
-    return { v: v, from: from, to: to, base: base, lv: lv, conv: conv, steps: steps, N: ex(from) - ex(to), at: 0, msg: '', good: false };
+    if (!ready(v)) steps.push({ t: 'point' });   // first the number as it is, then move the decimal point
+    return { v: v, from: from, to: to, base: base, lv: lv, conv: conv, steps: steps, N: ex(from) - ex(to), at: 0, move: 0, msg: '', good: false };
   }
+  function ready(v) { return parseFloat(v) >= 1 && parseFloat(v) < 10; }
+  // the number with its decimal point moved m places (right = +). The digits never change.
+  function shift(v, m) {
+    var a = String(v).split('.'), d = a[0] + (a[1] || ''), i = a[0].length + m;
+    while (i < 1) { d = '0' + d; i++; }
+    while (d.length < i) d += '0';
+    return [d.slice(0, i).replace(/^0+(?=\d)/, ''), d.slice(i).replace(/0+$/, '')];
+  }
+  function places(m) { m = Math.abs(m); return m + (m === 1 ? ' place' : ' places'); }
+  function moved(p) { return p.move ? 'The point moved ' + places(p.move) + ' to the ' + (p.move > 0 ? 'right' : 'left') + '.' : 'The point has not moved yet.'; }
+  function pointed(p) { var n = shift(p.v, p.move); return n[0] + '<i>.</i>' + n[1]; }
   // the answer in exponential form: first number 1 or more and less than 10
   function answer(p) {
     var a = parseFloat(p.v).toExponential().split('e');
@@ -58,6 +70,7 @@
         h += cell(top + (got && k === n - 1 ? ' <span>' + show(p.to) + '</span>' : ''));
       });
       h += '</div>';
+      if (!ready(p.v) && past(p, 'answer')) h += '<p class="ot-raw">= ' + p.v + ' × ' + pw(p.N) + ' ' + show(p.to) + '</p>';
       if (p.at >= p.steps.length) h += '<p class="ot-ans">= <b>' + answer(p) + '</b></p>';
     }
     return h;
@@ -74,9 +87,14 @@
     if (s.t === 'chart') return ['Find the 1' + of, 'On the conversion chart, find the ' + ONE + ' next to <b>' + show(c.n) + '</b>. Tap that row.', '<button type="button" class="ot-main" data-chart>📋 Open the conversion chart</button>'];
     if (s.t === 'cancel') return ['Cancel' + of, 'On the track, tap the unit to cross out.', ''];
     if (s.t === 'flip') return ['Move up' + of, pw(c.x) + ' moves from the bottom track to the top track. What is it now?', chips([c.x, -c.x].sort(function (a, b) { return a - b; }), 'flip')];
-    return ['Write the answer', (p.lv === 2 ? 'Add the two powers. Then write' : 'Write') + ' it in exponential form, with its unit.' + (parseFloat(p.v) >= 1 && parseFloat(p.v) < 10 ? '' : ' The first number is 1 or more, and less than 10.'),
+    var sign = '<span class="ot-pow"><button type="button" data-sign aria-label="Change the sign of the power">+/−</button><input id="ot-pow" type="text" inputmode="numeric" autocomplete="off" maxlength="3" aria-label="The power of ten"></span>';
+    if (s.t === 'point') return ['Move the decimal point', 'Stop when the first number is 1 or more, and less than 10. Then type the new power.',
+      '<form class="ot-form ot-point" novalidate><span class="ot-mover"><button type="button" data-move="-1" aria-label="Move the point 1 place left">◀</button><output id="ot-moved" aria-live="polite">' + pointed(p) + '</output><button type="button" data-move="1" aria-label="Move the point 1 place right">▶</button></span>' +
+      '<span class="ot-rest"><span>× 10</span>' + sign + '<span>' + show(p.to) + '</span></span><button type="submit" class="ot-main">Check</button></form><p class="ot-far">' + moved(p) + '</p>'];
+    return [ready(p.v) ? 'Write the answer' : p.lv === 2 ? 'Add the two powers' : 'Write the number and its power',
+      ready(p.v) ? (p.lv === 2 ? 'Add the two powers. Then write' : 'Write') + ' it in exponential form, with its unit.' : 'Copy the number exactly as it is on the track: <b>' + p.v + '</b>. ' + (p.lv === 2 ? 'Add the two powers.' : 'Write its power.') + ' Choose the unit.',
       '<form class="ot-form" novalidate><input id="ot-num" type="text" inputmode="decimal" autocomplete="off" maxlength="8" aria-label="The number"><span>× 10</span>' +
-      '<span class="ot-pow"><button type="button" data-sign aria-label="Change the sign of the power">+/−</button><input id="ot-pow" type="text" inputmode="numeric" autocomplete="off" maxlength="3" aria-label="The power of ten"></span>' +
+      sign +
       '<select id="ot-unit" aria-label="The unit"><option value="">unit</option>' + UNITS.map(function (u) { return '<option value="' + u + '">' + show(u) + '</option>'; }).join('') + '</select>' +
       '<button type="submit" class="ot-main">Check</button></form>'];
   }
@@ -118,7 +136,7 @@
   function draw(focus) {
     var done = P.at >= P.steps.length, h;
     h = head('Level ' + P.lv + ' · ' + (P.lv === 1 ? '1 step' : '2 steps') + ' · Your ' + O.thing, P.v + ' ' + show(P.from) + ' → ' + show(P.to)) +
-      '<div class="ot-paper">' + track(P) + '</div><p class="ot-msg ' + (P.good ? 'good' : 'miss') + '" role="status">' + P.msg + '</p>';
+      '<div class="ot-paper' + (!done && /answer|point/.test(P.steps[P.at].t) ? ' ot-last' : '') + '">' + track(P) + '</div><p class="ot-msg ' + (P.good ? 'good' : 'miss') + '" role="status">' + P.msg + '</p>';
     if (done) {
       var nx = O.next();
       h += '<div class="ot-nav"><button type="button"' + (nx ? '' : ' class="ot-main"') + ' data-close>Back to the page</button>' + (nx ? '<button type="button" class="ot-main" data-next>Next: ' + show(P.from) + ' → ' + show(nx) + '</button>' : '') + '</div>';
@@ -160,6 +178,12 @@
     if ('chart' in d) return chart(c, b);
     if ('cancel' in d) return right(show(c.d) + ' cancels ' + show(c.d) + '.');
     if (d.flip) return +d.flip === -c.x ? right(pw(c.x) + ' crossed the line. It is now ' + pw(-c.x) + '.') : miss('It crossed the line, so its sign changes.');
+    if (d.move) {
+      if (Math.abs(P.move + +d.move) > 6) return;
+      P.move += +d.move;
+      box.querySelector('#ot-moved').innerHTML = pointed(P); box.querySelector('.ot-far').textContent = moved(P);
+      return;
+    }
     if ('sign' in d) {   // phone number pads have no minus key
       var i = box.querySelector('#ot-pow'), t = i.value.trim();
       i.value = /^[-−]/.test(t) ? t.slice(1) : '−' + t.replace(/^\+/, ''); i.focus();
@@ -178,7 +202,17 @@
       }
     });
   }
+  function checkPoint() {
+    var n = parseFloat(shift(P.v, P.move).join('.')), e = box.querySelector('#ot-pow').value.trim().replace('−', '-'), m = P.move, want = P.N - m;
+    if (n < 1) return miss('The first number is less than 1. Move the point to the right.');
+    if (n >= 10) return miss('The first number is 10 or more. Move the point to the left.');
+    if (!e) return miss('The first number is right. Now type the new power.');
+    if (!/^[+-]?\d+$/.test(e)) return miss('The power is a whole number. Tap +/− for a minus sign.');
+    if (+e !== want) return miss(+e === -want ? 'Check the sign of the power.' : 'You moved the point ' + places(m) + ' to the ' + (m > 0 ? 'right. The number got bigger, so the power goes down by ' : 'left. The number got smaller, so the power goes up by ') + Math.abs(m) + '.');
+    right('Right. Your answer is on your page.');
+  }
   function check() {
+    if (P.steps[P.at].t === 'point') return checkPoint();
     var q = function (i) { return box.querySelector(i).value.trim().replace('−', '-'); }, a = q('#ot-num'), e = q('#ot-pow'), u = q('#ot-unit');
     if (!a || !e || !u) return miss('Fill in the number, the power and the unit.');
     if (!/^(\d+\.?\d*|\.\d+)$/.test(a) || !(+a > 0)) return miss('Type the number only, such as 6.3.');
@@ -187,7 +221,11 @@
     var same = function (x, y) { return Math.abs(x - y) <= Math.abs(y) * 1e-9; }, v = parseFloat(P.v), off = Math.round(Math.log10(a / v));
     if (!same(+a, v * Math.pow(10, off))) return miss('Check the number. Its digits are the same as in your measurement, ' + P.v + '.');
     if (+e + off !== P.N) return miss(+e === off - P.N ? 'Check the sign of the power.' : 'Check the power. ' + (P.lv === 2 ? 'Add the two powers on your new track.' : 'Look at your new track.'));
-    if (+a < 1 || +a >= 10) return miss('In exponential form, the first number is 1 or more, and less than 10. Move the decimal point. Then change the power to match.');
+    if (!ready(P.v)) {
+      if (same(+a, v)) return right('Right. Now put it in exponential form.');
+      if (!ready(a)) return miss('Do not move the decimal point yet. Copy the number as it is: ' + P.v + '.');
+      P.at++;   // already in exponential form: both steps are done
+    } else if (!ready(a)) return miss('Do not move the decimal point. ' + P.v + ' is already 1 or more, and less than 10.');
     right('Right. Your answer is on your page.');
   }
   function open(o) {
@@ -209,7 +247,8 @@
       '<b>Find the 1</b> on the conversion chart. Write its power of ten on the bottom track.'];
     if (two) list.push('<b>Do steps 1 to 3 again:</b> from the base unit to the unit you want.');
     list.push('<b>Cancel</b> the matching units.', '<b>Move up:</b> each power goes to the top track. Its sign changes.',
-      (two ? '<b>Add the two powers.</b> ' : '') + 'Write the answer in exponential form, with its unit.');
+      (two ? '<b>Add the two powers.</b> ' : '') + 'Write the answer with its unit.',
+      '<b>Move the decimal point</b> if the first number is not 1 or more, and less than 10. Then change the power.');
     box.innerHTML = head('Check your answers', 'Train track steps') +
       '<div class="ot-chips ot-levels" role="group" aria-label="Choose a level"><button type="button" data-level="1" aria-pressed="' + !two + '">Level 1 · 1 step</button><button type="button" data-level="2" aria-pressed="' + two + '">Level 2 · 2 steps</button></div>' +
       '<ol class="ot-steps">' + list.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol>' +
