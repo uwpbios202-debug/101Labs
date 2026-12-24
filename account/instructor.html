@@ -249,7 +249,7 @@ details > summary { display: flex; align-items: center; min-height: 44px; font-w
     return '<ul class="work">' + keys.map(function (k) { return '<li><b>' + esc(Array.isArray(v) ? +k + 1 : k) + ':</b> ' + tree(v[k], depth + 1) + '</li>'; }).join('') + '</ul>';
   }
   function work(w) {
-    var list = (w || []).filter(function (x) { return x.value !== null; });   // null = the student cleared that page
+    var list = (w || []).filter(function (x) { return x.value !== null && !/studyplan/i.test(x.name); });   // null = the student cleared that page. The study plan is the student's own: never shown, and the database does not send it
     if (!list.length) return '<p>No saved lab work yet.</p>';
     return list.map(function (x) {
       return '<details><summary>' + esc(x.name) + ' · ' + esc(new Date(x.updated_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })) + '</summary><div class="work">' + tree(x.value, 0) + '</div></details>';
