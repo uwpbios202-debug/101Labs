@@ -2,6 +2,7 @@
  * Right from memory = not asked again that day; right on two different days = finished. Missed = the answer and the reason show, it comes back a few questions later, and the next round starts with it.
  * Recall({ key, title, note, by: 'five' or 'topic' (one whole topic at a time), topics: [{ name, link, story, qs }], start, more })
  * Question: { id, text, why, type }  mc: options, correct (number) · mc-multi: correct [..] · matching: pairs [{prompt, target}], options · tf-justify: boolCorrect, justifyOptions, justifyCorrect
+ *   taps: parts [{q, o: choices, a: [right ones], many, yes: line kept on the screen}] (the Lab 3 questions)
  *   numeric: correct, tolerance, unit, paper (level of the train tracks on paper), formula (then it has three steps), divides (the steps have a fraction) · text, cloze: correct, variations, preText, postText
  * Saved under _p {id: {n: 0 missed, 1 right on one day, 2 right on two days; d: day of the last right answer; m: misses; t: day a missed one came back (by topic)}} and _run (the round that is open).
  * Any other name in the record is an answer from the earlier page: read for credit and for "My earlier answers", never changed. */
@@ -37,6 +38,7 @@ function alike(t, q) { t = norm(t); return !!t && [q.correct].concat(q.variation
 function num(q, t) { var v = readNumber(t); return Math.abs(v - q.correct) <= (q.tolerance || Math.abs(q.correct) * 0.001); }
 // ---- a question that is tapped, as steps: { q, o: choices, a: right ones } ----
 function taps(q) {
+  if (q.type === 'taps') return q.parts;
   if (q.type === 'mc') return [{ o: q.options, a: [q.correct] }];
   if (q.type === 'mc-multi') return [{ o: q.options, a: q.correct, many: 1 }];
   if (q.type === 'matching') return q.pairs.map(function (p) { return { q: p.prompt, o: q.options, a: [q.options.indexOf(p.target)] }; });
@@ -44,6 +46,7 @@ function taps(q) {
   return null;
 }
 function answer(q) {
+  if (q.type === 'taps') return q.parts.map(function (p) { return p.yes; }).join('<br>');
   if (q.type === 'matching') return q.pairs.map(function (p) { return '<b>' + p.prompt + ':</b> ' + p.target; }).join('<br>');
   if (q.type === 'tf-justify') return '<b>' + (q.boolCorrect ? 'Yes' : 'No') + '.</b> ' + q.justifyOptions[q.justifyCorrect];
   if (q.type === 'mc' || q.type === 'mc-multi') return '<b>' + [].concat(q.correct).map(function (i) { return q.options[i]; }).join(', ') + '</b>';
@@ -118,8 +121,8 @@ function ask() {
 }
 function tap() {
   var p = taps(now.q)[now.step], box = el('taps'), got = [], d = document.createElement('div');
-  if (now.step) { var was = taps(now.q)[now.step - 1]; box.lastChild.className = 'past'; box.lastChild.innerHTML = '✓ ' + (was.q ? was.q + ': ' : '') + '<b>' + was.o[was.a[0]] + '</b>'; }
-  d.innerHTML = (p.q ? '<p class="count">' + p.q + '</p>' : '') + (p.many ? '<p class="count" id="cnt">0 of ' + p.a.length + '</p>' : '') + '<div class="opts">' + mix(p.o.map(function (o, i) { return i; })).map(function (i) { return '<button type="button" data-o="' + i + '">' + p.o[i] + '</button>'; }).join('') + '</div>';
+  if (now.step) { var was = taps(now.q)[now.step - 1]; box.lastChild.className = 'past'; box.lastChild.innerHTML = '✓ ' + (was.yes || (was.q ? was.q + ': ' : '') + '<b>' + was.o[was.a[0]] + '</b>'); }
+  d.innerHTML = (p.q ? '<p class="count">' + p.q + '</p>' : '') + (p.many ? '<p class="count" id="cnt">0 of ' + p.a.length + '</p>' : '') + '<div class="opts">' + mix(p.o.map(function (o, i) { return i; })).map(function (i) { return '<button type="button" data-o="' + i + '"' + (/^<svg/.test(p.o[i]) ? ' class="pic"' : '') + '>' + p.o[i] + '</button>'; }).join('') + '</div>';
   box.appendChild(d);
   d.querySelectorAll('[data-o]').forEach(function (b) { b.onclick = function () {
     var i = +b.dataset.o; if (now.over) return;
@@ -157,7 +160,7 @@ function result(yes) {
   } else if (!BY5) r.t = day();
   run.at++; save([q]);
   app.querySelectorAll('#body button, #body input, #body textarea').forEach(function (b) { b.disabled = true; });
-  s.innerHTML = '<div class="msg ' + (yes ? 'ok' : 'bad') + '">' + (yes ? '<b>Yes.</b> ' + (item.back ? 'You have it now. It comes back next time, to make sure it stays.' : 'You know it.') : 'The answer:<br>' + answer(q)) + (q.why ? '<p>' + q.why + '</p>' : '') + (q.formula ? '<p>' + (yes ? 'Compare your formula with: ' : '') + '<b>' + q.formula + '</b></p>' : '') + (yes ? '' : '<p>' + (spot > -1 ? 'It comes back in a few questions.' : 'It comes back next time.') + '</p>') + '</div>';
+  s.innerHTML = '<div class="msg ' + (yes ? 'ok' : 'bad') + '">' + (yes ? '<b>Yes.</b> ' + (item.back ? 'You have it now. It comes back next time, to make sure it stays.' : 'You know it.') : 'The answer:<br>' + answer(q)) + (q.why && (yes || q.why !== answer(q)) ? '<p>' + q.why + '</p>' : '') + (q.formula ? '<p>' + (yes ? 'Compare your formula with: ' : '') + '<b>' + q.formula + '</b></p>' : '') + (yes ? '' : '<p>' + (spot > -1 ? 'It comes back in a few questions.' : 'It comes back next time.') + '</p>') + '</div>';
   el('under').innerHTML = (!yes && T[q.t].link ? '<a class="btn" target="_blank" rel="noopener" href="' + T[q.t].link + '">See it in the lab</a>' : '') + '<button type="button" class="go" id="nx">' + (run.at < run.l.length ? 'Next' : 'Finish') + '</button>';
   el('nx').onclick = ask; el('nx').focus({ preventScroll: true }); see(el('nx'));
 }

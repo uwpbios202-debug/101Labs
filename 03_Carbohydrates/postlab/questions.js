@@ -180,6 +180,8 @@ var SETS = [
    pick('Inside the ring of vascular bundles is the…', ['pith', 'cortex'], 0, 'It is the center of the stem.', 'Inside the ring: <b>pith</b>'),
    pick('Outside the ring is the…', ['pith', 'cortex'], 1, 'It is between the ring and the epidermis.', 'Outside the ring: <b>cortex</b>')] }] }
 ];
+window.LAB3_SETS = SETS;
+if (window.LAB3_SETS_ONLY) return;      // the Study page (study-sets.js) takes the questions from here and runs none of this page
 var ALL = []; SETS.forEach(function (s, i) { s.qs.forEach(function (q) { q.set = i; ALL.push(q); }); });
 function by(id) { return ALL.filter(function (q) { return q.id === id; })[0]; }
 function st(q) { return S.q[q.id] || (S.q[q.id] = { p: 0 }); }

@@ -26,7 +26,7 @@ Written 12/24/2026. Each part is built, tested at phone and computer size, publi
 - [x] Sugar pages: same background and white cards as the other stations, and "Next: Fructose →". The builders do not change.
 
 ## Part 4. Post-Lab
-- [ ] Add a Study step at the end: one big button that skips what they know, like Lab 1. It reuses the Lab 3 Questions.
+- [x] Add a Study step at the end: one big button that skips what they know, like Lab 1. It reuses the Lab 3 Questions.
 
 ## Part 5. Final check
 - [ ] Walk all of Lab 3 on phone and computer, signed out and with saved work. Then update the site map and `HANDOFF.md`.
