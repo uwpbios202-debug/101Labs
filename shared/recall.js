@@ -63,6 +63,7 @@ function wasRight(q) {
 }
 function said(q) {
   var v = old(q), o = q.options, a = '';
+  if (q.type === 'mc-multi' && !Array.isArray(v)) v = undefined;   // damaged record: skip it, never stop the page
   if (v !== undefined && v !== null && v !== '') a = q.type === 'mc' ? o[v] : q.type === 'mc-multi' ? v.map(function (i) { return o[i]; }).join(', ') : q.type === 'matching' ? q.pairs.map(function (p, i) { return v[i] ? p.prompt + ': ' + v[i] : ''; }).filter(Boolean).join('; ')
     : q.type === 'tf-justify' ? [v.tf === 'true' ? 'Yes' : v.tf === 'false' ? 'No' : '', q.justifyOptions[v.just]].filter(Boolean).join('. ') : v;
   return [S[q.id + '_f'], S[q.id + '_n'], a].filter(Boolean).join(' → ');
