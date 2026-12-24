@@ -7,7 +7,7 @@
 'use strict';
 var DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], ORDER = [1, 2, 3, 4, 5, 6, 0], MON = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
 var EX1 = 'My BIOS 101 lab is Thursday 2 to 4:50. I have Chem 102 Monday and Wednesday 11 to 11:50. Psych 101 is online. I work Friday and Saturday 4 to 9.', EX2 = 'I work Friday 5 to 9 now. Drop Soc 101. My chem exam is February 19.';
-var Rec = window.SpeechRecognition || window.webkitSpeechRecognition, P = window.SpeakParse, courses = null, box, o, words = '', live = '', on = false, rec = null, quiet = 0, fixes = {}, gone = {}, seen = null, askFor = '', nid = 0, note = '';
+var Rec = window.SpeechRecognition || window.webkitSpeechRecognition, P = window.SpeakParse, courses = null, box, o, words = '', live = '', on = false, rec = null, quiet = 0, open_ = false, heard = false, meterOn = null, waiting = 0, fixes = {}, gone = {}, seen = null, askFor = '', nid = 0, note = '';
 fetch('courses.json?v=2').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { courses = j; if (box && seen) paint(); }).catch(function () { /* it works without the list */ });
 
 function el(id) { return document.getElementById(id); }
@@ -96,29 +96,48 @@ function answer(name) { askFor = name; words = words.trim() + '\n' + name + ': '
 
 // ---- the microphone ----
 function show() { var w = el('words'); if (!w) return; w.value = words + live; w.scrollTop = w.scrollHeight; paint(); }
-function mic() { var b = el('mic'); if (!b) return; b.setAttribute('aria-pressed', on); b.querySelector('b').textContent = on ? 'Listening. Tap to stop' : words.trim() ? 'Tap and say more' : 'Tap and talk'; el('sErr').textContent = note; }
+function mic() {
+  var b = el('mic'); if (!b) return; b.setAttribute('aria-pressed', on); b.className = on && !open_ ? 'wait' : '';
+  b.querySelector('b').textContent = !on ? (words.trim() ? 'Tap and say more' : 'Tap and talk') : open_ ? 'Listening. Tap to stop' : 'Turning on the microphone…'; el('sErr').textContent = note;
+  el('hear').hidden = !on; el('hearT').textContent = !open_ ? 'If your browser asks, choose Allow.' : heard ? 'I hear you.' : 'Talk now.';
+}
+// the bar that moves with the voice. Computers only: on a phone two listeners at once get in each other's way
+function meter() {
+  if (meterOn || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) || !navigator.mediaDevices || !window.AudioContext) return; var me = meterOn = {};
+  navigator.mediaDevices.getUserMedia({ audio: true }).then(function (st) {
+    if (meterOn !== me) { st.getTracks().forEach(function (t) { t.stop(); }); return; }
+    var ac = new AudioContext(), an = ac.createAnalyser(), d = new Uint8Array(an.fftSize = 512); ac.createMediaStreamSource(st).connect(an); if (ac.state !== 'running') ac.resume(); me.st = st; me.ac = ac; me.name = (st.getAudioTracks()[0] || {}).label || ''; el('level').hidden = false;
+    me.t = setInterval(function () { an.getByteTimeDomainData(d); var m = 0; for (var i = 0; i < d.length; i++) m = Math.max(m, Math.abs(d[i] - 128)); me.top = Math.max(me.top || 0, m); if (el('level')) el('level').firstChild.style.width = Math.min(100, m * 1.6) + '%'; }, 80);
+  }).catch(function () { /* the words still work without the bar */ });
+}
+function meterOff() { var m = meterOn; meterOn = null; if (m && m.t) { clearInterval(m.t); m.st.getTracks().forEach(function (t) { t.stop(); }); m.ac.close(); } if (el('level')) el('level').hidden = true; }
+function silence() {   // on for 8 seconds and no word yet: say why
+  if (!on || heard) return; var n = meterOn && meterOn.name ? ' (' + meterOn.name + ')' : '', none = meterOn && meterOn.t && meterOn.ac.state === 'running' && !(meterOn.top > 3);
+  note = none ? 'Your microphone' + n + ' is silent. Is it muted, or is another microphone the right one?' : 'No words yet. Talk a little louder, or closer to the microphone' + n + '.'; mic();
+}
 function keepLive() { if (live.trim()) words = words + live.trim() + ' '; live = ''; }
 function listen() {
-  var android = /Android/i.test(navigator.userAgent), base = 0; rec = new Rec(); var me = rec; rec.lang = 'en-US'; rec.interimResults = true; rec.continuous = !android;   // Chrome on Android repeats itself when it listens on and on: there, one sentence at a time
+  var android = /Android/i.test(navigator.userAgent), base = 0, got = false; rec = new Rec(); var me = rec; rec.lang = 'en-US'; rec.interimResults = true; rec.maxAlternatives = 5; rec.continuous = !android;   // Chrome on Android repeats itself when it listens on and on: there, one sentence at a time
+  rec.onaudiostart = function () { if (me !== rec) return; if (!open_) { open_ = true; clearTimeout(waiting); waiting = setTimeout(silence, 8000); meter(); mic(); } };
   rec.onresult = function (e) {
-    if (me !== rec) return; quiet = 0; var fin = '', now = ''; for (var i = base; i < e.results.length; i++) { var t = e.results[i][0].transcript; if (e.results[i].isFinal) { fin += t.trim() + ' '; if (i === base) base++; } else now += t; }
+    if (me !== rec) return; quiet = 0; got = true; if (!heard || !open_) { heard = open_ = true; note = ''; mic(); } var fin = '', now = ''; for (var i = base; i < e.results.length; i++) { var t = e.results[i][0].transcript; if (e.results[i].isFinal) { fin += P.pick(Array.prototype.map.call(e.results[i], function (a) { return a.transcript; }), { sem: o.sem, courses: courses }).trim() + ' '; if (i === base) base++; } else now += t; }
     if (fin) words = words.replace(/\S$/, '$& ') + fin; live = now; show();
   };
   rec.onerror = function (e) {
-    if (me !== rec) return; if (e.error === 'no-speech') { quiet++; return; } if (e.error === 'aborted') return;
-    note = /not-allowed|service-not-allowed/.test(e.error) ? 'The microphone is off for this page. Allow it in your browser, or type below.' : e.error === 'audio-capture' ? 'No microphone found. Type below.' : 'The voice service does not answer. Try again, or type below.'; stop();
+    if (me !== rec) return; if (e.error === 'no-speech' || e.error === 'aborted') return;
+    note = /not-allowed|service-not-allowed/.test(e.error) ? 'The microphone is blocked for this page. Click the icon left of the web address, allow the microphone, then tap again. Or type below.' : e.error === 'audio-capture' ? 'No microphone found. Type below.' : 'The voice service of your browser does not answer (' + e.error + '). Try again, or type below.'; stop();
   };
-  rec.onend = function () { if (me !== rec) return; keepLive(); if (on && quiet < 3) { try { listen(); show(); return; } catch (x) { /* stop below */ } } stop(); };
+  rec.onend = function () { if (me !== rec) return; keepLive(); if (!got) quiet++; if (on && quiet < 3) { try { listen(); show(); return; } catch (x) { /* stop below */ } } if (on && !note) note = heard ? 'I stopped listening, because it was quiet. Tap to say more.' : 'I stopped, because I heard no words. Tap to try again, or type below.'; stop(); };
   rec.start();
 }
-function start() { if (on) return; note = ''; quiet = 0; on = true; try { listen(); } catch (e) { on = false; note = 'The microphone did not start. Try again, or type below.'; } mic(); paint(); }
-function stop() { var r = rec, was = on; on = false; rec = null; askFor = ''; if (r) { try { r.stop(); } catch (e) { /* it was over */ } } keepLive(); mic(); if (was && el('words')) show(); }
+function start() { if (on) return; note = ''; quiet = 0; open_ = heard = false; on = true; try { listen(); } catch (e) { on = false; note = 'The microphone did not start. Try again, or type below.'; } mic(); paint(); }
+function stop() { var r = rec, was = on; on = open_ = false; rec = null; askFor = ''; clearTimeout(waiting); meterOff(); if (r) { try { r.stop(); } catch (e) { /* it was over */ } } keepLive(); mic(); if (was && el('words')) show(); }
 
 function open(b, x) {
   if (box && o && o.plan === x.plan && el('words')) { return; }
   stop(); box = b; o = x; words = live = note = askFor = ''; fixes = {}; gone = {};
   var cues = o.first ? [['lab', 'Your BIOS 101 lab'], ['cls', 'Your classes'], ['work', 'Work'], ['more', 'Sports, clubs, church, family'], ['day', 'When you wake up and sleep'], ['exam', 'Exam dates you know']] : [['cls', 'A class that changed'], ['work', 'New work hours'], ['more', 'Something new in your week'], ['exam', 'An exam date']];
-  box.innerHTML = '<section class="card ask talk"><div class="top"><h2 id="qh" tabindex="-1">' + (o.first ? 'Say your week' : 'Say what is new') + '</h2></div><div class="tk"><div class="tl">' + (Rec ? '<button type="button" id="mic" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4Zm7-4a7 7 0 0 1-6 6.9V21h-2v-3.1A7 7 0 0 1 5 11h2a5 5 0 0 0 10 0Z"/></svg><b>Tap and talk</b></button>' : '<p><b>This browser cannot listen.</b> Type below, or tap the microphone on your phone keyboard. In Chrome, Edge or Safari you can talk.</p>') + '<p class="err" id="sErr" role="alert"></p><p>Talk the way you talk. Any order.</p><ul class="cues">' + cues.map(function (c) { return '<li data-cue="' + c[0] + '">' + c[1] + '</li>'; }).join('') + '</ul><label class="f wide">Your words. You can type here too.<textarea id="words" rows="4" spellcheck="false"></textarea></label>' + (Rec ? '<p class="priv">Your browser turns your voice into words. In Chrome, Google does that. This site keeps only the schedule, never your voice.</p>' : '') + '</div><div id="out"></div></div><div class="row"><button type="button" class="b go big" id="sGo">' + (o.first ? 'Build my semester' : 'Put it in my plan') + '</button><button type="button" class="b" id="sHand">Fill it in by hand</button><button type="button" class="b" id="sBack">' + (o.first ? 'Back to the example' : 'Cancel') + '</button></div></section>';
+  box.innerHTML = '<section class="card ask talk"><div class="top"><h2 id="qh" tabindex="-1">' + (o.first ? 'Say your week' : 'Say what is new') + '</h2></div><div class="tk"><div class="tl">' + (Rec ? '<button type="button" id="mic" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4Zm7-4a7 7 0 0 1-6 6.9V21h-2v-3.1A7 7 0 0 1 5 11h2a5 5 0 0 0 10 0Z"/></svg><b>Tap and talk</b></button><div id="hear" hidden><b id="hearT" role="status"></b><span id="level" aria-hidden="true" hidden><i></i></span></div>' : '<p><b>This browser cannot listen.</b> Type below, or tap the microphone on your phone keyboard. In Chrome, Edge or Safari you can talk.</p>') + '<p class="err" id="sErr" role="alert"></p><p>Talk the way you talk. Any order.</p><ul class="cues">' + cues.map(function (c) { return '<li data-cue="' + c[0] + '">' + c[1] + '</li>'; }).join('') + '</ul><label class="f wide">Your words. You can type here too.<textarea id="words" rows="4" spellcheck="false"></textarea></label>' + (Rec ? '<p class="priv">Your browser turns your voice into words. In Chrome, Google does that. This site keeps only the schedule, never your voice.</p>' : '') + '</div><div id="out"></div></div><div class="row"><button type="button" class="b go big" id="sGo">' + (o.first ? 'Build my semester' : 'Put it in my plan') + '</button><button type="button" class="b" id="sHand">Fill it in by hand</button><button type="button" class="b" id="sBack">' + (o.first ? 'Back to the example' : 'Cancel') + '</button></div></section>';
   if (Rec) el('mic').onclick = function () { if (on) stop(); else start(); };
   el('words').oninput = function () { if (on) stop(); words = el('words').value; live = ''; paint(); mic(); };
   function leave(f) { stop(); box = null; f(); } el('sHand').onclick = function () { leave(o.hand); }; el('sBack').onclick = function () { leave(o.back); };
@@ -126,7 +145,7 @@ function open(b, x) {
     stop(); var q = question(seen); if (q) { paint(); var a = el('out').querySelector('.askone'); a.scrollIntoView({ block: 'center' }); a.querySelector('button').focus({ preventScroll: true }); return; }
     var p = result(ready(seen)); leave(function () { o.done(p); });
   };
-  paint(); mic();
+  paint(); mic(); if (o.listen && Rec) start();   // the button that opened this page was the tap: talk right away
 }
 document.addEventListener('visibilitychange', function () { if (document.hidden && on) stop(); });
 window.Speak = { open: open, seen: function () { return seen; } };

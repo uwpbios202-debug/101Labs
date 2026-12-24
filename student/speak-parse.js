@@ -45,6 +45,7 @@ function clean(text) {
     .replace(new RegExp('\\b(at|from|to|until|till|by|around|between|and) (' + hours + ')(?= (?:to|until|till|and|am|pm|on|every|in the|at night)\\b| *[.,;]| $| ' + DAY + ')', 'g'), function (m, p, h) { return p + ' ' + NUM[h]; })
     .replace(new RegExp('\\b(' + hours + ')(?= (?:am|pm|to|until|till)\\b)', 'g'), function (m, h) { return NUM[h]; })
     .replace(new RegExp('\\b(\\d{1,2}(?::\\d\\d)?(?: [ap]m)? (?:to|until|till)) (' + hours + ')\\b', 'g'), function (m, p, h) { return p + ' ' + NUM[h]; })
+    .replace(/\b(?:highest|bias|biased|buyers|buyer's|by us|bayou's?|biles|pious|bio's|bayous|violence|vios|bios's|bi os) (?=\d{3}\b|labs?\b)/g, 'bios ').replace(/\b(\d{3}) (?:lab's|labs|lives|laps?|lapse|love|loves|live) (?=in |on |is |at |from |mon|tue|wed|thu|fri|sat|sun)/g, '$1 lab ')   // what the speech service writes for "BIOS 101 lab"
     .replace(/\bhalf past (\d+)/g, '$1:30').replace(/\bquarter (?:past|after) (\d+)/g, '$1:15').replace(/\bquarter (?:to|till|of) (\d+)/g, function (m, h) { return (h - 1 || 12) + ':45'; })
     .replace(/\b([a-z]{2,5})-?(\d{3})\b/g, '$1 $2').replace(/\bwork-?out(s?)\b/g, 'workout$1').replace(/\s+/g, ' ');
 }
@@ -311,6 +312,9 @@ function parse(text, o) {
   return out;
 }
 
+function pick(list, o) {   // the speech service gives several guesses: take the one with real courses and whole times. The first one wins a tie
+  var top = -1e9, win = list[0]; list.forEach(function (t) { var r = parse(t, o), n = 0; r.items.concat(r.lab ? [r.lab] : []).forEach(function (it) { n += (it.title || it === r.lab ? 3 : 0) - (it.unknown ? 3 : 0) + (it.days.length ? 1 : 0) + (it.start ? 1 : 0); }); n += r.own.length + Object.keys(r.set).length - r.unused.length; if (n > top) { top = n; win = t; } }); return win;
+}
 function missing(it) { return it.online ? '' : !it.days.length && !it.start ? 'both' : !it.days.length ? 'days' : !it.start ? 'time' : !it.end ? 'end' : it.askNth && !(it.nth || []).length ? 'nth' : it.every > 1 && !it.from ? 'week' : ''; }
 
 function apply(plan, r, id) {   // gives a new {set, items, own, ex}; what was not said stays as it was
@@ -337,6 +341,6 @@ function apply(plan, r, id) {   // gives a new {set, items, own, ex}; what was n
   Object.keys(r.ex).forEach(function (k) { p.ex[k] = r.ex[k]; });
   return p;
 }
-var api = { parse: parse, apply: apply, missing: missing, norm: norm, on: on, often: often, both: meetBoth, dt: dt, monday: monday, iso: iso };
+var api = { parse: parse, apply: apply, pick: pick, missing: missing, norm: norm, on: on, often: often, both: meetBoth, dt: dt, monday: monday, iso: iso };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.SpeakParse = api;
 })(typeof window === 'undefined' ? this : window);
