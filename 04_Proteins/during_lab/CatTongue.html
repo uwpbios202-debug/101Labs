@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
 <link rel="stylesheet" href="/101Labs/03_Carbohydrates/during_lab/lab3-draw.css?v=3">
 <link rel="stylesheet" href="/101Labs/05_Lipids/bench5.css?v=2">
-<link rel="stylesheet" href="/101Labs/04_Proteins/bench4.css?v=7">
+<link rel="stylesheet" href="/101Labs/04_Proteins/bench4.css?v=8">
 </head>
 <body class="b5 b4 b5-in">
 <main>
@@ -25,7 +25,7 @@
 <script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
 <script src="/101Labs/04_Proteins/manual4.js?v=1"></script>
 <script src="/101Labs/01_Science_of_Biology/during_lab/sketch-pad.js?v=2"></script>
-<script src="/101Labs/04_Proteins/bench4.js?v=7"></script>
+<script src="/101Labs/04_Proteins/bench4.js?v=8"></script>
 <script>
 (function () {
 'use strict';
@@ -33,22 +33,27 @@ var I = Mastery.I, quote = Mastery.quote, M = M4;
 function card(t, qs) { return '<section class="card"><h2>' + t + '</h2>' + qs.map(function (q) { return typeof q === 'string' ? q : quote(q); }).join('') + '</section>'; }
 var LAYERS = '<section class="card photo"><h2>Cat tongue, cross section</h2><img src="../images/cat-tongue-layers.jpg" width="937" height="497" alt="Cat tongue slide in layers. Arrow A points to the purple top layer. Arrow B points to the thin brownish layer below it. Arrow C points to the thick layer at the bottom."></section>';
 var MUSCLE = '<section class="card photo"><h2>Muscle, closer</h2><img src="../images/cat-tongue-muscle.jpg" width="932" height="443" alt="Cat tongue muscle close up. A: long cells lying side by side. B: somewhat circular cells. C: a long cell with thin stripes across it."></section>';
-Bench4.init({ key: 'lab4.tongue.v1', next: 'Hemoglobin.html', look: { label: 'At the scope, I will look once more at…', ph: 'the cross-striations…' }, steps: [
+Bench4.init({ key: 'lab4.tongue.v1', next: 'Hemoglobin.html', look: { label: 'At the scope, I will look once more at…', ph: 'the cross-striations…' }, fix: function (S) {   // work from before the guess was added (12/24/2026) stays finished
+  if (S.done.a1 && !S.done.g1) S.done.g1 = 1; if (S.done.s10 && !S.done.m10 && !S.v.g1) S.done.m10 = 1;
+ },
+ steps: [
  { name: 'Warm up', intro: 'Three quick guesses. Nothing is graded. Say how sure you are first.', side: '<section class="card"><h2>What you will do</h2><ul><li>Find three tissue layers on one slide.</li><li>Make two sketches: 10X and 40X.</li><li>Match five proteins to the place where they work.</li></ul><p><b>Bring to your bench:</b> microscope, cat tongue slide (c.s.), lab manual.</p></section>', items: [
   I('c1', 'Which protein is in hair, horns and feathers?', ['keratin', 'actin', 'hemoglobin'], 0, M.keratin, 'It is also the dark top layer of the tongue.'),
   I('c2', 'Which two proteins move muscles?', ['actin and myosin', 'collagen and elastin', 'keratin and casein'], 0, M.contractile, 'You see them as stripes.'),
   I('c3', 'Most of the tongue is…', ['muscle', 'epithelium', 'connective tissue'], 0, M.thin, 'A tongue moves a lot.')] },
- { name: 'Zoom in', side: LAYERS, build: { title: 'From the whole cat to one protein', prompt: 'Tap from <mark>largest</mark> to smallest.', show: [3, 0, 4, 2, 1],
+ { name: 'Zoom in', build: { title: 'From the whole cat to one protein', prompt: 'Tap from <mark>largest</mark> to smallest.', show: [3, 0, 4, 2, 1],
    tiles: [{ id: 'cat', label: 'cat (organism)' }, { id: 'tongue', label: 'tongue (organ)' }, { id: 'muscle', label: 'muscle (tissue)' }, { id: 'cell', label: 'muscle fiber (cell)' }, { id: 'actin', label: 'actin (protein)' }],
    wrong: 'Not yet. Is something bigger still left?', done: '<ol class="stack"><li>cat (organism)</li><li>tongue (organ)</li><li>muscle (tissue)</li><li>muscle fiber (cell)</li><li>actin (protein)</li></ol>' + quote(M.organ) } },
- { name: 'Name the layers', side: LAYERS, doneMsg: 'Now find the same three layers on your own slide.', seq: [
+ { name: 'Name the layers', side: function (a) { return a.S().done.g1 ? LAYERS : ''; }, doneMsg: 'Now find the same three layers on your own slide.', seq: [
+  { id: 'g1', type: 'text', lead: 'Guess before you look', label: 'A tongue is cut from top to bottom. What do you think the top, the middle and the bottom look like?', ph: 'Top… Middle… Bottom…' },
   { id: 'a1', type: 'pick', lead: 'Arrow A', q: 'Which tissue is this?', opts: ['epithelial', 'connective', 'muscle'], a: 0, quote: M.epi10, hint: 'It covers the surface.' },
   { id: 'a2', type: 'pick', lead: 'Arrow B', q: 'Which tissue is this?', opts: ['muscle', 'epithelial', 'connective'], a: 2, quote: M.con10, hint: 'Thin and brownish, just under the top layer.' },
   { id: 'a3', type: 'pick', lead: 'Arrow C', q: 'Which tissue is this?', opts: ['connective', 'muscle', 'epithelial'], a: 1, quote: M.mus10, quote2: M.voluntary, hint: 'It forms the bulk of the tongue.' }] },
  { name: 'Look with 4X, sketch at 10X', side: LAYERS, doneMsg: 'Saved on <a href="/101Labs/04_Proteins/postlab/sheet.html">My Lab 4 Sheet</a> (lab manual p. 4-10).', seq: [
   { id: 'l1', type: 'act', lead: 'Start with 4X', quotes: [M.low, M.slow], btn: 'I saw all the layers' },
   { id: 'l2', type: 'act', lead: 'Change to 10X', quotes: [M.top10], btn: 'I see the top surface' },
-  { id: 's10', type: 'draw', lens: '10X', lead: 'Sketch the tongue at 10X', quotes: [M.epi10, M.binds], more: 'Bracket the width of each tissue.', list: [['t1', 'epithelial (keratinized stratified squamous) tissue'], ['t2', 'connective (loose) tissue'], ['t3', 'muscle (skeletal) tissue']] }] },
+  { id: 's10', type: 'draw', lens: '10X', lead: 'Sketch the tongue at 10X', quotes: [M.epi10, M.binds], more: 'Bracket the width of each tissue.', list: [['t1', 'epithelial (keratinized stratified squamous) tissue'], ['t2', 'connective (loose) tissue'], ['t3', 'muscle (skeletal) tissue']] },
+  { id: 'm10', type: 'cmp', of: 'g1', lead: 'Look back at your guess', about: 'The top, the middle and the bottom of the tongue' }] },
  { name: 'Look with 40X', side: MUSCLE, seq: [
   { id: 'm1', type: 'act', lead: 'Top layer: epithelium', quotes: [M.dead, M.live], btn: 'I see dark, then light with nuclei' },
   { id: 'm2', type: 'act', lead: 'Next: connective tissue', quotes: [M.fibro, M.matrix], btn: 'I see nuclei in a brownish background' },

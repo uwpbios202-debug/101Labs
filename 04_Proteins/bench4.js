@@ -151,12 +151,13 @@ function seqCard(st) {
 var KEY = '<p class="kit"><span><i style="background:#222"></i>carbon</span><span><i style="background:#d3222a"></i>nitrogen</span><span><i style="background:#1f6fdb"></i>oxygen</span><span><i style="background:#fff"></i>hydrogen</span></p>';
 var BALLS = /^(fold|denature|hemoglobin)$/;
 function wideItem(st) { var c = st.seq && cur(st); return !!c && (c.type === 'draw' || (c.type === 'grid' && !st.mol)); }
-function sideOn(st) { return !!(st.side || st.mol) && !(S && S.prac) && !wideItem(st); }
+function sideHtml(st) { return typeof st.side === 'function' ? st.side(api4) : st.side || ''; }   // a side that is empty for now leaves the task the whole width
+function sideOn(st) { return !!(st.mol || sideHtml(st)) && !(S && S.prac) && !wideItem(st); }
 function aside(st) {
   var h = '<div class="aside' + (st.mol ? ' has-mol' : '') + '">';
   if (st.mol) h += '<section class="card mol"><h2>' + esc(st.molTitle || '') + ' </h2><p id="molWords" class="reads" aria-live="polite" hidden></p><div id="molSlot"></div>' + (st.items ? '' : '<div class="mol-ctrl"><button type="button" id="molPrev">← Back</button><p id="molSay" aria-live="polite"></p><button type="button" id="molNext" class="go">Next →</button></div>') + (BALLS.test(st.mol) ? '<p class="tiny">' + (st.molNote || 'A simple model: one ball is one amino acid.') + '</p>' : KEY) + '</section>';
   if (st.mol && st.side) h += '</div><div class="aside under">';   // on a computer: under the task, beside the molecule, so nothing needs scrolling
-  return h + (typeof st.side === 'function' ? st.side(api4) : st.side || '') + '</div>';
+  return h + sideHtml(st) + '</div>';
 }
 function molecule(st) {
   var slot = el('molSlot'); if (!slot || !window.ProteinModel) return;
@@ -219,6 +220,11 @@ function drawOn(k, slot) {
   } else slot.appendChild(pads[k]);
 }
 // ---- the lipase clock, on every Lab 4 In-Lab page: the 10-minute bath, then a color every 5 minutes ----
+// Lipase is the first In-Lab step. While its clock runs, the bar on that page leads to the first page that is not finished (r3 = the last question of every one)
+var WAIT = [['models', 'lab4.models.v1', 'Amino Acids'], ['peptidebonds', 'lab4.dipeptide.v1', 'Dipeptide'], ['polypeptide', 'lab4.polypeptide.v1', 'Polypeptide'], ['CatTongue', 'lab4.tongue.v1', 'Cat Tongue'], ['Hemoglobin', 'lab4.hemoglobin.v1', 'Hemoglobin']];
+function waitFor() {
+  return WAIT.filter(function (w) { var x = {}; try { x = o(JSON.parse(localStorage.getItem(w[1]))); } catch (e) { /* damaged: not finished */ } return !o(o(x.ans).r3).done; })[0];
+}
 function mmss(ms) { var s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
 function clockSays() {
   var L = C.key === LIP && S ? S : null; if (!L) { try { L = o(JSON.parse(localStorage.getItem(LIP))); } catch (e) { L = {}; } }
@@ -226,9 +232,9 @@ function clockSays() {
   if (t0) {
     var min = (now - t0) / 6e4, due = -1; if (min > 180) return null;
     function blank(t) { return ['z', 'r', 'i'].some(function (k) { return !String(v['c' + t + k] === undefined ? '' : v['c' + t + k]).trim(); }); }
-    for (i = 0; i < TIMES.length; i++) if (TIMES[i] <= min && blank(TIMES[i])) { due = TIMES[i]; break; }
+    for (i = 0; i < TIMES.length; i++) if (TIMES[i] <= min) due = blank(TIMES[i]) ? TIMES[i] : -1;   // only the newest: a missed reading stays empty and the clock goes on
     if (due >= 0) return { up: 1, now: due, t: 'Record the ' + due + ' min color now.' };
-    for (i = 0; i < TIMES.length; i++) if (TIMES[i] > min) return { t: 'Lipase: ' + TIMES[i] + ' min color in ' + mmss(t0 + TIMES[i] * 6e4 - now) + '. You can do other steps while you wait.' };
+    for (i = 0; i < TIMES.length; i++) if (TIMES[i] > min) return { t: 'Lipase: ' + TIMES[i] + ' min color in ' + mmss(t0 + TIMES[i] * 6e4 - now) + '. ' + (C.key === LIP ? '' : 'You can do other steps while you wait.') };
     return null;
   }
   if (bath && now - bath < 72e5) return now < bath ? { t: 'Tubes in the baths: ' + mmss(bath - now) + ' left.' } : { up: 1, t: 'The 10 minutes are up. Pour the enzyme.' };
@@ -239,6 +245,8 @@ function clock() {
   var c = clockSays(); b.hidden = !c; if (!c) return;
   b.className = c.up ? 'up' : ''; if (el('hourMsg').textContent !== c.t) el('hourMsg').textContent = c.t;
   el('hourGo').hidden = !c.up || C.key === LIP;
+  var a = el('hourWait'), w = C.key === LIP && !c.up && waitFor(); a.hidden = !w;
+  if (w) { a.href = ROOT + 'during_lab/' + w[0] + '.html'; a.textContent = 'While you wait: ' + w[2]; }
   document.querySelectorAll('[data-min]').forEach(function (r) { r.classList.toggle('due', +r.getAttribute('data-min') === c.now); });
 }
 function menu() {
@@ -346,7 +354,7 @@ function review() {
 var api4 = { val: function (id) { return val(id); }, num: num, S: function () { return S; }, esc: esc, quote: quote };
 function init(cfg) {
   C = cfg;
-  document.querySelector('.prog').insertAdjacentHTML('afterend', '<div id="hour" role="status" hidden><span id="hourMsg"></span> <a id="hourGo" class="btn" href="' + ROOT + 'during_lab/Lipase.html" hidden>Open Lipase</a></div>');
+  document.querySelector('.prog').insertAdjacentHTML('afterend', '<div id="hour" role="status" hidden><span id="hourMsg"></span> <a id="hourGo" class="btn" href="' + ROOT + 'during_lab/Lipase.html" hidden>Open Lipase</a><a id="hourWait" class="btn" href="#" hidden></a></div>');
   el('stepsMenu').insertAdjacentHTML('beforebegin', '<button type="button" id="clearStep">Clear this step</button><button type="button" id="clearAll">Clear all steps</button>');
   document.querySelector('.prog').insertAdjacentHTML('afterend', '<div id="clearedBar" role="status" hidden></div>');
   cfg.steps.forEach(function (st) {

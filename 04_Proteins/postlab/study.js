@@ -10,10 +10,10 @@ var LAB = [   // name, page, the ids in order
   ['Amino acid structure', 'prelab/amino.html', 'b1 f1 f2 f3 f5 q2 q3 r3'],
   ['Protein folding', 'fold/index.html', 'g1 g2 d2 r1 r3 r2'],
   ['Enzymes', 'prelab/enzymes.html', 'q7 r2 r3'],
+  ['Lipase', 'during_lab/Lipase.html', 'q2 c2 q4 r1 r3'],
   ['Functional groups', 'during_lab/models.html', 'a5 t4 a6 r3'],
   ['Dipeptide', 'during_lab/peptidebonds.html', 'c1 c2 j3 r2 r3 q2'],
   ['Polypeptide', 'during_lab/polypeptide.html', 'c1 j3 r2 r3'],
-  ['Lipase', 'during_lab/Lipase.html', 'q2 c2 q4 r1 r3'],
   ['Cat tongue', 'during_lab/CatTongue.html', 'r1 p1 p2 p3 p4 p5 r3'],
   ['Hemoglobin', 'during_lab/Hemoglobin.html', 'r1 q1 c2 q6b r2 r3'],
   ['Name the proteins', 'postlab/postlab.html', 'n1 n2 n3 n4']

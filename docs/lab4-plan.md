@@ -16,11 +16,13 @@ Written 12/24/2026. A tick means live and tested. **When every box is ticked, de
 - [x] Copy this plan to `docs/lab4-plan.md`. The repo is public: nothing private goes in it. *Done 12/24/2026.*
 
 ## Part 1. Lipase first (Stephen said start, 12/24/2026)
-- [ ] `shared/labs.json`, Lab 4 In-Lab order: Lipase, Amino Acids, Dipeptide, Polypeptide, Cat Tongue, Hemoglobin.
-- [ ] `next` links in the generator: Enzymes to Lipase, Lipase to Amino Acids (`models.html`), Polypeptide to Cat Tongue.
-- [ ] After the 10-minute bath starts, and again after Time 0, show a button: "While you wait: Amino Acids". The clock and "Open Lipase" already show on the other In-Lab pages.
-- [ ] Put Lipase before Functional groups in `study.js` (list `LAB`). Leave `sheet.js` in manual page order.
+- [x] `shared/labs.json`, Lab 4 In-Lab order: Lipase, Amino Acids, Dipeptide, Polypeptide, Cat Tongue, Hemoglobin.
+- [x] `next` links in the generator: Enzymes to Lipase, Lipase to Amino Acids (`models.html`), Polypeptide to Cat Tongue.
+- [x] After the 10-minute bath starts, and again after Time 0, show a button: "While you wait: Amino Acids". The clock and "Open Lipase" already show on the other In-Lab pages.
+- [x] Put Lipase before Functional groups in `study.js` (list `LAB`). Leave `sheet.js` in manual page order.
+- The button is on the clock bar of the Lipase page. It leads to the first In-Lab page that is not finished yet.
 - Done when: a student can start the bath, build models, be called back for each reading, and lose nothing.
+- *Built and tested 12/24/2026.*
 
 ## Part 2. "Something looks wrong?" boxes
 - [ ] Add `help:[[what I see, what to do, quote or null]]` to `bench4.js`. Copy `helpOn` and `helpCard` from `02_Eukaryotes/during-lab/bench.js`. Keep the side card (tubes, graph, photo) on the screen too.
@@ -29,20 +31,24 @@ Written 12/24/2026. A tick means live and tested. **When every box is ticked, de
 - [ ] Stephen reads every station tip before it goes live.
 
 ## Part 3. Cat Tongue: guess, look, compare
-- [ ] Before "Name the layers", add a written guess: "What will the top, the middle and the bottom look like?" Do not show the photo yet.
-- [ ] After the 10X sketch, add the `cmp` item that shows the guess again. Check that `cmp` in `bench4.js` works with a written guess.
-- [ ] Use new ids only. Work students already finished must stay finished.
+- [x] Before "Name the layers", add a written guess: "What will the top, the middle and the bottom look like?" Do not show the photo yet.
+- [x] After the 10X sketch, add the `cmp` item that shows the guess again. Check that `cmp` in `bench4.js` works with a written guess.
+- [x] Use new ids only. Work students already finished must stay finished.
+- *Built and tested 12/24/2026.*
 
 ## Part 4. Lipase: the 100°C results
-- [ ] Table 4-1 is finished only when the 100°C column (`b`) is filled too. Add `b` to `full` on the Lipase page and to `blank` in `clockSays()`.
-- [ ] Say it on the page: "Copy the 100°C numbers from your instructor."
-- [ ] Check what an older table without 100°C numbers shows. It must ask for them and erase nothing.
+- [x] Table 4-1 is finished only when the 100°C column (`b`) is filled too. Add `b` to `full` on the Lipase page and NOT to `blank` in `clockSays()`: the instructor shares those numbers later, and the clock must not nag.
+- [x] Say it on the page: "Copy the 100°C numbers from your instructor."
+- [x] Check what an older table without 100°C numbers shows. It must ask for them and erase nothing.
+- [x] Also fixed: a missed reading no longer holds the clock at the old time.
+- *Built and tested 12/24/2026.*
 
 ## Part 5. A real front page
-- [ ] `04_Proteins/index.html`: three step cards on top (Pre-Lab, In-Lab, Post-Lab) with checkmarks and "Next", read live from `labs.json`. Copy the code from `02_Eukaryotes/index.html`, with the new key `lab4.stepsDone`.
-- [ ] Give that key a label in `shared/bios101-sync.js` and add it to the page's `data-work`, so it follows the student's account.
-- [ ] Keep all the goals below the cards, with the same ids and the same key `proteins_ch4_goals_tracker`.
-- [ ] `goal-pages.mjs` also writes this page. Make it skip Lab 4, or a rerun erases the cards.
+- [x] `04_Proteins/index.html`: three step cards on top (Pre-Lab, In-Lab, Post-Lab) with checkmarks and "Next", read live from `labs.json`. Copy the code from `02_Eukaryotes/index.html`, with the new key `lab4.stepsDone`.
+- [x] Give that key a label in `shared/bios101-sync.js` and add it to the page's `data-work`, so it follows the student's account.
+- [x] Keep all the goals below the cards, with the same ids and the same key `proteins_ch4_goals_tracker`.
+- [x] `goal-pages.mjs` also writes this page. Make it skip Lab 4, or a rerun erases the cards.
+- *Built and tested 12/24/2026.*
 
 ## Part 6. Short funny clips
 - [ ] Write one script of about 30 seconds for each of the six In-Lab pages: spoken words only, manual facts only.

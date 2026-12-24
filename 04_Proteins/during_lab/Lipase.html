@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
 <link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
 <link rel="stylesheet" href="/101Labs/05_Lipids/bench5.css?v=2">
-<link rel="stylesheet" href="/101Labs/04_Proteins/bench4.css?v=7">
+<link rel="stylesheet" href="/101Labs/04_Proteins/bench4.css?v=8">
 </head>
 <body class="b5 b4 b5-in">
 <main>
@@ -23,7 +23,7 @@
 </main>
 <script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
 <script src="/101Labs/04_Proteins/manual4.js?v=1"></script>
-<script src="/101Labs/04_Proteins/bench4.js?v=7"></script>
+<script src="/101Labs/04_Proteins/bench4.js?v=8"></script>
 <script>
 (function () {
 'use strict';
@@ -32,10 +32,11 @@ function card(t, qs) { return '<section class="card"><h2>' + t + '</h2>' + qs.ma
 var COLS = [['b', '100°C', 'instructor', '#c2410c'], ['z', '0°C', 'tube 1', '#1f6fdb'], ['r', '21°C', 'tube 2', '#0b7a43'], ['i', '21°C + inhibitor', 'tube 3', '#a21caf']], TIMES = Bench4.TIMES;
 var EXAMPLE = { b: [0, 0, 0, 0, 0, 0, 0], z: [0, 1, 2, 3, 4, 5, 6], r: [0, 3, 6, 8, 10, 11, 12], i: [0, 1, 1, 2, 3, 3, 4] }, demo = false;
 function n(S, t, k) { var v = String(S.v['c' + t + k] === undefined ? '' : S.v['c' + t + k]).trim(); return /^\d+$/.test(v) && +v <= 12 ? +v : null; }
+function own(S) { return TIMES.every(function (t) { return ['z', 'r', 'i'].every(function (k) { return n(S, t, k) !== null; }); }); }
 // blue (no acid yet) through green to yellow, the way the indicator turns
 function shade(v) { var a = [150, 190, 235], b = [190, 220, 160], c = [255, 229, 90], k = v / 6, x = k < 1 ? a : b, y = k < 1 ? b : c; k = k < 1 ? k : k - 1; return 'rgb(' + x.map(function (q, i) { return Math.round(q + (y[i] - q) * k); }).join() + ')'; }
 function table(S) {
- return '<section class="card t41"><h2>Table 4-1. How yellow is each tube?</h2><p>Type how many + signs, 0 to 12. <b>0</b> = still blue. <b>12</b> = the most yellow.</p><p class="shade">0 <i></i> 12</p><table><thead><tr><th>Time</th>' + COLS.map(function (c) { return '<th>' + c[1] + '<small>' + c[2] + '</small></th>'; }).join('') + '</tr></thead><tbody>' +
+ return '<section class="card t41"><h2>Table 4-1. How yellow is each tube?</h2><p>Type how many + signs, 0 to 12. <b>0</b> = still blue. <b>12</b> = the most yellow.</p><p>Copy the <b>100°C</b> numbers from your instructor.</p><p class="shade">0 <i></i> 12</p><table><thead><tr><th>Time</th>' + COLS.map(function (c) { return '<th>' + c[1] + '<small>' + c[2] + '</small></th>'; }).join('') + '</tr></thead><tbody>' +
   TIMES.map(function (t) { return '<tr data-min="' + t + '"><th>' + t + ' min</th>' + COLS.map(function (c) { var id = 'c' + t + c[0], v = S.v[id]; return '<td><input type="text" inputmode="numeric" maxlength="2" autocomplete="off" data-v="' + id + '" aria-label="' + c[1] + ' at ' + t + ' minutes, plus signs" value="' + (v === undefined ? '' : Mastery.esc(v).replace(/"/g, '')) + '"></td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table><p id="tmsg" role="status"></p></section>';
 }
 function graph(S) {
@@ -56,7 +57,7 @@ function graph(S) {
 var GRAPH = '<section class="card"><h2 id="gT">Your graph</h2><div class="lchart" id="graph"></div><div class="row"><button type="button" id="demo">Show example numbers</button></div><p>A steeper line means a faster reaction.</p></section>';
 function paint(S) {
  var bad = false; document.querySelectorAll('.t41 [data-v]').forEach(function (t) { var id = t.getAttribute('data-v'), m = id.match(/c(\d+)(\w)/), v = n(S, m[1], m[2]), full = t.value.trim(); t.classList.toggle('no', !!full && v === null); if (full && v === null) bad = true; t.style.background = v === null ? '' : shade(v); });
- var msg = document.getElementById('tmsg'); if (msg) msg.textContent = bad ? 'Use a whole number from 0 to 12.' : '';
+ var msg = document.getElementById('tmsg'); if (msg) msg.textContent = bad ? 'Use a whole number from 0 to 12.' : own(S) && !TIMES.every(function (t) { return n(S, t, 'b') !== null; }) ? 'Your three tubes are done. The 100°C column is still open: ask your instructor. Question 5 needs it.' : '';
  var g = document.getElementById('graph'); if (!g) return; g.innerHTML = graph(S);
  document.getElementById('gT').textContent = demo ? 'Example numbers, not your data' : 'Your graph';
  var tip = document.getElementById('tip'), b = document.getElementById('demo'); b.textContent = demo ? 'Back to my numbers' : 'Show example numbers'; b.onclick = function () { demo = !demo; paint(S); };
@@ -67,7 +68,7 @@ function paint(S) {
 }
 var RX = '<section class="card fig"><h2>What lipase does</h2><img src="hydrolysis.svg?v=1" width="360" height="640" alt="One triglyceride plus 3 water molecules, with the enzyme lipase, gives 1 glycerol and 3 fatty acids."></section>';
 var TUBES = '<section class="card"><h2>Your tubes</h2><div class="tbl"><table><tr><th>Bath</th><th>Tube</th><th>Milk</th><th>Alkaline</th><th>Orlistat</th><th>E tube</th></tr><tr><td>0°C</td><td>1</td><td>4 ml</td><td>2 ml</td><td>none</td><td>2 ml lipase</td></tr><tr><td>21°C</td><td>2</td><td>4 ml</td><td>2 ml</td><td>none</td><td>2 ml lipase</td></tr><tr><td>21°C</td><td>3</td><td>4 ml</td><td>2 ml</td><td><b>1 ml</b></td><td>2 ml lipase</td></tr></table></div><p>Your instructor runs 100°C.</p></section>';
-Bench4.init({ key: 'lab4.lipase.v1', next: 'CatTongue.html', look: { label: 'If I ran this again, what would I change?', ph: 'I would…' },
+Bench4.init({ key: 'lab4.lipase.v1', next: 'models.html', look: { label: 'If I ran this again, what would I change?', ph: 'I would…' },
  fix: function (S) {   // numbers typed on the page before 12/22/2026
   try { var d = JSON.parse(localStorage.getItem('lipaseExperimentData')); if (!d || S.old) return; var K = { b: 'temp100', z: 'temp0', r: 'temp21', i: 'temp21Inhibitor' }; if (!Object.keys(K).some(function (k) { return (d[K[k]] || []).some(function (v) { return +v > 0; }); })) return;
    Object.keys(K).forEach(function (k) { TIMES.forEach(function (t, j) { if (S.v['c' + t + k] === undefined && d[K[k]] && d[K[k]][j] !== undefined) S.v['c' + t + k] = String(d[K[k]][j]); }); }); S.old = 1; } catch (e) {}
@@ -98,7 +99,7 @@ Bench4.init({ key: 'lab4.lipase.v1', next: 'CatTongue.html', look: { label: 'If 
  { name: 'Time 0', side: TUBES, doneMsg: 'The clock is running. It shows on every Lab 4 In-Lab page, so you can work while you wait.', seq: [
   { id: 'z1', type: 'act', lead: 'Get ready', more: 'Wait for the 10 minutes. Decide who pours, who mixes and who writes.', btn: 'We are ready' },
   { id: 'z2', type: 'timer', lead: 'Pour, then start the clock', quotes: [M.pour, M.mix], btn: 'Poured. Start the clock', set: function (S) { S.t0 = Date.now(); } }] },
- { name: 'Table 4-1', custom: table, side: GRAPH, full: function (S) { return TIMES.every(function (t) { return ['z', 'r', 'i'].every(function (k) { return n(S, t, k) !== null; }); }); } },
+ { name: 'Table 4-1', custom: table, side: GRAPH, full: function (S) { return TIMES.every(function (t) { return ['b', 'z', 'r', 'i'].every(function (k) { return n(S, t, k) !== null; }); }); } },
  { name: 'Questions 1 to 4', side: GRAPH, doneMsg: 'Saved on <a href="/101Labs/04_Proteins/postlab/sheet.html">My Lab 4 Sheet</a> (lab manual p. 4-7).', seq: [
   { id: 'q1', type: 'ask', a: 1, x: 'The body is about 37°C. Of the three baths, 21°C is the closest.', lead: 'Question 1', q: 'Which of the water baths is closest to the temperature of the environment where lipase is normally located in the human body?', opts: ['100°C', '21°C', '0°C'], hints: ['What is your body temperature, in °C?'] },
   { id: 'q2', type: 'pick', lead: 'Question 2', q: 'What is the specific substrate for lipase?', opts: ['glycerol', 'Orlistat', 'lipids (triglycerides)'], a: 2, quote: M.lipase, hint: 'The substrate is what gets broken.' },
