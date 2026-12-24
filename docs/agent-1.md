@@ -1,10 +1,29 @@
 # Agent 1: the planner
 
-**Doing now:** step 1.2.
-**Exact next action:** see the end of this page.
+**Doing now:** nothing. The steps of round 1 are finished and wait for review.
+**Exact next action:** after the review, step 2.4 of `docs/study-planner-plan.md`.
 
-## Finished
-- 0.3, 12/24/2026: the dates of the semester are in `shared/semester.json`. `planner.js` reads them.
+## Finished (branch agent-1, not published)
+- 0.3 da3f451: the dates of the semester are in `shared/semester.json`.
+- 1.2 2298d5a: `student/plan-dates.js`, exams and due dates of every class.
+- 0.4 c9767be: `shared/records.js`, `docs/records.md`.
+- 1.7 61a3c7c: BIOS101 lab exams and lecture exams.
+- 2.1 f962ec4: rounds by kind of work, with a guess the student can change.
+- 2.2 353bf72: three questions for each class. Hard: the best time first, one more look before an exam.
+- 2.3 f330f8d: Today. One thing, why, Start. The rule is the comment above `weigh()` in `student/planner.js`.
+
+## Tests (in 101Labs/.claude-tools, outside git)
+New: plan-students (the students A to H), test-semester 51/0, test-records 43/0, test-dates 67/0, test-exams 33/0, test-rounds 155/0, test-classes 23/0, test-next 181/0 (all 10 screen sizes).
+The older planner tests pass unchanged: test-planner, -sync, -read, -drag, test-speak, test-speak-parse, test-two-tabs, test-space.
+Student F is left out of the comparison in test-semester since 2.3: F sees the example, and the example has more dates now.
+
+**Not tested:** a real phone, a real voice, a signed-in account, a real calendar app, text at 200%, test-plan-private with the new `nu.` names (it reads the main folder).
+
+## Open
+- A syllabus cannot change the lab weeks. There is no row kind for that.
+- Exam dates of BIOS 101 are not known yet. The page says so.
+
+**Needed from agent 2:** `student/syllabus.html`. Then the main session sets `SYLLABUS_OPEN` to true.
 
 ## For agent 2: how dates get into the plan (step 1.2)
 Load on `student/syllabus.html`, in this order:
