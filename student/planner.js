@@ -14,8 +14,8 @@ var KEY = 'bios101.studyPlan.v1', RUN = 'bios101.studyPlan.run', BASE = '/101Lab
 var SEM = { name: 'Spring 2027', first: '2027-01-27', last: '2027-05-10', break1: '2027-03-22', break2: '2027-03-28', finals1: '2027-05-11', finals2: '2027-05-14' };
 var DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], MON = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
 var CAT = { class: ['Class', '#014a27'], study: ['Study', '#2563eb'], srs: ['From memory', '#0f8f83'], practice: ['Exam practice', '#d62f2f'], brk: ['Long break', '#10a06f'], meal: ['Meal', '#d98200'], well: ['Well-being', '#8b5cf6'], fun: ['Fun', '#d6397f'], work: ['Work', '#7a4a12'], sleep: ['Sleep', '#6b7280'], other: ['Other', '#50606b'] };
-var KIND = { pre: ['Pre-Lab', 'study'], post: ['Post-Lab', 'study'], quiz: ['Quiz study', 'srs'], exam: ['Exam study', 'practice'], again: ['One more look', 'srs'], own: ['My task', 'study'], test: ['Exam study', 'practice'], study: ['Study', 'study'], review: ['After class', 'srs'], recall: ['Last week', 'srs'] };
-var RANK = { exam: 0, test: 0, quiz: 1, own: 2, review: 3, again: 4, pre: 5, post: 6, recall: 7, study: 8 }, WEEKLY = { study: 1, review: 1, recall: 1 };
+var KIND = { read: ['Reading', 'study'], pre: ['Pre-Lab', 'study'], post: ['Post-Lab', 'study'], quiz: ['Quiz study', 'srs'], exam: ['Exam study', 'practice'], again: ['One more look', 'srs'], own: ['My task', 'study'], test: ['Exam study', 'practice'], study: ['Study', 'study'], review: ['After class', 'srs'], recall: ['Last week', 'srs'] };
+var RANK = { exam: 0, test: 0, quiz: 1, own: 2, review: 3, again: 4, read: 4.5, pre: 5, post: 6, recall: 7, study: 8 }, WEEKLY = { study: 1, review: 1, recall: 1 };
 var QUIZ = { 2: 1, 3: 2, 4: 3, 5: 4, 7: 5, 8: 6, 9: 7, 10: 8 };   // lab manual: the quiz at the start of this lab covers that lab (same list as site-map.html)
 var EXAM = { 1: [1, 5], 2: [6, 10] }, FIRM = { class: 1, work: 1, other: 1 }, LONGBREAK = 20;
 var LEN = { 25: [5, 3, '25 minutes', 'The real Pomodoro: 25, then a 5 minute break.'], 12: [3, 4, '12 minutes', 'A warm-up. Move to 25 when 12 feels easy.'], 50: [10, 2, '50 minutes', 'Long focus, for when 25 feels short. Then a 10 minute break.'] };   // break, most in a row for one task
@@ -97,6 +97,7 @@ function tasks() {
   function put(t) { t.need = Math.max(1, t.need || 1); out.push(t); by[t.id] = t; }
   labs.forEach(function (l, i) {
     var T = labTime(l), before = labs[i - 1] ? labTime(labs[i - 1]).end : null, early = plus(T.start, -10);
+    if (l.read) put({ id: 'L' + l.n + '.read', kind: 'read', lab: l.n, name: 'Read for Lab ' + l.n, need: need({ m: 50 }), from: new Date(Math.max(before && before > early ? before : early, at(SEM.first))), due: T.start, w: .5, why: 'Textbook (Campbell, 12th ed.): ' + l.read + '. These are the Spring 2025 pages. Check your syllabus.' });
     steps(l, 'pre').forEach(function (s) { put({ id: 'L' + l.n + '.pre.' + s.label, kind: 'pre', lab: l.n, name: s.label, href: s.href, need: need(s), from: before && before > early ? before : early, due: T.start, w: .5 }); });
     steps(l, 'post').forEach(function (s) { put({ id: 'L' + l.n + '.post.' + s.label, kind: 'post', lab: l.n, name: s.label, href: s.href, need: need(s), from: T.end, due: plus(T.start, 7), w: 1.5 }); });
     var q = labs.filter(function (x) { return +x.n === QUIZ[l.n]; })[0];
@@ -423,7 +424,7 @@ function move(e, why) {
 }
 function labSheet(n) {
   var l = labs.filter(function (x) { return x.n === String(n); })[0], T = labTime(l);
-  sheet('Lab ' + l.n + ': ' + esc(l.title), '<p>Lab class: <b>' + date(T.start) + ', ' + clock(T.start) + '</b></p><p>Check what you did already.</p><ul class="list">' + labSteps(l).map(function (t) { return '<li><label><input type="checkbox" data-t="' + esc(t.id) + '"' + (S.done[t.id] ? ' checked' : '') + '>' + KIND[t.kind][0] + ': ' + esc(t.name) + '</label><a href="' + esc(BASE + t.href) + '" target="_blank" rel="noopener" aria-label="Open ' + esc(t.name) + '">Open</a></li>'; }).join('') + '</ul><div class="row"><button type="button" class="b" id="lw">Show this week</button><a class="b" href="' + esc(BASE + l.folder) + '/index.html" target="_blank" rel="noopener">Open Lab ' + l.n + '</a></div>');
+  sheet('Lab ' + l.n + ': ' + esc(l.title), '<p>Lab class: <b>' + date(T.start) + ', ' + clock(T.start) + '</b></p><p>Check what you did already.</p><ul class="list">' + plan.all.filter(function (t) { return t.lab === l.n && t.kind === 'read'; }).concat(labSteps(l)).map(function (t) { return '<li><label><input type="checkbox" data-t="' + esc(t.id) + '"' + (S.done[t.id] ? ' checked' : '') + '>' + KIND[t.kind][0] + ': ' + esc(t.name) + '</label>' + (t.href ? '<a href="' + esc(BASE + t.href) + '" target="_blank" rel="noopener" aria-label="Open ' + esc(t.name) + '">Open</a>' : '<span style="flex-basis:100%">' + esc(l.read) + '</span>') + '</li>'; }).join('') + '</ul><div class="row"><button type="button" class="b" id="lw">Show this week</button><a class="b" href="' + esc(BASE + l.folder) + '/index.html" target="_blank" rel="noopener">Open Lab ' + l.n + '</a></div>');
   dlg.querySelectorAll('[data-t]').forEach(function (c) { c.onchange = function () { load(); if (c.checked) S.done[c.dataset.t] = Date.now(); else undo(c.dataset.t); save(); dlg.dataset.again = 1; }; });
   el('lw').onclick = function () { dayAt = l.week; view = 'week'; draw(); };
 }
