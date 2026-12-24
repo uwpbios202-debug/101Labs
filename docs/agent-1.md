@@ -1,7 +1,7 @@
 # Agent 1: the planner
 
-**Doing now:** nothing. The steps of round 1 are finished and wait for review.
-**Exact next action:** after the review, step 2.4 of `docs/study-planner-plan.md`.
+**Doing now:** round 2, step 2.6 (a bad week).
+**Exact next action:** write `test-bad-week.mjs`, then "I fell behind" in `student/planner.js`.
 
 ## Finished (branch agent-1, not published)
 - 0.3 da3f451: the dates of the semester are in `shared/semester.json`.
@@ -11,6 +11,8 @@
 - 2.1 f962ec4: rounds by kind of work, with a guess the student can change.
 - 2.2 353bf72: three questions for each class. Hard: the best time first, one more look before an exam.
 - 2.3 f330f8d: Today. One thing, why, Start. The rule is the comment above `weigh()` in `student/planner.js`.
+- 2.4 d51338f: travel time, hours without study, 12 minutes in short gaps (`set.trip`, `set.no`, `set.gaps`). Test: test-life.
+- 2.5: the lab first, then the plan; the rest later, one card at a time (`S.todo`); a first visit that stops halfway is kept (`S.draft`). Test: test-first-visit. One line of test-speak changed on purpose: half a schedule is saved now.
 
 ## Tests (in 101Labs/.claude-tools, outside git)
 New: plan-students (the students A to H), test-semester 51/0, test-records 43/0, test-dates 67/0, test-exams 33/0, test-rounds 155/0, test-classes 23/0, test-next 181/0 (all 10 screen sizes).

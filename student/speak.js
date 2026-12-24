@@ -85,6 +85,7 @@ function paint() {
   el('out').innerHTML = h; el('out').className = example ? 'ex' : '';
   var ok = { lab: !!r.lab && !P.missing(r.lab), cls: r.items.some(function (x) { return x.cat === 'class'; }), work: r.items.some(function (x) { return x.cat === 'work'; }), more: r.items.some(function (x) { return !/class|work/.test(x.cat); }), day: !!(s.wake || s.sleep), exam: !!(r.own.length || Object.keys(r.ex).length) };
   box.querySelectorAll('[data-cue]').forEach(function (e) { e.className = !example && ok[e.dataset.cue] ? 'yes' : ''; });
+  if (o.first && !example && o.keep) o.keep(result(ready(r)));
   el('sGo').disabled = !(!example && (rows.length || r.lab)) && !Object.keys(extra).length; wire(r, q);
 }
 function picks(q) {   // the first date of "every other week", or the week of the month
