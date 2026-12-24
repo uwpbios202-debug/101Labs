@@ -7,7 +7,7 @@
 <script src="/101Labs/shared/bios101-sync.js" data-work="lab3.water.v1"></script>
 <link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
 <style>
-/* Lab 3 Pre-Lab: Water (manual p. 3-1, part A). The kit colors: oxygen blue, hydrogen white, bonds white tubes. */
+/* Lab 3 Pre-Lab: Water (manual p. 3-1, part A; step 5 is from the Lab 7 page on hydrogen bonds). The kit colors: oxygen blue, hydrogen white, bonds white tubes. */
 :root { --g: #4B2E83; --g2: #5f3fa0; --line: #d9d0ea; --bg: #f7f5fb; }
 main { max-width: 1400px; padding: 6px 12px 10px; }
 .top h1 { font-size: 1.4rem; } .kick { font-size: 1rem; }
@@ -15,7 +15,8 @@ main { max-width: 1400px; padding: 6px 12px 10px; }
 
 .model { background: #fff; border: 2px solid var(--g2); border-radius: 10px; padding: 8px; }
 #mol { display: block; width: 100%; height: min(52vh, 420px); background: #dfe6f1; border-radius: 8px; touch-action: pan-y; cursor: grab; }
-.model .row { margin: 8px 0 0; } .model p { margin: 6px 0 0; }
+.model { scroll-margin-top: 60px; } .model .row { margin: 8px 0 0; } .model p { margin: 6px 0 0; }
+[hidden] { display: none !important; }
 button { min-height: 44px; padding: 6px 14px; } button:hover { background: #efeaf8; } button.go:hover { background: var(--g2); }
 button:focus-visible, input:focus-visible, canvas:focus-visible { outline: 3px solid #1a5fb4; outline-offset: 2px; }
 button[aria-pressed="true"] { background: var(--g); color: #fff; }
@@ -31,11 +32,12 @@ input { font: inherit; font-weight: 700; min-height: 44px; width: 8em; padding: 
 @media (min-width: 900px) {
   .w { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); } .model { position: sticky; top: 56px; } #mol { height: min(66vh, 500px); }
   .steps > li > div { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 10px; align-items: start; }      /* the reply sits beside the buttons */
-  .steps h2, .steps li > div > p { grid-column: 1 / -1; }
+  .steps h2, .steps li > div > p, .steps .film { grid-column: 1 / -1; }
 }
 .end { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
 .end a { display: inline-flex; align-items: center; text-decoration: none; min-height: 44px; padding: 6px 16px; border-radius: 10px; background: var(--g); color: #fff; font-weight: 700; }
-@media (max-width: 700px) { main { padding: 4px 8px 8px; } #mol { height: 230px; } .top h1 { font-size: 1.25rem; } }
+@media (max-width: 899px) and (min-height: 700px) { .model { position: sticky; top: 46px; z-index: 5; } #mol { height: 200px; } .pick { scroll-margin: 400px 0 12px; } }      /* the model stays in view beside the questions */
+@media (max-width: 700px) { main { padding: 4px 8px 8px; } #mol { height: 200px; } .model button { padding: 6px 9px; font-size: .95rem; } .model .row { gap: 6px; } .top h1 { font-size: 1.25rem; } }
 </style>
 </head>
 <body>
@@ -44,18 +46,23 @@ input { font: inherit; font-weight: 700; min-height: 44px; width: 8em; padding: 
 <div class="w">
 <section class="model" aria-label="Model of a water molecule">
 <canvas id="mol" tabindex="0" role="img" aria-label="Water molecule: one blue oxygen joined to two white hydrogens. Drag, or use the arrow keys, to turn it."></canvas>
-<div class="row"><button type="button" id="chg" aria-pressed="false" hidden>Show charges</button><button type="button" id="spin" aria-pressed="false">Spin</button><button type="button" id="front">Front view</button></div>
-<p><b>Drag it to turn it.</b> Blue = oxygen. White = hydrogen. White tube = bond.</p>
+<div class="row"><button type="button" id="chg" aria-pressed="false" hidden>Charges</button><button type="button" id="ele" aria-pressed="false" hidden>Electrons</button><button type="button" id="spin" aria-pressed="false">Spin</button><button type="button" id="front">Front</button></div>
+<p id="cap" aria-live="polite"></p>
 </section>
 <ol class="steps" id="steps">
 <li data-s="f"><span class="num">1</span><div><h2>What is the molecular formula of water?</h2><p>Count the atoms on the model.</p>
 <div class="row"><input id="f" aria-label="Molecular formula of water" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12"><button type="button" class="go" id="fGo">Check</button></div><div class="msg" role="status"></div></div></li>
 <li data-s="b"><span class="num">2</span><div><h2>The bonds are polar covalent bonds</h2><p><b>Covalent:</b> the electrons are being shared.</p><p><b>Polar:</b> how are they being shared?</p>
-<div class="row"><button type="button" class="opt">equally</button><button type="button" class="opt" data-ok>not equally</button></div><div class="msg" role="status"></div></div></li>
+<div class="row film"><button type="button" class="go" id="watchB"></button></div>
+<div class="row pick"><button type="button" class="opt">equally</button><button type="button" class="opt" data-ok>not equally</button></div><div class="msg" role="status"></div></div></li>
 <li data-s="c"><span class="num">3</span><div><h2>Which atom has the partial negative charge?</h2>
 <div class="row"><button type="button" class="opt" data-ok>oxygen</button><button type="button" class="opt">hydrogen</button></div><div class="msg" role="status"></div></div></li>
 <li data-s="p"><span class="num">4</span><div><h2>Are water molecules polar or nonpolar?</h2><p>Look at the charges on the model.</p>
 <div class="row"><button type="button" class="opt" data-ok>polar</button><button type="button" class="opt">nonpolar</button></div><div class="msg" role="status"></div></div></li>
+<li data-s="h"><span class="num">5</span><div><h2>What holds water molecules together?</h2><p>A second water molecule comes near.</p>
+<div class="row film"><button type="button" class="go" id="watchH"></button></div>
+<p class="pick">Look at the oxygen with the <b>gold ring</b>.<br>Which atom of the second water is attracted to it?</p>
+<div class="row pick"><button type="button" class="opt">oxygen</button><button type="button" class="opt" data-ok>hydrogen</button></div><div class="msg" role="status"></div></div></li>
 </ol>
 </div>
 <div class="end"><a href="prelab.html#start">Next: Starting Point</a><button type="button" id="again" hidden>Try it again</button></div>
@@ -65,19 +72,21 @@ input { font: inherit; font-weight: 700; min-height: 44px; width: 8em; padding: 
 'use strict';
 var KEY = 'lab3.water.v1', S = {}, $ = function (i) { return document.getElementById(i); };
 try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { S = {}; }
-S.done = S.done || {};
+S.done = S.done || {}; S.seen = S.seen || {};      // seen: which of the two short films were watched
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private window */ } }
 var YES = {
   f: '<b>H₂O.</b> Two hydrogens and one oxygen.',
-  b: 'They are <b>not</b> being shared equally.',
+  b: 'They are <b>not</b> being shared equally.<br>The glow is thicker around oxygen.',
   c: 'Oxygen has a <b>partial negative</b> charge (δ⁻).<br>Each hydrogen has a <b>partial positive</b> charge (δ⁺).<br>See them on the model.',
-  p: '<b>Polar.</b> The charges are spread unevenly.<br>The whole molecule is still <b>electrically neutral</b>.<br>Because it is polar, water is an <b>excellent solvent</b>. It dissolves many substances, especially polar and ionic compounds.'
+  p: '<b>Polar.</b> The charges are spread unevenly.<br>The whole molecule is still <b>electrically neutral</b>.<br>Because it is polar, water is an <b>excellent solvent</b>. It dissolves many substances, especially polar and ionic compounds.',
+  h: '<b>Hydrogen.</b> It is δ⁺ and the oxygen is δ⁻. They attract.<br>The dashed line is a <b>hydrogen bond</b>.<br>It is <b>not</b> a covalent bond.<br>Hydrogen bonds “hold liquid water molecules together” (manual, Lab 7).'
 }, NO = {
   f: 'Not yet. Write the letter for each element. Then write how many atoms it has.',
-  b: 'Not yet. A polar bond has two different ends.',
+  b: 'Not yet. Look at the glow again. Is it the same around each atom?',
   c: 'Not yet. Each hydrogen has a partial positive charge.',
-  p: 'Not yet. One side is δ⁻ and the other side is δ⁺.'
-}, ORDER = ['f', 'b', 'c', 'p'], charges = false;
+  p: 'Not yet. One side is δ⁻ and the other side is δ⁺.',
+  h: 'Not yet. The oxygen with the ring is δ⁻. Opposite charges attract.'
+}, ORDER = ['f', 'b', 'c', 'p', 'h'], charges = false;
 function li(k) { return document.querySelector('[data-s="' + k + '"]'); }
 function say(k, ok) { var m = li(k).querySelector('.msg'); m.className = 'msg ' + (ok ? 'ok' : 'bad'); m.innerHTML = ok ? YES[k] : NO[k]; }
 function paint() {
@@ -87,9 +96,12 @@ function paint() {
     if (d) { say(k, true); e.querySelectorAll('.opt').forEach(function (b) { b.disabled = true; b.classList.remove('no'); b.classList.toggle('yes', b.hasAttribute('data-ok')); }); }
   });
   $('f').disabled = $('fGo').disabled = !!S.done.f; if (S.done.f) $('f').value = 'H₂O';
-  $('count').textContent = n + ' of 4 done'; $('again').hidden = !n; $('chg').hidden = !S.done.c;
+  $('count').textContent = n + ' of ' + ORDER.length + ' done'; $('again').hidden = !n; $('chg').hidden = !S.done.c; $('ele').hidden = !S.done.b;
+  ['b', 'h'].forEach(function (k) { var open = !!(S.seen[k] || S.done[k]); li(k).querySelectorAll('.pick').forEach(function (e) { e.hidden = !open; }); });
+  $('watchB').textContent = S.seen.b ? '↻ Watch again' : '▶ Watch the atoms come together';
+  $('watchH').textContent = S.seen.h ? '↻ Watch again' : '▶ Watch the second water';
 }
-function right(k) { S.done[k] = 1; save(); if (k === 'c') setCharges(true); paint(); }
+function right(k) { settle(); S.done[k] = 1; save(); paint(); if (k === 'c') { charges = true; show('kit'); } if (k === 'h') bond(); }
 function formula() {
   var v = $('f').value.replace(/₂/g, '2').replace(/[\s.]/g, '').toUpperCase(); if (!v) return;
   if (v === 'H2O' || v === 'H20') right('f'); else say('f', false);      // a zero typed for the letter O counts
@@ -99,34 +111,74 @@ document.querySelectorAll('.opt').forEach(function (b) { b.onclick = function ()
   var k = b.closest('[data-s]').dataset.s; if (b.hasAttribute('data-ok')) right(k); else { b.classList.add('no'); say(k, false); }
 }; });
 $('again').onclick = function () {
-  S.done = {}; save(); setCharges(false); $('f').value = '';
+  S.done = {}; S.seen = {}; save(); stop(); charges = false; back = 'kit'; rx = ry = 0; show('kit'); $('f').value = '';
   document.querySelectorAll('.opt').forEach(function (b) { b.disabled = false; b.classList.remove('yes', 'no'); });
   document.querySelectorAll('.msg').forEach(function (m) { m.className = 'msg'; m.innerHTML = ''; }); paint(); $('f').focus();
 };
 
 /* ---- The model, drawn on a plain canvas so it needs nothing from the internet ---- */
-var cv = $('mol'), g = cv.getContext('2d'), rx = 0, ry = 0, spinning = false, A = 104.5 / 2 * Math.PI / 180, L = 1.95;
-var ATOMS = [{ e: 'O', p: [0, .62, 0], r: .82, c: ['#8fb8ff', '#1f5fd0', '#0b2f7a'] },
-  { e: 'H', p: [-L * Math.sin(A), .62 - L * Math.cos(A), 0], r: .52, c: ['#ffffff', '#f1f1f4', '#a9adba'] },
-  { e: 'H', p: [L * Math.sin(A), .62 - L * Math.cos(A), 0], r: .52, c: ['#ffffff', '#f1f1f4', '#a9adba'] }];
+var cv = $('mol'), g = cv.getContext('2d'), rx = 0, ry = 0, spinning = false, D = Math.PI / 180, A = 104.5 / 2 * D, L = 1.95;
+var BLUE = ['#8fb8ff', '#1f5fd0', '#0b2f7a'], WHITE = ['#ffffff', '#f1f1f4', '#a9adba'];
+/* Three views. kit: the model kit. cloud: the atoms share electrons. two: a second water and the hydrogen bond. */
+var view = 'kit', back = 'kit', mix = 1, near = 1, dash = 0, film = 0, CALM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+function O(x, y, r, up) { return { e: 'O', p: [x, y, 0], r: r, c: BLUE, up: up || [0, 1] }; }
+function H(o, deg, len, r, up) { var x = Math.cos(deg * D), y = Math.sin(deg * D); return { e: 'H', p: [o.p[0] + x * len, o.p[1] + y * len, 0], r: r, c: WHITE, o: o, up: up || [x, y] }; }
+function ease(t) { return t < .5 ? 2 * t * t : 1 - Math.pow(2 - 2 * t, 2) / 2; }
+function atoms() {
+  var o, q, b, far;
+  if (view === 'two') {      // the hydrogen of the second water points straight at the first oxygen
+    o = O(-1.7, .35, .82); far = (1 - ease(near)) * 6; b = 8 * D;
+    q = O(-1.7 + 4.85 * Math.cos(b) + far, .35 + 4.85 * Math.sin(b) + far * .35, .82); o.ring = true;
+    var h1 = H(q, 188, L, .52, [0, 1]), h2 = H(q, 292.5, L, .52); q.second = h1.second = h2.second = true;
+    return [o, H(o, 147.75, L, .52), H(o, 252.25, L, .52), q, h1, h2];
+  }
+  if (view === 'cloud') { far = L + (1 - ease(mix)) * 2.4; o = O(0, .62 + (far - L) * .3, .62); return [o, H(o, 270 - 52.25, far, .42), H(o, 270 + 52.25, far, .42)]; }
+  o = O(0, .62, .82); return [o, H(o, 270 - 52.25, L, .52), H(o, 270 + 52.25, L, .52)];
+}
 function turn(p) { var cy = Math.cos(ry), sy = Math.sin(ry), x = p[0] * cy + p[2] * sy, z = -p[0] * sy + p[2] * cy, cx = Math.cos(rx), sx = Math.sin(rx); return [x, p[1] * cx - z * sx, p[1] * sx + z * cx]; }
+var spots = [];      // where the atoms of the second water are, for a tap
 function draw() {
-  var d = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight; if (!W) return;
-  if (cv.width !== Math.round(W * d) || cv.height !== Math.round(H * d)) { cv.width = Math.round(W * d); cv.height = Math.round(H * d); }
-  g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H);
-  var u = Math.min(W / 5.4, H / 3.9), at = function (p) { var k = 7 / (7 - p[2]); return [W / 2 + p[0] * u * k, H / 2 - p[1] * u * k, k]; };
-  var T = ATOMS.map(function (a) { return { a: a, p: turn(a.p) }; }), O = T[0], items = T.map(function (t) { return { z: t.p[2], f: function () { ball(t); } }; });
-  T.slice(1).forEach(function (t) { var v = t.p.map(function (n, i) { return (n - O.p[i]) / L; }), s = O.p.map(function (n, i) { return n + v[i] * .76; }), e = t.p.map(function (n, i) { return n - v[i] * .46; });
-    items.push({ z: (s[2] + e[2]) / 2 - .01, f: function () { tube(s, e); } }); });
+  var d = window.devicePixelRatio || 1, W = cv.clientWidth, H0 = cv.clientHeight; if (!W) return;
+  if (cv.width !== Math.round(W * d) || cv.height !== Math.round(H0 * d)) { cv.width = Math.round(W * d); cv.height = Math.round(H0 * d); }
+  g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H0);
+  var m = ease(mix), eye = view === 'two' ? 16 : 7, u = view === 'two' ? Math.min(W / 8.9, H0 / 5) : view === 'cloud' ? Math.min(W / (9.6 - 3.4 * m), H0 / (6.6 - 1.7 * m)) : Math.min(W / 5.4, H0 / 3.9);
+  var at = function (p) { var k = eye / (eye - p[2]); return [W / 2 + p[0] * u * k, H0 / 2 - p[1] * u * k, k]; };
+  if (view === 'cloud') { g.fillStyle = '#0d1424'; g.fillRect(0, 0, W, H0); }
+  var list = atoms(), T = list.map(function (a) { return { a: a, p: turn(a.p) }; }), of = function (a) { return T[list.indexOf(a)]; }, items = T.map(function (t) { return { z: t.p[2], f: function () { ball(t); } }; });
+  if (view === 'cloud') {      // a soft glow, never dots: a dot would look like one electron
+    g.globalCompositeOperation = 'lighter';
+    T.forEach(function (t) { if (t.a.o) { glow(t.p, 1.45, .6 - .3 * m); glow(mid(of(t.a.o).p, t.p, .4), 1.05, .42 * m); } else glow(t.p, 2.05, .62 + .33 * m); });
+    g.globalCompositeOperation = 'source-over';
+  }
+  T.forEach(function (t) {
+    if (!t.a.o || (view === 'cloud' && mix < 1)) return;
+    var o = of(t.a.o), s = mid(o.p, t.p, o.a.r * .92 / L), e = mid(o.p, t.p, 1 - t.a.r * .88 / L);
+    items.push({ z: (s[2] + e[2]) / 2 - .01, f: function () { tube(s, e); } });
+  });
+  if (view === 'two' && dash > 0) items.push({ z: (T[0].p[2] + T[4].p[2]) / 2, f: function () { dashes(mid(T[4].p, T[0].p, .6 / 2.9), mid(T[4].p, T[0].p, (.6 + 1.4 * dash) / 2.9)); } });
   items.sort(function (a, b) { return a.z - b.z; }).forEach(function (i) { i.f(); });
-  if (charges) T.forEach(function (t) {
-    var s = at(t.p), n = t.a.e === 'O', o = Math.hypot(t.p[0], t.p[1]) || 1, far = (t.a.r + .42) * u * s[2], x = s[0] + (n ? 0 : t.p[0] / o * far), y = s[1] + (n ? -far : -t.p[1] / o * far), r = Math.max(15, u * .3);
-    x = Math.max(r + 2, Math.min(W - r - 2, x)); y = Math.max(r + 2, Math.min(H - r - 2, y));
+  spots = T.filter(function (t) { return t.a.second; }).map(function (t) { var s = at(t.p); return { e: t.a.e, x: s[0], y: s[1], r: Math.max(24, t.a.r * u * s[2] + 6) }; });
+  if (charges && view !== 'cloud') T.forEach(function (t) {
+    var s = at(t.p), n = t.a.e === 'O', v = t.a.up, r = Math.max(15, u * .3), far = Math.max((t.a.r + .42) * u * s[2], t.a.r * u * s[2] + r * .75), w, l;
+    if (n || view === 'two') w = v; else { l = Math.hypot(t.p[0], t.p[1]) || 1; w = [t.p[0] / l, t.p[1] / l]; }
+    var x = s[0] + w[0] * far, y = s[1] - w[1] * far; if (view === 'two' && x > W + r) return;
+    if (view !== 'two' || near === 1) x = Math.max(r + 2, Math.min(W - r - 2, x)); y = Math.max(r + 2, Math.min(H0 - r - 2, y));
     g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = '#FFD100'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#000'; g.stroke(); word(n ? 'δ⁻' : 'δ⁺', x, y, r * 1.15, '#000');
   });
+  function mid(a, b, k) { return a.map(function (n, i) { return n + (b[i] - n) * k; }); }
+  function glow(p, size, power) {
+    var s = at(p), r = size * u * s[2], k = g.createRadialGradient(s[0], s[1], 0, s[0], s[1], r);
+    [[0, 1], [.35, .8], [.65, .36], [.85, .1], [1, 0]].forEach(function (q) { k.addColorStop(q[0], 'rgba(255,196,40,' + q[1] * power + ')'); });
+    g.fillStyle = k; g.beginPath(); g.arc(s[0], s[1], r, 0, 7); g.fill();
+  }
+  function dashes(p, q) {
+    var a = at(p), b = at(q); g.save(); g.lineCap = 'butt'; g.setLineDash([u * .2, u * .13]); g.lineWidth = Math.max(4, u * .13); g.strokeStyle = '#000';
+    g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); g.restore();
+  }
   function ball(t) {
     var s = at(t.p), r = t.a.r * u * s[2], k = g.createRadialGradient(s[0] - r * .35, s[1] - r * .4, r * .1, s[0], s[1], r); k.addColorStop(0, t.a.c[0]); k.addColorStop(.55, t.a.c[1]); k.addColorStop(1, t.a.c[2]);
     g.beginPath(); g.arc(s[0], s[1], r, 0, 7); g.fillStyle = k; g.fill(); g.lineWidth = 1.5; g.strokeStyle = '#1d2440'; g.stroke(); word(t.a.e, s[0], s[1], r * .95, t.a.e === 'O' ? '#fff' : '#000');
+    if (t.a.ring && !S.done.h) { g.beginPath(); g.arc(s[0], s[1], r + 4, 0, 7); g.lineWidth = 6; g.strokeStyle = '#000'; g.stroke(); g.lineWidth = 4; g.strokeStyle = '#FFD100'; g.stroke(); }
   }
   function tube(p, q) {
     var a = at(p), b = at(q); g.lineCap = 'butt';
@@ -134,20 +186,50 @@ function draw() {
   }
   function word(t, x, y, px, c) { g.font = '700 ' + px + 'px "Segoe UI", system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = c; g.fillText(t, x, y + px * .05); }
 }
-function setCharges(on) { charges = on; $('chg').setAttribute('aria-pressed', on); $('chg').textContent = on ? 'Hide charges' : 'Show charges'; draw(); }
+var ONE = 'Water molecule: one blue oxygen joined to two white hydrogens. ', TURN = 'Drag, or use the arrow keys, to turn it.';
+function show(v) {
+  view = v; var c, l;
+  if (v === 'cloud') { c = film ? '<b>Watch the gold glow.</b> It shows where the electrons are likely to be.' : '<b>Gold glow</b> = where the electrons are likely to be. Where is it thicker?'; l = 'One oxygen and two hydrogens in a gold glow that shows where the electrons are likely to be. The glow is thick around oxygen and thin around each hydrogen. '; }
+  else if (v === 'two') { c = S.done.h ? '<b>Dashed line</b> = hydrogen bond. White tube = covalent bond.' : near < 1 ? '<b>Watch.</b> A second water molecule comes near.' : '<b>Tap an atom</b> of the second water, or use the buttons.'; l = 'Two water molecules. A hydrogen of the second water points at the oxygen of the first. ' + (S.done.h ? 'A dashed line, the hydrogen bond, joins them. ' : ''); }
+  else { c = '<b>Drag it to turn it.</b> Blue = oxygen. White = hydrogen. White tube = bond.'; l = ONE; }
+  if ($('cap').innerHTML !== c) $('cap').innerHTML = c;
+  cv.setAttribute('aria-label', l + TURN);
+  $('chg').setAttribute('aria-pressed', charges && v !== 'cloud'); $('ele').setAttribute('aria-pressed', v === 'cloud'); draw();
+}
+/* One short film at a time. A device set to "less motion" goes straight to the last picture. */
+function stop() { cancelAnimationFrame(film); film = 0; }
+function play(ms, step, end) {
+  stop(); setSpin(false); if (CALM) { step(1); end(); return; }
+  var t0 = 0; step(0); film = requestAnimationFrame(function go(t) { t0 = t0 || t; var k = Math.min(1, (t - t0) / ms); step(k); if (k < 1) { film = requestAnimationFrame(go); draw(); } else { film = 0; end(); } });
+}
+function inView() { var q = cv.getBoundingClientRect(); if (q.top < 50 || q.bottom > window.innerHeight) document.querySelector('.model').scrollIntoView({ block: 'start', behavior: CALM ? 'auto' : 'smooth' }); }
+function seen(k) { if (!S.seen[k]) { S.seen[k] = 1; save(); } paint(); }
+function choices(k) { if (getComputedStyle(document.querySelector('.model')).position !== 'sticky') return; var e = li(k).querySelectorAll('.pick'); e[0].scrollIntoView({ block: 'nearest' }); e[e.length - 1].scrollIntoView({ block: 'nearest' }); }      // never left under the model
+function bond() { near = 1; back = 'two'; charges = true; play(900, function (k) { dash = k; }, function () { show('two'); }); show('two'); }
+$('watchB').onclick = function () { rx = ry = 0; back = 'kit'; play(5500, function (k) { mix = k; }, function () { seen('b'); show('cloud'); choices('b'); }); show('cloud'); inView(); };
+$('watchH').onclick = function () { rx = ry = 0; dash = 0; back = 'two'; charges = true; play(3500, function (k) { near = k; }, function () { seen('h'); if (S.done.h) bond(); else { show('two'); choices('h'); } }); show('two'); inView(); };
+function settle() { stop(); mix = near = 1; dash = S.done.h ? 1 : 0; ['b', 'h'].forEach(function (k) { if (view === (k === 'b' ? 'cloud' : 'two')) seen(k); }); }      // a button pressed during a film ends it
 function setSpin(on) { spinning = on; $('spin').setAttribute('aria-pressed', on); $('spin').textContent = on ? 'Stop' : 'Spin'; if (on) requestAnimationFrame(tick); }
 function tick() { if (!spinning) return; ry += .015; draw(); requestAnimationFrame(tick); }
-$('chg').onclick = function () { setCharges(!charges); };
+$('chg').onclick = function () { settle(); if (view === 'cloud') { charges = true; show(back); } else { charges = !charges; show(view); } };
+$('ele').onclick = function () { settle(); if (view === 'cloud') show(back); else { back = view; show('cloud'); } };
 $('spin').onclick = function () { setSpin(!spinning); };
 $('front').onclick = function () { setSpin(false); rx = ry = 0; draw(); };
-var last = null;
-cv.onpointerdown = function (e) { last = [e.clientX, e.clientY]; setSpin(false); try { cv.setPointerCapture(e.pointerId); } catch (x) { /* fine */ } };
-cv.onpointermove = function (e) { if (!last) return; ry += (e.clientX - last[0]) * .012; rx += (e.clientY - last[1]) * .012; last = [e.clientX, e.clientY]; draw(); };
-cv.onpointerup = cv.onpointercancel = function () { last = null; };
+var last = null, moved = 0;
+cv.onpointerdown = function (e) { last = [e.clientX, e.clientY]; moved = 0; setSpin(false); try { cv.setPointerCapture(e.pointerId); } catch (x) { /* fine */ } };
+cv.onpointermove = function (e) { if (!last) return; moved += Math.abs(e.clientX - last[0]) + Math.abs(e.clientY - last[1]); ry += (e.clientX - last[0]) * .012; rx += (e.clientY - last[1]) * .012; last = [e.clientX, e.clientY]; draw(); };
+cv.onpointercancel = function () { last = null; };
+cv.onpointerup = function (e) {
+  var tap = last && moved < 8; last = null; if (!tap || view !== 'two' || film || S.done.h) return;
+  var q = cv.getBoundingClientRect(), x = e.clientX - q.left, y = e.clientY - q.top, best = null, d = 1e9;
+  spots.forEach(function (s) { var k = Math.hypot(s.x - x, s.y - y); if (k <= s.r && k < d) { d = k; best = s; } });
+  if (best) [].forEach.call(li('h').querySelectorAll('.opt'), function (b) { if (b.textContent === (best.e === 'O' ? 'oxygen' : 'hydrogen')) b.click(); });
+};
 cv.onkeydown = function (e) { var k = { ArrowLeft: [0, -.15], ArrowRight: [0, .15], ArrowUp: [-.15, 0], ArrowDown: [.15, 0] }[e.key]; if (!k) return; e.preventDefault(); rx += k[0]; ry += k[1]; draw(); };
 window.addEventListener('resize', draw);
 if (window.ResizeObserver) new ResizeObserver(draw).observe(cv);      // also when a scroll bar comes or goes
-charges = !!S.done.c; paint(); setCharges(charges);
+charges = !!S.done.c; paint(); dash = S.done.h ? 1 : 0;
+if (S.done.h || (S.done.p && S.seen.h)) { charges = true; back = 'two'; show('two'); } else if (S.seen.b && !S.done.c) show('cloud'); else show('kit');
 })();
 </script>
 <script src="/101Labs/shared/bios-nav.js"></script>
