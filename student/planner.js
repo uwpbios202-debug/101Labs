@@ -118,14 +118,21 @@ function readings(o) {   // a lecture exam of BIOS 101: the readings since the l
   if (SP.kind(o).group !== 'lec' || !SP.same(o.course || '', 'BIOS 101')) return ''; var before = every().filter(function (x) { return x !== o && SP.kind(x).group === 'lec' && SP.same(x.course || '', 'BIOS 101') && x.due < o.due; }).map(function (x) { return x.due; }).sort().pop() || '';
   var l = labs.filter(function (x) { return x.read && x.week < o.due && x.week >= before; }); return l.length ? ' Go back to the readings of these weeks. ' + l.map(function (x) { return 'Lab ' + x.n + ': ' + x.read; }).join('. ') + '.' + (SEMX.readings.confirmed ? '' : ' These are the ' + SEMX.readings.from + ' pages.') + ' Check your syllabus: it says what the exam covers.' : '';
 }
+// ---- what the student said about a class (step 2.2): sure = sure, okay or hard; the grade they want; the hardest topic ----
+// hard: its rounds get the best time of the day first, and one more look before an exam. An A wanted and not sure: one more look too. Sure: its rounds take the times that are left
+function about(t) { return obj(obj(S.cls)[t.cls || '']); }
+function hard(t) { return about(t).sure === 'hard'; }
+function more(c) { var a = obj(obj(S.cls)[c]); return a.sure === 'hard' || (a.grade === 'A' && a.sure !== 'sure'); }
+function topic(c) { var a = obj(obj(S.cls)[c]); return a.topic ? ' Start with ' + a.topic + ': you said it is the hardest.' : ''; }
+function looks(c) { return more(c) ? [7, 5, 3, 1] : [7, 3, 1]; }
 // ---- the time for a thing with a kind ----
 // The first guess for the rounds is in KINDS (plan-dates.js): homework 2, quiz 2, presentation 4, project 6, reading 2, exam 2 each time. The student can change it.
 // Every part ends the day before, and starts before the last night. `hard` = the real end: only when the days before are full
 var LEAD = { assignment: 7, reading: 7, presentation: 14, project: 21 }, PARTS = ['Plan', 'First draft', 'Finish'];
 function work(o) {
   var K = SP.kind(o), nm = SP.label(o), n = o.n || K.n, due = at(o.due), id = 'own.' + o.id, hard = o.time ? at(o.due, o.time) : K.test ? due : plus(due, 1);
-  if (K.exam) return [7, 3, 1].map(function (b) { return { id: id + '.' + b, own: o.id, kind: 'test', what: K.name, name: nm, need: n, from: plus(due, -b), due: b === 1 ? due : plus(due, -b + 2), hard: hard, w: 2, why: 'The exam is ' + date(due) + '. You study 7, 3 and 1 days before.' + readings(o) }; });
-  if (K.test) { var half = Math.ceil(n / 2); return [[3, half], [1, n - half]].filter(function (x) { return x[1]; }).map(function (x) { return { id: id + '.' + x[0], own: o.id, kind: 'test', what: K.name, href: quizPage(o), name: nm, need: x[1], from: plus(due, -x[0]), due: x[0] === 1 ? due : plus(due, -1), hard: hard, w: 1, why: 'The quiz is ' + date(due) + '.' }; }); }
+  if (K.exam) return looks(SP.courseOf(o)).map(function (b) { return { id: id + '.' + b, own: o.id, kind: 'test', what: K.name, name: nm, need: n, from: plus(due, -b), due: b === 1 ? due : plus(due, b === 5 ? -3 : -b + 2), hard: hard, w: 2, why: 'The exam is ' + date(due) + '.' + topic(SP.courseOf(o)) + ' You study ' + looks(SP.courseOf(o)).join(', ').replace(/, 1$/, ' and 1') + ' days before.' + readings(o) }; });
+  if (K.test) { var half = Math.ceil(n / 2); return [[3, half], [1, n - half]].filter(function (x) { return x[1]; }).map(function (x) { return { id: id + '.' + x[0], own: o.id, kind: 'test', what: K.name, href: quizPage(o), name: nm, need: x[1], from: plus(due, -x[0]), due: x[0] === 1 ? due : plus(due, -1), hard: hard, w: 1, why: 'The quiz is ' + date(due) + '.' + topic(SP.courseOf(o)) }; }); }
   var from = new Date(Math.max(o.made || 0, plus(due, -(LEAD[o.kind] || 7)))), t = { id: id, own: o.id, kind: 'own', what: K.name, name: nm, need: n, from: from, due: due, hard: hard, tries: [plus(due, -1), due], w: .7, why: 'Due ' + date(due) + '.' };
   if (n < 3 || !(o.kind === 'project' || o.kind === 'presentation' || n > 3)) return [t];
   var first = midnight(from), days = Math.round((due - first) / DAY), a = Math.max(1, Math.round(n / 6)), c = Math.max(1, Math.round(n / 3)), cut = days < 3 ? [0, 0, 0, 0] : [0, Math.floor(days / 3), Math.floor(days * 2 / 3), days];
@@ -133,7 +140,7 @@ function work(o) {
 }
 function tasks() {
   var out = [], by = {}, end = plus(at(SEM.last), 1);
-  function put(t) { t.need = Math.max(1, t.need || 1); out.push(t); by[t.id] = t; }
+  function put(t) { t.need = Math.max(1, t.need || 1); if (t.lab) t.cls = 'BIOS 101'; else if (t.course) t.cls = SP.key(t.name); else if (t.own) t.cls = SP.courseOf(every().filter(function (o) { return o.id === t.own; })[0] || {}); out.push(t); by[t.id] = t; }
   labs.forEach(function (l, i) {
     var T = labTime(l), before = labs[i - 1] ? labTime(labs[i - 1]).end : null, early = plus(T.start, -10);
     if (l.read) put({ id: 'L' + l.n + '.read', kind: 'read', lab: l.n, name: 'Read for Lab ' + l.n, need: need({ m: 50 }), from: new Date(Math.max(before && before > early ? before : early, at(SEM.first))), due: T.start, w: .5, why: 'Textbook (Campbell, 12th ed.): ' + l.read + '.' + (SEMX.readings.confirmed ? '' : ' These are the ' + SEMX.readings.from + ' pages. Check your syllabus.') });
@@ -145,9 +152,10 @@ function tasks() {
   Object.keys(EXAM).forEach(function (k) {
     if (!labExam(k)) return; var d = at(labExam(k));
     labs.forEach(function (l) { if (+l.n >= EXAM[k][0] && +l.n <= EXAM[k][1]) put({ id: 'exam' + k + '.' + l.n, kind: 'exam', lab: l.n, name: 'Lab ' + l.n + ' from memory', href: recallPage(l), from: plus(d, -9), due: d, w: .2, why: 'Lab Exam ' + k + ' is ' + date(d) + '.' + labsNote(k) }); });
+    if (more('BIOS 101')) put({ id: 'exam' + k + '.more', kind: 'exam', lab: String(EXAM[k][1]), name: 'The lab you know least', from: plus(d, -3), due: d, w: .2, why: 'Lab Exam ' + k + ' is ' + date(d) + '.' + topic('BIOS 101') + ' One more look, because you said this class is hard or you want an A.' });
   });
   every().forEach(function (o) {
-    if (o.kind === 'no-class' || EXAM[SP.labExam(o)]) return; if (o.kind) { work(o).forEach(put); return; } var due = at(o.due), nm = o.name; if (o.exam) [7, 3, 1].forEach(function (b) { put({ id: 'own.' + o.id + '.' + b, own: o.id, kind: 'test', name: nm, need: o.n || SP.kind(o).n, from: plus(due, -b), due: b === 1 ? due : plus(due, -b + 2), w: 2, why: 'The exam is ' + date(due) + '. You study 7, 3 and 1 days before.' + readings(o) }); });
+    if (o.kind === 'no-class' || EXAM[SP.labExam(o)]) return; if (o.kind) { work(o).forEach(put); return; } var due = at(o.due), nm = o.name; if (o.exam) looks(SP.courseOf(o)).forEach(function (b) { put({ id: 'own.' + o.id + '.' + b, own: o.id, kind: 'test', name: nm, need: o.n || SP.kind(o).n, from: plus(due, -b), due: b === 1 ? due : plus(due, b === 5 ? -3 : -b + 2), w: 2, why: 'The exam is ' + date(due) + '.' + topic(SP.courseOf(o)) + ' You study ' + looks(SP.courseOf(o)).join(', ').replace(/, 1$/, ' and 1') + ' days before.' + readings(o) }); });
     else put({ id: 'own.' + o.id, own: o.id, kind: 'own', href: quizPage(o), name: nm, need: o.n || SP.kind(o).n, from: new Date(o.made || 0), due: plus(due, 1), w: .7 });
   });
   S.items.filter(function (c) { return c.cat === 'class' && c.study; }).forEach(function (c) {   // each class: right after class, last week from memory, and the rest is study
@@ -217,13 +225,13 @@ function build() {
   });
   function day(d) { var k = iso(d); if (!days[k]) { var x = days[k] = fixed(midnight(d), pinned[k] || []); x.slots = slots(x); x.load = (used[k] || 0) + (pinned[k] || []).length; x.t = {}; (pinned[k] || []).forEach(function (a) { x.t[a.t.id] = 1; }); } return days[k]; }
   function best(t, n, due) {
-    var from = new Date(Math.max(t.from, soon)), win = null, top = 1e9;
+    var from = new Date(Math.max(t.from, soon)), win = null, top = 1e9, pull = { hard: 1, sure: .05 }[about(t).sure] || .25;
     for (var d = midnight(from), i = 0; d < due && i < 120; d = plus(d, 1), i++) {
       var x = day(d); if (x.load + n > limit) continue; var s = x.slots, base = x.load / limit * 4 + i * t.w + (x.t[t.id] ? 3 : 0); if (base >= top) continue;
       for (var j = 0; j + n <= s.length; j++) {
         var a = s[j], z = s[j + n - 1]; if (a.at < from || z.end > due || a.gap !== z.gap || Math.floor(a.i / 4) !== Math.floor(z.i / 4)) continue;
         var ok = true; for (var q = j; q < j + n; q++) if (s[q].t) ok = false; if (!ok) continue;
-        var h = a.at.getHours() + a.at.getMinutes() / 60, near = t.kind === 'review' ? (a.at - t.from) / 36e5 : Math.abs(h - want) * .25, touch = (j && s[j - 1].t && s[j - 1].gap === a.gap) ? -.3 : 0, score = base + near + touch;
+        var h = a.at.getHours() + a.at.getMinutes() / 60, near = t.kind === 'review' ? (a.at - t.from) / 36e5 : Math.abs(h - want) * pull, touch = (j && s[j - 1].t && s[j - 1].gap === a.gap) ? -.3 : 0, score = base + near + touch;
         if (score < top) { top = score; win = { day: x, j: j, n: n }; }
       }
     }
@@ -236,7 +244,7 @@ function build() {
     }
   }
   function turn(t) { return t.due - (t.what ? 3 * DAY : 0); }   // a real date goes before the weekly study
-  todo.sort(function (a, b) { return turn(a) - turn(b) || RANK[a.kind] - RANK[b.kind]; }).forEach(function (t) { (t.tries && t.part === undefined ? t.tries : [t.due].concat(t.tries || [])).forEach(function (d) { if (d > now) place(t, d); }); if (t.left.length && t.hard) { place(t, t.hard); if (t.hard > t.due) t.due = t.hard; } if (t.left.length && !t.hard && (t.kind === 'post' || t.kind === 'own')) place(t, plus(t.due, 10)); if (t.left.length) miss.push(t); });
+  todo.sort(function (a, b) { return turn(a) - turn(b) || hard(b) - hard(a) || RANK[a.kind] - RANK[b.kind]; }).forEach(function (t) { (t.tries && t.part === undefined ? t.tries : [t.due].concat(t.tries || [])).forEach(function (d) { if (d > now) place(t, d); }); if (t.left.length && t.hard) { place(t, t.hard); if (t.hard > t.due) t.due = t.hard; } if (t.left.length && !t.hard && (t.kind === 'post' || t.kind === 'own')) place(t, plus(t.due, 10)); if (t.left.length) miss.push(t); });
   // the steps of one Pre-Lab or Post-Lab stay in their order: same times, first step first
   var groups = {}; atoms.forEach(function (a) { if (!a.pin && (a.t.kind === 'pre' || a.t.kind === 'post' || a.t.part !== undefined)) { var g = a.t.part !== undefined ? 'own' + a.t.own : a.t.kind + a.t.lab; (groups[g] = groups[g] || []).push(a); } });
   Object.keys(groups).forEach(function (g) { var l = groups[g], w = l.map(function (a) { return [all.indexOf(a.t), a.k, a.t]; }).sort(function (p, q) { return p[0] - q[0] || p[1] - q[1]; }); l.sort(function (p, q) { return p.a - q.a; }).forEach(function (a, i) { a.t = w[i][2]; a.k = w[i][1]; }); });
@@ -356,6 +364,7 @@ function notes() {
   var h = '', out = false; try { out = !localStorage.getItem('bios101_session'); } catch (e) { /* storage is off */ }
   if (plan.miss.length) { var f = plan.miss[0], w = iso(monday(add(f.due, -1))), l = plan.miss.filter(function (t) { return iso(monday(add(t.due, -1))) === w; }); h += '<div class="note"><p><b>The week of ' + MON[at(w).getMonth()] + ' ' + at(w).getDate() + ' is too full.</b> ' + many(l.reduce(function (a, t) { return a + t.left.length; }, 0), 'round') + ' did not fit: ' + esc(l.slice(0, 3).map(title).join(', ')) + (l.length > 3 ? ' and more' : '') + '.</p><button type="button" class="b" id="fit">Allow more in a day</button><button type="button" class="b" id="trim">Change my classes</button></div>'; }
   if (plan.shelf.length) h += '<div class="note"><p><b>' + many(plan.shelf.length, 'step') + ' from before.</b> Pick one, or let them go.</p><button type="button" class="b" id="shelf">Look at them</button></div>';
+  if (!S.later && !myClasses().some(said)) h += '<div class="note"><p><b>3 quick questions for each class.</b> Then a hard class gets your best time.</p><button type="button" class="b" id="askCls">Answer them</button><button type="button" class="b" id="noCls">Not now</button></div>';
   if (S.pad.length) h += '<div class="note"><p><b>' + many(S.pad.length, 'thing') + ' you wrote down</b> while you studied.</p><button type="button" class="b" id="pad">Look at them</button></div>';
   if (out) h += '<div class="note"><p>Your plan is saved on this device only. ' + SAFE + '</p><a class="b" href="' + BASE + 'account/index.html">Sign in to keep it everywhere</a></div>'; else h += '<p class="safe">Your plan is saved in your account. ' + SAFE + '</p>';
   return h;
@@ -404,7 +413,7 @@ function flip(k) { change(function () { S.off[k] = isOff(k) ? 0 : 1; if (S.off[k
 function wire() {
   function on(id, f) { if (el(id)) el(id).onclick = f; } function each(s, f) { app.querySelectorAll(s).forEach(function (b) { b.onclick = function () { f(b.dataset, b); }; }); }
   var n = plan.blocks[0];
-  on('mine', mine); on('talk', speak); on('start', function () { start(n.t); }); on('mv', function () { move(n); }); on('notToday', function () { flip(iso(new Date())); }); on('fit', function () { times(3); }); on('trim', function () { times(1); }); on('shelf', shelf); on('pad', pad); on('ics', calendar); on('print', function () { window.print(); });
+  on('mine', mine); on('talk', speak); on('start', function () { start(n.t); }); on('mv', function () { move(n); }); on('notToday', function () { flip(iso(new Date())); }); on('fit', function () { times(3); }); on('trim', function () { times(1); }); on('shelf', shelf); on('pad', pad); on('askCls', function () { askClass(myClasses()[0].course, true); }); on('noCls', function () { change(function () { S.later = 1; }); }); on('ics', calendar); on('print', function () { window.print(); });
   each('[data-v]', function (x) { view = x.v; draw(); }); each('[data-go]', function (x) { dayAt = x.go; draw(); var b = app.querySelector('[data-go="' + x.go + '"]'); if (b) b.focus({ preventScroll: true }); }); each('[data-day]', function (x) { dayAt = x.day; view = 'day'; draw(); }); each('[data-week]', function (x) { dayAt = x.week; view = 'week'; draw(); }); each('[data-off]', function (x) { flip(x.off); }); each('[data-lab]', function (x) { labSheet(x.lab); });
   each('[data-un]', function (x) { change(function () { if (S.x[x.un]) delete S.x[x.un].skip; }); }); each('[data-e]', function (x) { evSheet(evOf(x.k, x.e)); }); each('[data-own]', function (x) { dateSheet(x.own); }); each('[data-labexam]', exams);
   var held = null, grab = 0;   // a mouse can drag a block to another time
@@ -437,7 +446,7 @@ function parts(e) {
   if (!e.t) return e.cat === 'meal' ? [[len, (MENU[S.set.diet] || MENU.omnivore)[(e.item || {}).menu] || 'Eat and drink. No studying.', 1]] : e.cat === 'class' ? [[len, e.lab ? 'Lab class. Bring your lab manual.' : 'Class. Write questions down as you go.']] : e.cat === 'well' && /routine/i.test(e.name) && len >= 20 ? [[5, 'Water'], [len - 10, 'Wash, dress, light stretching'], [5, 'Slow breathing. Look at your plan.']] : [[len, e.name]];
   for (var i = 0; i < n; i++) {
     if (KIND[k][1] !== 'study') { var a = Math.round(L * .4), c = Math.round(L * .4); out.push([a, i ? 'Again, without looking: say or write what you know' : 'Notes closed. Write down all you remember']); out.push([c, 'Open your notes. Find what you missed']); out.push([L - a - c, 'Fix the mistakes. Say them once more']); }
-    else if (i === 0) { var s = Math.min(3, L); out.push([s, 'Write one small goal for this round']); out.push([L - s, k === 'study' ? 'The hardest part first: ' + name : name]); }
+    else if (i === 0) { var s = Math.min(3, L); out.push([s, 'Write one small goal for this round']); out.push([L - s, k === 'study' ? 'The hardest part first: ' + (about(e.t).topic || name) : name]); }
     else if (i === n - 1) { out.push([L - 5, 'Finish: ' + name]); out.push([5, 'Close your notes. Say what you learned']); }
     else out.push([L, 'Go on, or the second task: ' + name]);
     out.push([B, RUL[i % 4], 1]);
@@ -532,9 +541,18 @@ function dateSheet(id) {   // one exam, quiz or due date: where it comes from, c
 function guess(id) { var o = S.own.filter(function (x) { return x.id === id; })[0]; if (!o || !SP.kind(o).n) return ''; var K = SP.kind(o), n = o.n || K.n; return '<div class="row" id="gs"><button type="button" class="b" id="gm" aria-label="One round less"' + (n < 2 ? ' disabled' : '') + '>−</button><button type="button" class="b" id="gp" aria-label="One round more"' + (n > 11 ? ' disabled' : '') + '>+</button><p role="status"><b>' + many(n, 'round') + (K.exam ? ' each time.' : ' in all.') + '</b>' + (o.n ? '' : ' This is a first guess.') + '</p></div>'; }
 function wireGuess(id) { [['gm', -1], ['gp', 1]].forEach(function (x) { if (el(x[0])) el(x[0]).onclick = function () { load(); S.own.forEach(function (o) { if (o.id === id) o.n = Math.min(12, Math.max(1, (o.n || SP.kind(o).n) + x[1])); }); save(); dlg.dataset.again = 1; el('gs').outerHTML = guess(id); wireGuess(id); if (!el(x[0]).disabled) el(x[0]).focus(); }; }); }
 function nextOf(c) { var t = iso(new Date()); return S.own.filter(function (o) { return o.due >= t && o.kind !== 'no-class' && SP.same(SP.courseOf(o), c); }).sort(function (a, b) { return a.due < b.due ? -1 : 1; })[0]; }
+function said(c) { return c.sure || c.grade || c.topic; }
 function classSheet() {
-  sheet('My classes', '<ul class="list">' + myClasses().map(function (c) { var n = nextOf(c.course); return '<li><span class="grow"><b>' + esc(c.course) + '</b>' + (c.teacher ? ' · ' + esc(c.teacher) : '') + '<br>' + (n ? 'Next: ' + esc(n.name) + ', ' + date(at(n.due)) : 'No date yet.') + '</span></li>'; }).join('') + '</ul><div class="row"><button type="button" class="b" id="ab">About me</button></div>');
-  el('ab').onclick = aboutSheet;
+  sheet('My classes', '<p>A hard class gets your best time, and one more look before an exam.</p><ul class="list">' + myClasses().map(function (c) { var n = nextOf(c.course), s = []; if (c.sure) s.push('You feel: ' + c.sure); if (c.grade) s.push('You want: ' + (c.grade === 'pass' ? 'to pass' : c.grade)); if (c.topic) s.push('Hardest: ' + esc(c.topic)); return '<li><span class="grow"><b>' + esc(c.course) + '</b>' + (c.teacher ? ' · ' + esc(c.teacher) : '') + '<br>' + (n ? 'Next: ' + esc(n.name) + ', ' + date(at(n.due)) : 'No date yet.') + (s.length ? '<br>' + s.join(' · ') : '') + '</span><button type="button" class="b" data-cls="' + esc(c.course) + '" aria-label="' + (said(c) ? 'Change ' : '3 questions about ') + esc(c.course) + '">' + (said(c) ? 'Change' : '3 questions') + '</button></li>'; }).join('') + '</ul><div class="row"><button type="button" class="b" id="ab">About me</button></div>');
+  el('ab').onclick = aboutSheet; dlg.querySelectorAll('[data-cls]').forEach(function (b) { b.onclick = function () { askClass(b.dataset.cls, false); }; });
+}
+function askClass(k, all) {   // three things, by tapping, one class on the screen. all = then the next class
+  var l = myClasses(), i = l.map(function (c) { return c.course; }).indexOf(k), c = l[i], v = { sure: c.sure || '', grade: c.grade || '' }, next = all && l[i + 1];
+  function taps(name, q, o) { return '<fieldset><legend>' + q + '</legend><div class="row">' + o.map(function (x) { return '<button type="button" class="b" data-' + name + '="' + x[0] + '" aria-pressed="' + (v[name] === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div></fieldset>'; }
+  sheet(esc(k), (all ? '<p>Class ' + (i + 1) + ' of ' + l.length + '. Skip what you want.</p>' : '<p>Skip what you want.</p>') + taps('sure', '1. How sure do you feel?', [['sure', 'Sure'], ['okay', 'Okay'], ['hard', 'It is hard']]) + taps('grade', '2. What grade do you want?', [['A', 'A'], ['B', 'B'], ['C', 'C'], ['pass', 'Just pass']]) + '<fieldset><legend><label for="ctop">3. Which topic is hardest?</label></legend><input type="text" id="ctop" maxlength="60" autocomplete="off" value="' + esc(c.topic) + '"></fieldset><div class="row"><button type="button" class="b go big" id="cnext">' + (next ? 'Next class' : 'Save') + '</button>' + (all ? '<button type="button" class="b big" id="ckip">' + (next ? 'Skip' : 'Skip and finish') + '</button>' : '') + '</div><p>Your instructor cannot see this on the site.</p>');
+  ['sure', 'grade'].forEach(function (n) { var b = dlg.querySelectorAll('[data-' + n + ']'); b.forEach(function (x) { x.onclick = function () { v[n] = v[n] === x.dataset[n] ? '' : x.dataset[n]; b.forEach(function (y) { y.setAttribute('aria-pressed', y.dataset[n] === v[n]); }); }; }); });
+  function on() { if (next) { askClass(next.course, true); el('shut').focus(); } else classSheet(); dlg.dataset.again = 1; }
+  el('cnext').onclick = function () { var t = el('ctop').value.trim(); load(); setClass(k, 'sure', v.sure); setClass(k, 'grade', v.grade); setClass(k, 'topic', t); save(); on(); }; if (el('ckip')) el('ckip').onclick = on;
 }
 function aboutSheet() {   // one short card. Everything can stay empty
   var m = obj(S.me), c = myClasses();
