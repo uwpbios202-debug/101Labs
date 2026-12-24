@@ -8,14 +8,15 @@
 var DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], ORDER = [1, 2, 3, 4, 5, 6, 0], MON = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
 var EX1 = 'My BIOS 101 lab is Thursday 2 to 4:50. I have Chem 102 Monday and Wednesday 11 to 11:50. Psych 101 is online. I work Friday and Saturday 4 to 9.', EX2 = 'I work Friday 5 to 9 now. Drop Soc 101. My chem exam is February 19.';
 var Rec = window.SpeechRecognition || window.webkitSpeechRecognition, P = window.SpeakParse, courses = null, box, o, words = '', live = '', on = false, rec = null, quiet = 0, fixes = {}, gone = {}, seen = null, askFor = '', nid = 0, note = '';
-fetch('courses.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { courses = j; if (box && seen) paint(); }).catch(function () { /* it works without the list */ });
+fetch('courses.json?v=2').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { courses = j; if (box && seen) paint(); }).catch(function () { /* it works without the list */ });
 
 function el(id) { return document.getElementById(id); }
 function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 function mins(t) { var a = t.split(':'); return a[0] * 60 + +a[1]; }
 function clock(t) { var m = mins(t), h = Math.floor(m / 60); return (h % 12 || 12) + ':' + ('0' + m % 60).slice(-2) + (h < 12 ? ' AM' : ' PM'); }
 function days(d) { return d.length === 7 ? 'Every day' : ORDER.filter(function (n) { return d.indexOf(n) > -1; }).map(function (n) { return DAYS[n]; }).join(' '); }
-function when(it) { return it.online ? 'Online, no class time' : (it.days.length ? days(it.days) : 'Day?') + ', ' + (it.start ? clock(it.start) + (it.end ? ' to ' + clock(it.end) : '') : 'time?'); }
+function when(it) { var f = P.often(it); return it.online ? 'Online, no class time' : (it.days.length ? days(it.days) : 'Day?') + ', ' + (it.start ? clock(it.start) + (it.end ? ' to ' + clock(it.end) : '') : 'time?') + (f ? ', ' + f + (it.every > 1 && it.from ? ' from ' + date(first(it)) : '') : ''); }
+function first(it) { var d = P.dt(it.from), i = 0; while (i++ < 40 && (it.days.indexOf(d.getDay()) < 0 || !P.on(it, P.iso(d)) || P.iso(d) < o.sem.first)) d.setDate(d.getDate() + 1); return P.iso(d); }
 function date(k) { var a = k.split('-'), d = new Date(+a[0], a[1] - 1, +a[2]); return DAYS[d.getDay()] + ', ' + MON[d.getMonth()] + ' ' + d.getDate(); }
 function newId() { return 'v' + Date.now().toString(36) + (++nid); }
 
@@ -29,14 +30,14 @@ function read(text) {
 }
 function question(r) {   // the first thing that is missing
   var it = r.lab && P.missing(r.lab) ? r.lab : null, m; if (!it) it = r.items.filter(function (x) { return P.missing(x); })[0];
-  if (it) { m = P.missing(it); return { it: it, name: it.name, q: (m === 'days' ? 'Which day is ' : m === 'end' ? 'When does it end: ' : m === 'time' ? 'What time is ' : 'When is ') + it.name + '?' }; }
+  if (it) { m = P.missing(it); if (m === 'week' || m === 'nth') return { it: it, name: it.name, pick: m, q: m === 'week' ? it.name + ': which is the first one?' : it.name + ': which ' + days(it.days) + ' of the month?' }; return { it: it, name: it.name, q: (m === 'days' ? 'Which day is ' : m === 'end' ? 'When does it end: ' : m === 'time' ? 'What time is ' : 'When is ') + it.name + '?' }; }
   if (o.first && !r.lab) return { it: null, name: 'BIOS 101 lab', q: 'When is your BIOS 101 lab?' };
   var e = r.own.filter(function (x) { return !x.due; })[0]; if (e) return { own: e, name: e.name + ' exam', q: 'What date is the ' + e.name + ' exam?' };
   return null;
 }
 function clashes(l) {
   var out = []; l = l.filter(function (x) { return x.start && x.end && /^(class|work|other)$/.test(x.cat); });
-  l.forEach(function (a, i) { l.slice(i + 1).forEach(function (b) { var d = a.days.filter(function (n) { return b.days.indexOf(n) > -1; })[0]; if (d !== undefined && mins(a.start) < mins(b.end) && mins(b.start) < mins(a.end)) out.push(a.name + ' and ' + b.name + ' are at the same time on ' + DAYS[d] + '.'); }); }); return out.slice(0, 2);
+  l.forEach(function (a, i) { l.slice(i + 1).forEach(function (b) { var d = P.both(a, b, o.sem); if (d > -1 && mins(a.start) < mins(b.end) && mins(b.start) < mins(a.end)) out.push(a.name + ' and ' + b.name + ' are at the same time on ' + DAYS[d] + '.'); }); }); return out.slice(0, 2);
 }
 function result(r) { return P.apply(o.plan, r, newId); }
 function ready(r) { var c = JSON.parse(JSON.stringify(r)), good = function (x) { return !P.missing(x); }; c.items = c.items.filter(good); if (c.lab && !good(c.lab)) c.lab = null; c.own = c.own.filter(function (x) { return x.due; }); return c; }
@@ -48,14 +49,14 @@ function week(r) {
   var fresh = {}; r.items.concat(r.lab ? [r.lab] : []).forEach(function (x) { fresh[P.norm(x.name)] = 1; });
   function end(it) { var e = mins(it.end); return e <= mins(it.start) ? 1440 : e; }
   var h0 = Math.min.apply(null, [540].concat(l.map(function (x) { return mins(x.start); }))), h1 = Math.max.apply(null, [1020].concat(l.map(end))); h0 = Math.floor(h0 / 60); h1 = Math.ceil(h1 / 60); var H = h1 - h0;
-  return '<div class="mini" aria-hidden="true"><div class="mh"><span></span>' + ORDER.map(function (n) { return '<b>' + DAYS[n] + '</b>'; }).join('') + '</div><div class="mg" style="--n:' + H + '"><div class="mt">' + Array.apply(null, Array(H)).map(function (x, i) { var h = h0 + i; return i % 2 ? '' : '<span style="top:' + 100 * i / H + '%">' + (h % 12 || 12) + (h < 12 || h === 24 ? 'a' : 'p') + '</span>'; }).join('') + '</div>' + ORDER.map(function (n) { return '<div class="md">' + l.filter(function (it) { return it.days.indexOf(n) > -1; }).map(function (it) { var a = mins(it.start), b = end(it); return '<i class="' + (!o.first && fresh[P.norm(it.name)] ? 'new' : '') + '" style="--c:' + o.cat[it.cat][1] + ';top:' + 100 * (a - h0 * 60) / (H * 60) + '%;height:' + 100 * (b - a) / (H * 60) + '%">' + esc(it.name) + '</i>'; }).join('') + '</div>'; }).join('') + '</div></div>';
+  return '<div class="mini" aria-hidden="true"><div class="mh"><span></span>' + ORDER.map(function (n) { return '<b>' + DAYS[n] + '</b>'; }).join('') + '</div><div class="mg" style="--n:' + H + '"><div class="mt">' + Array.apply(null, Array(H)).map(function (x, i) { var h = h0 + i; return i % 2 ? '' : '<span style="top:' + 100 * i / H + '%">' + (h % 12 || 12) + (h < 12 || h === 24 ? 'a' : 'p') + '</span>'; }).join('') + '</div>' + ORDER.map(function (n) { return '<div class="md">' + l.filter(function (it) { return it.days.indexOf(n) > -1; }).map(function (it) { var a = mins(it.start), b = end(it); return '<i class="' + (!o.first && fresh[P.norm(it.name)] ? 'new' : '') + (P.often(it) ? ' some' : '') + '" style="--c:' + o.cat[it.cat][1] + ';top:' + 100 * (a - h0 * 60) / (H * 60) + '%;height:' + 100 * (b - a) / (H * 60) + '%">' + esc(it.name) + '</i>'; }).join('') + '</div>'; }).join('') + '</div></div>';
 }
 
 // ---- the list ----
 function flip(t) { return ('0' + (mins(t) / 60 + 12 | 0) % 24).slice(-2) + t.slice(2); }
 function row(it) {
-  var tag = it.unknown ? 'This number is not in the UWP list. Check it.' : it.title ? it.title : '', t = it.start && it.ampm ? '<button type="button" class="b" data-flip="' + it.key + '">Make it ' + (mins(it.start) < 720 ? 'PM' : 'AM') + '</button>' : '';
-  return '<li style="--c:' + o.cat[it.cat][1] + '"><span class="dot"></span><span class="grow"><b>' + esc(it.name) + '</b> ' + esc(when(it)) + (it.guess ? ' <span class="nw">(end is a guess)</span>' : '') + (it.alt ? ' (it goes in every week)' : '') + (tag ? '<br>' + esc(tag) : '') + '</span>' + t + '<button type="button" class="b" data-fix="' + it.key + '" aria-label="Change ' + esc(it.name) + '">Change</button><button type="button" class="b" data-gone="' + it.key + '" aria-label="Remove ' + esc(it.name) + '">✕</button></li>';
+  var tag = it.unknown ? 'Not in the UWP catalog. Check the number.' : it.title ? it.title : '', t = it.start && it.ampm ? '<button type="button" class="b" data-flip="' + it.key + '">Make it ' + (mins(it.start) < 720 ? 'PM' : 'AM') + '</button>' : '';
+  return '<li style="--c:' + o.cat[it.cat][1] + '"><span class="dot"></span><span class="grow"><b>' + esc(it.name) + '</b> ' + esc(when(it)) + (it.guess ? ' <span class="nw">(end is a guess)</span>' : '') + (tag ? '<br>' + esc(tag) : '') + '</span>' + t + '<button type="button" class="b" data-fix="' + it.key + '" aria-label="Change ' + esc(it.name) + '">Change</button><button type="button" class="b" data-gone="' + it.key + '" aria-label="Remove ' + esc(it.name) + '">✕</button></li>';
 }
 function paint() {
   var mine = (words + live).trim(), example = !mine, r = seen = read(example ? (o.first ? EX1 : EX2) : mine), h = '', q = example ? null : question(r), all = (r.lab ? [r.lab] : []).concat(r.items), rows = all.map(row);
@@ -65,7 +66,7 @@ function paint() {
   var s = r.set, me = []; if (s.wake) me.push('Wake up ' + clock(s.wake)); if (s.sleep) me.push('Sleep ' + clock(s.sleep)); ['b', 'l', 'd'].forEach(function (k) { if (r.meals[k]) me.push({ b: 'Breakfast ', l: 'Lunch ', d: 'Dinner ' }[k] + clock(r.meals[k].start)); }); if (s.diet) me.push(s.diet.charAt(0).toUpperCase() + s.diet.slice(1)); if (s.best) me.push('Best study time: ' + { am: 'morning', pm: 'afternoon', eve: 'evening' }[s.best]); if (s.max) me.push('Study up to ' + s.max / 60 + ' h a day');
   if (me.length) rows.push('<li style="--c:' + o.cat.sleep[1] + '"><span class="dot"></span><span class="grow"><b>My day</b> ' + esc(me.join(' · ')) + '</span></li>');
   var c = clashes(all), miss = r.unused.map(function (u) { return u.txt; }).filter(Boolean);
-  if (q && !(on && !askFor)) h += '<div class="note askone"><p><b>' + esc(q.q) + '</b></p><div class="row">' + (on ? '<span>Say it now.</span>' : '<button type="button" class="b go" id="aSay">' + (Rec ? '🎤 Say it' : 'Type it') + '</button>') + (q.own ? '' : '<button type="button" class="b" id="aTap">Tap it in</button>') + (q.it && q.it.cat === 'class' && q.it !== r.lab ? '<button type="button" class="b" id="aOn">It is online</button>' : '') + (q.it ? '<button type="button" class="b" id="aNo">Leave it out</button>' : q.own ? '<button type="button" class="b" data-gone="' + esc(q.own.key) + '">Leave it out</button>' : '') + '</div></div>';
+  if (q && !(on && !askFor)) h += '<div class="note askone"><p><b>' + esc(q.q) + '</b></p><div class="row">' + (q.pick ? picks(q) : on ? '<span>Say it now.</span>' : '<button type="button" class="b go" id="aSay">' + (Rec ? '🎤 Say it' : 'Type it') + '</button>') + (q.own || q.pick ? '' : '<button type="button" class="b" id="aTap">Tap it in</button>') + (q.it && !q.pick && q.it.cat === 'class' && q.it !== r.lab ? '<button type="button" class="b" id="aOn">It is online</button>' : '') + (q.it ? '<button type="button" class="b" id="aNo">Leave it out</button>' : q.own ? '<button type="button" class="b" data-gone="' + esc(q.own.key) + '">Leave it out</button>' : '') + '</div></div>';
   h += '<h2>' + (example ? 'Example: these words made this calendar' : o.first ? 'Your week so far' : 'Your week with the changes') + '</h2>' + (example ? '<p class="say">“' + esc(o.first ? EX1 : EX2) + '”</p>' : '') + (example && !o.first ? '' : week(r));
   if (!example) h += (rows.length ? '<ul class="list">' + rows.join('') + '</ul>' : '<p>Nothing for the calendar yet. Say a class, a day and a time.</p>') + (c.length ? '<p class="err">' + esc(c.join(' ')) + '</p>' : '') + (miss.length ? '<p>Not used: “' + esc(miss.join('”, “')) + '”</p>' : '');
   el('out').innerHTML = h; el('out').className = example ? 'ex' : '';
@@ -73,13 +74,19 @@ function paint() {
   box.querySelectorAll('[data-cue]').forEach(function (e) { e.className = !example && ok[e.dataset.cue] ? 'yes' : ''; });
   el('sGo').disabled = example || !(rows.length || r.lab); wire(r, q);
 }
+function picks(q) {   // the first date of "every other week", or the week of the month
+  if (q.pick === 'nth') return [[1, '1st'], [2, '2nd'], [3, '3rd'], [4, '4th'], [-1, 'Last']].map(function (x) { return '<button type="button" class="b" data-nth="' + x[0] + '">' + x[1] + '</button>'; }).join('');
+  var now = P.iso(new Date()), d = P.dt(now > o.sem.first ? now : o.sem.first), h = '', got = {}, n = 0;
+  for (var i = 0; i < 40 && n < q.it.every; i++) { var k = P.iso(d), w = P.iso(P.monday(k)); if (q.it.days.indexOf(d.getDay()) > -1 && !got[w]) { got[w] = 1; n++; h += '<button type="button" class="b" data-from="' + k + '">' + date(k) + '</button>'; } d.setDate(d.getDate() + 1); } return h;
+}
 function wire(r, q) {
   function each(s, f) { el('out').querySelectorAll(s).forEach(function (b) { b.onclick = function () { f(b.dataset, b); }; }); }
   function get(k) { return (r.lab ? [r.lab] : []).concat(r.items).filter(function (x) { return x.key === k; })[0]; }
   function fix(it, f) { var x = JSON.parse(JSON.stringify(it)); delete x.was; delete x.key; f(x); fixes[it.key] = { was: it.was, it: x }; paint(); }
-  function change(it) { stop(); o.edit({ id: 'x', cat: it.cat, name: it.name, days: it.days, start: it.start, end: it.end, study: it.cat === 'class' ? 3 : undefined }, function (n) { if (!n) { gone[it.key] = it.was; paint(); return; } fix(it, function (x) { x.name = it === r.lab ? it.name : n.name; x.days = it === r.lab ? [n.days.filter(function (d) { return it.days.indexOf(d) < 0; })[0]].concat(n.days).filter(function (d) { return d !== undefined; }).slice(0, 1) : n.days; x.start = n.start; x.end = n.end; x.online = it.cat === 'class' && it !== r.lab && !n.days.length; x.guess = x.ampm = false; x.moved = true; }); }); }
+  function change(it) { stop(); o.edit({ id: 'x', cat: it.cat, name: it.name, days: it.days, start: it.start, end: it.end, study: it.cat === 'class' ? 3 : undefined, every: it.every, from: it.from, nth: it.nth }, function (n) { if (!n) { gone[it.key] = it.was; paint(); return; } fix(it, function (x) { x.name = it === r.lab ? it.name : n.name; x.days = it === r.lab ? [n.days.filter(function (d) { return it.days.indexOf(d) < 0; })[0]].concat(n.days).filter(function (d) { return d !== undefined; }).slice(0, 1) : n.days; x.start = n.start; x.end = n.end; x.online = it.cat === 'class' && it !== r.lab && !n.days.length; x.guess = x.ampm = false; x.every = n.every; x.from = n.from; x.nth = n.nth; delete x.askNth; x.moved = true; }); }); }
   each('[data-flip]', function (d) { fix(get(d.flip), function (x) { x.start = flip(x.start); if (x.end) x.end = flip(x.end); }); });
   each('[data-fix]', function (d) { change(get(d.fix)); }); each('[data-gone]', function (d) { var it = get(d.gone); gone[d.gone] = it ? it.was : 1; paint(); });
+  each('[data-from]', function (d) { fix(q.it, function (x) { x.from = d.from; }); }); each('[data-nth]', function (d) { fix(q.it, function (x) { x.nth = [+d.nth]; delete x.askNth; }); });
   if (!q) return; function click(id, f) { if (el(id)) el(id).onclick = f; }
   click('aSay', function () { answer(q.name); });
   click('aOn', function () { fix(q.it, function (x) { x.online = true; }); }); click('aNo', function () { gone[q.it.key] = q.it.was; paint(); });
@@ -110,7 +117,7 @@ function stop() { var r = rec, was = on; on = false; rec = null; askFor = ''; if
 function open(b, x) {
   if (box && o && o.plan === x.plan && el('words')) { return; }
   stop(); box = b; o = x; words = live = note = askFor = ''; fixes = {}; gone = {};
-  var cues = o.first ? [['lab', 'Your BIOS 101 lab'], ['cls', 'Your classes'], ['work', 'Work'], ['more', 'Sports, clubs, church, family'], ['day', 'When you wake up and sleep'], ['exam', 'Exam dates you know']] : [['cls', 'A class that changed'], ['work', 'New work hours'], ['more', 'Something new every week'], ['exam', 'An exam date']];
+  var cues = o.first ? [['lab', 'Your BIOS 101 lab'], ['cls', 'Your classes'], ['work', 'Work'], ['more', 'Sports, clubs, church, family'], ['day', 'When you wake up and sleep'], ['exam', 'Exam dates you know']] : [['cls', 'A class that changed'], ['work', 'New work hours'], ['more', 'Something new in your week'], ['exam', 'An exam date']];
   box.innerHTML = '<section class="card ask talk"><div class="top"><h2 id="qh" tabindex="-1">' + (o.first ? 'Say your week' : 'Say what is new') + '</h2></div><div class="tk"><div class="tl">' + (Rec ? '<button type="button" id="mic" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4Zm7-4a7 7 0 0 1-6 6.9V21h-2v-3.1A7 7 0 0 1 5 11h2a5 5 0 0 0 10 0Z"/></svg><b>Tap and talk</b></button>' : '<p><b>This browser cannot listen.</b> Type below, or tap the microphone on your phone keyboard. In Chrome, Edge or Safari you can talk.</p>') + '<p class="err" id="sErr" role="alert"></p><p>Talk the way you talk. Any order.</p><ul class="cues">' + cues.map(function (c) { return '<li data-cue="' + c[0] + '">' + c[1] + '</li>'; }).join('') + '</ul><label class="f wide">Your words. You can type here too.<textarea id="words" rows="4" spellcheck="false"></textarea></label>' + (Rec ? '<p class="priv">Your browser turns your voice into words. In Chrome, Google does that. This site keeps only the schedule, never your voice.</p>' : '') + '</div><div id="out"></div></div><div class="row"><button type="button" class="b go big" id="sGo">' + (o.first ? 'Build my semester' : 'Put it in my plan') + '</button><button type="button" class="b" id="sHand">Fill it in by hand</button><button type="button" class="b" id="sBack">' + (o.first ? 'Back to the example' : 'Cancel') + '</button></div></section>';
   if (Rec) el('mic').onclick = function () { if (on) stop(); else start(); };
   el('words').oninput = function () { if (on) stop(); words = el('words').value; live = ''; paint(); mic(); };
