@@ -46,6 +46,15 @@ main .three .option { text-align: center; margin: 0; padding: 6px 4px; }
 .blank input.right { background: #e6f4ea; border-color: #7be0a0; }
 .blank input.wrong { background: #fdecea; border-color: #ffb3a7; }
 input:focus-visible, textarea:focus-visible { outline: 3px solid #FFD100; outline-offset: 2px; }
+/* the growing cube: one slider, two bars */
+.beside { display: flex; align-items: center; gap: 14px; }
+.beside .cube { flex: none; width: 120px; }
+.grow p { margin: 0 0 6px; }
+.grow input { display: block; width: 100%; height: 44px; margin: 0; accent-color: #FFD100; cursor: pointer; }
+.meter { margin: 0 0 8px; font-weight: 600; }
+.meter div { height: 20px; margin-top: 2px; border-radius: 4px; background: rgba(255,255,255,.15); overflow: hidden; }
+.meter i { display: block; height: 100%; background: #7be0a0; }
+.meter.vol i { background: #FFD100; }
 table { width: 100%; border-collapse: collapse; }
 th, td { padding: 5px 8px; text-align: left; vertical-align: top; border-bottom: 1px solid rgba(255,255,255,.25); }
 th { color: #FFD100; }
@@ -348,6 +357,7 @@ function draw(move) {
   else {
     const items = CASES[S.c].items, i = S.r[S.c].length;
     if (i >= items.length) closed();
+    else if (items === SIZE && i === 3 && !grown) grow();
     else ({ who, multi, mc, kind: mc, order, cube: cubes, num })[items[i].t](items[i], `<div class="count">${i + 1} of ${items.length}</div>`);
   }
   if (move) toTop();
@@ -438,6 +448,23 @@ function cubes(it, count) {
   $('check').onclick = test;
   ins.forEach((e, n) => e.onkeydown = x => { if (x.key !== 'Enter' || e.readOnly) return; x.preventDefault(); if (n < 2 && read(ins[n + 1].value) === null) ins[n + 1].focus(); else test(); });
 }
+// after the three cubes: watch one cube grow. Not a question, so nothing is scored or saved
+let grown = false;
+function grow() {
+  const most = 512, box = 177;
+  $('card').innerHTML = `${title('Watch the cube grow')}<div class="grow"><div class="beside"><div class="cube" id="big"></div><div><p><label for="side">Drag the slider from 2 cm to 8 cm. Watch the two bars.</label></p><p class="said">Each side: <span id="cm"></span> cm</p><p class="said">Surface area to volume ratio: <span id="ratio"></span> : 1</p></div></div><input type="range" id="side" min="2" max="8" step="1" value="2"><div class="meter">Surface area: <span id="sa"></span> cm²<div><i id="saBar"></i></div></div><div class="meter vol">Volume: <span id="vol"></span> cm³<div><i id="volBar"></i></div></div></div>${tail}`;
+  const e = $('side'), show = () => {
+    const s = +e.value, sa = 6 * s * s, v = s ** 3, w = Math.round(s * 16 * 1.35) + 4;
+    // the same frame for every size, so the cube really grows
+    $('big').innerHTML = drawCube(s).replace(/width="\d+" height="\d+" viewBox="[^"]+"/, `width="120" height="120" viewBox="-2 ${w - box - 2} ${box} ${box}"`);
+    $('cm').textContent = s; $('sa').textContent = sa; $('vol').textContent = v; $('ratio').textContent = +(6 / s).toFixed(2);
+    $('saBar').style.width = 100 * sa / most + '%'; $('volBar').style.width = 100 * v / most + '%';
+    e.setAttribute('aria-valuetext', `${s} cm. Surface area ${sa}, volume ${v}, ratio ${+(6 / s).toFixed(2)} to 1`);
+    if (s === 8 && !$('fb').innerHTML) say(manual(SIZE[3].why), true);
+  };
+  e.oninput = show; show();
+  $('next').hidden = false; $('next').onclick = () => { grown = true; draw(true); };
+}
 function num(it, count) {
   let misses = 0;
   $('card').innerHTML = `${count}${title(it.q)}<table><tr><th>Cube</th><th>Surface area</th><th>Volume</th></tr>${SIZE.slice(0, 3).map(c => `<tr><td>${c.name}</td><td>${c.want[0]} cm²</td><td>${c.want[1]} cm³</td></tr>`).join('')}</table><div class="blank" style="margin-top:8px"><label for="b0">Volume: factor of increase</label><input id="b0" inputmode="decimal" autocomplete="off"></div>${check}${tail}`;
@@ -456,7 +483,7 @@ function closed() {
   const r = S.r[S.c], m = missed(S.c), next = S.c + 1;
   $('card').innerHTML = `${title('Case closed: ' + CASES[S.c].tab)}<p>${sum(r)} of ${r.length} right on the first try.</p>${m.length ? `<h3>Look at these again</h3><ul class="again">${m.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}<div class="row"><button type="button" id="on">Next: ${CASES[next].tab}</button><button type="button" class="plain" id="redo">Do this case again</button></div>`;
   $('on').onclick = () => go(next);
-  $('redo').onclick = () => { S.r[S.c] = []; go(S.c); };
+  $('redo').onclick = () => { S.r[S.c] = []; grown = false; go(S.c); };
 }
 
 /* ---------- case 6: the game ---------- */
@@ -516,7 +543,7 @@ let sure = 0;
 $('start-over').onclick = e => {
   const b = e.currentTarget;
   if (!sure) { b.textContent = 'Erase everything?'; sure = setTimeout(() => { sure = 0; b.textContent = 'Start over'; }, 4000); return; }
-  clearTimeout(sure); sure = 0; b.textContent = 'Start over'; S = fresh(); G = null; save(); draw(true);
+  clearTimeout(sure); sure = 0; b.textContent = 'Start over'; S = fresh(); G = null; grown = false; save(); draw(true);
 };
 draw();
 </script>
