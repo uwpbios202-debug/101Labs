@@ -1419,6 +1419,7 @@ body{background:#f5f2fa}
 #landing-page .footer{line-height:1.3}
 </style>
 <link rel="stylesheet" href="compact.css?v=4">
+<link rel="stylesheet" href="mag-apply.css?v=1">
 </head>
 
 <body>
@@ -1620,14 +1621,22 @@ body{background:#f5f2fa}
                 </div>
 
                 <div class="module" id="module-magnification">
-                    <h2>📐 Concept 1: Magnification</h2>
+                    <h2>📐 Concept 1: Magnification <span class="def">is how many times larger an object appears compared to its actual size.</span></h2>
 
                     <div class="concept-box">
-                        <h3>Definition</h3>
-                        <p><strong>Magnification</strong> is how many times larger an object appears compared to its
-                            actual size.</p>
-                        <p style="margin-top: 1rem;"><strong>Formula:</strong> Total Magnification = Ocular Lens ×
-                            Objective Lens</p>
+                        <h3>Formula</h3>
+                        <div class="mf">
+                            <span class="t tot in" id="mfTot" style="--i:4"><span>Total Magnification</span><b>40x</b></span>
+                            <span class="op in" style="--i:3">=</span>
+                            <span class="t oc in" style="--i:0"><span>Ocular Lens</span><b>10x</b></span>
+                            <span class="op in" style="--i:1">×</span>
+                            <span class="in" style="--i:2"><span class="t ob l4" id="mfOb"><span>Objective Lens</span><b>4x</b></span></span>
+                        </div>
+                        <div class="lens-pick"><span>Try a lens:</span>
+                            <button type="button" data-lens="4" aria-pressed="true">4x</button>
+                            <button type="button" data-lens="10" aria-pressed="false">10x</button>
+                            <button type="button" data-lens="40" aria-pressed="false">40x</button>
+                        </div>
                     </div>
 
                     <div class="analogy-box">
@@ -1650,7 +1659,7 @@ body{background:#f5f2fa}
                             necessarily get clearer.</p>
                     </div>
 
-                    <div class="question-box">
+                    <div class="question-box" id="quick-mag">
                         <h3>Quick Check: Understanding Magnification</h3>
                         <p><strong>If your eyepiece is 10x and your objective lens is 40x, what is the total
                                 magnification?</strong></p>
@@ -1661,19 +1670,37 @@ body{background:#f5f2fa}
                         <div class="feedback" id="feedback-mag1"></div>
                     </div>
 
-                    <div class="question-box">
-                        <h3>Application Question</h3>
-                        <p><strong>You're looking at a cell that's actually 0.01mm wide. Under 400x magnification, how
-                                wide does it appear?</strong></p>
-                        <div class="option" onclick="checkAnswer(this, false, 'mag2')">A) 0.4mm</div>
-                        <div class="option" onclick="checkAnswer(this, true, 'mag2')">B) 4mm</div>
-                        <div class="option" onclick="checkAnswer(this, false, 'mag2')">C) 40mm</div>
-                        <div class="option" onclick="checkAnswer(this, false, 'mag2')">D) 0.04mm</div>
-                        <div class="feedback" id="feedback-mag2"></div>
+                    <button class="btn" id="btn-apply" type="button" disabled>Move the slider first</button>
+                </div>
+
+                <div class="module" id="module-application">
+                    <h2>📐 Application Question: how big does the cell appear?</h2>
+
+                    <div id="ap-example">
+                        <div class="two">
+                            <div><p class="ask"><b>Example: <i>Anabaena</i></b></p>
+                                <img class="pic" src="../during_lab/Anabaena.jpg" alt="Anabaena, green chains of round cells"></div>
+                            <div class="steps">
+                                <p class="ask">One <i>Anabaena</i> cell is about 0.005 mm wide. The ocular is 10x and you use the 40x lens. How wide does it appear?</p>
+                                <div class="ap-step"><h3><span>1</span>Write the word formula</h3>
+                                    <div class="mf"><span class="t app">Size it appears</span><span class="op">=</span><span class="t act">Actual size</span><span class="op">×</span><span class="t tot">Total magnification</span></div></div>
+                                <div class="ap-step"><h3><span>2</span>Plug in the numbers</h3>
+                                    <div class="mf"><span class="t app in" style="--i:1">Size it appears</span><span class="op in" style="--i:1">=</span><span class="t act in" style="--i:2"><b>0.005 mm</b></span><span class="op in" style="--i:3">×</span><span class="t tot in" style="--i:3"><b>400</b></span><span class="in" style="--i:4">(10 × 40 = 400)</span></div></div>
+                                <div class="ap-step"><h3><span>3</span>Calculate</h3>
+                                    <div class="mf"><span class="t app in" style="--i:5"><span>Size it appears</span><b>2 mm</b></span></div></div>
+                            </div>
+                        </div>
+                        <div class="ends"><button class="btn" type="button" id="ap-start">My turn →</button></div>
                     </div>
 
-                    <button class="btn" id="btn-mag" onclick="completeModule('magnification')" disabled>Continue to
-                        Resolution →</button>
+                    <div class="cell-pick" id="ap-picks" hidden></div>
+                    <div id="ap-work" hidden></div>
+
+                    <div class="ends" id="ap-ends">
+                        <button class="btn plain" type="button" onclick="showModule('magnification')">← Back to Magnification</button>
+                        <button class="btn plain" type="button" id="ap-again" hidden>See the example again</button>
+                        <button class="btn" id="btn-mag" type="button" onclick="completeModule('magnification')" disabled>Finish one cell first</button>
+                    </div>
                 </div>
 
                 <div class="module" id="module-resolution">
@@ -3262,6 +3289,7 @@ body{background:#f5f2fa}
     </script>
 <script src="/101Labs/shared/next-step.js" data-in="#landing-page .modules-section"></script>
 <script src="/101Labs/shared/bios-nav.js"></script>
+<script src="mag-apply.js?v=1"></script>
 </body>
 
 </html>
