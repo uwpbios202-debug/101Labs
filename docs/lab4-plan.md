@@ -29,6 +29,7 @@ Written 12/24/2026. A tick means live and tested. **When every box is ticked, de
 - [ ] Lipase: never turned yellow, all tubes look the same, missed a reading, enzyme poured too early.
 - [ ] Cat Tongue: cannot find the top surface, cannot see the stripes, too bright or too dark, all purple.
 - [ ] Stephen reads every station tip before it goes live.
+- *Built and tested on the preview 12/24/2026. Not published: Stephen reads the tips first.*
 
 ## Part 3. Cat Tongue: guess, look, compare
 - [x] Before "Name the layers", add a written guess: "What will the top, the middle and the bottom look like?" Do not show the photo yet.
@@ -51,9 +52,9 @@ Written 12/24/2026. A tick means live and tested. **When every box is ticked, de
 - *Built and tested 12/24/2026.*
 
 ## Part 6. Short funny clips
-- [ ] Write one script of about 30 seconds for each of the six In-Lab pages: spoken words only, manual facts only.
-- [ ] Stephen approves and records them. Then add the clip button and "Read it", as on the Lab 2 stations.
-- This part waits for his recordings. Parts 1 to 5 do not wait for it.
+- [x] Write one script of about 30 seconds for each of the six In-Lab pages: spoken words only, manual facts only.
+- [x] Stephen approves and records them. Then add the clip button and "Read it", as on the Lab 2 stations.
+- *Recorded by Stephen, cut, built and tested 12/24/2026.*
 
 ## Tests for every part
 - Start the preview: `node ../101Labs-preview/serve.mjs` (port 8101). Run at most 3 browser tests at once, each with its own `CDP_PORT`.

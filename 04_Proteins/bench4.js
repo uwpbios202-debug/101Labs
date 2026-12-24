@@ -1,6 +1,7 @@
 /* Lab 4 step pages: one action on the screen, the way Labs 2, 3 and 5 work. On top of ../02_Eukaryotes/prelab/mastery.js (load that first, then
  * manual4.js, then protein-models.js if the page has a molecule, then this). Raise ?v= in the pages when this changes.
  * Bench4.init({key, steps, next, look, fix, changed}); step fields besides mastery.js's: seq:[...], mol:'glycine', view:0, molTitle, side (html or function), doneMsg, end.
+ * help:[[what I see, what to do, manual quote or null],..] = "Something looks wrong?" beside the step (as in Lab 2). null = a station tip, and it says so.
  * seq items {id,type,lead,...}; any item may have view:n (the molecule glides there) and hi:'amino' (that group glows):
  *   act    quotes[], more, btn              one thing to do with your hands
  *   timer  quotes[], btn, set(S)            the same, and it starts the lipase clock (it shows on every Lab 4 In-Lab page)
@@ -152,12 +153,16 @@ var KEY = '<p class="kit"><span><i style="background:#222"></i>carbon</span><spa
 var BALLS = /^(fold|denature|hemoglobin)$/;
 function wideItem(st) { var c = st.seq && cur(st); return !!c && (c.type === 'draw' || (c.type === 'grid' && !st.mol)); }
 function sideHtml(st) { return typeof st.side === 'function' ? st.side(api4) : st.side || ''; }   // a side that is empty for now leaves the task the whole width
-function sideOn(st) { return !!(st.mol || sideHtml(st)) && !(S && S.prac) && !wideItem(st); }
+function helpOn(st) { return !!st.help && (!st.seq || !!cur(st)); }
+function helpCard(st) {
+  return '<section class="card helpc"><h2>Something looks wrong?</h2><p>Tap what you see.</p>' + st.help.map(function (x) { return '<details><summary>' + esc(x[0]) + '</summary>' + (x[1] ? '<p>' + esc(x[1]) + '</p>' : '') + (x[2] ? quote(x[2]) : '<p class="tiny">Station tip. Not in your lab manual.</p>') + '</details>'; }).join('') + '</section>';
+}
+function sideOn(st) { return !!(st.mol || sideHtml(st) || helpOn(st)) && !(S && S.prac) && !wideItem(st); }
 function aside(st) {
   var h = '<div class="aside' + (st.mol ? ' has-mol' : '') + '">';
   if (st.mol) h += '<section class="card mol"><h2>' + esc(st.molTitle || '') + ' </h2><p id="molWords" class="reads" aria-live="polite" hidden></p><div id="molSlot"></div>' + (st.items ? '' : '<div class="mol-ctrl"><button type="button" id="molPrev">← Back</button><p id="molSay" aria-live="polite"></p><button type="button" id="molNext" class="go">Next →</button></div>') + (BALLS.test(st.mol) ? '<p class="tiny">' + (st.molNote || 'A simple model: one ball is one amino acid.') + '</p>' : KEY) + '</section>';
   if (st.mol && st.side) h += '</div><div class="aside under">';   // on a computer: under the task, beside the molecule, so nothing needs scrolling
-  return h + sideHtml(st) + '</div>';
+  return h + sideHtml(st) + (helpOn(st) ? helpCard(st) : '') + '</div>';
 }
 function molecule(st) {
   var slot = el('molSlot'); if (!slot || !window.ProteinModel) return;
@@ -351,6 +356,21 @@ function review() {
   if (asks.length) h += '<p class="q">Check these with your instructor. The manual does not print the answers:</p>' + lines(asks);
   return '<section class="card"><h2>Before you go on</h2>' + (h || '<p class="msg ok">Nothing left open on this page.</p>');
 }
+// the 30-second laugh in the title area (as in Lab 2 bench.js): outside #stage, so a redraw never stops it
+function laugh() {
+  var b = document.querySelector('.laugh button[data-audio]'); if (!b) return;
+  var au = null, idle = b.textContent;
+  var d = document.querySelector('.laugh details'), box = d.querySelector('.words');   // the words open where there is room: never past the right edge
+  d.addEventListener('toggle', function () { box.style.left = '0'; if (d.open) box.style.left = Math.min(0, document.documentElement.clientWidth - 8 - box.getBoundingClientRect().right) + 'px'; });
+  function show(on) { b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.textContent = on ? '\u275A\u275A Pause' : idle; }
+  b.onclick = function () {
+    if (!au) {
+      au = new Audio(b.getAttribute('data-audio')); au.onended = au.onpause = function () { show(false); }; au.onplay = function () { show(true); };
+      au.onerror = function () { show(false); b.textContent = 'Sound did not load. Read it instead.'; };
+    }
+    if (au.paused) au.play().catch(function () { show(false); }); else au.pause();
+  };
+}
 var api4 = { val: function (id) { return val(id); }, num: num, S: function () { return S; }, esc: esc, quote: quote };
 function init(cfg) {
   C = cfg;
@@ -370,6 +390,7 @@ function init(cfg) {
   cfg.fix = function (s) { S = s; s.done = o(s.done); s.v = o(s.v); s.at = typeof s.at === 'string' ? s.at : ''; if (fix0) fix0(s); };
   cfg.after = after;
   Mastery.init(cfg);
+  laugh();
   setInterval(clock, 1000); document.addEventListener('visibilitychange', clock);
 }
 window.Bench4 = { init: init, TIMES: TIMES, ask4: ask4, ATOMS: PLAN.length };   // ask4, ATOMS: postlab/study.js

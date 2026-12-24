@@ -127,6 +127,9 @@ window.M4 = {
  hetero: Q('In certain environments, heterozygotes (people with one copy of the sickle-cell allele (gene) and one copy of the normal allele) have an advantage over people who carry no copies of the sickle-cell allele.', '4-13'),
  smear: Q('Find the demonstration microscope of a blood smear taken from a sickle-cell patient and sketch both normal erythrocytes (small, round pink discs) as well as deformed erythrocytes (sickle-shape cells).', '4-14'),
  wbc: Q('Leukocytes (such as a neutrophil) can be easily distinguished from erythrocytes due to their larger size and the presence of a stained nucleus (usually purple).', '4-14'),
+ sidebyside: Q('You can briefly compare tubes side-by-side, but return them to their appropriate water baths as soon as possible.', '4-6'),
+ deeper: Q('Next, move the slide to a deeper area of muscle tissue and look very closely at only cells that were cut longitudinally.', '4-10'),
+ bright: Q('If the field is too bright/dark, adjust the iris diaphragm lever to a better setting.', '1-18'),
  lack: Q('Mammalian erythrocytes (RBCs) lack nuclei and are by far more numerous than leukocytes.', '4-14')
 };
 })();
