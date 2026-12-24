@@ -17,7 +17,6 @@
         .header a { display: inline-flex; align-items: center; min-height: 44px; margin-left: auto; color: var(--p); font-weight: 700; }
         .section { display: none; }
         .section.active { display: block; }
-        .headline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin-bottom: 8px; }
         h2 { font-size: 1.25rem; color: var(--p); }
         h3 { font-size: 1.1rem; }
         .btn, .play-btn { min-height: 44px; padding: 6px 22px; border: 0; border-radius: 8px; font: inherit; font-weight: 600; cursor: pointer; }
@@ -45,7 +44,12 @@
         .flowchart-item:hover { background: var(--pd); }
         .flowchart-item.active { background: var(--gold); color: #000; }
         .arrow { text-align: center; color: var(--p); font-size: 1.3rem; line-height: 1; }
-        .reading-content { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; line-height: 1.7; }
+        .reading-content { display: grid; gap: 8px; }
+        .rd { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 8px 14px; }
+        .rd h3 { display: flex; align-items: center; gap: 8px; color: var(--p); }
+        .rd h3 b { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--p); color: #fff; font-size: 1rem; }
+        .rd ul { padding-left: 22px; }
+        .rd li { margin-top: 4px; line-height: 1.5; }
         .bio-term { cursor: pointer; padding: 1px 3px; border-radius: 3px; background: var(--soft); }
         .bio-term:hover { color: var(--p); }
         .bio-term.selected { font-weight: 700; text-decoration: underline; background: var(--gold); color: #000; }
@@ -72,7 +76,7 @@
         .drop-zone { display: flex; flex-direction: column; background: #fff; border: 3px dashed var(--p); border-radius: 10px; padding: 8px 10px; min-height: 90px; }
         .drop-zone.drag-over { background: var(--gold); }
         .draggable-term.picked { background: var(--gold); color: #000; outline: 3px solid #000; }
-        @media (max-width: 600px) { #organize .cheerleader-panel { display: none; } .container:has(#organize.active) .header, .container:has(#deepRead.active) .header { display: none; } #organize #dropZones { grid-template-columns: 1fr 1fr; gap: 6px; }
+        @media (max-width: 600px) { #organize .cheerleader-panel { display: none; } .container:has(#organize.active) .header :is(p, a), .container:has(#deepRead.active) .header :is(p, a) { display: none; } #read.active { display: flex; flex-direction: column; gap: 8px; } #organize #dropZones { grid-template-columns: 1fr 1fr; gap: 6px; }
             #organize .drop-zone { min-height: 64px; padding: 4px 6px; } #organize .draggable-term { padding: 4px 8px; min-height: 40px; font-size: 16px; } }
         .drop-zone h4 { color: var(--p); }
         .drop-zone-content { flex: 1; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 6px; min-height: 44px; }
@@ -87,9 +91,10 @@
             .flowchart-item:nth-of-type(7)::after, .flowchart-item:last-of-type::after { content: none; }
             .arrow { display: none; }
             #read.active { display: grid; grid-template-columns: 2fr 1fr; gap: 0 12px; align-items: start; }
-            #read .headline, #read .instruction-box { grid-column: 1 / -1; }
+            #read .instruction-box { grid-column: 1 / -1; }
             #read .chunking-panel { position: sticky; top: 8px; }
             #dropZones { grid-template-columns: repeat(3, 1fr); }
+            .reading-content { grid-template-columns: 1fr 1fr; align-items: start; }
         }
     </style>
 <script src="/101Labs/shared/page-msg.js"></script>
@@ -97,16 +102,13 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1>🌱 Carbohydrate Lab Journey</h1>
-            <p>From Molecules to Plant Life | UW-Parkside</p>
+            <h1 id="stepTitle">Starting Point</h1>
+            <p id="stepSub"></p>
             <a href="../CarboLingo.html">CarboLingo: practice 5 words</a>
         </div>
         
         <!-- Assessment Section -->
         <div class="section active" id="assessment">
-            <div class="headline"><h2>Let's Check Your Starting Point!</h2>
-            <p>Answer honestly - this helps us know where to focus. There are no wrong answers!</p></div>
-            
             <div id="questionContainer"></div>
             
             <div id="resultsSection" style="display: none;">
@@ -115,15 +117,13 @@
                     <div id="scoreValue">0/10</div>
                     <div class="familiarity-level" id="familiarityLevel"></div>
                 </div>
-                <button class="btn btn-continue" onclick="moveToLook()">Continue to Visual Learning →</button>
+                <button class="btn btn-continue" onclick="moveToLook()">Next: Big Picture →</button>
                 <button class="btn" onclick="answerAgain()" style="background: #333; color: #fff;">Answer again</button>
             </div>
         </div>
         
         <!-- Look Section -->
         <div class="section" id="look">
-            <div class="headline"><h2>👀 LOOK: The Big Picture</h2></div>
-            
             <div class="audio-control">
                 <h3>🎧 Interactive Audio Guide</h3>
                 <p>Press play and follow along! Your guide will encourage you to interact with each level of the flowchart.</p>
@@ -134,7 +134,7 @@
             </div>
             
             <div class="instruction-box">
-                <strong>How to use this flowchart:</strong> Click on each box as the audio mentions it. Watch how molecules build into complex structures!
+                <strong>How to use this flowchart:</strong> Tap each box as the audio mentions it. Watch how molecules build into complex structures!
             </div>
             
             <div class="flowchart" id="flowchart">
@@ -189,37 +189,33 @@
                 </div>
             </div>
             
-            <button class="btn btn-continue" onclick="moveToRead()">Continue to Deep Reading →</button>
+            <button class="btn btn-continue" onclick="moveToRead()">Next: Read →</button>
         </div>
         
         <!-- Read Section -->
         <div class="section" id="read">
-            <div class="headline"><h2>📖 READ: Understanding the Details</h2></div>
-            
             <div class="instruction-box">
-                <strong>Instructions:</strong> Hover over highlighted terms to see them change color. Click any term to add it to your concept map below!
+                <strong>Instructions:</strong> Read one card at a time. Tap a marked term to add it to your concept map.
             </div>
             
             <div class="reading-content" id="readingContent"></div>
             
             <div class="chunking-panel">
                 <h3>🧠 Your Metacognitive Concept Map</h3>
-                <p style="color: #000;">Click biological terms above to add them here. Build your understanding by connecting concepts!</p>
+                <p style="color: #000;">Tap the marked terms to add them here. Build your understanding by connecting concepts!</p>
                 <div class="selected-terms" id="selectedTerms"></div>
-                <button class="btn btn-continue" onclick="moveToDeepRead()">Continue to Deep Reading →</button>
+                <button class="btn btn-continue" onclick="moveToDeepRead()">Next: Deep Read →</button>
             </div>
         </div>
         
         <!-- Deep Read Section (Sentence by Sentence) -->
         <div class="section" id="deepRead">
-            <div class="headline"><h2>🎯 DEEP READ: Active Learning Mode</h2></div>
-            
             <div class="instruction-box">
-                <strong>How this works:</strong> Read each sentence carefully, then follow your cheerleader's instructions. This method helps you truly understand and remember what you're learning!
+                <strong>How this works:</strong> Read each sentence carefully, then follow your coach's instructions. This method helps you truly understand and remember what you're learning!
             </div>
             
             <div class="cheerleader-panel" id="cheerleaderPanel">
-                <div class="coach">📣 <strong>Your Learning Coach</strong><p id="cheerleaderText">Let's get started! Click 'Begin' when you're ready to dive deep into understanding carbohydrates!</p></div>
+                <div class="coach">📣 <strong>Your Learning Coach</strong><p id="cheerleaderText">Let's get started! Tap 'Begin' when you're ready to dive deep into understanding carbohydrates!</p></div>
                 <div id="cheerleaderButtons"></div>
             </div>
             
@@ -234,15 +230,13 @@
                     <h3>🌟 Final Challenge: Summary Time!</h3>
                     <p>Without looking back at the text, write a summary of the entire paragraph in your own words. What's the big picture story about carbohydrates?</p>
                     <textarea id="finalSummary" style="min-height: 120px; margin-top: 8px;" placeholder="Write your summary here..."></textarea>
-                    <button class="btn btn-continue" onclick="moveToOrganize()">Continue to Organization Challenge →</button>
+                    <button class="btn btn-continue" onclick="moveToOrganize()">Next: Organize →</button>
                 </div>
             </div>
         </div>
         
         <!-- Organization Section -->
         <div class="section" id="organize">
-            <div class="headline"><h2>🎯 ORGANIZE: Build the Hierarchy</h2></div>
-            
             <div class="instruction-box">
                 <strong>Challenge:</strong> Put each carbohydrate concept in the correct level of biological organization. Tap a word, then tap its box (or drag it).
             </div>
@@ -288,7 +282,7 @@
             "Are you familiar with polysaccharides?",
             "Are you familiar with starch and cellulose?",
             "Are you familiar with amyloplasts (from last week's lab)?",
-            "Are you familiar with parenchyma cells (go ahead, sa the word out loud)?",
+            "Are you familiar with parenchyma cells (go ahead, say the word out loud)?",
             "Are you familiar with collenchyma and sclerenchyma?",
             "Are you familiar with plant tissues like cortex and pith?",
             "Are you familiar with phloem and xylem?"
@@ -493,7 +487,8 @@
             const key = STEPS[location.hash.slice(1)] ? location.hash.slice(1) : 'start';
             if (key !== 'big' && isPlaying) { window.speechSynthesis.cancel(); isPlaying = false; updateAudioButton(); }
             Object.values(STEPS).forEach(id => document.getElementById(id).classList.toggle('active', id === STEPS[key]));
-            document.title = { start: 'Starting Point', big: 'Big Picture', reading: 'Read', deep: 'Deep Read', sort: 'Organize' }[key];   // the browser tab says the step, as the navbar does
+            document.title = document.getElementById('stepTitle').textContent = { start: 'Starting Point', big: 'Big Picture', reading: 'Read', deep: 'Deep Read', sort: 'Organize' }[key];   // the browser tab says the step, as the navbar does
+            document.getElementById('stepSub').textContent = { start: 'Answer honestly. This helps us know where to focus. There are no wrong answers!', big: 'Look: from molecules to the whole plant', reading: 'Understand the details', deep: 'One sentence at a time', sort: 'Build the hierarchy of life' }[key];
             // built once, so going back to a step keeps what was typed and placed
             const init = { reading: initReading, deep: initDeepReading, sort: initOrganization }[key];
             if (init && !built[key]) { built[key] = true; init(); }
@@ -518,7 +513,7 @@
                 '<button class="btn btn-yes" onclick="startSentenceCycle()">Keep going</button> <button class="btn" onclick="readAgain()" style="background: #333; color: #fff;">Start over</button>');
             
             // Show begin button
-            updateCheerleader("Let's get started! Click 'Begin' when you're ready to dive deep into understanding carbohydrates!", 
+            updateCheerleader("Let's get started! Tap 'Begin' when you're ready to dive deep into understanding carbohydrates!", 
                 '<button class="btn btn-yes" onclick="startSentenceCycle()">Begin Deep Reading</button>');
         }
         
@@ -549,7 +544,7 @@
             document.getElementById('interactionArea').innerHTML = '';
             
             updateCheerleader(
-                `Great! Now read this sentence carefully. Take your time - really think about what it's saying. When you've got it, click 'I Finished Reading'.`,
+                `Great! Now read this sentence carefully. Take your time - really think about what it's saying. When you've got it, tap 'I Finished Reading'.`,
                 '<button class="btn btn-yes" onclick="moveToRecall()">I Finished Reading</button>'
             );
         }
@@ -840,14 +835,49 @@
             initOrganization();
         }
         
-        function initReading() {
-            let highlightedText = readingText;
+        // The same words as readingText, cut into short lines (checked by test-prelab3.mjs). [card title, lines]
+        const readingCards = [
+            ['Small sugars', [
+                "Carbohydrates are molecules made of carbon, hydrogen, and oxygen that plants and animals use for energy and structure.",
+                "The smallest carbohydrate units are monosaccharides—single sugars like glucose and fructose.",
+                "Although they share the same atoms, their shapes differ, and that small change affects what they can do."]],
+            ['Two sugars join', [
+                "When two monosaccharides join, they form disaccharides:",
+                "sucrose (glucose + fructose) is the main sugar plants transport through their tissues,",
+                "and maltose (glucose + glucose) is the repeating building block of starch."]],
+            ['Many sugars link', [
+                "Linking many glucose units makes polysaccharides:",
+                "starch (built from α-glucose) is a compact storage form of energy in plants,",
+                "while cellulose (built from β-glucose) forms tough cell walls that give plants their shape and strength."]],
+            ['Inside plant cells', [
+                "Inside plant cells, starch is packed into special storage organelles called amyloplasts,",
+                "whereas cellulose forms the rigid wall that surrounds every plant cell."]],
+            ['Cells form tissues', [
+                "Groups of cells with similar roles form tissues:",
+                "parenchyma cells store starch (found in the cortex and pith of stems),",
+                "collenchyma cells provide flexible support with thickened cellulose corners,",
+                "and sclerenchyma cells (including fibers and sclereids) provide rigid support with very thick, lignified walls (the gritty texture in pear comes from sclereids)."]],
+            ['Tissues form organs', [
+                "These tissues assemble into organs like the sunflower stem,",
+                "where phloem moves sucrose from leaves to growing parts,",
+                "xylem carries water upward,",
+                "parenchyma stores carbohydrates,",
+                "and collenchyma/sclerenchyma keep the stem upright."]],
+            ['In short', [
+                "In short: tiny glucose molecules become big carbohydrates,",
+                "those carbohydrates become cell structures,",
+                "those structures define cell types, cell types form tissues,",
+                "and tissues build whole organs—powering and shaping the entire plant."]]
+        ];
+        function markTerms(line) {
             bioTerms.forEach(term => {
-                const regex = new RegExp(`\\b${term}\\b`, 'gi');
-                highlightedText = highlightedText.replace(regex, 
-                    `<span class="bio-term" onclick="toggleTerm('${term}')">$&</span>`);
+                line = line.replace(new RegExp(`\\b${term}\\b`, 'gi'), `<span class="bio-term" onclick="toggleTerm('${term}')">$&</span>`);
             });
-            document.getElementById('readingContent').innerHTML = highlightedText;
+            return line;
+        }
+        function initReading() {
+            document.getElementById('readingContent').innerHTML = readingCards.map((c, i) =>
+                `<section class="rd"><h3><b>${i + 1}</b>${c[0]}</h3><ul>${c[1].map(l => '<li>' + markTerms(l) + '</li>').join('')}</ul></section>`).join('');
             document.querySelectorAll('.bio-term').forEach(el => el.classList.toggle('selected', selectedTerms.includes(el.textContent.toLowerCase())));
         }
         
@@ -872,7 +902,7 @@
         function updateSelectedTerms() {
             const container = document.getElementById('selectedTerms');
             if (selectedTerms.length === 0) {
-                container.innerHTML = '<p style="color: #000;">No terms selected yet. Click terms in the text above!</p>';
+                container.innerHTML = '<p style="color: #000;">No terms selected yet. Tap terms in the text.</p>';
             } else {
                 container.innerHTML = selectedTerms.map(term => 
                     `<div class="term-chip">

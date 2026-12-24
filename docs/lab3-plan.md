@@ -11,14 +11,14 @@ Written 12/24/2026. Each part is built, tested at phone and computer size, publi
 - [x] `HANDOFF.md`: several old START HERE headings. Keep one at the top and label the others "Old". Nothing is deleted.
 
 ## Part 1. Lab page (first, biggest gain)
-- [ ] Rebuild `03_Carbohydrates/index.html` with the green band, three cards, all 16 steps and the "Next" badge. Lab 5's page already works this way and has its goals in a closed section, so I copy that.
-- [ ] Keep all 46 goals, stars and saved checks in a closed "Check my goals" section.
-- [ ] Step checkmarks follow the student's account, as in Labs 1, 2 and 5.
+- [x] Rebuild `03_Carbohydrates/index.html` with the green band, three cards, all 16 steps and the "Next" badge. Lab 5's page already works this way and has its goals in a closed section, so I copy that.
+- [x] Keep all 46 goals, stars and saved checks in a closed "Check my goals" section.
+- [x] Step checkmarks follow the student's account, as in Labs 1, 2 and 5.
 
 ## Part 2. Pre-Lab steps 2 to 6
-- [ ] Read: split the one long paragraph into short chunks, same words. Say "tap", not "hover".
-- [ ] Big Picture: its button says "Continue to Deep Reading" but opens Read. Fix the label.
-- [ ] Each step gets its own title in place of "Carbohydrate Lab Journey". Saved answers stay.
+- [x] Read: split the one long paragraph into short chunks, same words. Say "tap", not "hover".
+- [x] Big Picture: its button says "Continue to Deep Reading" but opens Read. Fix the label.
+- [x] Each step gets its own title in place of "Carbohydrate Lab Journey". Saved answers stay.
 
 ## Part 3. In-Lab
 - [ ] Add "What you will do" and "Bring to your bench" to all 7 steps, using the lab manual. Sunflower no longer opens on a blank pad.
