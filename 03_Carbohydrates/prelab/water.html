@@ -177,7 +177,12 @@ function draw() {
   }
   function ball(t) {
     var s = at(t.p), r = t.a.r * u * s[2], k = g.createRadialGradient(s[0] - r * .35, s[1] - r * .4, r * .1, s[0], s[1], r); k.addColorStop(0, t.a.c[0]); k.addColorStop(.55, t.a.c[1]); k.addColorStop(1, t.a.c[2]);
-    g.beginPath(); g.arc(s[0], s[1], r, 0, 7); g.fillStyle = k; g.fill(); g.lineWidth = 1.5; g.strokeStyle = '#1d2440'; g.stroke(); word(t.a.e, s[0], s[1], r * .95, t.a.e === 'O' ? '#fff' : '#000');
+    g.beginPath(); g.arc(s[0], s[1], r, 0, 7); g.fillStyle = k; g.fill(); g.lineWidth = 1.5; g.strokeStyle = '#1d2440'; g.stroke(); g.save(); g.beginPath(); g.arc(s[0], s[1], r - 1, 0, 7); g.clip();      // the letter is painted on the ball in three places, so every ball is seen to turn
+    [0, 120, 240].forEach(function (deg) {
+      var c = Math.cos(deg * D), q = Math.sin(deg * D), n = turn([q, 0, c]), ex = turn([c, 0, -q]), ey = turn([0, 1, 0]); if (n[2] < .12) return;
+      g.save(); g.transform(ex[0], -ex[1], -ey[0], ey[1], s[0] + n[0] * r, s[1] - n[1] * r); word(t.a.e, 0, 0, r * .95, t.a.e === 'O' ? '#fff' : '#000'); g.restore();
+    });
+    g.restore();
     if (t.a.ring && !S.done.h) { g.beginPath(); g.arc(s[0], s[1], r + 4, 0, 7); g.lineWidth = 6; g.strokeStyle = '#000'; g.stroke(); g.lineWidth = 4; g.strokeStyle = '#FFD100'; g.stroke(); }
   }
   function tube(p, q) {
