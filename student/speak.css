@@ -1,0 +1,17 @@
+/* Speak my week (speak.js). The colors and buttons come from planner.css. */
+.tk { display: grid; gap: 10px 24px; align-items: start; } .tl, #out { display: grid; gap: 8px; min-width: 0; align-content: start; }
+@media (min-width: 900px) { .tk { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); } }
+#mic { display: flex; align-items: center; justify-content: center; gap: 14px; width: 100%; min-height: 92px; border: 4px solid #014a27; border-radius: 20px; background: var(--gold); font-size: 1.4rem; }
+#mic svg { width: 52px; height: 52px; flex: none; } #mic:hover { background: #ffe04d; }
+#mic[aria-pressed=true] { background: #b3200f; border-color: #b3200f; color: #fff; fill: #fff; animation: hear 1.4s ease-in-out infinite; }
+@keyframes hear { 50% { box-shadow: 0 0 0 10px rgba(179, 32, 15, .3); } }
+.cues { display: flex; flex-wrap: wrap; gap: 4px 8px; } .cues li { border: 2px solid var(--line); border-radius: 20px; padding: 2px 12px; } .cues .yes { background: #014a27; border-color: #014a27; color: #fff; } .cues .yes::before { content: "✓ "; }
+.say { font-style: italic; } .askone { background: var(--gold); border-color: #014a27; } .askone .go { background: #014a27; border-color: #014a27; color: #fff; } .askone .go:hover { background: #016836; } #words { font-weight: 400; }
+.talk .list .b { padding: 4px 10px; min-width: 44px; justify-content: center; }
+.mh, .mg { display: grid; grid-template-columns: 2.2rem repeat(7, minmax(0, 1fr)); gap: 0 3px; } .mh b { text-align: center; } .mg { height: clamp(190px, calc(var(--n) * 20px), 300px); }
+.mt { position: relative; } .mt span { position: absolute; right: 4px; line-height: 1; } .md { position: relative; background: #f1f6f0; border-radius: 6px; overflow: hidden; }
+.md i { position: absolute; left: 0; right: 0; background: var(--c); color: #fff; border-radius: 4px; padding: 0 3px; font: 600 13px/1.2 Inter, "Segoe UI", system-ui, sans-serif; overflow: hidden; border: 1px solid #fff; } .md i.new { outline: 3px solid var(--gold); outline-offset: -3px; }
+.ex .mini { opacity: .75; } @media (max-width: 599px) { .md i { font-size: 0; } #mic { min-height: 76px; } }
+@media (prefers-reduced-motion: reduce) { #mic { animation: none !important; box-shadow: 0 0 0 6px rgba(179, 32, 15, .3); } #mic[aria-pressed=false] { box-shadow: none; } }
+@media (max-width: 899px) { .tl { display: contents; } .tl .priv { order: 2; } #out { order: 1; } #mic[aria-pressed=true] { position: sticky; top: 54px; z-index: 5; } }
+@media (max-width: 599px) { .talk .list .grow { flex: 1 1 calc(100% - 40px); } .talk .list li { padding: 5px 0; } }

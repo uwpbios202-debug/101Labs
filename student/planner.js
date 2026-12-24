@@ -73,6 +73,15 @@ function example() {
 }
 function mine() { S = demo || S; demo = null; draft = fresh(); step = 0; dayAt = null; draw(); window.scrollTo(0, 0); el('qh').focus({ preventScroll: true }); }
 
+// ---- say it out loud (speak.js shows the screen, speak-parse.js understands the words) ----
+function speak() { if (!demo) load(); var first = !!demo || !S.set; if (demo) { S = demo; demo = null; } dayAt = first ? null : dayAt; draft = first ? fresh() : JSON.parse(JSON.stringify({ set: S.set, items: S.items })); draft.talk = true; draft.first = first; draw(); window.scrollTo(0, 0); el('qh').focus({ preventScroll: true }); }
+function talk() {
+  el('tools').hidden = true; var d = draft;
+  Speak.open(app, { first: d.first, plan: { set: d.set, items: d.items, own: S.own, ex: S.ex }, sem: SEM, cat: CAT, edit: function (it, f) { itemSheet(it, false, f); },
+    hand: function () { d.talk = false; step = d.first ? 0 : 1; draw(); window.scrollTo(0, 0); el('qh').focus(); }, back: function () { draft = null; draw(); },
+    done: function (p) { draft = null; if (d.first) { view = window.innerWidth < 900 ? 'day' : 'week'; dayAt = null; } change(function () { S.set = p.set; S.items = p.items; S.own = p.own; S.ex = p.ex; if (!S.made) S.made = Date.now(); }); window.scrollTo(0, 0); tell(d.first ? 'Your semester is planned.' : 'Your plan is up to date.'); } });
+}
+
 // ---- the tasks ----
 function labTime(l) { var d = iso(plus(at(l.week), S.set.day - 1)); return { start: at(d, S.set.start), end: at(d, S.set.end) }; }
 function need(s) { var m = s.time && !/due/i.test(s.time) && s.time.match(/(\d+)\D+(\d+)?\s*min/); return Math.max(1, Math.ceil((m ? +m[2] || +m[1] : s.m || 25) / S.set.len)); }
@@ -255,12 +264,12 @@ function keep() {
   }
   if (errBox()) errBox().textContent = bad; return !bad;
 }
-function itemSheet(it, isNew) {   // a class, work, a meal ... every week. Used in the questions, and on the calendar
+function itemSheet(it, isNew, back) {   // a class, work, a meal ... every week. Used in the questions, and on the calendar
   var days = it.days.slice(), cls = it.cat === 'class';
   sheet(isNew ? 'New: ' + CAT[it.cat][0].toLowerCase() : esc(it.name), '<label class="f">Name<input type="text" id="iName" maxlength="50" autocomplete="off" value="' + esc(it.name) + '"' + (cls ? ' placeholder="CHEM 102"' : '') + '></label><div class="row" role="group" aria-label="Days">' + [1, 2, 3, 4, 5, 6, 0].map(function (n) { return '<button type="button" class="b" data-n="' + n + '" aria-label="' + LONG[n] + '" aria-pressed="' + (days.indexOf(n) > -1) + '">' + DAYS[n] + '</button>'; }).join('') + '</div>' + (cls ? '<p>Online with no class time? Leave the days off.</p>' : '') + '<div class="row"><label class="f">Starts<input type="time" id="i1" value="' + esc(it.start) + '"></label><label class="f">Ends<input type="time" id="i2" value="' + esc(it.end) + '"></label>' + (cls ? '<label class="f">Study each week<select id="iS">' + [0, 1, 2, 3, 4, 5, 6, 8, 10].map(function (n) { return '<option value="' + n + '"' + (it.study === n ? ' selected' : '') + '>' + (n ? n + ' h' : 'None') + '</option>'; }).join('') + '</select></label>' : '') + '</div><div class="row"><button type="button" class="b go" id="iGo">' + (isNew ? 'Add it' : 'Save') + '</button>' + (isNew ? '' : '<button type="button" class="b" id="iDel">Delete, every week</button>') + '</div>');
   dlg.querySelectorAll('[data-n]').forEach(function (b) { b.onclick = function () { var n = +b.dataset.n, i = days.indexOf(n); if (i < 0) days.push(n); else days.splice(i, 1); b.setAttribute('aria-pressed', i < 0); }; });
   function store(list) { return list.filter(function (x) { return x.id !== it.id; }); }
-  function end(f) { if (draft) { f(draft); dlg.close(); setup(); } else change(function () { f(S); }); }
+  function end(f) { if (back) { var o = { items: [it] }; f(o); dlg.close(); back(o.items[0] || null); } else if (draft) { f(draft); dlg.close(); setup(); } else change(function () { f(S); }); }
   el('iGo').onclick = function () {
     var n = el('iName').value.trim(), a = el('i1').value, b = el('i2').value, len = a && b ? mins(b) - mins(a) : 0;
     errBox().textContent = !n ? 'Write a name.' : !days.length && !cls ? 'Tap at least one day.' : days.length && (!a || !b) ? 'Fill in the start and the end.' : days.length && len <= 0 && !(it.cat === 'work' || it.cat === 'fun' || it.edge === 'sleep') ? 'The end has to be after the start.' : ''; if (errBox().textContent) return;
@@ -273,7 +282,7 @@ function itemSheet(it, isNew) {   // a class, work, a meal ... every week. Used 
 // ---- the plan on the screen ----
 function draw() {
   if (dlg.open) dlg.close(); clearInterval(ticker);
-  if (draft) return setup(); if (!S.set) example();
+  if (draft) return draft.talk ? talk() : setup(); if (!S.set) example();
   plan = build(); if (run) return focus();
   if (!dayAt) { var t0 = iso(new Date()); dayAt = t0 < SEM.first ? SEM.first : t0; }
   el('tools').hidden = false; el('sub').textContent = SEM.name + '. Miss a round? It moves to your next free time.'; document.title = 'My Study Plan | BIOS101 Labs';
@@ -291,7 +300,7 @@ function nowCard() {
   return h + '</div></div><div class="then"><p class="when">Today: ' + x + ' of ' + many(x + left, 'round') + ' done</p>' + (after.length ? '<ol>' + after.map(function (e) { return '<li><b>' + clock(e.a) + '</b> ' + esc(e.name) + '</li>'; }).join('') + '</ol>' : '<p>Nothing more today.</p>') + '</div></section>';
 }
 function notes() {
-  if (demo) return '<div class="note ex"><p><b>This is an example student.</b> Look around, click any block, try it. Then put in your own week. It takes about 3 minutes.</p><button type="button" class="b go big" id="mine">Make it mine</button></div>';
+  if (demo) return '<div class="note ex"><p><b>This is an example student.</b> Look around, click any block, try it. Then say your own week out loud, and the calendar fills itself in.</p><button type="button" class="b go big" id="talk">🎤 Say my week</button><button type="button" class="b" id="mine">Fill it in by hand</button></div>';
   var h = '', out = false; try { out = !localStorage.getItem('bios101_session'); } catch (e) { /* storage is off */ }
   if (plan.miss.length) { var f = plan.miss[0], w = iso(monday(add(f.due, -1))), l = plan.miss.filter(function (t) { return iso(monday(add(t.due, -1))) === w; }); h += '<div class="note"><p><b>The week of ' + MON[at(w).getMonth()] + ' ' + at(w).getDate() + ' is too full.</b> ' + many(l.reduce(function (a, t) { return a + t.left.length; }, 0), 'round') + ' did not fit: ' + esc(l.slice(0, 3).map(title).join(', ')) + (l.length > 3 ? ' and more' : '') + '.</p><button type="button" class="b" id="fit">Allow more in a day</button><button type="button" class="b" id="trim">Change my classes</button></div>'; }
   if (plan.shelf.length) h += '<div class="note"><p><b>' + many(plan.shelf.length, 'step') + ' from before.</b> Pick one, or let them go.</p><button type="button" class="b" id="shelf">Look at them</button></div>';
@@ -343,7 +352,7 @@ function flip(k) { change(function () { S.off[k] = isOff(k) ? 0 : 1; if (S.off[k
 function wire() {
   function on(id, f) { if (el(id)) el(id).onclick = f; } function each(s, f) { app.querySelectorAll(s).forEach(function (b) { b.onclick = function () { f(b.dataset, b); }; }); }
   var n = plan.blocks[0];
-  on('mine', mine); on('start', function () { start(n.t); }); on('mv', function () { move(n); }); on('notToday', function () { flip(iso(new Date())); }); on('fit', function () { times(3); }); on('trim', function () { times(1); }); on('shelf', shelf); on('pad', pad); on('ics', calendar); on('print', function () { window.print(); });
+  on('mine', mine); on('talk', speak); on('start', function () { start(n.t); }); on('mv', function () { move(n); }); on('notToday', function () { flip(iso(new Date())); }); on('fit', function () { times(3); }); on('trim', function () { times(1); }); on('shelf', shelf); on('pad', pad); on('ics', calendar); on('print', function () { window.print(); });
   each('[data-v]', function (x) { view = x.v; draw(); }); each('[data-go]', function (x) { dayAt = x.go; draw(); var b = app.querySelector('[data-go="' + x.go + '"]'); if (b) b.focus({ preventScroll: true }); }); each('[data-day]', function (x) { dayAt = x.day; view = 'day'; draw(); }); each('[data-week]', function (x) { dayAt = x.week; view = 'week'; draw(); }); each('[data-off]', function (x) { flip(x.off); }); each('[data-lab]', function (x) { labSheet(x.lab); });
   each('[data-un]', function (x) { change(function () { if (S.x[x.un]) delete S.x[x.un].skip; }); }); each('[data-e]', function (x) { evSheet(evOf(x.k, x.e)); });
   var held = null, grab = 0;   // a mouse can drag a block to another time
@@ -508,7 +517,7 @@ function ics(every) {
 }
 
 // ---- start ----
-el('bAdd').onclick = addOwn; el('bExam').onclick = exams; el('bSet').onclick = function () { if (demo) mine(); else times(1); };
+el('bSay').onclick = speak; el('bAdd').onclick = addOwn; el('bExam').onclick = exams; el('bSet').onclick = function () { if (demo) mine(); else times(1); };
 document.addEventListener('keydown', function (e) {   // N next, P before, Space start
   if (e.ctrlKey || e.metaKey || e.altKey || !plan || run || draft || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return; var k = e.key.toLowerCase();
   if ((k === 'n' || k === 'p') && (!dlg.open || sheetEv)) { e.preventDefault(); walk(k === 'n' ? 1 : -1); }
