@@ -2,7 +2,7 @@
  * From Stephen's three calendars: every minute of the day (sleep, meals, classes, work, rest), color coded, each block opens minute by minute and can be edited.
  * From Cirillo's book (Appendix 1, Rules): 25 minutes and a 5 minute break; a 15-30 minute break after every four; a pomodoro is indivisible (no pause) and has to ring;
  *   done early = keep reviewing until it rings; stopped = void, it does not count; more than 5-7 pomodoros = break the task down; write interruptions down for later; compare the plan with what it took.
- * The BIOS101 steps and lab weeks come live from shared/labs.json, so a new step shows up here by itself.
+ * The BIOS101 steps and lab weeks come live from shared/labs.json, the dates of the semester from shared/semester.json, so a new step shows up here by itself.
  * The plan is never stored. build() works it out again from: the fixed things of each day, what is done, and what was moved. So a missed pomodoro goes to the next free time.
  * Every block has a key that stays the same (task#pomodoro, or item@date), so notes and minutes never land on another block.
  * Saved in bios101.studyPlan.v1 (label in shared/bios101-sync.js). The running timer is in sessionStorage: it is not work.
@@ -10,14 +10,20 @@
 (function () {
 'use strict';
 var KEY = 'bios101.studyPlan.v1', RUN = 'bios101.studyPlan.run', BASE = '/101Labs/', MIN = 60000, DAY = 86400000;
-/* EVERY NEW SEMESTER: change these. Spring 2027, from uwp.edu/live/offices/registrars-office/academic-calendar (12/24/2026) */
-var SEM = { name: 'Spring 2027', first: '2027-01-27', last: '2027-05-10', break1: '2027-03-22', break2: '2027-03-28', finals1: '2027-05-11', finals2: '2027-05-14' };
+/* EVERY NEW SEMESTER: change shared/semester.json and the weeks in shared/labs.json. Nothing here. A date that is not confirmed is never used as a fact. */
+var SEM = {}, QUIZ = [], EXAM = {}, SEMX = {};   // the days of the semester, the lab quizzes, the labs in each lab exam, the whole file
+function semester(j) {
+  function sure(x) { return x && x.confirmed && x.date ? x.date : ''; }
+  SEMX = j; Object.keys(j.dates).forEach(function (k) { SEM[k] = sure(j.dates[k]); }); SEM.name = j.name; SEM.rest = j.breakName || 'Break';
+  SEM.sure = !!(SEM.first && SEM.last); if (!SEM.sure) { SEM.first = SEM.first || j.dates.first.date; SEM.last = SEM.last || j.dates.last.date; }   // it needs a start and an end to plan at all. Then the page says that they are not confirmed
+  SEM.end = SEM.finals2 || SEM.last; QUIZ = arr(j.quizzes); EXAM = {}; arr(j.labExams).forEach(function (x) { EXAM[x.n] = x.labs; });
+}
+function labExam(k) { return S.ex[k] || (function (x) { return x && x.confirmed ? x.date : ''; })(arr(SEMX.labExams).filter(function (x) { return String(x.n) === String(k); })[0]); }
 var DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], MON = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
 var CAT = { class: ['Class', '#014a27'], study: ['Study', '#2563eb'], srs: ['From memory', '#0f8f83'], practice: ['Exam practice', '#d62f2f'], brk: ['Long break', '#10a06f'], meal: ['Meal', '#d98200'], well: ['Well-being', '#8b5cf6'], fun: ['Fun', '#d6397f'], work: ['Work', '#7a4a12'], sleep: ['Sleep', '#6b7280'], other: ['Other', '#50606b'] };
 var KIND = { read: ['Reading', 'study'], pre: ['Pre-Lab', 'study'], post: ['Post-Lab', 'study'], quiz: ['Quiz study', 'srs'], exam: ['Exam study', 'practice'], again: ['One more look', 'srs'], own: ['My task', 'study'], test: ['Exam study', 'practice'], study: ['Study', 'study'], review: ['After class', 'srs'], recall: ['Last week', 'srs'] };
 var RANK = { exam: 0, test: 0, quiz: 1, own: 2, review: 3, again: 4, read: 4.5, pre: 5, post: 6, recall: 7, study: 8 }, WEEKLY = { study: 1, review: 1, recall: 1 };
-var QUIZ = { 2: 1, 3: 2, 4: 3, 5: 4, 7: 5, 8: 6, 9: 7, 10: 8 };   // lab manual: the quiz at the start of this lab covers that lab (same list as site-map.html)
-var EXAM = { 1: [1, 5], 2: [6, 10] }, FIRM = { class: 1, work: 1, other: 1 }, LONGBREAK = 20;
+var FIRM = { class: 1, work: 1, other: 1 }, LONGBREAK = 20;
 var LEN = { 25: [5, 3, '25 minutes', 'The real Pomodoro: 25, then a 5 minute break.'], 12: [3, 4, '12 minutes', 'A warm-up. Move to 25 when 12 feels easy.'], 50: [10, 2, '50 minutes', 'Long focus, for when 25 feels short. Then a 10 minute break.'] };   // break, most in a row for one task
 var MENU = {
   omnivore: { b: 'Egg sandwich on whole-grain bread, milk or almond milk, one piece of fruit', l: 'Grilled chicken or tofu bowl with brown rice, mixed vegetables, avocado', d: 'Salmon or tempeh, quinoa, roasted vegetables, side salad', s: 'Greek yogurt, a handful of nuts, a banana' },
@@ -59,7 +65,8 @@ function mins(t) { var a = String(t).split(':'); return a[0] * 60 + +a[1]; }
 function hhmm(m) { m = ((m % 1440) + 1440) % 1440; return two(Math.floor(m / 60)) + ':' + two(m % 60); }
 function add(d, m) { return new Date(+d + m * MIN); }
 function long(m) { m = Math.round(m); var h = Math.floor(m / 60); return (h ? h + ' h' : '') + (h && m % 60 ? ' ' : '') + (m % 60 || !h ? m % 60 + ' min' : ''); }
-function inTerm(k) { return k >= SEM.first && k <= SEM.last && !(k >= SEM.break1 && k <= SEM.break2); }
+function inTerm(k) { return k >= SEM.first && k <= SEM.last && !resting(k); }
+function resting(k) { return !!SEM.break1 && k >= SEM.break1 && k <= SEM.break2; }
 function pom() { return S.set.len + LEN[S.set.len][0]; }   // one pomodoro with its break
 function perDay() { return Math.max(1, Math.floor(S.set.max / pom())); }
 
@@ -68,8 +75,8 @@ function example() {
   demo = S; var f = fresh(), n = 0; function c(cat, name, days, a, b, study) { f.items.push({ id: 'x' + (++n), cat: cat, name: name, days: days, start: a, end: b, study: study }); }
   c('class', 'CHEM 102', [1, 2, 3, 4], '11:00', '11:53', 4); c('class', 'BIOS 101 lecture', [1, 3], '09:30', '10:45', 3); c('class', 'BIOS 210 Stats', [2], '14:00', '16:50', 3); c('class', 'CHEM 104 Lab', [4], '14:00', '16:50', 2); c('class', 'PSYC 101', [], '', '', 2); c('class', 'SOCA 101', [], '', '', 2); c('work', 'Work', [5, 6], '16:00', '20:00');
   Object.assign(f.set, { day: 3, start: '14:00', end: '16:50' });
-  S = { set: f.set, made: Date.now(), items: f.items, own: [{ id: 'x', name: 'CHEM 102', n: 1, due: '2027-02-19', exam: 1, made: 0 }], log: [], pad: [], done: {}, r: {}, pins: {}, off: {}, again: {}, let: {}, ex: {}, x: {} };
-  var t = iso(new Date()); dayAt = t < SEM.first || t > SEM.last ? '2027-02-09' : t; view = window.innerWidth < 900 ? 'day' : 'week';
+  S = { set: f.set, made: Date.now(), items: f.items, own: [{ id: 'x', name: 'CHEM 102', n: 1, due: SEMX.example.exam, exam: 1, made: 0 }], log: [], pad: [], done: {}, r: {}, pins: {}, off: {}, again: {}, let: {}, ex: {}, x: {} };
+  var t = iso(new Date()); dayAt = t < SEM.first || t > SEM.last ? SEMX.example.today : t; view = window.innerWidth < 900 ? 'day' : 'week';
 }
 function mine() { S = demo || S; demo = null; draft = fresh(); step = 0; dayAt = null; draw(); window.scrollTo(0, 0); el('qh').focus({ preventScroll: true }); }
 
@@ -97,14 +104,14 @@ function tasks() {
   function put(t) { t.need = Math.max(1, t.need || 1); out.push(t); by[t.id] = t; }
   labs.forEach(function (l, i) {
     var T = labTime(l), before = labs[i - 1] ? labTime(labs[i - 1]).end : null, early = plus(T.start, -10);
-    if (l.read) put({ id: 'L' + l.n + '.read', kind: 'read', lab: l.n, name: 'Read for Lab ' + l.n, need: need({ m: 50 }), from: new Date(Math.max(before && before > early ? before : early, at(SEM.first))), due: T.start, w: .5, why: 'Textbook (Campbell, 12th ed.): ' + l.read + '. These are the Spring 2025 pages. Check your syllabus.' });
+    if (l.read) put({ id: 'L' + l.n + '.read', kind: 'read', lab: l.n, name: 'Read for Lab ' + l.n, need: need({ m: 50 }), from: new Date(Math.max(before && before > early ? before : early, at(SEM.first))), due: T.start, w: .5, why: 'Textbook (Campbell, 12th ed.): ' + l.read + '.' + (SEMX.readings.confirmed ? '' : ' These are the ' + SEMX.readings.from + ' pages. Check your syllabus.') });
     steps(l, 'pre').forEach(function (s) { put({ id: 'L' + l.n + '.pre.' + s.label, kind: 'pre', lab: l.n, name: s.label, href: s.href, need: need(s), from: before && before > early ? before : early, due: T.start, w: .5 }); });
     steps(l, 'post').forEach(function (s) { put({ id: 'L' + l.n + '.post.' + s.label, kind: 'post', lab: l.n, name: s.label, href: s.href, need: need(s), from: T.end, due: plus(T.start, 7), w: 1.5 }); });
-    var q = labs.filter(function (x) { return +x.n === QUIZ[l.n]; })[0];
-    if (q) put({ id: 'quiz.' + l.n, kind: 'quiz', lab: q.n, name: 'Lab ' + q.n + ' from memory', href: recallPage(q), from: new Date(Math.max(plus(T.start, -3), labTime(q).end)), due: T.start, w: .2, why: 'The quiz at the start of Lab ' + l.n + ' covers Lab ' + q.n + '.' });
+    var z = QUIZ.filter(function (x) { return x.lab === +l.n; })[0], q = z && labs.filter(function (x) { return +x.n === z.covers; })[0];
+    if (q) put({ id: 'quiz.' + l.n, kind: 'quiz', lab: q.n, name: 'Lab ' + q.n + ' from memory', href: recallPage(q), from: new Date(Math.max(plus(T.start, -3), labTime(q).end)), due: T.start, w: .2, why: 'The quiz at the start of Lab ' + l.n + ' covers Lab ' + q.n + '.' + (z.confirmed ? '' : ' That is the ' + z.from + ' order. Check your syllabus.') });
   });
   Object.keys(EXAM).forEach(function (k) {
-    if (!S.ex[k]) return; var d = at(S.ex[k]);
+    if (!labExam(k)) return; var d = at(labExam(k));
     labs.forEach(function (l) { if (+l.n >= EXAM[k][0] && +l.n <= EXAM[k][1]) put({ id: 'exam' + k + '.' + l.n, kind: 'exam', lab: l.n, name: 'Lab ' + l.n + ' from memory', href: recallPage(l), from: plus(d, -9), due: d, w: .2, why: 'Lab Exam ' + k + ' is ' + date(d) + '.' }); });
   });
   S.own.forEach(function (o) {
@@ -136,7 +143,7 @@ function fixed(d, pins) {
   function make(it, a, b) { return { key: it.id + '@' + k, id: it.id, cat: it.cat, name: it.name, a: a, b: b, item: it, lab: it.lab }; }
   var list = S.items.filter(function (it) { return it.days.indexOf(d.getDay()) > -1 && SpeakParse.on(it, k) && (it.cat !== 'class' || inTerm(k)); });
   labs.forEach(function (l) { var T = labTime(l); if (iso(T.start) === k) list.push({ id: 'lab' + l.n, cat: 'class', name: 'BIOS101 Lab ' + l.n + ': ' + l.title, start: S.set.start, end: S.set.end, lab: l }); });
-  Object.keys(EXAM).forEach(function (x) { if (S.ex[x] === k) list.push({ id: 'ex' + x, cat: 'practice', name: 'Lab Exam ' + x + ' (Labs ' + EXAM[x].join(' to ') + ')', allday: 1 }); });
+  Object.keys(EXAM).forEach(function (x) { if (labExam(x) === k) list.push({ id: 'ex' + x, cat: 'practice', name: 'Lab Exam ' + x + ' (Labs ' + EXAM[x].join(' to ') + ')', allday: 1 }); });
   S.own.forEach(function (o) { if (o.exam && o.due === k) list.push({ id: 'test' + o.id, cat: 'practice', name: o.name + ' exam', allday: 1 }); });
   var notes = list.filter(function (it) { return it.allday; }); list = list.filter(function (it) { return !it.allday; }); var skipped = list.filter(function (it) { return X(it.id + '@' + k).skip; }); list = list.filter(function (it) { return skipped.indexOf(it) < 0; });
   function span(it) { var o = X(it.id + '@' + k), a = at(k, o.at || it.start), len = mins(it.end) - mins(it.start); if (len <= 0) len += 1440; return [a, add(a, len), !!o.at]; }
@@ -288,7 +295,7 @@ function draw() {
   if (draft) return draft.talk ? talk() : setup(); if (!S.set) example();
   plan = build(); if (run) return focus();
   if (!dayAt) { var t0 = iso(new Date()); dayAt = t0 < SEM.first ? SEM.first : t0; }
-  el('tools').hidden = false; el('sub').textContent = SEM.name + '. Miss a round? It moves to your next free time.'; document.title = 'My Study Plan | BIOS101 Labs';
+  el('tools').hidden = false; el('sub').textContent = SEM.name + (SEM.sure ? '' : ' (the dates are not confirmed yet)') + '. Miss a round? It moves to your next free time.'; document.title = 'My Study Plan | BIOS101 Labs';
   var h = (demo ? notes() + nowCard() : nowCard() + notes()) + '<div class="tabs" role="group" aria-label="View">' + [['day', 'Day'], ['week', 'Week'], ['sem', 'Semester']].map(function (x) { return '<button type="button" class="b" data-v="' + x[0] + '" aria-pressed="' + (view === x[0]) + '">' + x[1] + '</button>'; }).join('') + '<span class="grow"></span><button type="button" class="b" id="ics">Send to my phone calendar</button><button type="button" class="b" id="print">Print</button></div>' + { day: dayView, week: weekView, sem: semView }[view]();
   app.innerHTML = h; wire();
 }
@@ -313,7 +320,7 @@ function notes() {
 }
 function offBtn(k) { return k < iso(new Date()) ? '' : '<button type="button" class="b" data-off="' + k + '">' + (isOff(k) ? 'Study on this day' : 'No study this day') + '</button>'; }
 function strip() { var m = monday(at(dayAt)), t = iso(new Date()); return '<div class="strip"><button type="button" class="b" data-go="' + iso(plus(m, -7)) + '" aria-label="Week before">←</button>' + [0, 1, 2, 3, 4, 5, 6].map(function (i) { var d = plus(m, i), k = iso(d); return '<button type="button" class="b' + (k === t ? ' today' : '') + '" data-go="' + k + '" aria-label="' + LONG[d.getDay()] + ', ' + MON[d.getMonth()] + ' ' + d.getDate() + '" aria-pressed="' + (k === dayAt) + '"><span>' + DAYS[d.getDay()] + '</span><b>' + d.getDate() + '</b></button>'; }).join('') + '<button type="button" class="b" data-go="' + iso(plus(m, 7)) + '" aria-label="Week after">→</button></div>'; }
-function dayName(k) { return k === SEM.first ? 'First day of classes. ' : k >= SEM.break1 && k <= SEM.break2 ? 'Spring break. ' : k >= SEM.finals1 && k <= SEM.finals2 ? 'Final exams. ' : k === SEM.last ? 'Last day of classes. ' : ''; }
+function dayName(k) { return k === SEM.first ? 'First day of classes. ' : resting(k) ? SEM.rest + '. ' : SEM.finals1 && k >= SEM.finals1 && k <= SEM.finals2 ? 'Final exams. ' : k === SEM.last ? 'Last day of classes. ' : ''; }
 function dayView() {
   var d = at(dayAt), s = plan.show(d), now = new Date(), t = s.wake, rows = '', can = s.ev.filter(function (e) { return e.cat !== 'brk'; }), did = can.filter(function (e) { return e.log || X(e.key).done; }).length;
   s.notes.forEach(function (n) { rows += '<li class="ev full" style="--c:' + CAT[n.cat][1] + '"><b>' + esc(n.name) + '</b></li>'; });
@@ -342,15 +349,15 @@ function weekView() {
   return '<section class="card"><div class="top wrap"><h2>' + weekName(m) + '</h2><div class="row noprint"><button type="button" class="b" data-go="' + iso(plus(at(dayAt), -7)) + '" aria-label="Week before">←</button><button type="button" class="b" data-go="' + iso(now) + '">This week</button><button type="button" class="b" data-go="' + iso(plus(at(dayAt), 7)) + '" aria-label="Week after">→</button></div></div><div class="wk"><div class="wh">' + hd + '</div><div class="wg" style="--h:' + H + 'px"><div class="hrs">' + hrs + '</div>' + cols + '</div></div><p class="noprint"><span class="mouse">Click a block to open it minute by minute, or drag it to another time.</span><span class="touch">Tap a day at the top to read the names.</span></p>' + key() + '</section>';
 }
 function weekNo(m) { return Math.round((m - monday(at(SEM.first))) / (7 * DAY)) + 1; }
-function weekName(m) { var e = plus(m, 6), n = weekNo(m), l = labs.filter(function (x) { return x.week === iso(m); })[0]; return (iso(m) === SEM.break1 ? 'Spring break · ' : iso(m) >= iso(monday(at(SEM.first))) && iso(m) <= SEM.last ? 'Week ' + n + (l ? ' · Lab ' + l.n : '') + ' · ' : '') + MON[m.getMonth()] + ' ' + m.getDate() + ' to ' + MON[e.getMonth()] + ' ' + e.getDate(); }
+function weekName(m) { var e = plus(m, 6), n = weekNo(m), l = labs.filter(function (x) { return x.week === iso(m); })[0]; return (SEM.break1 && iso(m) === iso(monday(at(SEM.break1))) ? SEM.rest + ' · ' : iso(m) >= iso(monday(at(SEM.first))) && iso(m) <= SEM.last ? 'Week ' + n + (l ? ' · Lab ' + l.n : '') + ' · ' : '') + MON[m.getMonth()] + ' ' + m.getDate() + ' to ' + MON[e.getMonth()] + ' ' + e.getDate(); }
 function labSteps(l) { return plan.all.filter(function (t) { return t.lab === l.n && (t.kind === 'pre' || t.kind === 'post'); }); }
 function semView() {
   var h = '', now = iso(monday(new Date())), rows = [], top = 1;
-  for (var m = monday(at(SEM.first)); iso(m) <= SEM.finals2; m = plus(m, 7)) { var a = iso(m), z = iso(plus(m, 7)), p = plan.blocks.filter(function (b) { var k = iso(b.a); return k >= a && k < z; }).reduce(function (x, b) { return x + b.ks.length; }, 0), d = S.log.filter(function (l) { var k = iso(new Date(l.at)); return k >= a && k < z; }).length, ex = []; Object.keys(S.ex).forEach(function (k) { if (S.ex[k] >= a && S.ex[k] < z) ex.push('Lab Exam ' + k); }); S.own.forEach(function (o) { if (o.exam && o.due >= a && o.due < z) ex.push(o.name + ' exam'); }); if (SEM.finals1 >= a && SEM.finals1 < z) ex.push('Final exams'); rows.push([m, p, d, ex]); top = Math.max(top, p + d); }
+  for (var m = monday(at(SEM.first)); iso(m) <= SEM.end; m = plus(m, 7)) { var a = iso(m), z = iso(plus(m, 7)), p = plan.blocks.filter(function (b) { var k = iso(b.a); return k >= a && k < z; }).reduce(function (x, b) { return x + b.ks.length; }, 0), d = S.log.filter(function (l) { var k = iso(new Date(l.at)); return k >= a && k < z; }).length, ex = []; Object.keys(EXAM).forEach(function (k) { if (labExam(k) >= a && labExam(k) < z) ex.push('Lab Exam ' + k); }); S.own.forEach(function (o) { if (o.exam && o.due >= a && o.due < z) ex.push(o.name + ' exam'); }); if (SEM.finals1 && SEM.finals1 >= a && SEM.finals1 < z) ex.push('Final exams'); rows.push([m, p, d, ex]); top = Math.max(top, p + d); }
   rows.forEach(function (r) { var k = iso(r[0]); h += '<li><button type="button" class="wr' + (k === now ? ' today' : '') + '" data-week="' + k + '"><b>' + weekName(r[0]) + '</b><span class="bar"><i class="ripe" style="width:' + 100 * r[2] / top + '%"></i><i style="width:' + 100 * r[1] / top + '%"></i></span><span>' + (r[2] ? r[2] + ' done, ' : '') + many(r[1], 'round') + (r[2] ? ' to go' : '') + (r[3].length ? ' · <b>' + esc(r[3].join(', ')) + '</b>' : '') + '</span></button></li>'; });
   return '<section class="card"><h2>' + SEM.name + ', week by week</h2><ol class="weeks">' + h + '</ol></section><section class="card"><h2>BIOS101: one tomato for each step. Finish it, and it turns red.</h2><div class="vine">' + labs.map(function (l) { var s = labSteps(l), r = s.filter(function (t) { return S.done[t.id]; }).length; return '<button type="button" class="truss" data-lab="' + l.n + '" aria-label="Lab ' + l.n + ', ' + esc(l.title) + ': ' + r + ' of ' + s.length + ' steps done">' + truss(s.length, r) + '<b>Lab ' + l.n + '</b><span>' + r + ' of ' + s.length + '</span></button>'; }).join('') + '</div></section>';
 }
-function isOff(k) { return k in S.off ? !!S.off[k] : k >= SEM.break1 && k <= SEM.break2; }
+function isOff(k) { return k in S.off ? !!S.off[k] : resting(k); }
 function flip(k) { change(function () { S.off[k] = isOff(k) ? 0 : 1; if (S.off[k]) Object.keys(S.pins).forEach(function (p) { if (S.pins[p].slice(0, 10) === k) delete S.pins[p]; }); }); tell(isOff(k) ? 'No study that day. The rounds moved.' : 'Study is on again.'); }
 function wire() {
   function on(id, f) { if (el(id)) el(id).onclick = f; } function each(s, f) { app.querySelectorAll(s).forEach(function (b) { b.onclick = function () { f(b.dataset, b); }; }); }
@@ -512,7 +519,7 @@ function ics(every) {
   function st(d) { return iso(d).replace(/-/g, '') + 'T' + hm(d).replace(':', '') + '00'; } function txt(s) { return String(s).replace(/\\/g, '\\\\').replace(/([,;])/g, '\\$1').replace(/\r?\n/g, '\\n'); }
   function fold(s) { var out = '', n = 0; Array.from(s).forEach(function (c) { var w = unescape(encodeURIComponent(c)).length; if (n + w > 73) { out += '\r\n '; n = 1; } out += c; n += w; }); return out; }
   var now = new Date(), stamp = now.toISOString().replace(/[-:]|\.\d+/g, ''), L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//BIOS101 Labs//My Study Plan//EN', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:My study plan', 'BEGIN:VTIMEZONE', 'TZID:America/Chicago', 'BEGIN:DAYLIGHT', 'TZOFFSETFROM:-0600', 'TZOFFSETTO:-0500', 'TZNAME:CDT', 'DTSTART:20070311T020000', 'RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU', 'END:DAYLIGHT', 'BEGIN:STANDARD', 'TZOFFSETFROM:-0500', 'TZOFFSETTO:-0600', 'TZNAME:CST', 'DTSTART:20071104T020000', 'RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU', 'END:STANDARD', 'END:VTIMEZONE'];
-  for (var d = midnight(now); iso(d) <= SEM.finals2; d = plus(d, 1)) plan.show(d).ev.forEach(function (e) {
+  for (var d = midnight(now); iso(d) <= SEM.end; d = plus(d, 1)) plan.show(d).ev.forEach(function (e) {
     if (e.log || e.b < now || (!every && !e.t && !FIRM[e.cat])) return; var o = X(e.key), url = e.t && e.t.href ? new URL(BASE + e.t.href, location.href).href : '', text = [o.notes || '', e.cat === 'meal' ? parts(e)[0][1] : '', url].filter(Boolean).join('\n');
     L.push('BEGIN:VEVENT', 'UID:' + e.key.replace(/[^A-Za-z0-9.#@-]/g, '_').replace('@', '-') + '@bios101-study-plan', 'DTSTAMP:' + stamp, 'DTSTART;TZID=America/Chicago:' + st(e.a), 'DTEND;TZID=America/Chicago:' + st(e.b), 'SUMMARY:' + txt((e.t ? what(e.t) + ': ' : '') + e.name)); if (text) L.push('DESCRIPTION:' + txt(text)); if (url) L.push('URL:' + url); if (e.t || FIRM[e.cat]) L.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + txt(e.name), 'TRIGGER:-PT10M', 'END:VALARM'); L.push('END:VEVENT');
   });
@@ -528,8 +535,9 @@ document.addEventListener('keydown', function (e) {   // N next, P before, Space
 });
 document.addEventListener('visibilitychange', function () { if (document.hidden) return; if (run) { awake(); return; } if (S && S.set && labs.length && !draft && !dlg.open) { load(); draw(); } });   // a new day, or work from another tab
 setInterval(function () { if (!document.hidden && !run && !draft && !dlg.open && S && S.set && plan) { var y = window.scrollY, f = document.activeElement; if (f && f !== document.body) return; load(); draw(); window.scrollTo(0, y); } }, 60000);
-fetch(BASE + 'shared/labs.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (j) {
-  labs = j.filter(function (l) { return l.week; }); load(); try { run = JSON.parse(sessionStorage.getItem(RUN)); } catch (e) { run = null; } if (!run || !run.id || !KIND[run.kind] || !S.set) run = null; draw();
+function file(n) { return fetch(BASE + 'shared/' + n).then(function (r) { if (!r.ok) throw new Error(n + ' ' + r.status); return r.json(); }); }
+Promise.all([file('labs.json'), file('semester.json')]).then(function (j) {
+  semester(j[1]); labs = j[0].filter(function (l) { return l.week; }); load(); try { run = JSON.parse(sessionStorage.getItem(RUN)); } catch (e) { run = null; } if (!run || !run.id || !KIND[run.kind] || !S.set) run = null; draw();
 }).catch(function (e) { console.error(e); app.innerHTML = '<p>The list of labs did not load. Check your connection, then open this page again.</p>'; });
 window.__plan = { get: function () { return plan; }, S: function () { return S; }, run: function () { return run; }, demo: function () { return !!demo; }, skip: function (left) { run.end = Date.now() + (left || 300); keepRun(); }, sem: SEM, pom: function () { return pom(); }, limit: function () { return perDay(); }, put: put };
 })();
