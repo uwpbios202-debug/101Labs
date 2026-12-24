@@ -121,6 +121,7 @@
     'lab5.cellsEnd.v1': 'Finish the Cells',
     'lab5.waterBalance.v1': 'Water Balance',
     'lab5.questions.v1': 'Lab 5 Questions',
+    'lab5.study.v1': 'Lab 5 studying',
     'lab4.peptide.v1': 'Monomer to Dimer',
     'lab4.readFirst.v1': 'Lab 4 Read First',
     'lab4.amino.v1': 'Amino Acid Structure',

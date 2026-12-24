@@ -36,9 +36,9 @@ Written 12/24/2026. Stephen said start 12/24/2026. A tick means live and tested.
 - [x] Ask the same short chain at the Egg, Red Onion and both cells, as Potato does now: Which side has more solute? Which way did water move? What is it called?
 
 ## Part 4. Study page (biggest gain for the exam)
-- [ ] New last Post-Lab step: `05_Lipids/postlab/study.html`, key `lab5.study.v1`.
-- [ ] Copy the Lab 4 way: one big button, lab order, questions read live from the lab pages, known ones skipped, misses come back.
-- [ ] Add it to `shared/labs.json`, `shared/bios101-sync.js`, the Next links and the site map.
+- [x] New last Post-Lab step: `05_Lipids/postlab/study.html`, key `lab5.study.v1`.
+- [x] Copy the Lab 4 way: one big button, lab order, questions read live from the lab pages, known ones skipped, misses come back.
+- [x] Add it to `shared/labs.json`, `shared/bios101-sync.js`, the Next links and the site map.
 
 ## Part 5. Pass Labs 1 and 2: "Put the cell in"
 - [ ] New first step in Water Balance. Pick an animal or plant cell, then a solution. Guess, then watch water move and the cell change.
