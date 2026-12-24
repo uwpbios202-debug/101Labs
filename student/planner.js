@@ -74,12 +74,12 @@ function example() {
 function mine() { S = demo || S; demo = null; draft = fresh(); step = 0; dayAt = null; draw(); window.scrollTo(0, 0); el('qh').focus({ preventScroll: true }); }
 
 // ---- say it out loud (speak.js shows the screen, speak-parse.js understands the words) ----
-function speak() { if (!demo) load(); var first = !!demo || !S.set; if (demo) { S = demo; demo = null; } dayAt = first ? null : dayAt; draft = first ? fresh() : JSON.parse(JSON.stringify({ set: S.set, items: S.items })); draft.talk = true; draft.first = first; draw(); window.scrollTo(0, 0); el('qh').focus({ preventScroll: true }); }
+function speak() { if (!demo) load(); var first = !!demo || !S.set; if (demo) { S = demo; demo = null; } dayAt = first ? null : dayAt; draft = first ? fresh() : JSON.parse(JSON.stringify({ set: S.set, items: S.items })); draft.talk = true; draft.first = first; if (first) draft.items = [];   /* only what the student says */ draw(); window.scrollTo(0, 0); el('qh').focus({ preventScroll: true }); }
 function talk() {
   el('tools').hidden = true; var d = draft;
-  Speak.open(app, { first: d.first, listen: true, plan: { set: d.set, items: d.items, own: S.own, ex: S.ex }, sem: SEM, cat: CAT, edit: function (it, f) { itemSheet(it, false, f); },
-    hand: function () { d.talk = false; step = d.first ? 0 : 1; draw(); window.scrollTo(0, 0); el('qh').focus(); }, back: function () { draft = null; draw(); },
-    done: function (p) { draft = null; if (d.first) { view = window.innerWidth < 900 ? 'day' : 'week'; dayAt = null; } change(function () { S.set = p.set; S.items = p.items; S.own = p.own; S.ex = p.ex; if (!S.made) S.made = Date.now(); }); window.scrollTo(0, 0); tell(d.first ? 'Your semester is planned.' : 'Your plan is up to date.'); } });
+  Speak.open(app, { first: d.first, listen: true, extras: fresh().items, plan: { set: d.set, items: d.items, own: S.own, ex: S.ex }, sem: SEM, cat: CAT, edit: function (it, f) { itemSheet(it, false, f); },
+    hand: function () { d.talk = false; if (d.first) d.items = fresh().items; step = d.first ? 0 : 1; draw(); window.scrollTo(0, 0); el('qh').focus(); }, back: function () { draft = null; draw(); },
+    done: function (p) { draft = null; if (d.first) { view = window.innerWidth < 900 ? 'day' : 'week'; var w2 = iso(plus(monday(at(SEM.first)), 7)); dayAt = iso(new Date()) < w2 ? w2 : null; } change(function () { S.set = p.set; S.items = p.items; S.own = p.own; S.ex = p.ex; if (!S.made) S.made = Date.now(); }); window.scrollTo(0, 0); tell(d.first ? 'Your semester is planned.' : 'Your plan is up to date.'); } });
 }
 
 // ---- the tasks ----
