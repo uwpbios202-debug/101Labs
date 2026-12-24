@@ -35,8 +35,9 @@ Rule for every part: build it, test it at phone and computer size, publish it, t
 - [x] **4B. Lab 1 Study page for Lab Exam 1.** One big button that goes through Lab 1 again in the same order and skips what they know, like Lab 4. It comes last because it reuses the questions from Parts 1 and 2. *Done 12/23/2026: 58 questions in 9 topics, last step of the Post-Lab. MindMirror got a Next button to it.*
 
 ## Part 5. Final check
-- [ ] Walk through all of Lab 1 as a student, on phone and computer, signed out and with saved work.
-- [ ] Compare every manual question in Exercise 1 with the site again, then update the site map and the notes.
+- [x] Walk through all of Lab 1 as a student, on phone and computer, signed out and with saved work.
+- [x] Compare every manual question in Exercise 1 with the site again, then update the site map and the notes.
+- *Done 12/23/2026. 14 steps opened on phone and computer, live, no broken link or picture. Every question of Exercise 1 has a place on the site. Signing in on a second device was tested with a made-up account, not on a real phone.*
 
 ## Decided 12/23/2026 (Stephen said start)
 - **Manual questions with no printed answer, such as Coleus:** the right idea shows after they try, as in Lab 3 Questions.
