@@ -29,6 +29,7 @@
     'lab1.cellSizes.v1': 'Lab 1 Cell Sizes',
     'lab1.study.v1': 'Lab 1 studying',
     'lab1.hydraSketch.v1': 'Hydra sketches',
+    'bios101.studyPlan.v1': 'My Study Plan',
     'lab1.stepsDone': 'Lab 1 checkmarks',
     'bios101.fieldDiameter.v1': 'Field Diameter',
     'anabaenaSizingLab': 'Anabaena Size',
