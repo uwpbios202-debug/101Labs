@@ -7,7 +7,7 @@
 <script src="/101Labs/shared/bios101-sync.js" data-work="lab3.pear.v1"></script>
 <link rel="stylesheet" href="../../02_Eukaryotes/prelab/mastery.css?v=3">
 <link rel="stylesheet" href="../../02_Eukaryotes/during-lab/bench.css?v=1">
-<link rel="stylesheet" href="lab3-draw.css?v=3">
+<link rel="stylesheet" href="lab3-draw.css?v=4">
 <style>
 .card ol,.card ul{margin:4px 0 8px 22px;padding:0}
 #stepsList i{font-style:normal;color:#1f7a3d;margin-left:4px}
@@ -16,6 +16,7 @@
 .stage2 .msg{margin:0;min-height:3.2em}
 .stage2 .row{margin:0}
 .views button{flex:1 1 40%;min-height:44px}
+.views button.nudge{border-color:#000;background:#FFD100;color:#000}
 .views button[aria-pressed="true"]{background:var(--g);color:#fff;border-color:var(--g)}
 .found{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
 .card ul.found{margin:0;padding:0}
@@ -79,7 +80,7 @@ lab3Steps({ key: 'lab3.pear.v1', steps: function (L) {
       (mark ? '<circle cx="' + mark[0] + '" cy="' + mark[1] + '" r="' + v.r + '" fill="none" stroke="#000" stroke-width="' + v.w / 100 + '"/><circle cx="' + mark[0] + '" cy="' + mark[1] + '" r="' + v.r + '" fill="none" stroke="#FFD100" stroke-width="' + v.w / 200 + '"/>' : '') + '</svg></div>';
   }
   function views() {
-    return '<div class="row views" role="group" aria-label="Photo">' + Object.keys(VIEWS).map(function (k) { return '<button type="button" data-view="' + k + '" aria-pressed="' + (view === k) + '">' + VIEWS[k].name + '</button>'; }).join('') + '</div>';
+    return '<div class="row views" role="group" aria-label="Photo">' + Object.keys(VIEWS).map(function (k) { return '<button type="button" data-view="' + k + '"' + (nudge && k === 'close' ? ' class="nudge"' : '') + ' aria-pressed="' + (view === k) + '">' + VIEWS[k].name + '</button>'; }).join('') + '</div>';
   }
   function chips(seen) {
     var here = VIEWS[view].parts.map(function (p) { return p[0]; });
@@ -91,16 +92,27 @@ lab3Steps({ key: 'lab3.pear.v1', steps: function (L) {
     var q = pt.matrixTransform(svg.getScreenCTM().inverse());
     return [Math.round(q.x), Math.round(q.y)];
   }
+  var nudge = false;   // the cluster is labelled: the Close-up button lights up, the student decides when to go
+  // the quiz shows the photo that has the structure it asks for
+  function showFor(id) {
+    var has = function (k) { return VIEWS[k].parts.some(function (p) { return p[0] === id; }); };
+    if (!has(view)) view = Object.keys(VIEWS).filter(has)[0];
+  }
   function viewClick(e) {
     var v = e.target.closest('[data-view]'); if (!v) return false;
-    view = v.getAttribute('data-view'); mark = null; found = {}; shown = { cls: 'msg', html: 'Tap a cell in the photo to name it.' }; return true;
+    view = v.getAttribute('data-view'); mark = null; found = {};
+    shown = { cls: 'msg', html: nudge && view === 'close' ? '<b>Now up close.</b> These are the sclereids in a cluster. Tap one to see its cell wall.' : 'Tap a cell in the photo to name it.' };
+    nudge = false; return true;
   }
   function newQuiz() {
     var a = PARTS.map(function (x) { return x[0]; });
     for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; }
-    quiz = { left: a, first: 0, missed: [], tries: 0, said: '', cls: 'msg' }; mark = null; view = 'wide';
+    quiz = { left: a, first: 0, missed: [], tries: 0, said: '', cls: 'msg' }; mark = null; nudge = false; showFor(a[0]);
   }
   return [
+    { id: 'todo', name: 'What you will do', html: function () {
+      return L.card('What you will do', '<div class="todo"><div><ul><li>Make a wet mount of pear fruit pulp.</li><li>Look with the 4X lens first. Find the two types of cells.</li><li>Sketch both types of cells with the 10X lens.</li><li>Sketch a cluster of sclereids with the 40X lens.</li><li>Find the structures in the pear photos. Then take the quiz.</li><li>Draw here or on paper. Have the instructor initial both sketches.</li></ul></div><div><p><b>Bring to your bench:</b></p><ul><li>Pear (on a side counter)</li><li>Clean slide and coverslip</li><li>Drop of water</li><li>Forceps</li><li>Pencil</li><li>Lab manual, page 3-14</li></ul></div></div>');
+    } },
     { id: 'goal', name: 'Goal', html: function () {
       return L.card('Sclereids vs Parenchyma',
         '<p>Identify and contrast <strong>sclereids</strong> (rigid support cells with thick cellulose walls) and <strong>parenchyma</strong> (thin-walled storage cells) in pear tissue. You will explore how carbohydrate structure (β‑glucose → cellulose) produces tissue-level mechanical strength and the familiar "gritty" mouthfeel.</p>');
@@ -132,7 +144,8 @@ lab3Steps({ key: 'lab3.pear.v1', steps: function (L) {
       var p = tapPoint(e); if (!p) return;
       var id = partAt(p[0], p[1]); mark = p;
       if (!id) shown = { cls: 'msg', html: VIEWS[view].miss };
-      else { var x = info(id); S.seen[id] = found[id] = true; L.persist(); mark = id === 'wall' ? null : p; shown = { cls: 'msg ok', html: '<b>' + x[1] + '.</b> ' + x[2] + ' <small>(p. 3-14)</small>' }; }
+      else { var x = info(id); S.seen[id] = found[id] = true; L.persist(); mark = id === 'wall' ? null : p; shown = { cls: 'msg ok', html: '<b>' + x[1] + '.</b> ' + x[2] + ' <small>(p. 3-14)</small>' + (id === 'clus' ? ' <b>Next: tap Close-up.</b>' : '') }; }
+      nudge = id === 'clus';
       rerender(); menu();
     } },
     { id: 'quiz', name: 'Quiz', wide: true, done: function () { return S.best !== undefined; }, html: function () {
@@ -152,6 +165,7 @@ lab3Steps({ key: 'lab3.pear.v1', steps: function (L) {
       if (id === want || (want === 'clus' && view === 'close' && id === 'wall')) {   // a close-up of the sclereids is the cluster too
         if (!quiz.tries) quiz.first++;
         quiz.left.shift(); quiz.tries = 0; quiz.cls = 'msg ok'; quiz.said = '✓ Yes, that was the ' + info(want)[1].toLowerCase() + '.'; mark = null;
+        if (quiz.left.length) showFor(quiz.left[0]);
         if (!quiz.left.length) { S.best = Math.max(S.best || 0, quiz.first); L.persist(); menu(); }
       } else {
         if (!quiz.tries) quiz.missed.push(want);

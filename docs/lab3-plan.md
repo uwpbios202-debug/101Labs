@@ -1,6 +1,6 @@
 # Lab 3 plan: same flow and style as Labs 1 and 2
 
-**FINISHED 12/24/2026, live and tested.** Two things wait for Stephen: the "What you will do" card on Pear (their own changes to that page are not published), and a look on a real phone.
+**FINISHED 12/24/2026, live and tested.** Pear got its card and its photo changes too. Still open: a look on a real phone.
 
 Written 12/24/2026. Each part is built, tested at phone and computer size, published and ticked before the next one starts.
 
