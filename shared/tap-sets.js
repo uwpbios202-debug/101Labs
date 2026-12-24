@@ -1,4 +1,4 @@
-/* Short question sets, one question on the screen (from Lab 3 Questions, 12/23/2026). Used by Lab 1 Retrieval and Lab 1 Cell Sizes. Raise ?v= in the pages when this changes.
+/* Short question sets, one question on the screen (from Lab 3 Questions, 12/23/2026). Used by Lab 1 Retrieval and Lab 1 Cell Sizes. After read-number.js. Raise ?v= in the pages when this changes.
  * TapSets({ key, title, intro, sets, top(): html above the home page, old: [[saved name, label], ...] answers from an earlier page })
  * Set: { name, story: text the questions are about, qs }. Question: { id, src: manual page, parts, write: [label, placeholder] }
  * Part, tap:  { q, o: choices, a: the right one or [..] = tap them all, no: hint, yes: line that stays }
@@ -19,10 +19,6 @@ function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 function dots(i, now) { return '<span class="dots" role="img" aria-label="' + (SETS[i].qs.length - left(i).length) + ' of ' + SETS[i].qs.length + ' done">' + SETS[i].qs.map(function (q) { return '<i class="' + (q === now ? 'c' : done(q) ? 'd' : '') + '"></i>'; }).join('') + '</span>'; }
 function put(h, focus, asking) { app.innerHTML = h; document.body.classList.toggle('asking', !!asking); if (focus) { var f = app.querySelector(focus); if (f) f.focus({ preventScroll: true }); window.scrollTo(0, 0); } }
 function on(sel, f) { app.querySelectorAll(sel).forEach(function (b) { b.onclick = function () { f(b); }; }); }
-function number(t) {      // 0.0048, 4.8e-3, 4.8 x 10^-3, 4.8 × 10⁻³
-  var UP = '⁰¹²³⁴⁵⁶⁷⁸⁹'; t = String(t).replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g, function (c) { return UP.indexOf(c); }).replace(/[⁻−–]/g, '-').replace(/[\s,]/g, '').replace(/[a-zµμ]+$/i, function (u) { return /^e$/i.test(u) ? u : ''; });
-  var m = t.match(/^(\d*\.?\d+|\d+\.)(?:(?:[x×*·]10\^?|e)([-+]?\d+))?$/i); return m ? +m[1] * Math.pow(10, +(m[2] || 0)) : NaN;
-}
 function right(p, v) { return Math.abs(v - p.num) <= Math.abs(p.num) * 0.001; }
 function learned(q) { return '<ul class="got">' + q.parts.map(function (x) { return '<li>' + x.yes + '</li>'; }).join('') + '</ul>' + (S.q[q.id] && S.q[q.id].w ? '<p class="mine"><b>In your words:</b> ' + esc(S.q[q.id].w) + '</p>' : ''); }
 function older() { return (cfg.old || []).filter(function (x) { return S[x[0]] !== undefined && String(S[x[0]]).trim() !== ''; }); }
@@ -72,7 +68,7 @@ function show(q, focus, hint) {
   on('#tell', on1);
   var f = app.querySelector('.type');
   if (f) f.onsubmit = function (e) {
-    e.preventDefault(); var t = document.getElementById('num').value, v = number(t);
+    e.preventDefault(); var t = document.getElementById('num').value, v = readNumber(t);
     if (!t.trim()) return document.getElementById('num').focus();
     if (right(p, v)) return on1();
     if (isNaN(v)) { show(q, false, 'Type a number, such as 0.05 or 5 x 10^-2.'); }
@@ -94,6 +90,6 @@ function finish(q) {
   put('<div class="head"><h1>' + (was ? 'Practice' : SETS[i].name) + '</h1>' + (was ? '' : dots(i)) + '</div><section class="q"><h2 tabindex="-1">' + (was ? 'Practice done.' : next === SETS.length ? 'All ' + ALL.length + ' done!' : 'Set done!') + '</h2><p class="msg ok">Your work is saved. This is a good place to stop.</p><div class="foot"><button type="button" class="soft" id="home">' + (next === SETS.length ? 'All sets' : 'Stop here') + '</button>' + (next < SETS.length ? '<button type="button" class="go" id="on">Next set: ' + SETS[next].name + '</button>' : '') + '</div></section>', 'h2');
   on('#home', function () { home(true); }); on('#on', function () { open(next); });
 }
-window.TapSetsNow = { sets: SETS, all: ALL, state: function () { return S; }, number: number };      // for the test
+window.TapSetsNow = { sets: SETS, all: ALL, state: function () { return S; }, number: readNumber };      // for the test
 if (S.id && by(S.id) && !(S.again && S.again.indexOf(S.id) < 0)) show(by(S.id)); else home();
 };

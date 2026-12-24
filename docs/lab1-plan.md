@@ -20,11 +20,11 @@ Rule for every part: build it, test it at phone and computer size, publish it, t
 - [x] **1D. Protect saved work.** Answers already typed stay saved, and the student can still open and print them. The page address stays the same. The menu shows an honest time. *Done 12/23/2026: button "My earlier answers".*
 
 ## Part 2. Mastery Hub, built for ADHD
-- [ ] **2A. One big button.** The page opens with "Start: 5 questions" and nothing else to decide. A small "Choose a topic" link sits below it.
-- [ ] **2B. One question on the screen.** Feedback right away. A miss shows the reason, then comes back a few questions later.
-- [ ] **2C. Skip what they know.** Right from memory means it is not asked again that day. The next 5 start with their misses.
-- [ ] **2D. A clear finish.** After 5: "Done. Stop here or do 5 more." Progress shows as topics finished, with no timer and no failing score.
-- [ ] **2E. Keep what you already approved.** The train tracks, the three outlined calculation steps and the answer checking stay. Saved answers carry over.
+- [x] **2A. One big button.** The page opens with "Start: 5 questions" and nothing else to decide. A small "Choose a topic" link sits below it. *Done 12/23/2026: the same 50 questions, now in 8 topics.*
+- [x] **2B. One question on the screen.** Feedback right away. A miss shows the reason, then comes back a few questions later. *Done 12/23/2026: "I do not know yet" also shows the answer.*
+- [x] **2C. Skip what they know.** Right from memory means it is not asked again that day. The next 5 start with their misses. *Done 12/23/2026: right on two different days = finished.*
+- [x] **2D. A clear finish.** After 5: "Done. Stop here or do 5 more." Progress shows as topics finished, with no timer and no failing score. *Done 12/23/2026: misses come back first.*
+- [x] **2E. Keep what you already approved.** The train tracks, the three outlined calculation steps and the answer checking stay. Saved answers carry over. *Done 12/23/2026: button "My earlier answers"; earlier right answers count.*
 
 ## Part 3. Teach before asking
 - [ ] **3A. Heterocyst.** Manual quote from p. 1-23 on the Anabaena page, before the labeling.
