@@ -32,7 +32,7 @@ Rule for every part: build it, test it at phone and computer size, publish it, t
 
 ## Part 4. Smaller things
 - [x] **4A. Science reading (p. 1-1 to 1-5).** Short cards in the manual's words on the Scientific Method and Pseudoscience pages. Only the ideas the questions ask about. *Done 12/23/2026: 7 cards on Scientific Method, 4 on Pseudoscience.*
-- [ ] **4B. Lab 1 Study page for Lab Exam 1.** One big button that goes through Lab 1 again in the same order and skips what they know, like Lab 4. It comes last because it reuses the questions from Parts 1 and 2.
+- [x] **4B. Lab 1 Study page for Lab Exam 1.** One big button that goes through Lab 1 again in the same order and skips what they know, like Lab 4. It comes last because it reuses the questions from Parts 1 and 2. *Done 12/23/2026: 58 questions in 9 topics, last step of the Post-Lab. MindMirror got a Next button to it.*
 
 ## Part 5. Final check
 - [ ] Walk through all of Lab 1 as a student, on phone and computer, signed out and with saved work.
