@@ -176,25 +176,36 @@ var SETS = [
 var ALL = []; SETS.forEach(function (s, i) { s.qs.forEach(function (q) { q.set = i; ALL.push(q); }); });
 function by(id) { return ALL.filter(function (q) { return q.id === id; })[0]; }
 function st(q) { return S.q[q.id] || (S.q[q.id] = { p: 0 }); }
+function touched(s) { return !!(s && (s.p || s.d || s.w || (s.x || []).length || (s.g || []).length)); }
 function done(q) { return !!(S.q[q.id] && S.q[q.id].d); }
 function left(i) { return SETS[i].qs.filter(function (q) { return !done(q); }); }
 function dots(i, now) { return '<span class="dots" role="img" aria-label="' + (SETS[i].qs.length - left(i).length) + ' of ' + SETS[i].qs.length + ' done">' + SETS[i].qs.map(function (q) { return '<i class="' + (q === now ? 'c' : done(q) ? 'd' : '') + '"></i>'; }).join('') + '</span>'; }
 function put(h, focus) { app.innerHTML = h; if (focus) { var f = app.querySelector(focus); if (f) f.focus({ preventScroll: true }); window.scrollTo(0, 0); } }
 function on(sel, f) { app.querySelectorAll(sel).forEach(function (b) { b.onclick = function () { f(b); }; }); }
 
+/* ---- Clear: this question, a finished set, or everything; two taps, then Undo. The old answers are kept only in memory until the page is left, so the next student on this computer cannot find them ---- */
+var undo = null;
+function wipe(qs, what) { undo = { q: {}, what: what, id: qs.length === 1 ? qs[0].id : null }; qs.forEach(function (q) { if (S.q[q.id]) { undo.q[q.id] = S.q[q.id]; delete S.q[q.id]; } }); save(); }
+function bar(q) { return undo && (!q || undo.id === q.id) ? '<div id="clearedBar" role="status"><span>' + undo.what + '</span><button type="button" id="undo">Undo</button></div>' : ''; }
+function undoOn(back) { on('#undo', function () { Object.keys(undo.q).forEach(function (k) { S.q[k] = undo.q[k]; }); undo = null; save(); back(); }); }
+function twice(sel, sure, f) { on(sel, function (b) { if (b.dataset.sure) return f(); var name = b.textContent; b.dataset.sure = 1; b.textContent = sure; setTimeout(function () { delete b.dataset.sure; b.textContent = name; }, 5000); }); }
+
 function home(focus) {
   S.id = null; S.again = null; save();
   var n = ALL.filter(done).length, i = 0; while (i < SETS.length && !left(i).length) i++;
   var miss = ALL.filter(function (q) { return S.q[q.id] && S.q[q.id].m && done(q); });
-  put('<div class="head"><h1 tabindex="-1">Lab 3 Questions</h1><p>' + (n === ALL.length ? '<b>All ' + ALL.length + ' done.</b>' : n ? '<b>' + n + ' of ' + ALL.length + ' done.</b> Your work is saved.' : 'Eight short sets. Do one, then stop or keep going.') + '</p></div>' +
+  put(bar() + '<div class="head"><h1 tabindex="-1">Lab 3 Questions</h1><p>' + (n === ALL.length ? '<b>All ' + ALL.length + ' done.</b>' : n ? '<b>' + n + ' of ' + ALL.length + ' done.</b> Your work is saved.' : 'Eight short sets. Do one, then stop or keep going.') + '</p></div>' +
     (i < SETS.length ? '<button type="button" class="go big" data-set="' + i + '">' + (n ? 'Keep going: ' : 'Start: ') + SETS[i].name + '</button>' : miss.length ? '<button type="button" class="go big" id="again">Practice the ' + miss.length + ' you missed</button>' : '<p class="msg ok">Nothing left to practice. You are ready.</p>') +
-    '<div class="sets">' + SETS.map(function (s, k) { var l = left(k).length; return '<button type="button" data-set="' + k + '" class="' + (!l ? 'all' : k === i ? 'now' : '') + '"><span class="no">' + (l ? k + 1 : '✓') + '</span><span><b>' + s.name + '</b>' + (l ? l + (l === 1 ? ' question' : ' questions') + (l < s.qs.length ? ' left' : '') : 'Done. Tap to look back.') + '</span>' + dots(k) + '</button>'; }).join('') + '</div>', focus && 'h1');
+    '<div class="sets">' + SETS.map(function (s, k) { var l = left(k).length; return '<button type="button" data-set="' + k + '" class="' + (!l ? 'all' : k === i ? 'now' : '') + '"><span class="no">' + (l ? k + 1 : '✓') + '</span><span><b>' + s.name + '</b>' + (l ? l + (l === 1 ? ' question' : ' questions') + (l < s.qs.length ? ' left' : '') : 'Done. Tap to look back.') + '</span>' + dots(k) + '</button>'; }).join('') + '</div>' + (Object.keys(S.q).some(function (k) { return touched(S.q[k]); }) ? '<div class="foot"><button type="button" class="soft" id="clearAll">Clear all ' + ALL.length + ' questions</button></div>' : ''), focus && 'h1');
+  undoOn(function () { home(true); });
+  twice('#clearAll', 'Tap again to clear all ' + ALL.length, function () { wipe(ALL, 'All ' + ALL.length + ' questions are empty.'); home(true); });
   on('[data-set]', function (b) { open(+b.dataset.set); });
   on('#again', function () { S.again = miss.map(function (q) { return q.id; }); miss.forEach(function (q) { S.q[q.id] = { p: 0, w: S.q[q.id].w, d: 1, r: 1 }; }); show(by(S.again[0]), true); });
 }
 function open(i) { S.again = null; var l = left(i); if (l.length) show(l[0], true); else review(i); }
 function review(i) {
-  put('<div class="head"><h1 tabindex="-1">' + SETS[i].name + '</h1><button type="button" class="end" id="home">All sets</button></div><div class="q">' + SETS[i].qs.map(function (q) { return '<p class="src">' + q.src + '</p><ul class="got">' + q.parts.map(function (p) { return '<li>' + p.yes + '</li>'; }).join('') + (st(q).w ? '<li>' + esc(st(q).w) + '</li>' : '') + '</ul>'; }).join('') + '</div>', 'h1');
+  put('<div class="head"><h1 tabindex="-1">' + SETS[i].name + '</h1><button type="button" class="end" id="home">All sets</button></div><div class="q">' + SETS[i].qs.map(function (q) { return '<p class="src">' + q.src + '</p><ul class="got">' + q.parts.map(function (p) { return '<li>' + p.yes + '</li>'; }).join('') + (st(q).w ? '<li>' + esc(st(q).w) + '</li>' : '') + '</ul>'; }).join('') + '</div><div class="foot"><button type="button" class="soft" id="clearSet">Clear this set</button></div>', 'h1');
+  twice('#clearSet', 'Tap again to clear this set', function () { wipe(SETS[i].qs, SETS[i].name + ' is empty.'); home(true); });
   on('#home', function () { home(true); });
 }
 function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
@@ -204,21 +215,25 @@ function follow(q) {      // the next open question of this set, after q, then f
 }
 function show(q, focus, hint) {
   S.id = q.id; var s = st(q), p = q.parts[s.p], many = p && Array.isArray(p.a), h; save();
-  h = '<div class="head"><h1>' + (S.again ? 'Practice' : SETS[q.set].name) + '</h1>' + (S.again ? '<p><b>' + (S.again.indexOf(q.id) + 1) + ' of ' + S.again.length + '</b></p>' : dots(q.set, q)) + '<button type="button" class="end" id="home">All sets</button></div><section class="q' + (q.fig ? ' look' : '') + '"><div><p class="src">' + q.src + '</p>';
+  var clr = !S.again && touched(s) ? '<button type="button" class="soft" id="clearQ">Clear this question</button>' : '';
+  h = bar(q) + '<div class="head"><h1>' + (S.again ? 'Practice' : SETS[q.set].name) + '</h1>' + (S.again ? '<p><b>' + (S.again.indexOf(q.id) + 1) + ' of ' + S.again.length + '</b></p>' : dots(q.set, q)) + '<button type="button" class="end" id="home">All sets</button></div><section class="q' + (q.fig ? ' look' : '') + '"><div><p class="src">' + q.src + '</p>';
   if (s.p) h += '<ul class="got">' + q.parts.slice(0, s.p).map(function (x) { return '<li>' + x.yes + '</li>'; }).join('') + '</ul>';
   if (p) {
     h += '<h2 tabindex="-1">' + p.q + '</h2>' + (many ? '<p class="count">' + (s.g || []).length + ' of ' + p.a.length + '</p>' : '') + '<div class="opts">' + p.o.map(function (o, i) {
       var x = (s.x || []).indexOf(i) > -1, y = (s.g || []).indexOf(i) > -1, svg = o.charAt(0) === '<';
       return '<button type="button" data-o="' + i + '" class="' + (svg ? 'pic ' : many ? 'chip ' : '') + (x ? 'x' : y ? 'y' : '') + '"' + (x || y ? ' disabled' : '') + '>' + (y ? '✓ ' : '') + o + '</button>'; }).join('') + '</div>';
     if (hint) h += '<p class="msg" role="alert">Not that one. ' + hint + '</p>';
-    if (!s.p && follow(q)) h += '<div class="foot"><button type="button" class="soft" id="skip">Skip for now</button></div>';
+    var skip = !s.p && follow(q) ? '<button type="button" class="soft" id="skip">Skip for now</button>' : '';
+    if (skip || clr) h += '<div class="foot">' + skip + clr + '</div>';
   } else {
     if (q.why) h += '<details class="why"><summary>Why?</summary><p>' + q.why + '</p></details>';
     if (q.write) h += '<label for="w">' + q.write[0] + '</label><textarea id="w" placeholder="' + q.write[1] + '">' + esc(s.w || '') + '</textarea>';
-    h += '<div class="foot"><button type="button" class="go" id="next">' + (follow(q) ? 'Next' : 'Finish') + '</button></div>';
+    h += '<div class="foot">' + clr + '<button type="button" class="go" id="next">' + (follow(q) ? 'Next' : 'Finish') + '</button></div>';
   }
   put(h + '</div>' + (q.fig ? FIG : '') + '</section>', focus && (p ? 'h2' : q.write ? '#w' : '#next'));
   on('#home', function () { home(true); });
+  undoOn(function () { show(q, true); });
+  twice('#clearQ', 'Tap again to clear', function () { wipe([q], 'This question is empty.'); show(q, true); });
   on('#skip', function () { show(follow(q), true); });
   on('[data-o]', function (b) {
     var i = +b.dataset.o, right = many ? p.a.indexOf(i) > -1 : i === p.a;
