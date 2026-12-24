@@ -1,19 +1,30 @@
-/* My Study Plan: a Pomodoro calendar that plans itself.
- * The lab steps and lab weeks come live from shared/labs.json, so a new step shows up here by itself.
- * The plan is never stored. It is worked out again from: the lab time, the free hours, what is done, and what was moved.
- * So a missed block needs no fixing: the next free time gets it.
- * One block = 30 minutes on the calendar: 25 + 5, or 12 + 3 twice.
+/* My Study Plan: the whole semester of a student, planned with the Pomodoro Technique.
+ * From Stephen's three calendars: every minute of the day (sleep, meals, classes, work, rest), color coded, each block opens minute by minute and can be edited.
+ * From Cirillo's book (Appendix 1, Rules): 25 minutes and a 5 minute break; a 15-30 minute break after every four; a pomodoro is indivisible (no pause) and has to ring;
+ *   done early = keep reviewing until it rings; stopped = void, it does not count; more than 5-7 pomodoros = break the task down; write interruptions down for later; compare the plan with what it took.
+ * The BIOS101 steps and lab weeks come live from shared/labs.json, so a new step shows up here by itself.
+ * The plan is never stored. build() works it out again from: the fixed things of each day, what is done, and what was moved. So a missed pomodoro goes to the next free time.
+ * Every block has a key that stays the same (task#pomodoro, or item@date), so notes and minutes never land on another block.
  * Saved in bios101.studyPlan.v1 (label in shared/bios101-sync.js). The running timer is in sessionStorage: it is not work.
  */
 (function () {
 'use strict';
 var KEY = 'bios101.studyPlan.v1', RUN = 'bios101.studyPlan.run', BASE = '/101Labs/', MIN = 60000, DAY = 86400000;
+/* EVERY NEW SEMESTER: change these. Spring 2027, from uwp.edu/live/offices/registrars-office/academic-calendar (12/24/2026) */
+var SEM = { name: 'Spring 2027', first: '2027-01-27', last: '2027-05-10', break1: '2027-03-22', break2: '2027-03-28', finals1: '2027-05-11', finals2: '2027-05-14' };
 var DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], MON = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
-var KIND = { pre: ['Pre-Lab', '--pre'], post: ['Post-Lab', '--post'], quiz: ['Quiz study', '--quiz'], exam: ['Exam study', '--quiz'], again: ['One more look', '--quiz'], own: ['My own', '--own'] };
-var RANK = { exam: 0, quiz: 1, own: 2, again: 3, post: 4, pre: 5 };
+var CAT = { class: ['Class', '#014a27'], study: ['Study', '#2563eb'], srs: ['From memory', '#0f8f83'], practice: ['Exam practice', '#d62f2f'], brk: ['Long break', '#10a06f'], meal: ['Meal', '#d98200'], well: ['Well-being', '#8b5cf6'], fun: ['Fun', '#d6397f'], work: ['Work', '#7a4a12'], sleep: ['Sleep', '#6b7280'], other: ['Other', '#50606b'] };
+var KIND = { pre: ['Pre-Lab', 'study'], post: ['Post-Lab', 'study'], quiz: ['Quiz study', 'srs'], exam: ['Exam study', 'practice'], again: ['One more look', 'srs'], own: ['My task', 'study'], test: ['Exam study', 'practice'], study: ['Study', 'study'], review: ['After class', 'srs'], recall: ['Last week', 'srs'] };
+var RANK = { exam: 0, test: 0, quiz: 1, own: 2, review: 3, again: 4, pre: 5, post: 6, recall: 7, study: 8 }, WEEKLY = { study: 1, review: 1, recall: 1 };
 var QUIZ = { 2: 1, 3: 2, 4: 3, 5: 4, 7: 5, 8: 6, 9: 7, 10: 8 };   // lab manual: the quiz at the start of this lab covers that lab (same list as site-map.html)
-var EXAM = { 1: [1, 5], 2: [6, 10] };
-var app = document.getElementById('app'), dlg = document.getElementById('sheet'), labs = [], S, plan, run = null, weekAt = null, step = 0, draft = null, ticker = 0, sound = null, lock = null;
+var EXAM = { 1: [1, 5], 2: [6, 10] }, FIRM = { class: 1, work: 1, other: 1 }, LONGBREAK = 20;
+var LEN = { 25: [5, 3, '25 minutes', 'The real Pomodoro: 25, then a 5 minute break.'], 12: [3, 4, '12 minutes', 'A warm-up. Move to 25 when 12 feels easy.'], 50: [10, 2, '50 minutes', 'Long focus, for when 25 feels short. Then a 10 minute break.'] };   // break, most in a row for one task
+var MENU = {
+  omnivore: { b: 'Egg sandwich on whole-grain bread, milk or almond milk, one piece of fruit', l: 'Grilled chicken or tofu bowl with brown rice, mixed vegetables, avocado', d: 'Salmon or tempeh, quinoa, roasted vegetables, side salad', s: 'Greek yogurt, a handful of nuts, a banana' },
+  vegetarian: { b: 'Egg sandwich or tofu scramble, whole-grain bread, milk, fruit', l: 'Lentil and bean salad with quinoa, mixed greens, avocado', d: 'Tempeh or paneer, sweet potato, steamed greens', s: 'Hummus and carrot sticks, a handful of almonds' },
+  vegan: { b: 'Tofu scramble, whole-grain bread, almond milk, fruit', l: 'Chickpea salad, brown rice, mixed vegetables', d: 'Lentil stew, quinoa, steamed greens', s: 'Fruit and nut butter, trail mix' },
+  'dairy-free': { b: 'Egg sandwich or tofu scramble, whole-grain bread, oat milk, fruit', l: 'Grilled chicken or tempeh bowl, brown rice, vegetables', d: 'Fish or tempeh, sweet potato, greens', s: 'Fruit and nut mix, rice cakes with avocado' } };
+var app = document.getElementById('app'), dlg = document.getElementById('sheet'), labs = [], S, plan, run = null, view = 'day', dayAt = null, step = 0, draft = null, ticker = 0, sound = null, lock = null, sheetEv = null;
 
 function el(id) { return document.getElementById(id); }
 function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -32,93 +43,145 @@ function tell(t) { el('say').textContent = ''; setTimeout(function () { el('say'
 
 // ---- what is saved ----
 function obj(x) { return x && typeof x === 'object' && !Array.isArray(x) ? x : {}; }
+function arr(x) { return Array.isArray(x) ? x : []; }
 function load() {
   var x = null; try { x = JSON.parse(localStorage.getItem(KEY)); } catch (e) { /* start empty */ }
-  x = obj(x); S = { set: x.set && x.set.free ? x.set : null, made: x.made || 0, own: Array.isArray(x.own) ? x.own : [] };
-  ['done', 'r', 'pins', 'off', 'again', 'let', 'ex'].forEach(function (k) { S[k] = obj(x[k]); });
+  x = obj(x); S = { set: x.set && x.set.wake && Array.isArray(x.items) ? x.set : null, old: x.set && x.set.day && !x.set.wake ? x.set : null, made: x.made || 0, items: arr(x.items), own: arr(x.own), log: arr(x.log), pad: arr(x.pad) };
+  ['done', 'r', 'pins', 'off', 'again', 'let', 'ex', 'x'].forEach(function (k) { S[k] = obj(x[k]); });
 }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { tell('Not saved. This device is full.'); } }
+function save() { var o = S.old; if (S.set) delete S.old; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { tell('Not saved. This device is full.'); } if (!S.set) S.old = o; }
 function change(f) { load(); f(); save(); draw(); }
+function X(key) { return obj(S.x[key]); }
+function setX(key, k, v) { load(); var o = S.x[key] = obj(S.x[key]); if (v === '' || v === null || v === false) delete o[k]; else o[k] = v; if (!Object.keys(o).length) delete S.x[key]; save(); }
+function errBox() { return (dlg.open ? dlg : app).querySelector('#err'); }
+function mins(t) { var a = String(t).split(':'); return a[0] * 60 + +a[1]; }
+function hhmm(m) { m = ((m % 1440) + 1440) % 1440; return two(Math.floor(m / 60)) + ':' + two(m % 60); }
+function add(d, m) { return new Date(+d + m * MIN); }
+function long(m) { m = Math.round(m); var h = Math.floor(m / 60); return (h ? h + ' h' : '') + (h && m % 60 ? ' ' : '') + (m % 60 || !h ? m % 60 + ' min' : ''); }
+function inTerm(k) { return k >= SEM.first && k <= SEM.last && !(k >= SEM.break1 && k <= SEM.break2); }
+function pom() { return S.set.len + LEN[S.set.len][0]; }   // one pomodoro with its break
+function perDay() { return Math.max(1, Math.floor(S.set.max / pom())); }
 
-// ---- the tasks: every lab step, with the time it belongs in ----
+// ---- the tasks ----
 function labTime(l) { var d = iso(plus(at(l.week), S.set.day - 1)); return { start: at(d, S.set.start), end: at(d, S.set.end) }; }
-function blocksOf(s) { if (s.b) return s.b; if (!s.time || /due/i.test(s.time)) return 1; var m = s.time.match(/(\d+)\D+(\d+)?\s*min/); return m ? Math.max(1, Math.ceil((+m[2] || +m[1]) / 25)) : 1; }
+function need(s) { var m = s.time && !/due/i.test(s.time) && s.time.match(/(\d+)\D+(\d+)?\s*min/); return Math.max(1, Math.ceil((m ? +m[2] || +m[1] : s.m || 25) / S.set.len)); }
 function steps(l, k) {
   if (l.stages && l.stages[k]) return l.stages[k];
-  return k === 'pre' ? [{ label: 'Pre-Lab page', href: l.folder + '/prelab/prelab.html', b: 2 }] : [{ label: 'Lab manual questions', href: l.folder + '/index.html' }];   // short labs: the work is in the manual
+  return k === 'pre' ? [{ label: 'Pre-Lab page', href: l.folder + '/prelab/prelab.html', m: 50 }] : [{ label: 'Lab manual questions', href: l.folder + '/index.html' }];   // short labs: the work is in the manual
 }
 function recallPage(l) {   // the best page to practice from memory
   var p = steps(l, 'post'); return (p.filter(function (s) { return s.label === 'Study'; })[0] || p.filter(function (s) { return /Questions|Mastery/.test(s.label); })[0] || p[p.length - 1]).href;
 }
 function tasks() {
-  var out = [], by = {};
-  function add(t) { t.need = t.need || 1; out.push(t); by[t.id] = t; }
+  var out = [], by = {}, end = plus(at(SEM.last), 1);
+  function put(t) { t.need = Math.max(1, t.need || 1); out.push(t); by[t.id] = t; }
   labs.forEach(function (l, i) {
     var T = labTime(l), before = labs[i - 1] ? labTime(labs[i - 1]).end : null, early = plus(T.start, -10);
-    steps(l, 'pre').forEach(function (s) { add({ id: 'L' + l.n + '.pre.' + s.label, kind: 'pre', lab: l.n, name: s.label, href: s.href, need: blocksOf(s), from: before && before > early ? before : early, due: T.start }); });
-    steps(l, 'post').forEach(function (s) { add({ id: 'L' + l.n + '.post.' + s.label, kind: 'post', lab: l.n, name: s.label, href: s.href, need: blocksOf(s), from: T.end, due: plus(T.start, 7) }); });
+    steps(l, 'pre').forEach(function (s) { put({ id: 'L' + l.n + '.pre.' + s.label, kind: 'pre', lab: l.n, name: s.label, href: s.href, need: need(s), from: before && before > early ? before : early, due: T.start, w: .5 }); });
+    steps(l, 'post').forEach(function (s) { put({ id: 'L' + l.n + '.post.' + s.label, kind: 'post', lab: l.n, name: s.label, href: s.href, need: need(s), from: T.end, due: plus(T.start, 7), w: 1.5 }); });
     var q = labs.filter(function (x) { return +x.n === QUIZ[l.n]; })[0];
-    if (q) add({ id: 'quiz.' + l.n, kind: 'quiz', lab: q.n, name: 'Lab ' + q.n + ' from memory', href: recallPage(q), from: new Date(Math.max(plus(T.start, -3), labTime(q).end)), due: T.start, why: 'The quiz at the start of Lab ' + l.n + ' covers Lab ' + q.n + '.' });
+    if (q) put({ id: 'quiz.' + l.n, kind: 'quiz', lab: q.n, name: 'Lab ' + q.n + ' from memory', href: recallPage(q), from: new Date(Math.max(plus(T.start, -3), labTime(q).end)), due: T.start, w: .2, why: 'The quiz at the start of Lab ' + l.n + ' covers Lab ' + q.n + '.' });
   });
   Object.keys(EXAM).forEach(function (k) {
     if (!S.ex[k]) return; var d = at(S.ex[k]);
-    labs.forEach(function (l) { if (+l.n >= EXAM[k][0] && +l.n <= EXAM[k][1]) add({ id: 'exam' + k + '.' + l.n, kind: 'exam', lab: l.n, name: 'Lab ' + l.n + ' from memory', href: recallPage(l), from: plus(d, -9), due: d, why: 'Lab Exam ' + k + ' is ' + date(d) + '.' }); });
+    labs.forEach(function (l) { if (+l.n >= EXAM[k][0] && +l.n <= EXAM[k][1]) put({ id: 'exam' + k + '.' + l.n, kind: 'exam', lab: l.n, name: 'Lab ' + l.n + ' from memory', href: recallPage(l), from: plus(d, -9), due: d, w: .2, why: 'Lab Exam ' + k + ' is ' + date(d) + '.' }); });
   });
-  S.own.forEach(function (o) { add({ id: 'own.' + o.id, kind: 'own', name: o.name, need: o.n, from: new Date(o.made || 0), due: plus(at(o.due), 1) }); });
-  Object.keys(S.again).forEach(function (id) { var t = by[id], d = at(S.again[id]); if (t) add({ id: 'again.' + id, base: id, kind: 'again', lab: t.lab, name: t.name, href: t.href, from: d, due: plus(d, 8) }); });
+  S.own.forEach(function (o) {
+    var due = at(o.due); if (o.exam) [7, 3, 1].forEach(function (b) { put({ id: 'own.' + o.id + '.' + b, own: o.id, kind: 'test', name: o.name, need: o.n, from: plus(due, -b), due: b === 1 ? due : plus(due, -b + 2), w: 2, why: 'The exam is ' + date(due) + '. You study 7, 3 and 1 days before.' }); });
+    else put({ id: 'own.' + o.id, own: o.id, kind: 'own', name: o.name, need: o.n, from: new Date(o.made || 0), due: plus(due, 1), w: .7 });
+  });
+  S.items.filter(function (c) { return c.cat === 'class' && c.study; }).forEach(function (c) {   // each class: right after class, last week from memory, and the rest is study
+    for (var m = monday(at(SEM.first)), n = 0; m < end; m = plus(m, 7), n++) {
+      var days = c.days.map(function (d) { return iso(plus(m, (d + 6) % 7)); }).filter(inTerm).sort(), open = [0, 1, 2, 3, 4].filter(function (i) { return inTerm(iso(plus(m, i))); }).length, all = Math.round(c.study * 60 / pom() * open / 5), wk = iso(m);   // the first and last week are short
+      if (!open) continue;
+      var rv = days.slice(0, Math.max(0, all - 2)), rc = n > 0 && all > 1 ? 1 : 0, due = new Date(Math.min(plus(m, 7), end)), from = new Date(Math.max(m, at(SEM.first)));
+      rv.forEach(function (k) { var e = at(k, c.end); put({ id: 'rv.' + c.id + '.' + k, kind: 'review', course: c.id, name: c.name, from: e, due: add(e, 30 * 60), w: 6 }); });
+      if (rc) put({ id: 'rc.' + c.id + '.' + wk, kind: 'recall', course: c.id, name: c.name, from: from, due: due, w: .3 });
+      if (all - rv.length - rc > 0) put({ id: 'st.' + c.id + '.' + wk, kind: 'study', course: c.id, name: c.name, need: all - rv.length - rc, from: from, due: due, w: .15 });
+    }
+  });
+  Object.keys(S.again).forEach(function (id) { var t = by[id], d = at(S.again[id]); if (t) put({ id: 'again.' + id, base: id, kind: 'again', lab: t.lab, name: t.name, href: t.href, from: d, due: plus(d, 8), w: 1 }); });
   return out;
 }
-function rounds() { return S.set.len === 25 ? 1 : 2; }   // focus rounds in one block
+function isDone(t) { return !!S.done[t.id] || (WEEKLY[t.kind] && (S.r[t.id] || 0) >= t.need); }
+function title(t) { return ({ again: 'Again: ', review: 'Review ', recall: 'Recall ', study: 'Study ', test: 'Exam: ' }[t.kind] || '') + t.name; }
+function what(t) { return KIND[t.kind][0] + (t.lab && (t.kind === 'pre' || t.kind === 'post' || t.kind === 'again') ? ' ' + t.lab : ''); }
+function find(id) { return plan.all.filter(function (t) { return t.id === id; })[0]; }
+
+// ---- one day: the things that do not move by themselves ----
+function fixed(d, pins) {
+  var k = iso(d), wake = at(k, S.set.wake), sleep = at(k, S.set.sleep), ev = [], lost = []; if (sleep <= wake) sleep = plus(sleep, 1);
+  function free(a, b) { return a >= wake && b <= sleep && !ev.some(function (e) { return a < e.b && b > e.a; }); }
+  function make(it, a, b) { return { key: it.id + '@' + k, id: it.id, cat: it.cat, name: it.name, a: a, b: b, item: it, lab: it.lab }; }
+  var list = S.items.filter(function (it) { return it.days.indexOf(d.getDay()) > -1 && (it.cat !== 'class' || inTerm(k)); });
+  labs.forEach(function (l) { var T = labTime(l); if (iso(T.start) === k) list.push({ id: 'lab' + l.n, cat: 'class', name: 'BIOS101 Lab ' + l.n + ': ' + l.title, start: S.set.start, end: S.set.end, lab: l }); });
+  Object.keys(EXAM).forEach(function (x) { if (S.ex[x] === k) list.push({ id: 'ex' + x, cat: 'practice', name: 'Lab Exam ' + x + ' (Labs ' + EXAM[x].join(' to ') + ')', allday: 1 }); });
+  S.own.forEach(function (o) { if (o.exam && o.due === k) list.push({ id: 'test' + o.id, cat: 'practice', name: o.name + ' exam', allday: 1 }); });
+  var notes = list.filter(function (it) { return it.allday; }); list = list.filter(function (it) { return !it.allday; }); var skipped = list.filter(function (it) { return X(it.id + '@' + k).skip; }); list = list.filter(function (it) { return skipped.indexOf(it) < 0; });
+  function span(it) { var o = X(it.id + '@' + k), a = at(k, o.at || it.start), len = mins(it.end) - mins(it.start); if (len <= 0) len += 1440; return [a, add(a, len), !!o.at]; }
+  list.filter(function (it) { return FIRM[it.cat] || X(it.id + '@' + k).at; }).forEach(function (it) { var s = span(it); ev.push(make(it, s[0], s[1])); });
+  pins.forEach(function (p) { ev.push(p); });
+  list.filter(function (it) { return !FIRM[it.cat] && !X(it.id + '@' + k).at; }).sort(function (p, q) { return (p.cat !== 'meal') - (q.cat !== 'meal'); }).forEach(function (it) {   // meals and rest make room for classes: the nearest free time, then a shorter one
+    var s = span(it), len = (s[1] - s[0]) / MIN, ok = null;
+    [len, Math.min(len, 20)].some(function (n) { for (var o = 0; o <= 150 && !ok; o += 5) [o, -o].some(function (z) { var a = add(s[0], z), b = add(a, n); if (free(a, b)) { ok = [a, b]; return true; } }); return ok; });
+    if (ok) ev.push(make(it, ok[0], ok[1])); else lost.push(it.name);
+  });
+  ev.sort(function (a, b) { return a.a - b.a; });
+  return { k: k, d: d, wake: wake, sleep: sleep, ev: ev, notes: notes, lost: lost, skipped: skipped };
+}
+function slots(day) {   // the free time of a day, cut into pomodoros; after four, room for the long break
+  var P = pom(), out = [], t = day.wake, busy = day.ev.slice().sort(function (a, b) { return a.a - b.a; }), gap = 0; if (isOff(day.k)) return out;
+  function fill(a, b) { gap++; for (var i = 0; add(a, P) <= b; i++) { out.push({ at: a, end: add(a, P), gap: gap, i: i }); a = add(a, i % 4 === 3 ? P + LONGBREAK - LEN[S.set.len][0] : P); } }
+  function walk(e) { return e && FIRM[e.cat] ? 10 : 0; }   // 10 minutes to get there and back
+  var last = null; busy.forEach(function (e) { if (e.a > t) fill(add(t, walk(last)), add(e.a, -walk(e))); if (e.b > t) { t = e.b; last = e; } }); fill(add(t, walk(last)), day.sleep);
+  return out;
+}
 
 // ---- the planner ----
 function build() {
-  var now = new Date(), soon = new Date(now - 10 * MIN), all = tasks(), taken = {}, perDay = {}, blocks = [], shelf = [], miss = [], groups = {};
-  var classes = labs.map(function (l) { var T = labTime(l); return { lab: l, at: T.start, end: T.end }; }), classOn = {};
-  classes.forEach(function (c) { classOn[iso(c.at)] = c; });
-  function slots(d) {   // the free half hours of one day
-    var k = iso(d), out = []; if (S.off[k]) return out;
-    (S.set.free[d.getDay()] || []).slice().sort(function (a, b) { return a - b; }).forEach(function (h) { [0, 30].forEach(function (m) { var s = at(k, two(h) + ':' + two(m)), c = classOn[k]; if (!(c && s < c.end && +s + 30 * MIN > +c.at)) out.push(s); }); });
-    return out;
-  }
-  function put(t, k, d, pin) { var b = { t: t, k: k, at: d, pin: !!pin }; taken[+d] = b; perDay[iso(d)] = (perDay[iso(d)] || 0) + 1; blocks.push(b); return b; }
-  function drop(b) { delete taken[+b.at]; perDay[iso(b.at)]--; blocks.splice(blocks.indexOf(b), 1); }
-  function open(from, due) {
-    var d = midnight(new Date(Math.max(from, soon)));
-    for (var i = 0; i < 200 && d < due; i++, d = plus(d, 1)) { if ((perDay[iso(d)] || 0) >= S.set.max) continue; var s = slots(d).filter(function (x) { return x >= from && x >= soon && +x + 30 * MIN <= +due && !taken[+x]; })[0]; if (s) return s; }
-    return null;
-  }
-  var today = iso(now), did = 0; Object.keys(S.done).forEach(function (id) { if (iso(new Date(S.done[id])) === today) did++; }); if (did) perDay[today] = did;
-  all = all.filter(function (t) { return !S.done[t.id] && !S.let[t.id]; });
-  var todo = [];
+  var now = new Date(), soon = add(now, -10), all = tasks(), days = {}, pinned = {}, atoms = [], shelf = [], miss = [], todo = [], limit = perDay(), want = { am: 10.5, pm: 15, eve: 19 }[S.set.best] || 15;
+  var P = pom(), used = {};
+  S.log.forEach(function (l) { var k = iso(new Date(l.at)); used[k] = (used[k] || 0) + 1; });
   all.forEach(function (t) {
-    var used = Math.min(t.need - 1, Math.floor((S.r[t.id] || 0) / rounds())), pinned = false; t.left = [];
-    for (var k = used; k < t.need; k++) {
-      var p = S.pins[t.id + '#' + k], d = p && at(p.slice(0, 10), p.slice(11));
-      if (d && d >= soon && !taken[+d]) { put(t, k, d, true); pinned = true; } else t.left.push(k);
-    }
-    if (!t.left.length) return;
-    if (t.due <= now) { if (!pinned && t.due > S.made) shelf.push(t); return; }
-    todo.push(t);
+    if (isDone(t) || S.let[t.id]) return; var u = Math.min(t.need - 1, S.r[t.id] || 0), pin = false; t.left = [];
+    for (var k = u; k < t.need; k++) { var p = S.pins[t.id + '#' + k], d = p && at(p.slice(0, 10), p.slice(11)); if (d && d >= soon) { var a = { t: t, k: k, a: d, b: add(d, P), pin: true, cat: 'study' }; (pinned[iso(d)] = pinned[iso(d)] || []).push(a); atoms.push(a); pin = true; } else t.left.push(k); }
+    if (!t.left.length) return; if (t.due <= now) { if (!pin && !WEEKLY[t.kind] && t.due > S.made) shelf.push(t); return; } todo.push(t);
   });
-  todo.forEach(function (t) { (groups[+t.due] = groups[+t.due] || []).push(t); });
-  function place(list) { var done = [], no = []; list.forEach(function (t) { t.left.forEach(function (k) { var s = open(t.from, t.due); if (s) done.push(put(t, k, s)); else no.push({ t: t, k: k }); }); }); return { done: done, no: no }; }
-  Object.keys(groups).map(Number).sort(function (a, b) { return a - b; }).forEach(function (g) {
-    var l = groups[g].sort(function (a, b) { return RANK[a.kind] - RANK[b.kind]; }), r = place(l);
-    if (r.no.some(function (x) { return x.t.kind === 'pre'; })) {   // too full: Pre-Lab has to be ready for class, Post-Lab can wait
-      r.done.forEach(drop); r = place(l.slice().sort(function (a, b) { return (a.kind === 'post') - (b.kind === 'post') || RANK[a.kind] - RANK[b.kind]; }));
+  function day(d) { var k = iso(d); if (!days[k]) { var x = days[k] = fixed(midnight(d), pinned[k] || []); x.slots = slots(x); x.load = (used[k] || 0) + (pinned[k] || []).length; x.t = {}; (pinned[k] || []).forEach(function (a) { x.t[a.t.id] = 1; }); } return days[k]; }
+  function best(t, n, due) {
+    var from = new Date(Math.max(t.from, soon)), win = null, top = 1e9;
+    for (var d = midnight(from), i = 0; d < due && i < 120; d = plus(d, 1), i++) {
+      var x = day(d); if (x.load + n > limit) continue; var s = x.slots, base = x.load / limit * 4 + i * t.w + (x.t[t.id] ? 3 : 0); if (base >= top) continue;
+      for (var j = 0; j + n <= s.length; j++) {
+        var a = s[j], z = s[j + n - 1]; if (a.at < from || z.end > due || a.gap !== z.gap || Math.floor(a.i / 4) !== Math.floor(z.i / 4)) continue;
+        var ok = true; for (var q = j; q < j + n; q++) if (s[q].t) ok = false; if (!ok) continue;
+        var h = a.at.getHours() + a.at.getMinutes() / 60, near = t.kind === 'review' ? (a.at - t.from) / 36e5 : Math.abs(h - want) * .25, touch = (j && s[j - 1].t && s[j - 1].gap === a.gap) ? -.3 : 0, score = base + near + touch;
+        if (score < top) { top = score; win = { day: x, j: j, n: n }; }
+      }
     }
-    miss = miss.concat(r.no);
-  });
-  miss = miss.filter(function (x) { if (x.t.kind === 'pre' || x.t.kind === 'quiz' || x.t.kind === 'exam') return true; var s = open(x.t.from, plus(x.t.due, 14)); if (s) put(x.t, x.k, s); return !s; });
-  blocks.sort(function (a, b) { return a.at - b.at; });
-  // the parts of one step in the order of the calendar
-  var seen = {}; blocks.forEach(function (b) { seen[b.t.id] = (seen[b.t.id] || 0) + 1; b.part = b.t.need > 1 ? b.t.need - b.t.left.length - blocks.filter(function (x) { return x.t === b.t && x.pin; }).length + seen[b.t.id] : 0; });
-  return { blocks: blocks, classes: classes, shelf: shelf, miss: miss, slots: slots, taken: taken, all: tasks() };
+    return win;
+  }
+  function place(t, due) {
+    while (t.left.length) {
+      var w = null; for (var n = Math.min(t.left.length, LEN[S.set.len][1]); n > 0 && !w; n--) w = best(t, n, due); if (!w) return;
+      for (var q = 0; q < w.n; q++) { var s = w.day.slots[w.j + q], a = { t: t, k: t.left.shift(), a: s.at, b: s.end, s: s }; s.t = t; atoms.push(a); } w.day.load += w.n; w.day.t[t.id] = 1;
+    }
+  }
+  todo.sort(function (a, b) { return a.due - b.due || RANK[a.kind] - RANK[b.kind]; }).forEach(function (t) { place(t, t.due); if (t.left.length && (t.kind === 'post' || t.kind === 'own')) place(t, plus(t.due, 10)); if (t.left.length) miss.push(t); });
+  // the steps of one Pre-Lab or Post-Lab stay in their order: same times, first step first
+  var groups = {}; atoms.forEach(function (a) { if (!a.pin && (a.t.kind === 'pre' || a.t.kind === 'post')) { var g = a.t.kind + a.t.lab; (groups[g] = groups[g] || []).push(a); } });
+  Object.keys(groups).forEach(function (g) { var l = groups[g], w = l.map(function (a) { return [all.indexOf(a.t), a.k, a.t]; }).sort(function (p, q) { return p[0] - q[0] || p[1] - q[1]; }); l.sort(function (p, q) { return p.a - q.a; }).forEach(function (a, i) { a.t = w[i][2]; a.k = w[i][1]; }); });
+  // pomodoros of the same task in a row = one block
+  atoms.sort(function (a, b) { return a.a - b.a; }); var blocks = [];
+  atoms.forEach(function (a) { var b = blocks[blocks.length - 1]; if (b && b.t === a.t && +b.b === +a.a && b.ks.length < 4) { b.ks.push(a.k); b.b = a.b; b.pin = b.pin || a.pin; } else blocks.push({ t: a.t, ks: [a.k], a: a.a, b: a.b, pin: a.pin, key: a.t.id + '#' + a.k, cat: KIND[a.t.kind][1], name: title(a.t) }); });
+  function show(d) {   // everything on one day, in order
+    var x = day(d), k = x.k, ev = x.ev.filter(function (e) { return !e.t; }).concat(blocks.filter(function (b) { return iso(b.a) === k; }));
+    S.log.forEach(function (l, i) { if (iso(new Date(l.at)) === k) { var p = ev[ev.length - 1]; if (p && p.log && p.id === l.id && l.at - p.b < 40 * MIN) { p.b = new Date(l.at); p.n++; } else ev.push({ log: true, id: l.id, key: 'log' + i, cat: l.c, name: l.name, a: new Date(l.at - (l.len || 25) * MIN), b: new Date(l.at), n: 1 }); } });
+    x.slots.forEach(function (s, i) { var n = x.slots[i + 1]; if (s.i % 4 === 3 && s.t && n && n.gap === s.gap && n.t && [1, 2, 3].every(function (j) { return x.slots[i - j] && x.slots[i - j].t; })) ev.push({ key: 'lb@' + +s.end, cat: 'brk', name: 'Long break', a: s.end, b: n.at }); });
+    ev.sort(function (a, b) { return a.a - b.a || a.b - b.b; }); return { k: k, d: d, ev: ev, notes: x.notes, lost: x.lost, skipped: x.skipped, wake: x.wake, sleep: x.sleep };
+  }
+  return { all: all, blocks: blocks, shelf: shelf, miss: miss, show: show, day: day };
 }
-function find(id) { return plan.all.filter(function (t) { return t.id === id; })[0]; }
-function title(t) { return (t.kind === 'again' ? 'Again: ' : '') + t.name; }
-function what(t) { return t.kind === 'own' ? 'My own' : KIND[t.kind][0] + (t.lab && t.kind !== 'quiz' && t.kind !== 'exam' ? ' ' + t.lab : ''); }
-function blocksLen() { return S.set.len === 25 ? '25 minutes, then a 5 minute break' : '12 minutes, then a 3 minute break'; }
 
 // ---- pictures ----
 var BODY = 'M60 34C40 22 10 30 10 66c0 30 22 46 50 46s50-16 50-46C110 30 80 22 60 34Z';
@@ -136,213 +199,313 @@ function truss(n, ripe) {   // one fruit for each step of the lab
   return '<svg viewBox="0 0 100 78" aria-hidden="true"><path d="M50 0V' + (last - 10) + '" stroke="#347a3a" stroke-width="3"/>' + stems + fruit + '</svg>';
 }
 
-// ---- first time: three questions ----
+// ---- first time: four questions ----
+function fresh() {
+  var o = S.old || {}, n = 0; function it(cat, name, days, a, b, x) { return Object.assign({ id: 'i' + (++n) + Date.now().toString(36), cat: cat, name: name, days: days, start: a, end: b }, x || {}); }
+  var all = [0, 1, 2, 3, 4, 5, 6];
+  return { set: { day: o.day || 0, start: o.start || '', end: o.end || '', wake: '07:00', sleep: '23:00', diet: 'omnivore', len: 25, max: 240, best: 'pm' }, items: [
+    it('well', 'Morning routine', all, '07:00', '07:30', { edge: 'wake' }), it('meal', 'Breakfast', all, '07:30', '08:00', { menu: 'b' }), it('meal', 'Lunch', all, '12:30', '13:10', { menu: 'l' }), it('meal', 'Snack', [1, 2, 3, 4, 5], '15:30', '15:45', { menu: 's' }), it('meal', 'Dinner', all, '18:30', '19:10', { menu: 'd' }),
+    it('well', 'Move: walk or gym', [1, 3, 5], '17:30', '18:15'), it('fun', 'Fun, no school work', [6], '15:00', '17:00'), it('well', 'Wind down, no screens', all, '22:20', '23:00', { edge: 'sleep' })] };
+}
+var ASK = ['When is your BIOS101 lab?', 'What else is fixed in your week?', 'How does your day look?', 'How do you focus?'];
+function rowOf(it) { return '<li style="--c:' + CAT[it.cat][1] + '"><span class="dot"></span><span class="grow"><b>' + esc(it.name) + '</b> ' + (it.days.length === 7 ? 'Every day' : it.days.length ? it.days.slice().sort(function (a, b) { return (a + 6) % 7 - (b + 6) % 7; }).map(function (n) { return DAYS[n]; }).join(' ') : 'Online, no class time') + (it.days.length ? ', ' + clock(at('2027-01-01', it.start)) + ' to ' + clock(at('2027-01-01', it.end)) : '') + (it.study ? ' · study ' + it.study + ' h a week' : '') + '</span><button type="button" class="b" data-it="' + it.id + '" aria-label="Change ' + esc(it.name) + '">Change</button></li>'; }
 function setup() {
-  el('tools').hidden = true; var d = draft, h = '<section class="card ask"><div class="top"><h2 id="qh" tabindex="-1">' + ['When is your lab?', 'When can you study?', 'How long can you focus?'][step] + '</h2><div class="steps">' + [0, 1, 2].map(function (i) { return '<button type="button" data-s="' + i + '" aria-label="Question ' + (i + 1) + '"' + (i === step ? ' aria-current="step"' : '') + (i > step && !ready(i) ? ' disabled' : '') + '>' + (i + 1) + '</button>'; }).join('') + '</div></div>';
-  if (step === 0) h += '<div class="row" role="group" aria-label="Lab day">' + [1, 2, 3, 4, 5, 6].map(function (n) { return '<button type="button" class="b" data-day="' + n + '" aria-pressed="' + (d.day === n) + '">' + LONG[n] + '</button>'; }).join('') + '</div><div class="row"><label class="f">Starts<input type="time" id="t1" value="' + esc(d.start) + '"></label><label class="f">Ends<input type="time" id="t2" value="' + esc(d.end) + '"></label></div>';
-  if (step === 1) {
-    h += '<p>Tap every hour that is <b>usually</b> free. Leave room for meals, work and rest.</p><div class="row" role="group" aria-label="Fill in many hours at once"><b>Quick fill:</b>' + [['wm', 'Mornings'], ['wa', 'Afternoons'], ['we', 'Evenings'], ['sa', 'Weekend']].map(function (x) { return '<button type="button" class="b" data-fill="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '<button type="button" class="b" data-fill="no">Clear</button></div><div class="free" id="free"><span></span>' + [1, 2, 3, 4, 5, 6, 0].map(function (n) { return '<span class="d">' + DAYS[n] + '</span>'; }).join('');
-    for (var t = 7; t < 23; t++) h += '<span class="t">' + (t % 12 || 12) + (t < 12 ? ' am' : ' pm') + '</span>' + [1, 2, 3, 4, 5, 6, 0].map(function (n) { var inLab = n === d.day && t * 60 < mins(d.end) && t * 60 + 60 > mins(d.start), on = (d.free[n] || []).indexOf(t) > -1; return '<button type="button" data-h="' + n + '.' + t + '" aria-label="' + LONG[n] + ' ' + (t % 12 || 12) + (t < 12 ? ' AM' : ' PM') + (inLab ? ', lab' : '') + '" aria-pressed="' + on + '"' + (inLab ? ' disabled>Lab' : '>' + (on ? '✓' : '')) + '</button>'; }).join('');
-    h += '</div>';
+  el('tools').hidden = true; var d = draft.set, h = '<section class="card ask"><div class="top"><h2 id="qh" tabindex="-1">' + ASK[step] + '</h2><div class="steps">' + ASK.map(function (q, i) { return '<button type="button" data-s="' + i + '" aria-label="Question ' + (i + 1) + ': ' + q + '"' + (i === step ? ' aria-current="step"' : '') + (i > step && !(d.day && d.start && d.end) ? ' disabled' : '') + '>' + (i + 1) + '</button>'; }).join('') + '</div></div>';
+  function chips(l, k, v) { return l.map(function (x) { return '<button type="button" class="b" data-' + k + '="' + x[0] + '" aria-pressed="' + (v === x[0]) + '">' + x[1] + '</button>'; }).join(''); }
+  if (step === 0) h += '<div class="row" role="group" aria-label="Lab day">' + chips([1, 2, 3, 4, 5, 6].map(function (n) { return [n, LONG[n]]; }), 'day', d.day) + '</div><div class="row"><label class="f">Starts<input type="time" id="t1" value="' + esc(d.start) + '"></label><label class="f">Ends<input type="time" id="t2" value="' + esc(d.end) + '"></label></div>';
+  if (step === 1 || step === 2) {
+    var mine = draft.items.filter(function (it) { return step === 1 ? FIRM[it.cat] : !FIRM[it.cat]; });
+    if (step === 1) h += '<p>Add every class, also the online ones. Add work, practice, church, childcare. The planner studies <b>around</b> them.</p>';
+    else h += '<div class="row"><label class="f">I wake up<input type="time" id="t1" value="' + esc(d.wake) + '"></label><label class="f">I go to sleep<input type="time" id="t2" value="' + esc(d.sleep) + '"></label><p id="hrs"></p><label class="f">Food<select id="diet">' + [['omnivore', 'I eat everything'], ['vegetarian', 'Vegetarian'], ['vegan', 'Vegan'], ['dairy-free', 'No dairy']].map(function (x) { return '<option value="' + x[0] + '"' + (d.diet === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></label></div><p>Food, rest and fun are part of the plan. When a class is in the way, they move over.</p>';
+    h += (mine.length ? '<ul class="list two">' + mine.map(rowOf).join('') + '</ul>' : '') + '<div class="row">' + (step === 1 ? [['class', '+ Class'], ['work', '+ Work'], ['other', '+ Something else']] : [['meal', '+ Meal'], ['well', '+ Well-being'], ['fun', '+ Fun'], ['nap', '+ Power nap']]).map(function (x) { return '<button type="button" class="b" data-new="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
   }
-  if (step === 2) h += '<div class="pick">' + [[12, '12 minutes', 'Then a 3 minute break. A good place to start.'], [25, '25 minutes', 'Then a 5 minute break. Pick this when 12 feels easy.']].map(function (x) { return '<button type="button" class="b" data-len="' + x[0] + '" aria-pressed="' + (d.len === x[0]) + '"><b>' + x[1] + '</b>' + x[2] + '</button>'; }).join('') + '</div><h2>Most half hours in one day?</h2><div class="row" role="group" aria-label="Most half hours in one day">' + [1, 2, 3, 4].map(function (n) { return '<button type="button" class="b" data-max="' + n + '" aria-pressed="' + (d.max === n) + '">' + n + '</button>'; }).join('') + '<span>2 a day fits most weeks.</span></div>';
-  h += '<p class="err" id="err" role="alert"></p><div class="row"><button type="button" class="b go big" id="next">' + (step < 2 ? 'Next' : S.set ? 'Save my times' : 'Build my plan') + '</button>' + (S.set ? '<button type="button" class="b" id="back">Cancel</button>' + (step === 2 ? '<button type="button" class="b" id="wipe">Erase my whole plan</button>' : '') : '') + '</div></section>';
+  if (step === 3) h += '<div class="pick">' + [25, 12, 50].map(function (n) { return '<button type="button" class="b" data-len="' + n + '" aria-pressed="' + (d.len === n) + '"><b>' + LEN[n][2] + '</b>' + LEN[n][3] + '</button>'; }).join('') + '</div><p>After every 4 rounds: a long break of ' + LONGBREAK + ' minutes.</p><h2>Most study time in one day?</h2><div class="row" role="group" aria-label="Most study time in one day">' + chips([1, 2, 3, 4, 5, 6].map(function (n) { return [n * 60, n + ' h']; }), 'max', d.max) + '</div><h2>When do you think best?</h2><div class="row" role="group" aria-label="When do you think best">' + chips([['am', 'Morning'], ['pm', 'Afternoon'], ['eve', 'Evening']], 'best', d.best) + '</div>';
+  h += '<p class="err" id="err" role="alert"></p><div class="row"><button type="button" class="b go big" id="next">' + (step < 3 ? 'Next' : S.set ? 'Save' : 'Build my semester') + '</button>' + (S.set ? (step < 3 ? '<button type="button" class="b" id="now">Save and close</button>' : '') + '<button type="button" class="b" id="back">Cancel</button>' + (step === 3 ? '<button type="button" class="b" id="wipe">Erase my whole plan</button>' : '') : '') + '</div></section>';
   app.innerHTML = h;
-  app.querySelectorAll('[data-s]').forEach(function (b) { b.onclick = function () { if (keep()) { step = +b.dataset.s; setup(); el('qh').focus(); } }; });
-  function press(sel, f) { app.querySelectorAll(sel).forEach(function (b) { b.onclick = function () { f(b); app.querySelectorAll(sel).forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); }; }); }
-  press('[data-day]', function (b) { d.day = +b.dataset.day; }); press('[data-len]', function (b) { d.len = +b.dataset.len; }); press('[data-max]', function (b) { d.max = +b.dataset.max; });
-  if (step === 1) hours();
-  el('next').onclick = function () {
-    if (!keep()) return;
-    if (step < 2) { step++; setup(); el('qh').focus(); window.scrollTo(0, 0); return; }
-    var first = !S.set; draft = null; weekAt = null; change(function () { S.set = d; if (!S.made) S.made = Date.now(); }); window.scrollTo(0, 0); tell(first ? 'Your plan is ready.' : 'Saved. Your plan is up to date.');
-  };
+  function each(s, f) { app.querySelectorAll(s).forEach(function (b) { b.onclick = function () { f(b); }; }); }
+  function press(k, num) { each('[data-' + k + ']', function (b) { d[k] = num ? +b.dataset[k] : b.dataset[k]; app.querySelectorAll('[data-' + k + ']').forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); }); }
+  press('day', 1); press('len', 1); press('max', 1); press('best');
+  each('[data-s]', function (b) { if (keep()) { step = +b.dataset.s; setup(); el('qh').focus(); } });
+  each('[data-it]', function (b) { if (step === 2) keep(); itemSheet(draft.items.filter(function (x) { return x.id === b.dataset.it; })[0], false); });
+  each('[data-new]', function (b) { if (step === 2) keep(); var c = b.dataset.new, base = { id: 'i' + Date.now().toString(36), cat: c, name: '', days: [], start: '', end: '' }; if (c === 'class') base.study = 3; if (c === 'nap') Object.assign(base, { cat: 'well', name: 'Power nap', days: [1, 2, 3, 4, 5], start: '14:30', end: '14:50' }); itemSheet(base, true); });
+  if (step === 2) { var hrs = function () { var n = (mins(el('t1').value || '7:00') - mins(el('t2').value || '23:00') + 1440) % 1440; el('hrs').innerHTML = '<b>' + long(n) + ' of sleep.</b>' + (n < 420 ? ' Try for 7 hours or more.' : ''); }; hrs(); el('t1').oninput = el('t2').oninput = hrs; }
+  function done() { var x = draft; draft = null; change(function () { S.set = x.set; S.items = x.items; if (!S.made) S.made = Date.now(); }); window.scrollTo(0, 0); }
+  el('next').onclick = function () { if (!keep()) return; if (step < 3) { step++; setup(); el('qh').focus(); window.scrollTo(0, 0); return; } var first = !S.set; if (first) { view = window.innerWidth < 900 ? 'day' : 'week'; dayAt = null; } done(); tell(first ? 'Your semester is planned.' : 'Saved. Your plan is up to date.'); };
+  if (el('now')) el('now').onclick = function () { if (keep()) done(); };
   if (el('back')) el('back').onclick = function () { draft = null; draw(); };
   if (el('wipe')) el('wipe').onclick = function () { if (!el('wipe').dataset.sure) { el('wipe').dataset.sure = 1; el('wipe').textContent = 'Tap again to erase everything here'; return; } draft = null; run = null; keepRun(); step = 0; try { localStorage.removeItem(KEY); } catch (e) { /* nothing saved */ } load(); draw(); };
 }
-function mins(t) { var a = String(t).split(':'); return a[0] * 60 + +a[1]; }
-function ready(i) { return !(i > 0 && !draft.day) && !(i > 1 && !hasHours()); }
-function hasHours() { return Object.keys(draft.free).some(function (k) { return draft.free[k].some(function (t) { return !(+k === draft.day && t * 60 < mins(draft.end) && t * 60 + 60 > mins(draft.start)); }); }); }
-function keep() {   // is this question answered?
-  var bad = '';
-  if (step === 0) { draft.start = el('t1').value; draft.end = el('t2').value; if (!draft.day) bad = 'Tap your lab day.'; else if (!draft.start || !draft.end) bad = 'Fill in when your lab starts and ends.'; else if (mins(draft.end) <= mins(draft.start)) bad = 'The end has to be after the start.'; }
-  if (step === 1 && !hasHours()) bad = 'Tap at least one free hour.';
-  el('err').textContent = bad; return !bad;
+function keep() {
+  var bad = '', d = draft.set;
+  if (step === 0) { d.start = el('t1').value; d.end = el('t2').value; bad = !d.day ? 'Tap your lab day.' : !d.start || !d.end ? 'Fill in when your lab starts and ends.' : mins(d.end) <= mins(d.start) ? 'The end has to be after the start.' : ''; }
+  if (step === 2) {
+    var w = el('t1').value, s = el('t2').value, up = w && s && (mins(s) - mins(w) + 1440) % 1440; bad = !w || !s ? 'Fill in when you wake up and go to sleep.' : up < 480 ? 'That leaves less than 8 hours awake. Check the two times.' : '';
+    if (!bad) { draft.items.forEach(function (it) { var n = mins(it.end) - mins(it.start); if (it.edge === 'wake' && d.wake !== w) { it.start = w; it.end = hhmm(mins(w) + n); } if (it.edge === 'sleep' && d.sleep !== s) { it.end = s; it.start = hhmm(mins(s) - (n + 1440) % 1440); } }); d.wake = w; d.sleep = s; d.diet = el('diet').value; }
+  }
+  if (errBox()) errBox().textContent = bad; return !bad;
 }
-function hours() {
-  var box = el('free'), paint = null;
-  function put(b, on) { var a = b.dataset.h.split('.'), l = draft.free[a[0]] = (draft.free[a[0]] || []).filter(function (x) { return x !== +a[1]; }); if (on) l.push(+a[1]); el('err').textContent = ''; b.setAttribute('aria-pressed', on); b.textContent = on ? '✓' : ''; }
-  function cell(e) { var b = e.target.closest && e.target.closest('[data-h]'); return b && !b.disabled ? b : null; }
-  box.onpointerdown = function (e) { var b = cell(e); if (!b || e.pointerType !== 'mouse' || e.button) return; paint = b.getAttribute('aria-pressed') !== 'true'; put(b, paint); };   // a mouse can drag over many hours
-  box.onpointerover = function (e) { var b = cell(e); if (b && paint !== null && e.buttons) put(b, paint); };
-  window.onpointerup = function () { setTimeout(function () { paint = null; }, 0); };
-  box.onclick = function (e) { var b = cell(e); if (b && paint === null) put(b, b.getAttribute('aria-pressed') !== 'true'); };
-  app.querySelectorAll('[data-fill]').forEach(function (f) { f.onclick = function () {
-    var k = f.dataset.fill, days = k === 'sa' ? [6, 0] : [1, 2, 3, 4, 5], span = { wm: [9, 12], wa: [14, 17], we: [18, 21], sa: [13, 16] }[k];
-    box.querySelectorAll('[data-h]:not(:disabled)').forEach(function (b) { var a = b.dataset.h.split('.'); if (k === 'no') put(b, false); else if (days.indexOf(+a[0]) > -1 && +a[1] >= span[0] && +a[1] < span[1]) put(b, true); });
-  }; });
+function itemSheet(it, isNew) {   // a class, work, a meal ... every week. Used in the questions, and on the calendar
+  var days = it.days.slice(), cls = it.cat === 'class';
+  sheet(isNew ? 'New: ' + CAT[it.cat][0].toLowerCase() : esc(it.name), '<label class="f">Name<input type="text" id="iName" maxlength="50" autocomplete="off" value="' + esc(it.name) + '"' + (cls ? ' placeholder="CHEM 102"' : '') + '></label><div class="row" role="group" aria-label="Days">' + [1, 2, 3, 4, 5, 6, 0].map(function (n) { return '<button type="button" class="b" data-n="' + n + '" aria-label="' + LONG[n] + '" aria-pressed="' + (days.indexOf(n) > -1) + '">' + DAYS[n] + '</button>'; }).join('') + '</div>' + (cls ? '<p>Online with no class time? Leave the days off.</p>' : '') + '<div class="row"><label class="f">Starts<input type="time" id="i1" value="' + esc(it.start) + '"></label><label class="f">Ends<input type="time" id="i2" value="' + esc(it.end) + '"></label>' + (cls ? '<label class="f">Study each week<select id="iS">' + [0, 1, 2, 3, 4, 5, 6, 8, 10].map(function (n) { return '<option value="' + n + '"' + (it.study === n ? ' selected' : '') + '>' + (n ? n + ' h' : 'None') + '</option>'; }).join('') + '</select></label>' : '') + '</div><div class="row"><button type="button" class="b go" id="iGo">' + (isNew ? 'Add it' : 'Save') + '</button>' + (isNew ? '' : '<button type="button" class="b" id="iDel">Delete, every week</button>') + '</div>');
+  dlg.querySelectorAll('[data-n]').forEach(function (b) { b.onclick = function () { var n = +b.dataset.n, i = days.indexOf(n); if (i < 0) days.push(n); else days.splice(i, 1); b.setAttribute('aria-pressed', i < 0); }; });
+  function store(list) { return list.filter(function (x) { return x.id !== it.id; }); }
+  function end(f) { if (draft) { f(draft); dlg.close(); setup(); } else change(function () { f(S); }); }
+  el('iGo').onclick = function () {
+    var n = el('iName').value.trim(), a = el('i1').value, b = el('i2').value, len = a && b ? mins(b) - mins(a) : 0;
+    errBox().textContent = !n ? 'Write a name.' : !days.length && !cls ? 'Tap at least one day.' : days.length && (!a || !b) ? 'Fill in the start and the end.' : days.length && len <= 0 && !(it.cat === 'work' || it.cat === 'fun' || it.edge === 'sleep') ? 'The end has to be after the start.' : ''; if (errBox().textContent) return;
+    var x = Object.assign({}, it, { name: n, days: days, start: a, end: b }); if (cls) x.study = +el('iS').value;
+    end(function (o) { var i = o.items.map(function (y) { return y.id; }).indexOf(it.id); if (i < 0) o.items.push(x); else o.items[i] = x; });
+  };
+  if (el('iDel')) el('iDel').onclick = function () { end(function (o) { o.items = store(o.items); }); };
 }
 
 // ---- the plan on the screen ----
 function draw() {
-  if (dlg.open) dlg.close();
-  if (!S.set || draft) { if (!draft) { draft = { day: 0, start: '', end: '', free: {}, len: 12, max: 2 }; } if (step > 2) step = 0; return setup(); }
+  if (dlg.open) dlg.close(); clearInterval(ticker);
+  if (!S.set || draft) { if (!draft) { draft = fresh(); step = 0; } return setup(); }
   plan = build(); if (run) return focus();
-  el('tools').hidden = false; el('sub').textContent = 'Miss a block? It moves to your next free time.';
-  var n = plan.blocks[0], h = '', out = false; try { out = !localStorage.getItem('bios101_session'); } catch (e) { /* storage is off */ }
-  // 1. now
-  h += '<section class="card now"><div class="main">' + tomato(n ? 0 : 1, 'now') + '<div>';
-  if (n) h += '<p class="when">' + (n.at <= new Date() ? 'Now' : near(n.at) + ', ' + clock(n.at)) + ' · ' + esc(what(n.t)) + (n.part ? ' · part ' + n.part + ' of ' + n.t.need : '') + '</p><h2>' + esc(title(n.t)) + '</h2>' + (n.t.why ? '<p>' + esc(n.t.why) + '</p>' : '') + '<div class="row"><button type="button" class="b go big" id="start">Start ' + S.set.len + ' minutes</button><button type="button" class="b" id="mv">Move it</button>' + (iso(n.at) === iso(new Date()) ? '<button type="button" class="b" id="notToday">Not today</button>' : '') + '</div>';
-  else h += '<h2>Nothing left to do</h2><p>Every block is done. Rest is part of the plan.</p>';
-  h += '</div></div>' + (plan.blocks.length > 1 ? '<div class="then"><p class="when">After that</p><ol>' + plan.blocks.slice(1, 4).map(function (b) { return '<li><b>' + near(b.at) + ', ' + clock(b.at) + '</b> ' + esc(title(b.t)) + '</li>'; }).join('') + '</ol></div>' : '') + '</section>';
-  // 2. what needs a decision
-  if (plan.miss.length) { var f = plan.miss[0].t; h += '<div class="note"><p><b>' + many(plan.miss.length, 'block') + ' ' + (plan.miss.length === 1 ? 'does' : 'do') + ' not fit</b> ' + (f.kind === 'pre' ? 'before Lab ' + f.lab : 'by ' + date(f.due)) + (plan.miss.some(function (x) { return x.t.due > f.due; }) ? ' and later' : '') + '. Add free hours, or allow more in one day.</p><button type="button" class="b" id="fit">Change my times</button></div>'; }
-  if (plan.shelf.length) h += '<div class="note"><p><b>' + many(plan.shelf.length, 'step') + ' from before.</b> Pick one, or let them go.</p><button type="button" class="b" id="shelf">Look at them</button></div>';
-  if (out) h += '<div class="note"><p>Your plan is saved on this device only.</p><a class="b" href="' + BASE + 'account/index.html">Sign in to keep it everywhere</a></div>';
-  // 3. the week
-  if (!weekAt) weekAt = iso(monday(n ? n.at : new Date()));
-  var M = at(weekAt), end = plus(M, 7), wl = labs.filter(function (l) { return l.week === weekAt; })[0];
-  h += '<section class="card"><div class="top" style="flex-wrap:wrap"><h2>' + (wl ? 'Lab ' + wl.n + ' week · ' : '') + MON[M.getMonth()] + ' ' + M.getDate() + ' to ' + MON[plus(M, 6).getMonth()] + ' ' + plus(M, 6).getDate() + '</h2><div class="row noprint"><button type="button" class="b" id="wPrev" aria-label="Week before">←</button><button type="button" class="b" id="wNow">Next block</button><button type="button" class="b" id="wNext" aria-label="Week after">→</button><button type="button" class="b" id="ics">Send to my phone calendar</button><button type="button" class="b" id="print">Print</button></div></div><div class="week">';
-  for (var i = 0; i < 7; i++) {
-    var d = plus(M, i), k = iso(d), past = d < midnight(new Date()), items = [];
-    plan.all.forEach(function (t) { if (S.done[t.id] && iso(new Date(S.done[t.id])) === k) items.push([S.done[t.id], '<button type="button" class="bl did" data-did="' + esc(t.id) + '" style="--c:var(' + KIND[t.kind][1] + ')"><b>✓ Done</b> ' + esc(title(t)) + '</button>']); });
-    plan.classes.forEach(function (c) { if (iso(c.at) === k) items.push([+c.at, '<button type="button" class="bl cls" data-lab="' + c.lab.n + '" style="--c:var(--in)"><b>' + clock(c.at) + '</b><br>Lab ' + c.lab.n + ': ' + esc(c.lab.title) + '</button>']); });
-    Object.keys(EXAM).forEach(function (x) { if (S.ex[x] === k) items.push([+d, '<button type="button" class="bl cls" data-ex style="--c:var(--in)"><b>Lab Exam ' + x + '</b><br>Labs ' + EXAM[x].join(' to ') + '</button>']); });
-    plan.blocks.forEach(function (b, j) { if (iso(b.at) === k) items.push([+b.at, '<button type="button" class="bl" draggable="true" data-b="' + j + '" style="--c:var(' + KIND[b.t.kind][1] + ')"><b>' + clock(b.at) + '</b> <span class="nw">' + esc(what(b.t)) + '</span><br>' + esc(title(b.t)) + (b.part ? ' (' + b.part + '\u00a0of\u00a0' + b.t.need + ')' : '') + '</button>']); });
-    items.sort(function (a, b) { return a[0] - b[0]; });
-    h += '<div class="day' + (k === iso(new Date()) ? ' today' : '') + (past && !items.length ? ' gone' : '') + '" data-d="' + k + '"><div class="dh"><h3>' + DAYS[d.getDay()] + ' ' + d.getDate() + '</h3>' + (past ? '' : '<button type="button" data-off="' + k + '" aria-label="' + (S.off[k] ? 'Study on ' : 'Take off ') + date(d) + '">' + (S.off[k] ? 'Turn on' : 'Day off') + '</button>') + '</div>' + items.map(function (x) { return x[1]; }).join('') + (S.off[k] ? '<p>Day off</p>' : items.length || past ? '' : '<p>Free</p>') + '</div>';
-  }
-  h += '</div><p class="key">' + [['Pre-Lab', '--pre'], ['Lab class', '--in'], ['Post-Lab', '--post'], ['From memory', '--quiz'], ['My own', '--own']].map(function (x) { return '<span style="--c:var(' + x[1] + ')">' + x[0] + '</span>'; }).join('') + '</p></section>';
-  // 4. the semester
-  h += '<section class="card vcard"><h2>My semester: one tomato for each step. Finish it, and it turns red.</h2><div class="vine">' + labs.map(function (l) { var s = labSteps(l), r = s.filter(function (t) { return S.done[t.id]; }).length; return '<button type="button" class="truss' + (l.week === weekAt ? ' here' : '') + '" data-lab="' + l.n + '" aria-label="Lab ' + l.n + ', ' + esc(l.title) + ': ' + r + ' of ' + s.length + ' steps done">' + truss(s.length, r) + '<b>Lab ' + l.n + '</b><span>' + r + ' of ' + s.length + '</span></button>'; }).join('') + '</div></section>';
-  app.innerHTML = h; wire(n);
+  if (!dayAt) { var t0 = iso(new Date()); dayAt = t0 < SEM.first ? SEM.first : t0; }
+  el('tools').hidden = false; el('sub').textContent = SEM.name + '. Miss a round? It moves to your next free time.'; document.title = 'My Study Plan | BIOS101 Labs';
+  var h = nowCard() + notes() + '<div class="tabs" role="group" aria-label="View">' + [['day', 'Day'], ['week', 'Week'], ['sem', 'Semester']].map(function (x) { return '<button type="button" class="b" data-v="' + x[0] + '" aria-pressed="' + (view === x[0]) + '">' + x[1] + '</button>'; }).join('') + '<span class="grow"></span><button type="button" class="b" id="ics">Send to my phone calendar</button><button type="button" class="b" id="print">Print</button></div>' + { day: dayView, week: weekView, sem: semView }[view]();
+  app.innerHTML = h; wire();
 }
+function key() { return '<p class="key">' + Object.keys(CAT).map(function (c) { return '<span style="--c:' + CAT[c][1] + '">' + CAT[c][0] + '</span>'; }).join('') + '</p>'; }
+function marks(k) { return S.log.filter(function (l) { return iso(new Date(l.at)) === k; }).length; }
+function nowCard() {
+  var now = new Date(), t = plan.show(now), on = t.ev.filter(function (e) { return !e.log && e.a <= now && e.b > now; })[0], n = plan.blocks[0], x = marks(t.k), left = plan.blocks.filter(function (b) { return iso(b.a) === t.k; }).reduce(function (a, b) { return a + b.ks.length; }, 0), after = t.ev.filter(function (e) { return e.a > now && e !== n; }).slice(0, 3);
+  if (on && on.t) on = null;
+  var h = '<section class="card now"><div class="main">' + tomato(x + left ? x / (x + left) : 0, 'now') + '<div>' + (on ? '<p>Right now: <b>' + esc(on.name) + '</b> until ' + clock(on.b) + '</p>' : '');
+  if (n) h += '<p class="when">' + (n.a <= now ? 'Now' : near(n.a) + ', ' + clock(n.a)) + ' · ' + esc(what(n.t)) + ' · ' + many(n.ks.length, 'round') + '</p><h2>' + esc(n.name) + '</h2>' + (n.t.why ? '<p>' + esc(n.t.why) + '</p>' : '') + '<div class="row"><button type="button" class="b go big" id="start">Start ' + S.set.len + ' minutes</button><button type="button" class="b" id="mv">Move it</button>' + (iso(n.a) === t.k ? '<button type="button" class="b" id="notToday">No study today</button>' : '') + '</div>';
+  else h += '<h2>Nothing left to study</h2><p>Rest is part of the plan.</p>';
+  return h + '</div></div><div class="then"><p class="when">Today: ' + x + ' of ' + many(x + left, 'round') + ' done</p>' + (after.length ? '<ol>' + after.map(function (e) { return '<li><b>' + clock(e.a) + '</b> ' + esc(e.name) + '</li>'; }).join('') + '</ol>' : '<p>Nothing more today.</p>') + '</div></section>';
+}
+function notes() {
+  var h = '', out = false; try { out = !localStorage.getItem('bios101_session'); } catch (e) { /* storage is off */ }
+  if (plan.miss.length) { var f = plan.miss[0], w = iso(monday(add(f.due, -1))), l = plan.miss.filter(function (t) { return iso(monday(add(t.due, -1))) === w; }); h += '<div class="note"><p><b>The week of ' + MON[at(w).getMonth()] + ' ' + at(w).getDate() + ' is too full.</b> ' + many(l.reduce(function (a, t) { return a + t.left.length; }, 0), 'round') + ' did not fit: ' + esc(l.slice(0, 3).map(title).join(', ')) + (l.length > 3 ? ' and more' : '') + '.</p><button type="button" class="b" id="fit">Allow more in a day</button><button type="button" class="b" id="trim">Change my classes</button></div>'; }
+  if (plan.shelf.length) h += '<div class="note"><p><b>' + many(plan.shelf.length, 'step') + ' from before.</b> Pick one, or let them go.</p><button type="button" class="b" id="shelf">Look at them</button></div>';
+  if (S.pad.length) h += '<div class="note"><p><b>' + many(S.pad.length, 'thing') + ' you wrote down</b> while you studied.</p><button type="button" class="b" id="pad">Look at them</button></div>';
+  if (out) h += '<div class="note"><p>Your plan is saved on this device only.</p><a class="b" href="' + BASE + 'account/index.html">Sign in to keep it everywhere</a></div>';
+  return h;
+}
+function offBtn(k) { return k < iso(new Date()) ? '' : '<button type="button" class="b" data-off="' + k + '">' + (isOff(k) ? 'Study on this day' : 'No study this day') + '</button>'; }
+function strip() { var m = monday(at(dayAt)), t = iso(new Date()); return '<div class="strip"><button type="button" class="b" data-go="' + iso(plus(m, -7)) + '" aria-label="Week before">←</button>' + [0, 1, 2, 3, 4, 5, 6].map(function (i) { var d = plus(m, i), k = iso(d); return '<button type="button" class="b' + (k === t ? ' today' : '') + '" data-go="' + k + '" aria-label="' + LONG[d.getDay()] + ', ' + MON[d.getMonth()] + ' ' + d.getDate() + '" aria-pressed="' + (k === dayAt) + '"><span>' + DAYS[d.getDay()] + '</span><b>' + d.getDate() + '</b></button>'; }).join('') + '<button type="button" class="b" data-go="' + iso(plus(m, 7)) + '" aria-label="Week after">→</button></div>'; }
+function dayName(k) { return k === SEM.first ? 'First day of classes. ' : k >= SEM.break1 && k <= SEM.break2 ? 'Spring break. ' : k >= SEM.finals1 && k <= SEM.finals2 ? 'Final exams. ' : k === SEM.last ? 'Last day of classes. ' : ''; }
+function dayView() {
+  var d = at(dayAt), s = plan.show(d), now = new Date(), t = s.wake, rows = '', can = s.ev.filter(function (e) { return e.cat !== 'brk'; }), did = can.filter(function (e) { return e.log || X(e.key).done; }).length;
+  s.notes.forEach(function (n) { rows += '<li class="ev full" style="--c:' + CAT[n.cat][1] + '"><b>' + esc(n.name) + '</b></li>'; });
+  function gap(a, b) { var m = (b - a) / MIN; if (m >= 20) rows += '<li class="free"><span class="tm">' + clock(a) + '</span><span>Free, ' + long(m) + '</span></li>'; }
+  s.ev.forEach(function (e) {
+    if (e.a > t) gap(t, e.a); if (e.b > t) t = e.b;
+    rows += '<li><span class="tm">' + clock(e.a) + '</span>' + tile(e, now, true) + '</li>';
+  }); if (t < s.sleep) gap(t, s.sleep);
+  rows += '<li><span class="tm">' + clock(s.sleep) + '</span><div class="ev" style="--c:' + CAT.sleep[1] + '"><b>Sleep</b> ' + long((mins(S.set.wake) - mins(S.set.sleep) + 1440) % 1440) + '</div></li>';
+  return '<section class="card">' + strip() + '<div class="top wrap"><h2>' + LONG[d.getDay()] + ', ' + MON[d.getMonth()] + ' ' + d.getDate() + '</h2><div class="row">' + (dayAt !== iso(now) ? '<button type="button" class="b" data-go="' + iso(now) + '">Today</button>' : '') + offBtn(dayAt) + '</div></div>' + (dayName(dayAt) ? '<p><b>' + dayName(dayAt) + '</b></p>' : '') + (s.lost.length ? '<p><b>No room today for: ' + esc(s.lost.join(', ')) + '.</b></p>' : '') + (s.skipped.length ? '<p class="row">Skipped: ' + s.skipped.map(function (it) { return '<button type="button" class="b" data-un="' + esc(it.id + '@' + s.k) + '">Put back ' + esc(it.name) + '</button>'; }).join('') + '</p>' : '') + '<div class="prog" role="img" aria-label="' + did + ' of ' + can.length + ' blocks done"><i style="width:' + (can.length ? 100 * did / can.length : 0) + '%"></i></div><ol class="line" style="--r:' + Math.ceil((rows.match(/<li/g) || []).length / 2) + '">' + rows + '</ol>' + key() + '</section>';
+}
+function tile(e, now, big) {
+  var on = !e.log && e.a <= now && e.b > now, n = e.ks ? e.ks.length : e.log ? e.n : 0, done = e.log || X(e.key).done, more = (e.t ? what(e.t) : CAT[e.cat] && e.cat !== 'brk' ? CAT[e.cat][0] : 'Walk, eat, rest'), c = '--c:' + CAT[e.cat][1];
+  return '<button type="button" class="ev' + (on ? ' on' : '') + (done ? ' did' : '') + (e.cat === 'class' ? ' cls' : '') + '" data-e="' + esc(e.key) + '" data-k="' + iso(e.a) + '" style="' + c + '">' + (big ? '<b>' + (done ? '✓ ' : '') + esc(e.name) + '</b> <span class="nw">' + esc(more) + '</span> <span class="nw">' + long((e.b - e.a) / MIN) + '</span>' + (n ? '<span class="toms" aria-label="' + many(n, 'round') + '">' + new Array(n + 1).join('<i' + (e.log ? ' class="ripe"' : '') + '></i>') + '</span>' : '') + (X(e.key).notes ? '<span class="nt">' + esc(X(e.key).notes) + '</span>' : '') : '') + '</button>';
+}
+function weekView() {
+  var m = monday(at(dayAt)), now = new Date(), H = 56, h0 = Math.floor(mins(S.set.wake) / 60), sl = mins(S.set.sleep), h1 = Math.ceil((sl <= mins(S.set.wake) ? sl + 1440 : sl) / 60), lab = labs.filter(function (l) { return l.week === iso(m); })[0], hd = '<span></span>', cols = '', hrs = '';
+  for (var t = h0; t < h1; t++) hrs += '<span style="top:' + (t - h0) * H + 'px">' + (t % 12 || 12) + (t % 24 < 12 ? ' am' : ' pm') + '</span>';
+  for (var i = 0; i < 7; i++) {
+    var d = plus(m, i), s = plan.show(d), k = s.k; hd += '<button type="button" class="wd' + (k === iso(now) ? ' today' : '') + '" data-day="' + k + '" aria-label="Open ' + LONG[d.getDay()] + ', ' + MON[d.getMonth()] + ' ' + d.getDate() + '"><b>' + DAYS[d.getDay()] + '</b> ' + d.getDate() + (s.notes.length ? ' <span class="exm">Exam</span>' : isOff(k) ? ' <span class="exm">Off</span>' : '') + '</button>';
+    var last = null; cols += '<div class="wc" data-d="' + k + '" style="height:' + (h1 - h0) * H + 'px">' + s.ev.map(function (e) {
+      var top = ((e.a - midnight(d)) / 36e5 - h0) * H, ht = Math.max(13, (e.b - e.a) / 36e5 * H - 2), over = last && e.a < last ? ' half' : '', done = e.log || X(e.key).done; last = !last || e.b > last ? e.b : last; if (top < 0) { ht += top; top = 0; if (ht < 8) return ''; }
+      return '<button type="button" class="wb' + (done ? ' did' : '') + (e.cat === 'class' ? ' cls' : '') + (ht < 36 ? ' one' : '') + over + '" ' + (e.log || e.cat === 'brk' ? '' : 'draggable="true" ') + 'data-e="' + esc(e.key) + '" data-k="' + k + '" style="--c:' + CAT[e.cat][1] + ';top:' + top + 'px;height:' + ht + 'px" title="' + esc(clock(e.a) + ' to ' + clock(e.b) + ': ' + e.name) + '" aria-label="' + esc(LONG[d.getDay()] + ' ' + clock(e.a) + ' to ' + clock(e.b) + ', ' + e.name + (done ? ', done' : '')) + '"><b>' + (done ? '✓ ' : '') + esc(e.name) + '</b>' + (ht >= 36 ? '<span>' + clock(e.a) + (e.ks ? ' · ' + many(e.ks.length, 'round') : '') + '</span>' : '') + '</button>';
+    }).join('') + (k === iso(now) ? '<i class="nowline" style="top:' + ((now - midnight(now)) / 36e5 - h0) * H + 'px"></i>' : '') + '</div>';
+  }
+  return '<section class="card"><div class="top wrap"><h2>' + weekName(m) + '</h2><div class="row noprint"><button type="button" class="b" data-go="' + iso(plus(at(dayAt), -7)) + '" aria-label="Week before">←</button><button type="button" class="b" data-go="' + iso(now) + '">This week</button><button type="button" class="b" data-go="' + iso(plus(at(dayAt), 7)) + '" aria-label="Week after">→</button></div></div><div class="wk"><div class="wh">' + hd + '</div><div class="wg" style="--h:' + H + 'px"><div class="hrs">' + hrs + '</div>' + cols + '</div></div><p class="noprint"><span class="mouse">Click a block to open it minute by minute, or drag it to another time.</span><span class="touch">Tap a day at the top to read the names.</span></p>' + key() + '</section>';
+}
+function weekNo(m) { return Math.round((m - monday(at(SEM.first))) / (7 * DAY)) + 1; }
+function weekName(m) { var e = plus(m, 6), n = weekNo(m), l = labs.filter(function (x) { return x.week === iso(m); })[0]; return (iso(m) === SEM.break1 ? 'Spring break · ' : iso(m) >= iso(monday(at(SEM.first))) && iso(m) <= SEM.last ? 'Week ' + n + (l ? ' · Lab ' + l.n : '') + ' · ' : '') + MON[m.getMonth()] + ' ' + m.getDate() + ' to ' + MON[e.getMonth()] + ' ' + e.getDate(); }
 function labSteps(l) { return plan.all.filter(function (t) { return t.lab === l.n && (t.kind === 'pre' || t.kind === 'post'); }); }
-function wire(n) {
-  function on(id, f) { if (el(id)) el(id).onclick = f; }
-  function each(sel, f) { app.querySelectorAll(sel).forEach(function (b) { b.onclick = function () { f(b); }; }); }
-  function week(f) { return function () { weekAt = f ? iso(plus(at(weekAt), f)) : null; draw(); }; }
-  function off(k) { change(function () { if (S.off[k]) delete S.off[k]; else { S.off[k] = 1; Object.keys(S.pins).forEach(function (p) { if (S.pins[p].slice(0, 10) === k) delete S.pins[p]; }); } }); tell(S.off[k] ? 'Day off. The blocks moved.' : 'Day is on again.'); }
-  on('start', function () { start(n.t); }); on('mv', function () { move(n); }); on('notToday', function () { off(iso(new Date())); });
-  on('fit', function () { times(1); }); on('shelf', shelf); on('wPrev', week(-7)); on('wNext', week(7)); on('wNow', week(0)); on('ics', calendar); on('print', function () { window.print(); });
-  each('[data-off]', function (b) { off(b.dataset.off); }); each('[data-lab]', function (b) { labSheet(b.dataset.lab); }); each('[data-b]', function (b) { blockSheet(plan.blocks[b.dataset.b]); }); each('[data-ex]', exams); each('[data-did]', function (b) { doneSheet(b.dataset.did); });
-  // a mouse can drag a block to another day
-  var held = null;
-  app.querySelectorAll('[data-b]').forEach(function (b) { b.ondragstart = function (e) { held = plan.blocks[b.dataset.b]; e.dataTransfer.setData('text/plain', b.dataset.b); e.dataTransfer.effectAllowed = 'move'; }; b.ondragend = function () { held = null; }; });
-  app.querySelectorAll('.day').forEach(function (d) {
-    d.ondragover = function (e) { if (held) { e.preventDefault(); d.classList.add('over'); } }; d.ondragleave = function () { d.classList.remove('over'); };
-    d.ondrop = function (e) { e.preventDefault(); d.classList.remove('over'); var b = held; held = null; if (!b || iso(b.at) === d.dataset.d) return; var s = openOn(d.dataset.d)[0]; if (s) pin(b, s); else move(b, 'No free hour is left on ' + date(at(d.dataset.d)) + '. Pick another time.'); };
+function semView() {
+  var h = '', now = iso(monday(new Date())), rows = [], top = 1;
+  for (var m = monday(at(SEM.first)); iso(m) <= SEM.finals2; m = plus(m, 7)) { var a = iso(m), z = iso(plus(m, 7)), p = plan.blocks.filter(function (b) { var k = iso(b.a); return k >= a && k < z; }).reduce(function (x, b) { return x + b.ks.length; }, 0), d = S.log.filter(function (l) { var k = iso(new Date(l.at)); return k >= a && k < z; }).length, ex = []; Object.keys(S.ex).forEach(function (k) { if (S.ex[k] >= a && S.ex[k] < z) ex.push('Lab Exam ' + k); }); S.own.forEach(function (o) { if (o.exam && o.due >= a && o.due < z) ex.push(o.name + ' exam'); }); if (SEM.finals1 >= a && SEM.finals1 < z) ex.push('Final exams'); rows.push([m, p, d, ex]); top = Math.max(top, p + d); }
+  rows.forEach(function (r) { var k = iso(r[0]); h += '<li><button type="button" class="wr' + (k === now ? ' today' : '') + '" data-week="' + k + '"><b>' + weekName(r[0]) + '</b><span class="bar"><i class="ripe" style="width:' + 100 * r[2] / top + '%"></i><i style="width:' + 100 * r[1] / top + '%"></i></span><span>' + (r[2] ? r[2] + ' done, ' : '') + many(r[1], 'round') + (r[2] ? ' to go' : '') + (r[3].length ? ' · <b>' + esc(r[3].join(', ')) + '</b>' : '') + '</span></button></li>'; });
+  return '<section class="card"><h2>' + SEM.name + ', week by week</h2><ol class="weeks">' + h + '</ol></section><section class="card"><h2>BIOS101: one tomato for each step. Finish it, and it turns red.</h2><div class="vine">' + labs.map(function (l) { var s = labSteps(l), r = s.filter(function (t) { return S.done[t.id]; }).length; return '<button type="button" class="truss" data-lab="' + l.n + '" aria-label="Lab ' + l.n + ', ' + esc(l.title) + ': ' + r + ' of ' + s.length + ' steps done">' + truss(s.length, r) + '<b>Lab ' + l.n + '</b><span>' + r + ' of ' + s.length + '</span></button>'; }).join('') + '</div></section>';
+}
+function isOff(k) { return k in S.off ? !!S.off[k] : k >= SEM.break1 && k <= SEM.break2; }
+function flip(k) { change(function () { S.off[k] = isOff(k) ? 0 : 1; if (S.off[k]) Object.keys(S.pins).forEach(function (p) { if (S.pins[p].slice(0, 10) === k) delete S.pins[p]; }); }); tell(isOff(k) ? 'No study that day. The rounds moved.' : 'Study is on again.'); }
+function wire() {
+  function on(id, f) { if (el(id)) el(id).onclick = f; } function each(s, f) { app.querySelectorAll(s).forEach(function (b) { b.onclick = function () { f(b.dataset, b); }; }); }
+  var n = plan.blocks[0];
+  on('start', function () { start(n.t); }); on('mv', function () { move(n); }); on('notToday', function () { flip(iso(new Date())); }); on('fit', function () { times(3); }); on('trim', function () { times(1); }); on('shelf', shelf); on('pad', pad); on('ics', calendar); on('print', function () { window.print(); });
+  each('[data-v]', function (x) { view = x.v; draw(); }); each('[data-go]', function (x) { dayAt = x.go; draw(); var b = app.querySelector('[data-go="' + x.go + '"]'); if (b) b.focus({ preventScroll: true }); }); each('[data-day]', function (x) { dayAt = x.day; view = 'day'; draw(); }); each('[data-week]', function (x) { dayAt = x.week; view = 'week'; draw(); }); each('[data-off]', function (x) { flip(x.off); }); each('[data-lab]', function (x) { labSheet(x.lab); });
+  each('[data-un]', function (x) { change(function () { if (S.x[x.un]) delete S.x[x.un].skip; }); }); each('[data-e]', function (x) { evSheet(evOf(x.k, x.e)); });
+  var held = null, grab = 0;   // a mouse can drag a block to another time
+  app.querySelectorAll('[draggable]').forEach(function (b) { b.ondragstart = function (e) { held = evOf(b.dataset.k, b.dataset.e); grab = e.clientY - b.getBoundingClientRect().top; e.dataTransfer.setData('text/plain', ''); e.dataTransfer.effectAllowed = 'move'; }; b.ondragend = function () { held = null; }; });
+  app.querySelectorAll('.wc').forEach(function (c) {
+    c.ondragover = function (e) { if (held) { e.preventDefault(); c.classList.add('over'); } }; c.ondragleave = function () { c.classList.remove('over'); };
+    c.ondrop = function (e) { e.preventDefault(); c.classList.remove('over'); var ev = held; held = null; if (!ev) return; var m = Math.floor(mins(S.set.wake) / 60) * 60 + Math.round((e.clientY - grab - c.getBoundingClientRect().top) / 56 * 12) * 5, bad = put(ev, add(at(c.dataset.d), m)); if (bad) move(ev, bad); };
   });
 }
-function openOn(k) { return plan.slots(at(k)).filter(function (s) { return s > new Date() && !plan.taken[+s]; }); }
-function pin(b, d) { change(function () { S.pins[b.t.id + '#' + b.k] = iso(d) + 'T' + hm(d); }); weekAt = iso(monday(d)); draw(); tell('Moved to ' + near(d) + ', ' + clock(d) + '.'); }
-function times(s) { load(); draft = JSON.parse(JSON.stringify(S.set)); step = s; draw(); window.scrollTo(0, 0); el('qh').focus(); }
+function evOf(k, key) { return plan.show(at(k)).ev.filter(function (e) { return e.key === key; })[0]; }
+function put(e, d) {   // moves a block to a time; gives back why not
+  var end = add(d, (e.b - e.a) / MIN), x = plan.show(d), hit = x.ev.filter(function (o) { return o.key !== e.key && !o.log && o.cat !== 'brk' && (o.t || FIRM[o.cat]) && d < o.b && end > o.a && (!o.t || o.pin); })[0];
+  if (end < new Date()) return 'That time is already over.'; if (hit) return esc(hit.name) + ' is there. Pick another time.';
+  if (e.item && iso(d) !== iso(e.a)) return 'This one stays on its day. Pick another time on ' + LONG[e.a.getDay()] + ', or change it for every week.';
+  if (d < x.wake || end > x.sleep) return 'You are asleep then. Pick another time.';
+  dayAt = iso(d); change(function () { if (e.t) e.ks.forEach(function (k, i) { var t = add(d, i * pom()); S.pins[e.t.id + '#' + k] = iso(t) + 'T' + hm(t); }); else { var o = S.x[e.key] = obj(S.x[e.key]); o.at = hm(d); } }); tell('Moved to ' + near(d) + ', ' + clock(d) + '.'); return '';
+}
+function times(s) { load(); draft = JSON.parse(JSON.stringify({ set: S.set, items: S.items })); step = s; draw(); window.scrollTo(0, 0); el('qh').focus(); }
 
 // ---- small windows ----
 function sheet(t, body) {
-  dlg.innerHTML = '<div><div class="top"><h2 id="sheetT">' + t + '</h2><button type="button" class="b" id="shut">Close</button></div>' + body + '<p class="err" id="err" role="alert"></p></div>';
-  el('shut').onclick = function () { dlg.close(); }; if (!dlg.open) dlg.showModal();
+  sheetEv = null; dlg.innerHTML = '<div><div class="top"><h2 id="sheetT">' + t + '</h2><button type="button" class="b" id="shut">Close</button></div>' + body + '<p class="err" id="err" role="alert"></p></div>';
+  el('shut').onclick = function () { dlg.close(); }; if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0;
 }
-function link(t) { return t.href ? '<a class="b" href="' + esc(BASE + t.href) + '" target="_blank" rel="noopener">Open the page</a>' : ''; }
-function blockSheet(b) {
-  sheet(esc(title(b.t)), '<p><b>' + near(b.at) + ', ' + clock(b.at) + '</b> · ' + esc(what(b.t)) + '</p>' + (b.t.why ? '<p>' + esc(b.t.why) + '</p>' : '') + '<div class="row"><button type="button" class="b go" id="s1">Start ' + S.set.len + ' minutes</button><button type="button" class="b" id="s2">Move it</button><button type="button" class="b" id="s3">I did this already</button>' + link(b.t) + (b.t.kind === 'own' ? '<button type="button" class="b" id="s4">Delete this task</button>' : '') + '</div>');
-  el('s1').onclick = function () { start(b.t); }; el('s2').onclick = function () { move(b); }; el('s3').onclick = function () { finish(b.t.id, true); draw(); tell('Done.'); };
-  if (el('s4')) el('s4').onclick = function () { change(function () { S.own = S.own.filter(function (o) { return 'own.' + o.id !== b.t.id; }); }); };
+function link(t) { return t && t.href ? '<a class="b" href="' + esc(BASE + t.href) + '" target="_blank" rel="noopener">Open the page</a>' : ''; }
+// what to do in each part of a block: [minutes, text, is a break]
+function parts(e) {
+  var name = e.t ? e.t.name : e.name, L = S.set.len, B = LEN[L][0], n = e.ks ? e.ks.length : 0, out = [], len = (e.b - e.a) / MIN, k = e.t && e.t.kind, RUL = ['Stand up. Stretch. Water.', 'Look out of a window. Let your mind wander.', 'Move around. No scrolling.', 'Write down the next step.'];
+  if (e.cat === 'brk') return [[len, 'Walk, eat, rest. No screens.', 1]];
+  if (!e.t) return e.cat === 'meal' ? [[len, (MENU[S.set.diet] || MENU.omnivore)[(e.item || {}).menu] || 'Eat and drink. No studying.', 1]] : e.cat === 'class' ? [[len, e.lab ? 'Lab class. Bring your lab manual.' : 'Class. Write questions down as you go.']] : e.cat === 'well' && /routine/i.test(e.name) && len >= 20 ? [[5, 'Water'], [len - 10, 'Wash, dress, light stretching'], [5, 'Slow breathing. Look at your plan.']] : [[len, e.name]];
+  for (var i = 0; i < n; i++) {
+    if (KIND[k][1] !== 'study') { var a = Math.round(L * .4), c = Math.round(L * .4); out.push([a, i ? 'Again, without looking: say or write what you know' : 'Notes closed. Write down all you remember']); out.push([c, 'Open your notes. Find what you missed']); out.push([L - a - c, 'Fix the mistakes. Say them once more']); }
+    else if (i === 0) { var s = Math.min(3, L); out.push([s, 'Write one small goal for this round']); out.push([L - s, k === 'study' ? 'The hardest part first: ' + name : name]); }
+    else if (i === n - 1) { out.push([L - 5, 'Finish: ' + name]); out.push([5, 'Close your notes. Say what you learned']); }
+    else out.push([L, 'Go on, or the second task: ' + name]);
+    out.push([B, RUL[i % 4], 1]);
+  }
+  return out;
 }
-function doneSheet(id) { var t = find(id); sheet(esc(title(t)), '<p>You finished this.</p><div class="row"><button type="button" class="b" id="u">Not done: put it back</button>' + link(t) + '</div>'); el('u').onclick = function () { change(function () { undo(id); }); }; }
+function evSheet(e, all) {
+  if (!e) return; if (e.log) { var lt = find(e.id); sheet(esc(e.name), '<p><b>' + clock(e.a) + ' to ' + clock(e.b) + '</b> · ' + many(e.n, 'round') + ' done</p>' + (S.done[e.id] ? '<div class="row"><button type="button" class="b" id="u">Not finished: put it back</button>' + link(lt) + '</div>' : '<div class="row">' + link(lt) + '</div>')); if (el('u')) el('u').onclick = function () { change(function () { undo(e.id); }); }; sheetEv = e; return; }
+  var x = X(e.key), P = parts(e), len = Math.round((e.b - e.a) / MIN), rows = '', t = 0, each = len <= 60 ? 1 : 5;
+  function line(id, a, n, txt, br) { var own = obj(x.m)[id]; return '<li' + (br ? ' class="br"' : '') + '><span>' + clock(add(e.a, a)) + (all ? '' : '<small> ' + n + ' min</small>') + '</span><input type="text" data-m="' + id + '" value="' + esc(own === undefined ? txt : own) + '"' + (own === undefined ? '' : ' class="mine"') + ' aria-label="' + clock(add(e.a, a)) + '"></li>'; }
+  if (all) for (var m = 0; m < len; m += each) { var c = 0, p = P.filter(function (y) { var hit = m >= c && m < c + y[0]; c += y[0]; return hit; })[0] || P[P.length - 1]; rows += line('t' + m, m, each, p[1], p[2]); }
+  else P.forEach(function (y, i) { rows += line('s' + i, t, y[0], y[1], y[2]); t += y[0]; });
+  sheet(esc(e.name), '<p><b>' + near(e.a) + ', ' + clock(e.a) + ' to ' + clock(e.b) + '</b> · ' + esc(e.t ? what(e.t) + ' · ' + many(e.ks.length, 'round') + ' of ' + S.set.len + ' minutes' : CAT[e.cat][0]) + '</p>' + (e.t && e.t.why ? '<p>' + esc(e.t.why) + '</p>' : '') + '<div class="row">' + (e.t ? '<button type="button" class="b go" id="s1">Start ' + S.set.len + ' minutes</button>' + link(e.t) + (WEEKLY[e.t.kind] ? '' : '<button type="button" class="b" id="s3">I did this already</button>') : e.cat === 'brk' ? '' : (e.lab ? '<a class="b" href="' + esc(BASE + e.lab.folder) + '/index.html" target="_blank" rel="noopener">Open Lab ' + e.lab.n + '</a>' : '') + '<button type="button" class="b" id="ok" aria-pressed="' + !!x.done + '">' + (x.done ? '✓ Done' : 'Mark it done') + '</button>') + (e.cat === 'brk' ? '' : '<button type="button" class="b" id="s2">Move it</button>') + (e.item && !e.lab ? '<button type="button" class="b" id="sk">Skip it this day</button><button type="button" class="b" id="ew">Change every week</button>' : '') + (e.t && e.t.own ? '<button type="button" class="b" id="s4">Delete this task</button>' : '') + '</div><div class="top"><h2>Minute by minute</h2><button type="button" class="b" id="mm" aria-pressed="' + !!all + '">' + (each === 1 ? 'Every minute' : 'Every 5 minutes') + '</button></div><p>Tap a line to write your own.</p><ol class="mins">' + rows + '</ol><label class="f wide">Notes<textarea id="nt" rows="2">' + esc(x.notes) + '</textarea></label><div class="row"><button type="button" class="b" id="pv">← Block before</button><button type="button" class="b" id="nx">Next block →</button></div>');
+  sheetEv = e; dlg.dataset.again = 1;
+  dlg.querySelectorAll('[data-m]').forEach(function (i) { i.onchange = function () { load(); var o = S.x[e.key] = obj(S.x[e.key]); o.m = obj(o.m); if (i.value.trim()) o.m[i.dataset.m] = i.value; else delete o.m[i.dataset.m]; if (!Object.keys(o.m).length) delete o.m; if (!Object.keys(o).length) delete S.x[e.key]; save(); i.className = i.value.trim() ? 'mine' : ''; }; });
+  el('nt').onchange = function () { setX(e.key, 'notes', el('nt').value.trim()); };
+  function on(id, f) { if (el(id)) el(id).onclick = f; }
+  on('s1', function () { start(e.t); }); on('s2', function () { move(e); }); on('s3', function () { finish(e.t.id, true); draw(); tell('Done.'); }); on('s4', function () { change(function () { S.own = S.own.filter(function (o) { return o.id !== e.t.own; }); }); });
+  on('ok', function () { setX(e.key, 'done', !X(e.key).done); evSheet(e, all); }); on('sk', function () { change(function () { var o = S.x[e.key] = obj(S.x[e.key]); o.skip = 1; }); tell('Skipped this day.'); }); on('ew', function () { itemSheet(e.item, false); }); on('mm', function () { evSheet(e, !all); el('mm').focus(); });
+  on('pv', function () { walk(-1); }); on('nx', function () { walk(1); });
+}
+function walk(n) {   // N and P, as in the first calendar
+  var e = sheetEv, d = e ? midnight(e.a) : new Date(dayAt + 'T00:00'), l = plan.show(d).ev, i = e ? l.map(function (o) { return o.key; }).indexOf(e.key) + n : n > 0 ? 0 : l.length - 1;
+  for (var g = 0; g < 7 && (i < 0 || i >= l.length); g++) { d = plus(d, n); l = plan.show(d).ev; i = n > 0 ? 0 : l.length - 1; } if (l[i]) evSheet(l[i]);
+}
 function undo(id) { delete S.done[id]; delete S.r[id]; delete S.again[id]; }
-function move(b, why) {
-  var l = [], d = midnight(new Date()); for (var i = 0; i < 21 && l.length < 12; i++) l = l.concat(openOn(iso(plus(d, i)))); if (b.at - new Date() > 10 * DAY) { l = []; for (i = -3; i < 14 && l.length < 12; i++) l = l.concat(openOn(iso(plus(midnight(b.at), i)))); }
-  l = l.slice(0, 12);
-  sheet('Move: ' + esc(title(b.t)), (why ? '<p><b>' + why + '</b></p>' : '') + (l.length ? '<p>Your next free times:</p><div class="row">' + l.map(function (s, j) { return '<button type="button" class="b" data-m="' + j + '">' + near(s) + ', ' + clock(s) + '</button>'; }).join('') + '</div>' : '') + '<p>Or any other time:</p><div class="row"><label class="f">Day<input type="date" id="md" value="' + iso(b.at) + '"></label><label class="f">Time<input type="time" id="mt" step="1800" value="' + hm(b.at) + '"></label><button type="button" class="b go" id="mg">Move here</button></div>' + (b.pin ? '<div class="row"><button type="button" class="b" id="mu">Let the planner pick again</button></div>' : ''));
-  dlg.querySelectorAll('[data-m]').forEach(function (x) { x.onclick = function () { pin(b, l[x.dataset.m]); }; });
-  el('mg').onclick = function () { var a = el('md').value, t = el('mt').value, x = a && t && at(a, t); el('err').textContent = !x ? 'Fill in the day and the time.' : x < new Date() ? 'That time is already over.' : plan.taken[+x] && plan.taken[+x] !== b ? 'Another block is there. Pick another time.' : ''; if (!el('err').textContent) pin(b, x); };
-  if (el('mu')) el('mu').onclick = function () { change(function () { delete S.pins[b.t.id + '#' + b.k]; }); };
+function move(e, why) {
+  var n = e.ks ? e.ks.length : 1, l = [], a = e.t ? midnight(new Date(Math.max(new Date(), plus(e.a, -3)))) : null; if (e.t) for (var i = 0; i < 14 && l.length < 9; i++) plan.day(plus(a, i)).slots.forEach(function (s, j, all) { if (l.length < 9 && s.at > new Date() && +s.at !== +e.a) { for (var q = 0; q < n; q++) if (!all[j + q] || all[j + q].t || all[j + q].gap !== s.gap || +all[j + q].at !== +add(s.at, q * pom())) return; if (!l.some(function (z) { return iso(z) === iso(s.at) && Math.abs(z - s.at) < n * pom() * MIN; })) l.push(s.at); } });
+  sheet('Move: ' + esc(e.name), (why ? '<p><b>' + why + '</b></p>' : '') + (l.length ? '<p>Good free times:</p><div class="row">' + l.map(function (s, j) { return '<button type="button" class="b" data-mv="' + j + '">' + near(s) + ', ' + clock(s) + '</button>'; }).join('') + '</div>' : '') + '<p>' + (e.t ? 'Or any other time:' : 'Only on this day:') + '</p><div class="row">' + (e.t ? '<label class="f">Day<input type="date" id="md" value="' + iso(e.a) + '"></label>' : '') + '<label class="f">Time<input type="time" id="mt" value="' + hm(e.a) + '"></label><button type="button" class="b go" id="mg">Move here</button></div>' + (e.pin || X(e.key).at ? '<div class="row"><button type="button" class="b" id="mu">Put it back</button></div>' : ''));
+  dlg.querySelectorAll('[data-mv]').forEach(function (b) { b.onclick = function () { var bad = put(e, l[b.dataset.mv]); if (bad) errBox().innerHTML = bad; }; });
+  el('mg').onclick = function () { var d = e.t ? el('md').value : iso(e.a), t = el('mt').value, bad = d && t ? put(e, at(d, t)) : 'Fill in the day and the time.'; if (bad) errBox().innerHTML = bad; };
+  if (el('mu')) el('mu').onclick = function () { change(function () { if (e.t) e.ks.forEach(function (k) { delete S.pins[e.t.id + '#' + k]; }); else if (S.x[e.key]) delete S.x[e.key].at; }); };
 }
 function labSheet(n) {
   var l = labs.filter(function (x) { return x.n === String(n); })[0], T = labTime(l);
   sheet('Lab ' + l.n + ': ' + esc(l.title), '<p>Lab class: <b>' + date(T.start) + ', ' + clock(T.start) + '</b></p><p>Check what you did already.</p><ul class="list">' + labSteps(l).map(function (t) { return '<li><label><input type="checkbox" data-t="' + esc(t.id) + '"' + (S.done[t.id] ? ' checked' : '') + '>' + KIND[t.kind][0] + ': ' + esc(t.name) + '</label><a href="' + esc(BASE + t.href) + '" target="_blank" rel="noopener" aria-label="Open ' + esc(t.name) + '">Open</a></li>'; }).join('') + '</ul><div class="row"><button type="button" class="b" id="lw">Show this week</button><a class="b" href="' + esc(BASE + l.folder) + '/index.html" target="_blank" rel="noopener">Open Lab ' + l.n + '</a></div>');
   dlg.querySelectorAll('[data-t]').forEach(function (c) { c.onchange = function () { load(); if (c.checked) S.done[c.dataset.t] = Date.now(); else undo(c.dataset.t); save(); dlg.dataset.again = 1; }; });
-  el('lw').onclick = function () { weekAt = l.week; draw(); };
+  el('lw').onclick = function () { dayAt = l.week; view = 'week'; draw(); };
 }
-dlg.addEventListener('close', function () { if (dlg.dataset.again) { delete dlg.dataset.again; draw(); } });
+dlg.addEventListener('close', function () { sheetEv = null; if (dlg.dataset.again) { delete dlg.dataset.again; if (!draft && !run) { var y = window.scrollY; draw(); window.scrollTo(0, y); } } });
 function shelf() {
-  sheet('From before', '<p>These did not get done in time. That is fine.</p><ul class="list">' + plan.shelf.map(function (t, i) { return '<li><span style="flex:1 1 9rem">' + esc(what(t)) + ': ' + esc(title(t)) + '</span><button type="button" class="b" data-go="' + i + '">Start</button><button type="button" class="b" data-let="' + i + '">Let it go</button></li>'; }).join('') + '</ul><div class="row"><button type="button" class="b" id="allgo">Let them all go</button></div>');
+  sheet('From before', '<p>These did not get done in time. That is fine.</p><ul class="list">' + plan.shelf.map(function (t, i) { return '<li><span class="grow">' + esc(what(t)) + ': ' + esc(title(t)) + '</span><button type="button" class="b" data-st="' + i + '">Start</button><button type="button" class="b" data-let="' + i + '">Let it go</button></li>'; }).join('') + '</ul><div class="row"><button type="button" class="b" id="allgo">Let them all go</button></div>');
   var l = plan.shelf; function drop(a) { change(function () { a.forEach(function (t) { S.let[t.id] = 1; }); }); if (plan.shelf.length) shelf(); }
-  dlg.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { start(l[b.dataset.go]); }; }); dlg.querySelectorAll('[data-let]').forEach(function (b) { b.onclick = function () { drop([l[b.dataset.let]]); }; }); el('allgo').onclick = function () { drop(l); };
+  dlg.querySelectorAll('[data-st]').forEach(function (b) { b.onclick = function () { start(l[b.dataset.st]); }; }); dlg.querySelectorAll('[data-let]').forEach(function (b) { b.onclick = function () { drop([l[b.dataset.let]]); }; }); el('allgo').onclick = function () { drop(l); };
+}
+function pad() {   // interruptions: written down during a round, handled later
+  sheet('What you wrote down', '<p>Now you have time for it.</p><ul class="list">' + S.pad.map(function (p, i) { return '<li><span class="grow">' + esc(p) + '</span><button type="button" class="b" data-pt="' + i + '">Make it a task</button><button type="button" class="b" data-px="' + i + '">Done</button></li>'; }).join('') + '</ul>');
+  function out(i) { load(); var p = S.pad.splice(i, 1)[0]; save(); draw(); return p; }
+  dlg.querySelectorAll('[data-px]').forEach(function (b) { b.onclick = function () { out(+b.dataset.px); if (S.pad.length) pad(); }; }); dlg.querySelectorAll('[data-pt]').forEach(function (b) { b.onclick = function () { addOwn(out(+b.dataset.pt)); }; });
 }
 function exams() {
-  sheet('Exam dates', '<p>Your instructor gives the date. Then the planner adds one block for each lab in the 9 days before it.</p><div class="row">' + [1, 2].map(function (k) { return '<label class="f">Lab Exam ' + k + ' (Labs ' + EXAM[k].join(' to ') + ')<input type="date" id="e' + k + '" value="' + esc(S.ex[k] || '') + '"></label>'; }).join('') + '</div><div class="row"><button type="button" class="b go" id="eg">Save</button></div>');
+  sheet('BIOS101 exam dates', '<p>Your instructor gives the date. Then the planner adds one round for each lab in the 9 days before it.</p><div class="row">' + [1, 2].map(function (k) { return '<label class="f">Lab Exam ' + k + ' (Labs ' + EXAM[k].join(' to ') + ')<input type="date" id="e' + k + '" value="' + esc(S.ex[k] || '') + '"></label>'; }).join('') + '</div><div class="row"><button type="button" class="b go" id="eg">Save</button></div>');
   el('eg').onclick = function () { var v = [el('e1').value, el('e2').value]; change(function () { [1, 2].forEach(function (k) { if (v[k - 1]) S.ex[k] = v[k - 1]; else delete S.ex[k]; }); }); tell('Saved.'); };
 }
-function addOwn() {
-  sheet('My own task', '<p>Any class. Make it small: “Chem, problems 1 to 5”, not “study chem”.</p><label class="f">What will you do?<input type="text" id="on" maxlength="60" autocomplete="off"></label><div class="row"><label class="f">Half hours<select id="oc">' + [1, 2, 3, 4, 5, 6].map(function (n) { return '<option>' + n + '</option>'; }).join('') + '</select></label><label class="f">Done by<input type="date" id="od" value="' + iso(plus(new Date(), 7)) + '"></label><button type="button" class="b go" id="og">Add it</button></div>');
-  el('og').onclick = function () { var n = el('on').value.trim(), c = +el('oc').value, d = el('od').value; el('err').textContent = !n ? 'Write what you will do.' : !d || d < iso(new Date()) ? 'Pick a day that is not over.' : ''; if (el('err').textContent) return; weekAt = null; change(function () { S.own.push({ id: Date.now().toString(36), name: n, n: c, due: d, made: Date.now() }); }); tell('Added. It is in your plan.'); };
+function addOwn(name) {
+  var exam = false; name = typeof name === 'string' ? name : '';
+  sheet('Add to my plan', '<div class="row" role="group" aria-label="What is it?"><button type="button" class="b" data-x="0" aria-pressed="true">Something to do</button><button type="button" class="b" data-x="1" aria-pressed="false">An exam in any class</button></div><label class="f"><span id="oq">What will you do?</span><input type="text" id="on" maxlength="60" autocomplete="off" value="' + esc(name) + '"></label><p id="oh">Make it small: “Chem, problems 1 to 5”, not “study chem”.</p><div class="row"><label class="f"><span id="ol">Rounds of ' + S.set.len + ' minutes</span><select id="oc">' + [1, 2, 3, 4, 5, 6].map(function (n) { return '<option>' + n + '</option>'; }).join('') + '</select></label><label class="f"><span id="ow">Done by</span><input type="date" id="od" value="' + iso(plus(new Date(), 7)) + '"></label><button type="button" class="b go" id="og">Add it</button></div><p id="or">More than 6 rounds? Break it into smaller tasks.</p>');
+  dlg.querySelectorAll('[data-x]').forEach(function (b) { b.onclick = function () { exam = b.dataset.x === '1'; dlg.querySelectorAll('[data-x]').forEach(function (z) { z.setAttribute('aria-pressed', z === b); }); el('oq').textContent = exam ? 'Which class?' : 'What will you do?'; el('ow').textContent = exam ? 'Exam day' : 'Done by'; el('ol').textContent = (exam ? 'Rounds each time' : 'Rounds of ' + S.set.len + ' minutes'); el('oh').textContent = exam ? 'You study 7, 3 and 1 days before, from memory.' : 'Make it small: “Chem, problems 1 to 5”, not “study chem”.'; el('or').hidden = exam; }; });
+  el('og').onclick = function () { var n = el('on').value.trim(), c = +el('oc').value, d = el('od').value; errBox().textContent = !n ? 'Write a name.' : !d || d < iso(new Date()) || (exam && d === iso(new Date())) ? 'Pick a day that is not over.' : ''; if (errBox().textContent) return; change(function () { var o = { id: Date.now().toString(36), name: n, n: c, due: d, made: Date.now() }; if (exam) o.exam = 1; S.own.push(o); }); tell('Added. It is in your plan.'); };
 }
 
 // ---- the timer ----
 function keepRun() { try { if (run) sessionStorage.setItem(RUN, JSON.stringify(run)); else sessionStorage.removeItem(RUN); } catch (e) { /* the timer still works until a reload */ } }
+function loud() { return S.set && S.set.vol !== undefined ? S.set.vol : .25; }
 function chime(ms) {   // set now, so it rings on time while the student is in another tab
   try {
-    var A = window.AudioContext || window.webkitAudioContext; if (!A) return; hush(); var c = new A(); if (c.resume) c.resume().catch(function () {}); sound = c;
-    [523, 659, 784].forEach(function (f, i) { var o = c.createOscillator(), g = c.createGain(), t = c.currentTime + ms / 1000 + i * .22; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.25, t + .03); g.gain.exponentialRampToValueAtTime(.001, t + .9); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 1); });
+    var A = window.AudioContext || window.webkitAudioContext; hush(); if (!A || !loud()) return; var c = new A(); if (c.resume) c.resume().catch(function () {}); sound = c;
+    [523, 659, 784].forEach(function (f, i) { var o = c.createOscillator(), g = c.createGain(), t = c.currentTime + ms / 1000 + i * .22; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(loud(), t + .03); g.gain.exponentialRampToValueAtTime(.001, t + .9); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 1); });
   } catch (e) { /* no sound: the page still shows it */ }
 }
 function hush() { if (sound) { try { sound.close().catch(function () {}); } catch (e) { /* closed */ } sound = null; } }
 function awake() { try { if (navigator.wakeLock && run && run.end) navigator.wakeLock.request('screen').then(function (l) { if (lock) lock.release(); lock = l; if (!run || !run.end) { l.release(); lock = null; } }).catch(function () {}); } catch (e) { /* the screen may turn off */ } }
 function sleepOk() { if (lock) { lock.release(); lock = null; } }
-function begin(phase, minutes) { run.phase = phase; run.full = minutes * MIN; run.end = Date.now() + run.full; delete run.left; keepRun(); chime(run.full); awake(); }
-function start(t) { run = { id: t.id, name: title(t), href: t.href || '' }; begin('focus', S.set.len); draw(); window.scrollTo(0, 0); el('fh').focus(); }
+function begin(phase, minutes) { run.phase = phase; run.full = minutes * MIN; run.end = Date.now() + run.full; keepRun(); chime(run.full); awake(); }
+function start(t) { var set = run && run.set && Date.now() - run.last < 60 * MIN ? run.set : 0; run = { id: t.id, kind: t.kind, name: title(t), href: t.href || '', plan: t.need, set: set, last: Date.now() }; begin('focus', S.set.len); draw(); window.scrollTo(0, 0); el('fh').focus(); }
+function rang(when) {   // a round that rang counts: one X
+  load(); S.r[run.id] = (S.r[run.id] || 0) + 1; S.log.push({ id: run.id, name: run.name, c: KIND[run.kind][1], at: when, len: S.set.len }); save(); run.set++; run.last = Date.now(); run.phase = 'check'; delete run.end;
+}
 function finish(id, sure) {
   load(); var again = id.indexOf('again.') === 0, base = again ? id.slice(6) : id;
   if (again) delete S.again[base]; else S.done[id] = Date.now();
   if (!sure) S.again[base] = iso(plus(new Date(), 2));
   save();
 }
+function four() { return '<p class="four" aria-label="Round ' + (run.set % 4 + (run.phase === 'focus' ? 1 : 0)) + ' of 4">' + [0, 1, 2, 3].map(function (i) { var n = run.phase === 'focus' ? run.set % 4 : (run.set - 1) % 4 + 1; return '<i class="' + (i < n ? 'ripe' : i === n && run.phase === 'focus' ? 'cur' : '') + '"></i>'; }).join('') + '</p>'; }
 function focus() {
   el('tools').hidden = true; el('sub').textContent = 'One thing at a time.'; clearInterval(ticker);
-  var t = find(run.id), p = run.phase, h = '<section class="card focus">'; if (!t && p !== 'break' && p !== 'over') { run = null; keepRun(); return draw(); }
-  if (p === 'focus') h += '<h2 id="fh" tabindex="-1">' + esc(run.name) + '</h2>' + tomato(0, 'run') + '<p class="left" id="left"></p><div class="row">' + (run.href ? '<a class="b go big" href="' + esc(BASE + run.href) + '" target="_blank" rel="noopener">Open the page</a>' : '') + '<button type="button" class="b" id="pause">' + (run.left ? 'Go on' : 'Pause') + '</button><button type="button" class="b" id="early">I am done early</button><button type="button" class="b" id="quit">Stop</button></div><p>' + (run.href ? 'It opens in a new tab. A sound calls you back here.' : 'Phone out of reach. A sound tells you when to stop.') + '</p>';
-  if (p === 'check') h += tomato(1, 'run') + '<h2 id="fh" tabindex="-1">Look away. Say one thing you just learned.</h2><p>Out loud is best. Then pick one:</p><div class="row"><button type="button" class="b go big" id="yes">Finished, and I know it</button><button type="button" class="b big" id="shaky">Finished, but shaky</button><button type="button" class="b big" id="more">Not finished yet</button></div><p>Shaky? It comes back in 2 days.</p>';
-  if (p === 'break') h += '<h2 id="fh" tabindex="-1">Break. Stand up.</h2>' + tomato(1, 'run') + '<p class="left" id="left"></p><p>Water, stretch, look out of a window. No scrolling.</p><div class="row"><button type="button" class="b" id="skip">End the break</button><button type="button" class="b" id="quit">Stop here for now</button></div>';
-  if (p === 'over') { var same = t && !S.done[run.id] && (t.kind !== 'again' || S.again[t.base] <= iso(new Date())) ? t : null, n = same || (plan.blocks[0] || {}).t; h += tomato(1, 'run') + '<h2 id="fh" tabindex="-1">Another round?</h2>' + (n ? '<p>' + (same ? 'Keep going with ' : 'Next: ') + '<b>' + esc(title(n)) + '</b></p>' : '<p>Nothing is left.</p>') + '<div class="row">' + (n ? '<button type="button" class="b go big" id="again">Start ' + S.set.len + ' minutes</button>' : '') + '<button type="button" class="b big" id="quit">Stop here for now</button></div><p>Stopping is fine. Your place is saved.</p>'; }
+  var t = find(run.id), p = run.phase, h = '<section class="card focus">', weekly = WEEKLY[run.kind], big = run.set > 0 && run.set % 4 === 0;
+  if (p === 'focus') h += four() + '<h2 id="fh" tabindex="-1">' + esc(run.name) + '</h2>' + tomato(0, 'run') + '<p class="left" id="left"></p>' + (run.href ? '<div class="row"><a class="b go big" href="' + esc(BASE + run.href) + '" target="_blank" rel="noopener">Open the page</a></div>' : '') + '<form class="row" id="pf"><label class="sr" for="pi">Something else on your mind</label><input type="text" id="pi" maxlength="120" autocomplete="off" placeholder="Something else on your mind? Write it here"><button class="b">Keep it for later</button></form><p>Finished early? Look over it again until it rings.</p><div class="row"><label class="f in">Sound<select id="vol">' + [[0, 'Off'], [.1, 'Soft'], [.25, 'Normal'], [.7, 'Loud']].map(function (v) { return '<option value="' + v[0] + '"' + (loud() === v[0] ? ' selected' : '') + '>' + v[1] + '</option>'; }).join('') + '</select></label><button type="button" class="b" id="void">I have to stop</button></div>';
+  if (p === 'void') h += '<h2 id="fh" tabindex="-1">Stop this round?</h2><p>A round is not split. If you stop, it does not count.</p><p>Someone needs you? Tell them when you can talk, and call back then.</p><div class="row"><button type="button" class="b go big" id="stay">Keep going</button><button type="button" class="b big" id="quit">Stop</button></div>';
+  if (p === 'check') h += four() + tomato(1, 'run') + '<h2 id="fh" tabindex="-1">Look away. Say one thing you just learned.</h2><p>Out loud is best. Then pick one:</p><div class="row">' + (weekly ? '<button type="button" class="b go big" id="more">I know it</button><button type="button" class="b big" id="again2">Shaky</button>' : '<button type="button" class="b go big" id="yes">Finished, and I know it</button><button type="button" class="b big" id="shaky">Finished, but shaky</button><button type="button" class="b big" id="more">Not finished yet</button>') + '</div><p>Shaky? It comes back in 2 days.</p>';
+  if (p === 'break') h += four() + '<h2 id="fh" tabindex="-1">' + (run.long ? 'Four rounds. Long break!' : 'Break. Stand up.') + '</h2>' + tomato(1, 'run') + '<p class="left" id="left"></p><p>' + (run.long ? 'Walk, eat, go outside. Do not think about the work.' : 'Water, stretch, look out of a window. No scrolling.') + '</p>' + (run.took ? '<p>' + run.took + '</p>' : '') + '<div class="row"><button type="button" class="b" id="skip">End the break</button><button type="button" class="b" id="quit">Stop here for now</button></div>';
+  if (p === 'over') { var same = t && !isDone(t) && (t.kind !== 'again' || S.again[t.base] <= iso(new Date())) ? t : null, n = same || (plan.blocks[0] || {}).t; h += four() + tomato(1, 'run') + '<h2 id="fh" tabindex="-1">Another round?</h2>' + (n ? '<p>' + (same ? 'Keep going with ' : 'Next: ') + '<b>' + esc(title(n)) + '</b></p>' : '<p>Nothing is left.</p>') + '<div class="row">' + (n ? '<button type="button" class="b go big" id="again">Start ' + S.set.len + ' minutes</button>' : '') + '<button type="button" class="b big" id="quit">Stop here for now</button></div><p>Stopping is fine. Your place is saved.</p>'; }
   app.innerHTML = h + '</section>';
   function on(id, f) { if (el(id)) el(id).onclick = f; }
-  function to(phase) { run.phase = phase; delete run.end; delete run.left; keepRun(); hush(); sleepOk(); draw(); el('fh').focus(); }
-  function rest(f) { f(); begin('break', S.set.len === 25 ? 5 : 3); draw(); el('fh').focus(); }
-  on('pause', function () { if (run.left) { run.end = Date.now() + run.left; delete run.left; chime(run.end - Date.now()); awake(); } else { run.left = Math.max(1, run.end - Date.now()); delete run.end; hush(); sleepOk(); } keepRun(); draw(); el('pause').focus(); });
-  on('early', function () { to('check'); }); on('skip', function () { to('over'); }); on('quit', function () { hush(); sleepOk(); run = null; keepRun(); weekAt = null; draw(); window.scrollTo(0, 0); });
-  on('yes', function () { rest(function () { finish(run.id, true); }); }); on('shaky', function () { rest(function () { finish(run.id, false); }); }); on('more', function () { rest(function () {}); });
+  function go(x) { draw(); el('fh').focus(); }
+  function rest(f) { var r0 = (S.r[run.id] || 0), pl = run.plan; run.took = ''; if (f()) run.took = r0 === pl ? 'Planned ' + many(pl, 'round') + ', took ' + r0 + '. Good guess!' : 'Planned ' + many(pl, 'round') + ', took ' + r0 + '.'; run.long = big; run.last = Date.now(); begin('break', big ? LONGBREAK : LEN[S.set.len][0]); go(); }
+  on('void', function () { run.phase = 'void'; keepRun(); go(); }); on('stay', function () { run.phase = 'focus'; keepRun(); go(); });
+  on('skip', function () { run.phase = 'over'; delete run.end; keepRun(); hush(); sleepOk(); go(); }); on('quit', function () { hush(); sleepOk(); run = null; keepRun(); dayAt = iso(new Date()) < SEM.first ? dayAt : iso(new Date()); draw(); window.scrollTo(0, 0); });
+  on('yes', function () { rest(function () { finish(run.id, true); return 1; }); }); on('shaky', function () { rest(function () { finish(run.id, false); return 1; }); }); on('more', function () { rest(function () {}); }); on('again2', function () { rest(function () { load(); S.again[run.id] = iso(plus(new Date(), 2)); save(); }); });
   on('again', function () { start(n); });
+  if (el('pf')) el('pf').onsubmit = function (e) { e.preventDefault(); var v = el('pi').value.trim(); if (!v) return; load(); S.pad.push(v); save(); el('pi').value = ''; el('pi').placeholder = 'Kept. Back to work.'; tell('Kept for later.'); };
+  if (el('vol')) el('vol').onchange = function () { load(); S.set.vol = +el('vol').value; save(); chime(run.end - Date.now()); };
   function show() {
-    if (!run) return clearInterval(ticker);
-    var left = run.left || run.end - Date.now();
-    if (left <= 0) { clearInterval(ticker); if (run.phase === 'focus') { load(); S.r[run.id] = (S.r[run.id] || 0) + 1; save(); run.phase = 'check'; } else run.phase = 'over'; delete run.end; keepRun(); sleepOk(); document.title = run.phase === 'check' ? 'Time! | My Study Plan' : 'Break is over | My Study Plan'; draw(); el('fh').focus(); return; }
-    var m = Math.ceil(left / MIN), s = (run.left ? 'Paused: ' : '') + (left < MIN ? 'Less than a minute' : many(m, 'minute') + ' left'); if (el('left').textContent !== s) el('left').textContent = s;
-    document.title = (run.left ? 'Paused' : m + ' min') + ' · ' + (run.phase === 'break' ? 'Break' : run.name);
+    if (!run || !run.end) return clearInterval(ticker);
+    var left = run.end - Date.now();
+    if (left <= 0) { clearInterval(ticker); var was = run.phase; if (was === 'break') { run.phase = 'over'; delete run.end; run.last = Date.now(); } else rang(run.end); keepRun(); sleepOk(); go(); document.title = was === 'break' ? 'Break is over | My Study Plan' : 'Time! | My Study Plan'; return; }
+    document.title = Math.ceil(left / MIN) + ' min · ' + (run.phase === 'break' ? 'Break' : run.name); if (!el('left')) return;
+    var s = left < MIN ? 'Less than a minute' : many(Math.ceil(left / MIN), 'minute') + ' left'; if (el('left').textContent !== s) el('left').textContent = s;
     var part = run.phase === 'break' ? left / run.full : 1 - left / run.full, y = 24 + 90 * (1 - part); el('juice').setAttribute('y', y); el('juice').setAttribute('height', 120 - y);
   }
-  if (p === 'focus' || p === 'break') { show(); if (run && (run.end || run.left) && run.phase === p) ticker = setInterval(show, 500); }
+  if (run.end) { ticker = setInterval(show, 500); show(); }
 }
 
 // ---- to the calendar on the phone or computer ----
 function calendar() {
+  sheet('Send to my phone calendar', '<div class="row"><button type="button" class="b go" id="c1">Study and classes</button><button type="button" class="b" id="c2">Everything, also meals and rest</button></div><ol class="num"><li>Pick one. A file called <b>my-study-plan.ics</b> is saved.</li><li>Open it, and say yes to add the events.</li><li>You get a reminder 10 minutes before class and study.</li></ol><p>The file is a copy of today’s plan. It does not change when you move a block here.</p>');
+  el('c1').onclick = function () { ics(false); }; el('c2').onclick = function () { ics(true); };
+}
+function ics(every) {
   function st(d) { return iso(d).replace(/-/g, '') + 'T' + hm(d).replace(':', '') + '00'; } function txt(s) { return String(s).replace(/\\/g, '\\\\').replace(/([,;])/g, '\\$1').replace(/\r?\n/g, '\\n'); }
   function fold(s) { var out = '', n = 0; Array.from(s).forEach(function (c) { var w = unescape(encodeURIComponent(c)).length; if (n + w > 73) { out += '\r\n '; n = 1; } out += c; n += w; }); return out; }
-  var stamp = new Date().toISOString().replace(/[-:]|\.\d+/g, ''), L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//BIOS101 Labs//My Study Plan//EN', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:BIOS101 study plan', 'BEGIN:VTIMEZONE', 'TZID:America/Chicago', 'BEGIN:DAYLIGHT', 'TZOFFSETFROM:-0600', 'TZOFFSETTO:-0500', 'TZNAME:CDT', 'DTSTART:20070311T020000', 'RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU', 'END:DAYLIGHT', 'BEGIN:STANDARD', 'TZOFFSETFROM:-0500', 'TZOFFSETTO:-0600', 'TZNAME:CST', 'DTSTART:20071104T020000', 'RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU', 'END:STANDARD', 'END:VTIMEZONE'];
-  function ev(uid, a, b, name, url) { L.push('BEGIN:VEVENT', 'UID:' + uid.replace(/[^A-Za-z0-9.#-]/g, '_') + '@bios101-study-plan', 'DTSTAMP:' + stamp, 'DTSTART;TZID=America/Chicago:' + st(a), 'DTEND;TZID=America/Chicago:' + st(b), 'SUMMARY:' + txt(name)); if (url) { url = new URL(BASE + url, location.href).href; L.push('DESCRIPTION:' + txt(url), 'URL:' + url); } L.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + txt(name), 'TRIGGER:-PT10M', 'END:VALARM', 'END:VEVENT'); }
-  plan.blocks.forEach(function (b) { ev(b.t.id + '#' + b.k, b.at, new Date(+b.at + 30 * MIN), what(b.t) + ': ' + title(b.t), b.t.href); });
-  plan.classes.forEach(function (c) { if (c.end > new Date()) ev('class.' + c.lab.n, c.at, c.end, 'BIOS101 Lab ' + c.lab.n + ': ' + c.lab.title, c.lab.folder + '/index.html'); });
-  L.push('END:VCALENDAR'); var u = URL.createObjectURL(new Blob([L.map(fold).join('\r\n') + '\r\n'], { type: 'text/calendar;charset=utf-8' })), a = document.createElement('a'); a.href = u; a.download = 'bios101-study-plan.ics'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 5000);
-  sheet('Your calendar file is ready', '<ol style="list-style:decimal;padding-left:1.4em"><li>Open the file <b>bios101-study-plan.ics</b>.</li><li>Say yes to add the events.</li><li>Your phone reminds you 10 minutes before each block.</li></ol><p>The file is a copy of today’s plan. It does not change when you move a block here.</p>');
+  var now = new Date(), stamp = now.toISOString().replace(/[-:]|\.\d+/g, ''), L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//BIOS101 Labs//My Study Plan//EN', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:My study plan', 'BEGIN:VTIMEZONE', 'TZID:America/Chicago', 'BEGIN:DAYLIGHT', 'TZOFFSETFROM:-0600', 'TZOFFSETTO:-0500', 'TZNAME:CDT', 'DTSTART:20070311T020000', 'RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU', 'END:DAYLIGHT', 'BEGIN:STANDARD', 'TZOFFSETFROM:-0500', 'TZOFFSETTO:-0600', 'TZNAME:CST', 'DTSTART:20071104T020000', 'RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU', 'END:STANDARD', 'END:VTIMEZONE'];
+  for (var d = midnight(now); iso(d) <= SEM.finals2; d = plus(d, 1)) plan.show(d).ev.forEach(function (e) {
+    if (e.log || e.b < now || (!every && !e.t && !FIRM[e.cat])) return; var o = X(e.key), url = e.t && e.t.href ? new URL(BASE + e.t.href, location.href).href : '', text = [o.notes || '', e.cat === 'meal' ? parts(e)[0][1] : '', url].filter(Boolean).join('\n');
+    L.push('BEGIN:VEVENT', 'UID:' + e.key.replace(/[^A-Za-z0-9.#@-]/g, '_').replace('@', '-') + '@bios101-study-plan', 'DTSTAMP:' + stamp, 'DTSTART;TZID=America/Chicago:' + st(e.a), 'DTEND;TZID=America/Chicago:' + st(e.b), 'SUMMARY:' + txt((e.t ? what(e.t) + ': ' : '') + e.name)); if (text) L.push('DESCRIPTION:' + txt(text)); if (url) L.push('URL:' + url); if (e.t || FIRM[e.cat]) L.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + txt(e.name), 'TRIGGER:-PT10M', 'END:VALARM'); L.push('END:VEVENT');
+  });
+  L.push('END:VCALENDAR'); var u = URL.createObjectURL(new Blob([L.map(fold).join('\r\n') + '\r\n'], { type: 'text/calendar;charset=utf-8' })), a = document.createElement('a'); a.href = u; a.download = 'my-study-plan.ics'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 5000); tell('The calendar file is saved.');
 }
 
 // ---- start ----
-el('bAdd').onclick = addOwn; el('bExam').onclick = exams; el('bSet').onclick = function () { times(0); };
+el('bAdd').onclick = addOwn; el('bExam').onclick = exams; el('bSet').onclick = function () { times(1); };
+document.addEventListener('keydown', function (e) {   // N next, P before, Space start
+  if (e.ctrlKey || e.metaKey || e.altKey || !plan || run || draft || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return; var k = e.key.toLowerCase();
+  if ((k === 'n' || k === 'p') && (!dlg.open || sheetEv)) { e.preventDefault(); walk(k === 'n' ? 1 : -1); }
+  if (k === ' ' && !/^(BUTTON|A|SUMMARY)$/.test(e.target.tagName) && !dlg.open && plan.blocks[0]) { e.preventDefault(); start(plan.blocks[0].t); }
+});
 document.addEventListener('visibilitychange', function () { if (document.hidden) return; if (run) { awake(); return; } if (S && S.set && labs.length && !draft && !dlg.open) { load(); draw(); } });   // a new day, or work from another tab
-setInterval(function () { if (!document.hidden && !run && !draft && !dlg.open && S && S.set && plan && plan.blocks[0] && plan.blocks[0].at < Date.now() - 10 * MIN) { load(); draw(); } }, 60000);
+setInterval(function () { if (!document.hidden && !run && !draft && !dlg.open && S && S.set && plan) { var y = window.scrollY, f = document.activeElement; if (f && f !== document.body) return; load(); draw(); window.scrollTo(0, y); } }, 60000);
 fetch(BASE + 'shared/labs.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (j) {
-  labs = j.filter(function (l) { return l.week; }); load(); try { run = JSON.parse(sessionStorage.getItem(RUN)); } catch (e) { run = null; } if (!run || !run.id || !S.set) run = null; draw();
+  labs = j.filter(function (l) { return l.week; }); load(); try { run = JSON.parse(sessionStorage.getItem(RUN)); } catch (e) { run = null; } if (!run || !run.id || !KIND[run.kind] || !S.set) run = null; draw();
 }).catch(function (e) { console.error(e); app.innerHTML = '<p>The list of labs did not load. Check your connection, then open this page again.</p>'; });
-window.__plan = { get: function () { return plan; }, S: function () { return S; }, run: function () { return run; }, skip: function (left) { run.end = Date.now() + (left || 300); keepRun(); } };
+window.__plan = { get: function () { return plan; }, S: function () { return S; }, run: function () { return run; }, skip: function (left) { run.end = Date.now() + (left || 300); keepRun(); }, sem: SEM, pom: function () { return pom(); }, limit: function () { return perDay(); }, put: put };
 })();
