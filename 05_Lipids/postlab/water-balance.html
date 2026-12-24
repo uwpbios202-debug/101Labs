@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
 <link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
 <link rel="stylesheet" href="../bench5.css?v=2">
+<link rel="stylesheet" href="../cell-sim.css?v=1">
 </head>
 <body class="b5 b5-post">
 <main>
@@ -23,6 +24,7 @@
 <script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
 <script src="../manual5.js?v=2"></script>
 <script src="../bench5.js?v=8"></script>
+<script src="../cell-sim.js?v=1"></script>
 <script>
 (function () {
 'use strict';
@@ -33,7 +35,11 @@ function grid(b) {
  return '<section class="card"><h2>Your answers so far</h2><div class="tbl"><table><tr><th>Animal cell (no cell wall)</th><th>Environment</th></tr><tr><td>stable</td><td>' + t('a1') + '</td></tr><tr><td>swells and lyses</td><td>' + t('a2') + '</td></tr><tr><td>shrivels</td><td>' + t('a3') + '</td></tr><tr><th>Plant cell (cell wall)</th><th>Environment</th></tr><tr><td>plasmolysis</td><td>' + t('p1') + '</td></tr><tr><td>turgor pressure</td><td>' + t('p2') + '</td></tr><tr><td>flaccid</td><td>' + t('p3') + '</td></tr></table></div></section>';
 }
 var H = ['Say what the water does first: in, out, or both ways the same.', 'Hypertonic: more solute than the cell. Hypotonic: less solute than the cell. Isotonic: the same amount. Textbook pp. 134-135.'];
-Bench5.init({ key: 'lab5.waterBalance.v1', noClock: true, next: 'postlab.html', look: { label: 'What does a cell wall change?', ph: 'With a wall, the cell…' }, steps: [
+Bench5.init({ key: 'lab5.waterBalance.v1', noClock: true, next: 'postlab.html',
+ // the first step was added 12/24/2026: work saved before that opens where it was
+ fix: function (s) { if (!s.sim) { if (Object.keys(s.done).length) s.step = Math.min(s.step + 1, 5); s.sim = {}; } },
+ look: { label: 'What does a cell wall change?', ph: 'With a wall, the cell…' }, steps: [
+ { name: 'Put the cell in', custom: function (s) { return CellSim.html(s); }, mount: function (stage, api) { CellSim.mount(stage, api); }, finished: function (s) { return CellSim.done(s); } },
  { name: 'Walls or no walls', side: '<section class="card"><h2>Why this matters</h2>' + quote(M.react) + '</section>', doneMsg: 'Now use that for each environment.', seq: [
   { id: 'w1', type: 'pick', lead: 'Plant cells', q: 'Do plant cells have cell walls?', opts: ['yes', 'no'], a: 0, quote: M.wall, hint: 'You sketched one in the onion.' },
   { id: 'w2', type: 'pick', lead: 'Animal cells', q: 'Do animal cells have cell walls?', opts: ['yes', 'no'], a: 1, quote: M.wall, hint: 'Think of your cheek cells in Lab 1.' }] },

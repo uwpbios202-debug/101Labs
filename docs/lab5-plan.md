@@ -41,9 +41,9 @@ Written 12/24/2026. Stephen said start 12/24/2026. A tick means live and tested.
 - [x] Add it to `shared/labs.json`, `shared/bios101-sync.js`, the Next links and the site map.
 
 ## Part 5. Pass Labs 1 and 2: "Put the cell in"
-- [ ] New first step in Water Balance. Pick an animal or plant cell, then a solution. Guess, then watch water move and the cell change.
-- [ ] It opens on a working example. It has a still picture for students who turn motion off.
-- [ ] It stays in the Post-Lab, so it does not give away the bench results.
+- [x] New first step in Water Balance. Pick an animal or plant cell, then a solution. Guess, then watch water move and the cell change.
+- [x] It opens on a working example. It has a still picture for students who turn motion off.
+- [x] It stays in the Post-Lab, so it does not give away the bench results.
 
 ## Part 6. Final check
 - [ ] Walk all of Lab 5 at 320, 390 and 1366 wide: signed out, with old saved work, and in two tabs. Then try it on a real phone.
