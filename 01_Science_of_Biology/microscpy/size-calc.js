@@ -209,8 +209,13 @@
   function round3() {
     var v = val($('sf').value);
     if (isNaN(v)) return say(3, 'Type the rounded number.');
-    if (Math.abs(v - S.mm) > S.mm * 1e-6) return say(3, '<b>Not yet.</b> Zeros at the front do not count. Start at the first digit that is not 0. Keep 3 digits, then round.');
-    say(3, '<b>✓ ' + S.cell.dim[0] + ' = ' + S.lens.fd + ' mm / ' + S.N + ' = ' + plain(S.mm) + ' mm</b>', true); go(4, true);
+    if (Math.abs(v - S.mm) > S.mm * 1e-6) {
+      // how many significant figures were typed, and is it a right rounding of the answer?
+      var typed = $('sf').value.replace(/[^\d.]/g, ''), figs = typed.replace('.', '').replace(/^0+/, '').length, close = figs > 0 && figs < 16 && Math.abs(v - parseFloat(S.raw.toPrecision(figs))) <= S.raw * 1e-6, zero = S.raw < 1 && /^0\./.test(typed);
+      return say(3, close ? '<b>Almost. ' + (zero ? 'Your 0. is right, and so is' : 'You have') + ' the number.</b> It has ' + figs + ' significant figure' + (figs === 1 ? '' : 's') + '. Write 3.'
+        : '<b>Not yet.</b> ' + (S.raw < 1 ? 'Write the 0. first. Then keep every zero, and the first 3 digits after the zeros. Round the last one.' : 'Keep the first 3 digits. Round the last one.'));
+    }
+    say(3, '<b>✓ ' + S.cell.dim[0] + ' = ' + S.lens.fd + ' mm / ' + S.N + ' = ' + plain(S.mm) + ' mm</b>' + ([$('fd'), $('sf')].some(function (i) { return /^\s*\./.test(i.value); }) ? '<br>Place a zero before the decimal point: 0.5, not .5.' : ''), true); go(4, true);
   }
   function track() {
     var v = plain(S.mm);
