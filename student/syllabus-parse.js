@@ -1,12 +1,13 @@
 /* The syllabus reader: the text of a syllabus in, a list of dates out. No screen code here, so node can test it
  * (.claude-tools/test-syllabus-parse.mjs, test-reader-score.mjs). It sends nothing and saves nothing.
  *
- * SyllabusParse.parse(text, {sem, courses, course, days, yearOk, lab, rules}) gives
+ * SyllabusParse.parse(text, {sem, courses, course, days, yearOk, order, lab, rules, spoken}) gives
  *   cls     {course, title, instructor, first, last, days}
  *   rows    [{course, kind, name, date, to, time, pts, src, sure, why, from, week, rep, key}]
  *           date '' = a day is missing: from/to is the week it is in, week is the number in the syllabus
  *           why  = the reasons a row is not sure: old year out day order range week tba repeat clash kind blank many break weekend classday
  *   unused  [{src, date, why}]   a line with a date, or a named exam or quiz, that gave no row: "I did not understand these"
+ *           alt  = the other way to read 3/4, wd = the weekday the text gives, clash = the same letter for two dates of one thing
  *   topics  [{src, date}]        a day that has only a topic
  *   old     null or {year, season, how: 'term' | 'dates' | 'weekday' | 'classday'}
  *   askYear nothing in the text says which year it is
@@ -92,17 +93,18 @@ function dates(s) {
 // one date with its year and its order. Gives {date, to, why[]} or null
 function settle(x, ctx) {
   var y = x.y || ctx.year, why = [], m = x.m, d = x.d, to = '';
-  if (x.a) {
+  var alt = ''; if (x.a) {
     var md = x.a <= 12 && x.b <= 31, dm = x.b <= 12 && x.a <= 31, kmd = md && iso(y, x.a, x.b), kdm = dm && iso(y, x.b, x.a); if (!kmd && !kdm) return null;
     var pick = ctx.order === 'dm' && kdm ? 'dm' : kmd ? 'md' : 'dm';
     if (kmd && kdm && kmd !== kdm && !(ctx.order === 'md') && !(x.wd > -1 && (wday(kmd) === x.wd) !== (wday(kdm) === x.wd))) why.push('order');
     if (kmd && kdm && x.wd > -1 && ctx.order !== 'md' && wday(kdm) === x.wd && wday(kmd) !== x.wd) pick = 'dm'; else if (kmd && kdm && x.wd > -1 && ctx.order !== 'dm' && wday(kmd) === x.wd) pick = 'md';
+    if (kmd && kdm && kmd !== kdm) alt = pick === 'md' ? kdm : kmd;
     m = pick === 'md' ? x.a : x.b; d = pick === 'md' ? x.b : x.a;
     if (x.t) { var t = x.t.length === 2 ? (pick === 'md' ? x.t : [x.t[1], x.t[0]]) : [m, x.t[0]]; to = iso(y, t[0], t[1]); }
   } else if (x.to) to = iso(y, x.to.m, x.to.d);
   var k = iso(y, m, d); if (!k) return null; if (to && to <= k) to = '';
   if (x.wd > -1 && wday(k) !== x.wd) why.push('day');
-  return { date: k, to: to, why: why, wd: x.wd, i: x.i, end: x.end, list: x.list };
+  return { date: k, to: to, why: why, alt: alt, wd: x.wd, i: x.i, end: x.end, list: x.list };
 }
 
 // ---- kinds in a piece of text ----
@@ -225,14 +227,14 @@ function parse(text, o) {
 
   // the year and the order
   var T = terms(t), D = []; U.forEach(function (u) { dates(u.txt).forEach(function (d) { D.push(d); }); }); var ys = D.filter(function (d) { return d.y; }).map(function (d) { return d.y; });
-  var md = D.filter(function (d) { return d.a && d.b > 12 && d.a <= 12; }).length, dm = D.filter(function (d) { return d.a && d.a > 12 && d.b <= 12; }).length, ctx = { year: semY, order: md && !dm ? 'md' : dm && !md ? 'dm' : '' }; out.order = ctx.order; ctx.mixed = md && dm;
+  var md = D.filter(function (d) { return d.a && d.b > 12 && d.a <= 12; }).length, dm = D.filter(function (d) { return d.a && d.a > 12 && d.b <= 12; }).length, ctx = { year: semY, order: o.order ? o.order : md && !dm ? 'md' : dm && !md ? 'dm' : '' }; out.order = ctx.order; 
   function top(l) { var n = {}, b = null; l.forEach(function (x) { n[x] = (n[x] || 0) + 1; if (b === null || n[x] > n[b]) b = x; }); return b; }
   var term = T.length ? T.filter(function (x) { return x.y === semY && x.s === semS; })[0] && T[0].y === semY ? { y: semY, s: semS } : T[0] : null;
   if (term && (term.y !== semY || term.s !== semS)) { out.old = { year: term.y, season: term.s, how: 'term' }; ctx.year = term.y; }
   else if (!term && ys.length && +top(ys) !== semY) { out.old = { year: +top(ys), season: '', how: 'dates' }; ctx.year = +top(ys); }
   else {
     var W = D.filter(function (d) { return d.wd > -1 && !d.y; }); function fit(y) { var c2 = { year: y, order: ctx.order }; return W.filter(function (d) { var k = settle(d, c2); return k && k.why.indexOf('day') < 0; }).length; }
-    if (W.length > 1 && fit(semY) * 2 < W.length) { var best = 0, bn = 0; for (var y = semY - 1; y > semY - 12; y--) { var n = fit(y); if (n > bn) { bn = n; best = y; } } out.old = { year: bn * 2 > W.length ? best : 0, season: '', how: 'weekday' }; if (out.old.year && !term) ctx.year = best; }
+    if (W.length > 1 && fit(semY) * 2 < W.length && !o.yearOk) { var best = 0, bn = 0; for (var y = semY - 1; y > semY - 12; y--) { var n = fit(y); if (n > bn) { bn = n; best = y; } } out.old = { year: bn * 2 > W.length ? best : 0, season: '', how: 'weekday' }; if (out.old.year && !term) ctx.year = best; }
     else if (!term && !ys.length && W.length < 2 && !o.yearOk && !o.spoken) out.askYear = true;
   }
   if (term && ys.length && !out.old && +top(ys) !== semY && ys.length > 2) out.old = { year: +top(ys), season: '', how: 'dates' };
@@ -241,7 +243,7 @@ function parse(text, o) {
   function add(k, nm, d, x) {   // d = {date, to, why} or null
     var kind = k.kind === 'due' ? 'assignment' : k.kind, why = (x.why || []).concat(d ? d.why : []); if (labCourse && kind === 'lecture-exam') kind = 'lab-exam'; if (rules[kind]) kind = rules[kind];
     var r = { course: course, kind: kind, name: nm, date: d ? d.date : '', to: d && d.to || '', time: x.time || '', pts: x.pts === undefined ? null : x.pts, src: shown(x.src), sure: false, why: why, n: k.n || 0, at: seq++, tab: !!x.tab };
-    if (x.week) r.week = x.week; if (x.rep) r.rep = x.rep; if (x.cont) r.cont = true; if (k.weak && kind !== 'reading') r.why.push('kind'); if (d && d.wd > -1) r.wd = d.wd; if (labCourse && kind === 'lab-exam') r.name = r.name.replace(/^Exam\b/, 'Lab exam'); out.rows.push(r); return r;
+    if (d && d.alt) r.alt = d.alt; if (x.week) r.week = x.week; if (x.rep) r.rep = x.rep; if (x.cont) r.cont = true; if (k.weak && kind !== 'reading') r.why.push('kind'); if (d && d.wd > -1) r.wd = d.wd; if (labCourse && kind === 'lab-exam') r.name = r.name.replace(/^Exam\b/, 'Lab exam'); out.rows.push(r); return r;
   }
   // everything one piece of text says about one day. rl = the column it stands in. Gives the number of rows
   function events(s, d, x) {
@@ -388,7 +390,7 @@ function parse(text, o) {
       r.from = r.date; if (r.why.indexOf('range') < 0) r.why.push('range'); r.date = ''; if (onlyDay > -1) for (var d = r.from; d <= r.to; d = plus(d, 1)) if (wday(d) === onlyDay) r.date = d; }
     if (inClass.test(r.kind) && r.date && !r.why.length && cls.days.length) { if (cls.days.indexOf(wday(r.date)) < 0) bad++; else good++; }
   });
-  if (!out.old && bad > 2 && bad > good * 2) out.old = { year: 0, season: '', how: 'classday' };
+  if (!out.old && !o.yearOk && bad > 2 && bad > good * 2) out.old = { year: 0, season: '', how: 'classday' };
   R.forEach(function (r) {
     function no(w) { if (r.why.indexOf(w) < 0) r.why.push(w); } if (out.old) no('old'); if (out.askYear) no('year'); var k = r.date || r.from;
     if (k && (k < plus(sem.first, -7) || k > end)) no('out'); if (!r.date) return; var w = wday(r.date), said = r.wd > -1;
