@@ -1,7 +1,7 @@
 # Agent 2: the syllabus reader, then understanding
 
-**Doing now:** 1.6 in progress. Photos and scans work on the page. The last tests are running.
-**Exact next action:** run `test-syllabus-photo.mjs` at all widths, `syllabi/photo-memory.mjs`, the older page tests and 1.8 with `PHOTO=<kind>`. Write the numbers here. Hand back.
+**Doing now:** 1.6 and 1.8 with photos: the last full run of all made photos, after three repairs (table corners, pages with few lines, which way is up).
+**Exact next action:** score the photos (`PHOTO=<kind> node test-reader-score.mjs`), write the numbers here, hand back.
 
 ## Finished
 - **1.1, 1.3, 1.4, 1.5** and the repair of the date reader: published, f571ea0.
@@ -46,4 +46,4 @@ All files come from registry.npmjs.org, unchanged. The sha512 of each package is
 
 ## For the main session
 - On-device speech is with agent 1.
-- Raise `?v=` in `syllabus.html` when `planner.css`, `speak.js` or `speak-parse.js` get a new number. `syllabus-photo.js` loads `syllabus-image.js?v=1`: raise that number inside it.
+- Raise `?v=` in `syllabus.html` when `planner.css`, `speak.js` or `speak-parse.js` get a new number. `syllabus-photo.js` loads `syllabus-image.js?v=2`: raise that number inside it.
