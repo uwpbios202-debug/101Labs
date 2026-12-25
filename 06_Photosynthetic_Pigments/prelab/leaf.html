@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=10">
 <link rel="stylesheet" href="/101Labs/shared/lab/process.css?v=10">
 <link rel="stylesheet" href="../lab6.css?v=1">
-<link rel="stylesheet" href="../eq6.css?v=6">
+<link rel="stylesheet" href="../eq6.css?v=7">
 </head>
 <body class="lb lb-pre">
 <main></main>
@@ -19,7 +19,7 @@
 <script src="/101Labs/shared/lab/bench.js?v=12"></script>
 <script src="/101Labs/shared/lab/process.js?v=10"></script>
 <script src="../manual6.js?v=1"></script>
-<script src="../leafmap6.js?v=1"></script>
+<script src="../leafmap6.js?v=2"></script>
 <script>
 (function () {
 'use strict';
@@ -33,7 +33,7 @@ function leaf(co) {
     d.replace(/[ML]/g, ' ').trim().split(/\s+/).forEach(function (x, j, a) { if (j % 4 === 2 && a[j + 1]) h += '<circle class="co still" r="8" cx="' + x + '" cy="' + a[j + 1] + '"/>'; });
     [0, 2.4, 4.8].forEach(function (t) { h += '<circle class="co go" r="8"><animateMotion dur="7.2s" begin="' + (t - 7.2 + i * .6 - 2) + 's" repeatCount="indefinite" path="' + d + '"/></circle>'; });
   });
-  return { svg: h + '</svg>', alt: 'Photo of the leaf model, cut open from top to bottom. Outlines show the regions.' + (co ? ' White dots move in through the pores and between the loose cells.' : ''), w: 643, max: 640, credit: co ? 'White dots = ' + CO2 + '. The air spaces are joined, also behind the cells.' : 'The leaf model in our lab. A dashed line is a region: many cells together.' };
+  return { svg: h + '</svg>', alt: 'Photo of the leaf model, cut open from top to bottom.' + (co ? ' White dots move in through the pores and between the loose cells.' : ''), w: 643, max: 640, credit: co ? 'White dots = ' + CO2 + '. The air spaces are joined, also behind the cells.' : 'The leaf model in our lab.' };
 }
 var MODEL = leaf(), GAS = leaf(1), PLAIN = { src: '../images/leaf-model.jpg', alt: 'Photo of the leaf model, cut open from top to bottom', w: 643, h: 437, max: 640, credit: 'The leaf model in our lab' };
 // place on the photo in percent. This list goes from the top of the leaf to the bottom: its order IS the number of each structure, the same on every step
@@ -62,7 +62,7 @@ LabBench.init({ lab: 6, key: 'lab6.leaf.v1', title: 'The Leaf', pages: '6-14 to 
    sp('xylem', 'This tissue brings something up from the roots. What?', ['water', 'sugar', 'carbon dioxide'], 'What do roots absorb?', '<p>Xylem is in the upper half of the vein.</p>'),
    sp('phloem', 'This tissue takes something away from the leaf. What?', ['sugar', 'light', 'oxygen'], 'What does the leaf make?', '<p>Phloem is in the lower half of the vein. It carries the sugar as sucrose.</p>')] },
   { id: 'd3', type: 'explore', lead: 'Go down: 8 to 12', q: 'Go on to the bottom. Decide first, then read.', pic: MODEL, need: 'all', spots: [
-   sp('spongy', 'Irregular cells, packed loosely. What does this leave between them?', ['air spaces', 'sugar', 'more veins'], 'Think of a kitchen sponge.', '<p>Spongy mesophyll: the region of irregular cells under the palisade.</p>'),
+   sp('spongy', 'Irregular cells, packed loosely. What does this leave between them?', ['air spaces', 'sugar', 'more veins'], 'Think of a kitchen sponge.', '<p>Spongy mesophyll: the region of irregular cells under the palisade.</p><p>Light that passes the palisade scatters between these cells.</p>'),
    sp('air', 'These are the dark gaps between the loose cells. What moves through them?', ['gases, such as ' + CO2, 'only water', 'sugar'], 'What comes in through a pore?', '<p>The gaps are joined to each other and to the pores.</p>' + quote(M.airspace)),
    sp('lower', 'This is the same kind of layer, on the other side. What does it do?', ['it covers the bottom of the leaf', 'it carries water', 'it absorbs most of the light'], 'Which side of the leaf is it on?', '<p>The bottom layer of cells.</p>'),
    sp('guard', 'These cells come in pairs, side by side, with a gap between them. What do they do?', ['open and close the gap', 'carry sugar', 'hold up the leaf'], 'What could two cells do to the gap between them?', '<p>Find them twice on this model: at the top and at the bottom.</p>' + quote(M.guard)),
