@@ -19,7 +19,6 @@
 <script src="/101Labs/shared/lab/bench.js?v=20"></script>
 <script src="../manual6.js?v=2"></script>
 <script src="../eq6.js?v=12" data-bar="light"></script>
-<script src="../lab6.js?v=3"></script>
 <script src="../light6.js?v=1"></script>
 <script>
 (function () {
@@ -27,13 +26,10 @@
 var I = Mastery.I, quote = Mastery.quote, M = M6, C10 = 'Campbell 12th ed., Ch. 10';
 function card(t, qs, p) { return '<section class="card"><h2>' + t + '</h2>' + qs.map(quote).join('') + (p || '') + '</section>'; }
 function did(b, id) { var a = b.S().ans[id]; return !!(a && a.done); }
-// the picture beside the questions shows more after the answer, never before
-function strip(b) { return LabBench.pic(Eq6.strip(did(b, 'c2'))) + (did(b, 'c4') ? '<p><b>A real strip</b></p>' + LabBench.pic({ src: '../images/strip-real.jpg', alt: 'Photo of a finished paper strip. The origin line is at the bottom, the solvent front at the top, with green and yellow bands between them.', w: 687, h: 566, max: 380, credit: 'Photo from our lab' }) : ''); }
 var GREEN = LabBench.pic(Eq6.scene('green', 'Light shines on a chloroplast', { go: [{ k: 'light', d: 'M360 120L500 540', s: 3 }] }));
 var GREEN2 = LabBench.pic(Eq6.scene('green', 'Light shines on a chloroplast. Green light comes back out.', { go: [{ k: 'light', d: 'M360 120L500 540', s: 3 }, { k: 'light', c: '#1b7a3d', t: 'green', d: 'M510 520L850 170', s: 3 }, { k: 'light', c: '#1b7a3d', t: 'green', d: 'M530 640L630 930', s: 3 }] }));
 
-function mol(id, k, name) { return { id: id, type: 'model', lead: name, make: D6.m('oxygens', k, id) }; }
-LabBench.init({ lab: 6, key: 'lab6.readFirst.v1', clears: true, next: '../during_lab/chromatography.html', title: 'Pigments', near: true, resets: true, pages: '6-1, 6-2, 6-6, 6-13',
+LabBench.init({ lab: 6, key: 'lab6.readFirst.v1', clears: true, next: 'paper-strip.html', title: 'Pigments', near: true, resets: true, pages: '6-1, 6-6, 6-13',
  look: { label: 'What do I want to look at again before lab?', ph: 'I will go back to…' }, steps: [
  { name: 'Light', doneMsg: 'Next: what a pigment does with this light.', seq: [
   { id: 'lt1', type: 'model', show: true, sheet: false, lead: 'What is light?', q: 'Tap each one.', make: Light6.em },
@@ -57,14 +53,6 @@ LabBench.init({ lab: 6, key: 'lab6.readFirst.v1', clears: true, next: '../during
   I('p4', 'Where are the anthocyanins (blue, purple, dark red)?', ['in the cell vacuoles', 'in the chloroplasts', 'in the nucleus'], 0, M.antho, 'They are water-soluble. Which structure of a plant cell holds a lot of water?'),
   I('l1', 'Which instrument measures how much light a pigment absorbs?', ['a spectrophotometer', 'a microscope', 'a thermometer'], 0, M.instrument, 'Spectro- is about the colors of light. Photo- is light.'),
   I('l2', 'An absorption spectrum shows…', ['how much a pigment absorbs at each wavelength', 'how fast a plant grows', 'how many leaves a plant has'], 0, M.spectrum, 'It is a pattern across the wavelengths.')] },
- { name: 'Color writing', side: function (b) { return card('Paper chromatography', [M.overview], strip(b)); }, items: [
-  I('c1', 'Chromatography is Greek for…', ['color writing', 'green leaf', 'paper strip'], 0, M.writing, 'Chroma- is color.'),
-  I('c2', 'The solvent moves up the strip. The pigments…', ['also move up', 'stay in one place', 'move down'], 0, M.climb, 'The solvent carries them.'),
-  I('c3', 'The chromatography paper is…', ['polar', 'nonpolar'], 0, M.paper, 'It is cellulose. Its many OH groups make it polar.'),
-  I('c4', 'Which pigment moves the farthest from the origin?', ['the most nonpolar one', 'the most polar one', 'the greenest one'], 0, M.far, 'The solvent is nonpolar. Nonpolar goes with nonpolar.')] },
- { name: 'Count the oxygens', doneMsg: 'These are the four blanks on p. 6-2. Copy them into your manual.', side: function (b) { var v = b.S().v, d = b.S().done; return card('The rule', [M.count, M.fewer]).replace('</section>', '<p class="q">Oxygens you counted</p><ul>' + [['o1', 'Chlorophyll a'], ['o2', 'Chlorophyll b'], ['o3', 'Carotene'], ['o4', 'Xanthophyll']].map(function (k) { return '<li>' + k[1] + ': <b>' + (d[k[0]] && v[k[0]] ? b.esc(v[k[0]].n) : '…') + '</b></li>'; }).join('') + '</ul></section>'); }, seq: [
-  mol('o1', 'chla', 'Chlorophyll a'), mol('o2', 'chlb', 'Chlorophyll b'), mol('o3', 'carotene', 'Carotene'), mol('o4', 'xanthophyll', 'Xanthophyll'),
-  { id: 'o5', type: 'order', lead: 'Rank them', q: 'Put the most nonpolar pigment first.', list: ['Carotene', 'Xanthophyll', 'Chlorophyll a', 'Chlorophyll b'], hints: [M.fewer, 'You counted 0, 2, 5 and 6.'], x: '0, 2, 5, 6 oxygens. You will see if your strip agrees.' }] },
  { name: 'Look back', back: true, end: '<p class="q">Textbook pages in your manual</p><ul><li><b>Leaf color:</b> pp. 853-854</li><li><b>Absorption spectra:</b> pp. 192-195</li><li><b>Leaf structure:</b> pp. 187-190, 621, 629-630, 761-763, 770-771, 784-785, 794-798</li></ul>' }
 ] });
 })();
