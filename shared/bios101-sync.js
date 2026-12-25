@@ -673,7 +673,17 @@
     ['pointerdown', 'keydown'].forEach(function (t) { window.addEventListener(t, function (e) { if (renew()) { e.preventDefault(); e.stopImmediatePropagation(); } }, true); });
   }
 
-  window.BIOS101Sync = { names: NAMES };
+  // For a page that only reads the work of another page (My Study Plan reads the lab checkmarks): what the account has that is newer
+  // than this device. Nothing is written and nothing is asked. A name that was changed in both places is left out: this device counts.
+  function peek(names) {
+    return !who ? Promise.resolve({}) : helper().then(function () { return run(async function () {
+      if (off || unclaimed || !mine()) return {};
+      var rows = byName(await call(LOAD, { p_names: names })), out = {};
+      names.forEach(function (n) { var x = rows[n], m = meta(n), here = get(n); if (x && typeof x.value === 'string' && x.version > (m.v || 0) && (blank(n, here) || !changed(n, m))) out[n] = x.value; });
+      return out;
+    }); }).catch(function () { return {}; });
+  }
+  window.BIOS101Sync = { names: NAMES, peek: peek };
   boot();
   if (stop) return;
   if (page.length && rawSet) guard();

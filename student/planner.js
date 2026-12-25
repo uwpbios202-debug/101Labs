@@ -192,7 +192,18 @@ function tasks() {
   Object.keys(S.again).forEach(function (id) { var t = by[id], d = at(S.again[id]); if (t) put({ id: 'again.' + id, base: id, kind: 'again', lab: t.lab, name: t.name, href: t.href, from: d, due: plus(d, 8), w: 1 }); });
   return out;
 }
-function isDone(t) { return !!S.done[t.id] || (WEEKLY[t.kind] && (S.r[t.id] || 0) >= t.need); }
+// ---- steps ticked on the lab pages (step 3.2): labN.stepsDone = {address: true}. Only read here, never changed ----
+var acct = {}, asked = 0, ticks = {};   // acct = newer checkmarks in the account, from another device
+function readTicks() {
+  ticks = {}; labs.forEach(function (l) { if (!l.stages) return; var n = 'lab' + l.n + '.stepsDone', x = null; try { x = JSON.parse(n in acct ? acct[n] : localStorage.getItem(n)); } catch (e) { /* not readable: no checkmarks */ } ticks[l.n] = obj(x); });
+}
+function ticked(t) { return !demo && (t.kind === 'pre' || t.kind === 'post') && obj(ticks[t.lab])[String(t.href).replace(/#rows$/, '')] === true; }   // #rows: as in 02_Eukaryotes/index.html
+function askTicks() {
+  var y = window.BIOS101Sync; if (!y || !y.peek || Date.now() - asked < 20000) return; asked = Date.now();
+  y.peek(labs.filter(function (l) { return l.stages; }).map(function (l) { return 'lab' + l.n + '.stepsDone'; })).then(function (x) { if (JSON.stringify(x) === JSON.stringify(acct)) return; acct = x; if (S && S.set && !run && !draft && !dlg.open) { load(); draw(); } });
+}
+function did(t) { return !!S.done[t.id] || ticked(t); }
+function isDone(t) { return did(t) || (WEEKLY[t.kind] && (S.r[t.id] || 0) >= t.need); }
 function title(t) { return ({ again: 'Again: ', review: 'Review ', recall: 'Recall ', study: 'Study ', test: t.what ? 'Study for ' : 'Exam: ' }[t.kind] || '') + t.name; }
 function what(t) { return t.what ? t.what : KIND[t.kind][0] + (t.lab && (t.kind === 'pre' || t.kind === 'post' || t.kind === 'again') ? ' ' + t.lab : ''); }
 // ---- the dated things: exams, quizzes, due dates, no class ----
@@ -245,7 +256,7 @@ function slots(day) {   // the free time of a day, cut into pomodoros; after fou
 
 // ---- the planner ----
 function build() {
-  var now = new Date(), soon = add(now, -10), all = tasks(), days = {}, pinned = {}, atoms = [], shelf = [], miss = [], todo = [], limit = perDay(), want = { am: 10.5, pm: 15, eve: 19 }[S.set.best] || 15;
+  var now = new Date(), soon = add(now, -10), all = (readTicks(), tasks()), days = {}, pinned = {}, atoms = [], shelf = [], miss = [], todo = [], limit = perDay(), want = { am: 10.5, pm: 15, eve: 19 }[S.set.best] || 15;
   var P = pom(), H = half(), used = {}, slow = easy(), slowEnd = slow && plus(at(slow.to), 1), wait = {}; if (slow) arr(slow.wait).forEach(function (id) { wait[id] = 1; });
   function cap(k) { return slow && k <= slow.to ? Math.min(limit, slow.cap) : limit; }
   if (slow) all.forEach(function (t) { if (wait[t.id] && t.due > slowEnd && t.from < slowEnd) t.from = slowEnd; });
@@ -516,7 +527,7 @@ function semView() {
   var h = '', now = iso(monday(new Date())), rows = [], top = 1;
   for (var m = monday(at(SEM.first)); iso(m) <= SEM.end; m = plus(m, 7)) { var a = iso(m), z = iso(plus(m, 7)), p = rounds(plan.blocks.filter(function (b) { var k = iso(b.a); return k >= a && k < z; })), d = S.log.filter(function (l) { var k = iso(new Date(l.at)); return k >= a && k < z; }).length, ex = [], few = 0; for (var i = 0; i < 7; i++) dated(iso(plus(m, i))).forEach(function (n) { if (SP.kind(n.o).exam) ex.push(mark(n.o) + ' ' + esc(short(plus(m, i)) + ', ' + n.name)); else if (n.kind !== 'no-class') few++; }); if (SEM.finals1 && SEM.finals1 >= a && SEM.finals1 < z) ex.push('<b>Final exams week</b>'); if (few) ex.push(few + (few === 1 ? ' quiz or due date' : ' quizzes and due dates')); rows.push([m, p, d, ex]); top = Math.max(top, p + d); }
   rows.forEach(function (r) { var k = iso(r[0]); h += '<li><button type="button" class="wr' + (k === now ? ' today' : '') + '" data-week="' + k + '"><b>' + weekName(r[0]) + '</b><span class="bar"><i class="ripe" style="width:' + 100 * r[2] / top + '%"></i><i style="width:' + 100 * r[1] / top + '%"></i></span><span>' + (r[2] ? r[2] + ' done, ' : '') + many(r[1], 'round') + (r[2] ? ' to go' : '') + '</span>' + (r[3].length ? '<span class="wd3">' + r[3].map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</span>' : '') + '</button></li>'; });
-  return '<section class="card"><h2>' + SEM.name + ', week by week</h2><ol class="weeks">' + h + '</ol></section><section class="card"><h2>BIOS101: one tomato for each step. Finish it, and it turns red.</h2><div class="vine">' + labs.map(function (l) { var s = labSteps(l), r = s.filter(function (t) { return S.done[t.id]; }).length; return '<button type="button" class="truss" data-lab="' + l.n + '" aria-label="Lab ' + l.n + ', ' + esc(l.title) + ': ' + r + ' of ' + s.length + ' steps done">' + truss(s.length, r) + '<b>Lab ' + l.n + '</b><span>' + r + ' of ' + s.length + '</span></button>'; }).join('') + '</div></section>';
+  return '<section class="card"><h2>' + SEM.name + ', week by week</h2><ol class="weeks">' + h + '</ol></section><section class="card"><h2>BIOS101: one tomato for each step. Finish it, and it turns red.</h2><div class="vine">' + labs.map(function (l) { var s = labSteps(l), r = s.filter(did).length; return '<button type="button" class="truss" data-lab="' + l.n + '" aria-label="Lab ' + l.n + ', ' + esc(l.title) + ': ' + r + ' of ' + s.length + ' steps done">' + truss(s.length, r) + '<b>Lab ' + l.n + '</b><span>' + r + ' of ' + s.length + '</span></button>'; }).join('') + '</div></section>';
 }
 function isOff(k) { return k in S.off ? !!S.off[k] : resting(k); }
 function flip(k) { change(function () { S.off[k] = isOff(k) ? 0 : 1; if (S.off[k]) Object.keys(S.pins).forEach(function (p) { if (S.pins[p].slice(0, 10) === k) delete S.pins[p]; }); }); tell(isOff(k) ? 'No study that day. The rounds moved.' : 'Study is on again.'); }
@@ -592,7 +603,7 @@ function move(e, why) {
 }
 function labSheet(n) {
   var l = labs.filter(function (x) { return x.n === String(n); })[0], T = labTime(l);
-  sheet('Lab ' + l.n + ': ' + esc(l.title), '<p>Lab class: <b>' + date(T.start) + ', ' + clock(T.start) + '</b></p><p>Check what you did already.</p><ul class="list">' + plan.all.filter(function (t) { return t.lab === l.n && t.kind === 'read'; }).concat(labSteps(l)).map(function (t) { return '<li><label><input type="checkbox" data-t="' + esc(t.id) + '"' + (S.done[t.id] ? ' checked' : '') + '>' + KIND[t.kind][0] + ': ' + esc(t.name) + '</label>' + (t.href ? '<a href="' + esc(BASE + t.href) + '" target="_blank" rel="noopener" aria-label="Open ' + esc(t.name) + '">Open</a>' : '<span style="flex-basis:100%">' + esc(l.read) + '</span>') + '</li>'; }).join('') + '</ul><div class="row"><button type="button" class="b" id="lw">Show this week</button><a class="b" href="' + esc(BASE + l.folder) + '/index.html" target="_blank" rel="noopener">Open Lab ' + l.n + '</a></div>');
+  sheet('Lab ' + l.n + ': ' + esc(l.title), '<p>Lab class: <b>' + date(T.start) + ', ' + clock(T.start) + '</b></p><p>Check what you did already.' + (labSteps(l).some(ticked) ? ' Done on the lab page? Take it back there.' : '') + '</p><ul class="list">' + plan.all.filter(function (t) { return t.lab === l.n && t.kind === 'read'; }).concat(labSteps(l)).map(function (t) { return '<li><label><input type="checkbox" data-t="' + esc(t.id) + '"' + (did(t) ? ' checked' : '') + (ticked(t) ? ' disabled' : '') + '>' + KIND[t.kind][0] + ': ' + esc(t.name) + (ticked(t) ? ' (done on the lab page)' : '') + '</label>' + (t.href ? '<a href="' + esc(BASE + t.href) + '" target="_blank" rel="noopener" aria-label="Open ' + esc(t.name) + '">Open</a>' : '<span style="flex-basis:100%">' + esc(l.read) + '</span>') + '</li>'; }).join('') + '</ul><div class="row"><button type="button" class="b" id="lw">Show this week</button><a class="b" href="' + esc(BASE + l.folder) + '/index.html" target="_blank" rel="noopener">Open Lab ' + l.n + '</a></div>');
   dlg.querySelectorAll('[data-t]').forEach(function (c) { c.onchange = function () { load(); if (c.checked) S.done[c.dataset.t] = Date.now(); else undo(c.dataset.t); save(); dlg.dataset.again = 1; }; });
   el('lw').onclick = function () { dayAt = l.week; view = 'week'; draw(); };
 }
@@ -813,12 +824,12 @@ document.addEventListener('keydown', function (e) {   // N next, P before, Space
   if ((k === 'n' || k === 'p') && (!dlg.open || sheetEv)) { e.preventDefault(); walk(k === 'n' ? 1 : -1); }
   if (k === ' ' && !/^(BUTTON|A|SUMMARY)$/.test(e.target.tagName) && !dlg.open && nextUp()) { e.preventDefault(); start(nextUp()); }
 });
-document.addEventListener('visibilitychange', function () { if (document.hidden) return; if (run) { awake(); return; } if (S && S.set && labs.length && !draft && !dlg.open) { load(); draw(); } });   // a new day, or work from another tab
+document.addEventListener('visibilitychange', function () { if (document.hidden) return; if (run) { awake(); return; } askTicks(); if (S && S.set && labs.length && !draft && !dlg.open) { load(); draw(); } });   // a new day, or work from another tab
 window.addEventListener('studyplan', function () { if (S && labs.length && !draft && !run && !dlg.open) { load(); draw(); } });   // plan-dates.js changed the plan
 setInterval(function () { if (!document.hidden && !run && !draft && !dlg.open && S && S.set && plan) { var y = window.scrollY, f = document.activeElement; if (f && f !== document.body) return; load(); draw(); window.scrollTo(0, y); } }, 60000);
 function file(n) { return fetch(BASE + 'shared/' + n).then(function (r) { if (!r.ok) throw new Error(n + ' ' + r.status); return r.json(); }); }
 Promise.all([file('labs.json'), file('semester.json')]).then(function (j) {
-  semester(j[1]); labs = j[0].filter(function (l) { return l.week; }); load(); try { run = JSON.parse(sessionStorage.getItem(RUN)); } catch (e) { run = null; } if (!run || !run.id || !KIND[run.kind] || !S.set) run = null; draw();
+  semester(j[1]); labs = j[0].filter(function (l) { return l.week; }); load(); try { run = JSON.parse(sessionStorage.getItem(RUN)); } catch (e) { run = null; } if (!run || !run.id || !KIND[run.kind] || !S.set) run = null; draw(); askTicks();
 }).catch(function (e) { console.error(e); app.innerHTML = '<p>The list of labs did not load. Check your connection, then open this page again.</p>'; });
 window.__plan = { get: function () { return plan; }, S: function () { return S; }, run: function () { return run; }, demo: function () { return !!demo; }, skip: function (left) { run.end = Date.now() + (left || 300); keepRun(); }, sem: SEM, choices: choices, next: nextUp, goal: function (t) { var p = purpose(t); return { goal: goalOf(t), for: p.name, cls: t.cls || 'No class', total: p.all }; }, start: function (id) { start(find(id)); }, pom: function () { return pom(); }, limit: function () { return perDay(); }, half: function () { return half(); }, put: put };
 })();
