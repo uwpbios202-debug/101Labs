@@ -337,6 +337,7 @@ body.l5-quiz header p { font-size: 1rem; }
 }
 @media (max-width: 600px) { body.l5-quiz .container { padding: 4px 0; } .phase-card { padding: 6px 8px; } .phase-card.active { border-left-width: 5px; } .phase-header { flex-wrap: wrap; } .compare { grid-template-columns: 1fr; } }
 </style>
+<link rel="stylesheet" href="/101Labs/shared/prelab-room.css?v=1">
 </head>
 <body class="l5 l5-pre l5-quiz">
     <header>
@@ -401,24 +402,12 @@ body.l5-quiz header p { font-size: 1rem; }
                 <div class="timer" id="timer">Time: 00:00</div>
             </div>
             
-            <p><strong>Instructions:</strong> Close or minimize the reference image. Draw the phospholipid bilayer with all major components from memory. Take 10-15 minutes.</p>
+            <p><strong>Instructions:</strong> Close or minimize the reference image. Draw the phospholipid bilayer with all major components from memory. Take 10-15 minutes. Draw an <strong>arrow</strong> or a <strong>bracket</strong> from each part: a box opens for its name.</p>
             
             <div class="canvas-container">
                 <h3>Your Drawing Canvas</h3>
-                <div class="tools">
-                    <div class="color-picker">
-                        <button class="color-btn active" style="background: black;" onclick="setColor('black')"></button>
-                        <button class="color-btn" style="background: #016836;" onclick="setColor('#016836')"></button>
-                        <button class="color-btn" style="background: #FFD100;" onclick="setColor('#FFD100')"></button>
-                        <button class="color-btn" style="background: red;" onclick="setColor('red')"></button>
-                        <button class="color-btn" style="background: blue;" onclick="setColor('blue')"></button>
-                        <button class="color-btn" style="background: purple;" onclick="setColor('purple')"></button>
-                    </div>
-                    <button onclick="clearCanvas()">🗑️ Clear Canvas</button>
-                    <button onclick="saveDrawing()" class="secondary">💾 Save Drawing</button>
-                    <button onclick="startPhase(3)" class="secondary">Next Phase →</button>
-                </div>
-                <canvas id="drawingCanvas" width="800" height="500"></canvas>
+                <div id="pad1"></div>
+                <div class="tools"><button onclick="startPhase(3)" class="secondary">Next Phase →</button></div>
             </div>
             
             <h3>Label Your Drawing:</h3>
@@ -540,19 +529,7 @@ Use your textbook (pp. 74-75, 98, 126-129) to understand:
             
             <div class="canvas-container">
                 <h3>Second Attempt Canvas</h3>
-                <div class="tools">
-                    <div class="color-picker">
-                        <button class="color-btn active" style="background: black;" onclick="setColor2('black')"></button>
-                        <button class="color-btn" style="background: #016836;" onclick="setColor2('#016836')"></button>
-                        <button class="color-btn" style="background: #FFD100;" onclick="setColor2('#FFD100')"></button>
-                        <button class="color-btn" style="background: red;" onclick="setColor2('red')"></button>
-                        <button class="color-btn" style="background: blue;" onclick="setColor2('blue')"></button>
-                        <button class="color-btn" style="background: purple;" onclick="setColor2('purple')"></button>
-                    </div>
-                    <button onclick="clearCanvas2()">🗑️ Clear Canvas</button>
-                    <button onclick="saveDrawing2()" class="secondary">💾 Save Drawing</button>
-                </div>
-                <canvas id="drawingCanvas2" width="800" height="500"></canvas>
+                <div id="pad2"></div>
             </div>
             
             <div class="progress-bar">
@@ -578,140 +555,26 @@ Use your textbook (pp. 74-75, 98, 126-129) to understand:
         </div>
     </div>
     
+<script src="/101Labs/01_Science_of_Biology/during_lab/sketch-pad.js?v=2"></script>
     <script>
-        // Saved on the device and (signed in) to the account: lab5.ditki.v1 = phase shown, typed notes (t), checkboxes (c). Drawings are not saved.
+        // Saved on the device and (signed in) to the account: lab5.ditki.v1 = phase shown, typed notes (t), checkboxes (c), the two drawings (sk).
         let ditki = {};
         try { ditki = JSON.parse(localStorage.getItem('lab5.ditki.v1')) || {}; } catch (e) { ditki = {}; }
-        ditki.t = ditki.t || {}; ditki.c = ditki.c || {};
+        ditki.t = ditki.t || {}; ditki.c = ditki.c || {}; ditki.sk = ditki.sk || {};
         function ditkiSave() { try { localStorage.setItem('lab5.ditki.v1', JSON.stringify(ditki)); } catch (e) {} }
         document.addEventListener('DOMContentLoaded', function () {
             document.querySelectorAll('textarea.notes-area[id]').forEach(function (t) { if (ditki.t[t.id]) t.value = ditki.t[t.id]; t.addEventListener('input', function () { ditki.t[t.id] = t.value; ditkiSave(); }); });
             document.querySelectorAll('.phase-card input[type=checkbox][id]').forEach(function (c) { c.checked = !!ditki.c[c.id]; c.addEventListener('change', function () { ditki.c[c.id] = c.checked; ditkiSave(); }); });
-            if (ditki.phase > 1 && ditki.phase <= 5) { document.querySelectorAll('.phase-card').forEach(function (p) { p.classList.remove('active'); }); document.getElementById('phase' + ditki.phase).classList.add('active'); if (ditki.phase === 3) document.getElementById('snapMine').src = canvas.toDataURL(); }
+            if (ditki.phase > 1 && ditki.phase <= 5) { document.querySelectorAll('.phase-card').forEach(function (p) { p.classList.remove('active'); }); document.getElementById('phase' + ditki.phase).classList.add('active'); if (ditki.phase === 3) document.getElementById('snapMine').src = pads[1].picture(); }
         });
-        // Canvas setup
-        const canvas = document.getElementById('drawingCanvas');
-        const ctx = canvas.getContext('2d');
-        const canvas2 = document.getElementById('drawingCanvas2');
-        const ctx2 = canvas2.getContext('2d');
-        
-        let drawing = false;
-        let currentColor = 'black';
+        // The sketch pads: pencil, crayon, and an arrow or bracket that asks for its name (the same pad as the lab sketches)
+        const INK = [['#000000', 'Black'], ['#016836', 'Green'], ['#B07800', 'Gold'], ['#A4243B', 'Red'], ['#1F6FD1', 'Blue'], ['#6B4C9A', 'Purple']], pads = {};
+        [1, 2].forEach(function (n) {
+            pads[n] = SketchPad(document.getElementById('pad' + n), { colors: INK, onChange: function () { ditki.sk[n] = pads[n].data(); ditkiSave(); } });
+            if (ditki.sk[n]) pads[n].load(ditki.sk[n]);
+        });
         let startTime;
         let timerInterval;
-        
-        // Drawing functions for canvas 1
-        canvas.addEventListener('mousedown', startDrawing);
-        canvas.addEventListener('mousemove', draw);
-        canvas.addEventListener('mouseup', stopDrawing);
-        canvas.addEventListener('mouseout', stopDrawing);
-        
-        // Touch events for mobile
-        canvas.addEventListener('touchstart', handleTouch);
-        canvas.addEventListener('touchmove', handleTouch);
-        canvas.addEventListener('touchend', stopDrawing);
-        
-        function startDrawing(e) {
-            drawing = true;
-            const rect = canvas.getBoundingClientRect();
-            ctx.beginPath();
-            ctx.moveTo((e.clientX - rect.left) * canvas.width / rect.width, (e.clientY - rect.top) * canvas.height / rect.height);
-        }
-        
-        function draw(e) {
-            if (!drawing) return;
-            const rect = canvas.getBoundingClientRect();
-            ctx.strokeStyle = currentColor;
-            ctx.lineWidth = 2;
-            ctx.lineCap = 'round';
-            ctx.lineTo((e.clientX - rect.left) * canvas.width / rect.width, (e.clientY - rect.top) * canvas.height / rect.height);
-            ctx.stroke();
-        }
-        
-        function stopDrawing() {
-            drawing = false;
-        }
-        
-        function handleTouch(e) {
-            e.preventDefault();
-            const touch = e.touches[0];
-            const mouseEvent = new MouseEvent(e.type === 'touchstart' ? 'mousedown' : 'mousemove', {
-                clientX: touch.clientX,
-                clientY: touch.clientY
-            });
-            canvas.dispatchEvent(mouseEvent);
-        }
-        
-        // Drawing functions for canvas 2
-        canvas2.addEventListener('mousedown', startDrawing2);
-        canvas2.addEventListener('mousemove', draw2);
-        canvas2.addEventListener('mouseup', stopDrawing);
-        canvas2.addEventListener('mouseout', stopDrawing);
-        
-        canvas2.addEventListener('touchstart', handleTouch2);
-        canvas2.addEventListener('touchmove', handleTouch2);
-        canvas2.addEventListener('touchend', stopDrawing);
-        
-        function startDrawing2(e) {
-            drawing = true;
-            const rect = canvas2.getBoundingClientRect();
-            ctx2.beginPath();
-            ctx2.moveTo((e.clientX - rect.left) * canvas2.width / rect.width, (e.clientY - rect.top) * canvas2.height / rect.height);
-        }
-        
-        function draw2(e) {
-            if (!drawing) return;
-            const rect = canvas2.getBoundingClientRect();
-            ctx2.strokeStyle = currentColor;
-            ctx2.lineWidth = 2;
-            ctx2.lineCap = 'round';
-            ctx2.lineTo((e.clientX - rect.left) * canvas2.width / rect.width, (e.clientY - rect.top) * canvas2.height / rect.height);
-            ctx2.stroke();
-        }
-        
-        function handleTouch2(e) {
-            e.preventDefault();
-            const touch = e.touches[0];
-            const mouseEvent = new MouseEvent(e.type === 'touchstart' ? 'mousedown' : 'mousemove', {
-                clientX: touch.clientX,
-                clientY: touch.clientY
-            });
-            canvas2.dispatchEvent(mouseEvent);
-        }
-        
-        function setColor(color) {
-            currentColor = color;
-            document.querySelectorAll('#phase2 .color-btn').forEach(btn => btn.classList.remove('active'));
-            event.target.classList.add('active');
-        }
-        
-        function setColor2(color) {
-            currentColor = color;
-            document.querySelectorAll('#phase5 .color-btn').forEach(btn => btn.classList.remove('active'));
-            event.target.classList.add('active');
-        }
-        
-        function clearCanvas() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-        }
-        
-        function clearCanvas2() {
-            ctx2.clearRect(0, 0, canvas2.width, canvas2.height);
-        }
-        
-        function saveDrawing() {
-            const link = document.createElement('a');
-            link.download = 'membrane-drawing-1.png';
-            link.href = canvas.toDataURL();
-            link.click();
-        }
-        
-        function saveDrawing2() {
-            const link = document.createElement('a');
-            link.download = 'membrane-drawing-2.png';
-            link.href = canvas2.toDataURL();
-            link.click();
-        }
         
         // Phase management
         function startPhase(phaseNum) {
@@ -720,7 +583,7 @@ Use your textbook (pp. 74-75, 98, 126-129) to understand:
             });
             document.getElementById('phase' + phaseNum).classList.add('active');
             window.scrollTo(0, 0);
-            if (phaseNum === 3) document.getElementById('snapMine').src = canvas.toDataURL();
+            if (phaseNum === 3) document.getElementById('snapMine').src = pads[1].picture();
             ditki.phase = phaseNum; ditkiSave();
             
             if (phaseNum === 2) {
@@ -755,9 +618,8 @@ Use your textbook (pp. 74-75, 98, 126-129) to understand:
             const m = document.getElementById('resetMsg');
             if (!resetArmed) { m.textContent = 'This erases your drawings, notes and checks. Tap again to start over.'; resetArmed = setTimeout(function () { resetArmed = null; m.textContent = ''; }, 5000); return; }
             clearTimeout(resetArmed); resetArmed = null; m.textContent = '';
-            ditki = { phase: 1, t: {}, c: {} }; ditkiSave();
-            clearCanvas();
-            clearCanvas2();
+            pads[1].load([]); pads[2].load([]);
+            ditki = { phase: 1, t: {}, c: {}, sk: {} }; ditkiSave();
             document.getElementById('labels').value = '';
             document.getElementById('gaps').value = '';
             document.getElementById('why-missed').value = '';
