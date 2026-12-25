@@ -424,7 +424,7 @@ function clearRow(st) {
   if (!el('clearStep')) {
     el('stepsMenu').insertAdjacentHTML('beforebegin', '<button type="button" id="undoClear" title="Bring the cleared work back" disabled>↶ Undo</button><button type="button" id="clearStep"></button><button type="button" id="clearAll"></button><span id="clearedSay" role="status"></span>');
   }
-  var one = el('clearStep'), all = el('clearAll'), n = C.steps.length; one.hidden = !!S.prac; all.hidden = !!S.prac;
+  var one = el('clearStep'), all = el('clearAll'), n = C.steps.length; one.hidden = !!S.prac; all.hidden = !!S.prac || n < 2;
   twice(one, 'Clear this step', 'Tap again to clear', function () { clearStep(st); }); twice(all, 'Clear all ' + n + ' steps', 'Tap again to clear all ' + n, clearAll);
 }
 // pages with resets: "n more", the resets, Back and Next step stand in the free space beside the picture. home() takes Back and Next out again before the stage is drawn anew
@@ -751,7 +751,7 @@ function shell(cfg) {
 }
 function init(cfg) {
   document.body.classList.toggle('drafts-off', !shown(cfg.lab)); document.body.classList.toggle('near', !!cfg.near); C = prep(cfg); shell(cfg); cfg.clears = true; cfg.look = cfg.look || { label: 'One thing I want to look at again', ph: '' };
-  if (cfg.steps.length < 2) cfg.steps.push({ name: 'Look back', back: true });
+  if (cfg.steps.length < 2 && cfg.lookback !== false) cfg.steps.push({ name: 'Look back', back: true });
   cfg.steps.forEach(function (st) {
     if (st.seq) st.ready = function () { return stepDone(st); };
     var own = st.custom;
