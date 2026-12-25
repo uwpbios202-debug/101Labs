@@ -7,19 +7,19 @@
 <script src="/101Labs/shared/bios101-sync.js" data-work="lab6.leaf.v1"></script>
 <link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
 <link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
-<link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=11">
+<link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=12">
 <link rel="stylesheet" href="/101Labs/shared/lab/process.css?v=10">
 <link rel="stylesheet" href="../lab6.css?v=2">
-<link rel="stylesheet" href="../eq6.css?v=14">
+<link rel="stylesheet" href="../eq6.css?v=15">
 </head>
 <body class="lb lb-pre">
 <main></main>
 <script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
 <script src="/101Labs/shared/lab/approved.js?v=10"></script>
-<script src="/101Labs/shared/lab/bench.js?v=18"></script>
+<script src="/101Labs/shared/lab/bench.js?v=19"></script>
 <script src="/101Labs/shared/lab/process.js?v=10"></script>
 <script src="../manual6.js?v=2"></script>
-<script src="../leafmap6.js?v=4"></script>
+<script src="../leafmap6.js?v=5"></script>
 <script>
 (function () {
 'use strict';
@@ -37,74 +37,136 @@ function leaf(co) {
 }
 var MODEL = leaf(), GAS = leaf(1);
 // place on the photo in percent. This list goes from the top of the leaf to the bottom: its order IS the number of each structure, the same on every step
-var AT = { cuticle: ['cuticle layer', 85, 5.5], upper: ['upper epidermis', 68.5, 11], palisade: ['palisade mesophyll', 89, 28], chloroplast: ['chloroplasts with chlorophyll', 65.8, 32], vein: ['vascular bundle (vein)', 20, 33.5], xylem: ['xylem cells', 7.5, 45], phloem: ['phloem cells', 8, 65], spongy: ['spongy mesophyll', 36, 66], air: ['air spaces', 71, 75], lower: ['lower epidermis', 36.7, 88], guard: ['guard cell', 60.2, 88.3], pore: ['stoma pore', 71.8, 97.5] };
+var AT = { cuticle: ['cuticle layer', 85, 5.5], upper: ['upper epidermis', 68.5, 11], guard: ['guard cell', 30.5, 11], pore: ['stoma pore', 40.8, 17.5], palisade: ['palisade mesophyll', 89, 28], chloroplast: ['chloroplasts with chlorophyll', 65.8, 32], vein: ['vascular bundle (vein)', 20, 33.5], xylem: ['xylem cells', 7.5, 45], phloem: ['phloem cells', 8, 65], spongy: ['spongy mesophyll', 36, 66], air: ['air spaces', 71, 75], lower: ['lower epidermis', 36.7, 88] };
+// the bottom of the leaf has these three as well: the same structure, the same number
+var TWIN = { cuticle: [90, 97.5], guard: [60.2, 88.3], pore: [71.8, 97.5] };
+var LAYERS = [['Top', ['cuticle', 'upper', 'guard', 'pore']], ['Middle', ['palisade', 'chloroplast', 'vein', 'xylem', 'phloem', 'spongy', 'air']], ['Bottom', ['cuticle', 'lower', 'guard', 'pore']]];
+// what a student may write for a name
+var WRITE = { cuticle: /cutic/, upper: /(upper|top).*epid|epid.*(upper|top)/, guard: /g[ua]+rd/, pore: /stom|pore/, palisade: /pal+[ia]s+[aei]d/, chloroplast: /chloro/, vein: /vein|vascular|bundle/, xylem: /x[yi]l/, phloem: /ph?lo/, spongy: /spong/, air: /air|space/, lower: /(lower|bottom).*epid|epid.*(lower|bottom)/ };
 var JOB = { cuticle: 'keeps water in', upper: 'lets light through to the cells below', palisade: 'absorbs most of the light', chloroplast: 'are the site of photosynthesis', vein: 'holds both transport tissues', xylem: 'brings water from the roots', phloem: 'takes sugar away', spongy: 'is loose, so there is room for air', air: 'let gases circulate inside the leaf', lower: 'covers the bottom of the leaf', guard: 'opens and closes the gap', pore: 'lets gases in and out' };
 var DOWN = Object.keys(AT), N = DOWN.length;
 function pins(keys, text) { return keys.map(function (k) { return { id: k, n: DOWN.indexOf(k) + 1, name: text(k), x: AT[k][1], y: AT[k][2] }; }); }
 function named(b) { return DOWN.filter(function (k) { return b.val('s_' + k).trim(); }).length; }
 // the first table again, beside the real names and jobs
 function firstTable(b) {
-  return '<div class="tbl"><table><tr><th>First I wrote</th><th>Structure</th><th>Function</th></tr>' + DOWN.map(function (k, i) { return '<tr><td>' + b.esc([b.val('s_' + k).trim(), b.val('f_' + k).trim()].filter(Boolean).join(': ')) + '</td><td><b>' + (i + 1) + '</b> ' + AT[k][0] + '</td><td>' + JOB[k] + '</td></tr>'; }).join('') + '</table></div>';
+  return '<div class="tbl"><table><tr><th>I wrote</th><th>Structure</th><th>Function</th></tr>' + DOWN.map(function (k, i) { return '<tr><td>' + b.esc([b.val('s_' + k).trim(), b.val('f_' + k).trim()].filter(Boolean).join(': ')) + '</td><td><b>' + (i + 1) + '</b> ' + AT[k][0] + '</td><td>' + JOB[k] + '</td></tr>'; }).join('') + '</table></div>';
 }
+function right(b, k) { return WRITE[k].test(b.val('s_' + k).toLowerCase()); }
 function big(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
-function sp(k, q, opts, hint, html) { return { id: k, n: DOWN.indexOf(k) + 1, name: big(AT[k][0]), x: AT[k][1], y: AT[k][2], html: html, ask: { id: 'b_' + k, q: q, opts: opts, a: 0, hint: hint } }; }
+function sp(id, q, opts, hint, html) { var k = id.replace('2', ''), at = id === k ? AT[k].slice(1) : TWIN[k]; return { id: id, n: DOWN.indexOf(k) + 1, name: big(AT[k][0]), x: at[0], y: at[1], html: html, ask: { id: 'b_' + id, q: q, opts: opts, a: 0, hint: hint } }; }
+var way = '', lit = null, marks = null;   // step 2. way: study or name. marks: the last check of the names, until the student writes again
 LabBench.init({ lab: 6, key: 'lab6.leaf.v1', clears: true, title: 'The Leaf', pages: '6-14 to 6-16', next: 'focal.html', measure: true, resets: true, steps: [
  { name: 'Meet the leaf', doneMsg: 'Now look closer at the cells inside.', seq: [
   { id: 'look0', type: 'model', show: true, sheet: false, lead: 'Look at a leaf', q: 'Take a moment. There is nothing to answer here.', make: LeafMap.two }] },
- { name: 'What do you know already?', doneMsg: 'Good. Now see how much you will add to it.', seq: [
-  { id: 'know1', type: 'table', lead: 'Name as many as you can', html: '<p class="ask">No pressure. Leave the rest empty. Nothing is marked.</p>', pic: MODEL, over: DOWN.map(function (k, i) { return '<button type="button" class="dot" style="left:' + AT[k][1] + '%;top:' + AT[k][2] + '%" data-row="' + k + '" aria-label="Go to row ' + (i + 1) + '"><span aria-hidden="true">' + (i + 1) + '</span></button>'; }).join(''),
+ { name: 'Structure and function', doneMsg: 'Good. Next: go through the leaf from top to bottom.', mount: study, seq: [
+  { id: 'know1', type: 'table', lead: 'Name as many as you can', html: '<p class="ask">No looking back. Leave a box empty if you do not know it yet.</p>', pic: MODEL, over: DOWN.map(function (k, i) { return '<button type="button" class="dot" style="left:' + AT[k][1] + '%;top:' + AT[k][2] + '%" data-row="' + k + '" aria-label="Go to row ' + (i + 1) + '"><span aria-hidden="true">' + (i + 1) + '</span></button>'; }).join(''),
     cols: ['No.', 'Structure', 'Function'], rows: DOWN.map(function (k, i) { return [String(i + 1), { id: 's_' + k }, { id: 'f_' + k }]; }), brief: function (b) { return 'you named ' + named(b); } }] },
- { name: 'Top to bottom', doneMsg: 'You went from the top to the bottom. Now go back up.', seq: [
-  { id: 'd1', type: 'explore', lead: 'Go down: 1 to 4', q: 'Start at the top and go down. Decide first, then read.', pic: MODEL, need: 'all', spots: [
+ { name: 'Top, middle, bottom', doneMsg: 'You went from the top to the bottom. Now go back up.', seq: [
+  { id: 't1', type: 'explore', lead: 'Top of the leaf', q: 'Start at the top. Decide first, then read.', pic: MODEL, need: 'all', spots: [
    sp('cuticle', 'It is a thin layer on the very outside. What is it for?', ['it keeps water in', 'it makes sugar', 'it lets gases in'], 'Land plants can dry out.', quote(M.dehydr)),
    sp('upper', 'These cells have no small green dots. What can pass through them to the cells below?', ['light', 'sugar', 'nothing'], 'What do the green cells below need from the sun?', '<p>The top layer of cells.</p>' + quote(M.sandwich)),
-   sp('palisade', 'Tall cells, packed side by side near the top. What are they good at?', ['catching light', 'letting gases flow', 'carrying water'], 'What comes from above?', '<p>Palisade mesophyll: the region of tall cells in the upper half of the leaf.</p>' + quote(M.parench)),
-   sp('chloroplast', 'Many small green bodies inside the cells. They are green because of chlorophyll. What does chlorophyll do?', ['it absorbs light', 'it carries water', 'it opens the pores'], 'Chlorophyll is a pigment.', quote(M.meso) + quote(M.site))] },
-  { id: 'd2', type: 'explore', lead: 'Go down: 5 to 7, the vein', q: 'Keep going down. Decide first, then read.', pic: MODEL, need: 'all', spots: [
-   sp('vein', 'A vein holds two kinds of tissue. Why two?', ['water comes in and sugar goes out', 'one is a spare', 'one is for light'], 'What does the leaf need? What does it make?', quote(M.water) + quote(M.sugar)),
-   sp('xylem', 'This tissue brings something up from the roots. What?', ['water', 'sugar', 'carbon dioxide'], 'What do roots absorb?', '<p>Xylem is in the upper half of the vein.</p>'),
-   sp('phloem', 'This tissue takes something away from the leaf. What?', ['sugar', 'light', 'oxygen'], 'What does the leaf make?', '<p>Phloem is in the lower half of the vein. It carries the sugar as sucrose.</p>')] },
-  { id: 'd3', type: 'explore', lead: 'Go down: 8 to 12', q: 'Go on to the bottom. Decide first, then read.', pic: MODEL, need: 'all', spots: [
-   sp('spongy', 'Irregular cells, packed loosely. What does this leave between them?', ['air spaces', 'sugar', 'more veins'], 'Think of a kitchen sponge.', '<p>Spongy mesophyll: the region of irregular cells under the palisade.</p><p>Light that passes the palisade scatters between these cells.</p>'),
-   sp('air', 'These are the dark gaps between the loose cells. What moves through them?', ['gases, such as ' + CO2, 'only water', 'sugar'], 'What comes in through a pore?', '<p>The gaps are joined to each other and to the pores.</p>' + quote(M.airspace)),
-   sp('lower', 'This is the same kind of layer, on the other side. What does it do?', ['it covers the bottom of the leaf', 'it carries water', 'it absorbs most of the light'], 'Which side of the leaf is it on?', '<p>The bottom layer of cells.</p>'),
    sp('guard', 'These cells come in pairs, side by side, with a gap between them. What do they do?', ['open and close the gap', 'carry sugar', 'hold up the leaf'], 'What could two cells do to the gap between them?', '<p>Find them twice on this model: at the top and at the bottom.</p>' + quote(M.guard)),
    sp('pore', 'This is the gap. What goes through it?', ['gases', 'light only', 'sugar'], 'What does a leaf take from the air?', '<p>The opening between two guard cells. One is a stoma, many are stomata.</p><p>This model has one at the top and one at the bottom.</p>' + quote(M.surface))] },
+  { id: 't2', type: 'explore', lead: 'Middle of the leaf', q: 'Go down, between the two layers. Decide first, then read.', pic: MODEL, need: 'all', spots: [
+   sp('palisade', 'Tall cells, packed side by side near the top. What are they good at?', ['catching light', 'letting gases flow', 'carrying water'], 'What comes from above?', '<p>Palisade mesophyll: the region of tall cells in the upper half of the leaf.</p>' + quote(M.parench)),
+   sp('chloroplast', 'Many small green bodies inside the cells. They are green because of chlorophyll. What does chlorophyll do?', ['it absorbs light', 'it carries water', 'it opens the pores'], 'Chlorophyll is a pigment.', quote(M.meso) + quote(M.site)),
+   sp('vein', 'A vein holds two kinds of tissue. Why two?', ['water comes in and sugar goes out', 'one is a spare', 'one is for light'], 'What does the leaf need? What does it make?', quote(M.water) + quote(M.sugar)),
+   sp('xylem', 'This tissue brings something up from the roots. What?', ['water', 'sugar', 'carbon dioxide'], 'What do roots absorb?', '<p>Xylem is in the upper half of the vein.</p>'),
+   sp('phloem', 'This tissue takes something away from the leaf. What?', ['sugar', 'light', 'oxygen'], 'What does the leaf make?', '<p>Phloem is in the lower half of the vein. It carries the sugar as sucrose.</p>'),
+   sp('spongy', 'Irregular cells, packed loosely. What does this leave between them?', ['air spaces', 'sugar', 'more veins'], 'Think of a kitchen sponge.', '<p>Spongy mesophyll: the region of irregular cells under the palisade.</p><p>Light that passes the palisade scatters between these cells.</p>'),
+   sp('air', 'These are the dark gaps between the loose cells. What moves through them?', ['gases, such as ' + CO2, 'only water', 'sugar'], 'What comes in through a pore?', '<p>The gaps are joined to each other and to the pores.</p>' + quote(M.airspace))] },
+  { id: 't3', type: 'explore', lead: 'Bottom of the leaf', q: 'You know three of these from the top. Decide first, then read.', pic: MODEL, need: 'all', spots: [
+   sp('cuticle2', 'The same thin layer is on the bottom too. What does it keep in the leaf?', ['water', 'light', 'heat'], 'You met it at the top.', quote(M.dehydr)),
+   sp('lower', 'This is the same kind of layer, on the other side. What does it do?', ['it covers the bottom of the leaf', 'it carries water', 'it absorbs most of the light'], 'Which side of the leaf is it on?', '<p>The bottom layer of cells.</p>'),
+   sp('guard2', 'You met such a pair at the top. What do these two cells do?', ['open and close the pore', 'carry sugar', 'absorb water'], 'What is between them?', quote(M.guard)),
+   sp('pore2', 'Which gas comes in here and is used in photosynthesis?', [CO2, 'oxygen', 'nitrogen'], 'Think of the left side of the equation.', '<p>From here ' + CO2 + ' goes into the air spaces.</p>' + quote(M.airspace))] },
   { id: 'fit1', type: 'text', lead: 'Shape and job', label: 'How does the shape of the palisade cells and of the spongy cells fit their jobs?', ph: 'Palisade cells are… so… Spongy cells are… so…', key: '<p>Palisade cells are tall and packed near the top, so they absorb much light.</p><p>Spongy cells are loose, so gases can move between them to the cells.</p>' }] },
  { name: 'Bottom to top', doneMsg: 'You know the way down and the way up. Next: all the names from memory.', seq: [
-  { id: 'up1', type: 'label', lead: 'Go up: ' + N + ' to 1', q: 'Start at the bottom. Say the name of each structure to yourself. Then tap its job.', what: 'What is the job of number #?', pickme: 'pick its job', pic: MODEL, spots: pins(DOWN.slice().reverse(), function (k) { return JOB[k]; }), hints: ['Begin with the opening at the bottom, then the cell beside it.', 'Look at the shape and the place. What could it be good for?'] },
-  { id: 'gas1', type: 'order', lead: 'The way of ' + CO2, q: 'A molecule of ' + CO2 + ' is under the leaf. Which way does it go?', pic: MODEL, list: ['through the stoma pore', 'into the air spaces', 'into a mesophyll cell', 'into a chloroplast with chlorophyll'], hints: ['It starts at number 12.', 'The chloroplasts with chlorophyll are inside the cells.'] },
+  { id: 'up1', type: 'label', lead: 'Go up: ' + N + ' to 1', q: 'Start at the bottom. Say the name of each structure to yourself. Then tap its job.', what: 'What is the job of number #?', pickme: 'pick its job', pic: MODEL, spots: pins(DOWN.slice().reverse(), function (k) { return JOB[k]; }), hints: ['Begin with the layer of cells at the bottom, then the gaps above it.', 'Look at the shape and the place. What could it be good for?'] },
+  { id: 'gas1', type: 'order', lead: 'The way of ' + CO2, q: 'A molecule of ' + CO2 + ' is under the leaf. Which way does it go?', pic: MODEL, list: ['through the stoma pore', 'into the air spaces', 'into a mesophyll cell', 'into a chloroplast with chlorophyll'], hints: ['It starts at number 4, at the bottom.', 'The chloroplasts with chlorophyll are inside the cells.'] },
   { id: 'gas2', type: 'html', lead: 'Now watch it', pic: GAS, text: '<p>' + CO2 + ' comes in through the pores. It circulates in the air spaces until it reaches a cell.</p><p>Compare: was your order the same?</p>' + quote(M.airspace) },
   { id: 'up2', type: 'text', lead: 'Down or up?', label: 'Which way was harder for you, down or up? At which number did you have to stop and think?', ph: 'Harder was… I stopped at number… because…' }] },
  { name: 'From memory', doneMsg: 'Knowing how well you know it is part of learning it.', seq: [
   { id: 'pre1', type: 'num', any: true, lead: 'Predict yourself', label: 'Next you name all ' + N + ' structures without help. How many will you get right the first time?', unit: 'of ' + N },
-  { id: 'lab2', type: 'label', lead: 'Name all ' + N, q: 'Go from the top to the bottom. Tap a number, then its name.', pic: MODEL, spots: pins(DOWN, function (k) { return AT[k][0]; }), hints: ['1 is at the top, 12 is at the bottom.', 'Xylem is in the upper half of the vein, phloem in the lower half.'] },
-  { id: 'cal1', type: 'text', lead: 'Prediction and result', html: function (b) { return '<p>At the start you named <b>' + named(b) + '</b> of ' + N + '. Your prediction was <b>' + b.esc(b.val('pre1') || '…') + '</b>.</p>' + firstTable(b); }, label: 'How many names did you get right on the first tap just now? Which structure will you study again, and how?', ph: 'I got… I mixed up… I will…' }] },
+  { id: 'lab2', type: 'label', lead: 'Name all ' + N, q: 'Go from the top to the bottom. Tap a number, then its name.', pic: MODEL, spots: pins(DOWN, function (k) { return AT[k][0]; }), hints: ['1 is at the top, 12 is at the bottom. Numbers 1, 3 and 4 are on both sides.', 'Xylem is in the upper half of the vein, phloem in the lower half.'] },
+  { id: 'cal1', type: 'text', lead: 'Prediction and result', html: function (b) { return '<p>In step 2 you named <b>' + named(b) + '</b> of ' + N + '. Your prediction was <b>' + b.esc(b.val('pre1') || '…') + '</b>.</p>' + firstTable(b); }, label: 'How many names did you get right on the first tap just now? Which structure will you study again, and how?', ph: 'I got… I mixed up… I will…' }] },
  { name: 'Why it is built so', doneMsg: 'Now you know the leaf. Next: the equation that happens inside it.', seq: [
   { id: 'top2', type: 'act', lead: 'Top or bottom?', html: function (b) { return b.pic({ src: '../images/leaf-cutaway-labeled.jpg', alt: 'Textbook drawing of a cut leaf with names. Two stomata are drawn on the bottom and one on the top', w: 1100, h: 728, max: 620, credit: 'Campbell Biology, Figure 35.18' }); }, text: '<p>In most leaves, more of the stomata are on the <b>bottom</b>. Some leaves have them on both sides, like our model.</p>', btn: 'Go on' },
   { id: 'why2', type: 'text', lead: 'Two sides, two jobs', label: 'Why is it useful that the top and the bottom are different?', ph: 'The top… The bottom…', key: '<p>The top gets the most light, so the palisade cells are there.</p><p>The bottom is shaded and cooler. With more stomata there, gases can pass and less water is lost.</p>' }] },
  { name: 'Look back', back: true }
  ], look: { label: 'Which structure do you still mix up?', ph: 'I mix up…' } });
+// ---- step 2, two ways on one page: study the names and jobs, then name them without help ----
+function esc2(t) { return LabBench.esc(t); }
+function study(stage, api, b) {
+  var pq = stage.querySelector('.now > .pq'), tbl = pq && pq.querySelector('.beside'), ask = stage.querySelector('.now .ask'); if (!tbl) return;
+  if (!way) way = named(b) ? 'name' : 'study';
+  var bar = document.createElement('div'), box = document.createElement('div'), chk = document.createElement('div'); bar.className = 'ways'; box.className = 'learn'; chk.className = 'chk';
+  bar.innerHTML = [['study', 'Study structure and function'], ['name', 'Name as many as you can']].map(function (w, i) { return '<button type="button" data-way="' + w[0] + '"><b class="n">' + (i + 1) + '</b> ' + w[1] + '</button>'; }).join('');
+  box.innerHTML = '<table><thead><tr><td></td><th scope="col">Structure</th><th scope="col">Function</th></tr></thead>' + LAYERS.map(function (l, g) {
+    return '<tbody>' + l[1].map(function (k, i) { return '<tr data-k="' + k + '" data-part="' + (TWIN[k] ? g ? 'low' : 'top' : '') + '">' + (i ? '' : '<th scope="rowgroup" rowspan="' + l[1].length + '"><span>' + l[0] + '</span></th>') + '<td><button type="button"><b class="n">' + (DOWN.indexOf(k) + 1) + '</b> ' + big(AT[k][0]) + '</button></td><td>' + big(JOB[k]) + '</td></tr>'; }).join('') + '</tbody>'; }).join('') +
+    '</table><div class="row"><button type="button" class="go" data-way="name">Now name as many as you can</button></div>';
+  pq.before(bar); bar.appendChild(ask); tbl.before(box); var more = document.createElement('button'); more.type = 'button'; more.className = 'more1'; more.textContent = 'Show the next one'; pq.firstElementChild.appendChild(more); tbl.appendChild(chk);
+  var go = tbl.querySelector('[data-table]'); go.className = ''; go.insertAdjacentHTML('beforebegin', '<button type="button" class="go" data-names>Check my names</button>');
+  function rows() { return [].slice.call(box.querySelectorAll('tr[data-k]')); }
+  function show(tr) {
+    rows().forEach(function (x) { x.classList.toggle('on', x === tr); x.querySelector('button').setAttribute('aria-pressed', x === tr); });
+    var k = tr && tr.getAttribute('data-k'), part = tr && tr.getAttribute('data-part'); lit = tr ? rows().indexOf(tr) : null;
+    stage.querySelectorAll('.dot[data-row]').forEach(function (d) { d.classList.toggle('on', d.getAttribute('data-row') === k && d.classList.contains('twin') === (part === 'low')); });
+    LeafMap.pick(pq.querySelector('.lf'), k ? [k] : [], { part: part, fly: true });
+  }
+  function mode(w) {
+    way = w; var st = w === 'study'; pq.classList.toggle('studying', st); box.hidden = !st; tbl.hidden = st; more.hidden = !st;
+    bar.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x.getAttribute('data-way') === w); });
+    ask.textContent = st ? 'Tap a row or a number. The leaf shows you where it is.' : 'No looking back. Leave a box empty if you do not know it yet.'; show(null);
+  }
+  function check() {
+    var miss = [], n = 0, empty = 0, h; marks = {};
+    DOWN.forEach(function (k) { var t = b.val('s_' + k).trim(); if (!t) empty++; else if (right(b, k)) { n++; marks[k] = 1; } else { marks[k] = -1; } if (marks[k] !== 1) miss.push(k); });
+    paint();
+    h = '<p class="msg' + (n === N ? ' ok' : '') + '" role="status"><b>' + n + ' of ' + N + ' names are right.</b> ' + (n === N ? 'You know the whole leaf.' : [n + empty < N ? N - n - empty + ' to look at again' : '', empty ? empty + ' still empty' : ''].filter(Boolean).join(', ') + '.') + '</p>';
+    chk.innerHTML = h + (miss.length ? '<div class="row"><button type="button" data-miss="' + miss[0] + '">Study number ' + (DOWN.indexOf(miss[0]) + 1) + ' next</button></div>' : '');
+    chk.scrollIntoView({ block: 'nearest' });
+  }
+  function paint() {   // the marks beside the names; a right name opens the function to compare with
+    DOWN.forEach(function (k) {
+      var i = tbl.querySelector('[data-v="s_' + k + '"]'), f = tbl.querySelector('[data-v="f_' + k + '"]'), m = marks && marks[k], c = f.parentNode.querySelector('.cmpf'); if (c) c.remove();
+      i.classList.toggle('yes', m === 1); i.classList.toggle('again', m === -1); i.title = m === 1 ? 'Right' : m === -1 ? 'Look again' : '';
+      var a = i.parentNode.querySelector('.mk'); if (a) a.remove(); if (m) i.insertAdjacentHTML('afterend', '<span class="mk">' + (m === 1 ? '✓ right' : 'look again') + '</span>');
+      if (m === 1 && f.value.trim()) f.insertAdjacentHTML('afterend', '<span class="cmpf">Compare: ' + esc2(JOB[k]) + '</span>');
+    });
+  }
+  stage.querySelectorAll('.now [data-way]').forEach(function (x) { x.onclick = function () { mode(x.getAttribute('data-way')); if (box.contains(x)) { bar.scrollIntoView({ block: 'nearest' }); tbl.querySelector('.cellin').focus({ preventScroll: true }); } }; });
+  rows().forEach(function (tr) { tr.onclick = function () { show(tr); }; });
+  more.onclick = function () { var l = rows(); show(l[lit === null ? 0 : (lit + 1) % l.length]); };
+  tbl.querySelector('[data-names]').onclick = check;
+  chk.onclick = function (e) { var m = e.target.closest('[data-miss]'), k = m && m.getAttribute('data-miss'); if (!m) return; mode('study'); show(rows().filter(function (x) { return x.getAttribute('data-k') === k; })[0]); bar.scrollIntoView({ block: 'nearest' }); };
+  tbl.addEventListener('input', function (e) { var k = (/^[sf]_(.+)$/.exec(e.target.getAttribute('data-v') || '') || [])[1]; if (!k || !marks || !marks[k]) return; delete marks[k]; paint(); chk.innerHTML = ''; });
+  if (!named(b)) marks = null; pq.__show = function (k, low) { show(rows().filter(function (x) { return x.getAttribute('data-k') === k && (!TWIN[k] || (x.getAttribute('data-part') === 'low') === low); })[0]); };
+  setTimeout(function () { if (pq.isConnected) { mode(way); if (marks) paint(); } });   // after light() below has put the second numbers on the photo
+}
 // the picked structure is shown off. On the learning steps the camera flies to it; on a memory step the whole leaf stays in view
-var last = '', TWIN = { guard: [30.5, 11], pore: [42, 3.5] };   // the model has guard cells and a pore at the top too: the same number stands there
+var last = '';
 function light() {
   document.querySelectorAll('#stage .pw').forEach(function (w) {
     Object.keys(TWIN).forEach(function (k) {
-      var a = w.querySelector('.dot[data-see="' + k + '"], .dot[data-left="' + k + '"], .dot[data-row="' + k + '"]'), t; if (!a) return;
-      t = a.cloneNode(true); t.classList.add('twin'); t.style.left = TWIN[k][0] + '%'; t.style.top = TWIN[k][1] + '%'; t.tabIndex = -1; t.setAttribute('aria-hidden', 'true'); t.onclick = function () { a.click(); }; a.after(t);
+      var a = w.querySelector('.dot[data-left="' + k + '"], .dot[data-row="' + k + '"]'), t; if (!a || w.querySelector('.twin[data-of="' + k + '"]')) return;
+      t = a.cloneNode(true); t.classList.add('twin'); t.setAttribute('data-of', k); t.style.left = TWIN[k][0] + '%'; t.style.top = TWIN[k][1] + '%'; t.tabIndex = -1; t.setAttribute('aria-hidden', 'true'); if (a.hasAttribute('data-left')) t.onclick = function () { a.click(); }; a.after(t);
     });
-    var svg = w.querySelector('.lf'), d = w.querySelector('.dot.on'), see = d && d.getAttribute('data-see'), k = d && (see || d.getAttribute('data-left')); if (!svg) return;
-    var now = __mastery.S().step + ':' + k; LeafMap.pick(svg, k ? [k] : [], { fly: !!see, calm: now === last }); last = now;
+    var svg = w.querySelector('.lf'), d = w.querySelector('.dot.on'), see = d && d.getAttribute('data-see'), k = d && (see || d.getAttribute('data-left')); if (!svg || d && d.hasAttribute('data-row')) return;
+    var now = __mastery.S().step + ':' + k, b = k && k.replace('2', ''); LeafMap.pick(svg, k ? [b] : [], { fly: !!see, calm: now === last, part: see && TWIN[b] ? b === k ? 'top' : 'low' : '' }); last = now;
   });
 }
 var stage = document.getElementById('stage');   // not there when My Sheet reads this page
 if (stage) { stage.addEventListener('click', function (e) { if (e.target.closest('[data-see]')) last = ''; }, true);   // tap it again: see it again
-  // the first table: a number on the picture opens its row, and the row lights its structure
+  // naming: a number on the picture opens its row, and the row lights its structure
   function row(k) {
     var svg = stage.querySelector('.now .lf'), on = stage.querySelector('.dot.on[data-row]'); if (!svg || on && on.getAttribute('data-row') === k) return;
     stage.querySelectorAll('.dot[data-row]').forEach(function (d) { d.classList.toggle('on', d.getAttribute('data-row') === k); }); LeafMap.pick(svg, [k], {});
   }
-  stage.addEventListener('click', function (e) { var d = e.target.closest('.dot[data-row]'), k = d && d.getAttribute('data-row'); if (!k) return; row(k); stage.querySelector('[data-v="s_' + k + '"]').focus(); });
+  stage.addEventListener('click', function (e) {
+    var d = e.target.closest('.dot[data-row]'), k = d && d.getAttribute('data-row'), pq = d && d.closest('.pq'); if (!k) return;
+    if (pq.classList.contains('studying')) pq.__show(k, d.classList.contains('twin')); else { row(k); stage.querySelector('[data-v="s_' + k + '"]').focus(); }
+  });
   stage.addEventListener('focusin', function (e) {
     var m = /^[sf]_(.+)$/.exec(e.target.getAttribute('data-v') || ''); if (m && stage.querySelector('.dot[data-row]')) row(m[1]);
   });

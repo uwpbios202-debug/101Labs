@@ -392,9 +392,9 @@ function wipeRest(t, st) {
 function stamp(list) { S.rs = o(S.rs); list.forEach(function (st) { S.rs['step ' + st.name] = Date.now(); (st.seq || []).forEach(function (it) { S.rs[it.id] = Date.now(); }); }); }
 var undo = null;   // only in memory: the next student on this computer must not find it
 function cleared(list, say) {
-  undo.list = list; undo.at = S.step; var b = el('clearedBar'); b.hidden = false; b.innerHTML = '<span>' + say + '</span> <button type="button" id="undoClear">Undo</button>';
+  undo.list = list; var b = el('undoClear'); b.hidden = false; el('clearedSay').textContent = say + ' Undo brings it back.';
   el('undoClear').onclick = function () {
-    var x = JSON.parse(undo.snap), l = undo.list, rs = o(S.rs); undo = null; b.hidden = true; forget();
+    var x = JSON.parse(undo.snap), l = undo.list, rs = o(S.rs); undo = null; b.hidden = true; el('clearedSay').textContent = 'Your work is back.'; forget();
     Object.keys(x).forEach(function (k) { if (MAPS.indexOf(k) < 0) { S[k] = x[k]; return; } S[k] = o(S[k]); Object.keys(o(x[k])).forEach(function (n) { S[k][n] = x[k][n]; }); });   // work done after the clearing stays
     S.rs = Object.assign(o(x.rs), rs); stamp(l); wantFocus = true; A.save(); A.render(); window.scrollTo(0, 0);
   };
@@ -410,7 +410,7 @@ function clearAll() {
 // another tab cleared all: this tab empties itself and takes what is saved now. It never removes the saved work: this message can come late, after Undo in the other tab
 function emptied() {
   forget(); MAPS.forEach(function (m) { S[m] = {}; }); C.steps.forEach(function (st) { if (st.clear) st.clear(S); });
-  S.rs = {}; S.step = S.sub = 0; S.at = ''; S.retry = S.prac = null; undo = null; if (el('clearedBar')) el('clearedBar').hidden = true; A.render(); join();
+  S.rs = {}; S.step = S.sub = 0; S.at = ''; S.retry = S.prac = null; undo = null; if (el('undoClear')) el('undoClear').hidden = true; A.render(); join();
 }
 function twice(b, name, sure, fn) {
   clearTimeout(b.wait); b.wait = 0; b.textContent = name;
@@ -418,12 +418,10 @@ function twice(b, name, sure, fn) {
 }
 function clearRow(st) {
   if (!el('clearStep')) {
-    el('stepsMenu').insertAdjacentHTML('beforebegin', '<button type="button" id="clearStep"></button><button type="button" id="clearAll"></button>');
-    document.querySelector('.prog').insertAdjacentHTML('afterend', '<div id="clearedBar" role="status" hidden></div>');
+    el('stepsMenu').insertAdjacentHTML('beforebegin', '<button type="button" id="undoClear" title="Bring the cleared work back" hidden>↶ Undo</button><button type="button" id="clearStep"></button><button type="button" id="clearAll"></button><span id="clearedSay" role="status"></span>');
   }
   var one = el('clearStep'), all = el('clearAll'), n = C.steps.length; one.hidden = !!(S.prac || st.back); all.hidden = !!S.prac;
   twice(one, 'Clear this step', 'Tap again to clear', function () { clearStep(st); }); twice(all, 'Clear all ' + n + ' steps', 'Tap again to clear all ' + n, clearAll);
-  if (undo && undo.list && S.step !== undo.at) { undo.at = S.step; el('clearedBar').querySelector('span').textContent = 'You cleared your work. Undo brings the old work back.'; }
 }
 // pages with resets: "n more", the resets, Back and Next step stand in the free space beside the picture. home() takes Back and Next out again before the stage is drawn anew
 function beside(stage) {

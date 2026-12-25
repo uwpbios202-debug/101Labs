@@ -200,7 +200,7 @@ function roads(box, saved, b) {
     var u = small ? 38 : 24, h = wide(name()) / 2 + 4; box.querySelector('.tok').setAttribute('transform', 'translate(' + Math.max(h, Math.min(643 - h, p[0])) + ' ' + Math.max(u, Math.min(437 - u, p[1])) + ')');
   }
   function show() {   // the stop we are at
-    var on = ROAD[at].s[i][3].split(' ').filter(Boolean), svg = box.querySelector('.lf'); if (svg.getAttribute('data-hl') !== on.join(' ')) LeafMap.pick(svg, on);
+    var on = ROAD[at].s[i][3].split(' ').filter(Boolean), svg = box.querySelector('.lf'); if (svg.getAttribute('data-hl') !== on.join(' ')) LeafMap.pick(svg, on, { part: on.indexOf('cuticle') > -1 ? 'top' : '' });
     var fan = svg.querySelector('.fan'), rays = ROAD[at].s[i][4] || []; if (fan.childNodes.length !== rays.length) fan.innerHTML = rays.map(function (x, j) { return '<g><path pathLength="1" d="' + x + '"/>' + (still ? '' : [0, 1, 2].map(function (n) { return '<circle r="6"><animateMotion dur="4.5s" begin="' + (-n * 1.5 - j * .5) + 's" repeatCount="indefinite" path="' + x + '"/></circle>'; }).join('')) + '</g>'; }).join('');
     [].forEach.call(box.querySelectorAll('[data-stop]'), function (x, j) { if (j === i) x.setAttribute('aria-current', 'step'); else x.removeAttribute('aria-current'); });
     label();
