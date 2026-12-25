@@ -59,7 +59,7 @@ function init(c) {
       }).filter(function (t) { return t.qs.length; });
       if (!topics.length) { app.innerHTML = '<h1>Study Lab ' + c.lab + '</h1><p class="lead">These questions open soon. Until then, go through <a href="sheet.html">My Sheet</a>: cover your answers and say them first.</p>'; window.__labStudy = 0; return; }
       window.__labStudy = topics.reduce(function (a, t) { return a + t.qs.length; }, 0);
-      Recall({ key: c.key, title: c.title || 'Study Lab ' + c.lab, by: 'topic', ready: true, topics: topics, note: c.note || '<p>What you know is skipped. What you miss comes back.</p><p>Your written answers are on <a href="sheet.html">My Sheet</a>: cover them and say them first.</p>',
+      Recall({ key: c.key, title: c.title || 'Study Lab ' + c.lab + ' for the Exam', by: 'topic', ready: true, topics: topics, note: c.note || '<p><b>Lab Exam 2</b> covers Labs 6 to 10. It is on the last day of lab. What you know is skipped. What you miss comes back.</p><p>Your written answers are on <a href="sheet.html">My Sheet</a>: cover them and say them first.</p>',
         start: c.start || function (any, due) { return any ? 'Keep going: ' + due + ' to do' : 'Study Lab ' + c.lab + ' now'; } });
     });
   }).catch(function (e) { if (window.console) console.error('Study: ' + e.message); app.innerHTML = '<p class="lead">The questions did not load. Reload the page.</p>'; window.__labStudyError = e.message; });

@@ -31,9 +31,10 @@ var act = {
     if (!p.mate) return 'First put the two homologous chromosomes side by side.';
     var t = p.s[1][2]; p.s[1][2] = m.s[0][2]; m.s[0][2] = t; s.crossed[pair] = !s.crossed[pair]; return '';
   },
-  split: function (s, id) {
+  split: function (s, id, b, mei) {
     var l = s.units.filter(function (u) { return u.s.length > 1 && (id ? u.id === id : u.z === 'P'); });
     if (!s.copied) return 'There are no sister chromatids yet. The DNA is not copied.';
+    if (!l.length && mei && s.cells === 1 && s.units.some(function (u) { return u.s.length > 1 && (u.z === 'U' || u.z === 'L'); })) return 'Not in meiosis I. Here the homologous chromosomes separate; the sisters stay together until anaphase II.';
     if (!l.length) return s.units.some(function (u) { return u.s.length > 1; }) ? 'The sister chromatids separate at the metaphase plate. Line the chromosomes up first.' : 'The sister chromatids are already apart.';
     l.forEach(function (u) { var i = s.units.indexOf(u), a = copy(u), b = copy(u); a.id = u.id + 'a'; b.id = u.id + 'b'; a.s = [u.s[0]]; b.s = [u.s[1]]; a.z = 'U'; b.z = 'L'; a.mate = b.mate = false; s.units.splice(i, 1, a, b); }); return '';
   },
@@ -203,7 +204,7 @@ function LabBeads(el, o) {
   el.className = (el.className + ' beads').trim(); el.innerHTML = '<div class="bg"><div class="bv"></div><div class="bc"><div class="bz"></div><p class="bs" role="status"></p><div class="bt"></div><p class="bk"><span><i class="p"></i>paternal (yellow, square)</span><span><i class="m"></i>maternal (blue, round)</span><span><i class="c"></i>centrioles</span></p><div class="bl"></div></div></div>';
   var V = el.querySelector('.bv'), Z = el.querySelector('.bz'), T = el.querySelector('.bt'), M = el.querySelector('.bs'), Lt = el.querySelector('.bl');
   function u(id) { return s.units.filter(function (x) { return x.id === id; })[0]; }
-  function run(k, a, b) { var was = copy(s), why = act[k](s, a, b); if (why) { s = was; say = why; } else { past.push(was); if (past.length > 60) past.shift(); say = ''; if (sel && !u(sel)) sel = ''; if (o.onChange) o.onChange(copy(s)); } render(); return !why; }
+  function run(k, a, b) { var was = copy(s), why = act[k](s, a, b, mei); if (why) { s = was; say = why; } else { past.push(was); if (past.length > 60) past.shift(); say = ''; if (sel && !u(sel)) sel = ''; if (o.onChange) o.onChange(copy(s)); } render(); return !why; }
   function btn(k, t, a, off) { return '<button type="button" data-t="' + k + '"' + (a === undefined ? '' : ' data-a="' + a + '"') + (off ? ' disabled' : '') + '>' + t + '</button>'; }
   function render() {
     var f = document.activeElement, had = f && el.contains(f) ? (f.getAttribute('data-u') ? '[data-u="' + f.getAttribute('data-u') + '"]' : f.getAttribute('data-t') ? '[data-t="' + f.getAttribute('data-t') + '"]' + (f.getAttribute('data-a') ? '[data-a="' + f.getAttribute('data-a') + '"]' : '') : '') : '';

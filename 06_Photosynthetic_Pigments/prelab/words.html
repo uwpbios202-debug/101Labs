@@ -3,11 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Words</title>
+<title>Words to Know</title>
 <script src="/101Labs/shared/bios101-sync.js" data-work="lab6.words.v1"></script>
 <link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
 <link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
 <link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=2">
+<link rel="stylesheet" href="/101Labs/shared/lab/words.css?v=1">
 <link rel="stylesheet" href="../lab6.css?v=1">
 </head>
 <body class="lb lb-pre">
@@ -15,6 +16,7 @@
 <script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
 <script src="/101Labs/shared/lab/approved.js?v=1"></script>
 <script src="/101Labs/shared/lab/bench.js?v=2"></script>
+<script src="/101Labs/shared/lab/words.js?v=1"></script>
 <script src="../manual6.js?v=1"></script>
 <script>
 (function () {
@@ -24,7 +26,51 @@ var HEAR = '<p>Hear each word: <a href="../LeafLingo.html">LeafLingo</a>.</p>';
 function parts(id, pairs) { return { id: id, type: 'match', lead: 'Word parts', q: 'What does each word part mean?', pairs: pairs, hints: ['Think of a word you know that has this part in it.'], html: HEAR }; }
 function means(id, pairs, extra, hints) { return { id: id, type: 'match', lead: 'The words', q: 'What does each word mean?', pairs: pairs, extra: extra, hints: hints }; }
 function say(id, w, k) { return { id: id, type: 'text', lead: 'Use two of them', label: 'Say one sentence out loud with two of these words. Then write it.', ph: w, key: k.map(quote).join('') }; }
-LabBench.init({ lab: 6, key: 'lab6.words.v1', next: 'focal.html', title: 'Words', pages: '6-1 to 6-15',
+LabWords.init({ lab: 6, key: 'lab6.words.v1', next: 'focal.html', lingo: ['LeafLingo', 'LeafLingo.html'],
+ // the words of LeafLingo, and carotenoids. The meanings are the manual's words, made short
+ words: [
+  { w: 'Pigment',
+    mean: 'a substance that absorbs light', wrong: ['a substance that makes light', 'a liquid that moves up the paper'], tip: 'What does it do with light?', more: 'Lab manual, page 6‑1.', mix: ['Chlorophyll', 'Anthocyanin', 'Origin'] },
+  { w: 'Chlorophyll', parts: [['chloro-', 'green', 'yellow', 'color', 'Chlorine gas is yellow-green. Its name comes from this part.'], ['-phyll', 'leaf', 'light', 'middle', 'Meso-phyll has this part too: the middle of a leaf.']],
+    mean: 'the pigment in the chloroplasts that produces green colors in plants', wrong: ['the pigment in the vacuoles that produces dark reds', 'the organelle that is the site of photosynthesis'], more: 'Lab manual, page 6‑1.', mix: ['Chloroplast', 'Xanthophyll', 'Carotene'] },
+  { w: 'Carotenoids',
+    mean: 'pigments that produce yellow, orange, and bright red colors', wrong: ['pigments that produce green colors', 'water-soluble pigments in cell vacuoles'], tip: 'Think of a carrot.', more: 'Lab manual, page 6‑1.', mix: ['Chlorophyll', 'Anthocyanin', 'Chromoplast'] },
+  { w: 'Carotene',
+    mean: 'the orange or dark yellow pigment', wrong: ['the bluish-green pigment', 'the light yellow pigment'], tip: 'Think of a carrot.', more: 'Lab manual, page 6‑4.', mix: ['Xanthophyll', 'Chlorophyll', 'Pheophytin'] },
+  { w: 'Xanthophyll', parts: [['xantho-', 'yellow', 'green', 'red', 'Look at the color of this pigment on the strip: it is light.'], ['-phyll', 'leaf', 'root', 'paper', 'Chloro-phyll has this part too.']],
+    mean: 'the light yellow pigment', wrong: ['the orange or dark yellow pigment', 'the yellow-green pigment'], more: 'Lab manual, page 6‑4.', mix: ['Carotene', 'Chlorophyll', 'Mesophyll'] },
+  { w: 'Anthocyanin', parts: [['antho-', 'flower', 'leaf', 'light', 'Many flowers get their color from it.'], ['cyan-', 'blue', 'green', 'yellow', 'Cyan is one of the ink colors in a printer.']],
+    mean: 'a water-soluble pigment in cell vacuoles: blues, violets, purples, pinks, and dark reds', wrong: ['a pigment in the chloroplasts that produces green colors', 'a plastid without chlorophyll'], more: 'Lab manual, page 6‑1.', mix: ['Carotenoids', 'Pheophytin', 'Chlorophyll'] },
+  { w: 'Pheophytin',
+    mean: 'an electron acceptor in the light reaction of photosynthesis: the grey band', wrong: ['the leading edge of the solvent', 'the pigment that produces green colors'], tip: 'It is the grey band below the carotene band.', more: 'Lab manual, page 6‑4.', mix: ['Xanthophyll', 'Carotene', 'Anthocyanin'] },
+  { w: 'Chromoplast', parts: [['chromo-', 'color', 'time', 'green', 'Chromatography, “color writing”, starts almost the same way.'], ['-plast', 'formed body', 'leaf', 'feeder', 'A chloro-plast is a small body in the cell too.']],
+    mean: 'a plastid without chlorophyll', wrong: ['a plastid full of chlorophyll', 'a pigment in cell vacuoles'], more: 'Lab manual, page 6‑1.', mix: ['Chloroplast', 'Chromatography', 'Carotenoids'] },
+  { w: 'Chromatography', parts: [['chromato-', 'color', 'light', 'leaf', 'You will see colored bands.'], ['-graphy', 'writing', 'measuring', 'putting together', 'Your autograph is your own writing.']],
+    mean: 'the process that produces colored zones: “color writing”', wrong: ['measuring how much light goes through a solution', 'making glucose with light'], more: 'Lab manual, page 6‑1.', mix: ['Spectrophotometer', 'Photosynthesis', 'Chromoplast'] },
+  { w: 'Origin',
+    mean: 'the line where the extract is placed', wrong: ['the leading edge of the solvent', 'the top of the paper strip'], tip: 'It is where the pigments start.', more: 'Lab manual, page 6‑3.', mix: ['Solvent front', 'Pigment', 'Absorption spectrum'] },
+  { w: 'Solvent front',
+    mean: 'the leading edge of the solvent', wrong: ['the line where the extract is placed', 'the band closest to the origin'], tip: 'It is in front.', more: 'Lab manual, page 6‑3.', mix: ['Origin', 'Pigment', 'Chromatography'] },
+  { w: 'Absorption spectrum',
+    mean: 'the absorption pattern for a particular pigment, at different wavelengths of light', wrong: ['the instrument that measures the light', 'the line where the extract is placed'], tip: 'It is what your graph shows.', more: 'Lab manual, page 6‑6.', mix: ['Spectrophotometer', 'Chromatography', 'Photosynthesis'] },
+  { w: 'Spectrophotometer', parts: [['photo-', 'light', 'color', 'leaf', 'Photo-synthesis starts with it too.'], ['-meter', 'measure', 'writing', 'self', 'A thermometer does this with heat.']],
+    mean: 'the instrument that measures the light absorbed and transmitted by a pigment solution', wrong: ['the pattern of absorption for a pigment', 'the chamber where the paper strip stands'], more: 'Lab manual, page 6‑6.', mix: ['Absorption spectrum', 'Chromatography', 'Photosynthesis'] },
+  { w: 'Photosynthesis', parts: [['photo-', 'light', 'water', 'measure', 'A photo is made with it.'], ['synthesis', 'putting together', 'taking apart', 'feeding', 'A synthesizer puts sounds together.']],
+    mean: 'the reactions that capture the energy of sunlight and transform it into chemical energy (glucose)', wrong: ['the reactions that use glucose as fuel', 'the separation of pigments on paper'], more: 'Lab manual, page 6‑14.', mix: ['Spectrophotometer', 'Autotroph', 'Chloroplast'] },
+  { w: 'Autotroph', parts: [['auto-', 'self', 'other', 'light', 'An autograph is written by the person’s own hand.'], ['-troph', 'feeder', 'leaf', 'body', 'It is about food.']],
+    mean: 'an organism that has the ability for photosynthesis', wrong: ['an organism that cannot manufacture its own energy source', 'a cell with numerous chloroplasts'], more: 'Lab manual, page 6‑14.', mix: ['Heterotroph', 'Photosynthesis', 'Chloroplast'] },
+  { w: 'Heterotroph', parts: [['hetero-', 'other', 'self', 'green', 'It is the opposite of auto-.'], ['-troph', 'feeder', 'pore', 'color', 'Auto-troph has this part too.']],
+    mean: 'an organism that cannot manufacture its own energy source', wrong: ['an organism that has the ability for photosynthesis', 'an organelle without chlorophyll'], more: 'Lab manual, page 6‑14.', mix: ['Autotroph', 'Photosynthesis', 'Chromoplast'] },
+  { w: 'Mesophyll', parts: [['meso-', 'middle', 'outside', 'green', 'It lies between the upper and the lower epidermis.'], ['-phyll', 'leaf', 'cell', 'light', 'Chloro-phyll has this part too.']],
+    mean: 'the middle layer of the leaf, with numerous small chloroplasts', wrong: ['the outer layer of the leaf, with pores', 'the veins that bring water to the leaf'], more: 'Lab manual, page 6‑1.', mix: ['Stomata', 'Vascular bundle', 'Chlorophyll'] },
+  { w: 'Chloroplast', parts: [['chloro-', 'green', 'color', 'middle', 'It is the color of a leaf.'], ['-plast', 'formed body', 'writing', 'leaf', 'A chromo-plast is a small body in the cell too.']],
+    mean: 'the organelle that is the site of photosynthesis', wrong: ['the pigment that produces green colors', 'a plastid without chlorophyll'], more: 'Lab manual, page 6‑15.', mix: ['Chlorophyll', 'Chromoplast', 'Mesophyll'] },
+  { w: 'Stomata', parts: [['stoma', 'mouth', 'leaf', 'eye', 'It can open and close.']],
+    mean: 'microscopic pores in the epidermis layer. One is a stoma', wrong: ['the cells around each pore', 'the veins of the leaf'], more: 'Lab manual, page 6‑14.', mix: ['Guard cells', 'Mesophyll', 'Vascular bundle'] },
+  { w: 'Guard cells',
+    mean: 'the two large, specialized epidermal cells that surround each stoma pore', wrong: ['the pores in the epidermis layer', 'the cells of the middle layer of the leaf'], tip: 'A guard stands beside the door.', more: 'Lab manual, page 6‑14.', mix: ['Stomata', 'Mesophyll', 'Vascular bundle'] },
+  { w: 'Vascular bundle', parts: [['vascul-', 'small vessel', 'green', 'mouth', 'Blood vessels belong to your cardiovascular system.']],
+    mean: 'a vein of the leaf. It delivers water and exports sugar', wrong: ['a pore in the epidermis layer', 'the middle layer of the leaf'], more: 'Lab manual, page 6‑16.', mix: ['Stomata', 'Guard cells', 'Mesophyll'] } ],
  look: { label: 'Which word do I still mix up?', ph: 'I mix up…' }, steps: [
  { name: 'Pigments', seq: [
   parts('w1', [['chloro-', 'green'], ['-phyll', 'leaf'], ['xantho-', 'yellow'], ['chromo-', 'color'], ['-plast', 'formed body']]),

@@ -215,4 +215,64 @@ LabStudy.init({ lab: 6, key: 'lab6.study.v1', topics: [ ['Pigments', 'prelab/wor
 - **Steps without a fixed order.** `order` items: `list: ['light', ['oxygen', 'sugar'], 'plant grows']` = the two in the inner list may stand in either order. Focal and rebuild: `either: true` on a stop = it may change places with the stop just before it (on both pages the same). Saved answers stay valid as long as the steps themselves keep their order in the list. Only neighbors can share a place.
 - **"Not yet" goes away** as soon as the student changes something in that item. In your own model or step call `b.changed()` after every change (a tap, a drag, a reading put in): it clears the message and saves. Inside a `model` item `b.save()` and typing in an input do it too, so a model that saves after every change needs nothing. A message that your own model or step draws itself is yours to clear.
 - The last step says for every question where it stands ("Water, Stop 2: Root. Where do I go next?") and lists steps that are not finished.
-- hub.css: words 16px or more and targets 44px high; Lab 5 keeps its own sizes (labs610/t-hub-size.mjs).
+- Questions about the student's own data (a `model`, a `num` or a table cell with `check(v, b)`): read other answers only through the `b` you are given (`b.val`, `b.num`, `b.S().v`). Then the kit knows what the item uses: when that changes, the item is made new, and an answer that no longer fits is asked again.
+
+## 9. Words to Know: `words.js`, `words.css` (prelab/words.html)
+The same page as `05_Lipids/prelab/words.html`: all words as cards (Pronounce, Practice, Explain it, How to study, Slow, Print, the Lingo), then "From memory", then "In my words" if you want it, then your own steps. **Keep your page, its key and all item ids: only move your old steps into `steps`.** The work saved in them stays. Full page (Lab 5's words in this form: `shared/lab/demo/words.html`):
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Words to Know</title>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab6.words.v1"></script>
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
+<link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=2">
+<link rel="stylesheet" href="/101Labs/shared/lab/words.css?v=1">
+</head>
+<body class="lb lb-pre">
+<main></main>
+<script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
+<script src="/101Labs/shared/lab/approved.js?v=1"></script>
+<script src="/101Labs/shared/lab/bench.js?v=2"></script>
+<script src="/101Labs/shared/lab/words.js?v=1"></script>
+<script src="../manual6.js?v=1"></script>
+<script>
+LabWords.init({ lab: 6, key: 'lab6.words.v1', next: 'focal.html', lingo: ['LeafLingo', 'LeafLingo.html'],
+ words: [
+  { w: 'Chlorophyll', parts: [['chloro-', 'green', 'yellow', 'leaf', 'Chlorine gas has this color.'], ['-phyll', 'leaf', 'light', 'water', 'A mesophyll cell is in the middle of it.']],
+    mean: 'the pigment that makes leaves green', wrong: ['the pigment that makes leaves orange', 'the opening where gases go in and out'], mix: ['Carotenoid', 'Pigment', 'Stoma'] },
+  { w: 'Carotenoid', mean: 'a yellow, orange or bright red pigment', wrong: ['a green pigment', 'a blue pigment in the vacuole'], tip: 'Think of a carrot.' },
+  { w: 'Pigment', mean: 'a substance that absorbs some light and reflects other light', wrong: ['a substance that makes light', 'a gas from the air'], tip: 'Paint has it too.', more: 'We see the light that it reflects.' },
+  { w: 'Stoma', mean: 'an opening in the leaf surface, where gases go in and out', wrong: ['a layer that covers the leaf', 'a tube that carries water'], tip: 'It means “mouth” in Greek.' } ],
+ mine: { text: 'The manual asks for these terms (p. 6-9). Write first. Then open the check under the box.', terms: [['m_pig', 'Pigment'], ['m_sto', 'Stoma', 'Stoma (stomata)']] },
+ look: { label: 'Which word do I still mix up?', ph: 'I mix up…' },
+ steps: [ { name: 'Pigments', seq: [ /* your old items, same ids */ ] }, { name: 'Look back', back: true } ] });
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>
+```
+| field | meaning |
+|---|---|
+| `words` | in the order of the cards. `w` word with a capital letter; `mean` right meaning, small first letter, no period at the end; `wrong` two wrong meanings |
+| `parts` | only if the parts help: `[part, meaning, wrong, wrong, hint]` each. If the first one ends with `?` they are questions to compare, as Lab 5 does for osmosis: `['What moves?', 'water', 'solute', '', 'hint']` |
+| `tip` | the hint for a word without parts (needed there). A question or a short sentence |
+| `more` | one more sentence after the meaning (optional) |
+| `mix` | three other words of the list that are easy to mix up, for "From memory". Without it: the neighbors in the list |
+| `lingo` | `[name, file in the lab folder]`; leave it out if the lab has none |
+| `mine` | terms the manual asks for but does not define: `[new id, word of the list, label]`. Saved in this record and printed on My Sheet. Leave it out if your old steps already ask them |
+| `steps` | your old steps, unchanged. The last one is `back: true`. Without `steps` the page ends after "From memory" or "In my words", as in Lab 5 |
+| `title`, `look`, `next` | as on every page. The heading is "Words to Know" by itself |
+| `sounds` | folder with `<id>.mp3` and `<id>-say.mp3` (id = the word in small letters). Without it the voice of the computer or phone reads the words |
+
+- Texts may hold `<i>`, `<sub>`, `<sup>`. `draft: true` on a word works as on items. Changing the list later starts "From memory" again; the ticks on the other words stay.
+- My Sheet and Study read the page as before (`words:w1`); the cards are not questions for Study.
+- `it.play` and `t.play` in kit-lib.mjs do not play the cards: set `__mastery.go(3)` (or 2 without `mine`) first, then `t.play()`.
+- The console says what is missing (a tip, a wrong meaning, a word in `mix`).
+- **Your word list may stand in its own file** (`<script src="words10.js?v=1"></script>`, `window.WORDS10 = [...]`). Study and My Sheet read your page from outside: they load every script of the page that lies in the lab's own folder, once, in the order of the page, and then run the inline script with `LabWords.init`. So: such a file only defines things (it does not touch the page or start anything), all it needs from `/101Labs/shared/` is used inside functions, and everything the inline script names is in that script or in one of those files. The same holds for every page that Study or My Sheet reads.
+- Test after every change of the page: `node t-words-read.mjs` in `101Labs/.claude-tools/labs610/` opens Study and My Sheet of all five labs.
+

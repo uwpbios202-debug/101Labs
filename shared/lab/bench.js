@@ -246,11 +246,11 @@ function cellHtml(c, bad) {
   return '<input type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-v="' + c.id + '" ' + name + (typeof c.a === 'number' ? ' inputmode="decimal"' : '') + ' placeholder="' + att(c.ph || '') + '" value="' + att(v) + '">' + (c.unit ? ' ' + rich(c.unit) : '');
 }
 var calcs = [];
-function cellBad(c) {   // '' or what to do
+function cellBad(c, b) {   // '' or what to do
   var t = val(c.id).trim();
   if (c.a === undefined && !c.check) return '';
   if (!t) return 'Fill in this box.';
-  if (c.check) return c.check(c.opts || isNaN(toNum(t)) ? t : toNum(t), b5) || '';
+  if (c.check) return c.check(c.opts || isNaN(toNum(t)) ? t : toNum(t), b || b5) || '';
   var h = c.hint || 'Look again.';
   if (c.opts) return +t === c.a ? '' : h;
   if (typeof c.a === 'number') return isNaN(toNum(t)) ? 'Type a number.' : Math.abs(toNum(t) - c.a) <= (c.tol || 0) + 1e-9 ? '' : h;
@@ -269,6 +269,7 @@ function tableHtml(it, all) {
 
 function open(it) {
   var h = '<p class="q" id="nowLead" tabindex="-1">' + rich(it.lead) + '</p>', f = flash[it.id] || '';
+  if (o(S.re)[it.id] && !S.done[it.id]) h += '<p class="msg" role="status">You changed something that this question uses. Check your answer again.</p>';
   h += it.html ? '<div class="ih">' + (typeof it.html === 'function' ? it.html(b5) : it.html) + '</div>' : '';
   if (it.sure && !it.off && !S.sure[it.id] && !S.done[it.id]) return h + askQ(it) + '<p>First: how sure are you that you can answer this?</p><div class="row"><button type="button" data-surely="guess">Guessing</button><button type="button" data-surely="think">Think so</button><button type="button" data-surely="sure">Sure</button></div>';
   if (it.type !== 'act' && it.type !== 'num' && it.quotes) h += it.quotes.map(quote).join('');
@@ -394,22 +395,56 @@ function drawOn(k, slot) {
     pad.load(S.sk[k]); pads[k] = d;
   } else slot.appendChild(pads[k]);
 }
+// ---- questions about the student's own data: which other answers does an item read? ----
+function mark1(k) { return seed(String(JSON.stringify(S.v[k]))); }
+function reader(it, deps) {   // the same helper b, but it notes every saved value that is read (not the item's own)
+  var own = {}, b = Object.create(b5); own[it.id] = own[it.id + '_r'] = 1; if (it.type === 'table') cells(it).forEach(function (c) { own[c.id] = 1; });
+  function see(k) { if (typeof k === 'string' && !own[k] && deps[k] === undefined) deps[k] = mark1(k); }
+  b.val = function (k) { see(k); return val(k); }; b.num = function (k) { see(k); return num(k); };
+  b.S = function () {
+    var v = new Proxy(S.v, { get: function (t, k) { see(k); return t[k]; }, set: function (t, k, x) { own[k] = 1; delete deps[k]; t[k] = x; return true; } });
+    return new Proxy(S, { get: function (t, k) { return k === 'v' ? v : t[k]; }, set: function (t, k, x) { if (x !== v) t[k] = x; return true; } });
+  }; return b;
+}
+function moved(deps) { return Object.keys(o(deps)).some(function (k) { return mark1(k) !== deps[k]; }); }
+function fits(it, deps) {   // is the saved answer still right?
+  var b = reader(it, deps);
+  if (it.type === 'num') return !it.check(num(it.id), b);
+  if (it.type === 'table') return cells(it).every(function (c) { return !cellBad(c, b); });
+  var m = it.make(document.createElement('div'), S.v[it.id], b); return !m.check || !!m.check().ok;
+}
+function based(it, deps) { if (Object.keys(deps).length) S.dep[it.id] = deps; else if (S.dep[it.id]) S.dep[it.id] = 0; if (S.re[it.id]) S.re[it.id] = 0; }   // the answer is right for these values
+var place = '';
+function settle(st) {   // before a step is drawn. Not while the student is still changing the same item
+  S.dep = o(S.dep); S.re = o(S.re);
+  Object.keys(models).forEach(function (k) { if (moved(models[k].deps)) { delete models[k]; delete flash[k]; } });
+  var c = st.seq && cur(st), now = S.step + '|' + (c ? c.id : ''), any = false; if (now === place) return; place = now;
+  C.steps.forEach(function (x) { (x.seq || []).forEach(function (it) {
+    if (it.off || !S.dep[it.id] || S.v[it.id + '_r'] === 'Not yet' || !moved(S.dep[it.id])) return;
+    var deps = {}, ok; try { ok = fits(it, deps); } catch (e) { return; }
+    any = true; delete models[it.id];
+    if (ok) { S.dep[it.id] = deps; return; }
+    S.dep[it.id] = 0; S.re[it.id] = 1; if (S.done[it.id]) S.done[it.id] = 0; delete flash[it.id];   // 0, not deleted: a second tab must not bring it back
+  }); });
+  if (any && A.save) A.save();
+}
 function modelOn(it, slot) {
   if (!slot) return; var k = it.type === 'beads' ? 'g:' + (it.group || it.id) : it.id, m = models[k];
   if (!m) {
-    var d = document.createElement('div'); slot.appendChild(d); m = models[k] = { d: d };
+    var d = document.createElement('div'); slot.appendChild(d); m = models[k] = { d: d, deps: {} };
     if (it.type === 'beads') {
       var g = it.group || it.id, op = {}, x; for (x in o(it.opts)) op[x] = it.opts[x];
       op.model = it.model || op.model || 'mitosis'; op.onChange = function (s) { S.bd[g] = s; calm(); A.save(); };
       if (window.LabBeads) { m.m = LabBeads(d, op); if (S.bd[g]) m.m.load(S.bd[g]); } else d.textContent = 'The bead model did not load. Reload the page.';
-    } else { m.m = it.make(d, S.v[it.id], b5); d.addEventListener('input', function () { calm(); }); d.addEventListener('change', function () { calm(); }); }
+    } else { m.m = it.make(d, S.v[it.id], reader(it, m.deps)); d.addEventListener('input', function () { calm(); }); d.addEventListener('change', function () { calm(); }); }
   } else slot.appendChild(m.d);
   return m.m;
 }
 function menu() {
   if (!el('stepsList')) return;
-  el('stepsList').innerHTML = A.STEPS.map(function (st, i) { return '<button type="button" data-go="' + i + '"' + (i === S.step ? ' aria-current="step"' : '') + '><b>' + (stepDone(st) ? '✓' : i + 1) + '</b> ' + rich(st.name) + '</button>'; }).join('');
+  el('stepsList').innerHTML = A.STEPS.map(function (st, i) { return '<button type="button" data-go="' + i + '"' + (i === S.step ? ' aria-current="step"' : '') + '><b>' + (stepDone(st) || (st.ticked && st.ticked()) ? '✓' : i + 1) + '</b> ' + rich(st.name) + '</button>'; }).join('');
   el('stepsList').querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { el('stepsMenu').open = false; S.at = ''; A.go(+b.getAttribute('data-go')); }; });
+  if (C.menu) C.menu(el('stepsList'), A);
 }
 function after(s, api) {
   S = s; A = api; var st = A.STEPS[S.step], stage = el('stage');
@@ -457,21 +492,21 @@ function after(s, api) {
   });
   on('[data-pick]', function (b) { var i = +b.getAttribute('data-pick'); if (i === it.a) S.v[it.id] = i; tried(it, i === it.a); A.save(); redraw(); });
   on('[data-num]', function () {
-    var n = num(it.id), m = '';
+    var n = num(it.id), m = '', deps = {};
     if (isNaN(n)) m = 'Type a number, for example ' + (it.eg || 2) + '.';
     else if (it.any) m = '';
-    else if (it.check) m = it.check(n, b5) || '';
+    else if (it.check) m = it.check(n, reader(it, deps)) || '';
     else if (it.a !== undefined) m = Math.abs(n - it.a) <= (it.tol || 0) + 1e-9 ? '' : it.hint || 'Count again.';
     if (isNaN(n)) { flash[it.id] = m; redraw('#b_' + it.id); return; }
-    if (checked(it)) tried(it, !m);
+    if (checked(it)) { tried(it, !m); if (!m) based(it, deps); }
     if (m) { flash[it.id] = m; A.save(); redraw('#b_' + it.id); } else if (it.x && checked(it)) { A.save(); redraw('[data-ok5]'); } else finish(it.id);
   });
   on('[data-cmp]', function (b) { S.v[it.id] = b.getAttribute('data-cmp'); finish(it.id); });
   on('[data-table]', function () {
-    var l = cells(it), bad = {}, n = 0;
+    var l = cells(it), bad = {}, n = 0, deps = {}, rb = reader(it, deps);
     if (it.need && l.filter(function (c) { return val(c.id).trim(); }).length < it.need && flash[it.id] !== 'few') { flash[it.id] = 'few'; redraw('table.fill [data-v]'); return; }
-    l.forEach(function (c) { var m = cellBad(c); if (m) { bad[c.id] = m; n++; } });
-    if (checked(it)) tried(it, !n);
+    l.forEach(function (c) { var m = cellBad(c, rb); if (m) { bad[c.id] = m; n++; } });
+    if (checked(it)) { tried(it, !n); if (!n) based(it, deps); }
     if (n) { flash[it.id] = bad; A.save(); redraw('.cellin.bad'); } else finish(it.id);
   });
   // match and label
@@ -505,7 +540,7 @@ function after(s, api) {
   on('[data-model]', function () {
     if (!M) return; var r = it.off ? { ok: true } : it.type === 'beads' ? M.check(it.stage) : M.check ? M.check() : { ok: true };
     var d = it.type === 'beads' ? M.state() : M.data(); if (it.type === 'beads') { S.bd[it.group || it.id] = d; }
-    if (!it.off) { tried(it, r.ok); if (!r.ok) flash[it.id] = r; }
+    if (!it.off) { tried(it, r.ok); if (!r.ok) flash[it.id] = r; else if (it.type === 'model') based(it, JSON.parse(JSON.stringify((models[it.id] || {}).deps || {}))); }
     if (it.type === 'model') S.v[it.id] = d; else if (r.ok) { S.bd[it.id] = JSON.parse(JSON.stringify(d)); S.v[it.id] = 'done'; }
     A.save(); if (it.off || (r.ok && !it.x)) finish(it.id); else redraw(r.ok ? '[data-ok5]' : '[data-model]');
   });
@@ -513,7 +548,7 @@ function after(s, api) {
   focusNow();
 }
 function seen(it, id) { var v = o(S.v[it.id]); v[id] = 1; S.v[it.id] = v; A.save(); }
-function forget() { pads = {}; models = {}; flash = {}; miss = {}; picked = {}; opened = {}; }
+function forget() { pads = {}; models = {}; flash = {}; miss = {}; picked = {}; opened = {}; place = ''; }
 function focusNow() {
   if (!wantFocus) return; wantFocus = false;
   var q = el('nowLead'), nx = el('next');
@@ -563,7 +598,7 @@ function measure() {
 var b5 = { val: val, num: num, S: function () { return S; }, esc: esc, rich: rich, quote: quote, pic: picHtml, save: function () { var st = A.STEPS[S.step], it = st && st.seq && cur(st); if (it && it.type === 'model') calm(); A.save(); }, changed: function () { calm(); A.save(); }, shown: function () { return shown(C.lab); }, redraw: function () { redraw(); }, finish: function (id) { finish(id); }, go: function (i, id) { S.at = id || ''; wantFocus = true; A.go(i); }, live: function (it) { return live(it); } };
 
 // ---- the same page in a second tab: the answers are joined, the place where you are stays ----
-var MAPS = ['v', 'done', 'first', 'sure', 'ticks', 'hint', 'sk', 'bd', 'ans', 'txt', 'seen', 'ord', 'last'];
+var MAPS = ['v', 'done', 'first', 'sure', 'ticks', 'hint', 'sk', 'bd', 'ans', 'txt', 'seen', 'ord', 'last', 'dep', 're', 'w'];
 function join() {
   var t; try { t = JSON.parse(localStorage.getItem(C.key)); } catch (e) { return; }
   if (!t || typeof t !== 'object' || !S || !A) return;
@@ -573,6 +608,7 @@ function join() {
     for (k in theirs) if (JSON.stringify(theirs[k]) !== JSON.stringify(mine[k])) { mine[k] = theirs[k]; got = true; if (m === 'bd' || m === 'v') bd = true; if (m === 'sk') sk.push(k); }
     for (k in mine) if (theirs[k] === undefined && !(m === 'ans' && !Object.keys(o(mine[k])).length)) more = true;
   });
+  if (C.joined && C.joined(t, S)) got = true;
   if (more) A.save();
   if (!got) return;
   if (bd) models = {}; sk.forEach(function (k) { delete pads[k]; });
@@ -595,12 +631,13 @@ function init(cfg) {
     st.custom = function (s) {
       S = s; A = A || { STEPS: cfg.steps };
       if (S.prac) return '';
+      settle(st);
       return (st.seq ? seqCard(st) : '') + (st.items ? '' : sideOn(st) ? '<div class="aside">' + sideOf(st) + '</div>' : '') +
         (st.back && !cfg.fixList ? review() + ((typeof st.end === 'function' ? st.end(b5) : st.end) || '') + '<div class="row"><button type="button" id="startOver">Start this page over</button></div></section>' : '') + (own ? own(s, b5) : '');
     };
   });
   var fix0 = cfg.fix;
-  cfg.fix = function (s) { S = s; ['done', 'v', 'first', 'sure', 'sk', 'bd'].forEach(function (k) { s[k] = o(s[k]); }); s.at = typeof s.at === 'string' ? s.at : ''; if (fix0) fix0(s); };
+  cfg.fix = function (s) { S = s; ['done', 'v', 'first', 'sure', 'sk', 'bd', 'dep', 're'].forEach(function (k) { s[k] = o(s[k]); }); s.at = typeof s.at === 'string' ? s.at : ''; if (fix0) fix0(s); };
   cfg.after = function (s, api) {
     S = s; A = api; var st = api.STEPS[s.step];
     if (st.items && sideOn(st)) el('stage').insertAdjacentHTML('beforeend', '<div class="aside">' + sideOf(st) + '</div>');
@@ -612,14 +649,30 @@ function init(cfg) {
   window.addEventListener('focus', join); document.addEventListener('visibilitychange', function () { if (!document.hidden) join(); }); window.addEventListener('pageshow', function (e) { if (e.persisted) join(); });
 }
 // a page's own list of steps, for My Sheet and Study: runs only its inline init script and hands the list back
+// a page's own data files (words10.js, manual10.js ...) are loaded before its questions are read: each file once, in the order of the page
+var files = {};
+function load(url) {
+  var k = url.pathname;
+  if (!files[k]) files[k] = [].some.call(document.scripts, function (s) { return s.src && new URL(s.src).pathname === k; }) ? Promise.resolve() : new Promise(function (done, no) {
+    var s = document.createElement('script'); s.src = url.href; s.onload = function () { done(); }; s.onerror = function () { delete files[k]; s.remove(); no(new Error(k + ' did not load')); }; document.head.appendChild(s);
+  });
+  return files[k];
+}
 function read(lab, path) {
   return fetch(root(lab) + path).then(function (r) { if (!r.ok) throw new Error(path + ' ' + r.status); return r.text(); }).then(function (t) {
-    var code = [].map.call(new DOMParser().parseFromString(t, 'text/html').scripts, function (s) { return s.src ? '' : s.textContent; }).filter(function (s) { return /Lab(Bench\.init|Process\.\w+)\s*\(/.test(s); })[0], cfg = null;
+    var page = new URL(root(lab) + path, location.href), home = new URL(root(lab), location.href), all = [].slice.call(new DOMParser().parseFromString(t, 'text/html').scripts);
+    var own = all.map(function (s) { return s.getAttribute('src'); }).filter(Boolean).map(function (u) { return new URL(u, page); }).filter(function (u) { return u.origin === home.origin && u.pathname.indexOf(home.pathname) === 0; });
+    return own.reduce(function (p, u) { return p.then(function () { return load(u); }); }, Promise.resolve()).then(function () { return all; });
+  }).then(function (all) {
+    var code = all.map(function (s) { return s.getAttribute('src') ? '' : s.textContent; }).filter(function (s) { return /Lab(Bench\.init|Words\.init|Process\.\w+)\s*\(/.test(s); })[0], cfg = null;
     if (!code) throw new Error('No LabBench.init in ' + path);
     var LB = Object.create(window.LabBench), LP = Object.create(window.LabProcess || {});
     LB.init = function (c) { cfg = c; };
+    var LW = { init: function (c) {   // Words to Know: only "In my words" and the page's own steps hold answers
+      cfg = {}; for (var k in c) cfg[k] = c[k]; cfg.steps = (c.mine ? [{ name: 'In my words', seq: [{ id: 'mine', type: 'grid', lead: 'In my words', boxes: c.mine.terms.map(function (f) { return [f[0], f[2] || f[1], '']; }) }] }] : []).concat(c.steps || []);
+    } };
     ['focal', 'journeys', 'rebuild', 'newCase'].forEach(function (k) { LP[k] = function (c) { cfg = window.LabProcess.steps[k](c); }; });
-    new Function('LabBench', 'LabProcess', code)(LB, LP);
+    new Function('LabBench', 'LabProcess', 'LabWords', code)(LB, LP, LW);
     if (!cfg) throw new Error('No steps in ' + path);
     cfg.lab = cfg.lab || lab; return prep(cfg);
   });
