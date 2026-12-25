@@ -40,7 +40,7 @@ var MENU = {
   vegan: { b: 'Tofu scramble, whole-grain bread, almond milk, fruit', l: 'Chickpea salad, brown rice, mixed vegetables', d: 'Lentil stew, quinoa, steamed greens', s: 'Fruit and nut butter, trail mix' },
   'dairy-free': { b: 'Egg sandwich or tofu scramble, whole-grain bread, oat milk, fruit', l: 'Grilled chicken or tempeh bowl, brown rice, vegetables', d: 'Fish or tempeh, sweet potato, greens', s: 'Fruit and nut mix, rice cakes with avocado' } };
 var exampleDay = '', passed = [];   // the day in the example; what the student did not want now ("Not this one")
-var SYLLABUS_OPEN = false;   // true = the button "Add my syllabi" shows and opens student/syllabus.html. The main session switches it on
+var SYLLABUS_OPEN = true;   // true = the button "Add my syllabi" shows and opens student/syllabus.html. The main session switches it on
 var RB = window.BIOS101Round, SP = window.StudyPlan, app = document.getElementById('app'), dlg = document.getElementById('sheet'), labs = [], S, plan, run = null, view = 'day', dayAt = null, step = 0, draft = null, ticker = 0, lock = null, sheetEv = null, demo = null;   // demo = the example a new student sees; it holds the real (still empty) work
 
 function el(id) { return document.getElementById(id); }

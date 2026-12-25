@@ -13,7 +13,7 @@ Version 6, 12/24/2026. **It is the only plan.** Everything written before is mer
 - **Status 12/24/2026:** Stephen said "go". 0.1 and 0.2 are done. Building goes on.
 - **One main session and two agents.** See Part A.
 - **Approvals are already granted.** See "Approved in advance" in Part A. Do not stop to ask.
-- **Next task:** agent 1: step 2.4. Agent 2: steps 1.1 to 1.5 and 1.8. The newest state is in `docs/agent-1.md` and `docs/agent-2.md`, and at the top of `../101Labs-preview/HANDOFF.md`.
+- **Next task:** agent 1: step 2.4. Agent 2: dates written in blocks under a heading, then step 1.6. The newest state is in `docs/agent-1.md` and `docs/agent-2.md`, and at the top of `../101Labs-preview/HANDOFF.md`.
 - **Uncommitted in the main folder:** `shared/bios-nav.js`, `01_Science_of_Biology/new.html` and `shared/lab-path.js` belong to the Lab 1 sample: do not stage them.
 
 The main session keeps this block up to date. Agents write in their own notes.
@@ -289,7 +289,8 @@ The plan itself is never saved. `build()` works it out each time.
 Kinds: `quiz`, `lecture-exam`, `lab-exam`, `practical`, `assignment`, `project`, `presentation`, `reading`, `no-class`, `final`.
 For the class: course number, instructor name, first and last day.
 
-### [ ] 1.1 The date reader (no screen)
+### [x] 1.1 The date reader (no screen)
+- **Done 12/24/2026.** Tests: test-syllabus-parse 130, test-syllabus-layouts 4,000 made syllabi with 0 wrong and sure, test-syllabus-property 78 syllabi with nothing lost silently. Not tried on a real phone.
 - **New:** `student/syllabus-parse.js`. Text in, list out. Runs in the browser, needs no server.
 - **Reuse:** the date and course rules in `speak-parse.js`, and `courses.json`.
 - **Must read:** "Feb 17", "2/17", "Mon, Feb 17", "Feb 17-21", "Week 3", "every Friday", a date on one line with the quiz on the next, spring break, "TBA".
@@ -309,7 +310,8 @@ For the class: course number, instructor name, first and last day.
 - **Do:** voice fills in the class when it was named.
 - **Done when:** H loses nothing, and a CHEM 102 lecture exam and a CHEM 102 lab practical show as two different things.
 
-### [ ] 1.3 Add my syllabi: paste, type, read aloud
+### [x] 1.3 Add my syllabi: paste, type, read aloud
+- **Done 12/24/2026.** Tests: test-syllabus 166 at eight widths. Still open: on-device speech (agent 1, speak.js). Not tried on a real phone.
 - **New:** `student/syllabus.js`, `student/syllabus.css`. One button in the green band: **Add my syllabi**.
 - **Screen:** one card for each class: "Added", "Not yet", or "I have no syllabus".
 - **Reuse:** the microphone screen in `speak.js`, one class at a time.
@@ -317,7 +319,8 @@ For the class: course number, instructor name, first and last day.
 - **Needs:** 1.1, 1.2.
 - **Done when:** C and F can add one class at 320 wide without help, also in Firefox, which has no speech.
 
-### [ ] 1.4 Check, then add
+### [x] 1.4 Check, then add
+- **Done 12/24/2026.** Tests: test-syllabus 166, test-syllabus-more 52 at 320, 390, 1366. Not tried on a real phone.
 - **Do:** each row shows weekday and date, kind, name and the syllabus line. "Not sure" rows come first.
 - **Do:** fix, remove or add a row by tapping. No row is changed by itself.
 - **Do:** say what seems to be missing: "No final exam found. Is there one?"
@@ -328,7 +331,8 @@ For the class: course number, instructor name, first and last day.
 - **Needs:** 1.2, 1.3.
 - **Done when:** no unconfirmed row can reach the plan, and every accepted quiz and exam has study rounds before it.
 
-### [ ] 1.5 Upload a file, read on the device
+### [x] 1.5 Upload a file, read on the device
+- **Done 12/24/2026.** Tests: test-syllabus 166; 51 real PDF and Word files, 389 of 390 dates. No file and no text leaves the device. Not tried on a real phone.
 - **Do:** PDF, Word (.docx) and text. Keep pdf.js in this repo and load it only after a PDF is chosen. Unpack Word files in the browser.
 - **Do:** rebuild table rows from the position of the words, then use 1.1.
 - **Do:** a scan has no text. Say that, then offer 1.6, paste, or read aloud. Never show an empty result as "no exams".
@@ -382,6 +386,7 @@ For the class: course number, instructor name, first and last day.
 - **Done when:** no exam date shows before someone gives it, and a made-up set of dates shows both groups correctly in all views.
 
 ### [ ] 1.8 How good is the reader? Measure it
+- **Files with text, 12/24/2026.** First tries of the reviewer on syllabi nobody had shown the reader: six syllabi, 15 of 47 dates lost or without a day, 2 wrong and sure (sent back). After the repair, six NEW ones: 44 dates, 36 found, 8 only listed for the student, 0 lost silently, 0 wrong and sure. All made up, except the Spring 2025 BIOS 101 lab syllabus. Open: real syllabi, photos (after 1.6).
 - **Do:** at least 12 test syllabi, each with an answer list of **every** date, made by hand before the reader sees it. Start the answer lists in 1.1.
 - **Different layouts:** tables with joined cells, dates apart from their names, date ranges, repeating events, an old semester, two versions that disagree, "3/4", crooked or pale scans, two columns.
 - **Measure five things:** dates marked sure that are right, real dates found, wrong dates marked sure, dates left "not sure", and the same event twice.
