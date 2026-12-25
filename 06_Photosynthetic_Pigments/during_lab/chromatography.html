@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chromatography</title>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab6.chromatography.v1"></script>
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
+<link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=2">
+<link rel="stylesheet" href="../lab6.css?v=1">
+</head>
+<body class="lb lb-in">
+<main></main>
+<script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
+<script src="/101Labs/shared/lab/approved.js?v=1"></script>
+<script src="/101Labs/shared/lab/bench.js?v=2"></script>
+<script src="../manual6.js?v=1"></script>
+<script src="../lab6.js?v=1"></script>
+<script>
+(function () {
+'use strict';
+var I = Mastery.I, quote = Mastery.quote, M = M6;
+function card(t, qs) { return '<section class="card"><h2>' + t + '</h2>' + qs.map(quote).join('') + '</section>'; }
+function act(id, lead, q, btn, more) { return { id: id, type: 'act', lead: lead, quotes: q, btn: btn || 'Done', more: more }; }
+
+LabBench.init({ lab: 6, key: 'lab6.chromatography.v1', next: 'bands.html', title: 'Chromatography', pages: '6-1 to 6-4',
+ where: 'Pigments absorb the light. Here you take them out of a leaf and separate them.',
+ todo: { do: ['Guess how many pigments are in one green leaf.', 'Practice the strip on the screen.', 'Make the extract and run your real strip.'], go: 'a station that is set up for the chromatography experiment.', bring: 'geranium leaves, scissors, mortar &amp; pestle, sand, acetone, graduated cylinder, small test tube, micropipette, heat lamp, ruler, pencil, forceps, foil. From the instructor’s desk: paper strip and developing chamber.' },
+ look: { label: 'What would I do differently with the next strip?', ph: 'Next time I would…' }, steps: [
+ { name: 'Guess', side: card('Why a strip of paper?', [M.writing, M.rates]), seq: [
+  { id: 'g1', type: 'ask', why: false, lead: 'Guess first', q: 'A geranium leaf looks green. How many different pigments are in it?', opts: ['1', '2', '3', '4 or more'] },
+  { id: 'g2', type: 'text', lead: 'Your reason', label: 'Why do you think so?', ph: 'I think so because…' }] },
+ { name: 'Make the extract', side: card('Careful', [M.edges, M.clear]), doneMsg: 'You have a clear green extract.', seq: [
+  act('e1', 'Get your things', [M.station, M.obtain], 'I have them'),
+  act('e2', 'Cut the leaves', [M.cut], 'They are in the mortar'),
+  { id: 'e3', type: 'pick', lead: 'Why grind?', q: 'What does the grinding do?', opts: ['It breaks the membranes, so the pigments can get out', 'It makes the leaves greener', 'It cleans the leaves'], a: 0, quote: M.rupture, hint: 'The pigments are inside chloroplasts, inside cells.' },
+  act('e4', 'Grind, then add the solvent', [M.grind, M.again]),
+  act('e5', 'Pour it', [M.pour]),
+  { id: 'e6', type: 'pick', lead: 'Clean up', q: 'What do you clean the mortar and pestle with?', opts: ['dry paper towels', 'water', 'soap and water'], a: 0, quote: M.clean, hint: 'Water is a polar solvent. Keep it away.' }] },
+ { name: 'Practice the strip', intro: '', doneMsg: 'Now you know every move. Do it with the real strip.', seq: [
+  { id: 'p1', type: 'model', lead: 'Draw the origin', q: '', quotes: [M.measure, M.pencil], make: D6.m('originLine', 'p1') },
+  { id: 'p2', type: 'model', lead: 'Put on the extract', quotes: [M.dry], make: D6.m('extract', 'p2') },
+  { id: 'p3', type: 'model', lead: 'Fill the chamber', quotes: [M.tilt], make: D6.m('solvent', 'p3') },
+  { id: 'p4', type: 'model', lead: 'Run it', quotes: [M.watch, M.front], make: D6.m('run', 'p4') }] },
+ { name: 'Your real strip', side: card('Do not forget', [M.dry, M.still]), doneMsg: 'Keep the strip on its paper towel. You need it on the next page.', seq: [
+  act('r1', 'The line', [M.measure, M.pencil, M.origin], 'The line is there'),
+  act('r2', 'The extract', [M.drag, M.lamp], 'First one is dry'),
+  { id: 'r3', type: 'num', lead: 'Count your applications', quotes: [M.ten], label: 'How many did you do?', unit: 'applications', check: function (v) { return v >= 10 ? '' : 'The manual says at least 10. Do a few more.'; } },
+  act('r4', 'Into the chamber', [M.table, M.forceps, M.tilt], 'It is in, and the lid is on'),
+  { id: 'r5', type: 'text', lead: 'While you wait (about 5 minutes)', quote: M.watch, label: 'Which color do you see first? Where is it?', ph: 'I see…' },
+  act('r6', 'Take it out', [M.stop, M.mark], 'The front is marked'),
+  act('r7', 'Give things back', [M.giveback])] },
+ { name: 'Say it from memory', kind: 'retrieve', intro: 'No looking back. Misses come around once more.', items: [
+  I('m1', 'The line where the extract goes is called the…', ['origin', 'solvent front', 'cuticle'], 0, M.origin, 'It is where the pigments start.'),
+  I('m2', 'The leading edge of the solvent is called the…', ['solvent front', 'origin', 'extract'], 0, M.front, 'It is in front.'),
+  I('m3', 'Before you put on more extract, the last one must be…', ['dry', 'wet', 'green'], 0, M.dry, 'You used the heat lamp for this.')] },
+ { name: 'Look back', back: true }
+] });
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>

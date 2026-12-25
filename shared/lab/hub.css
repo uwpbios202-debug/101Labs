@@ -1,0 +1,261 @@
+/* Front pages of Labs 6 to 10: the styles of 05_Lipids/index.html, as one shared file. Raise ?v= in the pages when this changes. */
+@import url("https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Anton&display=swap");
+:root {
+    --parkside-green: #016836;
+    --parkside-dark-green: #00502f;
+    --near-black: rgb(33, 39, 33);
+    --warm-grey: #54534A;
+    --cool-grey: #DBD9D6;
+    --goldenrod: #FABA31;
+    --white-birch: #EFECE2;
+    --prairie-fire: #FF4500;
+    --white: #FFFFFF;
+
+    --bg-primary: var(--white);
+    --bg-secondary: var(--white-birch);
+    --text-primary: #000;
+    --text-secondary: #000;
+}
+
+[data-theme="dark"] {
+    --bg-primary: #1a1d1a;
+    --bg-secondary: #2a2d2a;
+    --cool-grey: #3a3d3a;
+    --white-birch: #2a2d2a;
+    --text-primary: #e8e8e8;
+    --text-secondary: #b8b8b8;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.6;
+    transition: background-color 0.3s, color 0.3s;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+header {
+    background-color: var(--parkside-green);
+    color: var(--white);
+    padding: 15px 20px;
+    margin-bottom: 30px;
+}
+
+footer {
+    background-color: var(--parkside-dark-green);
+    color: var(--white);
+    padding: 20px;
+    text-align: center;
+    margin-top: 40px;
+}
+
+footer p {
+    margin-bottom: 5px;
+}
+
+footer small {
+    font-size: 0.85rem;
+    opacity: 0.9;
+}
+
+    
+
+.bios-nav {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  background: #016836;
+  border-bottom: 2px solid #FFD100;
+}
+.bios-nav-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 8px;
+}
+.bios-home {
+  color: white;
+  font-weight: 700;
+  text-decoration: none;
+  letter-spacing: .5px;
+}
+.bios-toggle {
+  display: none;
+  background: none;
+  border: none;
+  color: white;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+.bios-menus {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.bios-menu { position: relative; }
+.bios-trigger {
+  background: none;
+  border: none;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+.bios-trigger.active {
+  border-bottom: 2px solid #FFD100;
+}
+.bios-dropdown {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  background: white;
+  border: 1px solid #ccc;
+  min-width: 160px;
+  z-index: 1001;
+}
+.bios-dropdown a {
+  display: block;
+  padding: 6px 10px;
+  color: #000;
+  text-decoration: none;
+}
+.bios-dropdown a:hover {
+  background: #EFECE2;
+}
+.bios-menu:hover .bios-dropdown,
+.bios-menu:focus-within .bios-dropdown {
+  display: block;
+}
+@media (max-width: 768px) {
+  .bios-toggle { display: block; }
+  .bios-menus {
+    display: none;
+    flex-direction: column;
+    background: #016836;
+    width: 100%;
+  }
+  .bios-menus.open { display: flex; }
+  .bios-dropdown {
+    position: static;
+    border: none;
+  }
+}
+/* Same look as the home page: green band with volvox on top, light paper below, compact rounded cards */
+html:not([data-theme="dark"]) { --bg-primary: #f4f2ea; }
+body { font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif; line-height: 1.5; }
+header.lab-hero { position: relative; overflow: hidden; padding: 0; color: #fff; border: 0;
+  background: radial-gradient(1200px 500px at 80% -10%, #0a8a4a 0%, transparent 60%), linear-gradient(160deg, #014a27, #01311a); }
+.lab-hero .cells { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.lab-hero-in { position: relative; max-width: 1200px; margin: 0 auto; padding: 22px 20px 24px; }
+.lab-hero-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+@media (max-width: 600px) { .theme-mini span { display: none; } .theme-mini { min-width: 44px; font-size: 1.1rem; } }
+.lab-hero h1 { font-family: inherit; font-size: clamp(1.45rem, 2.6vw, 2rem); line-height: 1.15; margin: 0; letter-spacing: -.01em; color: #fff; text-shadow: none; }
+.lab-hero h1 em { font-style: normal; color: #FFD100; }
+.theme-mini { min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,.35); background: transparent; color: #fff; font: inherit; font-size: .85rem; cursor: pointer; }
+.theme-mini:hover { background: rgba(255,255,255,.12); }
+.stage-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 12px; counter-reset: s; }
+.stage-card { position: relative; display: block; min-height: 44px; padding: 10px 10px 6px 14px; border-radius: 12px; background: rgba(0,0,0,.22); border: 1px solid rgba(255,255,255,.14); color: #fff; text-decoration: none; transition: transform .15s, border-color .15s; }
+.stage-card ol { list-style: none; margin: 4px 0 0; padding: 0; counter-reset: k; }
+.stage-card li { counter-increment: k; }
+.stage-card li a { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 6px; margin: 0 -6px; border-radius: 8px; color: #fff; text-decoration: none; font-size: .92rem; font-weight: 600; border-top: 1px solid rgba(255,255,255,.08); }
+.stage-card li:first-child a { border-top: 0; }
+.stage-card li a::before { content: counter(k); flex: none; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.7); font-size: 11.5px; font-weight: 700; }
+.stage-card li a small { margin-left: auto; color: #cfe6d7; font-weight: 400; font-size: .78rem; white-space: nowrap; }
+.stage-card li a:hover, .stage-card li a:focus-visible { background: rgba(255,255,255,.12); color: #FFD100; }
+.stage-note { color: #cfe6d7; font-size: .8rem; margin-top: 2px; }
+.objectives { margin-bottom: 14px; }
+.objectives h3 { color: var(--parkside-green); font-size: 1.05rem; margin-bottom: 8px; }
+.obj-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.obj-grid > div { background: var(--bg-secondary); border: 1px solid var(--cool-grey); border-radius: 12px; padding: 10px 14px; }
+.obj-grid h4 { font-size: .95rem; margin-bottom: 4px; }
+.obj-grid ul { padding-left: 18px; }
+.obj-grid li { font-size: .88rem; margin-bottom: 2px; }
+.stage-card::before { counter-increment: s; content: counter(s); position: absolute; right: 12px; top: 4px; font-size: 1.6rem; font-weight: 800; color: rgba(255,209,0,.25); }
+.stage-card h2 { font-family: inherit; color: #FFD100; font-size: 1rem; margin: 0 0 2px; }
+.stage-card h2 span { color: #fff; font-weight: 600; font-size: .9rem; }
+.stage-card h2 span::before { content: '· '; }
+.container { padding: 18px 20px; }
+.stage-card li { display: flex; align-items: center; border-top: 1px solid rgba(255,255,255,.08); }
+.stage-card li:first-child { border-top: 0; }
+.stage-card li a { flex: 1; min-width: 0; margin-right: 0; border-top: 0; }
+.tick { flex: none; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-right: -8px; cursor: pointer; }
+.tick input { width: 22px; height: 22px; margin: 0; cursor: pointer; accent-color: #FFD100; }
+.tick input:focus-visible { outline: 3px solid #FFD100; outline-offset: 2px; }
+.stage-card li.done a { color: #cfe6d7; }
+.stage-card li.next a { box-shadow: inset 0 0 0 2px #FFD100; }
+.stage-card li .nx { margin-left: auto; flex: none; padding: 1px 8px; border-radius: 6px; background: #FFD100; color: #01311a; font-size: .78rem; font-weight: 700; }
+.stage-card li .nx + small { margin-left: 0; }
+@media (max-width: 350px) { .stage-card li.next a { gap: 5px; } .stage-card li .nx { padding: 1px 5px; } }
+[data-theme="dark"] .objectives h3 { color: #FABA31; }
+header.lab-hero { margin-bottom: 0; }
+footer { font-size: .85rem; margin-top: 8px; padding: 8px 20px; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 16px; }
+footer p { margin: 0; }
+/* fold-out boxes */
+.more { background: var(--bg-secondary); border: 1px solid var(--cool-grey); border-radius: 12px; margin-bottom: 10px; }
+.more summary { min-height: 44px; display: flex; align-items: center; gap: 8px; padding: 6px 16px; cursor: pointer; font-weight: 700; color: var(--parkside-green); }
+.more summary::before { content: '▸'; }
+.more[open] summary::before { content: '▾'; }
+[data-theme="dark"] .more summary, [data-theme="dark"] .objectives h3 { color: #FABA31; }
+.more > div { padding: 0 16px 14px; font-size: .92rem; }
+/* the manual's goals, folded */
+#goals > div { font-size: 1rem; }
+#goals .top { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-bottom: 6px; }
+#goals .top p { margin-right: auto; }
+#goals .btn { min-height: 44px; padding: 0 12px; border: 0; border-radius: 6px; background: var(--parkside-green); color: #fff; font: inherit; cursor: pointer; }
+#goals .btn-secondary { background: #5c5c5c; } #goals .btn:disabled { opacity: .5; }
+#goals table { width: 100%; border-collapse: collapse; }
+#goals th, #goals td { border: 1px solid var(--cool-grey); padding: 3px 8px; text-align: left; vertical-align: middle; }
+#goals thead th { background: var(--parkside-green); color: #fff; }
+#goals .part { width: 27%; color: var(--parkside-green); vertical-align: top; }
+[data-theme="dark"] #goals .part { color: #FABA31; }
+#goals .part a { min-height: 32px; border: 0; font-weight: 400; text-decoration: underline; }
+#goals .goal label { display: flex; align-items: center; gap: 8px; min-height: 32px; cursor: pointer; }
+#goals .goal-check { flex: none; width: 22px; height: 22px; accent-color: var(--parkside-green); }
+#goals .sure { width: 160px; } #goals .stars { display: flex; }
+#goals .star { width: 28px; height: 32px; border: 0; background: none; color: #6b6b6b; font-size: 1.2rem; line-height: 1; cursor: pointer; }
+#goals .star.on { color: #b36b00; } [data-theme="dark"] #goals .star { color: #bbb; } [data-theme="dark"] #goals .star.on { color: #FABA31; }
+@media (pointer: coarse) { #goals .star { width: 44px; height: 44px; } #goals .sure { width: 237px; } #goals .goal label, #goals .part a { min-height: 44px; } }
+@media (max-width: 768px) {
+  #goals thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #goals table, #goals tbody, #goals tr, #goals td, #goals tbody th { display: block; width: 100%; }
+  #goals th, #goals td { border: 0; } #goals tr { border-top: 1px solid var(--cool-grey); }
+  #goals .part { padding: 6px 8px; } #goals .part br { display: none; } #goals .sure { width: 100%; padding: 0 8px 0 24px; }
+}
+.more a { display: flex; align-items: center; min-height: 44px; color: var(--text-primary); border-top: 1px solid var(--cool-grey); }
+/* The same layout as the Lab 1 page: three cards side by side, steps down, check boxes on the right edge. Keep all lab pages like this (Stephen, 12/24) */
+header.lab-hero { margin-bottom: 0; }
+.lab-hero-in { padding: 8px 20px 10px; }
+.stage-cards { margin-top: 8px; }
+.stage-card { border: 2px solid rgba(255,255,255,.6); padding: 6px 10px 4px 14px; }
+.stage-card li a small { margin-left: 0; }
+.container { padding: 8px 20px 10px; }
+.lab-hero-in, .container { max-width: 1400px; }
+@media (max-width: 600px) { .lab-hero-in { padding: 8px 10px 10px; } .container { padding: 8px 10px 10px; } }
+@media (min-width: 1300px) {   /* more than 8 steps: two columns inside the card, read down, so the page stays as short as Lab 1 */
+  .stage-card ol:has(li:nth-child(9)) { columns: 2; column-gap: 14px; } .stage-card ol:has(li:nth-child(9)) li { break-inside: avoid; } .stage-card ol:has(li:nth-child(9)) li:first-child { border-top: 1px solid transparent; }
+}
+.objectives { margin-bottom: 8px; }
+.objectives h3 { margin-bottom: 4px; }
+.obj-grid > div, .mores .more { border: 2px solid var(--parkside-green); }
+.obj-grid > div { padding: 6px 14px; }
+[data-theme="dark"] .obj-grid > div, [data-theme="dark"] .mores .more { border-color: #FABA31; }
+.mores { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; }
+.mores .more { flex: 1 1 300px; margin-bottom: 0; }
+.mores .more[open] { flex-basis: 100%; }
+@media (min-width: 640px) { #extra > div { display: grid; grid-template-columns: 1fr 1fr; column-gap: 14px; } }
+footer { margin-top: 0; padding: 8px 20px; }

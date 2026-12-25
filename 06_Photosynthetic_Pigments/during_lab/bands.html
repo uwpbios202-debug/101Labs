@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pigment Bands</title>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab6.bands.v1"></script>
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
+<link rel="stylesheet" href="/101Labs/03_Carbohydrates/during_lab/lab3-draw.css?v=3">
+<link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=2">
+<link rel="stylesheet" href="../lab6.css?v=1">
+</head>
+<body class="lb lb-in">
+<main></main>
+<script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
+<script src="/101Labs/shared/lab/approved.js?v=1"></script>
+<script src="/101Labs/01_Science_of_Biology/during_lab/sketch-pad.js?v=2"></script>
+<script src="/101Labs/shared/lab/bench.js?v=2"></script>
+<script src="../manual6.js?v=1"></script>
+<script>
+(function () {
+'use strict';
+var I = Mastery.I, quote = Mastery.quote, M = M6;
+function card(t, qs) { return '<section class="card"><h2>' + t + '</h2>' + qs.map(quote).join('') + '</section>'; }
+function act(id, lead, q, btn, more) { return { id: id, type: 'act', lead: lead, quotes: q, btn: btn || 'Done', more: more }; }
+
+LabBench.init({ lab: 6, key: 'lab6.bands.v1', next: 'leaf-color.html', title: 'Pigment Bands', pages: '6-2, 6-4, 6-5',
+ where: 'These four pigments absorb the light that starts photosynthesis.',
+ todo: { do: ['Predict the order of the bands.', 'Name each band.', 'Sketch your strip and explain it.'], bring: 'your dry strip, pencil, lab manual p. 6-4.' },
+ look: { label: 'What was different on your strip?', ph: 'On my strip…' }, steps: [
+ { name: 'Predict', side: card('The rule', [M.count, M.fewer]), seq: [
+  { id: 'q1', type: 'pick', lead: 'Question 1', q: 'Will the most nonpolar pigment…', opts: ['move farthest from the origin', 'remain closest to the origin'], a: 0, quote: M.far, hint: 'The solvent is nonpolar and it moves up.' },
+  { id: 'q2a', type: 'ask', lead: 'Question 2', q: 'Which pigment would you predict to be the most nonpolar?', opts: ['carotene', 'xanthophyll', 'chlorophyll a', 'chlorophyll b'], a: 0, hints: [M.fewer, 'Look at your counts from p. 6-2.'], x: 'Carotene has 0 oxygens.' },
+  { id: 'q2b', type: 'ask', lead: 'Question 2, second blank', q: 'Which would you predict to be the least nonpolar?', opts: ['chlorophyll b', 'chlorophyll a', 'xanthophyll', 'carotene'], a: 0, hints: ['It has the most oxygens.'], x: 'Chlorophyll b has 6 oxygens. Chlorophyll a has 5.' }] },
+ { name: 'Name the bands', side: card('Colors', [M.which]), seq: [
+  { id: 'n1', type: 'match', lead: 'Which color is it?', q: 'Match each pigment with its color on the strip.', pairs: [['chlorophyll a', 'bluish-green'], ['chlorophyll b', 'yellow-green'], ['xanthophyll', 'light yellow'], ['carotene', 'orange or dark yellow']], hints: ['Xantho- means yellow. Carrots are orange.', M.four] },
+  { id: 'n2', type: 'label', lead: 'Label a finished strip', q: 'Use the colors and the order you predicted.', pic: D6.strip, after: D6.stripNamed, spots: [['front', 'solvent front'], ['carotene', 'carotene'], ['xanthophyll', 'xanthophyll'], ['chla', 'chlorophyll a'], ['chlb', 'chlorophyll b'], ['origin', 'origin']].map(function (k) { return { id: k[0], name: k[1], x: D6.STRIP[k[0]][0], y: D6.STRIP[k[0]][1] }; }), hints: ['Start with the two lines. The extract began at the bottom one.', M.four] },
+  { id: 'n3', type: 'pick', lead: 'A grey band?', q: 'Some strips have a grey band below the carotene band. What is it?', opts: ['pheophytin', 'anthocyanin', 'dirt'], a: 0, quote: M.grey, quote2: M.pheo, hint: 'It has a job in the light reaction.' },
+  { id: 'n4', type: 'ask', why: false, lead: 'Your own strip', q: 'How many bands can you see?', opts: ['1 or 2', '3', '4', '5 or more'] }] },
+ { name: 'Sketch your strip', doneMsg: 'Sketch done and checked.', seq: [
+  { id: 's1', type: 'draw', lens: 'paper strip', lead: 'Sketch: your paper strip', quote: M.sketch, list: [['t1', 'solvent front'], ['t2', 'origin'], ['t3', 'chlorophyll b'], ['t4', 'chlorophyll a'], ['t5', 'xanthophyll'], ['t6', 'carotene']] },
+  act('s2', 'Show it', [M.checked], 'The instructor checked it')] },
+ { name: 'Explain it', side: card('Help from p. 6-2', [M.near, M.besides]), doneMsg: 'Saved on <a href="../postlab/sheet.html">My Sheet</a>.', seq: [
+  { id: 'q3a', type: 'ask', lead: 'Question 3', q: 'Based on your results, were your predictions correct?', opts: ['yes', 'partly', 'no'] },
+  { id: 'q3', type: 'text', lead: 'Question 3, the evidence', label: 'Describe the evidence for your answer.', ph: 'The … band was the farthest from the origin, and…', hints: ['Name the first and the last band. Compare with your two predictions.'] },
+  { id: 'q4', type: 'text', lead: 'Question 4', label: 'Give several reasons why the different pigment molecules moved (with the flowing solvent) at different rates (which resulted in the separation).', ph: 'They differ in…', hints: ['Think about the solvent, the paper, and the molecule itself.', M.besides], key: quote(M.rates) + quote(M.far) + quote(M.near) }] },
+ { name: 'Look back', back: true }
+] });
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>

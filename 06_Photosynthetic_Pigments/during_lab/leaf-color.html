@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leaf Color</title>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab6.leafColor.v1"></script>
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
+<link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=2">
+<link rel="stylesheet" href="../lab6.css?v=1">
+</head>
+<body class="lb lb-in">
+<main></main>
+<script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
+<script src="/101Labs/shared/lab/approved.js?v=1"></script>
+<script src="/101Labs/shared/lab/bench.js?v=2"></script>
+<script src="../manual6.js?v=1"></script>
+<script>
+(function () {
+'use strict';
+var I = Mastery.I, quote = Mastery.quote, M = M6;
+function card(t, qs) { return '<section class="card"><h2>' + t + '</h2>' + qs.map(quote).join('') + '</section>'; }
+
+var C39 = 'Campbell 12th ed., Ch. 39';
+LabBench.init({ lab: 6, key: 'lab6.leafColor.v1', next: 'spectrophotometer.html', title: 'Leaf Color', pages: '6-5, 6-12',
+ where: 'In autumn the leaf stops photosynthesis and takes its pigments apart.',
+ todo: { do: ['Guess where the yellow of autumn comes from.', 'Explain why leaves change color and fall.'], bring: 'textbook, lab manual p. 6-5.' },
+ look: { label: 'Which question should I ask in lab?', ph: 'I want to ask…' }, steps: [
+ { name: 'Autumn colors', side: '<section class="card"><h2>One leaf, three times</h2>' + D6.fall + '</section>', seq: [
+  { id: 'g1', type: 'ask', why: false, lead: 'Guess first', q: 'A green leaf turns yellow in autumn. Where does the yellow come from?', opts: ['It was there all summer', 'It is made in autumn', 'It comes from the soil'] },
+  { id: 'c1', type: 'pick', lead: 'And the red?', q: 'When are the red anthocyanins made?', opts: ['in the fall', 'in the summer', 'in the spring'], a: 0, quote: M.fall, hint: 'They are not in summer leaves.' },
+  { id: 'c2', type: 'pick', lead: 'Nature’s sunscreen', q: 'What do anthocyanins do for the leaf in autumn?', opts: ['They screen out blue light', 'They make more glucose', 'They hold the leaf on the tree'], a: 0, quote: M.screen, hint: 'Think of what sunscreen does.' },
+  { id: 'q4', type: 'text', lead: 'Question 4', label: 'Explain why leaves that are green all summer turn to red, yellow, and orange each autumn.', ph: 'In autumn the chlorophyll…', hints: ['Your strip showed yellow and orange pigments in a green leaf.', 'What happens when the green one breaks down first?', M.fall], key: '<p>In autumn, chlorophyll breaks down and is not replaced.</p><p>Yellow and orange carotenoids were there all summer. Now you can see them.</p><p>Red anthocyanins are made fresh in the fall.</p>', draft: true, src: C39 },
+  { id: 'm', type: 'cmp', lead: 'Look back at your guess', about: 'where the yellow comes from', of: 'g1', opts: ['It was there all summer', 'It is made in autumn', 'It comes from the soil'] }] },
+ { name: 'Why leaves fall', side: card('From the manual', [M.deciduous, M.unplug]), seq: [
+  { id: 'q1', type: 'text', lead: 'Question 1', label: 'Define senescence:', ph: 'Senescence is…', hints: ['It is about cells, organs or whole plants getting old. Is it an accident, or is it planned?'], key: '<p>Senescence is the programmed death of certain cells or organs, or of the whole plant.</p>', draft: true, src: C39 },
+  { id: 'q2', type: 'text', lead: 'Question 2', quote: M.deciduous, label: 'Explain why this adaptation is necessary for deciduous trees.', ph: 'In winter…', hints: ['What escapes through the stomata of a leaf?', 'Can roots take up water from frozen ground?'], key: '<p>In winter the roots cannot take up water from frozen ground.</p><p>Leaves would still lose water. Without leaves, the tree does not dry out.</p>', draft: true, src: C39 },
+  { id: 'q3', type: 'text', lead: 'Question 3', label: 'Are all of the elements within a leaf lost when the leaves abscise? Explain what happens.', ph: 'No / Yes, because…', hints: [M.unplug], key: '<p>No. Before the leaf falls, the tree takes back many of its essential elements.</p><p>They are stored in the stem and used for new leaves in spring.</p>', draft: true, src: C39 }] },
+ { name: 'Two hormones', side: function (b) { return b.live({ draft: true }) ? '<section class="card"><h2>Two plant hormones</h2><p><b>Auxin:</b> a young leaf makes a lot.</p><p><b>Ethylene:</b> a gas. It helps a leaf to fall.</p></section>' : ''; }, seq: [
+  { id: 'h1', type: 'order', lead: 'Build the chain', q: 'Put the steps in order.', list: ['The leaf gets old and makes less auxin', 'Cells at the base of the leaf stalk react more to ethylene', 'Enzymes weaken the cell walls there', 'The leaf falls'], hints: ['Start with the aging leaf.', 'The leaf can only fall after the walls are weak.'], x: 'Less auxin, more effect of ethylene, weak walls, the leaf falls.', draft: true, src: C39 },
+  { id: 'q5', type: 'text', lead: 'Question 5', label: 'Discuss how a change in the balance of ethylene and auxin (plant hormones) controls leaf abscission.', ph: 'As the leaf ages…', hints: ['Use the chain you just built.'], key: '<p>An aging leaf makes less and less auxin.</p><p>The cells of the abscission layer, at the base of the stalk, become more sensitive to ethylene.</p><p>They make enzymes that break down their cell walls. The leaf falls.</p>', draft: true, src: C39 }] },
+ { name: 'Look back', back: true }
+] });
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>
