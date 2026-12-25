@@ -20,10 +20,17 @@ So no id holds a course, a lab or a semester. The labs of an idea stand in a lis
 
 ## The five kinds
 **idea**: written by us in `shared/ideas.json`. Never in a student's record.
-- id `idea.osmosis` · `name` · `labs` `["2", "5"]` · `pages` `["2-9"]` · `first` (ids of the ideas it needs) · `later` (names of later courses, never shown as learned)
+- id `idea.osmosis` · `name` · `say` (the idea in one or two short lines) · `labs` `["2", "5"]` · `pages` `["2-9"]` · `first` (ids of the ideas it needs) · `later` (names of later courses, never shown as learned)
+- `ladder` "osmosis": only when the idea has exercises: `student/ladder/osmosis.json`. `start` "5": the lab after which the first visit comes.
 
 **link**: how two ideas belong together. Also in `shared/ideas.json`.
-- id `link.enzyme.made-of.amino-acid` · `a`, `b` (ids of ideas) · `how`, never empty: `made-of` `causes` `controls` `needs` `turns-into` `changed-by` `evidence-for` · `pages` · `later` true or left out
+- id `link.enzyme.made-of.amino-acid` · `a`, `b` (ids of ideas or words) · `say` (the link as one sentence, always show this) · `how`, never empty: `made-of` `causes` `controls` `needs` `turns-into` `changed-by` `evidence-for` · `pages` · `later` true or left out, with `course` "Physiology": show it as "Later: Physiology"
+
+**The file `shared/ideas.json`**: `{v, about, how, words, chains, list}`
+- `list`: the ideas and the links, as above. `how`: the words to show: `"made-of": "is made of"`.
+- `words`: `{id: "word.heat", name, pages}`. Something that is an end of a link but not a big idea. It has no ladder and no visits.
+- `chains`: `{name, links: [ids]}`. Links to read one after the other.
+- `.claude-tools/test-ideas.mjs <repo>` checks every page against the lab manual. A new idea, word or link needs its words in `PROOF` there, or the test fails.
 
 **explanation**: the student's own words or drawing.
 - id by itself · `about` (id of an idea or a link) · `text` · `sketch` (`paper` when it was drawn on paper) · `checked` `{cause, how, result}`, true or false, by the student

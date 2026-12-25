@@ -1,7 +1,7 @@
 # Agent 1: the planner
 
-**Doing now:** nothing. Round 3 is finished and waits for the review.
-**Exact next action:** the next message of the main session.
+**Doing now:** 5.2 and 5.3: the ladder for osmosis (shared/ladder.js, student/ladder/osmosis.json, student/idea.html).
+**Exact next action:** write shared/ladder.js (rules without screen code) with test-ladder.mjs, then the page.
 
 ## Finished (branch agent-1, not published)
 - 0.3 da3f451: the dates of the semester are in `shared/semester.json`.
@@ -26,6 +26,7 @@
 - 4.2 Month view (`monthView`), the classes start with `mo-` because `speak.css` is on the same page and has `.mh`, `.mg` and `.md`. Test: test-month.
 - 4.3 One window for each class (`classPage`), from My classes. Rounds from before step 3.3 get their class from the task (`clsOf`). Test: test-class-page.
 - 4.4 Look back once a week, Sunday to Tuesday (`lookBack`, `weekSum`, `oneChange`). Only `look = {w}` is saved, by a tap. Planned = what was due in that week and not done before it. Never more than three cards above the calendar (`notes()` gives [above, under]). Test: test-look-back.
+- 5.1 `shared/ideas.json`: 13 ideas, 36 links, 23 words, 3 chains. Every page was read again: .claude-tools/test-ideas.mjs.
 
 ## Tests (in 101Labs/.claude-tools, outside git)
 New: plan-students (the students A to H), test-semester 51/0, test-records 43/0, test-dates 67/0, test-exams 33/0, test-rounds 155/0, test-classes 23/0, test-next 181/0 (all 10 screen sizes).
