@@ -1,6 +1,6 @@
 /* Lab 4 Post-Lab: Build a Protein. One chain from start to finish: join, grow, read, break, fold, denature.
  * STEPS is the whole activity in order. The model is worked out from the step, so Undo and a reload are just "go to that step".
- * Saved: at = the step, miss = steps missed at least once, tried = the ways to denature it that were opened, g = the two guesses, played = times finished. */
+ * Saved: at = the step, ok = steps answered, miss = steps missed at least once, tried = the ways to denature it that were opened, g = the two guesses, played = times finished. */
 (function () {
 'use strict';
 var KEY = 'lab4.build.v1', $ = function (i) { return document.getElementById(i); }, S = {};
@@ -80,20 +80,32 @@ if ((S.v || 1) < 3) {   // steps were added twice on 12/24/2026: saved places mo
   Object.keys(S.miss || {}).forEach(function (k) { if (OLD[k]) mv[OLD[k].n] = 1; }); S.miss = mv;
 }
 if (!(S.at >= 0 && S.at < STEPS.length)) S.at = 0;
+if (S.v < 4) { S.v = 4; S.ok = {}; STEPS.forEach(function (s) { if (s.n < S.at) S.ok[s.n] = 1; }); }   // before rounds could be skipped, everything behind you was answered
+S.ok = S.ok || {};
 S.miss = S.miss || {}; S.g = S.g || {}; S.tried = S.tried || [];
 var way = '';      // the way that is on now
 var here = [], told = '', wrong = '';      // here = taps made inside this step (side chains, order, cuts)
 function graded(s) { return !s.end && !s.last && !s.guess && !s.lab; }
 
-function next(msg) { told = msg || ''; wrong = ''; here = []; S.at = Math.min(STEPS.length - 1, S.at + 1); if (STEPS[S.at].last) S.played = (S.played || 0) + 1; save(); paint(true); }
+function roundDone(i) { return STEPS.every(function (s) { return s.r !== i || s.end || s.last || S.ok[s.n]; }); }
+function jump(i, k) {   // straight to round i, step k of it
+  var l = STEPS.filter(function (s) { return s.r === i && !s.last; }); if (!l.length) return;
+  S.at = l[Math.max(0, Math.min(l.length - 1, k || 0))].n; here = []; told = wrong = ''; save(); paint(true);
+}
+function fromLink() {   // build.html#fold opens round 5, build.html#fold-3 its third step
+  var m = /^#([a-z]+)(?:-(\d+))?$/.exec(location.hash), i = m ? ROUND.map(function (r) { return r.toLowerCase(); }).indexOf(m[1]) : -1; if (i < 0) return false;
+  history.replaceState(null, '', location.pathname + location.search); jump(i, m[2] ? m[2] - 1 : 0); return true;
+}
+function next(msg) { if (!STEPS[S.at].end) S.ok[S.at] = 1; told = msg || ''; wrong = ''; here = []; S.at = Math.min(STEPS.length - 1, S.at + 1); if (STEPS[S.at].last && ROUND.every(function (x, i) { return roundDone(i); })) S.played = (S.played || 0) + 1; save(); paint(true); }
 function yes(s) { next(typeof s.yes === 'function' ? s.yes() : s.yes); }
 function no(s, why) { if (graded(s) && !S.miss[s.n]) { S.miss[s.n] = 1; save(); } wrong = why; paint(); }
 function undo() { told = wrong = ''; if (here.length) here.pop(); else { S.at = Math.max(0, S.at - 1); here = []; save(); } paint(true); }
-function restart() { S.at = 0; S.miss = {}; S.g = {}; S.tried = []; here = []; told = wrong = ''; save(); paint(true); }
+function restart() { S.at = 0; S.miss = {}; S.ok = {}; S.g = {}; S.tried = []; here = []; told = wrong = ''; save(); paint(true); }
 
 function paint(moved) {
   var s = STEPS[S.at], h = ''; if (!s.lab) way = '';
-  $('rounds').innerHTML = ROUND.map(function (r, i) { var d = i < s.r || s.last; return '<li class="' + (d ? 'done' : i === s.r ? 'now' : '') + '"' + (i === s.r && !s.last ? ' aria-current="step"' : '') + '><b>' + (d ? '✓' : i + 1) + '</b><span>' + r + '</span></li>'; }).join('');
+  $('rounds').innerHTML = ROUND.map(function (r, i) { var d = roundDone(i), n = i === s.r && !s.last; return '<li class="' + (d ? 'done' : '') + (n ? ' now' : '') + '"><button type="button" data-r="' + i + '"' + (n ? ' aria-current="step"' : '') + ' aria-label="Round ' + (i + 1) + ', ' + r + (d ? ', finished' : '') + '"><b>' + (d && !n ? '✓' : i + 1) + '</b><span>' + r + '</span></button></li>'; }).join('');
+  $('rounds').querySelectorAll('button').forEach(function (b) { b.onclick = function () { jump(+b.dataset.r); }; });
   if (told) h += '<p class="msg ok">' + (/^You guessed \d\. /.test(told) ? '' : '✓ ') + told + '</p>';
   if (s.last) h += finish();
   else {
@@ -129,8 +141,9 @@ function paint(moved) {
   if (moved && $('ask').querySelector('h2')) $('ask').querySelector('h2').focus({ preventScroll: true });
 }
 function finish() {
-  var all = STEPS.filter(graded), bad = all.filter(function (s) { return S.miss[s.n]; }), rs = ROUND.filter(function (r, i) { return bad.some(function (s) { return s.r === i; }); });
-  return '<h2 tabindex="-1">You built a protein</h2><p><b>' + (all.length - bad.length) + ' of ' + all.length + '</b> right on the first try.</p>' + (rs.length ? '<p>Try these rounds again: <b>' + rs.join(', ') + '</b>.</p>' : '<p>Nothing missed.</p>') + '<div class="row"><a class="btn" href="study.html">Next: Study</a></div>';
+  var all = STEPS.filter(graded), right = all.filter(function (s) { return S.ok[s.n] && !S.miss[s.n]; }).length, bad = all.filter(function (s) { return S.miss[s.n]; });
+  var open = ROUND.filter(function (r, i) { return !roundDone(i); }), rs = ROUND.filter(function (r, i) { return roundDone(i) && bad.some(function (s) { return s.r === i; }); });
+  return '<h2 tabindex="-1">' + (open.length ? 'You reached the end' : 'You built a protein') + '</h2><p><b>' + right + ' of ' + all.length + '</b> right on the first try.</p>' + (open.length ? '<p>Not finished yet: <b>' + open.join(', ') + '</b>. Tap a round at the top.</p>' : '') + (rs.length ? '<p>Try these rounds again: <b>' + rs.join(', ') + '</b>.</p>' : open.length ? '' : '<p>Nothing missed.</p>') + '<div class="row"><a class="btn" href="study.html">Next: Study</a></div>';
 }
 
 /* ---- the chain: a flat structural formula, R group below as in the manual. On a phone it runs top to bottom. ---- */
@@ -213,5 +226,6 @@ function model(f) {
 }
 window.addEventListener('resize', function () { var s = STEPS[S.at]; if (!s.f) chain(s); });
 window.BuildProtein = { steps: STEPS, state: function () { return S; } };      // for the test
-paint();
+window.addEventListener('hashchange', fromLink);
+if (!fromLink()) paint();
 })();

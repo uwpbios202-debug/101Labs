@@ -387,7 +387,8 @@ function init(cfg) {
     };
   });
   var fix0 = cfg.fix;
-  cfg.fix = function (s) { S = s; s.done = o(s.done); s.v = o(s.v); s.at = typeof s.at === 'string' ? s.at : ''; if (fix0) fix0(s); };
+  cfg.fix = function (s) { S = s; s.done = o(s.done); s.v = o(s.v); s.at = typeof s.at === 'string' ? s.at : ''; if (fix0) fix0(s);
+    var m = /^#step-(\d+)$/.exec(location.hash); if (m && cfg.steps && m[1] >= 1 && m[1] <= cfg.steps.length) { s.step = m[1] - 1; s.at = ''; history.replaceState(null, '', location.pathname + location.search); } };   // CatTongue.html#step-8 opens step 8
   cfg.after = after;
   Mastery.init(cfg);
   laugh();
