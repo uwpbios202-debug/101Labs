@@ -1,7 +1,7 @@
 /* Speak my week: plain words in, a schedule out. No screen code here, so node can test it (.claude-tools/test-speak-parse.mjs).
  * Speech comes without periods or commas, so the text is cut by what it says: names (N), days (D), times (T), dates (DATE).
  *   "chem 102 monday wednesday 10 to 10:50 and I work friday 4 to 9" = N D T N D T = two things.
- * SpeakParse.parse(text, {sem, today, courses, have}) gives {items, lab, set, meals, own, ex, drop, unused}
+ * SpeakParse.parse(text, {sem, today, courses, have}) gives {items, lab, set, meals, own, ex, drop, no, unused}. no = hours without study: {days, start, end}, '' = from waking up, or until bed
  * SpeakParse.apply(plan, result, id) puts it in a plan {set, items, own, ex}
  * Not every week: on(item, day) says if it comes that day; planner.js uses it too.
  * The course list is student/courses.json (UWP catalog, made by .claude-tools/make-courses.py).
@@ -90,10 +90,36 @@ function titleAt(x, s) {   // a title at the start of s. "drawing" and "basketba
   } return null;
 }
 
+// ---- hours without study: "never study after 9", "no school work on Sunday" (step 2.4) ----
+var WORKW = '(?:study(?:ing)?|(?:(?:do|doing) )?(?:any |my )?(?:home ?work|school ?work|school stuff))', NOSTUDY = new RegExp("(?:\\bi (?:am )?)?\\b(?:(?:never|don't|dont|do not|can't|cant|cannot|can not|won't|will not|not|no)(?: ever| want to| like to| wanna| have to)* " + WORKW + "|(?:stop|quit|done|finish)(?: with)? " + WORKW + "(?= (?:at|by|after) ))\\b", 'g');
+function quiet(s, out) {   // takes these words out of the text and fills the list
+  var DL = DAY + '(?:(?: ?, ?and | ?, ?| ?& ?| and | or | to | through | thru |-| )(?:on |every )?' + DAY + ')*', TM = '(\\d{1,2}|' + Object.keys(NUM).join('|') + ')(?::(\\d\\d))?(?: ([ap]m))?(?![\\w:/])', all = [1, 2, 3, 4, 5, 6, 0], m;
+  function days(t) { if (/week ?end/.test(t)) return [6, 0]; if (/week ?days?/.test(t)) return [1, 2, 3, 4, 5]; if (!new RegExp(DAY).test(t)) return null; var d = [], x, re = new RegExp('(' + DAY + ')(?: ?(?:to|through|thru|-) ?(' + DAY + '))?', 'g'); while ((x = re.exec(t))) { var a = DAYNUM[x[1].slice(0, 3)]; d.push(a); if (x[2]) for (var b = DAYNUM[x[2].slice(0, 3)]; a !== b;) { a = (a + 1) % 7; d.push(a); } } return uniq(d); }
+  function at(h, mi, ap, late) {   // no am or pm: "before 8" is in the morning, "after 9" is at night
+    h = NUM[h] || +h; if (h > 23 || mi > 59) return null; if (ap) h = h % 12 + (ap === 'pm' ? 12 : 0); else if (late === 'after') h = h === 12 ? 0 : h < 12 ? h + 12 : h; else if (late === 'before') h = h < 5 ? h + 12 : h; else if (h < 8) h += 12; return two(h) + ':' + (mi || '00'); }
+  var D = '(?:on |every |the |any |during the )*(?:(' + DL + ')|week ?ends?|week ?days?)\\b', re = { d: new RegExp('^ ' + D), r: new RegExp('^ (?:from|between) ' + TM + ' ?(?:to|and|until|till|-) ?' + TM), t: new RegExp('^ (?:or )?(after|past|later than|before|at|by) ' + TM), h: /^ (?:in the |at |during the )?(mornings?|afternoons?|evenings?|nights?)\b/ }, HRS = { m: ['', '12:00'], a: ['12:00', '17:00'], e: ['17:00', ''], n: ['20:00', ''] };
+  NOSTUDY.lastIndex = 0;
+  while ((m = NOSTUDY.exec(s))) {
+    var from = m.index, p = from + m[0].length, stop = /\b(?:stop|quit|done|finish)\b/.test(m[0]), got = [], cur = null, before = s.slice(0, from).match(new RegExp('(?:^|[ .,;])((?:on |every )' + '(?:' + DL + '|week ?ends?|week ?days?)) ?,? ?$'));
+    for (var go = true; go;) {
+      var rest = s.slice(p), and = rest.match(/^ ?,? ?(?:and|or)(?= )|^ ?,(?= )/), j = and ? and[0].length : 0, now = and ? null : cur, x, q = rest.slice(j); go = false;
+      if ((x = q.match(re.d))) { if (and && !/^ *(?:$|[.;!?,]|and\b|or\b|after\b|before\b|from\b|between\b)/.test(q.slice(x[0].length))) break; if (now && now.days) break; if (!now) got.push(cur = now = {}); now.days = days(x[0]); }
+      else if ((x = q.match(re.r))) { var b = at(x[4], x[5], x[6]), a = at(x[1], x[2], x[3] || (x[6] && +x[1] <= +x[4] && +x[1] !== 12 ? x[6] : '')); if (!a || !b || (now && 'start' in now)) break; if (!now) got.push(cur = now = {}); now.start = a; now.end = b; }
+      else if ((x = q.match(re.t)) && (stop || !/^(at|by)$/.test(x[1]))) { var w = x[1] === 'before' ? 'before' : 'after', y = at(x[2], x[3], x[4], w); if (!y || (now && 'start' in now)) break; if (!now) got.push(cur = now = {}); now.start = w === 'after' ? y : ''; now.end = w === 'after' ? '' : y; }
+      else if ((x = q.match(re.h))) { if (now && 'start' in now) break; if (!now) got.push(cur = now = {}); now.start = HRS[x[1].charAt(0)][0]; now.end = HRS[x[1].charAt(0)][1]; }
+      if (x) { p += j + x[0].length; go = true; }
+    }
+    if (before) { from -= before[1].length + before[0].length - before[0].indexOf(before[1]) - before[1].length; if (!got.length) got.push({}); got.forEach(function (g) { g.days = g.days || days(before[1]); }); }
+    if (!got.length) continue; got.forEach(function (g) { out.push({ days: g.days || all.slice(), start: g.start || '', end: g.end || '' }); });
+    s = s.slice(0, from) + ' . ' + s.slice(p); NOSTUDY.lastIndex = from + 3;
+  }
+  return s;
+}
+
 function parse(text, o) {
   o = o || {}; var sem = o.sem || { first: '2027-01-27', last: '2027-05-10' }, today = o.today || new Date(), have = o.have || {}, X = index(o.courses || NONE), subj = X.subj, known = X.known;
   var sayRe = X.says.length ? new RegExp('\\b(' + X.says.join('|') + ')\\b') : /$^/, week0 = iso(today) < sem.first ? sem.first : iso(today);
-  var out = { items: [], lab: null, set: {}, meals: {}, own: [], ex: {}, drop: [], unused: [] }, s = clean(text);
+  var out = { items: [], lab: null, set: {}, meals: {}, own: [], ex: {}, drop: [], no: [], unused: [] }, s = clean(text);
 
   // what is about the student, not about one time
   function pull(re, f) { s = s.replace(re, function () { f.apply(null, arguments); return ' . '; }); }
@@ -102,6 +128,8 @@ function parse(text, o) {
   pull(/\b(?:i'm |i am )?a (morning|night|evening) (?:person|owl)\b/g, function (m, w) { best(w); }); pull(/\b(?:i'm |i am )?(?:a )?night owl\b/g, function () { best('night'); });
   pull(/\bstud(?:y|ying) (?:at most |up to |no more than |about |for )*(\d|one|two|three|four|five|six) hours? (?:a|per|each|every) day\b/g, function (m, n) { n = NUM[n] || +n; if (n >= 1 && n <= 6) out.set.max = n * 60; });
   pull(/\b(?:i'm |i am )?(?:a )?(vegan|vegetarian)\b/g, function (m, w) { out.set.diet = w; }); pull(/\b(?:i'm |i am |i eat |i have )?(?:no dairy|dairy free|dairy-free|lactose intolerant|lactose intolerance)\b/g, function () { out.set.diet = 'dairy-free'; });
+
+  s = quiet(s, out.no);
 
   // ---- cut the text into tokens ----
   var tok = [], words = [], pos = 0, prev = '', m;
@@ -323,6 +351,7 @@ function apply(plan, r, id) {   // gives a new {set, items, own, ex}; what was n
   p.items.forEach(function (it) { var n = mins(it.end) - mins(it.start); if (it.edge === 'wake' && w !== S.wake) { it.start = w; it.end = hhmm(mins(w) + n); } if (it.edge === 'sleep' && z !== S.sleep) { it.end = z; it.start = hhmm(mins(z) - (n + 1440) % 1440); } });
   S.wake = w; S.sleep = z; ['diet', 'best', 'max'].forEach(function (k) { if (r.set[k]) S[k] = r.set[k]; });
   Object.keys(r.meals).forEach(function (k) { if (!p.items.some(function (it) { return it.menu === k; })) p.items.push({ id: id(), cat: 'meal', name: { b: 'Breakfast', l: 'Lunch', d: 'Dinner' }[k], days: [0, 1, 2, 3, 4, 5, 6], start: r.meals[k].start, end: hhmm(mins(r.meals[k].start) + 40), menu: k }); p.items.forEach(function (it) { if (it.menu === k) { var n = mins(it.end) - mins(it.start); it.start = r.meals[k].start; it.end = r.meals[k].end || hhmm(mins(it.start) + n); } }); });
+  (r.no || []).forEach(function (n) { var x = { days: n.days, start: n.start || S.wake, end: n.end || S.sleep }; if (x.start === x.end) return; S.no = Array.isArray(S.no) ? S.no : []; if (!S.no.some(function (y) { return JSON.stringify([y.days, y.start, y.end]) === JSON.stringify([x.days, x.start, x.end]); })) S.no.push(x); });
   if (r.lab) { S.day = r.lab.days[0]; S.start = r.lab.start; S.end = r.lab.end; }
   r.drop.forEach(function (d) { p.items = p.items.filter(function (it) { if (norm(it.name) !== norm(d.name)) return true; if (!d.days) return false; it.days = it.days.filter(function (n) { return d.days.indexOf(n) < 0; }); return it.days.length > 0; }); });
   if (r.items.some(function (it) { return it.cat === 'well' && /gym|work ?out|walk|run|exercise/i.test(it.name); })) p.items = p.items.filter(function (it) { return it.name !== 'Move: walk or gym'; });

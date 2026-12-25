@@ -21,6 +21,11 @@ var KINDS = {
 }, EXAM = { name: 'Exam', short: 'Ex', n: 1, test: 1, exam: 1, group: 'exam' }, TASK = { name: 'To do', short: 'Due', n: 1, group: 'due' };   // entries without a kind
 function kind(o) { return KINDS[o.kind] || (o.exam ? EXAM : TASK); }
 
+// what the student does in it (step 2.7): solving and reading 2 rounds, explaining 3, writing 4. From the name, or as the student said (act). Only homework and other work: a project or an exam has its own guess
+var ACTS = { read: ['Reading', 2, /\b(read|reading|chapters?|article)\b/i], solve: ['Solving', 2, /\b(problems?|worksheet|exercises?|questions)\b/i], write: ['Writing', 4, /\b(essay|paper|write|writing|report|draft|reflection|response)\b/i], explain: ['Explaining', 3, /\b(explain|teach|discussion|speech|debate)\b/i] };
+function act(o) { if (kind(o) !== KINDS.assignment && kind(o) !== TASK) return ''; return ACTS[o.act] ? o.act : ['write', 'explain', 'solve', 'read'].filter(function (k) { return ACTS[k][2].test(o.name || ''); })[0] || ''; }
+function guess(o) { return act(o) ? ACTS[act(o)][1] : kind(o).n; }   // the first guess for the rounds
+
 // ---- names of classes: "BIOS101 lecture", "bios 101" and "BIOS 101" are one class ----
 function key(name) { var m = String(name || '').match(/^\s*([a-z]{2,5})[ -]?(\d{3}[a-z]?x?)\b/i); return m ? m[1].toUpperCase() + ' ' + m[2].toUpperCase() : String(name || '').replace(/\b(lab|lecture|discussion|seminar)\b/gi, '').replace(/\s+/g, ' ').trim(); }
 function part(name) { var m = String(name || '').toLowerCase().match(/\b(lab|lecture|discussion|seminar)\b/); return m ? m[1] : ''; }
@@ -97,6 +102,6 @@ function classes(plan) {   // every class of the student, once
   if (obj(x.set).day) put('BIOS 101'); (x.items || []).forEach(function (it) { if (it.cat === 'class') put(it.name); }); (x.own || []).forEach(function (o) { if (courseOf(o)) put(courseOf(o)); }); Object.keys(obj(x.cls)).forEach(put);
   out.forEach(function (c) { c.dates = (x.own || []).filter(function (o) { return same(courseOf(o), c.course); }).length; }); return out;
 }
-var api = { KEY: KEY, KINDS: KINDS, addDates: addDates, undo: undo, remove: remove, dates: dates, classes: classes, setClass: setClass, kind: kind, key: key, same: same, covers: covers, courseOf: courseOf, label: label, labExam: labExam, real: real };
+var api = { ACTS: ACTS, act: act, guess: guess, KEY: KEY, KINDS: KINDS, addDates: addDates, undo: undo, remove: remove, dates: dates, classes: classes, setClass: setClass, kind: kind, key: key, same: same, covers: covers, courseOf: courseOf, label: label, labExam: labExam, real: real };
 if (typeof module !== 'undefined' && module.exports) { module.exports = api; api.use = function (r) { root = r; }; } else root.StudyPlan = api;
 })(typeof window === 'undefined' ? this : window);

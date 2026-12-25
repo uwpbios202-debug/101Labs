@@ -626,12 +626,21 @@
     }).catch(function () { /* no list: the page stays open */ });
   }
 
+  // A study round of My Study Plan is running: its minutes stay under the menu (shared/round-bar.js)
+  function roundBar() {
+    try {
+      if (window.BIOS101Round || document.getElementById('round-js') || !localStorage.getItem('bios101.studyPlan.run')) return;
+      var s = document.createElement('script'); s.id = 'round-js'; s.src = BASE + 'shared/round-bar.js?v=1'; document.body.appendChild(s);
+    } catch (e) { /* storage is off: no round */ }
+  }
+
   function start() {
     ensureBar();
     var gp = location.pathname; try { gp = decodeURIComponent(gp); } catch (e) { /* keep it */ }
     paintStage(guessStage(gp));   // the section color at once, from the folder
     fullBleed();
     account();
+    roundBar(); window.addEventListener('storage', function (e) { if (e.key === 'bios101.studyPlan.run') roundBar(); });
     var home = document.querySelector('.bios-home');
     if (home) home.href = BASE + 'index.html';
     fetch(BASE + 'shared/labs.json').then(function (r) { return r.json(); }).then(build).catch(function () {});

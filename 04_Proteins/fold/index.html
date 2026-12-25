@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
 <link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
 <link rel="stylesheet" href="/101Labs/05_Lipids/bench5.css?v=2">
-<link rel="stylesheet" href="/101Labs/04_Proteins/bench4.css?v=9">
+<link rel="stylesheet" href="/101Labs/04_Proteins/bench4.css?v=15">
 </head>
 <body class="b5 b4 b5-pre">
 <main>
@@ -24,27 +24,42 @@
 <script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
 <script src="/101Labs/04_Proteins/manual4.js?v=2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="/101Labs/04_Proteins/protein-models.js?v=4"></script>
-<script src="/101Labs/04_Proteins/bench4.js?v=10"></script>
+<script src="/101Labs/04_Proteins/protein-shapes.js?v=1"></script>
+<script src="/101Labs/04_Proteins/protein-models.js?v=11"></script>
+<script src="/101Labs/04_Proteins/bench4.js?v=15"></script>
 <script>
 (function () {
 'use strict';
 var I = Mastery.I, quote = Mastery.quote, M = M4;
 function card(t, qs) { return '<section class="card"><h2>' + t + '</h2>' + qs.map(function (q) { return typeof q === 'string' ? q : quote(q); }).join('') + '</section>'; }
-var V = ['Primary', 'Secondary', 'Tertiary', 'Quaternary'], D = ['Native shape', 'Denatured', 'Native shape again'];
-Bench4.init({ key: 'lab4.fold.v1', noClock: true, next: '../prelab/enzymes.html', look: { label: 'Which level do I still mix up?', ph: 'I mix up…' }, steps: [
- { name: 'Guess', mol: 'fold', molTitle: 'A chain of amino acids:', views: V, items: [
+var V = ['Amino acids come in', 'Peptide bonds form, water leaves', 'Primary: the order', 'Secondary: α helix', 'Secondary: β pleated sheet', 'R groups pull on each other', 'Tertiary: one whole chain', 'Quaternary: four chains'], D = ['Native shape', 'Denatured', 'Native shape again'];
+var LYS = 'Lysozyme, an enzyme in your tears. One ribbon is one chain of 129 amino acids. Yellow is the amino end, purple is the carboxyl end.', SHEET = 'Saved on <a href="/101Labs/04_Proteins/postlab/sheet.html">My Lab 4 Sheet</a> (lab manual p. ';
+Bench4.init({ key: 'lab4.fold.v1', noClock: true, next: '../prelab/enzymes.html', look: { label: 'Which level do I still mix up?', ph: 'I mix up…' },
+ fix: function (S) {   // work from before the new model (12/24/2026) stays finished
+  if (!S.m2) { S.m2 = 1; if (S.step > 1) S.step += 3; ['ord', 'seen'].forEach(function (k) { var x = S[k]; if (!x || typeof x !== 'object') return; [3, 2].forEach(function (i) { if (x[i] !== undefined) { x[i + 3] = x[i]; delete x[i]; } }); });
+    [['w1', ['a1', 'a2']], ['w2', ['h1', 'h2']], ['w3', ['t1']]].forEach(function (x) { if (S.done[x[0]]) x[1].forEach(function (k) { S.done[k] = 1; }); }); }
+ },
+ steps: [
+ { name: 'Guess', mol: 'fold', molTitle: 'A chain of amino acids:', views: V, view: 2, items: [
   I('g1', 'How many levels of protein structure are there?', ['four', 'two', 'twenty'], 0, M.four, 'Primary is the first one.'),
-  I('g2', 'The first level, primary structure, is…', ['the order of the amino acids', 'the final 3D shape', 'the number of chains'], 0, M.primary, 'Look at the colored balls in a row.')] },
- { name: 'Watch it fold', mol: 'fold', molTitle: 'The same chain:', views: V, doneMsg: 'Saved on <a href="/101Labs/04_Proteins/postlab/sheet.html">My Lab 4 Sheet</a> (lab manual p. 4-3).', seq: [
-  { id: 'w1', type: 'text', view: 0, lead: 'Primary', label: 'What do you see? Explain primary structure.', ph: 'Primary structure is…', hints: ['Textbook p. 79.'], key: quote(M.primary) },
-  { id: 'w2', type: 'text', view: 1, lead: 'Secondary', label: 'The chain moved. What is different now?', ph: 'Secondary structure is…', hints: ['Look for a coil, and for a stretch folded back beside itself.', 'Textbook p. 80.'] },
-  { id: 'w3', type: 'text', view: 2, lead: 'Tertiary', label: 'It moved again. What is different now?', ph: 'Tertiary structure is…', hints: ['Look at the shape of the whole chain.', 'Textbook p. 80. Which groups pull on each other?'] },
-  { id: 'w4', type: 'text', view: 3, lead: 'Quaternary', label: 'More came in. What is different now?', ph: 'Quaternary structure is…', hints: ['Each color is one polypeptide chain. Count the colors.', 'Textbook p. 81.'] }] },
- { name: 'Denaturation', mol: 'denature', molTitle: 'One protein:', views: D, side: '', doneMsg: 'Saved on <a href="/101Labs/04_Proteins/postlab/sheet.html">My Lab 4 Sheet</a> (lab manual p. 4-4).', seq: [
-  { id: 'd0', type: 'ask', why: false, view: 0, lead: 'Predict', q: 'This enzyme gets very hot. What will happen to its shape?', opts: ['nothing', 'it unfolds', 'the balls come apart'] },
-  { id: 'd1', type: 'act', view: 1, lead: 'Watch it denature', more: 'Same balls, same order. Only the shape changed.', quotes: [M.denature], btn: 'I saw it' },
-  { id: 'd2', type: 'pick', view: 1, lead: 'What was lost?', q: 'When the protein unfolds, it loses its…', opts: ['amino acids', 'biological activity', 'nitrogen'], a: 1, quote: M.inactive, hint: 'All the balls are still there.' },
+  I('g2', 'The first level, primary structure, is…', ['the order of the amino acids', 'the final 3D shape', 'the number of chains'], 0, M.primary, 'Read the names along the chain: Gly, Pro, Thr…')] },
+ { name: 'Primary', mol: 'fold', molTitle: 'The chain is made:', views: V, doneMsg: SHEET + '4-3).', seq: [
+  { id: 'a1', type: 'act', view: 0, hi: 'backbone', lead: 'Amino acids come in', more: 'The glowing atoms are the same in each one: <b>N, C, C</b>. Only the R group (yellow) is different.', btn: 'I see N, C, C' },
+  { id: 'a2', type: 'find', view: 1, ok: 'link', lead: 'Peptide bonds form', ask: 'Water left, and the amino acids joined. Tap an atom of a peptide bond.', hint: 'It is between the C of one amino acid and the N of the next.', quote: M.backbone },
+  { id: 'w1', type: 'text', view: 2, lead: 'Primary', label: 'What do you see? Explain primary structure.', ph: 'Primary structure is…', hints: ['Read the names along the chain, from the amino end.', 'Textbook p. 79.'], key: quote(M.primary) }] },
+ { name: 'Secondary', mol: 'fold', molTitle: 'The same backbone:', views: V, doneMsg: SHEET + '4-3).', seq: [
+  { id: 'h1', type: 'ask', view: 3, hi: 'hbond', lead: 'α helix', q: 'The backbone coiled. The green lines are hydrogen bonds. Which two parts of the backbone do they join?', opts: ['O of C=O and H of N–H', 'two R groups', 'two carbons'], a: 0, x: 'A C=O is attracted to an N–H four amino acids along the chain.', hints: ['Follow one green line. What is at each end: blue, white, or yellow?'] },
+  { id: 'h2', type: 'ask', view: 4, hi: 'hbond', lead: 'β pleated sheet', q: 'Now stretches of the backbone lie side by side. What holds them together?', opts: ['peptide bonds', 'hydrogen bonds of the backbone', 'R groups'], a: 1, x: 'The same two parts bond, C=O and N–H, this time between strands.', hints: ['Look at the green lines between the strands.'] },
+  { id: 'w2', type: 'text', view: 4, lead: 'Secondary', label: 'Explain secondary structure. Name both shapes and what holds them.', ph: 'Secondary structure is…', hints: ['Go back one view: a coil. Then this one: strands side by side.', 'Textbook p. 80.'] }] },
+ { name: 'Tertiary', mol: 'fold', molTitle: 'One whole chain:', views: V, doneMsg: SHEET + '4-3).', seq: [
+  { id: 't1', type: 'ask', view: 5, hi: 'hb hp ion ss', lead: 'R groups pull on each other', q: 'Now the glowing parts hold the chain. What are they?', opts: ['parts of the backbone', 'water', 'R groups'], a: 2, x: 'R groups attract each other in four ways, and the chain folds.', hints: ['The purple ribbon is the backbone. Are the glowing parts in it, or attached to it?'] },
+  { id: 'w3', type: 'text', view: 6, lead: 'Tertiary', label: 'This is one whole chain. Explain tertiary structure.', ph: 'Tertiary structure is…', hints: ['Find the α helix and the β strands in it.', 'Textbook p. 80. Which groups pull on each other?'] }] },
+ { name: 'Quaternary', mol: 'fold', molTitle: 'More chains came in:', views: V, doneMsg: SHEET + '4-3).', seq: [
+  { id: 'w4', type: 'text', view: 7, lead: 'Quaternary', label: 'What is different now? Explain quaternary structure.', ph: 'Quaternary structure is…', hints: ['Count the chains: some are purple, some are blue.', 'Textbook p. 81.'] }] },
+ { name: 'Denaturation', mol: 'denature', molTitle: 'One enzyme:', molNote: LYS, views: D, side: '', doneMsg: SHEET + '4-4).', seq: [
+  { id: 'd0', type: 'ask', why: false, view: 0, lead: 'Predict', q: 'This enzyme gets very hot. What will happen to its shape?', opts: ['nothing', 'it unfolds', 'the amino acids come apart'] },
+  { id: 'd1', type: 'act', view: 1, lead: 'Watch it denature', more: 'Same amino acids, same order. Only the shape changed.', quotes: [M.denature], btn: 'I saw it' },
+  { id: 'd2', type: 'pick', view: 1, lead: 'What was lost?', q: 'When the protein unfolds, it loses its…', opts: ['amino acids', 'biological activity', 'nitrogen'], a: 1, quote: M.inactive, hint: 'The chain is still whole, from the amino end to the carboxyl end.' },
   { id: 'd3', type: 'pick', view: 2, lead: 'Can it go back?', q: 'If the environment goes back to normal, enzyme activity is…', opts: ['sometimes regained', 'always regained', 'never regained'], a: 0, quote: M.restore, hint: 'The manual uses the word “sometimes”.' },
   { id: 'd4', type: 'text', view: 1, lead: 'Question 10', label: 'Explain in detail what happens when an enzyme goes through denaturation. Name several environmental factors that can cause it.', ph: 'The enzyme…', hints: ['Shape first. Then what the shape was for.', 'Textbook pp. 82-83, Fig. 5.20.'], key: quote(M.denature) + quote(M.inactive) }] },
  { name: 'Say it from memory', kind: 'retrieve', intro: 'No looking back. Misses come around once more.', items: [
