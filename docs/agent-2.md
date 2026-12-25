@@ -1,33 +1,36 @@
 # Agent 2: the syllabus reader, then understanding
 
-**Doing now:** nothing. 1.1, 1.3, 1.4 and 1.5 are built. The main session reviews them.
+**Doing now:** nothing. The date reader is repaired after the review. The main session tests it with new syllabi.
 **Exact next action:** after the review, 1.6 (photos and scans).
 
 ## Finished, 12/24/2026
-- **1.1 the date reader:** 447b5ea. `student/syllabus-parse.js`. Text in, list of dates out.
-- **1.3, 1.4, 1.5 the page:** the commit "Add my syllabi 1.3, 1.4, 1.5". `student/syllabus.html`, `syllabus.js`, `syllabus.css`. One commit, because all three are one screen.
-- **1.5 the file reader:** 447b5ea. `student/syllabus-read.js`, and pdf.js 4.10.38 (Apache-2.0) in `student/lib/pdfjs/`.
+- **1.1, 1.3, 1.4, 1.5:** 447b5ea, 24b0e9f. Main is merged in (9742f7b).
+- **Repair of the date reader:** `student/syllabus-parse.js`
+  - A line that starts with a date keeps its own things. No line is glued to the next date.
+  - Lists of dates ("3/23, 3/25", "April 19, 21, 26"), exams that open and close, weeks in columns, tables made with spaces.
+  - Speeches, debates, recitals and poster sessions are presentations. Without points in the text they are asked, not sure.
+  - Every line with a date is seen: in a row, in "I did not understand these", or under "only a topic".
+- **File reader:** a table without drawn lines in a PDF keeps its empty cells.
 
 ## Tests (in .claude-tools)
 - `test-syllabus-parse.mjs`: 130 of 130.
-- `test-syllabus.mjs`: 166 of 166 at 320, 360, 390, 667, 768, 1024, 1366, 1920. Without speech, at 430: 151 of 151. It watches all requests and the storage.
-- `test-syllabus-more.mjs`: 45 of 45 at 320, 390, 1366. It also opens agent 1's planner (commit 164a22d): rounds before each added quiz and exam.
-- `test-reader-score.mjs` (1.8, files with text): passes. Tuned set, 13 syllabi: 164 dates, none lost, 93 sure, none wrong. Second set, 11 syllabi: 120 dates, 1 lost, 117 sure, none wrong.
-- **First scores of the second set, before fixing:** 3 syllabi: 36 of 36, 1 double. 4 syllabi: 54.8% found or listed, 6 wrong and sure. 4 syllabi: 90.5%, 1 wrong and sure. The reader was then fixed with them, so today's numbers are no longer from unseen syllabi.
+- `test-syllabus-layouts.mjs`: 20 layouts built from parts, 4000 syllabi, fixed seed, under a minute. Before: 953 wrong and sure, 33 exams, quizzes or finals lost. Now 0 and 0, also with two other seeds.
+- `test-syllabus-property.mjs`: no date vanishes, no sure row borrows a date without proof. 66 syllabi, 0 broken (before: 124 in 30).
+- `test-syllabus-fresh1.mjs` (from the main session): 0 of 47 lost (before: 15).
+- `test-syllabus-fresh2` to `fresh6.mjs`: 40 more syllabi, answers written first. First tries are in `syllabi/out/fresh*-first.txt`.
+- `test-syllabus-grid-files.mjs`: 51 real PDF and Word files, 389 of 390 dates, none wrong and sure.
+- `test-reader-score.mjs`: passes 1.8.
+- Page: `test-syllabus.mjs` 166 of 166 at 8 widths, 151 of 151 without speech. `test-syllabus-more.mjs` 52 of 52 at 320, 390, 1366. `test-space.mjs` 6 of 6.
 
 ## Not tested
-- Real syllabi, apart from the Spring 2025 BIOS 101 lab one. All others were written by the maker of the reader.
-- A real phone, Safari, real Firefox, a real microphone, a screen reader.
-- The Undo and "changed in another tab" messages with a full device.
+- Real syllabi, apart from the Spring 2025 BIOS 101 lab one.
+- A real phone, Safari, real Firefox, a real microphone, a screen reader, a full device.
 
 ## Open
-- Not one word for the kind, for example "Poster session": it stands only under "days have only a topic".
-- A scan or photo is refused with a clear message until 1.6.
-
-## Needed from agent 1
-- `speak.js`: use on-device speech where the browser offers it (plan, 1.3). Not done.
-- `plan-dates.js` must be on main before this page works. Without it the page says that nothing was saved.
+- PDF without drawn lines, a calendar with no week column, and text that wraps in the first column: that thing gets no day. It is listed as not understood.
+- A month calendar pasted with single spaces cannot be put in columns.
 
 ## For the main session
-- Merge agent-1 first, then agent-2. Then `SYLLABUS_OPEN = true` in `planner.js`.
+- On-device speech is with agent 1.
+- `SYLLABUS_OPEN = true` in `planner.js` when the reader passes your new syllabi.
 - Raise `?v=` in `syllabus.html` when `planner.css`, `speak.js` or `speak-parse.js` get a new number.
