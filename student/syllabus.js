@@ -1,18 +1,19 @@
 /* Add my syllabi: the screen. Pick a class, give the syllabus (file, paste, typing, voice), check the list, "Add these dates".
  *   syllabus-read.js   a file becomes text, on this device     syllabus-parse.js   text becomes a list of dates
+ *   syllabus-photo.js  a photo or a scan becomes text, on this device. Its rows are never sure: each one is asked, with its piece of the photo
  *   plan-dates.js      StudyPlan.addDates() puts the checked list in the plan (see docs/agent-1.md)
  * The file and its text live only in this page: never sent, never saved, gone after "Add these dates" and when the page is left. Saved are only the accepted dates, each with its one line.
  * Not sure rows come first and must be answered. A row the student did not accept never goes into the plan.
  */
 (function () {
 'use strict';
-var P = window.SyllabusParse, R = window.SyllabusRead, app = document.getElementById('app');
+var P = window.SyllabusParse, R = window.SyllabusRead, F = window.SyllabusPhoto, app = document.getElementById('app');
 var DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], MON = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
 var KIND = { 'lecture-exam': ['Lecture exam', '#a3140a', 'lecture exams'], 'lab-exam': ['Lab exam', '#8a4b00', 'lab exams'], practical: ['Lab practical', '#8a4b00', 'lab practicals'], final: ['Final exam', '#a3140a', 'final exams'], quiz: ['Quiz', '#7a1f4b', 'quizzes'], assignment: ['Homework or paper', '#1a4fbf', 'things to hand in'], project: ['Project', '#1a4fbf', 'projects'], presentation: ['Presentation', '#5b2fb0', 'presentations'], reading: ['Reading', '#50606b', 'readings'], 'no-class': ['No class', '#016836', 'times without class'] };
 var EXAMS = /^(quiz|lecture-exam|lab-exam|practical|final)$/;
 var SEM = { name: 'Spring 2027', first: '2027-01-27', last: '2027-05-10', break1: '2027-03-22', break2: '2027-03-28', finals1: '2027-05-11', finals2: '2027-05-14' };   // shared/semester.json wins, if it is there
 var EX = 'PSYC 101 Introduction to Psychological Science\nSpring 2027. Monday and Wednesday 1:00-2:15 pm\nQuiz 1: Mon, Feb 8\nPaper 1 due Wed, Feb 17 (50 pts)\nExam 1: Wed, Mar 3\nSpring break: March 22-28\nExam 2: Tuesday, April 14\nFinal exam: Wed, May 12, 1:00 pm';
-var courses = null, S = null, pick = '', undo = [], nid = 0, voice = null, tick = 0;
+var courses = null, S = null, pick = '', undo = [], nid = 0, voice = null, tick = 0, shots = [];
 
 // ---- the plan of the student: one small adapter. Without plan-dates.js nothing is saved, and the page says so ----
 var Plan = {
@@ -41,8 +42,9 @@ function on(id, f) { if (el(id)) el(id).onclick = f; }
 // ---- the first screen: the ways in, the classes, a full example ----
 function ways(err) {
   return '<section class="card ways" id="ways"><h2 data-h>' + (pick ? 'The syllabus of ' + esc(pick) : 'Give me one syllabus') + '</h2><p>I find the exams, quizzes and due dates. <b>Your file stays on this device.</b></p><div class="row">'
-    + btn('id="bFile"', '📄 Choose a file', 'go big') + btn('id="bPaste"', 'Paste or type') + (canHear() ? btn('id="bVoice"', '🎤 Read it aloud') : '') + (pick ? btn('id="bAny"', 'Not ' + esc(pick)) : '') + '</div><p>PDF, Word or text.' + (canHear() ? '' : ' This browser cannot listen, so there is no voice here.') + '</p><input type="file" id="file" hidden accept=".pdf,.docx,.txt,.csv,application/pdf,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></section>' + (err || '');
+    + btn('id="bFile"', '📄 Choose a file', 'go big') + btn('id="bPhoto"', '📷 ' + (touch() ? 'Take a photo' : 'Photo or scan')) + btn('id="bPaste"', 'Paste or type') + (canHear() ? btn('id="bVoice"', '🎤 Read it aloud') : '') + (pick ? btn('id="bAny"', 'Not ' + esc(pick)) : '') + '</div><p>PDF, Word, text, a photo or a scan.' + (canHear() ? '' : ' This browser cannot listen, so there is no voice here.') + '</p><input type="file" id="cam" hidden accept="image/*"' + (touch() ? ' capture="environment"' : ' multiple') + '><input type="file" id="file" hidden multiple accept="image/*,.pdf,.docx,.txt,.csv,application/pdf,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></section>' + (err || '');
 }
+function touch() { return matchMedia('(pointer: coarse)').matches; }
 function canHear() { return !!(window.Speak && (window.SpeechRecognition || window.webkitSpeechRecognition)); }
 function cards() {
   var l = Plan.classes(); if (!l.length) l = [{ course: 'BIOS 101', dates: 0 }];
@@ -55,11 +57,11 @@ function example() {
   var r = P.parse(EX, { sem: SEM, courses: courses }); r.rows.forEach(function (x, i) { x.id = 'ex' + i; });
   return '<section class="card" id="example"><h2>Example: this syllabus gave these dates</h2><div class="two"><div class="paper">' + esc(EX) + '</div><ul class="dates">' + r.rows.map(function (x) { return line(x, x.sure ? '' : '<span class="q1">Not sure: ' + esc(why(x)) + ' You decide.</span>'); }).join('') + '</ul></div></section>';
 }
-function home(err) { S = null; end(); show(ways(err) + '<div class="two even">' + cards() + example() + '</div>'); wireWays(); }
+function home(err) { S = null; shots = []; end(); show(ways(err) + '<div class="two even">' + cards() + example() + '</div>'); wireWays(); }
 function wireWays() {
-  on('bFile', function () { el('file').click(); }); if (el('file')) el('file').onchange = function () { if (this.files[0]) take(this.files[0]); };
+  on('bFile', function () { el('file').click(); }); on('bPhoto', function () { el('cam').click(); }); ['file', 'cam'].forEach(function (id) { if (el(id)) el(id).onchange = function () { if (this.files[0]) take(this.files); }; });
   on('bPaste', paste); on('bVoice', talk); on('bAny', function () { pick = ''; home(); });
-  app.querySelectorAll('[data-way]').forEach(function (b) { b.onclick = function () { ({ paste: paste, voice: talk, file: function () { home(); el('file').click(); } })[b.dataset.way](); }; });
+  app.querySelectorAll('[data-way]').forEach(function (b) { b.onclick = function () { ({ paste: paste, voice: talk, file: function () { home(); el('file').click(); }, photo: function () { home(); el('cam').click(); } })[b.dataset.way](); }; });
   app.querySelectorAll('#classes [data-add]').forEach(function (b) { b.onclick = function () { pick = b.closest('li').dataset.course; home(); say('The syllabus of ' + pick); }; });
   app.querySelectorAll('#classes [data-none]').forEach(function (b) { b.onclick = function () { var c = b.closest('li').dataset.course, no = b.getAttribute('aria-pressed') !== 'true'; if (!Plan.on() || !Plan.set(c, { syllabus: no ? 'none' : '' })) return stopNote('This was not saved. Your browser is full, or it blocks saving.'); home(); }; });
 }
@@ -67,15 +69,43 @@ function stopNote(t) { var d = el('stop') || document.createElement('p'); d.id =
 
 // ---- a file ----
 var FAIL = {
-  scan: ['This file is a picture of the pages', 'I see no letters in it, so I cannot find the dates. There may be exams in it.'], photo: ['This is a photo', 'I cannot read photos yet.'], locked: ['This file has a password', 'Open it with the password, copy the text, and paste it here.'],
+  blur: ['I cannot read this photo', 'The letters are too blurry, too dark or too small. There may be exams in it.</p><p>Lay it flat. Use good light. Hold still.'], scan: ['This file is a picture of the pages', 'I could not read the letters in it. There may be exams in it.'], longscan: ['This scan is long', 'I can read 20 pages of a scan. Take photos of the pages with the dates.'], slow: ['This takes too long on this device', 'I stopped. Paste the text, or use a computer. There may be exams in it.'], heic: ['This browser cannot open this kind of photo', 'It is a HEIC photo. Take a new one with “Take a photo”, or save it as JPG.'], photobroken: ['I cannot open this photo', 'It may be damaged. Take a new one.'], nophoto: ['The letter reader did not load', 'Check your connection and try again. Or paste the text.'], locked: ['This file has a password', 'Open it with the password, copy the text, and paste it here.'],
   big: ['This file is too big', 'I can read up to 20 MB and 60 pages. Is it the syllabus?'], broken: ['I cannot open this file', 'It may be damaged. Download it again, or paste the text.'], oldword: ['This is an old Word file (.doc)', 'Save it as .docx or PDF, or copy the text and paste it here.'],
-  type: ['I cannot read this kind of file', 'I can read PDF, Word (.docx) and text.'], empty: ['There is no text in this file', 'Is it the right one?'], oldbrowser: ['This browser cannot open Word files', 'Save the syllabus as a PDF, or paste the text.'], noreader: ['The PDF reader did not load', 'Check your connection and try again. Or paste the text.']
+  type: ['I cannot read this kind of file', 'I can read PDF, Word (.docx), text and photos.'], empty: ['There is no text in this file', 'Is it the right one?'], oldbrowser: ['This browser cannot open Word files', 'Save the syllabus as a PDF, or paste the text.'], noreader: ['The PDF reader did not load', 'Check your connection and try again. Or paste the text.']
 };
-function fail(code) { var f = FAIL[code] || FAIL.broken; home('<section class="card stop" id="fail" data-code="' + code + '" role="alert"><h2>' + f[0] + '</h2><p>' + f[1] + '</p><div class="row">' + btn('data-way="paste"', 'Paste or type', 'go') + (canHear() ? btn('data-way="voice"', '🎤 Read it aloud') : '') + btn('data-way="file"', 'Another file') + '</div></section>'); el('fail').scrollIntoView({ block: 'nearest' }); }
-function take(file) {
-  var me = ++tick; show('<section class="card" id="busy"><h2 data-h>Reading your syllabus…</h2><p id="prog" role="status">On this device.</p><div class="row">' + btn('id="bStop"', 'Stop') + '</div></section>'); on('bStop', function () { tick++; home(); });
-  R.read(file, { progress: function (i, n) { if (me === tick && el('prog')) el('prog').textContent = 'Page ' + i + ' of ' + n; } }).then(function (x) { if (me === tick) check(x.text, { blank: x.blank }); }, function (e) { if (me === tick) fail(e.code || 'broken'); });
+function fail(code) { var f = FAIL[code] || FAIL.broken; home('<section class="card stop" id="fail" data-code="' + code + '" role="alert"><h2>' + f[0] + '</h2><p>' + f[1] + '</p><div class="row">' + btn('data-way="paste"', 'Paste or type', 'go') + (canHear() ? btn('data-way="voice"', '🎤 Read it aloud') : '') + (/blur|slow|heic|photo|scan/.test(code) ? btn('data-way="photo"', '📷 A new photo') : '') + btn('data-way="file"', 'Another file') + '</div></section>'); el('fail').scrollIntoView({ block: 'nearest' }); }
+function isPhoto(f) { return /^image\//.test(f.type || '') || /\.(png|jpe?g|heic|heif|webp|gif|bmp|tiff?)$/i.test(f.name || ''); }
+function take(files) {
+  var l = [].slice.call(files), ph = l.filter(isPhoto), file = l[0]; if (ph.length) { addPhotos(ph); return; }
+  var me = busy('Reading your syllabus…', 'On this device.');
+  R.read(file, { progress: function (i, n) { if (me === tick && el('prog')) el('prog').textContent = 'Page ' + i + ' of ' + n; } }).then(function (x) { if (me === tick) check(x.text, { blank: x.blank, file: x.blank && x.blank.length ? file : null }); }, function (e) { if (me !== tick) return; if (e.code === 'scan' && /pdf$/i.test(file.name + file.type)) scan(file); else fail(e.code || 'broken'); });
 }
+function busy(h, t) { var me = ++tick; show('<section class="card" id="busy"><h2 data-h>' + h + '</h2><p id="prog" role="status">' + t + '</p><div class="bar" aria-hidden="true"><i id="bar"></i></div><div id="late"></div><div class="row">' + btn('id="bStop"', 'Stop') + '</div></section>'); on('bStop', function () { tick++; F.stop(); if (shots.length) photos(); else home(); }); return me; }
+
+// ---- photos: look at them, turn them, cut them. Then the letters are read here, on this device ----
+function addPhotos(l) {
+  var me = ++tick, bad = ''; if (!el('shots')) show('<section class="card" id="busy"><h2 data-h>Opening your photo…</h2></section>'); l = l.slice(0, Math.max(0, 10 - shots.length));
+  l.reduce(function (q, f) { return q.then(function () { return F.open(f); }).then(function (p) { if (me === tick) shots.push(p); }, function (e) { bad = e.code || 'photobroken'; }); }, Promise.resolve()).then(function () { if (me !== tick) return; if (!shots.length) fail(bad || 'photobroken'); else photos(bad ? FAIL[bad][0] + '.' : ''); });
+}
+function photos(note, cut) {
+  var many = shots.length > 1; end(); show('<section class="card" id="shots"><h2 data-h>' + (many ? 'Your ' + shots.length + ' pages' : 'Your photo') + '</h2>' + (note ? '<p class="err" role="alert">' + note + '</p>' : '') + '<ul class="tips"><li>Lay it flat.</li><li>Good light.</li><li>One page at a time.</li></ul><p>I read printed letters, not handwriting.</p><div class="shots">' + shots.map(function (p, i) {
+    var n = many ? ' page ' + (i + 1) : ''; return '<figure data-shot="' + i + '"><canvas role="img" aria-label="Your photo' + n + '"></canvas><figcaption>' + (many ? '<b>Page ' + (i + 1) + '</b>' : '') + '<div class="row">' + (cut === i ? [['t', 'top'], ['b', 'bottom'], ['l', 'left'], ['r', 'right']].map(function (k) { return btn('data-cut="' + k[0] + '" aria-label="Cut a strip off the ' + k[1] + '"', 'Cut ' + k[1]); }).join('') + btn('data-whole', 'Put it back') + btn('data-cutok', 'Done', 'go') : btn('data-turn aria-label="Turn' + n + '"', '↻ Turn') + btn('data-crop', 'Cut the edges') + btn('data-drop', many ? 'Take it out' : 'Not this one')) + '</div></figcaption></figure>';
+  }).join('') + '</div></section><section class="card end"><div class="row">' + btn('id="bRead"', many ? 'Read the ' + shots.length + ' pages' : 'Read it', 'go big') + (shots.length < 10 ? btn('id="bPage"', '+ Another page') : '') + btn('id="bHome"', 'Back') + '</div></section><input type="file" id="cam" hidden accept="image/*"' + (touch() ? '' : ' multiple') + '>');
+  app.querySelectorAll('[data-shot]').forEach(function (f) {
+    var i = +f.dataset.shot, p = shots[i], c = f.querySelector('canvas'); function paint() { var v = F.view(p, 900); c.width = v.width; c.height = v.height; c.getContext('2d').drawImage(v, 0, 0); } paint(); function at(s, g) { f.querySelectorAll(s).forEach(function (b) { b.onclick = function () { g(b); }; }); } function again(n) { var y = window.scrollY; photos('', n); window.scrollTo(0, y); }
+    at('[data-turn]', function () { var k = p.cut; p.cut = { t: k.l, r: k.t, b: k.r, l: k.b }; p.turn = (p.turn + 1) % 4; paint(); say('Turned.'); }); at('[data-crop]', function () { again(i); }); at('[data-cutok]', function () { again(); }); at('[data-drop]', function () { shots.splice(i, 1); if (shots.length) photos(); else home(); }); at('[data-whole]', function () { p.cut = { t: 0, r: 0, b: 0, l: 0 }; paint(); }); at('[data-cut]', function (b) { var k = b.dataset.cut, o = { t: 'b', b: 't', l: 'r', r: 'l' }[k]; if (p.cut[k] + p.cut[o] < .8) p.cut[k] += .05; paint(); });
+  });
+  on('bHome', function () { home(); }); on('bPage', function () { el('cam').click(); }); el('cam').onchange = function () { if (this.files[0]) addPhotos([].slice.call(this.files)); }; on('bRead', function () { letters(shots, 'blur', function (x) { shots = []; check(x.text, { photo: x }); }); });
+}
+function letters(pages, bad, done) {   // reads the pages one after the other. Slow devices get a way out early
+  var me = busy('Reading the letters…', 'On this device. The first time takes longer.'), t0 = Date.now(), last = 0;
+  var z = setInterval(function () { if (me !== tick) { clearInterval(z); return; } if (Date.now() - t0 > 25000 && el('late') && !el('late').firstChild) { el('late').innerHTML = '<p><b>This is slow on this device.</b> You can wait, or do it another way.</p><div class="row">' + btn('id="lPaste"', 'Paste or type') + (canHear() ? btn('id="lVoice"', '🎤 Read it aloud') : '') + '</div>'; on('lPaste', function () { tick++; F.stop(); shots = []; paste(); }); on('lVoice', function () { tick++; F.stop(); shots = []; talk(); }); } }, 500);
+  F.read(pages, { progress: function (i, n, p, w) { if (me !== tick || !el('prog')) return; var all = (i - 1 + p) / n; if (all > last) last = all; el('bar').style.width = Math.round(last * 100) + '%'; el('prog').textContent = w ? 'Getting the letter reader. The first time takes longer.' : (n > 1 ? 'Page ' + i + ' of ' + n + ', ' : '') + Math.round(p * 100) + '%'; } }).then(function (x) {
+    clearInterval(z); if (me !== tick) return; F.stop(); if (!x.pages.some(function (p) { return p.ok; })) { fail(bad); return; } done(x);
+  }, function (e) { clearInterval(z); if (me === tick) { F.stop(); fail(e.code === 'noreader' ? 'nophoto' : e.code || 'photobroken'); } });
+}
+function scan(file, nums, done) { var me = busy('This file is a scan…', 'I read the letters from the picture.'); R.pictures(file, nums).then(function (l) { if (me === tick) letters(l, 'scan', done || function (x) { check(x.text, { photo: x }); }); }, function (e) { if (me === tick) fail(e.code || 'broken'); }); }
+function unsure(rows, ph) { rows.forEach(function (x) { x.sure = false; x.why = x.why.concat(['photo']); x.crop = ph.crop(x.src, x.name); x.hard = ph.hard(x.src); }); return rows; }
 
 // ---- paste or type ----
 function paste() {
@@ -107,20 +137,24 @@ function opt(o) { return Object.assign({ sem: SEM, courses: courses, course: pic
 function check(text, o) {
   var q = opt(o), r = P.parse(text, q), c = pick || r.cls.course, lab = r.rows.some(function (x) { return x.kind === 'lab-exam' || x.kind === 'practical'; }) || /\blab(?:oratory)?\s+syllabus\b/i.test(text.slice(0, 1500)), d = r.cls.course || c ? Plan.days(r.cls.course || c, lab) : [];
   if (d.length && !r.cls.days.length) { q.days = d; r = P.parse(text, q); }
-  S = { text: text, o: q, r: r, course: c, rows: [], out: [], blank: o.blank || [], lab: lab, final: '', edit: '', chips: {} };
+  delete q.photo; delete q.file; var ph = o.photo; if (ph) unsure(r.rows, ph);
+  S = { text: text, o: q, r: r, photo: ph, file: o.file, course: c, rows: [], out: [], blank: o.blank || ph && ph.pages.map(function (p, i) { return p.ok ? 0 : i + 1; }).filter(Boolean) || [], lab: lab, final: '', edit: '', chips: {} };
   S.rows = r.rows.map(function (x) { x.id = 'r' + (++nid); x.st = x.sure ? 'ok' : 'ask'; return x; });
-  if (!S.rows.length && !r.unused.length) { none(); return; } draw(true); say('I found ' + n1(S.rows.length, 'date') + '.');
+  if (!S.rows.length && !r.unused.length) { none(); return; } if (ph) hazy(ph); draw(true); say('I found ' + n1(S.rows.length, 'date') + '.');
+}
+function hazy(ph) {   // what the photo shows, but the reader is not sure of
+  S.r.unused.forEach(function (u) { if (!u.crop && u.src) u.crop = ph.crop(u.src, ''); }); var used = S.rows.concat(S.r.unused, S.r.topics).map(function (x) { return x.src || ''; }); ph.poor(used).forEach(function (c) { S.r.unused.push({ src: '', crop: c, why: 'hazy' }); });
 }
 function none() {
-  var t = S.r.topics.length; S.text = '';
-  home('<section class="card stop" id="none" role="alert"><h2>I found no dates of exams or homework</h2><p>' + (t ? 'I saw ' + n1(t, 'day') + ' with only a topic.' : 'Is this the syllabus? The dates may be on another page or in another file.') + '</p><p>That does not mean there are none.</p><div class="row">' + btn('data-way="paste"', 'Paste or type', 'go') + btn('data-way="file"', 'Another file') + '</div></section>');
+  var t = S.r.topics.length, ph = S.photo; S.text = '';
+  home('<section class="card stop" id="none" role="alert"><h2>I found no dates of exams or homework</h2><p>' + (t ? 'I saw ' + n1(t, 'day') + ' with only a topic.' : 'Is this the syllabus? The dates may be on another page or in another file.') + '</p><p>That does not mean there are none.</p><div class="row">' + btn('data-way="paste"', 'Paste or type', 'go') + (ph ? btn('data-way="photo"', '📷 A new photo') : '') + btn('data-way="file"', 'Another file') + '</div></section>');
 }
 function has(x, w) { return x.why.indexOf(w) > -1; }
 function why(x) {
   if (has(x, 'tba')) return 'The syllabus gives no day yet.'; if (x.week) return 'The syllabus says only “Week ' + x.week + '”.'; if (!x.date && x.from) return 'The syllabus gives a week, ' + short(x.from) + ' to ' + short(x.to) + '.';
   if (has(x, 'day')) return 'The syllabus says ' + (x.wd > -1 ? LONG[x.wd] : 'another weekday') + ', but ' + short(x.date) + ' is a ' + LONG[P.wday(x.date)] + '.'; if (has(x, 'out')) return 'This day is outside the semester.'; if (has(x, 'order')) return 'Is it ' + short(x.date) + (x.alt ? ' or ' + short(x.alt) : '') + '?';
   if (has(x, 'range')) return 'The syllabus gives a week, ' + short(x.from) + ' to ' + short(x.to) + '. Your class meets on ' + LONG[P.wday(x.date)] + '.'; if (has(x, 'break')) return 'This day is in a break.'; if (has(x, 'weekend')) return 'This is a ' + LONG[P.wday(x.date)] + '.'; if (has(x, 'classday')) return 'This is a ' + LONG[P.wday(x.date)] + '. The class meets on other days.';
-  if (has(x, 'opens')) return 'The syllabus gives only the day it opens.'; if (has(x, 'blank')) return 'The day stands on another line.'; if (has(x, 'many')) return 'There is more than one thing or day in this line.'; if (has(x, 'kind')) return 'Is this something to hand in or to do on this day?'; if (has(x, 'repeat')) return 'It repeats.'; return 'Please check it.';
+  if (has(x, 'opens')) return 'The syllabus gives only the day it opens.'; if (has(x, 'blank')) return 'The day stands on another line.'; if (has(x, 'many')) return 'There is more than one thing or day in this line.'; if (has(x, 'kind')) return 'Is this something to hand in or to do on this day?'; if (has(x, 'repeat')) return 'It repeats.'; if (has(x, 'photo')) return x.hard ? 'This is hard to read. Look closely.' : 'Is this what the paper says?'; return 'Please check it.';
 }
 function line(x, more, act) {
   var k = KIND[x.kind], d = x.date ? date(x.date) + (x.to && x.to !== x.date && x.kind === 'no-class' ? ' to ' + date(x.to) : '') : x.week ? 'Week ' + x.week : x.from ? short(x.from) + ' to ' + short(x.to) : 'No day yet';
@@ -134,7 +168,7 @@ function ask(x) {   // one question for one row
   if (!x.date && x.from) for (var d = x.from; d <= x.to; d = P.plus(d, 1)) h += btn('data-pick="' + d + '"', date(d)); else if (x.date && has(x, 'order') && x.alt) h = btn('data-pick="' + x.date + '"', date(x.date)) + btn('data-pick="' + x.alt + '"', date(x.alt)); else if (x.date && !has(x, 'out')) h = btn('data-yes', has(x, 'kind') ? 'Yes, add it' : 'Yes, ' + date(x.date), 'go');
   return '<li data-row="' + x.id + '"><p class="q1"><span class="kd" style="--c:' + KIND[x.kind][1] + '">' + KIND[x.kind][0] + '</span> ' + esc(x.name) + (x.date ? ': ' + date(x.date) + '?' : ': which day?') + '</p><p>' + esc(w) + '</p>' + src(x) + '<div class="row">' + h + btn('data-edit', x.date || x.from ? 'Another day' : 'I know the day', h ? '' : 'go') + btn('data-out', 'Leave it out') + '</div>' + (S.edit === x.id ? form(x) : '') + '</li>';
 }
-function src(x) { return '<span class="src">' + esc(x.src) + '</span>'; }
+function src(x) { return (x.crop && x.crop.length ? '<span class="crop">' + x.crop.map(function (c) { return '<img alt="' + esc(c.t) + '" src="' + c.src + '" width="' + c.w + '" height="' + c.h + '">'; }).join('') + '</span>' : '') + (x.src ? '<span class="src">' + (x.crop && x.crop.length ? 'I read: ' : '') + esc(x.src) + '</span>' : ''); }
 function group(l) {   // a quiz every Friday: one question for all its days
   var x = l[0], c = S.chips[x.rep]; return '<li data-group="' + x.rep + '"><p class="q1"><span class="kd" style="--c:' + KIND[x.kind][1] + '">' + KIND[x.kind][0] + '</span> ' + esc(x.name) + ': ' + n1(l.length, 'date') + '. Is that right?</p>' + src(x) + (c ? '<p>Tap a day to leave it out.</p><div class="row">' + l.map(function (y) { return btn('data-chip="' + y.id + '" aria-pressed="' + !c[y.id] + '"', (c[y.id] ? '' : '✓ ') + short(y.date)); }).join('') + '</div>' : '<p>' + date(x.date) + ' to ' + date(l[l.length - 1].date) + ', without the days off.</p>') + '<div class="row">' + btn('data-all', c ? 'Take the marked days' : 'Yes, all ' + l.length, 'go') + (c ? '' : btn('data-each', 'Look at each day')) + btn('data-none', 'Leave them out') + '</div></li>';
 }
@@ -158,7 +192,7 @@ function draw(top) {
   var q = rows.filter(function (x) { return x.st === 'ask'; }), done = {}; function first(x) { return (EXAMS.test(x.kind) ? 0 : 1); }
   var wk = q.filter(function (x) { return x.from && !x.clash && !x.moved && (has(x, 'range')) && !S.single; }); if (wk.length > 2) { A.push(weekGroup(wk)); wk.forEach(function (x) { done[x.id] = 1; }); }
   var od = orders(); if (od.length > 1) od.forEach(function (x) { done[x.id] = 1; });   // one question at the top for all of them
-  if (r.askYear && !S.yearOk) q.forEach(function (x) { if (x.date && x.why.length === 1 && x.why[0] === 'year') done[x.id] = 1; });
+  if (r.askYear && !S.yearOk) q.forEach(function (x) { if (x.date && x.why.filter(function (w) { return w !== 'photo'; }).join() === 'year') done[x.id] = 1; });
   q.slice().sort(function (a, b) { return first(a) - first(b); }).forEach(function (x) {
     if (done[x.id]) return; var l; if (x.moved) { A.push(ask(x)); return; } if (x.rep) { l = q.filter(function (y) { return y.rep === x.rep; }); if (l.length > 1) { l.forEach(function (y) { done[y.id] = 1; }); A.push(group(l)); return; } } if (x.clash) { l = q.filter(function (y) { return y.clash === x.clash; }); if (l.length > 1) { l.forEach(function (y) { done[y.id] = 1; }); A.push(clash(l)); return; } } A.push(ask(x));
   });
@@ -185,7 +219,8 @@ function warn() {
     h = '<h2>' + (o.how === 'term' || o.how === 'dates' ? 'It is from ' + (o.season ? o.season.charAt(0).toUpperCase() + o.season.slice(1) + ' ' : '') + o.year : o.how === 'classday' ? 'The dates do not fit the days of this class' : 'The weekdays do not fit ' + SEM.first.slice(0, 4) + (o.year ? '. They fit ' + o.year : '')) + '</h2><p>Its dates are not your dates, so I add none of them.</p><p>Look for the ' + SEM.name + ' syllabus.</p><div class="row">' + btn('data-way="file"', 'Another file', 'go') + btn('data-way="paste"', 'Paste or type') + (soft ? btn('id="notOld"', 'It is the ' + SEM.name + ' syllabus') : '') + '</div>';
   } else if (r.askYear && !S.yearOk) h = '<h2>Is this the ' + SEM.name + ' syllabus?</h2><p>I found no year in it.</p><div class="row">' + btn('id="yearYes"', 'Yes, ' + SEM.name, 'go') + btn('id="yearNo"', 'No, or not sure') + '</div>' + (S.yearNo ? '<p><b>Then do not use these dates.</b> Look for the new syllabus.</p>' : '');
   else { var m = orders(); if (m.length > 1) h = '<h2>How does this syllabus write a day?</h2><span class="src">' + esc(m[0].src) + '</span><div class="row">' + btn('data-order="1"', date(m[0].date), S.r.order ? 'go' : '') + btn('data-order="2"', date(m[0].alt)) + '</div><p>I use your answer for all ' + m.length + ' dates like this.</p>'; }
-  if (S.blank.length) h += '<p><b>Page ' + S.blank.join(', ') + (S.blank.length > 1 ? ' are pictures.' : ' is a picture.') + '</b> I could not read ' + (S.blank.length > 1 ? 'them' : 'it') + '. Look there for more dates.</p>'; return h ? '<section class="card ' + (r.old ? 'stop' : 'note') + '" id="warn"><div>' + h + '</div></section>' : '';
+  if (S.photo && !r.old) h = '<p><b>I read this from a photo.</b> Some letters may be wrong or missing.</p><p>Look at the picture beside each date.</p>' + h;
+  if (S.blank.length) h += S.file ? '<p><b>Page ' + S.blank.join(', ') + (S.blank.length > 1 ? ' are pictures.' : ' is a picture.') + '</b> There may be more dates.</p><div class="row">' + btn('id="bBlank"', 'Read ' + (S.blank.length > 1 ? 'these pages' : 'this page') + ' too', 'go') + '</div>' : '<p><b>I could not read page ' + S.blank.join(', ') + '.</b> Look there for more dates.</p>'; return h ? '<section class="card ' + (r.old ? 'stop' : 'note') + '" id="warn"><div>' + h + '</div></section>' : '';
 }
 function orders() { return S.rows.filter(function (x) { return x.st === 'ask' && has(x, 'order') && x.alt; }); }
 function count(k) { return S.rows.filter(function (x) { return x.st !== 'out' && (k === 'exam' ? /exam|practical/.test(x.kind) && x.kind !== 'final' : x.kind === k); }).length; }
@@ -195,7 +230,7 @@ function gaps() {   // what seems to be missing
   return l.length ? '<section class="card" id="gaps"><h2>Is something missing?</h2><ul class="plain">' + l.join('') + '</ul></section>' : '';
 }
 function rest() {
-  var r = S.r, h = ''; if (r.unused.length) h += '<section class="card" id="unused"><h2>I did not understand these</h2><p>Is there a date for you in them?</p><ul class="plain">' + r.unused.map(function (u, i) { return '<li><span>' + esc(u.src) + (u.why === 'nodate' ? ' <b>I found no day for it.</b>' : '') + '</span>' + (r.old ? '' : btn('data-use="' + i + '"', 'Make it a date')) + '</li>'; }).join('') + '</ul></section>';
+  var r = S.r, h = ''; if (r.unused.length) h += '<section class="card" id="unused"><h2>I did not understand these</h2><p>Is there a date for you in them?</p><ul class="plain">' + r.unused.map(function (u, i) { return '<li><span>' + (u.crop ? src(u) : esc(u.src)) + (u.why === 'hazy' ? '<b>This is hard to read.</b>' : '') + (u.why === 'nodate' ? ' <b>I found no day for it.</b>' : '') + '</span>' + (r.old ? '' : btn('data-use="' + i + '"', 'Make it a date')) + '</li>'; }).join('') + '</ul></section>';
   if (r.topics.length) h += '<section class="card" id="topics"><details><summary>' + n1(r.topics.length, 'day has', 'days have') + ' only a topic</summary><ul class="plain">' + r.topics.map(function (u, i) { return '<li><span>' + esc(u.src) + '</span>' + (r.old ? '' : btn('data-top="' + i + '"', 'Make it a date')) + '</li>'; }).join('') + '</ul></details></section>'; return h;
 }
 function counted(l) { var n = {}, o = []; l.forEach(function (x) { n[x.kind] = (n[x.kind] || 0) + 1; }); Object.keys(KIND).forEach(function (k) { if (n[k]) o.push(n1(n[k], KIND[k][0].toLowerCase().replace('homework or paper', 'thing to hand in').replace('no class', 'time without class'), KIND[k][2])); }); return o.join(', '); }
@@ -228,13 +263,19 @@ function wire() {
   each('[data-ruleyes]', function () { S.rows.forEach(function (y) { if (y.kind === S.rule.from && y.st !== 'out') { y.kind = S.rule.to; if (y.name === KIND[S.rule.from][0]) y.name = KIND[S.rule.to][0]; } }); S.rule = null; draw(); }); each('[data-ruleno]', function () { S.rule = null; draw(); });
   function fresh(k, nm, s, u) { S.fresh = { id: 'r' + (++nid), kind: k, name: nm, date: u && u.date || '', time: '', src: s, why: [], st: 'ask', fresh: 1, hand: 1, unused: u }; S.edit = 'new'; draw(); el('eName').closest('.edit').scrollIntoView({ block: 'center' }); el(nm ? 'eDate' : 'eName').focus({ preventScroll: true }); }
   on('bMore', function () { fresh('assignment', '', ''); }); on('addFinal', function () { fresh('final', 'Final exam', ''); }); on('noFinal', function () { S.final = 'no'; draw(); });
-  each('[data-use]', function (b) { var u = S.r.unused[+b.dataset.use], k = P.kinds(u.src).filter(function (z) { return KIND[z.kind]; })[0]; fresh(k ? k.kind : 'assignment', k && k.n ? P.chunks(k.txt)[0] : u.src.replace(/^.* \| /, '').slice(0, 60), u.src, u); }); each('[data-top]', function (b) { var u = S.r.topics[+b.dataset.top]; fresh('assignment', u.src.replace(/^.* \| /, '').slice(0, 60), u.src, u); });
+  each('[data-use]', function (b) { var u = S.r.unused[+b.dataset.use]; if (!u.src) { fresh('assignment', '', '', u); return; } var k = P.kinds(u.src).filter(function (z) { return KIND[z.kind]; })[0]; fresh(k ? k.kind : 'assignment', k && k.n ? P.chunks(k.txt)[0] : u.src.replace(/^.* \| /, '').slice(0, 60), u.src, u); }); each('[data-top]', function (b) { var u = S.r.topics[+b.dataset.top]; fresh('assignment', u.src.replace(/^.* \| /, '').slice(0, 60), u.src, u); });
   on('bBack', function () { S.out.pop().forEach(function (x) { x.st = x.was; delete x.keepOld; }); draw(); }); each('[data-noreads]', function () { out(S.rows.filter(function (x) { return x.kind === 'reading' && x.st === 'ok'; })); draw(); });
   // the class, the year, the order of day and month
   each('[data-class]', function (b) { S.course = b.dataset.class; S.sureCourse = 1; S.asks = 0; draw(); }); on('cAsk', function () { S.asks = 1; draw(); }); on('cGo', function () { var m = el('cName').value.trim(); if (!m) { el('cName').focus(); return; } var c = m.match(/^([a-z]{2,5})[ -]?(\d{3}\w?)$/i); S.course = c ? c[1].toUpperCase() + ' ' + c[2].toUpperCase() : m.slice(0, 40); S.sureCourse = 1; S.asks = 0; S.stop = ''; draw(); });
   function drop(w, f) { S.rows.forEach(function (x) { if (x.st !== 'ask' || !has(x, w)) return; if (f) f(x); x.why = x.why.filter(function (y) { return y !== w; }); if (!x.why.length && x.date) yes(x); }); }
-  on('yearYes', function () { S.yearOk = 1; S.stop = ''; drop('year'); draw(); }); on('yearNo', function () { S.yearNo = 1; draw(); }); on('notOld', function () { S.o.yearOk = true; var t = S.text, o = S.o, c = S.course; o.blank = S.blank; check(t, o); if (S) S.course = c; });
+  on('yearYes', function () { S.yearOk = 1; S.stop = ''; drop('year'); draw(); }); on('yearNo', function () { S.yearNo = 1; draw(); }); on('notOld', function () { S.o.yearOk = true; var t = S.text, o = S.o, c = S.course; o.blank = S.blank; o.photo = S.photo; o.file = S.file; check(t, o); if (S) S.course = c; });
   each('[data-order]', function (b) { drop('order', function (x) { if (b.dataset.order === '2' && x.alt) { var a = x.date; x.date = x.alt; x.alt = a; } if (x.date < P.plus(SEM.first, -7) || x.date > SEM.finals2) x.why.push('out'); }); draw(); });
+  on('bBlank', function () {   // a file with letters, and some pages that are only pictures
+    var was = S, nums = S.blank.slice(); scan(S.file, nums, function (x) {
+      var r = P.parse(x.text, Object.assign({}, was.o, { yearOk: true, order: was.r.order || undefined })), n = 0; S = was; unsure(r.rows, x).forEach(function (y) { if (S.rows.some(function (z) { return z.kind === y.kind && z.date === y.date && z.n === y.n; })) return; y.id = 'r' + (++nid); y.st = 'ask'; n++; S.rows.push(y); });
+      S.r.unused = S.r.unused.concat(r.unused); S.r.topics = S.r.topics.concat(r.topics); hazy(x); S.blank = x.pages.map(function (p, i) { return p.ok ? 0 : nums[i]; }).filter(Boolean); S.file = null; draw(true); say('I found ' + n1(n, 'more date') + '.');
+    });
+  });
   on('bQuit', function () { S = null; home(); }); on('bAdd', function () { save(false); }); on('bLeave', function () { save(true); }); on('bLook', function () { S.stop = ''; draw(); var a = el('ask'); if (!a || orders().length > 1) a = el('warn'); if (a) { a.firstChild.scrollIntoView({ block: 'center' }); a.querySelector('button').focus({ preventScroll: true }); } });
 }
 
@@ -252,13 +293,13 @@ function save(rest) {
 
 // a file dropped on the page
 document.addEventListener('dragover', function (e) { if (e.dataTransfer && [].indexOf.call(e.dataTransfer.types, 'Files') > -1) { e.preventDefault(); app.classList.add('drop'); } }); document.addEventListener('dragleave', function (e) { if (!e.relatedTarget) app.classList.remove('drop'); });
-document.addEventListener('drop', function (e) { app.classList.remove('drop'); if (e.dataTransfer && e.dataTransfer.files.length) { e.preventDefault(); take(e.dataTransfer.files[0]); } });
-window.addEventListener('pagehide', function () { S = null; end(); app.innerHTML = ''; }); window.addEventListener('pageshow', function (e) { if (e.persisted) home(); });   // nothing of the syllabus stays when the page is left
+document.addEventListener('drop', function (e) { app.classList.remove('drop'); if (e.dataTransfer && e.dataTransfer.files.length) { e.preventDefault(); take(e.dataTransfer.files); } });
+window.addEventListener('pagehide', function () { S = null; shots = []; tick++; F.stop(); end(); app.innerHTML = ''; }); window.addEventListener('pageshow', function (e) { if (e.persisted) home(); });   // nothing of the syllabus stays when the page is left
 
 function get(u) { return fetch(u).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
 Promise.all([get('courses.json?v=2'), get('/101Labs/shared/semester.json')]).then(function (a) {
   courses = a[0]; var d = a[1] && a[1].dates; if (d) { ['first', 'last', 'break1', 'break2', 'finals1', 'finals2'].forEach(function (k) { if (d[k] && d[k].confirmed && d[k].date) SEM[k] = d[k].date; }); if (a[1].name) SEM.name = a[1].name; }
   home(); window.__syl.ready = true;
 });
-window.__syl = { ready: false, rows: function () { return S && S.rows; } };
+window.__syl = { ready: false, shots: function () { return shots.length; }, rows: function () { return S && S.rows; } };
 })();

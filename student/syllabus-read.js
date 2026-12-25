@@ -94,7 +94,7 @@ function tables(seg) {   // lines that touch each other are one table
   var g = {}; s.forEach(function (x, i) { (g[top(i)] = g[top(i)] || []).push(x); });
   return Object.keys(g).map(function (k) { var l = g[k], H = l.filter(function (x) { return !x[0]; }), V = l.filter(function (x) { return x[0]; }), ys = near(H.map(function (x) { return x[1]; }), 4), xs = near(V.map(function (x) { return x[1]; }), 4); return { H: H, V: V, xs: xs, ys: ys, y1: ys[0], y2: ys[ys.length - 1], x1: xs[0], x2: xs[xs.length - 1] }; }).filter(function (t) { return t.xs.length > 2 && t.ys.length > 2; });
 }
-function cellText(l) { return lines(l).map(function (r) { return r.i.map(function (w, k) { var p = r.i[k - 1]; return (p && w.x - (p.x + p.w) > .12 * w.h ? ' ' : '') + w.s; }).join(''); }).join('\v'); }
+function cellText(l) { return lines(l).map(function (r) { return r.i.map(function (w, k) { var p = r.i[k - 1]; return (p && w.x - (p.x + p.w) > TIGHT * w.h ? ' ' : '') + w.s; }).join(''); }).join('\v'); }
 function lines(l) {
   var o = []; l.slice().sort(function (a, b) { return b.y - a.y || a.x - b.x; }).forEach(function (w) { var p = o[o.length - 1]; if (p && Math.abs(p.y - w.y) < .5 * Math.min(p.h, w.h) + .5) { p.i.push(w); p.h = Math.max(p.h, w.h); } else o.push({ y: w.y, h: w.h, i: [w] }); });
   o.forEach(function (r) { r.i.sort(function (a, b) { return a.x - b.x; }); }); return o;
@@ -111,9 +111,12 @@ function gutter(it, width) {   // two columns of text on a page: where is the em
   var a = it.filter(function (w) { return w.x + w.w <= best.x + 5 && best.over.indexOf(w) < 0; }), b = it.filter(function (w) { return w.x >= best.x - 5 && best.over.indexOf(w) < 0; }), la = lines(a), lb = lines(b); if (la.length < 8 || lb.length < 8 || best.over.length > .2 * (la.length + lb.length)) return null;
   best.over = it.filter(function (w) { return best.over.some(function (z) { return Math.abs(z.y - w.y) < 2; }); }); a = a.filter(function (w) { return best.over.indexOf(w) < 0; }); b = b.filter(function (w) { return best.over.indexOf(w) < 0; });
   function wide(l) { var s = l.map(function (r) { var z = r.i[r.i.length - 1]; return z.x + z.w - r.i[0].x; }).sort(function (p, q) { return p - q; }); return s[Math.floor(s.length * .75)]; } var x0 = Math.min.apply(null, it.map(function (w) { return w.x; })), x1 = Math.max.apply(null, it.map(function (w) { return w.x + w.w; }));
-  return Math.min(wide(la), wide(lb)) > .28 * width && wide(la) > .55 * (best.x - x0) && wide(lb) > .55 * (x1 - best.x) ? { a: a, b: b, over: best.over } : null;
+  var sched = la.filter(function (r) { return P.dates(r.i.map(function (w) { return w.s; }).join(' ').slice(0, 16)).length; }).length > .3 * la.length;   // a schedule is one table, not two columns of text
+  return Math.min(wide(la), wide(lb)) > (sched ? .28 : .22) * width && wide(la) > .55 * (best.x - x0) && wide(lb) > .55 * (x1 - best.x) ? { a: a, b: b, over: best.over } : null;
 }
-function page(it, seg, width) {
+var TIGHT = .12;   // a smaller gap between two pieces is inside a word. A photo gives whole words
+function page(it, seg, width, whole) {
+  TIGHT = whole ? -99 : .12;
   var T = tables(seg), rest = it, parts = [];
   T.forEach(function (t) { var inn = rest.filter(function (w) { var y = w.y + w.h * .3; return y > t.y1 && y < t.y2 && w.x + w.w / 2 > t.x1 - 3 && w.x + w.w / 2 < t.x2 + 3; }); if (inn.length < 3) return; rest = rest.filter(function (w) { return inn.indexOf(w) < 0; }); parts.push({ y: t.y2, t: [''].concat(grid(t, inn), ['']) }); });
   var g = gutter(rest, width); if (!g) parts = parts.concat(flow(rest)); else { var cut = lines(g.over).map(function (r) { return r.y; }).concat([-1e9]), up = 1e9; cut.forEach(function (y) { [g.a, g.b].forEach(function (side, k) { var f = flow(side.filter(function (w) { return w.y < up && w.y > y; })); if (f.length) parts.push({ y: up - .01 - k * .01, t: [].concat.apply([''], f.map(function (p) { return p.t; })) }); }); if (y > -1e9) parts = parts.concat(flow(g.over.filter(function (w) { return Math.abs(w.y - y) < 2; }))); up = y; }); }
@@ -121,7 +124,7 @@ function page(it, seg, width) {
 }
 function flow(it) {   // text without drawn lines: a wide gap is a new cell, and an empty cell keeps its place
   var out = [], last = null, was = false, L = lines(it).map(function (r) {
-    var c = [], xs = []; r.i.forEach(function (w, k) { var p = r.i[k - 1], g = p ? w.x - (p.x + p.w) : 0; if (!p) { c.push(w.s); xs.push(w.x); } else if (g > Math.max(9, w.h * 1.05) && !/^[\u2022\u25cf\u25aa\u25e6\uf0b7o*-]$|^\d{1,2}[.)]$/.test(c[c.length - 1])) { c.push(w.s); xs.push(w.x); } else c[c.length - 1] += (g > .12 * w.h ? ' ' : '') + w.s; });
+    var c = [], xs = []; r.i.forEach(function (w, k) { var p = r.i[k - 1], g = p ? w.x - (p.x + p.w) : 0; if (!p) { c.push(w.s); xs.push(w.x); } else if (g > Math.max(9, w.h * 1.05) && !/^[\u2022\u25cf\u25aa\u25e6\uf0b7o*-]$|^\d{1,2}[.)]$/.test(c[c.length - 1])) { c.push(w.s); xs.push(w.x); } else c[c.length - 1] += (g > TIGHT * w.h ? ' ' : '') + w.s; });
     return { y: r.y, h: r.h, c: c, xs: xs };
   }).filter(function (r) { return !(r.c.length === 1 && /^(?:page\s*)?\d{1,3}(?:\s*(?:of|\/)\s*\d{1,3})?$/i.test(r.c[0])); });
   // lines that stand close together share their columns
@@ -138,6 +141,13 @@ function flow(it) {   // text without drawn lines: a wide gap is a new cell, and
   }); return out;
 }
 
-var api = { read: read, wordText: wordText, page: page, words: words, rules: rules };
+function pictures(file, nums, max) {   // the pages of a scan, each one as a picture when it is its turn. Only one is in memory
+  return Promise.all([load(), file.arrayBuffer()]).then(function (a) { var task = a[0].getDocument({ data: new Uint8Array(a[1]), isEvalSupported: false, verbosity: 0 }); return task.promise.then(function (doc) {
+    if (!nums) { nums = []; for (var i = 1; i <= doc.numPages; i++) nums.push(i); } if (nums.length > (max || 20)) { task.destroy(); throw fail('longscan'); }
+    return nums.map(function (n) { return { get: function () { return doc.getPage(n).then(function (pg) { var v = pg.getViewport({ scale: 1 }), c = document.createElement('canvas'); v = pg.getViewport({ scale: 1700 / Math.min(v.width, v.height) }); c.width = Math.round(v.width); c.height = Math.round(v.height); return pg.render({ canvasContext: c.getContext('2d', { willReadFrequently: true }), viewport: v }).promise.then(function () { pg.cleanup(); return c; }); }); } }; });
+  }); }).catch(function (e) { throw e.code ? e : fail('broken'); });
+}
+
+var api = { pictures: pictures, read: read, wordText: wordText, page: page, words: words, rules: rules };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.SyllabusRead = api;
 })(typeof window === 'undefined' ? this : window);
