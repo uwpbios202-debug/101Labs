@@ -55,6 +55,7 @@
       Array.prototype.forEach.call(list.children, function (b, k) { if (k === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
       back.disabled = i === 0;
       next.hidden = i === cards.length - 1;
+      if (cards[i + 1] && box.querySelector('.sb')) next.textContent = 'Next step: ' + name(cards[i + 1]) + ' →';   // the 3D model has its own Next view button
       document.documentElement.classList.toggle('hs-last', i === cards.length - 1);
       if (focus) {
         var h = cards[i].querySelector('h2, h3, h4, h5, strong') || cards[i];

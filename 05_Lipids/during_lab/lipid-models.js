@@ -1,9 +1,10 @@
 /* 3D lipid models for sugar-builder.js (Lab 3): glycerol, fatty acids, fat, phospholipid. Load this file first.
    One state per caption: {atoms:{id:{t,p}}, bonds:[[a,b] or [a,b,2] for a double bond], nums:{id:'1'}, hi:[ids that glow], tags:[{t:'words',p:[x,y,z]}]}.
+   A tag with on:[ids] and c:'#color' stays beside those atoms while the model turns; zones:[[ids,'#color']] = a halo in that color. Head = orange, tails = purple, on the model, in its labels and in the words.
    Kit colors (Stephen 12/22): C black, H white, O blue, N red, as in Labs 3 and 4. The kit has no phosphorus: the phosphate group is one gold ball.
    The three fatty acids are the ones on lab manual p. 5-1: a) 6 carbons, b) 4 carbons, c) 6 carbons with two double bonds. */
 (function () {
-  var AMP = .35, ROW = [2.3, 0, -2.3], AWAY = 2.4;
+  var HEADC = '#b34700', TAILC = '#6a1b9a', AMP = .35, ROW = [2.3, 0, -2.3], AWAY = 2.4;
   function part() { return { atoms: {}, bonds: [], nums: {}, hi: [], tags: [] }; }
   function put(m, id, t, x, y, z) { m.atoms[id] = { t: t, p: [x, y, z || 0] }; }
   function merge() {
@@ -17,9 +18,9 @@
   }
   function hi(m, ids) { m.hi = ids; return m; }
   function tag(m, t, x, y) { m.tags.push({ t: t, p: [x, y, .9] }); return m; }
-  function map(m, f) { Object.keys(m.atoms).forEach(function (i) { m.atoms[i].p = f(m.atoms[i].p); }); m.tags.forEach(function (t) { t.p = f(t.p); }); return m; }
+  function map(m, f) { Object.keys(m.atoms).forEach(function (i) { m.atoms[i].p = f(m.atoms[i].p); }); m.tags.forEach(function (t) { if (t.p) t.p = f(t.p); }); return m; }
   function middle(m) {   // put the middle of the model at 0,0
-    var a = [1e9, 1e9], b = [-1e9, -1e9], pts = Object.keys(m.atoms).map(function (i) { return m.atoms[i].p; }).concat(m.tags.map(function (t) { return t.p; }));
+    var a = [1e9, 1e9], b = [-1e9, -1e9], pts = Object.keys(m.atoms).map(function (i) { return m.atoms[i].p; }).concat(m.tags.filter(function (t) { return t.p; }).map(function (t) { return t.p; }));
     pts.forEach(function (p) { for (var k = 0; k < 2; k++) { a[k] = Math.min(a[k], p[k]); b[k] = Math.max(b[k], p[k]); } });
     return map(m, function (p) { return [p[0] - (a[0] + b[0]) / 2, p[1] - (a[1] + b[1]) / 2, p[2]]; });
   }
@@ -98,7 +99,8 @@
     [[-3.6, 4.9], [-1.5, 5.3], [.7, 4.8], [2.8, 5.2], [-3.1, -5], [-.8, -4.8], [1.4, -5.3], [3.5, -4.8]].forEach(function (p, i) {
       put(m, 'w' + i, 'O', p[0], p[1]); put(m, 'w' + i + 'a', 'H', p[0] - .42, p[1] - .32); put(m, 'w' + i + 'b', 'H', p[0] + .42, p[1] - .32); m.bonds.push(['w' + i, 'w' + i + 'a'], ['w' + i, 'w' + i + 'b']);
     });
-    [['Water', 5.9], ['Hydrophilic heads', 3.3], ['Hydrophobic tails', 0], ['Hydrophilic heads', -3.3], ['Water', -5.9]].forEach(function (t) { tag(m, t[0], 7.2, t[1]); });
+    function ids(re) { return Object.keys(m.atoms).filter(function (i) { return re.test(i); }); }
+    m.tags = [{ t: 'Water', on: ids(/^w[0-3]$/), c: '#14509b' }, { t: 'Hydrophilic heads', on: ids(/^l\duh$/), c: HEADC }, { t: 'Hydrophobic tails', on: ids(/^l\d[ud]\d4$/), c: TAILC }, { t: 'Hydrophilic heads', on: ids(/^l\ddh$/), c: HEADC }, { t: 'Water', on: ids(/^w[4-7]$/), c: '#14509b' }];
     return m;
   }
   function all(list) { return list.map(middle); }
@@ -125,11 +127,12 @@
       return all([fat(0), hi(fat(0), groups()), hi(fat(1), WATER.slice(0, 3)), hi(fat(2), WATER.slice(0, 6)), hi(fat(3), WATER), hi(fat(3), links(3)), split]);
     },
     phospholipid: function () {
-      var h = down(head(tails())), t = down(head(tails())), whole = down(head(tails()));
-      hi(h, headIds(h)); hi(t, chain(t, 'a').concat(chain(t, 'c')));
-      h.tags.push({ t: 'Hydrophilic head', p: [2.6, 3.1, 0] }); t.tags.push({ t: 'Hydrophobic tails', p: [6.4, -4.8, 0] });
-      whole.tags.push({ t: 'Hydrophilic head', p: [2.6, 3.1, 0] }, { t: 'Hydrophobic tails', p: [6.4, -4.8, 0] });
-      var f = down(tails(true)), two = hi(down(tails()), ['gO3', 'gHO3']), p = down(head(tails())); hi(p, ['pP']); p.tags.push({ t: 'Phosphate group', p: [2.6, 3.1, 0] });
+      function lipid(glow) {   // glow: 'h' the head, 't' the tails, 'ht' both
+        var m = down(head(tails())), H = headIds(m).concat('gO3'), T = chain(m, 'a').concat(chain(m, 'c')); m.zones = [];
+        if (glow.indexOf('h') > -1) m.zones.push([H, HEADC]); if (glow.indexOf('t') > -1) m.zones.push([T, TAILC]);
+        m.tags.push({ t: 'Hydrophilic head', on: headIds(m), c: HEADC }, { t: 'Hydrophobic tails', on: T, c: TAILC }); return m;
+      }
+      var f = down(tails(true)), two = hi(down(tails()), ['gO3', 'gHO3']), p = down(head(tails())), h = lipid('h'), t = lipid('t'), whole = lipid('ht'); p.zones = [[['pP', 'gO3'], HEADC]]; p.tags.push({ t: 'Phosphate group', on: ['pP'], c: HEADC });
       return all([f, two, p, h, t, whole, bilayer()]);
     }
   };
