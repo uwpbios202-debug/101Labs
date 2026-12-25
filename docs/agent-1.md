@@ -1,7 +1,7 @@
 # Agent 1: the planner
 
-**Doing now:** round 3, step 4.2.
-**Exact next action:** `test-month.mjs`, then `student/planner.js`.
+**Doing now:** round 3, step 4.3.
+**Exact next action:** `test-class-page.mjs`, then `student/planner.js`.
 
 ## Finished (branch agent-1, not published)
 - 0.3 da3f451: the dates of the semester are in `shared/semester.json`.
@@ -23,6 +23,7 @@
 - 2.7 First things first. Shaky work is joined: into a quiz or exam round within 14 days, else it takes the place of one weekly study round (`comeBack`, `inPlace`). After "shaky" one question, kept as `stuck` in the last log entry. New and hard starts with 12 minutes (`small`). First guesses by what the student does (`ACTS` in `plan-dates.js`, optional `act`). Rounds on ideas wait behind `IDEAS_OPEN = false` in `planner.js` until `shared/ideas.json` is there. Test: test-first-things. Changed on purpose: test-next, test-goal, test-semester (H has a shaky step).
 - 3.4 Topics missed on the lab Study pages get one round for each lab, before the next quiz or exam (`weakSpots`). labN.study.v1 is only read. `student/study-topics.json` = which question belongs to which topic. When a Study page gets new questions: run `node .claude-tools/make-study-topics.mjs <repo>` ("check" only compares). Test: test-weak.
 - 4.1 Better guesses (`learned()`, `guessOf()`): the middle of the last 5 finished ones of the same class and kind, from three on. Counted each time from `done` and `r`. Only a "no" is saved: `keep[class|kind]`. Exams are left out. Test: test-guesses.
+- 4.2 Month view (`monthView`), the classes start with `mo-` because `speak.css` is on the same page and has `.mh`, `.mg` and `.md`. Test: test-month.
 
 ## Tests (in 101Labs/.claude-tools, outside git)
 New: plan-students (the students A to H), test-semester 51/0, test-records 43/0, test-dates 67/0, test-exams 33/0, test-rounds 155/0, test-classes 23/0, test-next 181/0 (all 10 screen sizes).
