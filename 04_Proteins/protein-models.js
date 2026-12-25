@@ -272,6 +272,37 @@ function cells() {   // red blood cells: round, thin in the middle, no nucleus
 }
 // built atom by atom, left to right, from the amino end to the carboxyl end. An atom shows its empty bonds until the next atom comes
 var PIECES = [[], ['N'], ['H1', 'H2'], ['CA'], ['HA'], null, ['C'], ['O'], ['OX', 'HX']];   // null = the whole R group
+// ---- how the four chains lose their shape. Each way is a film of 48 frames made once: the chains go from key shape to key shape and no link of a chain gets longer
+function losing(kind, rest) {
+  var seed = { heat: 7, ph: 21, soap: 5, salt: 11 }[kind], N = 48, all = mean([].concat.apply([], rest)), mid = rest.map(mean);
+  function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+  function dir() { var v; do { v = [rnd() * 2 - 1, rnd() * 2 - 1, rnd() * 2 - 1]; } while (dot(v, v) > 1 || dot(v, v) < .01); return unit(v); }
+  function coil(n, from, at, R, keep) {   // a loose chain that wanders about inside a ball. The ball may move along
+    var p = from, d = dir(), l = [p], i, k; for (i = 1; i < n; i++) { var c = typeof at === 'function' ? at(i / (n - 1)) : at, b = sub(c, p), far = Math.sqrt(dot(b, b)); d = unit(add(add(d.map(function (v) { return v * keep; }), dir(), .75), b, far > R ? .06 * (far - R) + .3 * far / R / R * 4 : .1 / R)); p = add(p, d, 3.8); l.push(p); }
+    for (k = 0; k < 3; k++) l = l.map(function (q, i) { return i && i < n - 1 ? add(add(l[i - 1].map(function (v) { return v * .25; }), q, .5), l[i + 1], .25) : q; }); return l;
+  }
+  function turned(l, c, to, ang, size) { var a = dir(), co = Math.cos(ang), si = Math.sin(ang); return l.map(function (p) { p = sub(p, c); var x = cross(a, p), k = dot(a, p) * (1 - co); return add(to, [0, 1, 2].map(function (i) { return p[i] * co + x[i] * si + a[i] * k; }), size || 1); }); }
+  function same(x) { return rest.map(function (l) { return l.map(function () { return x; }); }); }
+  function away(k) { return rest.map(function (l, c) { var o = sub(mid[c], all); return l.map(function (p) { return add(p, o, k); }); }); }
+  var keys = [{ s: 0, p: rest, u: same(0) }];
+  if (kind === 'heat') keys.push({ s: .3, p: rest, u: same(.12) }, { s: 1, p: rest.map(function (l, c) { return coil(l.length, add(all, sub(mid[c], all), .7), all, 19, .9); }), u: same(1) });
+  if (kind === 'soap') keys.push({ s: .42, p: away(.35), u: same(.15) }, { s: 1, p: rest.map(function (l, c) { var row = [0, 1, 2, 3].sort(function (a, b) { return mid[b][1] - mid[a][1]; }).indexOf(c), y = 28.5 - 19 * row, line = function (t) { return add(all, [(row % 2 ? -1 : 1) * (t * 88 - 44), y + 3 * Math.sin(t * 5 + c), 0]); }; return coil(l.length, line(0), line, 4.5, .9); }), u: same(1) });
+  if (kind === 'salt') keys.push({ s: .36, p: rest, u: same(0) }, { s: 1, p: rest.map(function (l, c) { return turned(l, mid[c], add(all, sub(mid[c], all), .42), .5, .8); }), u: same(.3) });
+  if (kind === 'ph') { var core = function (i, n) { return i > 30 && i < n - 32; }, to = [[-15, 9, 4], [9, 13, -6], [17, -6, 5], [-5, -12, -3]];
+    keys.push({ s: .3, p: rest, u: same(0) }, { s: .52, p: away(.4), u: same(.1) }, { s: 1, p: rest.map(function (l, c) { var n = l.length, m = turned(l, mid[c], add(all, to[c]), .7 + c * .35), a = coil(32, m[31], add(all, to[c]), 17, 1), b = coil(33, m[n - 33], add(all, to[c]), 17, 1); return m.map(function (p, i) { return i < 31 ? a[31 - i] : i > n - 33 ? b[i - n + 33] : p; }); }), u: rest.map(function (l) { return l.map(function (p, i) { return core(i, l.length) ? .1 : 1; }); }) }); }
+  function gaps(p) { return p.map(function (l) { return l.map(function (q, i) { var d = i ? sub(q, l[i - 1]) : [0, 0, 0]; return Math.sqrt(dot(d, d)); }); }); }
+  keys.forEach(function (k) { k.g = gaps(k.p); k.j = Math.round(k.s * N); });
+  var film = [], j, n = 1;
+  for (j = 0; j <= N; j++) {   // straight from key to key, then pushed back to the right length between neighbors. The push fades at each key, so nothing jumps
+    if (j > keys[n].j) n++; var A = keys[n - 1], B = keys[n], f = (j - A.j) / (B.j - A.j), push = Math.min(1, 6 * f * (1 - f));
+    film.push({ p: rest.map(function (z, c) {
+      var l = z.map(function (p, i) { return add(A.p[c][i], sub(B.p[c][i], A.p[c][i]), f); }), m = l.slice(), k, i;
+      for (k = 0; k < 14; k++) for (i = 1; i < m.length; i++) { var d = sub(m[i], m[i - 1]), len = Math.sqrt(dot(d, d)) || 1, off = (len - (A.g[c][i] * (1 - f) + B.g[c][i] * f)) / len * .5; m[i - 1] = add(m[i - 1], d, off); m[i] = add(m[i], d, -off); }
+      return l.map(function (p, i) { return add(p, sub(m[i], p), push); });
+    }), u: A.u.map(function (l, c) { return l.map(function (v, i) { return v + (B.u[c][i] - v) * f; }); }) });
+  }
+  return film;
+}
 function one(kind, r) {
   return function () {
     var keep = {}, v = PIECES.map(function (ids) {
@@ -294,6 +325,7 @@ var MODELS = {
   polypeptide: function () { var k = ['gly', 'ala', 'val', 'thr']; return [chain(k, [0, 0, 1]), chain(k, [1, 1, 1], [1, 1, 0]), chain(k, [1, 1, 1]), chain(k, [1, 1, 1], [1, 1, 1]), chain(k, [0, 0, 0])]; },
   fold: function () { var v = [four(), four(1), primary(), helix(), sheet(), pulls(), tertiary(), quaternary()]; v[0].enter = 34; return v; },
   denature: function () { return [enzyme(), enzyme(1), enzyme()]; },
+  stress: function () { var v = quaternary(); delete v.slide; return [v]; },
   hemoglobin: function () { return [cells(), hemo(), hemo(1)]; }
 };
 var sphere = {}, calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -301,7 +333,7 @@ function start(name) {
   var views = MODELS[name](), el = document.createElement('div'), box = document.createElement('div'), spin = document.createElement('button'), api, waiting = null, turnTo = false, stale = true;
   el.className = 'mol-in'; box.className = 'mol-view'; box.setAttribute('role', 'img'); spin.type = 'button'; spin.className = 'mol-spin'; el.appendChild(box); el.appendChild(spin);
   var atoms = {}, cur = -1, from = {}, to = {}, t0 = 0, D = calm ? 1 : 1300, moving = false, auto = !calm, held = false, swing = 0, far = [20, 20], drag = null;
-  var wide = name === 'polypeptide' || name === 'dipeptide' || name === 'fold' || name === 'denature' || name === 'hemoglobin';
+  var wide = name === 'polypeptide' || name === 'dipeptide' || name === 'fold' || name === 'denature' || name === 'stress' || name === 'hemoglobin';
   function has(id, g) { return (views[cur].groups[g] || []).indexOf(id) > -1; }
   function nameOf(id) { if (id === '#rib') return WORD.rib; var k = ['water', 'iron', 'heme', 'oxygen', 'amino', 'carboxyl', 'alphaH', 'alpha', 'r', 'subunit'].filter(function (g) { return has(id, g); })[0]; return WORD[k] || 'something else'; }
   api = { el: el, views: views, cur: function () { return cur; }, show: show, light: light, find: function (g, cb, front) { waiting = g ? { g: g, cb: cb, front: front } : null; turnTo = !!g; box.classList.toggle('aim', !!g); }, still: function (x) { held = x; }, front: function () { if (all) all.rotation.set(0, .5, 0); stale = true; }, ok: true };
@@ -328,7 +360,7 @@ function start(name) {
     return d;
   }
   function zoom(i) { if (views[i].slide) return dist(shapeAt(views[i], slide)); return dist(views.says ? views.length - 1 : i); }   // a molecule being built stays the same size
-  function fit() { var w = box.clientWidth, h = box.clientHeight; if (!w || !h) return; ren.setSize(w, h); stale = true; cam.aspect = w / h; cam.updateProjectionMatrix(); if (cur > -1) { far = [zoom(cur), zoom(cur)]; sizeTags(); } }
+  function fit() { var w = box.clientWidth, h = box.clientHeight; if (!w || !h) return; ren.setSize(w, h); stale = true; cam.aspect = w / h; cam.updateProjectionMatrix(); if (cur > -1) { far = [zoom(cur), zoom(cur)]; if (st && st.on) { frame(st.on); lose(performance.now()); } sizeTags(); } }
   if (window.ResizeObserver) new ResizeObserver(fit).observe(box); window.addEventListener('resize', fit);
   // ---- the slider: 0 = straight or apart, 1 = coiled or together. cut = the student broke the hydrogen bonds
   function shapeAt(v, s) { if (v.slide.move) { var g = v.slide.move(s); return { atoms: {}, tags: v.tags, ribs: v.ribs.map(function (r, i) { return { body: r.body, p: r.p.map(function (q) { return add(q, g[i]); }) }; }) }; } var p = v.slide.at(s), a = {}; Object.keys(p).forEach(function (id) { a[id] = { p: p[id] }; }); return { atoms: a, ribs: [], tags: v.tags }; }
@@ -471,19 +503,86 @@ function start(name) {
   function loop(now) {
     requestAnimationFrame(loop);
     if (!box.isConnected || cur < 0 || !box.clientWidth) return;
-    if (!moving && !play && !turnTo && !drag && !(auto && !held) && !stale) return;   // nothing changed: save the battery
+    if (!moving && !play && !st.v && !turnTo && !drag && !(auto && !held) && !stale) return;   // nothing changed: save the battery
     stale = false;
     var k = Math.min(1, (now - t0) / D), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
     if (moving) { Object.keys(to).forEach(function (id) { atoms[id].position.lerpVectors(from[id], to[id], e); }); stick(); if (e > .97) dots(); tags.visible = lines.visible = bodies.visible = e > .8; tagShow();
       Object.keys(ribs).forEach(function (i) { var o = ribs[i]; o.mesh.material.opacity = o.op[0] + (o.op[1] - o.op[0]) * e; if (o.from) skin(o, e); }); if (views[cur].slide && views[cur].slide.move) shift(slide, e);
       if (face0 && !drag) all.rotation.set(face0[0] + (face0[2] - face0[0]) * e, face0[1] + (face0[3] - face0[1]) * e, 0); if (k >= 1) { moving = false; face0 = null; if (next) { next = false; run({ a: 0, b: 1, ms: views[cur].slide.ms || 2600 }); } } }
     else if (play) playing(now);
+    else if (st.v) stressTick(now);
     var beat = calm ? .45 : .4 + .18 * Math.sin(now / 260); hGlow.opacity = beat; Object.keys(mats).forEach(function (k) { mats[k][1].opacity = beat; });
     cam.position.set(0, 0, far[0] + (far[1] - far[0]) * e);
     if (turnTo && !moving) { turnTo = false; face(waiting.g, waiting.front); }
     if (auto && !held && !drag) { swing += .011; all.rotation.y += wide ? .0035 * Math.cos(swing) : .005; }
     ren.render(scene, cam);
   }
+  // ---- losing the shape: api.stress('heat' | 'ph' | 'soap' | 'salt'), and '' folds it again. A second choice first folds it back
+  var st = { on: '', want: '', s: 0, v: 0, t: 0 }, films = {}, TIME = { heat: 6500, ph: 7000, soap: 7000, salt: 6000 }, stuff = null;
+  function ramp(x, a, b) { return Math.max(0, Math.min(1, (x - a) / (b - a))); }
+  function soft(x) { return x * x * (3 - 2 * x); }
+  function flat(color, k) { return new THREE.MeshBasicMaterial({ color: color, transparent: true, depthTest: false, depthWrite: false, stencilWrite: true, stencilRef: k, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp }); }
+  function many(geo, mat, n) { var g = new THREE.InstancedMesh(geo, mat, n); g.frustumCulled = false; stuff.add(g); return g; }
+  function put(kind) {   // the charges, the detergent, the water and the salt
+    if (stuff) { all.remove(stuff); stuff.traverse(function (c) { if (c.geometry && !c.isSprite) c.geometry.dispose(); if (c.material) { if (c.material.map) c.material.map.dispose(); c.material.dispose(); } }); stuff = null; }
+    if (!kind) return; stuff = new THREE.Group(); all.add(stuff); var F = films[kind][0].p, seed = 3, i, M = new THREE.Matrix4(); function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+    var D3 = []; for (i = 0; i < 80; i++) { var y = 1 - (i + .5) / 40, q = Math.sqrt(1 - y * y), a = i * 2.39996; D3.push([Math.cos(a) * q, y, Math.sin(a) * q]); }   // evenly round a ball
+    if (kind === 'ph') {
+      var draw = function (t) { var c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 64; if (t) { g.strokeStyle = '#111'; g.lineWidth = 7; g.beginPath(); g.moveTo(18, 32); g.lineTo(46, 32); if (t === '+') { g.moveTo(32, 18); g.lineTo(32, 46); } g.stroke(); } else { g.beginPath(); g.arc(32, 32, 27, 0, 7); g.fillStyle = '#fff'; g.fill(); g.strokeStyle = '#444'; g.lineWidth = 4; g.stroke(); } var s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, transparent: true })); s.scale.set(4.4, 4.4, 1); s.renderOrder = t ? 9 : 8; stuff.add(s); return s; };
+      stuff.userData.marks = []; F.forEach(function (l, c) { var m = mean(l), far = l.map(function (p, i) { return [Math.hypot(p[0], p[1]), i]; }).sort(function (a, b) { return b[0] - a[0]; }), got = []; far.forEach(function (x) { if (got.length < 4 && got.every(function (g) { var d = sub(l[g], l[x[1]]); return dot(d, d) > 190; })) got.push(x[1]); }); got.forEach(function (i, k) { stuff.userData.marks.push({ c: c, i: i, out: unit(sub(l[i], m)), ring: draw(''), sign: draw(k % 2 ? '+' : '−') }); }); });
+    }
+    if (kind === 'soap') {   // a round head that likes water, a tail that does not. The tail goes in first
+      var half = function (up) { var p = []; for (var k = 0; k <= 8; k++) { var a = k / 8 * Math.PI / 2; p.push(new THREE.Vector2(Math.max(.001, Math.cos(a)), up * (1.5 + Math.sin(a)))); } p.unshift(new THREE.Vector2(1, 0)); return new THREE.LatheGeometry(p, 14); }, n = 44;
+      stuff.userData.pill = [many(half(1), new THREE.MeshPhongMaterial({ color: 0x3f8f98, side: THREE.DoubleSide, shininess: 30 }), n), many(half(-1), new THREE.MeshPhongMaterial({ color: 0xe9dfc0, side: THREE.DoubleSide, shininess: 30 }), n)];
+      stuff.userData.at = []; for (i = 0; i < n; i++) stuff.userData.at.push({ c: i % 4, i: 6 + Math.floor((Math.floor(i / 4) + rnd()) / 11 * 114), d: D3[(i * 29) % 80], w: rnd() * .16 });
+    }
+    if (kind === 'salt') {
+      stuff.userData.halo = [[7.5, 0xd3e6f0, -40], [8, 0x9fc4d6, -39]].map(function (h) { var l = [].concat.apply([], F).filter(function (p, i) { return i % 3 === 0; }), g = many(new THREE.SphereGeometry(h[0], 18, 12), flat(h[1], 30), l.length); g.renderOrder = h[2]; l.forEach(function (p, i) { g.setMatrixAt(i, M.makeTranslation(p[0], p[1], p[2])); }); return g; });
+      stuff.userData.ion = many(new THREE.SphereGeometry(1, 14, 10), new THREE.MeshPhongMaterial({ color: 0x9a9f9f, shininess: 30 }), 80); stuff.userData.at = D3.map(function (d) { return { d: d, r: 27 + rnd() * 17, w: rnd() * .2 }; });
+    }
+  }
+  function quick(o, r, p, u) {   // band() and skin() in one, with plain numbers: this runs in every frame, also on a phone
+    var B = o.base || (o.base = band(r)), n = B.length, N = p.length, C = o.mid || (o.mid = new Float64Array(n * 3)), pos = o.geo.attributes.position.array, nor = o.geo.attributes.normal.array, i, j, k, h;
+    for (i = 0; i < n; i++) {
+      j = Math.min(N - 2, Math.floor(i / SUB)); var t = (i - j * SUB) / SUB, a = p[j ? j - 1 : 0], b = p[j], c = p[j + 1], d = p[j + 2 < N ? j + 2 : N - 1], t2 = t * t, t3 = t2 * t;
+      for (k = 0; k < 3; k++) C[i * 3 + k] = .5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t2 + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t3);
+    }
+    for (i = 0; i < n; i++) {
+      var y = Math.min(n - 1, i + 1) * 3, z = Math.max(0, i - 1) * 3, tx = C[y] - C[z] + 1e-9, ty = C[y + 1] - C[z + 1], tz = C[y + 2] - C[z + 2], l = 1 / Math.sqrt(tx * tx + ty * ty + tz * tz), w = B[i][1], q = w[0], v = w[1], x = w[2]; tx *= l; ty *= l; tz *= l;
+      h = q * tx + v * ty + x * tz; q -= h * tx; v -= h * ty; x -= h * tz; l = 1 / Math.sqrt(q * q + v * v + x * x + 1e-12); q *= l; v *= l; x *= l;
+      var mx = ty * x - tz * v, my = tz * q - tx * x, mz = tx * v - ty * q, s = Math.min(N - 2, Math.floor(i / SUB)), g = u[s] + (u[s + 1] - u[s]) * (i / SUB - s), W = B[i][2] * (1 - g) + WIDE.L[0] * g, H = B[i][3] * (1 - g) + WIDE.L[1] * g; if (!i || i === n - 1) { W *= .05; H *= .05; }
+      for (k = 0; k < SIDES; k++) {
+        var e = (i * SIDES + k) * 3, co = COS[k], si = SIN[k], X = co * W, Y = si * H, nx = co * H, ny = si * W; l = 1 / Math.sqrt(nx * nx + ny * ny + 1e-12); nx *= l; ny *= l;
+        pos[e] = C[i * 3] + q * X + mx * Y; pos[e + 1] = C[i * 3 + 1] + v * X + my * Y; pos[e + 2] = C[i * 3 + 2] + x * X + mz * Y; nor[e] = q * nx + mx * ny; nor[e + 1] = v * nx + my * ny; nor[e + 2] = x * nx + mz * ny;
+      }
+    }
+    o.geo.attributes.position.needsUpdate = o.geo.attributes.normal.needsUpdate = true; o.mesh.frustumCulled = false;
+  }
+  var COS = [], SIN = []; for (var ck = 0; ck < SIDES; ck++) { COS.push(Math.cos(ck / SIDES * 2 * Math.PI)); SIN.push(Math.sin(ck / SIDES * 2 * Math.PI)); }
+  function lose(now) {   // draw the chains at st.s
+    var film = films[st.on], q = soft(st.s), x = q * (film.length - 1), j = Math.min(film.length - 2, Math.floor(x)), f = x - j, up = st.v > 0, P = [], M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), U = stuff.userData;
+    var shake = !up ? 0 : st.on === 'heat' ? .85 * ramp(q, 0, .3) * (1 - ramp(q, .55, .97)) : st.on === 'salt' ? .5 * (1 - ramp(q, .1, .4)) * ramp(q, 0, .04) : 0, sp = st.on === 'heat' ? .021 : .004;
+    views[cur].ribs.forEach(function (r, c) {
+      var a = film[j].p[c], b = film[j + 1].p[c], ua = film[j].u[c], ub = film[j + 1].u[c], n = a.length, p = new Array(n), u = new Array(n), i, A, B, w = now * sp;
+      for (i = 0; i < n; i++) { A = a[i]; B = b[i]; p[i] = [A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f, A[2] + (B[2] - A[2]) * f]; u[i] = ua[i] + (ub[i] - ua[i]) * f; if (shake) { p[i][0] += shake * Math.sin(w + i * .8 + c); p[i][1] += shake * Math.sin(w * 1.13 + i * .7 + 2 + c); p[i][2] += shake * Math.sin(w * .91 + i * .9 + 4); } }
+      P.push(p); quick(ribs[r.id], r, p, u);
+    });
+    var hide = st.on === 'salt' ? 1 - ramp(q, .3, .5) : 1 - ramp(q, .02, .2); bodies.visible = hide > 0; bodies.children.forEach(function (b) { b.material.transparent = true; b.material.opacity = hide; });
+    if (U.marks) U.marks.forEach(function (m) { var p = add(P[m.c][m.i], m.out, 3.4), i = ramp(q, 0, .03); m.ring.position.set(p[0], p[1], p[2]); m.sign.position.copy(m.ring.position); m.sign.material.opacity = i * (1 - ramp(q, .1, .22)); m.ring.material.opacity = i * (1 - ramp(q, .22, .34)); });
+    if (U.pill) { U.at.forEach(function (k, i) { var e = soft(ramp(q, k.w, k.w + .4)), d = 4.5 + 32 * (1 - e), p = add(P[k.c][k.i], k.d, d), z = ramp(q, 0, .06); M.compose(new THREE.Vector3(p[0], p[1], p[2]), Q.setFromUnitVectors(Y, new THREE.Vector3(k.d[0], k.d[1], k.d[2])), new THREE.Vector3(z, z, z)); U.pill[0].setMatrixAt(i, M); U.pill[1].setMatrixAt(i, M); }); U.pill.forEach(function (g) { g.instanceMatrix.needsUpdate = true; }); }
+    if (U.halo) U.halo.forEach(function (g) { g.material.opacity = ramp(q, 0, .04) * (1 - ramp(q, .12, .4)); });
+    if (U.ion) { U.at.forEach(function (k, i) { var z = .75 * soft(ramp(q, .1 + k.w, .24 + k.w)), d = k.r - 7 * ramp(q, .35, 1); M.compose(new THREE.Vector3(k.d[0] * d * 1.25, k.d[1] * d, k.d[2] * d), Q.set(0, 0, 0, 1), new THREE.Vector3(z, z, z)); U.ion.setMatrixAt(i, M); }); U.ion.instanceMatrix.needsUpdate = true; }
+    var z = film.near + (film.far - film.near) * (st.on === 'salt' ? ramp(q, 0, .05) : q); far = [z, z]; stale = true;
+  }
+  function stressTick(now) {
+    var dt = Math.min(150, now - st.t); st.t = now; st.s = Math.max(0, Math.min(1, calm ? (st.v > 0 ? 1 : 0) : st.s + dt * (st.v > 0 ? 1 / TIME[st.on] : -1 / (st.want ? 1000 : 1700))));
+    var done = st.v > 0 ? st.s === 1 : st.s === 0; lose(now); if (!done) return; if (st.v > 0) { st.v = 0; return; } st.v = 0; st.on = ''; put(''); bodies.visible = true; if (st.want) begin(st.want);
+  }
+  function frame(kind) { var F = films[kind], end = dist({ atoms: {}, tags: [], ribs: F[F.length - 1].p.map(function (p) { return { p: p, body: 1 }; }) }); F.near = dist(cur); F.far = kind === 'salt' ? F.near * 1.1 : end * (kind === 'heat' ? 1 : 1.12); }   // how far away the camera stands
+  function begin(kind) {
+    if (!films[kind]) films[kind] = losing(kind, views[cur].ribs.map(function (r) { return r.p; })); frame(kind); put(kind); st.on = kind; st.want = kind; st.s = 0; st.v = 1; st.t = performance.now(); stale = true;
+  }
+  function stress(kind) { if (kind === st.want && (st.on || !kind)) return; st.want = kind; if (st.on) { st.v = -1; st.t = performance.now(); stale = true; } else if (kind) begin(kind); }
   function setSpin(x) { auto = x; spin.textContent = x ? 'Stop turning' : 'Turn it'; spin.setAttribute('aria-pressed', String(x)); }
   spin.onclick = function () { setSpin(!auto); }; setSpin(auto); makeBar();
   var cv = ren.domElement, ray = new THREE.Raycaster(); cv.style.touchAction = 'pan-y';
@@ -513,7 +612,7 @@ function start(name) {
     });
     if (best) all.rotation.set(best[0], best[1], 0);
   }
-  api.where = where; api.pick = pick; api.moving = function () { return moving || turnTo || !!play || next; };
+  api.where = where; api.pick = pick; api.moving = function () { return moving || turnTo || !!play || next || !!st.v; }; api.stress = stress; api.lose = function (s) { st.s = s; lose(performance.now()); }; api.stressed = function () { return { on: st.on, s: st.s, v: st.v }; }; api.ends = function () { return views[cur].ribs.map(function (r) { return ribs[r.id].mid ? ribs[r.id].to.map(function (q, i) { return Array.prototype.slice.call(ribs[r.id].mid, i * 3, i * 3 + 3); }) : ribs[r.id].to.map(function (q) { return q[0]; }); }); };
   api.slide = function (s) { play = null; next = holding = cut = false; slideTo(s); }; api.bonds = function () { return (views[cur].dots || []).filter(function (d, j) { return bondOn(j); }).length; };   // for the tests
   requestAnimationFrame(loop);
   return api;
