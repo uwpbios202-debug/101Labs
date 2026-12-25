@@ -26,34 +26,36 @@ function mixed(l) { var a = l.slice(), i, j, t; for (i = a.length - 1; i > 0; i-
 
 // ---- the picture: a cell in a beaker. o = {in, out: percent of solute, or null = not placed; ring, arrow: in, out, both} ----
 function dots(n, spots) { return spots.slice(0, n).map(function (p) { return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="4.5" fill="#fff" stroke="#000" stroke-width="1.5"/>'; }).join(''); }
-var IN = [[128, 62], [192, 66], [160, 52], [136, 118], [186, 118], [160, 126], [118, 90], [204, 88], [146, 50], [176, 50], [150, 118], [172, 128]], OUT = [[24, 44], [296, 48], [30, 128], [290, 128], [60, 26], [262, 26], [56, 146], [266, 146], [100, 20], [222, 20], [96, 152], [226, 152]];
+var IN = [[128, 62], [192, 66], [160, 52], [136, 118], [186, 118], [160, 126], [118, 90], [204, 88], [146, 50], [176, 50], [150, 118], [172, 128]].filter(function (p) { return Math.abs(p[1] - 89) > 12; }), OUT = [[24, 44], [296, 48], [30, 128], [290, 128], [60, 26], [262, 26], [56, 146], [266, 146], [100, 20], [222, 20], [96, 152], [226, 152]];
 function pic(o, alt) {
   function many(p) { return p == null ? 0 : p === 0 ? 0 : Math.max(2, Math.min(12, Math.round(p * 1.2))); }
   function tag(p) { return p == null ? ['?', ''] : [p + '% solute', (o.water && o.water[p] || 100 - p) + '% water']; }
   function arrow(x, d) { return '<path d="M' + (x - 24 * d) + ' 90h' + 34 * d + 'v-9l' + 16 * d + ' 14l' + -16 * d + ' 14v-9h' + -34 * d + 'z" fill="#1a5fb4" stroke="#fff" stroke-width="1.5"/>'; }
   var i = tag(o['in']), u = tag(o.out), a = '';
   if (o.arrow === 'in') a = arrow(92, 1) + arrow(228, -1); if (o.arrow === 'out') a = arrow(82, -1) + arrow(238, 1); if (o.arrow === 'both') a = arrow(92, 1) + arrow(238, 1);
-  return '<svg class="la-pic" viewBox="0 0 320 194" role="img" aria-label="' + esc(alt || 'A cell in a beaker. Inside: ' + i.join(', ') + '. Outside: ' + u.join(', ') + '.' + (o.arrow ? ' Water moves ' + (o.arrow === 'both' ? 'equally in and out' : o.arrow) + '.' : '')) + '">' +
+  return '<svg class="la-pic" viewBox="0 0 320 216" role="img" aria-label="' + esc(alt || 'A cell in a beaker. Inside: ' + i.join(', ') + '. Outside: ' + u.join(', ') + '.' + (o.arrow ? ' Water moves ' + (o.arrow === 'both' ? 'equally in and out' : o.arrow) + '.' : '')) + '">' +
     '<rect x="4" y="4" width="312" height="162" rx="10" fill="' + (o.out == null ? '#fff' : '#d8ecfb') + '" stroke="#000" stroke-width="2"' + (o.out == null ? ' stroke-dasharray="6 5"' : '') + '/>' + dots(many(o.out), OUT) +
     '<ellipse cx="160" cy="88" rx="58" ry="52" fill="' + (o['in'] == null ? '#fff' : '#d8ecfb') + '" stroke="' + (o.ring ? '#014a27' : '#000') + '" stroke-width="' + (o.ring === 'wall' ? 9 : o.ring ? 5 : 1.5) + '" stroke-dasharray="' + (o.ring === 'wall' ? 'none' : o.ring ? '14 5' : '3 5') + '"/>' + dots(many(o['in']), IN) + a +
-    '<text x="160" y="84" text-anchor="middle">' + i[0].replace(' solute', '') + '</text><text x="160" y="102" text-anchor="middle">' + (i[1] ? 'solute' : '') + '</text>' +
-    '<text x="6" y="186">Outside: ' + (u[1] ? u[0] + ', ' + u[1] : '?') + '</text></svg>';
+    '<text x="160" y="95" text-anchor="middle">' + (i[1] ? 'inside' : '?') + '</text><text x="6" y="188">Inside: ' + (i[1] ? i[0] + ', ' + i[1] : '?') + '</text>' +
+    '<text x="6" y="210">Outside: ' + (u[1] ? u[0] + ', ' + u[1] : '?') + '</text></svg>';
 }
 
 // ---- the first screen of an idea ----
 function home() {
-  run = null; var p = proofs(), v = L.visit(idea.id, p, review(), today(), !!K.test), s = L.standing(idea.id, p), k = L.kinds(idea.id, p), i = L.STEPS.indexOf(v.step), h = '', mine = L.of(words(), idea.id);
+  run = null; var p = proofs(), v = L.visit(idea.id, p, review(), today(), !!K.test), s = L.standing(idea.id, p), k = L.kinds(idea.id, p), i = L.STEPS.indexOf(v.step), h = '', open = v.first || v.today, mine = L.of(words(), idea.id);
   if (v.today) h += '<section class="la-c la-now"><h2>Done for today</h2><p>The next one is <b>' + esc(NAME[v.step]) + '</b>, ' + esc(date(v.due)) + '.</p><p>A few days between them helps you remember. My Study Plan puts it in your week.</p><div class="la-row"><a class="la-b la-go" href="planner.html">Next: My Study Plan</a>' + btn('look', 'Look at the pictures') + '</div></section>';
   else h += '<section class="la-c la-now"><h2>' + (v.test ? 'Three weeks later: a new case' : 'Now: ' + NAME[v.step]) + '</h2>' + '<p>' + (v.test ? 'No hints this time. It shows what stayed. It is not a grade.' : v.first ? 'First four pictures, then four short questions.' : v.teach ? 'First the pictures again, then: ' + DOES[v.step].toLowerCase().replace(/\.$/, '') + '.' : DOES[v.step]) + '</p>' + (v.early && !v.test ? '<p>Planned for ' + esc(date(v.due)) + '. You can do it now too.</p>' : '') + '<div class="la-row">' + btn('start', 'Start', 'la-go') + (v.first || v.test ? '' : btn('look', 'I need the pictures first')) + '</div><p>' + (v.test ? '8 to 12' : '5 to 10') + ' minutes. Stop anytime.</p></section>';
-  h += '<div class="la-two"><div class="la-side"><section class="la-c">' + pic(K.teach[2].pic) + '<p>' + esc(K.teach[2].lines[2]) + '</p></section>' +
+  hush(!open);   // before a step from memory nothing on the screen gives the answer away
+  h += '<div class="la-two"><div class="la-side">' + (open ? '<section class="la-c">' + pic(K.teach[2].pic) + '<p>Water goes in, toward more solute.</p></section>' : '') +
     '<section class="la-c"><h2>The four steps</h2><ol class="la-st">' + L.STEPS.map(function (n, j) { var d = { know: k.recognized, rebuild: k.rebuilt, explain: k.explained, use: k.used }[n]; return '<li' + (j === i ? ' class="on"' : '') + '><b>' + NAME[n] + '</b><span>' + (d ? 'done ' + small(d) : j === i ? 'next' : 'later') + '</span></li>'; }).join('') + '</ol><p>Each step on another day.</p></section></div>';
-  h += '<div class="la-side"><section class="la-c"><h2>Where I am</h2><ul class="la-l">' + lines(s) + '</ul></section>' + (mine.length ? '<section class="la-c"><h2>My explanations</h2>' + then(mine) + '</section>' : '') + connects() + '</div></div>';
+  h += '<div class="la-side"><section class="la-c"><h2>Where I am</h2><ul class="la-l">' + lines(s) + '</ul></section>' + (!open ? '<section class="la-c"><p>The pictures' + (mine.length ? ', my explanations' : '') + ' and the links are here again after this step.</p></section>' : (mine.length ? '<section class="la-c"><h2>My explanations</h2>' + then(mine) + '</section>' : '') + connects()) + '</div></div>';
   put(h, { start: function () { begin(v); }, look: function () { teach(function () { if (!v.today && !v.first) begin(v, true); else home(); top(); }, v.today); } }); top();
 }
+function hush(on) { el('say').hidden = on; }
 function lines(s) {   // four short lines, no percent. The first screen and the last one show them
   var m = s.mixed.map(mixOf).filter(Boolean);
   return '<li' + (s.understand ? '' : ' class="no"') + '><b>I understand.</b> ' + (s.understand ? 'I rebuilt it from memory.' : s.told ? 'Not yet. I can tell it apart. Next: rebuild it from memory.' : 'Not shown yet.') + '</li>' +
-    '<li' + (m.length ? '' : ' class="no"') + '><b>I mixed up.</b> ' + (m.length ? m.map(function (x) { return '“' + esc(x.wrong) + '” Right: ' + esc(x.right); }).join('<br>') + '<br>It stays here until I solve a new case.' : 'Nothing twice.') + '</li>' +
+    '<li' + (m.length ? '' : ' class="no"') + '><b>I mixed up.</b> ' + (m.length ? m.map(function (x) { return '“' + esc(x.wrong) + '” Right: ' + esc(x.right); }).join('<br>') + '<br>It stays here until I solve a new case.' : 'Nothing right now.') + '</li>' +
     '<li' + (s.explain ? '' : ' class="no"') + '><b>I can explain.</b> ' + (s.explain ? 'Why, how and what comes of it.' : 'Not yet.') + '</li>' +
     '<li' + (s.use ? '' : ' class="no"') + '><b>' + (s.use ? 'I can use it.' : 'I cannot use it yet.') + '</b> ' + (s.use ? 'In a new case, with the right reason.' : 'That comes after explaining.') + '</li>';
 }
@@ -68,14 +70,14 @@ function connects() {
 
 // ---- first the pictures: one small step at a time ----
 function teach(after, only) {
-  var i = 0; (function show() {
+  var i = 0; hush(false); (function show() {
     var t = K.teach[i], end = i === K.teach.length - 1;
     put('<section class="la-c la-now"><div class="la-bar"><b>' + (i + 1) + ' of ' + K.teach.length + '</b>' + btn('stop', 'Stop') + '</div><h2>' + esc(t.h) + '</h2><div class="la-two">' + pic(t.pic) + '<div class="la-side"><ul class="la-l">' + t.lines.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' + pages(t.pages) + '<div class="la-row">' + (i ? btn('back', 'Back') : '') + btn('next', end ? (only ? 'Done' : 'Now you') : 'Next', 'la-go') + '</div></div></div></section>',
       { stop: home, back: function () { i--; show(); }, next: function () { if (end) after(); else { i++; show(); } } }); top();
   })();
 }
 function begin(v, hint) {
-  if (!hint && v.teach) return teach(function () { begin({ step: v.step, test: v.test }); }); run = { step: v.step, hint: !!hint, mix: [] };
+  if (!hint && v.teach) return teach(function () { begin({ step: v.step, test: v.test }); }); run = { step: v.step, hint: !!hint, mix: [] }; hush(true);
   if (v.test) return test(); ({ know: know, rebuild: rebuild, explain: function () { var l = L.of(words(), idea.id), x = L.pick(K.explain, l.map(function (y) { return y.prompt; })), firstTime = !L.of(proofs(), idea.id).some(function (p) { return p.step === 'explain'; }); (firstTime ? model : function (f) { f(); })(function () { explain(x, idea.id, { say: 'Explain it' }, function (r) { finish({ step: 'explain', right: !r.missing, missing: r.missing, words: r.id }); }); }); },
     use: function () { var l = L.of(proofs(), idea.id), x = L.pick(K.use, l.map(function (y) { return y['case']; })); use(x, {}, function (r) { finish(Object.assign({ step: 'use', 'case': x.id }, r)); }); } })[v.step]();
 }
@@ -127,7 +129,7 @@ function rebuild() {
         hint: function () { run.hint = true; draw(); el('fb').innerHTML = '<p class="la-fb">Solute + water = 100%. The more solute, the less water.</p>'; }, show: function () { answer('This is how it goes', function () { done({ right: false }); }); },
         check: function () { tries++; var ok = P.spots.every(function (s) { return got[s[0]] === want[s[0]]; }); if (ok) return answer(tries === 1 && !run.hint ? 'All of it, from memory' : 'Now it is right', function () { done({ right: true, hint: run.hint || tries > 1 }); }); told = Object.assign({}, got); at_ = ''; if (got.arrow === { 'in': 'out', out: 'in' }[way]) noteMix('less-solute'); if (tries > 2) return answer('This is how it goes', function () { done({ right: false }); }); draw();
           el('fb').innerHTML = '<p class="la-fb"><b>Not all of it yet.</b> Tap a line that says “Look again” or “Missing”.</p>'; el('live').textContent = 'Not all of it yet.'; }, drawn: onPaper });
-    window.PaperSketch({ pad: [el('pad')], list: document.createElement('ul'), get: function () { return paper; }, set: function (s) { paper = s; el('paper').hidden = !s.on; } }); if (first) top();
+    window.PaperSketch({ pad: [el('pad')], list: document.createElement('ul'), get: function () { return paper; }, set: function (s) { paper = s; el('paper').hidden = !s.on; } }); app.querySelector('.ps-pick [data-paper=""]').textContent = 'Tap it here'; app.querySelector('.ps-pick [data-paper="1"]').textContent = 'On paper'; if (first) top();
   }
   function onPaper() {
     put('<section class="la-c la-now"><h2>Compare your drawing</h2><p>Tap each one that <b>was</b> on your paper.</p><div class="la-two">' + right() + '<div class="la-side"><ul id="ticks">' + P.spots.map(function (s) { return '<li>' + esc(s[1]) + ': ' + esc(say(s[0])) + '</li>'; }).join('') + '</ul>' + pages(x.pages) + '<div class="la-row">' + btn('on', 'Done', 'la-go') + '</div></div></div></section>', { on: function () { var n = P.spots.filter(function (s, i) { return paper.ticks[i]; }).length; done({ right: n === P.spots.length, hint: run.hint, paper: true }); } });
@@ -198,6 +200,7 @@ function test() {
 
 // ---- the end of a step: one proof, and the next visit ----
 function finish(f, rule) {
+  hush(false);
   var facts = { about: idea.id, step: f.step, right: !!f.right, hint: !!(f.hint || run.hint) }; ['reason', 'case', 'missing', 'words', 'paper', 'data', 'test'].forEach(function (k) { if (f[k] !== undefined) facts[k] = f[k]; });
   if (run.mix.length) { facts.mixup = run.mix[0]; if (run.mix.length > 1) facts.mixups = run.mix; } var p = prove(facts), was = review(), n = L.next(Object.assign({}, rule || facts, { mixup: facts.mixup || '' }), { wait: was ? was.wait : 0, due: was ? was.due : '', today: today(), end: END });
   var r = R.make('review', { about: idea.id, due: n.due, wait: n.wait, step: n.step, last: p.id }, { by: 'student', at: 'student/idea' }); if (was) r = Object.assign({}, was, { due: n.due, wait: n.wait, step: n.step, last: p.id }); keep(VISIT, r);

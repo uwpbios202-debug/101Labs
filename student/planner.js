@@ -218,7 +218,7 @@ function tasks() {
 // ---- what was shaky comes back, and the week does not get longer (step 2.7) ----
 // All of one lab, or of one class, is one round. A quiz or exam round on the same thing within two weeks takes it along. Else it takes the place of one round of the weekly study
 function comeBack(out, by, put) {
-  var g = {}, now = new Date(); Object.keys(S.again).forEach(function (id) { var t = by[id]; if (t) { var k = t.lab ? 'lab' + t.lab : t.cls || id; (g[k] = g[k] || []).push(t); } });
+  var g = {}, now = new Date(); Object.keys(S.again).forEach(function (id) { var t = by[id]; if (t && t.kind !== 'idea') { var k = t.lab ? 'lab' + t.lab : t.cls || id; (g[k] = g[k] || []).push(t); } });
   Object.keys(g).forEach(function (k) {
     var l = g[k].sort(function (a, b) { return S.again[a.id] < S.again[b.id] ? -1 : S.again[a.id] > S.again[b.id] ? 1 : 0; }), t = l[0], ids = l.map(function (x) { return x.id; }), d = at(S.again[t.id]), last = at(S.again[l[l.length - 1].id]), names = and(l.map(function (x) { return x.name; }));
     var to = out.filter(function (x) { return /^(quiz|exam|test)$/.test(x.kind) && ids.indexOf(x.id) < 0 && !isDone(x) && !S.let[x.id] && (t.lab ? x.lab === t.lab : x.cls === t.cls) && x.due > now && x.due > d && x.due <= plus(d, 14); }).sort(function (a, b) { return a.due - b.due; })[0];
@@ -246,21 +246,46 @@ function weakSpots(out, put) {
 }
 function and(l) { return l.length < 3 ? l.join(' and ') : l.slice(0, 2).join(', ') + ' and ' + (l.length - 2) + ' more'; }
 function stuck(t) { var ids = t.also || [t.id]; for (var i = S.log.length - 1; i >= 0; i--) if (ids.indexOf(S.log[i].id.replace(/^again\./, '')) > -1) return S.log[i].stuck || ''; return ''; }   // what the student said got in the way, the last time
-// ---- a round on a big idea comes after the ideas it needs ----
-// Hidden until the pages of Phase 5 are there. Then set IDEAS_OPEN to true: it reads shared/ideas.json, and the private records nu.review.v1 and nu.proof.v1 (docs/records.md). Nothing is written to them
-var IDEAS_OPEN = false, ideas = [], DOES = { know: 'tell it apart from ideas like it', rebuild: 'put the parts in place, from memory', explain: 'explain why it happens, in my own words', use: 'use it in a new case' };
-function records(n) { var x = null; try { x = JSON.parse(localStorage.getItem(n)); } catch (e) { /* none */ } return arr(obj(x).list).filter(function (y) { return y && y.about; }); }
+// ---- the big ideas come back (steps 2.7 and 5.4) ----
+// shared/ideas.json: only the ideas with a ladder (exercises: student/idea.html). The first visit comes after the lab of the idea; every next one is the date in nu.review.v1, which student/idea.html writes. Here it is only read, on the device or newer in the account
+// At most two in a week, never in the week of an exam (or the days right before one), never in a break or finals week. An idea comes after the ideas it needs
+var IDEAS_OPEN = true, ideas = [], DOES = { know: 'tell it apart from ideas like it', rebuild: 'put it together from memory', explain: 'explain why it happens, in my own words', use: 'use it in a new case' };
+function records(n) { var x = null; try { x = JSON.parse(n in acct ? acct[n] : localStorage.getItem(n)); } catch (e) { /* none */ } return arr(obj(x).list).filter(function (y) { return y && y.about; }); }
+function examWeek(m) {   // m = a Monday. An exam on the Monday or Tuesday after it is studied for in this week
+  var z = iso(plus(m, 9)), a = iso(m); return every().some(function (o) { return !o.practice && SP.kind(o).exam && o.due >= a && o.due < z; }) || Object.keys(EXAM).some(function (k) { var d = labExam(k); return d && d >= a && d < z; });
+}
+function ideaDay(d) {   // the first day from d on that may have a round on an idea, or null
+  var f = monday(at(SEM.finals1 || SEM.last)); for (var i = 0; i < 30; i++) { var m = monday(d); if (m >= f) return null; if (!examWeek(m) && !resting(iso(d))) return d; d = plus(m, 7); } return null;
+}
+function lastDay(a, d) {   // the end of the semester is full of exams: the last free week before that date
+  var ps = records('nu.proof.v1').map(function (p) { return p.made ? +new Date(p.made) : 0; }), l = plus(midnight(new Date(Math.max.apply(null, [0].concat(ps)))), 7); if (l < a) l = a;
+  for (var m = monday(d), i = 0; i < 6; i++, m = plus(m, -7)) { var x = m < l ? l : m; if (monday(x) > m) return null; if (m < monday(at(SEM.finals1 || SEM.last)) && !examWeek(m) && !resting(iso(x))) return x; } return null;
+}
 function bigIdeas(put) {
-  if (!ideas.length || demo) return; var knows = {}, had = {}, week = {}, today = midnight(new Date()); records('nu.proof.v1').forEach(function (p) { if (p.right && /^(rebuild|explain|use)$/.test(p.step)) knows[p.about] = 1; });
+  if (!ideas.length || demo) return; var knows = {}, had = {}, week = {}, days = {}, today = midnight(new Date()), seenIt = {}, reviews = records('nu.review.v1');
+  records('nu.proof.v1').forEach(function (p) { if (p.right && /^(rebuild|explain|use)$/.test(p.step)) knows[p.about] = 1; seenIt[p.about] = 1; var d = p.made ? new Date(p.made) : null; if (d && !isNaN(d) && !p.test) days[iso(d)] = d; });
+  Object.keys(days).forEach(function (k) { var w = iso(monday(days[k])); week[w] = (week[w] || 0) + 1; });
   function one(id) { return ideas.filter(function (x) { return x.id === id; })[0]; }
   function before(id, l, seen) { arr((one(id) || {}).first).forEach(function (f) { if (seen[f] || knows[f] || !one(f)) return; seen[f] = 1; before(f, l, seen); l.push(f); }); return l; }
-  records('nu.review.v1').filter(function (r) { return one(r.about) && SP.real(r.due); }).sort(function (a, b) { return a.due < b.due ? -1 : a.due > b.due ? 1 : before(a.about, [], {}).length - before(b.about, [], {}).length; }).forEach(function (r) {
-    var seen = {}; seen[r.about] = 1; var from = new Date(Math.max(today, at(r.due))), own = records('nu.review.v1').filter(function (x) { return x.about !== r.about; }); 
+  function lab(n) { return labs.filter(function (l) { return l.n === String(n); })[0]; }
+  function add_(id, key, t) {   // one round, in a week that still has room
+    var from = ideaDay(t.from) || lastDay(today, t.from); while (from && (week[iso(monday(from))] || 0) >= 2) from = ideaDay(plus(monday(from), 7)); if (!from) return null; week[iso(monday(from))] = (week[iso(monday(from))] || 0) + 1;
+    var x = one(id), due = plus(from, t.room || 3); if (due > plus(monday(from), 7)) due = plus(monday(from), 7);
+    put({ id: key, kind: 'idea', idea: id, needs: before(id, [], {}), step: t.step, lab: String(x.start || arr(x.labs)[0] || ''), name: x.name, href: x.ladder ? 'student/idea.html?i=' + x.ladder : '', from: from, due: due, w: .5, why: t.why }); had[id] = due; return due;
+  }
+  function again(key, from) {   // ticked off here, but the step itself was not finished on its page: it comes once more, a week later
+    for (var i = 0; S.done[key] && i < 30; i++) { put({ id: key, kind: 'idea', idea: key.split('.').slice(0, 2).join('.'), step: '', lab: '', name: one(key.split('.').slice(0, 2).join('.')).name, from: midnight(new Date(S.done[key])), due: plus(midnight(new Date(S.done[key])), 1), w: .5, why: '' }); from = new Date(Math.max(from, plus(midnight(new Date(S.done[key])), 7))); key += '+'; } return [key, from];
+  }
+  reviews.filter(function (r) { return one(r.about) && SP.real(r.due); }).sort(function (a, b) { return a.due < b.due ? -1 : a.due > b.due ? 1 : before(a.about, [], {}).length - before(b.about, [], {}).length; }).forEach(function (r) {
+    var seen = {}; seen[r.about] = 1; var from = new Date(Math.max(today, at(r.due))), z = plus(from, 7), here = arr(one(r.about).labs).map(lab).filter(function (l) { return l && monday(labTime(l).start) >= from && monday(labTime(l).start) <= z; })[0]; if (here) from = monday(labTime(here).start);   // a lab that uses the idea is near: meet it there
     before(r.about, [], seen).concat(r.about).forEach(function (id) {
-      var x = one(id), key = 'idea.' + id + '.' + r.due, mine = own.filter(function (y) { return y.about === id; })[0], needs = before(id, [], {}); if (had[id]) { from = new Date(Math.max(from, had[id])); return; }
-      while ((week[iso(monday(from))] || 0) >= 2) from = plus(monday(from), 7); week[iso(monday(from))] = (week[iso(monday(from))] || 0) + 1; var due = plus(from, 3); if (due > plus(monday(from), 7)) due = plus(monday(from), 7);
-      put({ id: key, kind: 'idea', idea: id, needs: needs, step: id === r.about ? r.step || 'know' : mine ? mine.step : 'rebuild', lab: String(arr(x.labs)[0] || ''), name: x.name, from: from, due: due, w: .5, why: id === r.about ? 'It is time to see this idea again.' : 'You need this idea first, for ' + one(r.about).name + '.' }); had[id] = due; from = due;
+      if (had[id]) { from = new Date(Math.max(from, had[id])); return; } var mine = reviews.filter(function (y) { return y.about === id; })[0], k = again('idea.' + id.replace('idea.', '') + '.' + r.due, from);
+      var d = add_(id, k[0], { from: k[1], step: id === r.about ? r.step || 'know' : mine ? mine.step : 'rebuild', why: id !== r.about ? 'You need this idea first, for ' + one(r.about).name + '.' : here ? 'Lab ' + here.n + ' uses this idea again.' : 'It is time to see this idea again.' }); if (d) from = d;
     });
+  });
+  ideas.forEach(function (x) {   // the first visit: after its lab
+    if (!x.start || had[x.id] || seenIt[x.id] || !lab(x.start) || reviews.some(function (r) { return r.about === x.id; })) return; var k = again('idea.' + x.id.replace('idea.', '') + '.first', new Date(Math.max(today, plus(midnight(labTime(lab(x.start)).end), 1))));
+    add_(x.id, k[0], { from: k[1], room: 6, step: 'know', why: 'A big idea of Lab ' + x.start + ', in small steps.' });
   });
 }
 // ---- steps ticked on the lab pages (step 3.2): labN.stepsDone = {address: true}. Only read here, never changed ----
@@ -272,7 +297,7 @@ function readTicks() {
 function ticked(t) { return !demo && (t.kind === 'pre' || t.kind === 'post') && obj(ticks[t.lab])[String(t.href).replace(/#rows$/, '')] === true; }   // #rows: as in 02_Eukaryotes/index.html
 function askTicks() {
   var y = window.BIOS101Sync; if (!y || !y.peek || Date.now() - asked < 20000) return; asked = Date.now();
-  y.peek(labs.filter(function (l) { return l.stages; }).map(function (l) { return 'lab' + l.n + '.stepsDone'; }).concat(Object.keys(topics).map(function (k) { return 'lab' + k + '.study.v1'; }))).then(function (x) { if (JSON.stringify(x) === JSON.stringify(acct)) return; acct = x; if (S && S.set && !run && !draft && !dlg.open) { load(); draw(); } });
+  y.peek(labs.filter(function (l) { return l.stages; }).map(function (l) { return 'lab' + l.n + '.stepsDone'; }).concat(Object.keys(topics).map(function (k) { return 'lab' + k + '.study.v1'; }), IDEAS_OPEN ? ['nu.proof.v1', 'nu.review.v1'] : [])).then(function (x) { if (JSON.stringify(x) === JSON.stringify(acct)) return; acct = x; if (S && S.set && !run && !draft && !dlg.open) { load(); draw(); } });
 }
 function did(t) { return !!S.done[t.id] || ticked(t); }
 function isDone(t) { return did(t) || (WEEKLY[t.kind] && (S.r[t.id] || 0) >= t.need); }
@@ -909,7 +934,7 @@ function rang(when) {   // a round that rang counts: one X
 function finish(id, sure) {
   var t = find(id), again = id.indexOf('again.') === 0, base = again ? id.slice(6) : id; load(); arr(t && t.also).forEach(function (x) { delete S.again[x]; });
   if (again) { delete S.again[base]; } else S.done[id] = Date.now(); if (t && t.swap) S.r[t.swap] = (S.r[t.swap] || 0) + 1;   // it took the place of that round
-  if (!sure) S.again[base] = iso(plus(new Date(), 2));
+  if (!sure && !(t && t.kind === 'idea') && base.indexOf('idea.') !== 0) S.again[base] = iso(plus(new Date(), 2));
   save();
 }
 function four() { return '<p class="four" aria-label="Round ' + (run.set % 4 + (run.phase === 'focus' ? 1 : 0)) + ' of 4">' + [0, 1, 2, 3].map(function (i) { var n = run.phase === 'focus' ? run.set % 4 : (run.set - 1) % 4 + 1; return '<i class="' + (i < n ? 'ripe' : i === n && run.phase === 'focus' ? 'cur' : '') + '"></i>'; }).join('') + '</p>'; }
@@ -943,7 +968,7 @@ function focus() {
   function rest(f) { var r0 = (S.r[run.id] || 0), pl = run.plan; run.took = ''; delete run.ask; delete run.when; if (f()) run.took = r0 === pl ? 'Planned ' + many(pl, 'round') + ', took ' + r0 + '. Good guess!' : 'Planned ' + many(pl, 'round') + ', took ' + r0 + '.'; run.long = big; run.last = Date.now(); begin('break', big ? LONGBREAK : LEN[run.len || S.set.len][0]); go(); }
   on('void', function () { run.phase = 'void'; keepRun(); go(); }); on('stay', function () { run.phase = 'focus'; keepRun(); go(); });
   on('skip', function () { run.phase = 'over'; delete run.end; keepRun(); hush(); sleepOk(); go(); }); on('quit', function () { hush(); sleepOk(); run = null; keepRun(); dayAt = iso(new Date()) < SEM.first ? dayAt : iso(new Date()); draw(); window.scrollTo(0, 0); });
-  on('yes', function () { rest(function () { finish(run.id, true); return 1; }); }); on('shaky', function () { rest(function () { finish(run.id, false); run.ask = run.id.replace(/^again\./, ''); return 1; }); }); wireStuck(); wireLearn(); on('more', function () { rest(function () {}); }); on('again2', function () { rest(function () { load(); S.again[run.id] = iso(plus(new Date(), 2)); save(); run.ask = run.id; }); });
+  on('yes', function () { rest(function () { finish(run.id, true); return 1; }); }); on('shaky', function () { rest(function () { finish(run.id, false); if (run.kind !== 'idea') run.ask = run.id.replace(/^again\./, ''); return 1; }); }); wireStuck(); wireLearn(); on('more', function () { rest(function () {}); }); on('again2', function () { rest(function () { load(); S.again[run.id] = iso(plus(new Date(), 2)); save(); run.ask = run.id; }); });
   on('again', function () { start(n); });
   if (el('pf')) el('pf').onsubmit = function (e) { e.preventDefault(); var v = el('pi').value.trim(); if (!v) return; load(); S.pad.push(v); save(); el('pi').value = ''; el('pi').placeholder = 'Kept. Back to work.'; tell('Kept for later.'); };
   if (el('aim')) el('aim').oninput = function () { run.goal = el('aim').value.trim() || (run.card === 'read' ? run.goal0 : ''); keepRun(); };
@@ -1038,7 +1063,7 @@ setInterval(function () { if (!document.hidden && !run && !draft && !dlg.open &&
 function file(n) { return fetch(BASE + 'shared/' + n).then(function (r) { if (!r.ok) throw new Error(n + ' ' + r.status); return r.json(); }); }
 Promise.all([file('labs.json'), file('semester.json'), IDEAS_OPEN ? file('ideas.json') : [], fetch(BASE + 'student/study-topics.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })]).then(function (j) {
   topics = obj(j[3]);
-  ideas = arr(j[2].list || j[2].ideas || j[2]).filter(function (x) { return x.kind === 'idea'; });
+  ideas = arr(j[2].list || j[2].ideas || j[2]).filter(function (x) { return x.kind === 'idea' && x.ladder; });
   semester(j[1]); labs = j[0].filter(function (l) { return l.week; }); load(); takeRun(); draw(); askTicks();
 }).catch(function (e) { console.error(e); app.innerHTML = '<p>The list of labs did not load. Check your connection, then open this page again.</p>'; });
 window.__plan = { get: function () { return plan; }, S: function () { return S; }, run: function () { return run; }, demo: function () { return !!demo; }, skip: function (left) { run.end = Date.now() + (left || 300); RB.begin(run); keepRun(); chime(); }, sem: SEM, choices: choices, next: nextUp, goal: function (t) { var p = purpose(t); return { goal: goalOf(t), for: p.name, cls: t.cls || 'No class', total: p.all }; }, start: function (id) { start(find(id)); }, pom: function () { return pom(); }, limit: function () { return perDay(); }, half: function () { return half(); }, put: put, cards: cards, weekSum: weekSum, lookWeek: lookWeek, clsOf: clsOf, datesOf: datesOf, guess: guessOf, learned: learned, ideas: function (l) { ideas = l; load(); draw(); } };

@@ -1,7 +1,7 @@
 # Agent 1: the planner
 
-**Doing now:** 5.2 and 5.3: the page student/idea.html works at 390 (.claude-tools/test-ladder.mjs, test-ladder-rules.mjs).
-**Exact next action:** look at the pictures at 320 and 1366, then 5.4 in student/planner.js (bigIdeas).
+**Doing now:** 5.4: the planner brings osmosis back (bigIdeas, ideaDay, examWeek, lastDay in student/planner.js). IDEAS_OPEN is true. Test: test-comes-back.
+**Exact next action:** run test-ladder at 3 widths again and look at the pictures, write docs/records.md (ladder format), then 6.3.
 
 ## Finished (branch agent-1, not published)
 - 0.3 da3f451: the dates of the semester are in `shared/semester.json`.
@@ -27,6 +27,8 @@
 - 4.3 One window for each class (`classPage`), from My classes. Rounds from before step 3.3 get their class from the task (`clsOf`). Test: test-class-page.
 - 4.4 Look back once a week, Sunday to Tuesday (`lookBack`, `weekSum`, `oneChange`). Only `look = {w}` is saved, by a tap. Planned = what was due in that week and not done before it. Never more than three cards above the calendar (`notes()` gives [above, under]). Test: test-look-back.
 - 5.1 `shared/ideas.json`: 13 ideas, 36 links, 23 words, 3 chains. Every page was read again: .claude-tools/test-ideas.mjs.
+- 5.2, 5.3 `student/idea.html` + `idea.js` + `student/ladder/osmosis.json`, rules in `shared/ladder.js`. The delayed test comes by itself 21 days after the first visit. Tests: test-ladder, test-ladder-rules.
+- 5.4 Visits in the plan: first one after Lab 5, then the date in nu.review.v1; two a week at most, none in an exam week, the break or finals. Read from the account too. Test: test-comes-back. test-first-things changed on purpose (osmosis shows now).
 
 ## Tests (in 101Labs/.claude-tools, outside git)
 New: plan-students (the students A to H), test-semester 51/0, test-records 43/0, test-dates 67/0, test-exams 33/0, test-rounds 155/0, test-classes 23/0, test-next 181/0 (all 10 screen sizes).
