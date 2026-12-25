@@ -15,9 +15,9 @@
 ## Tests (in .claude-tools)
 - `test-syllabus-parse.mjs`: 130 of 130.
 - `test-syllabus-layouts.mjs`: 20 layouts built from parts, 4000 syllabi, fixed seed, under a minute. Before: 953 wrong and sure, 33 exams, quizzes or finals lost. Now 0 and 0, also with two other seeds.
-- `test-syllabus-property.mjs`: no date vanishes, no sure row borrows a date without proof. 66 syllabi, 0 broken (before: 124 in 30).
+- `test-syllabus-property.mjs`: no date vanishes, no sure row borrows a date without proof. 72 syllabi, 0 broken (before: 124 in 30).
 - `test-syllabus-fresh1.mjs` (from the main session): 0 of 47 lost (before: 15).
-- `test-syllabus-fresh2` to `fresh6.mjs`: 40 more syllabi, answers written first. First tries are in `syllabi/out/fresh*-first.txt`.
+- `test-syllabus-fresh2` to `fresh6.mjs`: 42 more syllabi, answers written first. First tries are in `syllabi/out/fresh*-first.txt`.
 - `test-syllabus-grid-files.mjs`: 51 real PDF and Word files, 389 of 390 dates, none wrong and sure.
 - `test-reader-score.mjs`: passes 1.8.
 - Page: `test-syllabus.mjs` 166 of 166 at 8 widths, 151 of 151 without speech. `test-syllabus-more.mjs` 52 of 52 at 320, 390, 1366. `test-space.mjs` 6 of 6.
