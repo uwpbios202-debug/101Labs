@@ -1,7 +1,7 @@
 # Agent 1: the planner
 
-**Doing now:** 5.2 and 5.3: the ladder for osmosis (shared/ladder.js, student/ladder/osmosis.json, student/idea.html).
-**Exact next action:** write shared/ladder.js (rules without screen code) with test-ladder.mjs, then the page.
+**Doing now:** 5.2 and 5.3: the page student/idea.html works at 390 (.claude-tools/test-ladder.mjs, test-ladder-rules.mjs).
+**Exact next action:** look at the pictures at 320 and 1366, then 5.4 in student/planner.js (bigIdeas).
 
 ## Finished (branch agent-1, not published)
 - 0.3 da3f451: the dates of the semester are in `shared/semester.json`.
