@@ -37,11 +37,21 @@ function home(focus) {
   busy = false; read(); var wide = window.innerWidth >= 900, first = (map.ideas.filter(function (x) { return x.old; })[0] || map.ideas.filter(function (x) { return x.idea.id === 'idea.osmosis'; })[0] || map.ideas[map.ideas.length - 1]).idea.id; if (!at && (wide || example)) at = first;
   var open = map.ideas.filter(function (x) { return x.idea.id === at; })[0];
   function under(x) { var l = x.links.filter(function (k) { return k.lit; }).map(function (k) { return k.link.a === x.idea.id ? k.link.b : k.link.a; }).filter(function (e, i, a) { return a.indexOf(e) === i; }).map(name); return x.old ? '<span class="old">Time to rebuild this one</span>' : l.length ? '<span class="mp-l">Linked to ' + esc(and(l.length > 3 ? l.slice(0, 2).concat('more') : l)) + '</span>' : ''; }
-  var h = (example ? '<p class="mp-ex"><b>This is an example.</b> Your own map starts after Lab 1.</p>' : '') + (lost ? '<p class="la-fb"><b>This could not be saved on this device.</b> The storage is full or blocked.</p>' : '') + '<div class="mp-wide"><div>' + picture() + '<ul class="mp-list">' + map.ideas.map(function (x) { var on = x.idea.id === at; return '<li><button type="button" class="mp-i' + (x.old ? ' old' : '') + '" data-go="open" data-id="' + esc(x.idea.id) + '" aria-expanded="' + on + '"><b>' + esc(x.idea.name) + '</b>' + under(x) + '</button>' + (on ? panel(x) : '') + '</li>'; }).join('') + '</ul></div><div class="mp-side">' + (open ? panel(open) : '') + '</div></div>';
-  if (map.chains.length) h += '<section class="la-c"><h2>Whole chains</h2><ul class="la-l">' + map.chains.map(function (c) { return '<li><b>' + esc(c.name) + '</b><br>' + c.links.map(function (id) { return esc(map.links.filter(function (k) { return k.link.id === id; })[0].link.say); }).join('<br>') + '</li>'; }).join('') + '</ul></section>';
-  h += '<div class="la-row"><a class="la-b la-go" href="planner.html">Next: My Study Plan</a><a class="la-b" href="keep.html">Take it with me</a></div>';
+  var h = (example ? '<p class="mp-ex"><b>This is an example.</b> Your own map starts after Lab 1.</p>' : '') + (lost ? '<p class="la-fb"><b>This could not be saved on this device.</b> The storage is full or blocked.</p>' : '') + '<div class="mp-wide"><div>' + picture() + '<ul class="mp-list">' + map.ideas.map(function (x) { var on = x.idea.id === at; return '<li><button type="button" class="mp-i' + (x.old ? ' old' : '') + '" data-go="open" data-id="' + esc(x.idea.id) + '" aria-expanded="' + on + '"><b>' + esc(x.idea.name) + '</b>' + under(x) + '</button>' + (on ? panel(x) : '') + '</li>'; }).join('') + '</ul>' + (wide ? '<div class="mp-more">' + more() + '</div>' : '') + '</div><div class="mp-side">' + (open ? panel(open) : '') + '</div></div>';
+  function more() { var h = ''; if (map.chains.length) h += '<section class="la-c"><h2>Whole chains</h2><ul class="la-l">' + map.chains.map(function (c) { return '<li><b>' + esc(c.name) + '</b><br>' + c.links.map(function (id) { return esc(map.links.filter(function (k) { return k.link.id === id; })[0].link.say); }).join('<br>') + '</li>'; }).join('') + '</ul></section>';
+    return h + thenNow(); }
+  h += (wide ? '' : more()) + '<div class="la-row"><a class="la-b la-go" href="planner.html">Next: My Study Plan</a><a class="la-b" href="keep.html">Take it with me</a></div>';
   put(h, { open: function (b) { var id = b.dataset.id; at = at === id && window.innerWidth < 900 ? '' : id; home(); var f = [].filter.call(app.querySelectorAll('[data-id="' + id + '"]'), function (y) { return y.offsetParent; })[0]; if (f) { f.focus({ preventScroll: true }); if (window.innerWidth < 900) f.scrollIntoView({ block: 'nearest' }); } }, why: function (b) { explain(b.dataset.k); }, read: function (b) { show(b.dataset.k); } });
   if (focus) top();
+}
+// ---- then and now (step 5.8): the first and the newest explanation of the same thing. Only for the student: nothing is sent, no grade ----
+function late() { return !!D.last && today() >= L.plus(D.last, -14); }   // the last two weeks of the semester, and after it
+function thenNow() {
+  if (example) return ''; var w = R.load(WORDS).filter(function (x) { return !x.draft; }), ids = map.ideas.map(function (x) { return x.idea; }).concat(map.links.map(function (k) { return k.link; })), l = ids.map(function (x) { return [x, B.thenNow(x.id, w)]; }).filter(function (x) { return x[1]; }), two_ = l.filter(function (x) { return x[1].now; }), more = late() ? l.filter(function (x) { return x[0].ladder && (!x[1].now || L.days(L.dayOf(x[1].now), today()) > 21); }) : [];
+  function box(y, t) { return '<div class="la-box"><b>' + t + ', ' + esc(small(L.dayOf(y))) + '</b>' + (y.ask ? '<span>' + esc(y.ask) + '</span>' : '') + '<p class="la-say">' + said(y) + '</p></div>'; }
+  if (!two_.length && !more.length) return '';
+  return '<section class="la-c" id="tn"><h2>Then and now</h2>' + two_.map(function (x) { return '<h3>' + esc(x[0].name || name(x[0].a) + ' and ' + name(x[0].b)) + '</h3><div class="la-two">' + box(x[1].then, 'Then') + box(x[1].now, 'Now') + '</div>' + (x[1].same ? '' : '<p>Two different questions about the same idea.</p>'); }).join('') + (two_.length ? '<p>What did you add? What would you say in another way?</p>' : '') +
+    more.map(function (x) { return '<p>Explain it once more, from memory. Then you see your first words beside the new ones.</p><div class="la-row"><a class="la-b" href="idea.html?i=' + esc(x[0].ladder) + '&amp;again=1">Explain again: ' + esc(x[0].name) + '</a></div>'; }).join('') + '</section>';
 }
 function picture() {
   var free = 0; function spot(id) { return SPOT[id.replace('idea.', '')] || (SPOT[id.replace('idea.', '')] = [15 + 23 * (free++ % 4), 95]); }
@@ -95,9 +105,9 @@ function end(x, r, c) {
 }
 
 function get(f) { return fetch(BASE + f, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(f + ' ' + r.status); return r.json(); }); }
-Promise.all([get('shared/ideas.json'), get('shared/labs.json')]).then(function (j) {
+Promise.all([get('shared/ideas.json'), get('shared/labs.json'), get('shared/semester.json').catch(function () { return {}; })]).then(function (j) {
   var s = {}; try { s = JSON.parse(localStorage.getItem('bios101.studyPlan.v1')) || {}; } catch (e) { /* no plan yet */ }   // only read: the lab day, and if a semester is over
-  D = Object.assign({}, j[0], { labs: j[1], over: B.over(j[1], s.set ? s.set.day : undefined), all: Array.isArray(s.past) && s.past.length > 0 }); home();
+  D = Object.assign({}, j[0], { labs: j[1], last: ((((j[2] || {}).dates || {}).last) || {}).date || '', over: B.over(j[1], s.set ? s.set.day : undefined), all: Array.isArray(s.past) && s.past.length > 0 }); home();
 }).catch(function (e) { console.error(e); app.innerHTML = '<p>The page did not load. Check your connection, then open it again.</p>'; });
 var was = window.innerWidth >= 900; window.addEventListener('resize', function () { var w = window.innerWidth >= 900; if (w !== was && D && !busy) { was = w; home(); } });
 document.addEventListener('visibilitychange', function () { if (!document.hidden && D && !busy) home(); });

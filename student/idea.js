@@ -80,6 +80,11 @@ function begin(v, hint) {
   if (v.test) return test(); ({ know: know, rebuild: rebuild, explain: function () { var l = L.of(words(), idea.id), x = L.pick(K.explain, l.map(function (y) { return y.prompt; })), firstTime = !L.of(proofs(), idea.id).some(function (p) { return p.step === 'explain'; }); (firstTime ? model : function (f) { f(); })(function () { explain(x, idea.id, { say: 'Explain it' }, function (r) { finish({ step: 'explain', right: !r.missing, missing: r.missing, words: r.id }); }); }); },
     use: function () { var l = L.of(proofs(), idea.id), x = L.pick(K.use, l.map(function (y) { return y['case']; })); use(x, {}, function (r) { finish(Object.assign({ step: 'use', 'case': x.id }, r)); }); } })[v.step]();
 }
+// idea.html?i=osmosis&again=1, from "Then and now" on the map (step 5.8): the first question again, without the pictures
+function again() {
+  var l = L.of(words(), idea.id), a = l[0]; if (!a || L.dayOf(l[l.length - 1]) === today()) return home(); var qs = K.explain.concat(L.of(proofs(), idea.id).some(function (p) { return p.test; }) ? [K.test.explain] : []), x = qs.filter(function (q) { return q.id === a.prompt; })[0] || L.pick(K.explain, l.map(function (y) { return y.prompt; }));
+  run = { step: 'explain', hint: false, mix: [], again: a }; hush(true); explain(x, idea.id, { say: 'Once more, from memory' }, function (r) { finish({ step: 'explain', right: !r.missing, missing: r.missing, words: r.id }); });
+}
 function noteMix(m) { if (m && run.mix.indexOf(m) < 0) run.mix.push(m); }
 
 // ---- one question. o = {head, first: what stands above it, quiet: no answer now (the delayed test)} ; done(right) ----
@@ -206,14 +211,14 @@ function finish(f, rule) {
   var good = L.good(facts), up = L.STEPS.indexOf(n.step) > L.STEPS.indexOf(f.step), s = L.standing(idea.id, proofs()), again = f.step === 'use' && f.right && f.reason === false;
   put('<section class="la-c la-now"><h2>' + (good && !facts.hint ? { know: 'You can tell it apart', rebuild: 'You rebuilt it from memory', explain: 'You explained it', use: 'You used it in a new case' }[f.step] : good ? 'You got there, with some help' : again ? 'Right, but the reason was another one' : 'That is a start') + '</h2>' + (lost ? '<p class="la-fb"><b>This could not be saved on this device.</b> The storage is full or blocked.</p>' : '') +
     run.mix.map(mixOf).filter(Boolean).map(function (m) { return '<div class="la-fb"><p><b>A mix-up:</b> ' + esc(m.wrong) + '</p><p><b>Right:</b> ' + esc(m.right) + '</p>' + pages(m.pages) + '</div>'; }).join('') +
-    '<p><b>Next: ' + NAME[n.step] + '</b>, ' + esc(date(n.due)) + '. ' + (up ? 'One step up.' : L.STEPS.indexOf(n.step) < L.STEPS.indexOf(f.step) ? 'First one step back, with the pictures.' : n.step === 'use' ? 'Another new case.' : 'The same step in another way.') + '</p><p>My Study Plan puts it in your week.</p><div class="la-row"><a class="la-b la-go" href="planner.html">Next: My Study Plan</a>' + btn('home', 'Back to ' + esc(idea.name)) + '</div></section><section class="la-c"><h2>Where I am</h2><ul class="la-l">' + lines(s) + '</ul></section>', { home: home }); top();
+    '<p><b>Next: ' + NAME[n.step] + '</b>, ' + esc(date(n.due)) + '. ' + (up ? 'One step up.' : L.STEPS.indexOf(n.step) < L.STEPS.indexOf(f.step) ? 'First one step back, with the pictures.' : n.step === 'use' ? 'Another new case.' : 'The same step in another way.') + '</p><p>' + (END && n.due > END ? 'The semester is over by then. <a href="keep.html">Take your biology with you</a>.' : 'My Study Plan puts it in your week.') + '</p><div class="la-row"><a class="la-b la-go" href="planner.html">Next: My Study Plan</a>' + btn('home', 'Back to ' + esc(idea.name)) + '</div></section>' + (run.again ? '<section class="la-c"><h2>Then and now</h2>' + then([run.again, words().filter(function (y) { return y.id === f.words; })[0]].filter(Boolean)) + '<p>What did you add?</p></section>' : '') + '<section class="la-c"><h2>Where I am</h2><ul class="la-l">' + lines(s) + '</ul></section>', { home: home }); top();
 }
 
 function get(f) { return fetch(BASE + f, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(f + ' ' + r.status); return r.json(); }); }
 var want = (new URLSearchParams(location.search).get('i') || 'osmosis').replace(/[^a-z-]/g, '');
 Promise.all([get('shared/ideas.json'), get('shared/semester.json').catch(function () { return {}; })]).then(function (j) {
   all = j[0]; END = ((((j[1] || {}).dates || {}).last) || {}).date || ''; idea = all.list.filter(function (x) { return x.ladder === want; })[0] || all.list.filter(function (x) { return x.ladder; })[0]; return get('student/ladder/' + idea.ladder + '.json');
-}).then(function (k) { K = k; el('name').textContent = idea.name; el('say').textContent = idea.say; document.title = idea.name + ' | BIOS101 Labs'; home(); }).catch(function (e) { console.error(e); app.innerHTML = '<p>The page did not load. Check your connection, then open it again.</p>'; });
+}).then(function (k) { K = k; el('name').textContent = idea.name; el('say').textContent = idea.say; document.title = idea.name + ' | BIOS101 Labs'; if (new URLSearchParams(location.search).get('again')) { history.replaceState(null, '', location.pathname + '?i=' + idea.ladder); again(); } else home(); }).catch(function (e) { console.error(e); app.innerHTML = '<p>The page did not load. Check your connection, then open it again.</p>'; });
 document.addEventListener('visibilitychange', function () { if (!document.hidden && K && !run && app.querySelector('[data-go=start], [data-go=look]')) home(); });
 window.__idea = { run: function () { return run; }, K: function () { return K; }, home: home };
 })();

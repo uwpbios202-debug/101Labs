@@ -67,6 +67,8 @@ So no id holds a course, a lab or a semester. The labs of an idea stand in a lis
 - id `review.osmosis`, one for each idea, and for each link of the map that was tried (`student/map.js` writes those, the planner does not use them) · `about` · `due` "2027-03-08" · `wait` (days) · `step` (the step it asks for) · `last` (id of the newest proof)
 - `student/planner.js` reads `about`, `due` and `step` (`bigIdeas()`). Only `student/idea.js` writes it.
 
+**Then and now** (step 5.8): nothing new is saved. The map and the file show the first and the newest `explanation` of the same thing. `student/idea.html?i=osmosis&again=1` asks the first question once more. The plan has one optional field for its card in the last week: `bye` (the name of the semester).
+
 ## Where they are saved
 Private: only the student gets them (step 0.1). Each name holds `{"v": 1, "list": [records]}`.
 - `nu.explain.v1`: explanations. `nu.proof.v1`: proofs. `nu.review.v1`: reviews.

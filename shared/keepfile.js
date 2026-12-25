@@ -18,7 +18,7 @@ async function sum(lines) { return C && C.subtle ? hex(await C.subtle.digest('SH
 // ---- what a record of a file may look like ----
 function word(x) { return typeof x === 'string' && /^[A-Za-z0-9_.-]{1,100}$/.test(x) && !(x in {}); }
 function day(k) { var m = typeof k === 'string' && /^(\d{4})-(\d\d)-(\d\d)$/.exec(k), d = m && new Date(+m[1], m[2] - 1, +m[3]); return !!d && d.getMonth() === m[2] - 1 && d.getDate() === +m[3] && +m[1] > 2000 && +m[1] < 2200; }
-function when(t) { var d = typeof t === 'string' && /^\d{4}-\d\d-\d\dT[\d:.]{5,12}Z$/.test(t) ? +new Date(t) : NaN; return d > 9.4e11 && d < Date.now() + 2 * 864e5; }
+function when(t) { var d = typeof t === 'string' && /^\d{4}-\d\d-\d\dT[\d:.]{5,12}Z$/.test(t) ? +new Date(t) : NaN; return d > 9.4e11 && d < Date.now() + 731 * 864e5; }   // two years: the clock of a device can be wrong
 function text(x, n) { return typeof x === 'string' ? x.slice(0, n) : undefined; }
 function clean(x) {
   if (!x || typeof x !== 'object' || Array.isArray(x) || !own.call(KINDS, x.kind) || !word(x.id) || x.id.indexOf(x.kind + '.') !== 0 || typeof x.about !== 'string' || !/^(idea|link)\.[a-z0-9.-]{1,90}$/.test(x.about) || !when(x.made)) return null;
