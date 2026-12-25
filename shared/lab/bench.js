@@ -21,8 +21,16 @@ function root(lab) { if (typeof lab === 'string' && lab.indexOf('/') > -1) retur
 function approved(lab) { return !!(window.LabApproved || {})[lab]; }
 function live(it, lab) { return !it.draft || approved(lab || C.lab) || LOCAL; }
 function mark(it) { return it.draft && !approved(C.lab) && LOCAL ? '<p class="draft"><b>Draft answer</b>' + (it.src ? ' (' + esc(it.src) + ')' : '') + '. Students do not see it until Stephen approves it.</p>' : ''; }
-function strip(it) {   // the same item without anything that tells the answer
-  var c = {}, k; for (k in it) c[k] = it[k];
+var WAIT = '<p class="wait">The answer is still being checked by your instructor. Yours is saved.</p>';
+function shown(lab) { return approved(lab) || LOCAL; }   // our own unapproved answers can be seen here
+function hides(it) {   // is there an answer that the student does not see?
+  if (it.guess || it.why === false || /^(act|explore|html|draw|grid|cmp)$/.test(it.type)) return false;
+  if (/^(match|label|order|beads)$/.test(it.type)) return true;
+  if (it.type === 'table') return it.rows.some(function (r) { return r.some(function (x) { return x && typeof x === 'object' && x.id && (x.a !== undefined || !!x.check); }); });
+  return it.a !== undefined || !!(it.key || it.read || it.check || it.type === 'model' || (it.x && it.type !== 'text'));
+}
+function strip(it) {   // the same item without anything that tells the answer (`tell` stays: the page wants it said)
+  var c = {}, k; for (k in it) c[k] = it[k]; c.hid = hides(it);
   ['a', 'x', 'key', 'read', 'check', 'hints', 'hint', 'quote2', 'most', 'after', 'sure', 'tol'].forEach(function (n) { delete c[n]; });
   if (c.type === 'pick') { c.type = 'ask'; delete c.quote; }
   if (c.type === 'num') c.any = true;
@@ -38,8 +46,19 @@ function shuffled(n, id) {   // the same order at every visit
 }
 function prep(cfg) {   // once per list of steps: mixed choices, drafts
   if (cfg.prepped) return cfg; cfg.prepped = true;
-  var all = [], ids = {}, twice = [];
+  var all = [], ids = {}, twice = [], gone = {}, by = {}, dr = cfg.drafts = cfg.drafts || {};
   cfg.steps.concat(cfg.sheet || []).forEach(function (st) { (st.seq || []).forEach(function (it) { all.push(it); if (ids[it.id]) twice.push(it.id); ids[it.id] = 1; (it.spots || []).forEach(function (p) { if (p.ask) { p.ask.type = p.ask.type || 'spotask'; all.push(p.ask); } }); }); });
+  all.forEach(function (it) {
+    by[it.id] = it; if (it.type === 'order') groups(it);
+    if (!live(it, cfg.lab) && hides(it)) gone[it.id] = 1;
+    if (it.type === 'table') cells(it).forEach(function (c) { by[c.id] = c; if (!live(c, cfg.lab) || gone[it.id]) gone[c.id] = 1; });
+    if (it.type === 'explore') it.spots.forEach(function (p) { by[p.id] = by[p.id] || p; if (!live(p, cfg.lab)) gone[p.id] = 1; });
+  });
+  cfg.steps.forEach(function (st) { (st.items || []).forEach(function (it) { by[it.id] = it; if (!live(it, cfg.lab)) gone[it.id] = 1; }); });
+  all.forEach(function (it) { if (it.type === 'cmp' && it.opts === true) it.opts = (by[it.of] || {}).opts; });
+  function skip(it) {   // looks back at an answer that is hidden here
+    return [].concat(it.needs || [], it.type === 'cmp' ? it.of : []).some(function (id) { if (!by[id] && it.needs && window.console) console.warn(it.id + ' needs ' + id + ': no such item on this page'); return gone[id]; });
+  }
   if (twice.length && window.console) console.warn('Two items with the same id: ' + twice.join(', '));
   var asked = all.filter(function (it) { return /^(ask|pick|spotask)$/.test(it.type) && typeof it.a === 'number'; });
   if (asked.length && asked.every(function (it) { return it.a === 0; })) asked.forEach(function (it) { if (!it.keep) it.ord = shuffled(it.opts.length, it.id); });
@@ -51,13 +70,25 @@ function prep(cfg) {   // once per list of steps: mixed choices, drafts
   cfg.steps.concat(cfg.sheet || []).forEach(function (st) {
     if (st.items) {
       var on = st.items.filter(function (it) { return live(it, cfg.lab); });
-      cfg.drafts = cfg.drafts || {}; st.items.forEach(function (it) { if (!live(it, cfg.lab)) cfg.drafts[it.id] = 1; });
+      st.items.forEach(function (it) { if (!live(it, cfg.lab)) dr[it.id] = 1; });
       if (on.length < st.items.length && !on.length) { st.seq = (st.seq || []).concat(st.items.map(function (it) { return { id: it.id, type: 'ask', lead: it.lead || st.name, q: it.q, opts: it.opts, draft: true, a: 0, ord: shuffled(it.opts.length, it.id) }; })); delete st.items; }
       else st.items = on;
     }
-    if (st.seq) st.seq = st.seq.map(one);
+    if (st.seq) {
+      var n = st.seq.length; st.seq = st.seq.filter(function (it) { if (!skip(it)) return true; dr[it.id] = 1; if (it.type === 'table') cells(it).forEach(function (c) { dr[c.id] = 1; }); return false; }).map(one);
+      if (n && !st.seq.length) st.doneMsg = 'This step opens when your instructor has checked the answers. Go on.';
+    }
   });
   return cfg;
+}
+function groups(it) {   // list: ['a', ['b', 'c'], 'd'] = b and c may stand in either order; saved numbers count the flat list
+  if (it.grp || !it.list.some(Array.isArray)) return; var l = [], g = [];
+  it.list.forEach(function (x, i) { [].concat(x).forEach(function (t) { l.push(t); g.push(i); }); }); it.list = l; it.grp = g;
+}
+function inPlace(it, k, i) { return it.list[k] === it.list[i] || (!!it.grp && it.list.some(function (t, m) { return it.grp[m] === it.grp[i] && t === it.list[k]; })); }
+function either(it) {   // the line that says which steps have no fixed order
+  if (!it.grp) return ''; var by = {}; it.grp.forEach(function (g, i) { (by[g] = by[g] || []).push(it.list[i]); });
+  return Object.keys(by).filter(function (g) { return by[g].length > 1; }).map(function (g) { return '<p>These may stand in either order: <b>' + by[g].map(rich).join('</b>, <b>') + '</b>.</p>'; }).join('');
 }
 function items(cfg) {   // every question of a page, also the small ones inside a picture
   var l = []; cfg.steps.concat(cfg.sheet || []).forEach(function (st) {
@@ -169,17 +200,22 @@ function labelHtml(it) {
 function orderHtml(it) {
   var v = Array.isArray(S.v[it.id]) ? S.v[it.id] : [], free = it.off || it.guess, f = flash[it.id], over = !free && (f === 'yes' || (S.done[it.id] && S.v[it.id + '_r'] !== 'Not yet')) && rightOrder(it, v), n = it.list.length;
   var h = askQ(it) + '<div class="beside' + (v.length ? '' : ' none') + '"><ol class="ord">' + v.map(function (k, i) {
-    var okHere = f === 'no' && it.list[k] === it.list[i];
+    var okHere = f === 'no' && inPlace(it, k, i);
     return '<li' + (okHere || over ? ' class="ok"' : '') + '><b class="n">' + (i + 1) + '</b><span>' + (okHere || over ? '✓ ' : '') + rich(it.list[k]) + '</span>' + (over ? '' : '<button type="button" data-up="' + i + '"' + (i ? '' : ' disabled') + ' aria-label="Move up: ' + att(plain(it.list[k])) + '">↑</button><button type="button" data-down="' + i + '"' + (i < v.length - 1 ? '' : ' disabled') + ' aria-label="Move down: ' + att(plain(it.list[k])) + '">↓</button><button type="button" data-out="' + i + '" aria-label="Take out: ' + att(plain(it.list[k])) + '">✕</button>') + '</li>'; }).join('') + '</ol>';
-  if (over) return h + '</div>' + good(it);
+  if (over) return h + '</div>' + either(it) + good(it);
   var pool = shuffled(n, it.id).filter(function (k) { return v.indexOf(k) < 0; });
   if (pool.length) h += '<div><p class="q">' + (v.length ? 'Tap what comes next (number ' + (v.length + 1) + '):' : 'Tap what comes first:') + '</p><div class="row chips">' + pool.map(function (k) { return '<button type="button" data-in="' + k + '">' + rich(it.list[k]) + '</button>'; }).join('') + '</div></div></div>';
   else h += '<button type="button" class="go" ' + (free ? 'data-ok5>Save my order' : 'data-order>Check my order') + '</button></div>';
-  if (f === 'no') h += under(it, v.filter(function (k, i) { return it.list[k] === it.list[i]; }).length + ' of ' + n + ' are in the right place (✓). ' + (it.hint || ''));
+  if (f === 'no') h += under(it, v.filter(function (k, i) { return inPlace(it, k, i); }).length + ' of ' + n + ' are in the right place (✓). ' + (it.hint || ''));
   else h += under(it);
   return h;
 }
-function rightOrder(it, v) { return v.length === it.list.length && v.every(function (k, i) { return it.list[k] === it.list[i]; }); }
+function rightOrder(it, v) {
+  if (!Array.isArray(v) || v.length !== it.list.length) return false;
+  if (!it.grp) return v.every(function (k, i) { return it.list[k] === it.list[i]; });
+  function per(l) { var by = {}; l.forEach(function (t, i) { (by[it.grp[i]] = by[it.grp[i]] || []).push(t); }); return JSON.stringify(Object.keys(by).map(function (g) { return by[g].sort(); })); }
+  return per(v.map(function (k) { return it.list[k]; })) === per(it.list);
+}
 function spotHtml(it) {
   var v = S.v[it.id], want = [].concat(it.a === undefined ? [] : it.a), over = !it.off && want.length && want.indexOf(v) > -1 && (flash[it.id] === 'yes' || S.done[it.id]), hide = it.dots === false;
   var p = picHtml(it.pic, it.spots.map(function (s, i) { var me = v === s.id; return '<button type="button" class="dot' + (hide ? ' ghost' : '') + (over && want.indexOf(s.id) > -1 ? ' ok' : me ? ' on' : '') + '" style="left:' + s.x + '%;top:' + s.y + '%' + (hide ? ';width:' + 2 * (s.r || 5) + '%' : '') + '" data-spot="' + s.id + '" aria-label="Place ' + (i + 1) + (me ? ', picked' : '') + '"' + (over ? ' disabled' : '') + '><span aria-hidden="true">' + (over && want.indexOf(s.id) > -1 ? '✓' : hide ? '' : i + 1) + '</span></button>'; }).join(''), 'tapme');
@@ -194,7 +230,7 @@ function exploreHtml(it) {
     var a = p.ask, mine = a && S.v[a.id], f = a && flash[a.id];
     if (a && !v[p.id]) {
       h += askQ(a) + opts(a, 'sq', false, mine) + (f === 'no' ? '<p class="msg bad" role="alert">Not yet. ' + (a.hint ? 'Hint: ' + rich(a.hint) : 'Try again.') + '</p>' : '') + mark(a);
-    } else h += (a && a.a !== undefined ? '<p class="msg ok">✓ ' + rich(a.opts[a.a]) + (a.x ? '. ' + rich(a.x) : '') + '</p>' : '') + (typeof p.html === 'function' ? p.html(b5) : p.html || '');
+    } else h += (a && a.a !== undefined ? '<p class="msg ok">✓ ' + rich(a.opts[a.a]) + (a.x ? '. ' + rich(a.x) : '') + '</p>' : a && a.off && mine !== undefined ? '<p>You chose: <b>' + rich(a.opts[+mine] || '') + '</b></p>' + (a.tell ? '<p class="msg">' + rich(a.tell) + '</p>' : a.hid ? WAIT : '') : '') + (typeof p.html === 'function' ? p.html(b5) : p.html || '');
     h += '</div>';
   } else h += '<p class="how">Tap a number on the picture, or a name.</p>';
   h += n >= need ? '<div class="row"><button type="button" class="go" data-ok5>Go on</button></div>' : '<p class="tiny">' + n + ' of ' + need + ' opened.</p>';
@@ -226,7 +262,7 @@ function tableHtml(it, all) {
   var f = flash[it.id], bad = f && typeof f === 'object' ? f : null, h = askQ(it) + (it.more ? '<p>' + it.more + '</p>' : '');
   h += '<div class="beside"><div class="tbl"><table class="fill">' + (it.caption ? '<caption>' + rich(it.caption) + '</caption>' : '') + '<thead><tr>' + it.cols.map(function (c) { return '<th scope="col">' + rich(c) + '</th>'; }).join('') + '</tr></thead><tbody>' +
     it.rows.map(function (r) { return '<tr>' + r.map(function (c, i) { return i ? '<td>' + cellHtml(typeof c === 'string' ? all.filter(function (x) { return x.id === c; })[0] : c, bad) + '</td>' : '<th scope="row">' + rich(c.text || c) + '</th>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div><button type="button" class="go" data-table>' + (checked(it) ? 'Check' : 'Save and go on') + '</button></div>';
-  if (bad) h += '<div class="msg bad" role="alert"><p>Not yet. Look at the boxes with a red dashed line:</p><ul>' + all.filter(function (c) { return bad[c.id]; }).slice(0, 4).map(function (c) { return '<li><b>' + rich([c.row, c.col].filter(Boolean).join(', ')) + ':</b> ' + rich(bad[c.id]) + '</li>'; }).join('') + '</ul></div>';
+  if (bad && !bad['#']) h += '<div class="msg bad" role="alert"><p>Not yet. Look at the boxes with a red dashed line:</p><ul>' + all.filter(function (c) { return bad[c.id]; }).slice(0, 4).map(function (c) { return '<li><b>' + rich([c.row, c.col].filter(Boolean).join(', ')) + ':</b> ' + rich(bad[c.id]) + '</li>'; }).join('') + '</ul></div>';
   if (f === 'few') h += '<p class="msg bad" role="alert">Fill in at least ' + it.need + ' boxes first. Or tap again to go on.</p>';
   var b = hintBtn(it) + leave(it); return h + hintsHtml(it) + (b ? '<div class="row">' + b + '</div>' : '');
 }
@@ -237,8 +273,10 @@ function open(it) {
   if (it.sure && !it.off && !S.sure[it.id] && !S.done[it.id]) return h + askQ(it) + '<p>First: how sure are you that you can answer this?</p><div class="row"><button type="button" data-surely="guess">Guessing</button><button type="button" data-surely="think">Think so</button><button type="button" data-surely="sure">Sure</button></div>';
   if (it.type !== 'act' && it.type !== 'num' && it.quotes) h += it.quotes.map(quote).join('');
   var p = it.pic && !/^(spot|label|explore)$/.test(it.type) ? picHtml(it.pic, it.over) : '';
-  return h + twoCols(p, (it.text || '') + body(it, f)) + mark(it);   // text = html beside the picture
+  return h + twoCols(p, (it.text || '') + body(it, f) + (!it.tell && waits(it) ? WAIT : '')) + mark(it);   // text = html beside the picture
 }
+function waits(it) { return !!it.hid || (it.type === 'ask' && it.a === undefined && it.why !== false && !it.off); }   // no answer can be shown for it
+function told(it) { return it.off && !!it.tell && S.v[it.id] !== undefined; }
 function body(it, f) {
   var h = '';
   if (it.type === 'act') {
@@ -264,9 +302,9 @@ function body(it, f) {
       : '<p class="msg' + (ok ? ' ok' : '') + '" role="status">' + (ok ? 'Yes. ' : 'You saw something different, and that can happen. ') + 'Most groups find: <b>' + rich(it.opts[it.a]) + '</b>. ' + rich(it.x || '') + (ok ? '' : ' Show your instructor what you saw.') + '</p>') + (it.quote ? quote(it.quote) : '') + '<div class="row"><button type="button" class="go" data-ok5>Go on</button></div>';
     else h += under(it);
   } else if (it.type === 'ask') {
-    h += askQ(it) + opts(it, 'ask', false, val(it.id)) + hintsHtml(it);
+    h += askQ(it) + opts(it, 'ask', false, val(it.id), told(it)) + hintsHtml(it);
+    if (told(it)) h += '<p class="msg" role="status">' + rich(it.tell) + '</p><div class="row"><button type="button" class="go" data-ok5>Go on</button></div>';
     if (it.hints) h += '<div class="row">' + hintBtn(it) + '</div>';
-    if (it.why !== false) h += '<p class="tiny">Your manual asks this but does not print the answer. Your choice is saved so you can check it with your instructor.</p>';
   } else if (it.type === 'pick') {
     var got = f === 'yes' || (S.done[it.id] && f !== 'no' && S.v[it.id + '_r'] !== 'Not yet');
     h += askQ(it) + opts(it, 'pick', got, undefined, got);
@@ -336,6 +374,17 @@ function redraw(to) {
   if (!t || t.disabled) t = st.querySelector('.now [data-ok5]') || st.querySelector('.now .chips button:not([disabled])') || el('nowLead');
   if (t) t.focus({ preventScroll: true });
 }
+// the student changes something: an old "Not yet" is not true any more
+function calm(id) {
+  var st = A && A.STEPS[S.step], it = st && st.seq && !S.prac ? cur(st) : null; if (!it) return;
+  var f = flash[it.id], now = el('stage').querySelector('.now'); if (!f || f === 'key') return;
+  if (f === 'yes' && it.type !== 'num') { if (it.type === 'beads') delete flash[it.id]; return; }
+  if (it.type === 'table' && typeof f === 'object') { delete f[id]; f['#'] = 1; }   // the message goes, the marks on the other boxes stay
+  else { delete flash[it.id]; if (f === 'yes' && it.type === 'num') { redraw(); var b = el('b_' + it.id); if (b) b.setSelectionRange(b.value.length, b.value.length); return; } }
+  if (!now) return;
+  now.querySelectorAll('.msg.bad').forEach(function (m) { m.remove(); });
+  now.querySelectorAll('.cellin.bad').forEach(function (c) { if (c.getAttribute('data-v') === id) { c.classList.remove('bad'); c.removeAttribute('aria-invalid'); } });
+}
 function tried(it, ok) { if (S.first[it.id] === undefined) S.first[it.id] = !!ok; if (ok) { delete S.v[it.id + '_r']; flash[it.id] = 'yes'; } else { flash[it.id] = 'no'; miss[it.id] = (miss[it.id] | 0) + 1; if (it.hints && !S.hint[it.id]) S.hint[it.id] = 1; } }
 function drawOn(k, slot) {
   if (!window.SketchPad || !slot) return;
@@ -351,9 +400,9 @@ function modelOn(it, slot) {
     var d = document.createElement('div'); slot.appendChild(d); m = models[k] = { d: d };
     if (it.type === 'beads') {
       var g = it.group || it.id, op = {}, x; for (x in o(it.opts)) op[x] = it.opts[x];
-      op.model = it.model || op.model || 'mitosis'; op.onChange = function (s) { S.bd[g] = s; if (flash[it.id]) delete flash[it.id]; A.save(); };
+      op.model = it.model || op.model || 'mitosis'; op.onChange = function (s) { S.bd[g] = s; calm(); A.save(); };
       if (window.LabBeads) { m.m = LabBeads(d, op); if (S.bd[g]) m.m.load(S.bd[g]); } else d.textContent = 'The bead model did not load. Reload the page.';
-    } else m.m = it.make(d, S.v[it.id], b5);
+    } else { m.m = it.make(d, S.v[it.id], b5); d.addEventListener('input', function () { calm(); }); d.addEventListener('change', function () { calm(); }); }
   } else slot.appendChild(m.d);
   return m.m;
 }
@@ -371,7 +420,7 @@ function after(s, api) {
   on('[data-go]', function (b) { S.at = b.getAttribute('data-item') || ''; wantFocus = true; A.go(+b.getAttribute('data-go')); });
   stage.querySelectorAll('[data-bk]').forEach(function (c) { c.onchange = function () { S.ticks[c.getAttribute('data-bk')] = c.checked; A.save(); }; });
   stage.querySelectorAll('[data-v]').forEach(function (t) {
-    t.oninput = function () { var id = t.getAttribute('data-v'); if (t.tagName === 'SELECT' && t.value === '') delete S.v[id]; else S.v[id] = t.value; stage.querySelectorAll('[data-calc]').forEach(function (c) { c.textContent = calcs[+c.getAttribute('data-calc')](b5); }); if (C.changed) C.changed(id, S); A.save(); };
+    t.oninput = function () { var id = t.getAttribute('data-v'); if (t.tagName === 'SELECT' && t.value === '') delete S.v[id]; else S.v[id] = t.value; stage.querySelectorAll('[data-calc]').forEach(function (c) { c.textContent = calcs[+c.getAttribute('data-calc')](b5); }); if (C.changed) C.changed(id, S); A.save(); calm(id); };
     if (t.tagName === 'INPUT') t.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); var l = [].slice.call(stage.querySelectorAll('table.fill [data-v]')), i = l.indexOf(t); if (i > -1 && i < l.length - 1) { l[i + 1].focus(); return; } var g = stage.querySelector('[data-num],[data-text],[data-table]'); if (g) g.click(); } };
   });
   var card = !!st.back && !C.fixList && el('t_look') && el('t_look').closest('.card');   // no Mastery questions on this page: only the writing box is left of that card
@@ -402,7 +451,7 @@ function after(s, api) {
   on('[data-rate]', function (b) { S.v[it.id + '_r'] = b.getAttribute('data-rate'); finish(it.id); });
   on('[data-ask]', function (b) {
     var i = +b.getAttribute('data-ask');
-    if (it.a === undefined) { S.v[it.id] = i; finish(it.id); return; }
+    if (it.a === undefined) { S.v[it.id] = i; if (told(it)) { A.save(); redraw('[data-ok5]'); } else finish(it.id); return; }
     if (it.most) { S.v[it.id] = i; flash[it.id] = 'yes'; } else { if (i === it.a) S.v[it.id] = i; tried(it, i === it.a); }
     A.save(); redraw();
   });
@@ -475,31 +524,43 @@ function focusNow() {
   } else if (!nx.disabled) nx.focus({ preventScroll: false });
 }
 // ---- last step: what to go back to ----
+function from(it, i) { var n = A.STEPS[i].name, l = it.lead || ''; return n + (l && l !== n ? ', ' + l : ''); }   // where a question is: "Water, Stop 2: Root"
+function wrote(it) {
+  var t = /^(text|num)$/.test(it.type) ? val(it.id).trim() + (it.type === 'num' && it.unit ? ' ' + plain(it.unit) : '') : it.type === 'beads' ? 'your cell' : it.type === 'model' ? 'your model' :
+    it.type === 'match' ? it.pairs.map(function (p, i) { return plain(p[0]) + ' → ' + plain(o(S.v[it.id])[i] || '…'); }).join('; ') : it.type === 'label' ? it.spots.map(function (p, i) { return (i + 1) + ' ' + plain(o(S.v[it.id])[p.id] || '…'); }).join('; ') : brief(it); t = t || '(left blank)';
+  return t.length > 300 ? t.slice(0, 300) + '…' : t;
+}
 function review() {
-  var lost = [], notyet = [], sur = [], asks = [], redo = [], differ = [], h = '';
-  A.STEPS.forEach(function (st, i) { (st.seq || []).forEach(function (it) {
-    if (it.type === 'draw' && S.done[it.id]) it.list.forEach(function (k) { if (!S.ticks[k[0]]) lost.push([k, it]); });
-    if (S.v[it.id + '_r'] === 'Not yet') notyet.push([it, i]);
-    if (it.type === 'cmp' && (S.v[it.id] === 'Partly' || S.v[it.id] === 'It surprised me')) sur.push(it);
-    if (it.type === 'ask' && it.a !== undefined && S.v[it.id] !== undefined) { if (+S.v[it.id] !== it.a) (it.most ? differ : redo).push([it, i]); }
-    else if (it.type === 'ask' && it.why !== false && S.v[it.id] !== undefined) asks.push([it, i]);
-  }); });
-  function go(m, t) { return '<button type="button" data-go="' + m[1] + '" data-item="' + m[0].id + '">' + rich(t) + '</button>'; }
-  function said(m) { return '<li>' + rich(m[0].q || m[0].lead) + ' <mark>' + rich(m[0].opts[+S.v[m[0].id]]) + '</mark></li>'; }
+  var lost = [], notyet = [], sur = [], asks = [], redo = [], differ = [], left = [], h = '';
+  A.STEPS.forEach(function (st, i) {
+    if (!st.back && (st.seq || st.items || st.finished) && !stepDone(st)) left.push(i);
+    (st.seq || []).forEach(function (it) {
+      if (it.type === 'draw' && S.done[it.id]) it.list.forEach(function (k) { if (!S.ticks[k[0]]) lost.push([k, it]); });
+      if (S.v[it.id + '_r'] === 'Not yet') notyet.push([it, i]);
+      if (it.type === 'cmp' && (S.v[it.id] === 'Partly' || S.v[it.id] === 'It surprised me')) sur.push(it);
+      if (it.type === 'ask' && it.a !== undefined && S.v[it.id] !== undefined) { if (+S.v[it.id] !== it.a) (it.most ? differ : redo).push([it, i]); }
+      else if (waits(it) && !it.tell && S.done[it.id]) asks.push(row(from(it, i), it.q || it.label, wrote(it)));
+      if (it.type === 'explore') it.spots.forEach(function (p) { var a = p.ask; if (a && a.hid && !a.tell && S.v[a.id] !== undefined) asks.push(row(from(it, i) + ', ' + p.name, a.q, plain(a.opts[+S.v[a.id]] || ''))); });
+      if (it.type === 'table' && !it.off) cells(it).forEach(function (c) { var t = val(c.id).trim(); if (c.hid && t) asks.push(row(from(it, i), [c.row, c.col].filter(Boolean).join(', ') + ':', c.opts ? plain(c.opts[+t] || '') : t)); });
+    });
+  });
+  function row(where, q, mine) { return '<li><b>' + rich(where) + (/[.?!:…]$/.test(where) ? '' : '.') + '</b> ' + rich(q || '') + ' <mark>' + esc(mine) + '</mark></li>'; }
+  function go(m) { return '<button type="button" data-go="' + m[1] + '" data-item="' + m[0].id + '">' + rich(from(m[0], m[1])) + '</button>'; }
+  if (left.length) h += '<p class="q">Not finished yet:</p><div class="row">' + left.map(function (i) { return '<button type="button" data-go="' + i + '">' + (i + 1) + '. ' + rich(A.STEPS[i].name) + '</button>'; }).join('') + '</div>';
   if (lost.length) h += '<p class="q">Not on your sketch yet. Find it, or ask the instructor:</p>' + lost.map(function (m) { return '<label class="tick"><input type="checkbox" data-bk="' + m[0][0] + '"><span>' + rich(m[0][1]) + (m[1].lens ? ' (' + rich(m[1].lens) + ')' : '') + '</span></label>'; }).join('');
-  if (notyet.length) h += '<p class="q">You left these for later. Try them again:</p><div class="row">' + notyet.map(function (m) { return go(m, m[0].lead); }).join('') + '</div>';
+  if (notyet.length) h += '<p class="q">You left these for later. Try them again:</p><div class="row">' + notyet.map(go).join('') + '</div>';
   sur.forEach(function (it) { h += '<p><b>' + (S.v[it.id] === 'Partly' ? 'Partly matched your guess' : 'This surprised you') + ':</b> ' + rich(it.about || it.lead) + '</p>'; });
-  if (redo.length) h += '<p class="q">Answered before this page could check it. Try again:</p><div class="row">' + redo.map(function (m) { return go(m, A.STEPS[m[1]].name + ': ' + m[0].lead); }).join('') + '</div>';
-  if (differ.length) h += '<p class="q">Your result was different from most groups. Show your instructor:</p><ul class="back">' + differ.map(said).join('') + '</ul>';
-  if (asks.length) h += '<p class="q">Check these with your instructor. The manual does not print the answers:</p><ul class="back">' + asks.map(said).join('') + '</ul>';
+  if (redo.length) h += '<p class="q">Answered before this page could check it. Try again:</p><div class="row">' + redo.map(go).join('') + '</div>';
+  if (differ.length) h += '<p class="q">Your result was different from most groups. Show your instructor:</p><ul class="back">' + differ.map(function (m) { return row(from(m[0], m[1]), m[0].q, wrote(m[0])); }).join('') + '</ul>';
+  if (asks.length) h += '<p class="q">Still being checked by your instructor:</p><ul class="back">' + asks.join('') + '</ul>';
   return '<section class="card"><h2>Before you go on</h2>' + (C.measure ? measure() : '') + (h || '<p class="msg ok">Nothing left open on this page.</p>');
 }
 function measure() {
   var r = score(S, C), n = r.sure.guess + r.sure.think + r.sure.sure;
   return '<ul class="three"><li><b>Finished</b><span>' + r.done + ' of ' + r.of + ' tasks</span></li><li><b>How sure you felt</b><span>' + (n ? r.sure.sure + ' sure, ' + r.sure.think + ' think so, ' + r.sure.guess + ' guessing' : 'not asked yet') + '</span></li><li><b>Right on the first try</b><span>' + (r.checked ? r.right + ' of ' + r.checked + ' checked questions' : 'nothing checked yet') + '</span></li></ul>' +
-    (r.sureMissed.length ? '<p class="q">You felt sure, but missed. Look at these again:</p><ul class="back">' + r.sureMissed.map(function (it) { return '<li>' + rich(it.lead || it.q) + '</li>'; }).join('') + '</ul>' : '');
+    (r.sureMissed.length ? '<p class="q">You felt sure, but missed. Look at these again:</p><ul class="back">' + r.sureMissed.map(function (it) { var i = 0; A.STEPS.forEach(function (st, k) { if ((st.seq || []).concat(st.items || []).indexOf(it) > -1) i = k; }); return '<li><b>' + rich(from(it, i)) + (/[.?!:…]$/.test(from(it, i)) ? '' : '.') + '</b> ' + rich(it.q || it.label || '') + '</li>'; }).join('') + '</ul>' : '');
 }
-var b5 = { val: val, num: num, S: function () { return S; }, esc: esc, rich: rich, quote: quote, pic: picHtml, save: function () { A.save(); }, redraw: function () { redraw(); }, finish: function (id) { finish(id); }, go: function (i, id) { S.at = id || ''; wantFocus = true; A.go(i); }, live: function (it) { return live(it); } };
+var b5 = { val: val, num: num, S: function () { return S; }, esc: esc, rich: rich, quote: quote, pic: picHtml, save: function () { var st = A.STEPS[S.step], it = st && st.seq && cur(st); if (it && it.type === 'model') calm(); A.save(); }, changed: function () { calm(); A.save(); }, shown: function () { return shown(C.lab); }, redraw: function () { redraw(); }, finish: function (id) { finish(id); }, go: function (i, id) { S.at = id || ''; wantFocus = true; A.go(i); }, live: function (it) { return live(it); } };
 
 // ---- the same page in a second tab: the answers are joined, the place where you are stays ----
 var MAPS = ['v', 'done', 'first', 'sure', 'ticks', 'hint', 'sk', 'bd', 'ans', 'txt', 'seen', 'ord', 'last'];
@@ -526,7 +587,7 @@ function shell(cfg) {
     '<div class="prog"><div class="lab"><span id="stepName"></span><span id="stepNum"></span></div><div class="bar"><i id="barFill"></i></div></div><div id="stage"></div><div class="nextrow"><button id="back" type="button">Back</button><button id="next" type="button" class="go">Next</button></div>';
 }
 function init(cfg) {
-  C = prep(cfg); shell(cfg); cfg.look = cfg.look || { label: 'One thing I want to look at again', ph: '' };
+  document.body.classList.toggle('drafts-off', !shown(cfg.lab)); C = prep(cfg); shell(cfg); cfg.look = cfg.look || { label: 'One thing I want to look at again', ph: '' };
   if (cfg.steps.length < 2) cfg.steps.push({ name: 'Look back', back: true });
   cfg.steps.forEach(function (st) {
     if (st.seq) st.ready = function () { return stepDone(st); };
@@ -563,5 +624,5 @@ function read(lab, path) {
     cfg.lab = cfg.lab || lab; return prep(cfg);
   });
 }
-window.LabBench = { init: init, read: read, items: items, cells: cells, checked: checked, score: score, live: function (it, lab) { return live(it, lab); }, approved: approved, local: LOCAL, rich: rich, plain: plain, esc: esc, att: att, quote: quote, pic: picHtml, root: root, num: toNum, FOLDER: FOLDER };
+window.LabBench = { init: init, read: read, items: items, cells: cells, checked: checked, score: score, live: function (it, lab) { return live(it, lab); }, approved: approved, shown: shown, local: LOCAL, groups: groups, either: either, inPlace: inPlace, rich: rich, plain: plain, esc: esc, att: att, quote: quote, pic: picHtml, root: root, num: toNum, FOLDER: FOLDER };
 })();

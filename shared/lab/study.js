@@ -24,7 +24,15 @@ function question(id, it, full, base) {
     if (n === 1000) throw new Error('No whole number is right for ' + id); q.type = 'numeric'; q.correct = n; q.tolerance = it.tol; q.unit = L.plain(it.unit || ''); q.tip = rich(it.hint || (it.check && it.check(n + 1)) || '');
   } else if (it.type === 'match') { q.type = 'matching'; q.pairs = it.pairs.map(function (p) { return { prompt: rich(p[0]), target: rich(p[1]) }; }); q.options = uniq(it.pairs.map(function (p) { return p[1]; }).concat(it.extra || [])).map(rich); }
   else if (it.type === 'label') { q.type = 'matching'; q.text += picture(it, base); q.pairs = it.spots.map(function (p, i) { return { prompt: 'Number ' + (i + 1), target: rich(p.name) }; }); q.options = uniq(it.spots.map(function (p) { return p.name; }).concat(it.extra || [])).map(rich); }
-  else if (it.type === 'order') { q.type = 'taps'; q.parts = it.list.slice(0, -1).map(function (t, i) { var left = uniq(it.list.slice(i)); return { q: i ? 'What comes after “' + rich(it.list[i - 1]) + '”?' : 'What comes first?', o: left.map(rich), a: [left.indexOf(t)], yes: (i + 1) + '. ' + rich(t) + (i === it.list.length - 2 ? '<br>' + (i + 2) + '. ' + rich(it.list[i + 1]) : '') }; }); }
+  else if (it.type === 'order') {   // steps that may stand in either order are never offered against each other
+    var g = it.grp || it.list.map(function (t, i) { return i; }), parts = [];
+    it.list.forEach(function (t, i) {
+      var left = uniq(it.list.filter(function (x, k) { return k >= i && (k === i || g[k] !== g[i]); })), line = (i + 1) + '. ' + rich(t), twin = i && g[i - 1] === g[i], prev = it.list.filter(function (x, k) { return i && k < i && g[k] === g[i - 1]; }).map(rich).join('” and “');
+      if (left.length < 2) { if (parts.length) parts[parts.length - 1].yes += '<br>' + line; return; }
+      parts.push({ q: !i ? 'What comes first?' : twin ? 'What goes together with “' + prev + '”, in either order?' : 'What comes after “' + prev + '”?', o: left.map(rich), a: [left.indexOf(t)], yes: line });
+    });
+    if (!parts.length) throw new Error('No order to ask in ' + id); q.type = 'taps'; q.parts = parts;
+  }
   else if (it.opts && typeof it.a === 'number' && !it.most) { q.type = 'mc'; q.options = it.opts.map(rich); q.correct = it.a; }
   else throw new Error('This kind cannot be studied: ' + id + ' (' + (it.type || 'question') + ')');
   return q;
