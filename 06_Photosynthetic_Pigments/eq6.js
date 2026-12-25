@@ -87,7 +87,7 @@ var SAY = [
   ['Six carbon dioxide and twelve water molecules go in.', '6 CO<sub>2</sub> + 12 H<sub>2</sub>O'],
   ['The energy of light splits the water. Its oxygen (blue ring) leaves as oxygen gas. Its hydrogen stays.', '6 CO<sub>2</sub> + 24 H + 6 O<sub>2</sub>'],
   ['Carbon dioxide and hydrogen are built into glucose. Six new water molecules are left over.', 'C<sub>6</sub>H<sub>12</sub>O<sub>6</sub> + 6 H<sub>2</sub>O + 6 O<sub>2</sub>'],
-  ['Twelve water went in and six came out. So the leaf used up six. That is the net amount in the simplified equation.', '<span>12 − 6 = 6 H<sub>2</sub>O</span><br><span>6 CO<sub>2</sub> + 6 H<sub>2</sub>O + light energy</span> <span>→ C<sub>6</sub>H<sub>12</sub>O<sub>6</sub> + 6 O<sub>2</sub></span>']
+  ['Twelve water went in and six came out. So the leaf used up six. That is the net amount in the simplified equation.', '<span>12 − 6 = 6 H<sub>2</sub>O</span><br><span>6 CO<sub>2</sub> + 6 H<sub>2</sub>O</span> <span>→ C<sub>6</sub>H<sub>12</sub>O<sub>6</sub> + 6 O<sub>2</sub></span>']
 ];
 function atoms(tall) {   // every atom with its place at stage 0, 1, 2; every bond with the stages in which it is there
   var A = [], B = [], i, j, C = [], OC = [], H = [], OW = [];
@@ -136,15 +136,59 @@ if (window.customElements && !customElements.get('eq-atoms')) customElements.def
 
 // ---- the equation on top of the page ----
 function tile(k) { var p = P[k]; return '<button type="button" data-eq="' + k + '" style="--c:' + p.c + ';--s:' + p.s + '" aria-label="' + (p.n ? p.n + ' ' : '') + (k === 'light' ? 'light energy' : p.name) + '"><span class="f">' + (p.n ? p.n + ' ' : '') + p.f + '</span>' + mol(k) + '<span class="nm">' + p.name + '</span></button>'; }
+// the arrow: light energy above, chlorophyll in chloroplasts below
+function arrow(up, down) { return '<span class="eqto"><span class="up">' + up + '</span><svg class="arr" viewBox="0 0 200 20" preserveAspectRatio="none" role="img" aria-label="becomes"><path d="M0 10H186" stroke="#000" stroke-width="4"/><path d="M182 1L200 10L182 19Z"/></svg><span class="down">' + down + '</span></span>'; }
+function row(one, up, down) { var plus = '<span class="eqop" aria-hidden="true">+</span>'; return '<div class="eqrow"><div class="eqside">' + one('co2') + plus + one('water') + '</div>' + arrow(up, down) + '<div class="eqside">' + one('glucose') + plus + one('oxygen') + '</div></div>'; }
+var plain = '<div class="eqplain">' + row(function (k) { return '<span class="f">' + (P[k].n ? P[k].n + ' ' : '') + P[k].f + '</span>'; }, 'light energy', 'chlorophyll, in chloroplasts') + '</div>';
+// ---- identify the parts: the student writes first, says how sure, then compares ----
+var ID = [
+  ['co2', 'Carbon dioxide', 'The big 6 counts molecules: six of them. Each has 1 carbon and 2 oxygens.', 'It is a gas in the air. It goes in.'],
+  ['water', 'Water', 'Six molecules. Each has 2 hydrogens and 1 oxygen.', 'It goes in.'],
+  ['light', 'Light energy', 'Light is not a molecule. It has no atoms, so it stands above the arrow.', 'It is the energy for the change.'],
+  ['chl', 'Chlorophyll', 'A green pigment in the chloroplasts. It absorbs light. It is not used up, so it stands under the arrow.', 'Other pigments help it.'],
+  ['glucose', 'Glucose, a sugar', 'No number in front means one molecule. It has 6 carbons, 12 hydrogens and 6 oxygens.', 'It comes out.'],
+  ['oxygen', 'Oxygen gas', 'Six molecules. Each has 2 oxygens.', 'It comes out.']
+], SURE = ['I can explain it', 'I have an idea', 'I do not know yet'], HAD = ['I had it', 'Partly', 'Not yet'];
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function sign(k) { return k === 'light' ? 'light energy' : k === 'chl' ? 'chlorophyll' : (P[k].n ? P[k].n + ' ' : '') + P[k].f; }
+function identify(box, saved, b) {
+  var d = saved && typeof saved === 'object' ? JSON.parse(JSON.stringify(saved)) : {}, at = '';
+  function save() { b.S().v.parts1 = d; b.save(); }   // kept from the first word on
+  function ok(k) { return d[k] && d[k].m !== undefined; }
+  function draw() {
+    function btn(k) { var i = ID.filter(function (x) { return x[0] === k; })[0]; return '<button type="button" class="idp' + (ok(k) ? ' ok' : '') + '" data-id="' + k + '" aria-pressed="' + (at === k) + '"><span class="f">' + sign(k) + '</span>' + (ok(k) && k !== 'light' && k !== 'chl' ? '<span class="nm">' + i[1].split(',')[0].toLowerCase() + '</span>' : '') + (ok(k) ? '<span class="idk" aria-label="done">✓</span>' : '') + '</button>'; }
+    var h = '<div class="idq">' + row(btn, btn('light'), btn('chl')) + '</div>', n = ID.filter(function (x) { return ok(x[0]); }).length;
+    if (at) {
+      var i = ID.filter(function (x) { return x[0] === at; })[0], v = d[at] || {};
+      h += '<div class="idbox"><h3><span>' + sign(at) + '</span></h3>';
+      if (v.s === undefined) h += '<label for="idt">What is it? What do the numbers tell you? Do not look it up.</label><div class="idin"><input type="text" id="idt" autocomplete="off" value="' + esc(v.t || '') + '"></div><p id="idw">How well do you know it?</p><div class="row">' + SURE.map(function (x, n) { return '<button type="button" data-sr="' + n + '">' + x + '</button>'; }).join('') + '</div>';
+      else h += '<div class="idtwo"><p><b>You wrote:</b> ' + esc(v.t || '(nothing yet)') + '</p><div><p><b>' + i[1] + '.</b> ' + i[2] + ' ' + i[3] + '</p></div></div><p><b>Compare. Did you have it?</b></p><div class="row">' + HAD.map(function (x, n) { return '<button type="button" data-hd="' + n + '" aria-pressed="' + (v.m === n) + '">' + x + '</button>'; }).join('') + '</div>';
+      h += '</div>';
+    }
+    box.innerHTML = h + '<p>' + (n < 6 ? n + ' of 6 identified.' + (at ? '' : ' Tap any part to begin.') : 'All six identified.') + '</p>';
+  }
+  box.oninput = function (e) { if (e.target.id === 'idt') { d[at] = { t: e.target.value }; save(); } };
+  box.onclick = function (e) {
+    var x = e.target.closest('button'), f; if (!x) return;
+    if (x.dataset.id) { at = x.dataset.id; draw(); f = box.querySelector('#idt'); if (f) f.focus({ preventScroll: true }); return; }
+    if (x.dataset.sr) { var t = box.querySelector('#idt').value.trim(); if (!t && x.dataset.sr !== '2') { box.querySelector('#idw').innerHTML = '<b>Write your idea first.</b> Or choose “I do not know yet”.'; box.querySelector('#idt').focus(); return; } d[at] = { t: t, s: +x.dataset.sr }; }
+    else if (x.dataset.hd) { d[at].m = +x.dataset.hd; } else return;
+    draw(); save();
+  };
+  draw();
+  return { data: function () { return d; }, check: function () { var l = ID.filter(function (x) { return !ok(x[0]); }); return l.length ? { ok: false, say: 'Still to identify: ' + l.map(function (x) { return sign(x[0]).replace(/<[^>]+>/g, ''); }).join(', ') + '.' } : { ok: true }; } };
+}
+function printParts(d) { return ID.map(function (x) { var v = (d || {})[x[0]] || {}; return '<p><b>' + sign(x[0]) + '</b>: ' + esc(v.t || '(blank)') + '</p>'; }).join(''); }
 function bar() {
   var kind = me.getAttribute('data-bar'), hide = me.getAttribute('data-hide'), m = document.querySelector('main'), pr = m && m.querySelector('.prog'); if (!pr) return;
-  var line = { scene: 'Tap a part to see where it moves.', journeys: 'Tap a part to follow its journey.', light: 'This page is about the light: how pigments absorb it. Tap a part to go to its journey.' }[kind], old = '';
+  var line = { scene: 'Tap a part to see where it moves in the chloroplast.', journeys: 'Tap a part to follow its journey.', light: 'This page is about the light: how pigments absorb it. Tap a part to go to its journey.' }[kind], old = '';
   pr.insertAdjacentHTML('beforebegin', '<section id="eqbar" aria-label="The equation of photosynthesis"></section>');
-  var box = document.getElementById('eqbar'), name = document.getElementById('stepName'), full = '<div class="eqrow"><div class="eqside">' + ['co2', 'water', 'light'].map(tile).join('<span class="eqop" aria-hidden="true">+</span>') + '</div><span class="eqto" role="img" aria-label="become">→</span><div class="eqside">' + ['glucose', 'oxygen'].map(tile).join('<span class="eqop" aria-hidden="true">+</span>') + '</div></div><p>' + line + '</p>';
+  var box = document.getElementById('eqbar'), name = document.getElementById('stepName'), full = row(tile, '<button type="button" data-eq="light" style="--c:' + P.light.c + ';--s:' + P.light.s + '"><span class="f">light energy</span></button>', 'chlorophyll, in chloroplasts') + '<p>' + line + '</p>';
   function step(k) { var b = [].filter.call(document.querySelectorAll('#stepsList button'), function (x) { return x.textContent.replace(/^\s*(✓|\d+)\s*/, '') === P[k].j; })[0]; if (b) b.click(); }
   function sync() {
-    var s = name.textContent.trim(), want = hide && s === hide ? '<p><b>The equation is hidden on this step.</b> Write it from memory.</p>' : full;
-    if (want !== old) { box.innerHTML = old = want; }
+    var g = document.querySelector('#stage .idq') && document.querySelector('#stage [data-model]'); if (g && g.textContent !== 'Go on') g.textContent = 'Go on';
+    var s = name.textContent.trim(), want = hide && s === hide ? '<p><b>The equation is hidden on this step.</b> Write it from memory.</p>' : full; box.hidden = s === me.getAttribute('data-off');
+    if (want !== old) box.innerHTML = old = want;
     var o = document.querySelector('#stage [data-see][aria-pressed="true"]'), on = kind === 'light' ? 'light' : o ? o.getAttribute('data-see') : Object.keys(P).filter(function (k) { return P[k].j === s; })[0];
     [].forEach.call(box.querySelectorAll('[data-eq]'), function (b) { var v = String(b.getAttribute('data-eq') === on); if (b.getAttribute('aria-current') !== v) b.setAttribute('aria-current', v); });
   }
@@ -153,7 +197,7 @@ function bar() {
     if (kind === 'journeys') return step(k);
     if (kind === 'light') { location.href = 'journeys.html#' + k; return; }
     var s = document.querySelector('#stage [data-see="' + k + '"]');
-    if (!s) { var f = document.querySelector('#stepsList button'); if (f) f.click(); var again = document.querySelector('#stage [data-re="meet1"]'); if (again) again.click(); s = document.querySelector('#stage [data-see="' + k + '"]'); }
+    if (!s) { var f = [].filter.call(document.querySelectorAll('#stepsList button'), function (x) { return /Look inside$/.test(x.textContent.trim()); })[0]; if (f) f.click(); var again = document.querySelector('#stage [data-re="look1"]'); if (again) again.click(); s = document.querySelector('#stage [data-see="' + k + '"]'); }
     if (s) s.click();
   };
   new MutationObserver(sync).observe(document.getElementById('stage'), { childList: true, subtree: true });
@@ -162,5 +206,5 @@ function bar() {
   if (kind === 'journeys' && P[location.hash.slice(1)]) step(location.hash.slice(1));
 }
 if (me && me.hasAttribute('data-bar')) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bar); else bar(); }
-window.Eq6 = { scene: scene, whole: whole, strip: strip, WAY: WAY, TAGS: TAGS, ORDER: ORDER };
+window.Eq6 = { identify: identify, printParts: printParts, plain: plain, scene: scene, whole: whole, strip: strip, WAY: WAY, TAGS: TAGS, ORDER: ORDER };
 })();

@@ -129,6 +129,7 @@
     'lab6.stepsDone': 'Lab 6 step checkmarks',
     'lab6.readFirst.v1': 'Lab 6 Read First',
     'lab6.words.v1': 'Lab 6 Words',
+    'lab6.leaf.v1': 'Lab 6 The Leaf',
     'lab6.focal.v1': 'Lab 6 The Equation',
     'lab6.journeys.v1': 'Lab 6 Journeys',
     'lab6.chromatography.v1': 'Lab 6 Chromatography',

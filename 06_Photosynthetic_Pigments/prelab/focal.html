@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=10">
 <link rel="stylesheet" href="/101Labs/shared/lab/process.css?v=10">
 <link rel="stylesheet" href="../lab6.css?v=1">
-<link rel="stylesheet" href="../eq6.css?v=1">
+<link rel="stylesheet" href="../eq6.css?v=5">
 </head>
 <body class="lb lb-pre">
 <main></main>
@@ -19,29 +19,48 @@
 <script src="/101Labs/shared/lab/bench.js?v=10"></script>
 <script src="/101Labs/shared/lab/process.js?v=10"></script>
 <script src="../manual6.js?v=1"></script>
-<script src="../eq6.js?v=1" data-bar="scene" data-hide="Write it"></script>
+<script src="../eq6.js?v=5" data-bar="scene" data-hide="Write it" data-off="Identify the parts"></script>
 <script>
 (function () {
 'use strict';
 var I = Mastery.I, quote = Mastery.quote, M = M6;
-var C10 = 'Campbell 12th ed., Ch. 10', TREE = 'A tree. Light comes from the sun, water from the roots, carbon dioxide from the air. Oxygen leaves the leaf and sugar goes down to the roots.', CHL = 'A chloroplast. Light and water go in on the left and oxygen comes out. Carbon dioxide goes in on the right and sugar comes out.';
+var C10 = 'Campbell 12th ed., Ch. 10', CHL = 'A chloroplast. Light and water go in on the left and oxygen comes out. Carbon dioxide goes in on the right and sugar comes out.';
 var NAMES = ['Light is absorbed', 'Water is split', 'Oxygen is let go', 'Carbon dioxide is built in', 'Sugar leaves the leaf'];
 function dl(rows) { return '<div class="stop"><dl>' + rows.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('') + '</dl></div>'; }
-function part(id, name, x, y, side, from, to, q) { return { id: id, name: name, x: x, y: y, html: dl([['In the equation', side], ['Comes from', from], ['Goes to', to]]) + (q ? quote(q) : '') }; }
 function stop(id, i, x, y, r, q, ask) { ask.id = 's_' + id; return { id: id, name: NAMES[i], x: x, y: y, ask: ask, html: dl([['What comes in', r[0]], ['What happens', r[1]], ['What goes out', r[2]], ['Where', r[3]], ['Why', r[4]]]) + quote(q) }; }
+var KNOW = ['I can explain it', 'I have an idea', 'I do not know yet'], ROWS = [['co2', 'CO₂', 'Where does it come from?'], ['water', 'H₂O', 'How does it get to the leaf?'], ['light', 'light energy', 'What catches it?'], ['chl', 'chlorophyll', 'What does it do, and where is it?'], ['glucose', 'C₆H₁₂O₆', 'What is it built from? Where does it go?'], ['oxygen', 'O₂', 'Which molecule does it come from?']];
+function first(b, k) { var p = b.S().v.parts1; return (p && p[k]) || {}; }
+function mine(b) {   // the student's own plan stays in view while they look
+  var open = ROWS.filter(function (r) { return +first(b, r[0]).s > 0; }).map(function (r) { return r[1]; }), q = String(b.S().v.ask1 || '').trim();
+  return (q ? '<p class="msg"><b>Your question:</b> ' + b.esc(q) + '</p>' : '') + (open.length ? '<p><b>You were not sure about:</b> ' + open.join(', ') + '. Start there.</p>' : '');
+}
+function change(b) {
+  var v = b.S().v;
+  return '<div class="tbl"><table class="fill"><thead><tr><th>What you wrote first</th><th>Before</th><th>Now</th></tr></thead><tbody>' + ROWS.map(function (r) { var f = first(b, r[0]), n = v['n_' + r[0]]; return '<tr><th scope="row">' + r[1] + '<span class="wrote">' + b.esc(f.t || '(no answer)') + '</span></th><td>' + (KNOW[f.s] || '(no answer)') + '</td><td>' + (n === undefined || n === '' ? '(no answer)' : KNOW[+n]) + '</td></tr>'; }).join('') + '</tbody></table></div>' + (String(v.ask1 || '').trim() ? '<p><b>Your question was:</b> ' + b.esc(v.ask1) + '</p>' : '');
+}
+var PLACE = ['through the stomata and the air spaces', 'in the xylem of the veins', 'in the phloem of the veins', 'palisade mesophyll, in the upper half', 'chloroplasts of the mesophyll cells'];
+var FOUR = '<div class="tbl"><table class="fill"><thead><tr><th>Investigation</th><th>What you do</th></tr></thead><tbody>' + [['Chromatography', 'chlorophyll and other pigments', 'Test'], ['Spectrophotometer', 'light energy, and the pigments that absorb it', 'Test'], ['Leaf model', 'CO₂, H₂O, glucose, O₂, chloroplasts', 'Find the place'], ['Lily leaf', 'CO₂ and O₂ at the stomata', 'Find the place']].map(function (r) { return '<tr><th scope="row">' + r[0] + '</th><td><b>' + r[2] + ':</b> ' + r[1] + '</td></tr>'; }).join('') + '</tbody></table></div><p>You will <b>not</b> measure CO₂, H₂O, glucose or O₂. What the equation says about them comes from what scientists already know.</p>';
 LabBench.init({ lab: 6, key: 'lab6.focal.v1', title: 'The Equation', pages: '6-14, 6-15', next: 'journeys.html', measure: true, steps: [
- { name: 'Meet the equation', doneMsg: 'Three things go in. Two come out.', seq: [
-  { id: 'meet1', type: 'explore', lead: 'Five parts, one leaf', q: 'Tap each part of the equation. Watch where it moves.', pic: Eq6.whole('tree', TREE), need: 'all', spots: [
-   part('light', 'Light energy', 27, 5, 'left side: it goes in', 'the sun', 'the leaf', M.linked),
-   part('water', 'Water', 35, 97, 'left side: it goes in', 'the soil, through the roots', 'the leaf, up through the veins', M.water),
-   part('oxygen', 'Oxygen', 46, 4.5, 'right side: it comes out', 'the leaf', 'the air'),
-   part('co2', 'Carbon dioxide', 90, 4.5, 'left side: it goes in', 'the air', 'the leaf', M.capture),
-   part('glucose', 'Glucose', 73, 31, 'right side: it comes out', 'the leaf', 'the roots and the rest of the plant. It travels as sucrose', M.sugar)] }] },
+ { name: 'Identify the parts', doneMsg: 'You can read the equation. Now find each part in the leaf.', seq: [
+  { id: 'parts1', type: 'model', lead: 'What is each part?', q: 'Tap a part of the equation. Write what you think it is. Then compare.', make: Eq6.identify, print: Eq6.printParts },
+  { id: 'chl1', type: 'ask', sure: true, lead: 'Above and below the arrow', q: 'CO₂ and H₂O stand on the left. Chlorophyll stands under the arrow. Why?', opts: ['it absorbs the light, but it is not used up', 'it is made at the end', 'it turns into glucose'], a: 0, hints: ['The left side is used up. Is chlorophyll used up?'], x: 'Chlorophyll works in the reaction, but it does not become part of glucose or oxygen.' },
+  { id: 'r_say', type: 'text', lead: 'Read it as one sentence', label: 'Say the whole equation out loud. Then write it in words, without symbols.', ph: 'Six molecules of…', key: '<p>With light energy and chlorophyll, six carbon dioxide molecules and six water molecules become one glucose molecule and six oxygen molecules.</p>' },
+  { id: 'ask1', type: 'text', lead: 'Your own question', label: 'What do you still need to find out to understand this equation? Write one question.', ph: 'How…? Where…? Why…?' }] },
+ { name: 'Find it in the leaf', doneMsg: 'The leaf brings all parts of the equation together.', seq: [
+  { id: 'place1', type: 'table', lead: 'Where in the leaf?', html: mine, q: 'You know the leaf. Where does each part of the equation belong?', cols: ['Part', 'In the leaf'], rows: [['CO₂ comes in', 0, 'It is a gas.', 'co2'], ['H₂O comes in', 1, 'It comes up from the roots.', 'water'], ['light is absorbed most', 3, 'Which layer is near the top?', 'light'], ['chlorophyll is found', 4, 'What makes the cells green?', 'chl'], ['glucose leaves, as sucrose', 2, 'It is the other tissue in the vein.', 'glucose'], ['O₂ goes out', 0, 'It is a gas too.', 'oxygen']].map(function (r) { return [r[0], { id: 'w_' + r[3], opts: PLACE, a: r[1], hint: r[2] }]; }) },
+  { id: 'trace1', type: 'text', lead: 'Two roads, one place', label: 'Trace one CO₂ molecule and one H₂O molecule until they meet in the same chloroplast.', ph: 'CO₂: air → … H₂O: root → …', key: '<p><b>CO₂:</b> air → stoma → air spaces of the spongy mesophyll → mesophyll cell → chloroplast</p><p><b>H₂O:</b> root → xylem of the vein → mesophyll cell → chloroplast</p>' }] },
+ { name: 'Four investigations', doneMsg: 'Your predictions are saved. You will test them in lab.', seq: [
+  { id: 'inv1', type: 'match', lead: 'One equation, four investigations', q: 'Which question does each investigation answer?', pairs: [['Chromatography', 'Which pigments are in the leaf?'], ['Spectrophotometer', 'Which wavelengths does each pigment absorb?'], ['Lily leaf', 'Where do gases get in and out?'], ['Leaf model', 'How does it all fit together?']], hints: ['Chromatography means “color writing”.', 'A wavelength is a kind of light.'] },
+  { id: 'test1', type: 'table', lead: 'Test it, or only find its place?', q: 'Think about those four. Which parts of the equation will you really test in lab?', cols: ['Part', 'In lab'], rows: ROWS.map(function (r) { var y = r[0] === 'light' || r[0] === 'chl'; return [r[1], { id: 't_' + r[0], opts: ['we test it', 'we only find its place'], a: y ? 0 : 1, hint: y ? 'Two investigations are about this.' : 'Does any of the four measure how much of it there is?' }]; }) },
+  { id: 'map1', type: 'act', lead: 'What the lab can and cannot show', text: FOUR, btn: 'Go on' },
+  { id: 'pr1', type: 'ask', why: false, lead: 'Predict: chromatography', q: 'How many pigments does a green leaf contain?', opts: ['only one', 'two', 'more than two'] },
+  { id: 'pr2', type: 'ask', why: false, lead: 'Predict: spectrophotometer', q: 'Which color of light will chlorophyll absorb least?', opts: ['blue', 'green', 'red'] },
+  { id: 'pr3', type: 'text', lead: 'Think: lily leaf', label: 'What does a leaf gain when it opens its stomata? What does it risk?', ph: 'It gains… It risks…', key: '<p>It gains carbon dioxide. It risks losing water vapor. That lost water is not the water in the equation.</p>' }] },
  { name: 'Your first guess', doneMsg: 'Saved. You will look back at it later.', side: '<section class="card">' + LabBench.pic(Eq6.whole('chloroplast', CHL)) + '<p>This is a chloroplast. Nothing is right or wrong yet.</p></section>', seq: [
   { id: 'order1', type: 'order', guess: true, lead: 'Your first guess', q: 'You know what goes in and what comes out. What happens inside the leaf first, and what comes last? Put the steps in the order you think.', list: NAMES.slice(0, 2).concat([[NAMES[2], NAMES[3]], NAMES[4]]) },
   { id: 'why1', type: 'text', lead: 'How does it work?', label: 'Say in your own words what goes in, what happens and what comes out. A rough idea is fine.', ph: 'I think…' }] },
  { name: 'Look inside', seq: [
-  { id: 'look1', type: 'explore', lead: 'Inside the chloroplast', q: 'Tap each number. Only that part keeps moving.', pic: Eq6.whole('chloroplast', CHL), need: 'all', spots: [
+  { id: 'look1', type: 'explore', lead: 'Inside the chloroplast', html: mine, q: 'Tap each number. Only that part keeps moving.', pic: Eq6.whole('chloroplast', CHL), need: 'all', spots: [
    stop('light', 0, 7, 14, ['light', 'Pigments like chlorophyll absorb the light.', 'captured energy (ATP and NADPH)', 'in the green stacks of the chloroplast', 'The rest of the process needs this energy.'], M.site, { q: 'Before you look: what absorbs the light?', opts: ['pigments', 'the cuticle', 'the air spaces'], a: 0, hint: 'A pigment is a substance that absorbs light.' }),
    stop('water', 1, 42, 5, ['water, from the roots', 'The captured energy splits water.', 'electrons, hydrogen ions and oxygen', 'in the green stacks. Water came through the xylem', 'Water gives the electrons that chlorophyll loses.'], M.water, { q: 'Before you look: how does water get to the leaf?', opts: ['from the roots, in the veins', 'through the stomata', 'through the cuticle'], a: 0, hint: 'A plant takes up water below the ground.' }),
    stop('oxygen', 2, 42, 88, ['split water', 'The oxygen of the water becomes oxygen gas.', 'oxygen gas, into the air', 'from the chloroplast, out through a stoma', 'The leaf needs the electrons of water. The oxygen is left over.'], M.surface, { q: 'Before you look: which molecule does the oxygen gas come from?', opts: ['water', 'carbon dioxide', 'glucose'], a: 0, hint: 'It was just split.' }),
@@ -50,13 +69,17 @@ LabBench.init({ lab: 6, key: 'lab6.focal.v1', title: 'The Equation', pages: '6-1
  { name: 'Follow the atoms', doneMsg: 'No atom is lost and no atom is new. They only change partners.', seq: [
   { id: 'atoms1', type: 'act', lead: 'The atoms change partners', text: '<p>Tap “Next change”. Follow one carbon. Then follow one oxygen with a blue ring.</p><eq-atoms></eq-atoms>', btn: 'I followed them' },
   { id: 'net1', type: 'ask', lead: 'Why 6 water, and not 12?', q: 'The atoms show 12 water going in. The simplified equation says 6. Why?', opts: ['12 go in and 6 come out again, so 6 are used up', 'Only half of the water reaches the leaf', 'The other 6 turn into carbon dioxide'], a: 0, hints: ['Play the atoms again. What is left over beside the glucose?', 'Net means: what goes in, minus what comes out.'], x: '12 − 6 = 6. The manual calls this the net consumption of water.' }] },
- { name: 'Say it', seq: [
-  { id: 'say1', type: 'text', lead: 'Say the whole process', label: 'Now tell it again, from start to end, in your own words.', ph: 'First… Then… At the end…', key: '<p>Light energy turns carbon dioxide and water into glucose and oxygen.</p>' },
-  { id: 'cmp1', type: 'cmp', of: 'order1', list: NAMES, lead: 'Your first guess and what you know now', text: '<p><b>The order on this page:</b> ' + NAMES.join(' → ') + '</p><p>These may stand in either order: <b>' + NAMES[2] + '</b>, <b>' + NAMES[3] + '</b>.</p>', about: 'Your first guess about the order' }] },
  { name: 'Write it', doneMsg: 'That is question 3 on p. 6-15.', seq: [
-  { id: 'eq1', type: 'label', lead: 'Name the five parts', q: 'What goes in, and what comes out?', pic: Eq6.whole('chloroplast', 'A chloroplast with five arrows, without names', [], false), spots: [['light', 'light', 15, 8], ['co2', 'carbon dioxide', 70.6, 5.2], ['oxygen', 'oxygen', 33, 88.1], ['water', 'water', 33, 5.2], ['glucose', 'glucose', 71.3, 90.3]].map(function (k) { return { id: k[0], name: k[1], x: k[2], y: k[3] }; }), hints: ['Three things go in. Two come out.', M.capture] },
+  { id: 'build1', type: 'order', lead: 'Build it again', q: 'Put the equation back together, from left to right. Begin with what goes in.', list: [['6 CO₂', '6 H₂O'], 'arrow, with light energy above and chlorophyll below', ['C₆H₁₂O₆', '6 O₂']], hints: ['Two molecules go in. Then the arrow. Two molecules come out.'], x: 'What goes in, the arrow, what comes out.' },
+  { id: 'eq1', type: 'label', lead: 'Name the five parts', q: 'What goes in, and what comes out?', pic: Eq6.whole('chloroplast', 'A chloroplast with five arrows, without names', [], false), spots: [['light', 'light', 15, 8], ['co2', 'carbon dioxide', 70.6, 5.2], ['oxygen', 'oxygen', 33, 88.1], ['water', 'water', 33, 5.2], ['glucose', 'glucose', 71.3, 90.3]].map(function (k) { return { id: k[0], name: k[1], x: k[2], y: k[3] }; }), hints: ['Light and two molecules go in. Two molecules come out.', M.capture] },
   { id: 'eq2', type: 'num', lead: 'Count the carbons', label: 'Glucose is C<sub>6</sub>H<sub>12</sub>O<sub>6</sub>. Each carbon dioxide brings one carbon. How many carbon dioxide molecules make one glucose?', unit: 'CO₂', a: 6, tol: 0, hint: 'How many C are in glucose?', x: 'Six carbons in, six carbons out.' },
-  { id: 'eq3', type: 'text', line: true, lead: 'Question 3', label: 'Write the simplified equation of photosynthesis by indicating only the net consumption of water:', ph: '… + … + … → … + …', hints: ['Left side: what goes in. Right side: what comes out.', 'Start with 6 CO₂ + 6 …'], key: '<p>6 CO<sub>2</sub> + 6 H<sub>2</sub>O + light energy → C<sub>6</sub>H<sub>12</sub>O<sub>6</sub> + 6 O<sub>2</sub></p>' }] },
+  { id: 'eq3', type: 'text', line: true, lead: 'Question 3', label: 'Write the simplified equation of photosynthesis by indicating only the net consumption of water:', ph: '… + … + … → … + …', hints: ['Left side: what goes in. Right side: what comes out.', 'Start with 6 CO₂ + 6 …'], key: Eq6.plain }] },
+ { name: 'What changed?', doneMsg: 'You started with symbols. Now you can explain them.', seq: [
+  { id: 'say1', type: 'text', lead: 'Say the whole process', label: 'What does the equation tell you now? Explain it from start to end, in your own words.', ph: 'First… Then… At the end…', key: '<p>Light energy turns carbon dioxide and water into glucose and oxygen.</p>' },
+  { id: 'cmp1', type: 'cmp', of: 'order1', list: NAMES, lead: 'Your first guess and what you know now', text: '<p><b>The order on this page:</b> ' + NAMES.join(' → ') + '</p><p>These may stand in either order: <b>' + NAMES[2] + '</b>, <b>' + NAMES[3] + '</b>.</p>', about: 'Your first guess about the order' },
+  { id: 'know2', type: 'table', lead: 'Ask yourself again', q: 'Cover the page and try each one. What can you explain now?', cols: ['Part', 'Ask yourself', 'Now'], need: 6, rows: ROWS.map(function (r) { return [r[1], { text: r[2] }, { id: 'n_' + r[0], opts: KNOW }]; }) },
+  { id: 'chg1', type: 'text', lead: 'Before and now', html: change, label: 'Did you answer your own question? What helped you, and what is still open?', ph: 'At first I… What helped me was… I still wonder…' },
+  { id: 'und1', type: 'text', lead: 'What the lab will not measure', label: 'Choose one part you will not measure: CO₂, H₂O, glucose or O₂. What would you need to observe to test it?', ph: 'I choose… I would need to see…' }] },
  { name: 'Look back', back: true }
  ], look: { label: 'Which part of the equation is still hard to explain?', ph: 'I am not sure why…' } });
 })();
