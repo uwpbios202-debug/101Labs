@@ -114,6 +114,7 @@ function residue(m, p, r, first, last, ball) {   // one amino acid of a chain
   m.bonds.push([p + 'N', p + 'H1', 1], [p + 'N', p + 'CA', 1], [p + 'CA', p + 'HA', 1], [p + 'CA', p + 'R', 1], [p + 'CA', p + 'C', 1], [p + 'C', p + 'O', 2]);
   if (last) { var d = unit(sub(r.C, r.CA)), o = unit(sub(r.C, r.O)), x = unit(add(d, o)); set(m, p + 'OX', 'O', add(r.C, x, 1.33), 'carboxyl'); set(m, p + 'HX', 'H', add(add(r.C, x, 1.33), d, .95), 'carboxyl'); m.bonds.push([p + 'C', p + 'OX', 1], [p + 'OX', p + 'HX', 1]); }
 }
+var FULL = { Gly: 'glycine', Pro: 'proline', Thr: 'threonine', Glu: 'glutamic acid', Ser: 'serine', Lys: 'lysine', Cys: 'cysteine', Leu: 'leucine', Met: 'methionine', Val: 'valine' };
 function link(m, i) { m.bonds.push([LET[i] + 'C', LET[i + 1] + 'N', 1]); (m.groups.link = m.groups.link || []).push(LET[i] + 'C', LET[i + 1] + 'N'); }
 function moved(r, f) { var o = {}; Object.keys(r).forEach(function (k) { o[k] = f(r[k]); }); return o; }
 function four(on) {   // four amino acids, apart or joined; three waters
@@ -135,7 +136,9 @@ function centre(m) { var ids = Object.keys(m.atoms), lo = [9e9, 9e9, 9e9], hi = 
 function primary() {   // 14 amino acids in a row that turns once, so it fits
   var m = spread(), R = 5.4, L = 18.4, x0 = LINE[0].N[0];
   function bend(p) { var s = p[0] - x0, h = p[1], a; if (s < L) return [s, R + h, p[2]]; if (s < L + Math.PI * R) { a = (s - L) / R; return [L + (R + h) * Math.sin(a), (R + h) * Math.cos(a), p[2]]; } return [L - (s - L - Math.PI * R), -R - h, p[2]]; }
-  for (var i = 0; i < 14; i++) { residue(m, LET[i], moved(LINE[i], bend), !i, i === 13); if (i) link(m, i - 1); m.tags.push({ t: SEQ[i], p: add(m.atoms[LET[i] + 'R'].p, [0, 0, .9]), s: 1 }); }
+  for (var i = 0; i < 14; i++) { residue(m, LET[i], moved(LINE[i], bend), !i, i === 13); if (i) link(m, i - 1); m.tags.push({ t: SEQ[i], p: add(m.atoms[LET[i] + 'R'].p, [0, 0, .9]), s: 1, w: i }); }
+  m.walk = SEQ;   // read one at a time, from the amino end
+  m.tags.push({ t: 'H₂O', p: [0, 0, 0], g: 'water' }, { t: 'Peptide bond', p: [0, 0, 0], g: 'bond', n: 1, c: '#0a5c66' });
   return centre(m);
 }
 function helix() {   // and every shape on the way from the straight chain to the coil: only the two twists of the backbone change, no bond gets longer
@@ -258,7 +261,7 @@ function hemo(ox) {   // seen down the hole in the middle, as in the textbook
     m.atoms[p + 'Fe'] = { t: 'B', c: 0x1c1c1c, r: 1.55, p: fe }; m.groups.iron.push(p + 'Fe');
     var N = h.n.map(function (q) { return tilt(q).map(function (v) { return v / 10; }); }), z = unit(cross(sub(N[0], N[2]), sub(N[1], N[3]))), out = dot(z, sub(fe, mean(m.ribs[k].p))) > 0 ? 1 : -1, mid = mean(N); if (dot(sub(fe, mid), z) * out > 0) out = -out;   // oxygen sits on the open side of the iron
     if (ox) { m.atoms[p + 'o1'] = { t: 'B', c: 0x1f6fdb, r: 1.5, p: add(fe, z, out * 2.3) }; m.atoms[p + 'o2'] = { t: 'B', c: 0x1f6fdb, r: 1.5, p: add(add(fe, z, out * 3.9), N[0].map(function (v, i) { return v - mid[i]; }), .6) }; m.bonds.push([p + 'o1', p + 'o2', 2]); m.groups.oxygen.push(p + 'o1', p + 'o2'); }
-    var c = mean(m.ribs[k].p), l = Math.hypot(c[0], c[1]) || 1; m.tags.push({ t: (b ? 'β' : 'α') + ' subunit', p: [c[0] + c[0] / l * 21, c[1] + c[1] / l * 15, 0] });
+    var c = mean(m.ribs[k].p), l = Math.hypot(c[0], c[1]) || 1; m.tags.push({ t: (b ? 'β' : 'α') + ' subunit', edge: b ? '#0f8f83' : '#5468b4', p: [c[0] + c[0] / l * 21, c[1] + c[1] / l * 15, 0] });
   });
   m.turn = [0, 0]; return m;
 }
@@ -272,6 +275,37 @@ function cells() {   // red blood cells: round, thin in the middle, no nucleus
 }
 // built atom by atom, left to right, from the amino end to the carboxyl end. An atom shows its empty bonds until the next atom comes
 var PIECES = [[], ['N'], ['H1', 'H2'], ['CA'], ['HA'], null, ['C'], ['O'], ['OX', 'HX']];   // null = the whole R group
+// ---- how the four chains lose their shape. Each way is a film of 48 frames made once: the chains go from key shape to key shape and no link of a chain gets longer
+function losing(kind, rest) {
+  var seed = { heat: 7, ph: 21, soap: 5, salt: 11 }[kind], N = 48, all = mean([].concat.apply([], rest)), mid = rest.map(mean);
+  function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+  function dir() { var v; do { v = [rnd() * 2 - 1, rnd() * 2 - 1, rnd() * 2 - 1]; } while (dot(v, v) > 1 || dot(v, v) < .01); return unit(v); }
+  function coil(n, from, at, R, keep) {   // a loose chain that wanders about inside a ball. The ball may move along
+    var p = from, d = dir(), l = [p], i, k; for (i = 1; i < n; i++) { var c = typeof at === 'function' ? at(i / (n - 1)) : at, b = sub(c, p), far = Math.sqrt(dot(b, b)); d = unit(add(add(d.map(function (v) { return v * keep; }), dir(), .75), b, far > R ? .06 * (far - R) + .3 * far / R / R * 4 : .1 / R)); p = add(p, d, 3.8); l.push(p); }
+    for (k = 0; k < 3; k++) l = l.map(function (q, i) { return i && i < n - 1 ? add(add(l[i - 1].map(function (v) { return v * .25; }), q, .5), l[i + 1], .25) : q; }); return l;
+  }
+  function turned(l, c, to, ang, size) { var a = dir(), co = Math.cos(ang), si = Math.sin(ang); return l.map(function (p) { p = sub(p, c); var x = cross(a, p), k = dot(a, p) * (1 - co); return add(to, [0, 1, 2].map(function (i) { return p[i] * co + x[i] * si + a[i] * k; }), size || 1); }); }
+  function same(x) { return rest.map(function (l) { return l.map(function () { return x; }); }); }
+  function away(k) { return rest.map(function (l, c) { var o = sub(mid[c], all); return l.map(function (p) { return add(p, o, k); }); }); }
+  var keys = [{ s: 0, p: rest, u: same(0) }];
+  if (kind === 'heat') keys.push({ s: .3, p: rest, u: same(.12) }, { s: 1, p: rest.map(function (l, c) { return coil(l.length, add(all, sub(mid[c], all), .7), all, 19, .9); }), u: same(1) });
+  if (kind === 'soap') keys.push({ s: .42, p: away(.35), u: same(.15) }, { s: 1, p: rest.map(function (l, c) { var row = [0, 1, 2, 3].sort(function (a, b) { return mid[b][1] - mid[a][1]; }).indexOf(c), y = 28.5 - 19 * row, line = function (t) { return add(all, [(row % 2 ? -1 : 1) * (t * 88 - 44), y + 3 * Math.sin(t * 5 + c), 0]); }; return coil(l.length, line(0), line, 4.5, .9); }), u: same(1) });
+  if (kind === 'salt') keys.push({ s: .36, p: rest, u: same(0) }, { s: 1, p: rest.map(function (l, c) { return turned(l, mid[c], add(all, sub(mid[c], all), .42), .5, .8); }), u: same(.3) });
+  if (kind === 'ph') { var core = function (i, n) { return i > 30 && i < n - 32; }, to = [[-15, 9, 4], [9, 13, -6], [17, -6, 5], [-5, -12, -3]];
+    keys.push({ s: .3, p: rest, u: same(0) }, { s: .52, p: away(.4), u: same(.1) }, { s: 1, p: rest.map(function (l, c) { var n = l.length, m = turned(l, mid[c], add(all, to[c]), .7 + c * .35), a = coil(32, m[31], add(all, to[c]), 17, 1), b = coil(33, m[n - 33], add(all, to[c]), 17, 1); return m.map(function (p, i) { return i < 31 ? a[31 - i] : i > n - 33 ? b[i - n + 33] : p; }); }), u: rest.map(function (l) { return l.map(function (p, i) { return core(i, l.length) ? .1 : 1; }); }) }); }
+  function gaps(p) { return p.map(function (l) { return l.map(function (q, i) { var d = i ? sub(q, l[i - 1]) : [0, 0, 0]; return Math.sqrt(dot(d, d)); }); }); }
+  keys.forEach(function (k) { k.g = gaps(k.p); k.j = Math.round(k.s * N); });
+  var film = [], j, n = 1;
+  for (j = 0; j <= N; j++) {   // straight from key to key, then pushed back to the right length between neighbors. The push fades at each key, so nothing jumps
+    if (j > keys[n].j) n++; var A = keys[n - 1], B = keys[n], f = (j - A.j) / (B.j - A.j), push = Math.min(1, 6 * f * (1 - f));
+    film.push({ p: rest.map(function (z, c) {
+      var l = z.map(function (p, i) { return add(A.p[c][i], sub(B.p[c][i], A.p[c][i]), f); }), m = l.slice(), k, i;
+      for (k = 0; k < 14; k++) for (i = 1; i < m.length; i++) { var d = sub(m[i], m[i - 1]), len = Math.sqrt(dot(d, d)) || 1, off = (len - (A.g[c][i] * (1 - f) + B.g[c][i] * f)) / len * .5; m[i - 1] = add(m[i - 1], d, off); m[i] = add(m[i], d, -off); }
+      return l.map(function (p, i) { return add(p, sub(m[i], p), push); });
+    }), u: A.u.map(function (l, c) { return l.map(function (v, i) { return v + (B.u[c][i] - v) * f; }); }) });
+  }
+  return film;
+}
 function one(kind, r) {
   return function () {
     var keep = {}, v = PIECES.map(function (ids) {
@@ -294,6 +328,7 @@ var MODELS = {
   polypeptide: function () { var k = ['gly', 'ala', 'val', 'thr']; return [chain(k, [0, 0, 1]), chain(k, [1, 1, 1], [1, 1, 0]), chain(k, [1, 1, 1]), chain(k, [1, 1, 1], [1, 1, 1]), chain(k, [0, 0, 0])]; },
   fold: function () { var v = [four(), four(1), primary(), helix(), sheet(), pulls(), tertiary(), quaternary()]; v[0].enter = 34; return v; },
   denature: function () { return [enzyme(), enzyme(1), enzyme()]; },
+  stress: function () { var v = quaternary(); delete v.slide; return [v]; },
   hemoglobin: function () { return [cells(), hemo(), hemo(1)]; }
 };
 var sphere = {}, calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -301,7 +336,7 @@ function start(name) {
   var views = MODELS[name](), el = document.createElement('div'), box = document.createElement('div'), spin = document.createElement('button'), api, waiting = null, turnTo = false, stale = true;
   el.className = 'mol-in'; box.className = 'mol-view'; box.setAttribute('role', 'img'); spin.type = 'button'; spin.className = 'mol-spin'; el.appendChild(box); el.appendChild(spin);
   var atoms = {}, cur = -1, from = {}, to = {}, t0 = 0, D = calm ? 1 : 1300, moving = false, auto = !calm, held = false, swing = 0, far = [20, 20], drag = null;
-  var wide = name === 'polypeptide' || name === 'dipeptide' || name === 'fold' || name === 'denature' || name === 'hemoglobin';
+  var wide = name === 'polypeptide' || name === 'dipeptide' || name === 'fold' || name === 'denature' || name === 'stress' || name === 'hemoglobin';
   function has(id, g) { return (views[cur].groups[g] || []).indexOf(id) > -1; }
   function nameOf(id) { if (id === '#rib') return WORD.rib; var k = ['water', 'iron', 'heme', 'oxygen', 'amino', 'carboxyl', 'alphaH', 'alpha', 'r', 'subunit'].filter(function (g) { return has(id, g); })[0]; return WORD[k] || 'something else'; }
   api = { el: el, views: views, cur: function () { return cur; }, show: show, light: light, find: function (g, cb, front) { waiting = g ? { g: g, cb: cb, front: front } : null; turnTo = !!g; box.classList.toggle('aim', !!g); }, still: function (x) { held = x; }, front: function () { if (all) all.rotation.set(0, .5, 0); stale = true; }, ok: true };
@@ -318,7 +353,7 @@ function start(name) {
   function spec(a) { return a.t === 'B' ? [a.c, a.r] : a.r ? [KIT[a.t][0], a.r] : KIT[a.t]; }
   function V(i) { return typeof i === 'object' ? i : views[i]; }
   function reach(v) {
-    if (v.reach) return v.reach; var w = 0, h = 0, pts = Object.keys(v.atoms).map(function (i) { return v.atoms[i].p; }); (v.ribs || []).forEach(function (r) { pts = pts.concat(r.p); if (r.body) r.p.forEach(function (p) { pts.push([p[0] + (p[0] > 0 ? 3.5 : -3.5), p[1] + (p[1] > 0 ? 3.5 : -3.5), p[2]]); }); }); (v.tags || []).forEach(function (t) { pts.push(t.p); });
+    if (v.reach) return v.reach; var w = 0, h = 0, pts = Object.keys(v.atoms).map(function (i) { return v.atoms[i].p; }); (v.ribs || []).forEach(function (r) { pts = pts.concat(r.p); if (r.body) r.p.forEach(function (p) { pts.push([p[0] + (p[0] > 0 ? 3.5 : -3.5), p[1] + (p[1] > 0 ? 3.5 : -3.5), p[2]]); }); }); (v.tags || []).forEach(function (t) { if (!t.g) pts.push(t.p); });
     pts.forEach(function (p) { w = Math.max(w, wide ? Math.abs(p[0]) + Math.abs(p[2]) * .3 : Math.hypot(p[0], p[2])); h = Math.max(h, Math.hypot(p[1], p[2] * .5)); }); return [w + .8, h + .8];
   }
   function tall(g) { var narrow = box.clientWidth < 420; return g.s ? (narrow ? 15 : 20) : g.n ? (narrow ? 17 : 21) : narrow ? 20 : 25; }   // height of a word on the screen
@@ -328,7 +363,7 @@ function start(name) {
     return d;
   }
   function zoom(i) { if (views[i].slide) return dist(shapeAt(views[i], slide)); return dist(views.says ? views.length - 1 : i); }   // a molecule being built stays the same size
-  function fit() { var w = box.clientWidth, h = box.clientHeight; if (!w || !h) return; ren.setSize(w, h); stale = true; cam.aspect = w / h; cam.updateProjectionMatrix(); if (cur > -1) { far = [zoom(cur), zoom(cur)]; sizeTags(); } }
+  function fit() { var w = box.clientWidth, h = box.clientHeight; if (!w || !h) return; ren.setSize(w, h); stale = true; cam.aspect = w / h; cam.updateProjectionMatrix(); if (cur > -1) { far = [zoom(cur), zoom(cur)]; if (st && st.on) { frame(st.on); lose(performance.now()); } sizeTags(); } }
   if (window.ResizeObserver) new ResizeObserver(fit).observe(box); window.addEventListener('resize', fit);
   // ---- the slider: 0 = straight or apart, 1 = coiled or together. cut = the student broke the hydrogen bonds
   function shapeAt(v, s) { if (v.slide.move) { var g = v.slide.move(s); return { atoms: {}, tags: v.tags, ribs: v.ribs.map(function (r, i) { return { body: r.body, p: r.p.map(function (q) { return add(q, g[i]); }) }; }) }; } var p = v.slide.at(s), a = {}; Object.keys(p).forEach(function (id) { a[id] = { p: p[id] }; }); return { atoms: a, ribs: [], tags: v.tags }; }
@@ -339,7 +374,7 @@ function start(name) {
     if (S.move) shift(s, 1); else v.ribs.forEach(function (r) { o = ribs[r.id]; if (o) { o.from = null; o.to = band(S.rib(s)); skin(o, 1); o.mesh.material.opacity = r.o === 1 ? 1 : r.o * (.35 + .65 * s); } });
     z = holding ? far[1] : zoom(cur); far = [z, z]; sizeTags(); stick(); dots(); tagShow(); stale = true; said();
   }
-  function tagShow() { tags.children.forEach(function (t) { var j = t.userData.tag.j; t.visible = j === undefined ? !views[cur].slide || slide > .9 : bondOn(j); }); }
+  function tagShow() { if (toBond) toBond.visible = !!views[cur].walk && !!step && !moving && (!fly || fly.k > BOND); tags.children.forEach(function (t) { var j = t.userData.tag.j; t.visible = t.userData.tag.g ? !!step && (t.userData.tag.g === 'water' ? !!fly && fly.k > .45 && fly.k < .93 : !fly || fly.k > BOND) : t.userData.tag.w !== undefined ? t.userData.tag.w <= step : j === undefined ? !views[cur].slide || slide > .9 : bondOn(j); }); }
   function said() {
     var S = views[cur].slide, n = S.need.filter(function (x, j) { return bondOn(j); }).length; bar.range.value = Math.round(slide * 100); bar.range.setAttribute('aria-valuetext', S.name + ': ' + n + ' of ' + S.need.length);
     bar.n.innerHTML = '<i></i>' + S.name + ': <b>' + n + '</b> of ' + S.need.length; bar.el.classList.toggle('all', n === S.need.length);
@@ -356,14 +391,67 @@ function start(name) {
     d.innerHTML = '<div class="mb-row"><label for="' + id + '" class="mb-a"></label><input type="range" id="' + id + '" min="0" max="100" step="1"><span class="mb-b" aria-hidden="true"></span><span class="mb-n"></span></div><div class="mb-row mb-links"></div><div class="mb-row"><button type="button" class="mb-again">Play again</button><button type="button" class="mb-pull">Pull on it</button><button type="button" class="mb-cut">Break them, then pull</button><p class="mb-say" role="status"></p></div>';
     function q(x) { return d.querySelector(x); } bar = { el: d, a: q('.mb-a'), b: q('.mb-b'), range: q('input'), n: q('.mb-n'), say: q('.mb-say'), links: q('.mb-links'), again: q('.mb-again'), pull: q('.mb-pull'), cut: q('.mb-cut') };
     bar.again.onclick = function () { if (moving) return; seen = -1; focus = -1; bar.say.textContent = views[cur].slide.start; slideTo(0); run({ a: 0, b: 1, ms: views[cur].slide.ms }); };
-    bar.range.addEventListener('input', function () { if (moving) return; play = null; holding = false; cut = false; slideTo(+bar.range.value / 100); bar.say.textContent = views[cur].slide.start; });
+    bar.range.addEventListener('input', function () { if (moving || !views[cur].slide) return; play = null; holding = false; cut = false; slideTo(+bar.range.value / 100); bar.say.textContent = views[cur].slide.start; });
     q('.mb-pull').onclick = function () { if (moving) return; cut = false; holding = true; slideTo(1); bar.say.textContent = ''; run({ hold: 1, a: 1, b: 1, ms: 2200, say: views[cur].slide.holds }); };
     q('.mb-cut').onclick = function () { if (moving) return; holding = false; cut = true; slideTo(1); bar.say.textContent = ''; run({ off: 1, a: 1, b: 0, ms: 3600, k: 0, say: views[cur].slide.opens }); };
     el.appendChild(d);
-    if (!document.getElementById('molBarCss')) { var c = document.createElement('style'); c.id = 'molBarCss'; c.textContent = '.mol-in{display:grid;grid-template-columns:minmax(0,1fr)}.mol-in>.mol-view{grid-area:1/1}.mol-in>.mol-spin.mol-spin{grid-area:1/1;position:relative;align-self:end;justify-self:end;z-index:1}.mol-bar{grid-area:2/1;margin-top:6px}.mol-bar[hidden],.mol-bar [hidden]{display:none!important}.mol-bar,.mol-bar *{font-size:max(16px,1em)}.mb-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}.mb-row+.mb-row{margin-top:4px}.mb-links button{background:#fff;font-weight:700}.mb-links button[aria-pressed=true]{box-shadow:0 0 0 2px currentColor}.mb-links button:disabled{opacity:1;color:#444!important;border:2px dashed #777!important}.mb-a,.mb-b{font-weight:700}@media(max-width:520px){.mol-bar:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}.mb-row{display:contents}.mol-bar input{flex-basis:calc(100% - 190px)}}.mol-bar input{flex:1 1 120px;min-width:0;height:44px;margin:0;accent-color:#0a8f3c;cursor:pointer}.mb-n{padding:3px 10px;border:2px solid #0a8f3c;border-radius:8px;background:#fff;color:#000}.mol-bar.all .mb-n{background:#c9f2d6}.mb-n i{display:inline-block;width:18px;height:7px;border-radius:4px;margin-right:6px;vertical-align:2px;background:#0a8f3c}.mol-bar .mb-say{flex:1 1 220px;margin:0!important;min-height:1.5em;font-weight:600;color:#000}'; document.head.appendChild(c); }
+    if (!document.getElementById('molBarCss')) { var c = document.createElement('style'); c.id = 'molBarCss'; c.textContent = '.mol-in{display:grid;grid-template-columns:minmax(0,1fr)}.mol-in>.mol-view{grid-area:1/1}.mol-in>.mol-spin.mol-spin{grid-area:1/1;position:relative;align-self:end;justify-self:end;z-index:1}.mol-bar{grid-area:2/1;margin-top:6px}.mol-bar[hidden],.mol-bar [hidden]{display:none!important}.mol-bar,.mol-bar *{font-size:max(16px,1em)}.mb-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}.mb-row+.mb-row{margin-top:4px}.mb-links button{background:#fff;font-weight:700}.mb-links button[aria-pressed=true]{box-shadow:0 0 0 2px currentColor}.mb-links button:disabled{opacity:1;color:#444!important;border:2px dashed #777!important}.mb-a,.mb-b{font-weight:700}@media(max-width:520px){.mol-bar:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}.mb-row{display:contents}.mol-bar input{flex-basis:calc(100% - 190px)}}.mol-bar input{flex:1 1 120px;min-width:0;height:44px;margin:0;accent-color:#0a8f3c;cursor:pointer}.mol-walk button[aria-disabled=true]{opacity:.45}.mb-n{padding:3px 10px;border:2px solid #0a8f3c;border-radius:8px;background:#fff;color:#000}.mol-bar.all .mb-n{background:#c9f2d6}.mb-n i{display:inline-block;width:18px;height:7px;border-radius:4px;margin-right:6px;vertical-align:2px;background:#0a8f3c}.mol-bar .mb-say{flex:1 1 220px;margin:0!important;min-height:1.5em;font-weight:600;color:#000}'; document.head.appendChild(c); }
+  }
+  // ---- the walk along the chain: one amino acid lights up at a time, the ones to come are faint
+  var walk = null, step = 0, player = 0, pale = null;
+  function makeWalk() {
+    var d = document.createElement('div'), id = 'molWalk' + name; d.className = 'mol-bar mol-walk'; d.hidden = true;
+    d.innerHTML = '<div class="mb-row"><label for="' + id + '" class="mb-a">Amino end</label><input type="range" id="' + id + '" min="1" step="1"><span class="mb-b" aria-hidden="true">Carboxyl end</span><span class="mb-n"></span></div><div class="mb-row"><button type="button" class="mw-back">Back</button><button type="button" class="mw-next">Next amino acid</button><button type="button" class="mw-play">Play all</button><button type="button" class="mw-speed" aria-label="Speed 1 times. Tap to change">Speed 1×</button><p class="mb-say" role="status"></p></div>';
+    function q(x) { return d.querySelector(x); } walk = { el: d, range: q('input'), n: q('.mb-n'), say: q('.mb-say'), back: q('.mw-back'), next: q('.mw-next'), play: q('.mw-play'), speed: q('.mw-speed') };
+    walk.back.onclick = function () { halt(); walkTo(step - 1); }; walk.next.onclick = function () { halt(); grow(); };
+    walk.speed.onclick = function () { var o = speed; speed = speed === 4 ? 1 : speed * 2; walk.speed.textContent = 'Speed ' + speed + '×'; walk.speed.setAttribute('aria-label', 'Speed ' + speed + ' times. Tap to change'); if (fly) { var n = performance.now(); fly.t = n - (n - fly.t) * o / speed; } };
+    walk.range.addEventListener('input', function () { halt(); walkTo(walk.range.value - 1); });
+    walk.play.onclick = function () { if (player) return halt(); if (!step || step === views[cur].walk.length - 1) walkTo(0); walk.play.textContent = 'Stop'; player = setTimeout(turn, 300); };
+    el.appendChild(d);
+  }
+  function turn() { if (!player || !views[cur].walk) return; if (step === views[cur].walk.length - 1) return halt(); grow(); player = calm ? setTimeout(turn, 1600 / speed) : 1; }   // Play all: one after the other
+  // ---- the chain grows: a whole amino acid comes in, OH and H leave as water, then the peptide bond forms
+  var fly = null, speed = 1, caps = null, BOND = .7;
+  function lerp(a, b, k) { return a.map(function (v, i) { return v + (b[i] - v) * k; }); }
+  function P(id) { return views[cur].atoms[id].p; }
+  function endOH(i) { var p = LET[i], d = unit(sub(P(p + 'C'), P(p + 'CA'))), o = unit(sub(P(p + 'C'), P(p + 'O'))), O = add(P(p + 'C'), unit(add(d, o)), 1.33); return [O, add(O, d, .95)]; }   // the OH at the carboxyl end
+  function capMesh() { caps = {}; [['O1', 'O'], ['H1', 'H'], ['H2', 'H'], ['O3', 'O'], ['H3', 'H']].forEach(function (x) { var q = KIT[x[1]], m = caps[x[0]] = new THREE.Mesh(ball(q[1]), new THREE.MeshPhongMaterial({ color: q[0], shininess: 55, transparent: true })); m.raycast = function () {}; m.visible = false; all.add(m); }); }
+  function at(m, p, o) { m.visible = o !== 0; m.position.set(p[0], p[1], p[2]); m.material.opacity = o === undefined ? 1 : o; }
+  function grow() {
+    if (step === views[cur].walk.length - 1) return; var easy = calm || moving; walkTo(step + 1); if (easy) return;
+    var p = LET[step], q = LET[step - 1], c = mean(['N', 'CA', 'C', 'R'].map(function (x) { return P(p + x); })), u = unit(sub(P(p + 'N'), P(q + 'C'))), w = sub(P(q + 'C'), P(q + 'O')); w = unit(add(unit(add(w, u, -dot(w, u))), [0, 0, 1.1]));
+    fly = { t: performance.now(), k: 0, u: u, w: w, from: c.map(function (v) { return -v * .85; }), gap: u.map(function (v) { return v * 3.6; }) }; said2 = ''; flying(fly.t);
+  }
+  var said2 = '', toBond = null;
+  function flying(now) {
+    var k = fly.k = Math.min(1, (now - fly.t) * speed / 2300), p = LET[step], q = LET[step - 1], off = k < .4 ? lerp(fly.from, fly.gap, soft(k / .4)) : lerp(fly.gap, [0, 0, 0], soft(ramp(k, .5, BOND)));
+    Object.keys(atoms).forEach(function (id) { if (id[0] === p) atoms[id].position.fromArray(add(P(id), off)); });
+    var oh = endOH(step - 1), H = add(add(P(p + 'N'), off), fly.u, -.98), go = soft(ramp(k, .42, .95)), O = add(oh[0], fly.w, 5.5 * go), o = 1 - ramp(k, .84, .97), join = soft(ramp(k, .42, .56));
+    at(caps.O1, O, o); at(caps.H1, lerp(add(oh[1], fly.w, 5.5 * go), add(O, [.75, .6, 0]), join), o); at(caps.H2, lerp(H, add(O, [-.75, .6, 0]), join), o);
+    if (step < views[cur].walk.length - 1) { var e = endOH(step); at(caps.O3, add(e[0], off)); at(caps.H3, add(e[1], off)); } else { caps.O3.visible = caps.H3.visible = false; }
+    tags.children.forEach(function (t) { var g = t.userData.tag; if (g.w === step) t.position.fromArray(add(g.p, off)); if (g.g === 'water') t.position.fromArray(add(O, [0, 2, 1])); });
+    var say = k < .42 ? ' It comes in.' : k < BOND ? ' Water, H₂O, leaves.' : ' The peptide bond formed.'; if (say !== said2) { said2 = say; tell(say); }
+    if (k >= 1) { fly = null; rest(); if (step === views[cur].walk.length - 1) { tell(' The peptide bond formed.'); halt(); } else if (player) player = setTimeout(turn, 250 / speed); }
+    stick(); tagShow(); stale = true;
+  }
+  function rest() {   // the end of the chain keeps its OH until the next one comes
+    if (!caps) capMesh(); Object.keys(caps).forEach(function (x) { caps[x].visible = false; }); if (!views[cur].walk) return;
+    if (!moving && step < views[cur].walk.length - 1) { var e = endOH(step); at(caps.O3, e[0]); at(caps.H3, e[1]); }
+  }
+  function capBonds() { if (!caps) return []; var l = [], C = caps; function b(m, n, ok) { if (ok && m && m.visible && n.visible && n.material.opacity > .5) l.push([m, n.position, 1]); } b(atoms[LET[step] + 'C'], C.O3, 1); b(C.O3, C.H3, 1); b(C.O1, C.H1, 1); if (fly) { b(atoms[LET[step - 1] + 'C'], C.O1, fly.k < .43); b(atoms[LET[step] + 'N'], C.H2, fly.k < .46); b(C.O1, C.H2, fly.k >= .53); } return l; }
+  function tell(x) { var W = views[cur].walk; walk.say.innerHTML = '<b>' + W[step] + '</b> is ' + FULL[W[step]] + '.' + (x || '') + (step === W.length - 1 && !fly ? ' That is the whole order.' : ''); }
+  function halt() { clearTimeout(player); player = 0; walk.play.textContent = 'Play all'; }
+  function later(id) { return !!views[cur].walk && LET.indexOf(id[0]) > step; }
+  function walkTo(n) {
+    var W = views[cur].walk, z = W.length - 1; if (fly) { fly = null; Object.keys(atoms).forEach(function (id) { atoms[id].position.fromArray(P(id)); }); } step = Math.max(0, Math.min(z, n)); rest();
+    tags.children.forEach(function (t) { var g = t.userData.tag; if (g.w !== undefined) t.position.fromArray(g.p); if (g.g === 'bond' && step) { var a = P(LET[step - 1] + 'C'), b = P(LET[step] + 'N'), m = lerp(a, b, .5), l = Math.hypot(m[0], m[1]) || 1; var e = [m[0] - m[0] / l * 7, m[1] - m[1] / l * 7, 1]; t.position.fromArray(e); if (!toBond) { toBond = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x0a5c66, depthTest: false, transparent: true })); toBond.renderOrder = 11; toBond.raycast = function () {}; all.add(toBond); } toBond.geometry.setFromPoints([new THREE.Vector3().fromArray(e), new THREE.Vector3().fromArray(m)]); } });
+    Object.keys(atoms).forEach(function (id) { var m = atoms[id].material; m.transparent = later(id); m.opacity = LET.indexOf(id[0]) === step + 1 ? 0 : later(id) ? .1 : 1; m.needsUpdate = true; });
+    walk.range.max = z + 1; walk.range.value = step + 1; walk.range.setAttribute('aria-valuetext', step + 1 + ' of ' + (z + 1) + ', ' + FULL[W[step]]); walk.n.innerHTML = '<b>' + (step + 1) + '</b> of ' + (z + 1); walk.el.classList.toggle('all', step === z);
+    tell(step ? ' The peptide bond formed.' : ''); walk.back.setAttribute('aria-disabled', String(!step)); walk.next.setAttribute('aria-disabled', String(step === z));
+    light(''); if (!moving) { stick(); dots(); } tagShow(); sizeTags(); stale = true;
   }
   function show(i, jump) {
-    var first = cur < 0, v = views[i]; cur = i; play = null; holding = cut = false; bar.el.hidden = !v.slide;
+    var first = cur < 0, v = views[i]; cur = i; play = null; holding = cut = false; bar.el.hidden = !v.slide; halt(); fly = null; if (caps) Object.keys(caps).forEach(function (x) { caps[x].visible = false; }); walk.el.hidden = !v.walk;
     var way = v.slide && !calm; slide = way ? 0 : 1; next = !!way; var spot = v.slide && v.slide.at(slide); seen = -1; focus = -1;
     if (v.slide) { bar.a.textContent = v.slide.ends[0]; bar.b.textContent = v.slide.ends[1]; bar.say.textContent = v.slide.start; var L = v.slide.links; bar.links.hidden = !L; bar.again.hidden = !L && !v.slide.again; bar.pull.hidden = bar.cut.hidden = !bar.again.hidden; bar.links.textContent = '';
       (L || []).forEach(function (l, j) { var b = document.createElement('button'); b.type = 'button'; b.textContent = l[0]; b.style.color = b.style.borderColor = l[1]; b.onclick = function () { focus = j; bar.say.textContent = l[2]; bar.links.querySelectorAll('button').forEach(function (x, i) { x.setAttribute('aria-pressed', String(i === j)); }); if (!play && !moving) { stick(); dots(); } stale = true; }; bar.links.appendChild(b); });
@@ -379,6 +467,7 @@ function start(name) {
     });
     if (((first || jump) && !v.enter) || calm) Object.keys(to).forEach(function (id) { atoms[id].position.copy(to[id]); from[id] = to[id].clone(); });
     far = [first || jump ? zoom(i) : far[1], zoom(i)]; t0 = performance.now(); moving = true; light(''); ribbons(way && v.slide.rib ? { ribs: [v.slide.rib(0)] } : v, first || jump || calm); if (v.slide && v.slide.move) shift(slide, way ? 0 : 1); words(v);
+    if (v.walk) walkTo(0); else Object.keys(atoms).forEach(function (id) { var m = atoms[id].material; if (m.transparent) { m.transparent = false; m.opacity = 1; m.needsUpdate = true; } });
     Object.keys(extras).forEach(function (k) { extras[k].visible = +k === i; }); if (v.extra && !extras[i]) all.add(extras[i] = v.extra());
     face0 = v.turn ? [all.rotation.x, all.rotation.y, v.turn[0], v.turn[1]] : null; if (face0 && (first || jump || calm)) { all.rotation.set(v.turn[0], v.turn[1], 0); face0 = null; } swing = 0;
   }
@@ -420,39 +509,46 @@ function start(name) {
     });
     body(v);
   }
-  // the faint body of a chain, with a darker edge, as in the textbook: round blobs along the ribbon, every spot painted once (stencil), behind the ribbon
+  // the faint cloud around a chain: strongest near the ribbon, fading to nothing, no edge. Rings of growing size, every spot painted once (stencil), behind the ribbon
+  var disc = null;
+  function cloud(group, pts, near, wide, color, strong, ref, order) {
+    if (!disc) { var c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = 128; x.fillStyle = '#fff'; x.beginPath(); x.arc(64, 64, 63, 0, 7); x.fill(); disc = new THREE.CanvasTexture(c); }
+    var pos = []; pts.forEach(function (p) { pos.push(p[0], p[1], p[2]); }); var N = 14, l = [];
+    for (var j = 0; j < N; j++) {
+      var t = j / (N - 1), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      var m = new THREE.Points(g, new THREE.PointsMaterial({ color: color, map: disc, size: 2 * (near + (wide - near) * t) / Math.tan(cam.fov * Math.PI / 360), transparent: true, depthTest: false, depthWrite: false, stencilWrite: true, stencilRef: ref, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp }));
+      m.material.onBeforeCompile = function (sh) { sh.fragmentShader = sh.fragmentShader.replace('#include <map_particle_fragment>', '#include <map_particle_fragment>\n if ( texture2D( map, gl_PointCoord ).a < .5 ) discard;'); };   // round, and the stencil only where it is round
+      m.userData.op = strong * Math.pow(1 - t, 1.4) + .004; m.frustumCulled = false; m.renderOrder = order + j * .01; fade(m, 1); group.add(m); l.push(m);
+    }
+    return l;
+  }
+  function fade(m, k) { m.material.color.copy(m.userData.c || (m.userData.c = m.material.color.clone())); m.material.opacity = m.userData.op * k; }
   function body(v) {
     while (bodies.children.length) { var c = bodies.children.pop(); c.geometry.dispose(); c.material.dispose(); }
-    (v.ribs || []).forEach(function (r, k) {
-      if (!r.body) return; var p = band(r).filter(function (x, i) { return i % 2 === 0; }), hex = new THREE.Color(r.c), M = new THREE.Matrix4();
-      [[r.body, .74], [r.body + .45, .12]].forEach(function (w, j) {
-        var mat = new THREE.MeshBasicMaterial({ color: hex.clone().lerp(new THREE.Color(0xffffff), w[1]), depthTest: false, depthWrite: false, stencilWrite: true, stencilRef: k + 1, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp });
-        var g = new THREE.InstancedMesh(new THREE.SphereGeometry(w[0], 20, 14), mat, p.length); p.forEach(function (x, i) { g.setMatrixAt(i, M.makeTranslation(x[0][0], x[0][1], x[0][2])); }); g.frustumCulled = false; g.userData.rib = r.id; g.renderOrder = -20 + k * 2 + j; bodies.add(g);
-      });
-    });
+    (v.ribs || []).forEach(function (r, k) { if (r.body) cloud(bodies, band(r).filter(function (x, i) { return i % 2 === 0; }).map(function (x) { return x[0]; }), 1.4, r.body * 2.1, r.c, .28, k + 1, -20 + k).forEach(function (m) { m.userData.rib = r.id; }); });
   }
-  // ---- words on the model: the same height on the screen at any distance
   function words(v) {
     while (tags.children.length) { var c = tags.children.pop(); c.material.map.dispose(); c.material.dispose(); }
     (v.tags || []).forEach(function (t) {
-      var c = document.createElement('canvas'), g = c.getContext('2d'), F = 'bold 40px system-ui,sans-serif'; g.font = F; var w = c.width = Math.ceil(g.measureText(t.t).width) + 28; c.height = 56; g = c.getContext('2d'); if (!t.s) { g.fillStyle = '#fff'; g.fillRect(0, 0, w, 56); g.strokeStyle = t.c || '#222'; g.lineWidth = t.c ? 6 : 4; g.strokeRect(2, 2, w - 4, 52); }
+      var c = document.createElement('canvas'), g = c.getContext('2d'), F = 'bold 40px system-ui,sans-serif'; g.font = F; var w = c.width = Math.ceil(g.measureText(t.t).width) + 28; c.height = 56; g = c.getContext('2d'); if (!t.s) { g.fillStyle = '#fff'; g.fillRect(0, 0, w, 56); g.strokeStyle = t.edge || t.c || '#222'; g.lineWidth = t.edge ? 10 : t.c ? 6 : 4; g.strokeRect(g.lineWidth / 2, g.lineWidth / 2, w - g.lineWidth, 56 - g.lineWidth); }
       g.fillStyle = t.c || '#000'; g.font = F; g.textAlign = 'center'; g.textBaseline = 'middle'; if (t.s) { g.lineJoin = 'round'; g.strokeStyle = '#fff'; g.lineWidth = 10; g.strokeText(t.t, w / 2, 30); } g.fillText(t.t, w / 2, 30);
       var s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false })); s.userData = { ratio: w / 56, tag: t }; s.position.set(t.p[0], t.p[1], t.p[2]); s.renderOrder = 12; tags.add(s);
     }); sizeTags();
     while (lines.children.length) { var q = lines.children.pop(); q.geometry.dispose(); q.material.dispose(); }
     (v.tags || []).forEach(function (t) { if (!t.to) return; var g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3().fromArray(t.p), new THREE.Vector3().fromArray(t.to)]), l = new THREE.Line(g, new THREE.LineBasicMaterial({ color: 0x111111, depthTest: false, transparent: true })); l.renderOrder = 11; lines.add(l); });
   }
-  function sizeTags() { if (!tags || cur < 0) return; var k = 2 * far[1] * Math.tan(cam.fov * Math.PI / 360) / Math.max(1, box.clientHeight); tags.children.forEach(function (s) { var h = k * tall(s.userData.tag); s.scale.set(h * s.userData.ratio, h, 1); }); }
-  function light(g) { stale = true; Object.keys(atoms).forEach(function (id) { atoms[id].userData.glow.visible = !!g && g.split(' ').some(function (x) { return has(id, x); }); }); }
+  function sizeTags() { if (!tags || cur < 0) return; var k = 2 * far[1] * Math.tan(cam.fov * Math.PI / 360) / Math.max(1, box.clientHeight); tags.children.forEach(function (s) { var h = k * tall(s.userData.tag) * (views[cur].walk && s.userData.tag.w === step ? 1.4 : 1); s.scale.set(h * s.userData.ratio, h, 1); }); }
+  function light(g) { stale = true; if (!g && cur > -1 && views[cur].walk) return Object.keys(atoms).forEach(function (id) { atoms[id].userData.glow.visible = id[0] === LET[step]; }); Object.keys(atoms).forEach(function (id) { atoms[id].userData.glow.visible = !!g && g.split(' ').some(function (x) { return has(id, x); }); }); }
   function stick() {
     while (bonds.children.length) { var c = bonds.children.pop(); if (!c.userData.dot) c.geometry.dispose(); }
-    var list = views[cur].bonds.map(function (b) { return [atoms[b[0]], atoms[b[1]] && atoms[b[1]].position, b[2]]; });
+    var list = views[cur].bonds.map(function (b) { return [atoms[b[0]], atoms[b[1]] && atoms[b[1]].position, b[2], later(b[0]) || later(b[1])]; });
+    if (views[cur].walk) { list = list.filter(function (x, i) { var b = views[cur].bonds[i], a = LET.indexOf(b[0][0]), c = LET.indexOf(b[1][0]); return a !== step + 1 && c !== step + 1 && !(fly && fly.k < BOND && a !== c && c === step); }); list = list.concat(moving ? [] : capBonds()); }
     (views[cur].open || []).forEach(function (b) { var A = atoms[b[0]]; list.push([A, A.position.clone().lerp(new THREE.Vector3(b[1][0], b[1][1], b[1][2]), .6), b[2]]); });   // an empty bond
     list.forEach(function (b) {
       var A = b[0], B = b[1]; if (!A || !B) return;
       var d = new THREE.Vector3().subVectors(B, A.position), l = d.length(), n = d.clone().normalize(), off = new THREE.Vector3().crossVectors(n, new THREE.Vector3(1, 0, 0)).normalize();
       (b[2] === 2 ? [-.11, .11] : [0]).forEach(function (o) {
-        var c = new THREE.Mesh(new THREE.CylinderGeometry(b[2] === 2 ? .055 : .085, b[2] === 2 ? .055 : .085, l, 10), tube);
+        var c = new THREE.Mesh(new THREE.CylinderGeometry(b[2] === 2 ? .055 : .085, b[2] === 2 ? .055 : .085, l, 10), b[3] ? pale || (pale = new THREE.MeshPhongMaterial({ color: tube.color, transparent: true, opacity: .1 })) : tube);
         c.position.copy(A.position).addScaledVector(d, .5).addScaledVector(off, o); c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), n); bonds.add(c);
       });
     });
@@ -471,31 +567,100 @@ function start(name) {
   function loop(now) {
     requestAnimationFrame(loop);
     if (!box.isConnected || cur < 0 || !box.clientWidth) return;
-    if (!moving && !play && !turnTo && !drag && !(auto && !held) && !stale) return;   // nothing changed: save the battery
+    if (!moving && !play && !fly && !st.v && !turnTo && !drag && !(auto && !held) && !stale) return;   // nothing changed: save the battery
     stale = false;
     var k = Math.min(1, (now - t0) / D), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
     if (moving) { Object.keys(to).forEach(function (id) { atoms[id].position.lerpVectors(from[id], to[id], e); }); stick(); if (e > .97) dots(); tags.visible = lines.visible = bodies.visible = e > .8; tagShow();
       Object.keys(ribs).forEach(function (i) { var o = ribs[i]; o.mesh.material.opacity = o.op[0] + (o.op[1] - o.op[0]) * e; if (o.from) skin(o, e); }); if (views[cur].slide && views[cur].slide.move) shift(slide, e);
-      if (face0 && !drag) all.rotation.set(face0[0] + (face0[2] - face0[0]) * e, face0[1] + (face0[3] - face0[1]) * e, 0); if (k >= 1) { moving = false; face0 = null; if (next) { next = false; run({ a: 0, b: 1, ms: views[cur].slide.ms || 2600 }); } } }
+      if (face0 && !drag) all.rotation.set(face0[0] + (face0[2] - face0[0]) * e, face0[1] + (face0[3] - face0[1]) * e, 0); if (k >= 1) { moving = false; face0 = null; if (views[cur].walk) { rest(); stick(); } tagShow(); if (next) { next = false; run({ a: 0, b: 1, ms: views[cur].slide.ms || 2600 }); } } }
     else if (play) playing(now);
+    else if (fly) flying(now);
+    else if (st.v) stressTick(now);
     var beat = calm ? .45 : .4 + .18 * Math.sin(now / 260); hGlow.opacity = beat; Object.keys(mats).forEach(function (k) { mats[k][1].opacity = beat; });
     cam.position.set(0, 0, far[0] + (far[1] - far[0]) * e);
     if (turnTo && !moving) { turnTo = false; face(waiting.g, waiting.front); }
     if (auto && !held && !drag) { swing += .011; all.rotation.y += wide ? .0035 * Math.cos(swing) : .005; }
     ren.render(scene, cam);
   }
+  // ---- losing the shape: api.stress('heat' | 'ph' | 'soap' | 'salt'), and '' folds it again. A second choice first folds it back
+  var st = { on: '', want: '', s: 0, v: 0, t: 0 }, films = {}, TIME = { heat: 6500, ph: 7000, soap: 7000, salt: 6000 }, stuff = null;
+  function ramp(x, a, b) { return Math.max(0, Math.min(1, (x - a) / (b - a))); }
+  function soft(x) { return x * x * (3 - 2 * x); }
+  function many(geo, mat, n) { var g = new THREE.InstancedMesh(geo, mat, n); g.frustumCulled = false; stuff.add(g); return g; }
+  function put(kind) {   // the charges, the detergent, the water and the salt
+    if (stuff) { all.remove(stuff); stuff.traverse(function (c) { if (c.geometry && !c.isSprite) c.geometry.dispose(); if (c.material) { if (c.material.map) c.material.map.dispose(); c.material.dispose(); } }); stuff = null; }
+    if (!kind) return; stuff = new THREE.Group(); all.add(stuff); var F = films[kind][0].p, seed = 3, i, M = new THREE.Matrix4(); function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+    var D3 = []; for (i = 0; i < 80; i++) { var y = 1 - (i + .5) / 40, q = Math.sqrt(1 - y * y), a = i * 2.39996; D3.push([Math.cos(a) * q, y, Math.sin(a) * q]); }   // evenly round a ball
+    if (kind === 'ph') {
+      var draw = function (t) { var c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 64; if (t) { g.strokeStyle = '#111'; g.lineWidth = 7; g.beginPath(); g.moveTo(18, 32); g.lineTo(46, 32); if (t === '+') { g.moveTo(32, 18); g.lineTo(32, 46); } g.stroke(); } else { g.beginPath(); g.arc(32, 32, 27, 0, 7); g.fillStyle = '#fff'; g.fill(); g.strokeStyle = '#444'; g.lineWidth = 4; g.stroke(); } var s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, transparent: true })); s.scale.set(4.4, 4.4, 1); s.renderOrder = t ? 9 : 8; stuff.add(s); return s; };
+      stuff.userData.marks = []; F.forEach(function (l, c) { var m = mean(l), far = l.map(function (p, i) { return [Math.hypot(p[0], p[1]), i]; }).sort(function (a, b) { return b[0] - a[0]; }), got = []; far.forEach(function (x) { if (got.length < 4 && got.every(function (g) { var d = sub(l[g], l[x[1]]); return dot(d, d) > 190; })) got.push(x[1]); }); got.forEach(function (i, k) { stuff.userData.marks.push({ c: c, i: i, out: unit(sub(l[i], m)), ring: draw(''), sign: draw(k % 2 ? '+' : '−') }); }); });
+    }
+    if (kind === 'soap') {   // a round head that likes water, a tail that does not. The tail goes in first
+      var half = function (up) { var p = []; for (var k = 0; k <= 8; k++) { var a = k / 8 * Math.PI / 2; p.push(new THREE.Vector2(Math.max(.001, Math.cos(a)), up * (1.5 + Math.sin(a)))); } p.unshift(new THREE.Vector2(1, 0)); return new THREE.LatheGeometry(p, 14); }, n = 44;
+      stuff.userData.pill = [many(half(1), new THREE.MeshPhongMaterial({ color: 0x3f8f98, side: THREE.DoubleSide, shininess: 30 }), n), many(half(-1), new THREE.MeshPhongMaterial({ color: 0xe9dfc0, side: THREE.DoubleSide, shininess: 30 }), n)];
+      stuff.userData.at = []; for (i = 0; i < n; i++) stuff.userData.at.push({ c: i % 4, i: 6 + Math.floor((Math.floor(i / 4) + rnd()) / 11 * 114), d: D3[(i * 29) % 80], w: rnd() * .16 });
+    }
+    if (kind === 'salt') {
+      stuff.userData.halo = cloud(stuff, [].concat.apply([], F), 5, 12, 0x4f9fc4, .3, 30, -40);
+      stuff.userData.ion = many(new THREE.SphereGeometry(1, 14, 10), new THREE.MeshPhongMaterial({ color: 0x9a9f9f, shininess: 30 }), 80); stuff.userData.at = D3.map(function (d) { return { d: d, r: 27 + rnd() * 17, w: rnd() * .2 }; });
+    }
+  }
+  function quick(o, r, p, u) {   // band() and skin() in one, with plain numbers: this runs in every frame, also on a phone
+    var B = o.base || (o.base = band(r)), n = B.length, N = p.length, C = o.mid || (o.mid = new Float64Array(n * 3)), pos = o.geo.attributes.position.array, nor = o.geo.attributes.normal.array, i, j, k, h;
+    for (i = 0; i < n; i++) {
+      j = Math.min(N - 2, Math.floor(i / SUB)); var t = (i - j * SUB) / SUB, a = p[j ? j - 1 : 0], b = p[j], c = p[j + 1], d = p[j + 2 < N ? j + 2 : N - 1], t2 = t * t, t3 = t2 * t;
+      for (k = 0; k < 3; k++) C[i * 3 + k] = .5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t2 + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t3);
+    }
+    for (i = 0; i < n; i++) {
+      var y = Math.min(n - 1, i + 1) * 3, z = Math.max(0, i - 1) * 3, tx = C[y] - C[z] + 1e-9, ty = C[y + 1] - C[z + 1], tz = C[y + 2] - C[z + 2], l = 1 / Math.sqrt(tx * tx + ty * ty + tz * tz), w = B[i][1], q = w[0], v = w[1], x = w[2]; tx *= l; ty *= l; tz *= l;
+      h = q * tx + v * ty + x * tz; q -= h * tx; v -= h * ty; x -= h * tz; l = 1 / Math.sqrt(q * q + v * v + x * x + 1e-12); q *= l; v *= l; x *= l;
+      var mx = ty * x - tz * v, my = tz * q - tx * x, mz = tx * v - ty * q, s = Math.min(N - 2, Math.floor(i / SUB)), g = u[s] + (u[s + 1] - u[s]) * (i / SUB - s), W = B[i][2] * (1 - g) + WIDE.L[0] * g, H = B[i][3] * (1 - g) + WIDE.L[1] * g; if (!i || i === n - 1) { W *= .05; H *= .05; }
+      for (k = 0; k < SIDES; k++) {
+        var e = (i * SIDES + k) * 3, co = COS[k], si = SIN[k], X = co * W, Y = si * H, nx = co * H, ny = si * W; l = 1 / Math.sqrt(nx * nx + ny * ny + 1e-12); nx *= l; ny *= l;
+        pos[e] = C[i * 3] + q * X + mx * Y; pos[e + 1] = C[i * 3 + 1] + v * X + my * Y; pos[e + 2] = C[i * 3 + 2] + x * X + mz * Y; nor[e] = q * nx + mx * ny; nor[e + 1] = v * nx + my * ny; nor[e + 2] = x * nx + mz * ny;
+      }
+    }
+    o.geo.attributes.position.needsUpdate = o.geo.attributes.normal.needsUpdate = true; o.mesh.frustumCulled = false;
+  }
+  var COS = [], SIN = []; for (var ck = 0; ck < SIDES; ck++) { COS.push(Math.cos(ck / SIDES * 2 * Math.PI)); SIN.push(Math.sin(ck / SIDES * 2 * Math.PI)); }
+  function lose(now) {   // draw the chains at st.s
+    var film = films[st.on], q = soft(st.s), x = q * (film.length - 1), j = Math.min(film.length - 2, Math.floor(x)), f = x - j, up = st.v > 0, P = [], M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), U = stuff.userData;
+    var shake = !up ? 0 : st.on === 'heat' ? .85 * ramp(q, 0, .3) * (1 - ramp(q, .55, .97)) : st.on === 'salt' ? .5 * (1 - ramp(q, .1, .4)) * ramp(q, 0, .04) : 0, sp = st.on === 'heat' ? .021 : .004;
+    views[cur].ribs.forEach(function (r, c) {
+      var a = film[j].p[c], b = film[j + 1].p[c], ua = film[j].u[c], ub = film[j + 1].u[c], n = a.length, p = new Array(n), u = new Array(n), i, A, B, w = now * sp;
+      for (i = 0; i < n; i++) { A = a[i]; B = b[i]; p[i] = [A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f, A[2] + (B[2] - A[2]) * f]; u[i] = ua[i] + (ub[i] - ua[i]) * f; if (shake) { p[i][0] += shake * Math.sin(w + i * .8 + c); p[i][1] += shake * Math.sin(w * 1.13 + i * .7 + 2 + c); p[i][2] += shake * Math.sin(w * .91 + i * .9 + 4); } }
+      P.push(p); quick(ribs[r.id], r, p, u);
+    });
+    var hide = st.on === 'salt' ? 1 - ramp(q, .3, .5) : 1 - ramp(q, .02, .2); bodies.visible = hide > 0; bodies.children.forEach(function (b) { fade(b, hide); });
+    if (U.marks) U.marks.forEach(function (m) { var p = add(P[m.c][m.i], m.out, 3.4), i = ramp(q, 0, .03); m.ring.position.set(p[0], p[1], p[2]); m.sign.position.copy(m.ring.position); m.sign.material.opacity = i * (1 - ramp(q, .1, .22)); m.ring.material.opacity = i * (1 - ramp(q, .22, .34)); });
+    if (U.pill) { U.at.forEach(function (k, i) { var e = soft(ramp(q, k.w, k.w + .4)), d = 4.5 + 32 * (1 - e), p = add(P[k.c][k.i], k.d, d), z = ramp(q, 0, .06); M.compose(new THREE.Vector3(p[0], p[1], p[2]), Q.setFromUnitVectors(Y, new THREE.Vector3(k.d[0], k.d[1], k.d[2])), new THREE.Vector3(z, z, z)); U.pill[0].setMatrixAt(i, M); U.pill[1].setMatrixAt(i, M); }); U.pill.forEach(function (g) { g.instanceMatrix.needsUpdate = true; }); }
+    if (U.halo) U.halo.forEach(function (g) { fade(g, ramp(q, 0, .04) * (1 - ramp(q, .12, .4))); });
+    if (U.ion) { U.at.forEach(function (k, i) { var z = .75 * soft(ramp(q, .1 + k.w, .24 + k.w)), d = k.r - 7 * ramp(q, .35, 1); M.compose(new THREE.Vector3(k.d[0] * d * 1.25, k.d[1] * d, k.d[2] * d), Q.set(0, 0, 0, 1), new THREE.Vector3(z, z, z)); U.ion.setMatrixAt(i, M); }); U.ion.instanceMatrix.needsUpdate = true; }
+    var z = film.near + (film.far - film.near) * (st.on === 'salt' ? ramp(q, 0, .05) : q); far = [z, z]; stale = true;
+  }
+  function stressTick(now) {
+    var dt = Math.min(150, now - st.t); st.t = now; st.s = Math.max(0, Math.min(1, calm ? (st.v > 0 ? 1 : 0) : st.s + dt * (st.v > 0 ? 1 / TIME[st.on] : -1 / (st.want ? 1000 : 1700))));
+    var done = st.v > 0 ? st.s === 1 : st.s === 0; lose(now); if (!done) return; if (st.v > 0) { st.v = 0; return; } st.v = 0; st.on = ''; put(''); bodies.visible = true; if (st.want) begin(st.want);
+  }
+  function frame(kind) { var F = films[kind], end = dist({ atoms: {}, tags: [], ribs: F[F.length - 1].p.map(function (p) { return { p: p, body: 1 }; }) }); F.near = dist(cur); F.far = kind === 'salt' ? F.near * 1.1 : end * (kind === 'heat' ? 1 : 1.12); }   // how far away the camera stands
+  function begin(kind) {
+    if (!films[kind]) films[kind] = losing(kind, views[cur].ribs.map(function (r) { return r.p; })); frame(kind); put(kind); st.on = kind; st.want = kind; st.s = 0; st.v = 1; st.t = performance.now(); stale = true;
+  }
+  function stress(kind) { if (kind === st.want && (st.on || !kind)) return; st.want = kind; if (st.on) { st.v = -1; st.t = performance.now(); stale = true; } else if (kind) begin(kind); }
   function setSpin(x) { auto = x; spin.textContent = x ? 'Stop turning' : 'Turn it'; spin.setAttribute('aria-pressed', String(x)); }
-  spin.onclick = function () { setSpin(!auto); }; setSpin(auto); makeBar();
+  spin.onclick = function () { setSpin(!auto); }; setSpin(auto); makeBar(); makeWalk();
   var cv = ren.domElement, ray = new THREE.Raycaster(); cv.style.touchAction = 'pan-y';
-  cv.addEventListener('pointerdown', function (e) { drag = { x: e.clientX, y: e.clientY, far: 0 }; try { cv.setPointerCapture(e.pointerId); } catch (x) {} });
-  cv.addEventListener('pointermove', function (e) { if (!drag) return; var x = e.clientX - drag.x, y = e.clientY - drag.y; drag.far += Math.abs(x) + Math.abs(y); if (drag.far > 6) { all.rotation.y += x * .01; all.rotation.x = Math.max(-1.4, Math.min(1.4, all.rotation.x + y * .01)); stale = true; } drag.x = e.clientX; drag.y = e.clientY; });
+  cv.addEventListener('pointerdown', function (e) { drag = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, far: 0 }; try { cv.setPointerCapture(e.pointerId); } catch (x) {} });
+  cv.addEventListener('pointermove', function (e) { if (!drag) return; var x = e.clientX - drag.x, y = e.clientY - drag.y; drag.far = Math.max(drag.far, Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0)); if (drag.far > 10) { all.rotation.y += x * .01; all.rotation.x = Math.max(-1.4, Math.min(1.4, all.rotation.x + y * .01)); stale = true; } drag.x = e.clientX; drag.y = e.clientY; });
   cv.addEventListener('pointercancel', function () { drag = null; });
   cv.addEventListener('pointerup', function (e) {
-    var d = drag; drag = null; if (!d || d.far > 6 || !waiting) return;
+    var d = drag; drag = null; if (!d || d.far > 10 || !waiting) return;
     var id = pick(e.clientX, e.clientY); if (!id) return;
-    var w = waiting; w.cb(has(id, w.g), nameOf(id));
+    var w = waiting; if (w.g === 'iron' && (id === '#rib' || has(id, 'heme'))) id = under(e.clientX, e.clientY, views[cur].groups.iron, 26) || id;   // the red heme atoms can hide it
+    w.cb(has(id, w.g), nameOf(id));
   });
   // the atom under the finger, or the nearest one within a fingertip
+  function under(x, y, l, near) { var best = null; l.forEach(function (i) { if (!atoms[i]) return; var q = where(i), d = Math.hypot(q[0] - x, q[1] - y); if (d < near) { near = d; best = i; } }); return best; }
   function pick(x, y) {
     var r = cv.getBoundingClientRect(), p = new THREE.Vector2((x - r.left) / r.width * 2 - 1, -(y - r.top) / r.height * 2 + 1); ray.setFromCamera(p, cam);
     var h = ray.intersectObjects(Object.keys(atoms).map(function (i) { return atoms[i]; }))[0]; if (h) return h.object.userData.id;
@@ -513,7 +678,9 @@ function start(name) {
     });
     if (best) all.rotation.set(best[0], best[1], 0);
   }
-  api.where = where; api.pick = pick; api.moving = function () { return moving || turnTo || !!play || next; };
+  api.walk = function () { return views[cur].walk ? { at: step, lit: Object.keys(atoms).filter(function (id) { return atoms[id].userData.glow.visible; }).map(function (id) { return id[0]; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).join(''), names: tags.children.filter(function (t) { return t.visible && t.userData.tag.w !== undefined; }).length, fly: fly ? fly.k : null, water: !!caps && caps.O1.visible, speed: speed, pale: Object.keys(atoms).filter(function (id) { return atoms[id].material.opacity < 1; }).length } : null; };
+  api.flyAt = function (k) { if (fly) { fly.t = performance.now() - k * 2300 / speed; flying(performance.now()); } };
+  api.where = where; api.pick = pick; api.moving = function () { return moving || turnTo || !!play || !!fly || next || !!st.v; }; api.stress = stress; api.lose = function (s) { st.s = s; lose(performance.now()); }; api.stressed = function () { return { on: st.on, s: st.s, v: st.v }; }; api.ends = function () { return views[cur].ribs.map(function (r) { return ribs[r.id].mid ? ribs[r.id].to.map(function (q, i) { return Array.prototype.slice.call(ribs[r.id].mid, i * 3, i * 3 + 3); }) : ribs[r.id].to.map(function (q) { return q[0]; }); }); };
   api.slide = function (s) { play = null; next = holding = cut = false; slideTo(s); }; api.bonds = function () { return (views[cur].dots || []).filter(function (d, j) { return bondOn(j); }).length; };   // for the tests
   requestAnimationFrame(loop);
   return api;
