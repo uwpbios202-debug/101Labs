@@ -1,7 +1,7 @@
 # Agent 1: the planner
 
-**Doing now:** nothing. Round 2 (2.4 to 3.3) and the two additions are built, main (f571ea0) is merged in, handed to the main session.
-**Exact next action:** wait for the review of round 2.
+**Doing now:** nothing. Round 3 is finished and waits for the review.
+**Exact next action:** the next message of the main session.
 
 ## Finished (branch agent-1, not published)
 - 0.3 da3f451: the dates of the semester are in `shared/semester.json`.
@@ -19,6 +19,13 @@
 - 3.3: the round stays on every page: `shared/round-bar.js`, loaded by `shared/bios-nav.js`. `bios101.studyPlan.run` and `bios101.studyPlan.seen` are on the device only, never sent, and cleared when the student changes or signs out. Only the planner writes `log`. A round nobody saw end is asked about, never counted. Reasons for stopping: `S.stops`. Test: test-round-bar (time, cover).
 - Extra: "Next: add my syllabi" / "Later", once, after the first week is saved (`S.todo.syl`). Test: test-syllabi-offer. test-first-visit changed on purpose: this card comes first now.
 - Rest of 1.3: speech on the device where the browser offers it (`place()`, `priv()` in `student/speak.js`), never from device to service without a tap. speak.js?v=7 in planner.html and syllabus.html. Test: test-speak-device.
+- Round 3: the voice understands hours without study (`quiet()` in `speak-parse.js`, `r.no`). Tests: test-speak-parse 119, test-life.
+- 2.7 First things first. Shaky work is joined: into a quiz or exam round within 14 days, else it takes the place of one weekly study round (`comeBack`, `inPlace`). After "shaky" one question, kept as `stuck` in the last log entry. New and hard starts with 12 minutes (`small`). First guesses by what the student does (`ACTS` in `plan-dates.js`, optional `act`). Rounds on ideas wait behind `IDEAS_OPEN = false` in `planner.js` until `shared/ideas.json` is there. Test: test-first-things. Changed on purpose: test-next, test-goal, test-semester (H has a shaky step).
+- 3.4 Topics missed on the lab Study pages get one round for each lab, before the next quiz or exam (`weakSpots`). labN.study.v1 is only read. `student/study-topics.json` = which question belongs to which topic. When a Study page gets new questions: run `node .claude-tools/make-study-topics.mjs <repo>` ("check" only compares). Test: test-weak.
+- 4.1 Better guesses (`learned()`, `guessOf()`): the middle of the last 5 finished ones of the same class and kind, from three on. Counted each time from `done` and `r`. Only a "no" is saved: `keep[class|kind]`. Exams are left out. Test: test-guesses.
+- 4.2 Month view (`monthView`), the classes start with `mo-` because `speak.css` is on the same page and has `.mh`, `.mg` and `.md`. Test: test-month.
+- 4.3 One window for each class (`classPage`), from My classes. Rounds from before step 3.3 get their class from the task (`clsOf`). Test: test-class-page.
+- 4.4 Look back once a week, Sunday to Tuesday (`lookBack`, `weekSum`, `oneChange`). Only `look = {w}` is saved, by a tap. Planned = what was due in that week and not done before it. Never more than three cards above the calendar (`notes()` gives [above, under]). Test: test-look-back.
 
 ## Tests (in 101Labs/.claude-tools, outside git)
 New: plan-students (the students A to H), test-semester 51/0, test-records 43/0, test-dates 67/0, test-exams 33/0, test-rounds 155/0, test-classes 23/0, test-next 181/0 (all 10 screen sizes).
@@ -31,13 +38,13 @@ Student F is left out of the comparison in test-semester since 2.3: F sees the e
 - A syllabus cannot change the lab weeks. There is no row kind for that.
 - Exam dates of BIOS 101 are not known yet. The page says so.
 
-**Needed from agent 2:** `student/syllabus.html`. Then the main session sets `SYLLABUS_OPEN` to true.
+**Needed from agent 2:** `shared/ideas.json` = a list of the ideas in `docs/records.md`. Then the main session sets `IDEAS_OPEN` to true in `student/planner.js`.
 
 ## For agent 2: how dates get into the plan (step 1.2)
 Load on `student/syllabus.html`, in this order:
 ```html
 <script src="/101Labs/shared/bios101-sync.js" data-work="bios101.studyPlan.v1"></script>   <!-- in the head -->
-<script src="plan-dates.js?v=1"></script>
+<script src="plan-dates.js?v=2"></script>
 ```
 `planner.js` is not needed. It also works for a student who has no plan yet: the dates wait.
 
@@ -66,4 +73,4 @@ Load on `student/syllabus.html`, in this order:
 - `StudyPlan.KINDS[kind].name` the words the student sees: "Lecture exam", "Homework".
 - `StudyPlan.same(a, b)` are two names the same class? `StudyPlan.real(date)` does the day exist?
 
-**The button** "Add my syllabi" in the planner opens `student/syllabus.html`. It is off: `SYLLABUS_OPEN = false` near the top of `student/planner.js`.
+**The button** "Add my syllabi" in the planner opens `student/syllabus.html`. It is on: `SYLLABUS_OPEN = true` near the top of `student/planner.js`.
