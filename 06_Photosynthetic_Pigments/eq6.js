@@ -60,6 +60,39 @@ var TAGS = {
 var ORDER = ['light', 'water', 'oxygen', 'co2', 'glucose'];   // the order of the dots
 function whole(name, alt, keys, tags) { return scene(name, alt, { tags: tags === false ? [] : TAGS[name], go: (keys || ORDER).map(function (k) { return { k: k, d: WAY[name][k], n: ORDER.indexOf(k) + 1, s: k === 'light' ? 3 : k === 'glucose' || k === 'water' ? 5 : 4 }; }) }); }
 
+// Water is split: a magnifier over the chloroplast. Two waters come in, light energy hits, the bonds break: O2, four H+, and four electrons that go to the chlorophyll. One clock (DUR) for all parts
+function split() {
+  var DUR = 11, f = small ? 1.1 : 1, k = '0;.12;.42;.62;1', cx = 905, cy = 520;
+  function mv(a, b, c) { return ' transform="translate(' + c + ')">' + (still ? '' : '<animateTransform attributeName="transform" type="translate" dur="' + DUR + 's" repeatCount="indefinite" keyTimes="' + k + '" values="' + [a, b, b, c, c].join(';') + '"/>'); }
+  function op(times, vals, last) { return still ? '<set attributeName="opacity" to="' + last + '"/>' : '<animate attributeName="opacity" dur="' + DUR + 's" repeatCount="indefinite" keyTimes="' + times + '" values="' + vals + '"/>'; }
+  function txt(x, y, t, s, c) { return '<text x="' + x + '" y="' + y + '" ' + T + ' font-size="' + s * f + '" fill="' + (c || '#000') + '">' + t + '</text>'; }
+  function atom(k2, r, a, b, c, t1, t2) {   // t1 before, t2 after the split
+    var s = r * .95, y = s * .35 * f, w = k2 === 'O' ? '#fff' : '#000';
+    return '<g' + mv(a, b, c) + '<circle r="' + r + '" fill="' + COL[k2] + '" stroke="#000" stroke-width="3"/>' + (t1 === t2 ? txt(0, y, t1, s, w) : '<g opacity="0">' + op('0;.42;.46;1', '1;1;0;0', 0) + txt(0, y, t1, s, w) + '</g><g opacity="' + (still ? 1 : 0) + '">' + op('0;.42;.46;1', '0;0;1;1', 1) + txt(0, y, t2, s, w) + '</g>') + '</g>';
+  }
+  var h = '', bonds = '', bolt = 'M-34 -250L30 -190 -4 -178 44 -112 -44 -166 -8 -180Z';
+  [-1, 1].forEach(function (m) {
+    var ox = m * 122, oy = -62;
+    [-1, 1].forEach(function (n, i) {
+      var hx = ox + n * 62, hy = oy + 66, out = n === m, ex = m * (out ? 240 : 210), ey = out ? -30 : 82;
+      bonds += '<path d="M' + ox + ' ' + oy + 'L' + hx + ' ' + hy + '" stroke="#000" stroke-width="12"/>';
+      h += atom('H', 38, [hx + m * 40, hy - 150], [hx, hy], [ex, ey], 'H', 'H⁺');
+    });
+    h += atom('O', 54, [ox + m * 40, oy - 150], [ox, oy], [m * 44, 100], 'O', 'O');
+  });
+  var es = [-184, -60, 60, 184].map(function (x, i) { var to = [434 - cx + [-45, 40, -40, 45][i], 520 - cy + [-10, 20, 95, 120][i]];
+    return '<g opacity="' + (still ? 1 : 0) + '">' + op('0;.42;.44;1', '0;0;1;1', 1) + '<g' + mv([x, -20], [x, -20], to) + '<circle r="27" fill="#ffd21f" stroke="#000" stroke-width="3"/>' + txt(0, 11 * f, 'e⁻', 32) + '</g></g>'; }).join('');
+  var p = PIC.chloroplast, u = p.u, svg = '<svg class="chloroplast split" viewBox="0 0 ' + p.w + ' ' + p.h + '" role="img" aria-label="Inside a chloroplast, enlarged: light energy splits two water molecules. They become oxygen gas, four hydrogen ions, and four electrons that go to the chlorophyll."><image href="' + p.src + '" width="' + p.w + '" height="' + p.h + '"/>' +
+    txt(434, 56 + 15, 'H₂O', u / f, '#fff') + txt(434, 952 + 15, 'O₂', u / f, '#fff') + txt(130, 75, 'light', u / f) +
+    '<path d="M540 480L640 330M540 640L650 740" stroke="#4B2E83" stroke-width="6"/><circle cx="' + cx + '" cy="' + cy + '" r="345" fill="#fff" stroke="#4B2E83" stroke-width="10"/><g transform="translate(' + cx + ' ' + cy + ')">' +
+    '<g opacity="0">' + op('0;.2;.21;1', '1;1;0;0', 0) + txt(0, -225, 'Water comes in', 44) + '</g>' +
+    '<g opacity="0">' + op('0;.21;.22;.42;.43;1', '0;0;1;1;0;0', 0) + '<path d="' + bolt + '" transform="translate(0 25) scale(1.25)" fill="#ffd21f" stroke="#b36b00" stroke-width="4"/>' + txt(-165, -205, 'light', 44) + txt(165, -205, 'energy', 44) + '</g>' +
+    '<g opacity="' + (still ? 1 : 0) + '">' + op('0;.43;.44;1', '0;0;1;1', 1) + txt(0, -225, 'Water is split', 48, '#b3141c') + txt(0, -165, '2 H₂O → O₂ + 4 H⁺ + 4 e⁻', 38) + '</g>' +
+    '<g opacity="0">' + op('0;.12;.14;.40;.42;1', '1;1;1;1;0;0', 0) + '<g' + (still ? '>' : '><animateTransform attributeName="transform" type="translate" dur="' + DUR + 's" repeatCount="indefinite" keyTimes="0;.12;1" values="0 -150;0 0;0 0"/>') + bonds + '</g></g>' +
+    h + '<g opacity="' + (still ? 1 : 0) + '">' + op('0;.62;.64;1', '0;0;1;1', 1) + txt(0, 210, 'oxygen gas, O₂', 42) + txt(0, 262, 'hydrogen ions, H⁺', 42) + '</g>' + es + '</g>' +
+    '<g opacity="' + (still ? 1 : 0) + '">' + op('0;.62;.64;1', '0;0;1;1', 1) + '<rect x="' + (385 - 215 * f) + '" y="705" width="' + 430 * f + '" height="' + 104 * f + '" rx="14" fill="#fff" stroke="#000" stroke-width="3"/>' + txt(385, 705 + 44 * f, 'electrons, e⁻,', 42) + txt(385, 705 + 88 * f, 'go to chlorophyll', 42) + '</g></svg>';
+  return { svg: wrap(svg), max: p.max, credit: p.credit };
+}
 // The strip in its chamber (6-3, 6-4). 1 cm = 40. The solvent in the chamber (0.6 cm) stays below the origin (1 cm); only the front climbs in the paper.
 function Y(cm) { return 420 - cm * 40; }
 function strip(run) {
@@ -304,5 +337,5 @@ function bar() {
   if (kind === 'journeys' && P[location.hash.slice(1)]) step(location.hash.slice(1));
 }
 if (me && me.hasAttribute('data-bar')) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bar); else bar(); }
-window.Eq6 = { roads: roads, plain: plain, scene: scene, whole: whole, strip: strip, WAY: WAY, TAGS: TAGS, ORDER: ORDER };
+window.Eq6 = { roads: roads, plain: plain, scene: scene, whole: whole, split: split, strip: strip, WAY: WAY, TAGS: TAGS, ORDER: ORDER };
 })();

@@ -63,7 +63,7 @@ function xOf(nm) { return 270 + (nm - 400) * 1048 / 300; }
 function at(k, nm) { var i = (nm - 390) / 5, a = Math.floor(i), b = Math.min(H[k].length - 1, a + 1); return H[k][a] + (H[k][b] - H[k][a]) * (i - a); }
 function yOf(k, nm) { return k === 's' ? OY + K * (511 - at(k, nm) / 100 * 456) : 497 - at(k, nm) / 100 * 437; }
 function tint(nm) { return nm < 445 ? 'violet' : nm < 500 ? 'blue' : nm < 565 ? 'green' : nm < 590 ? 'yellow' : nm < 625 ? 'orange' : 'red'; }
-var NM = [430, 480, 560, 670], NAMES = [['a', 'Chlorophyll ' + A], ['b', 'Chlorophyll <i>b</i>'], ['c', 'Carotenoids'], ['s', 'Photosynthesis']];
+var NM = [430, 455, 480, 560, 670], NAMES = [['a', 'Chlorophyll ' + A], ['b', 'Chlorophyll <i>b</i>'], ['c', 'Carotenoids'], ['s', 'Photosynthesis']];
 function setNm(root, nm) {
   root.querySelector('.cur').setAttribute('d', 'M' + xOf(nm) + ' 6V' + (OY + 580));
   NAMES.forEach(function (n) { var c = root.querySelector('.pt-' + n[0]); c.setAttribute('cx', xOf(nm)); c.setAttribute('cy', yOf(n[0], nm)); root.querySelector('.b-' + n[0]).style.width = Math.max(1, at(n[0], nm)) + '%'; });
@@ -75,9 +75,20 @@ var action = look({ w: 1402, h: 1166, alt: 'Two graphs above each other: the abs
   on: function (root, i) { setNm(root, NM[i]); }, bind: function (root, show) { root.querySelector('input').oninput = function () { var v = +this.value; show(NM.indexOf(v)); setNm(root, v); }; },
   stops: [
   { t: 'Violet, 430 nm', x: 'Chlorophyll ' + A + ' absorbs a lot. Photosynthesis is fast.' },
-  { t: 'Blue, 480 nm', x: 'Chlorophyll ' + A + ' absorbs little. The accessory pigments absorb this light and pass the energy on. Photosynthesis is still fast.' },
+  { t: 'Blue, 455 nm', x: '<b>Chlorophyll <i>b</i></b> absorbs the most here. It passes the energy to chlorophyll ' + A + '. Photosynthesis is fast.' },
+  { t: 'Blue, 480 nm', x: 'Chlorophyll ' + A + ' absorbs little. The carotenoids absorb a lot and pass the energy on. Photosynthesis is still fast.' },
   { t: 'Green, 560 nm', x: 'All of them absorb little. Photosynthesis is slow.' },
-  { t: 'Red, 670 nm', x: 'Chlorophyll ' + A + ' absorbs a lot again. Photosynthesis is fast.' }] });
+  { t: 'Red, 670 nm', x: 'Chlorophyll ' + A + ' absorbs a lot again. Chlorophyll <i>b</i> absorbs red light too, near 645 nm. Photosynthesis is fast.' }] });
+// ---- Engelmann: bacteria show where the alga makes oxygen (Figure 10.10c). The last stop lays the action spectrum over the bacteria ----
+function nmX(nm) { return 42 + (nm - 400) * 3.343; }
+var RATE = 'M' + H.s.map(function (v, i) { return nmX(390 + i * 5).toFixed(0) + ' ' + (200 - v * 1.85).toFixed(0); }).slice(0, 63).join('L');
+var CROWD1 = 'M2 88L40 40 90 12 140 2 200 8 252 30 325 82 383 104 427 170 474 202H2Z', CROWD2 = 'M600 202L640 180 720 140 780 118 865 68 923 32 957 14 992 62 1028 142 1058 202Z';
+var proof = look({ w: 1123, h: 418, alt: 'A thread of alga lies in a spectrum of light. Bacteria crowd around it in the violet-blue and in the red light, and only a few are in the green.', credit: 'Campbell Biology, Figure 10.10', cls: 'flat', pics: [['light-engelmann', 0, 0, 1123, 418]], stops: [
+  { t: 'One thread of alga', x: 'Engelmann, 1883: he shone the colors on it. Each place gets a different color.', hole: box4(0, 196, 1123, 134), line: box4(3, 199, 1117, 128) },
+  { t: 'Violet-blue: a crowd', x: 'These bacteria need oxygen. A crowd means the alga makes <b>a lot of oxygen</b> here. Photosynthesis is fast.', hole: CROWD1, line: CROWD1 },
+  { t: 'Red: a crowd too', x: 'Again a lot of oxygen. Photosynthesis is fast.', hole: CROWD2, line: CROWD2 },
+  { t: 'Green: only a few', x: 'Little oxygen. Photosynthesis is slow.', hole: box4(478, 128, 128, 74), line: box4(478, 128, 128, 74) },
+  { t: 'The same shape', x: 'The line is the <b>action spectrum</b>. The bacteria follow it.', hole: box4(0, 0, 1123, 204), line: RATE }] });
 // ---- a real strip: one green extract, four pigments (the places are read from the photo) ----
 function band(y0, y1) { return 'M' + (y0 < 200 ? 10 : 30) + ' ' + y0 + 'H220V' + y1 + 'H' + (y0 < 200 ? 12 : 31) + 'Z'; }
 var real = look({ w: 687, h: 566, alt: 'Photo of a real paper strip. From top to bottom: solvent front, a thin orange-yellow line, a light yellow band, a wide green band, the origin.', credit: 'Photo of a real strip', cls: 'thin', pics: [['strip-photo', 0, 0, 687, 566]],
@@ -118,5 +129,5 @@ var more = look({ w: 760, h: 440, cls: 'lt-add', alt: 'A bar for each wavelength
   { t: '+ chlorophyll <i>b</i>', x: 'Now the leaf also uses more blue and orange-red light.' },
   { t: '+ carotenoids', x: 'Now it uses blue-green light too. <b>More pigments, more of the light used.</b>' },
   { t: 'What is left?', x: 'Green light. The leaf uses little of it. It is reflected or goes through, so the leaf looks green.' }] });
-window.Light6 = { meter: meter, pass: pass, more: more, strip: real, em: em, green: green, absorb: absorb, action: action };
+window.Light6 = { proof: proof, meter: meter, pass: pass, more: more, strip: real, em: em, green: green, absorb: absorb, action: action };
 })();

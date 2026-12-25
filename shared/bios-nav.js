@@ -473,6 +473,7 @@
   }
   window.addEventListener('resize', function () { fullBleed(); fitRow(); });
   window.addEventListener('load', function () { fullBleed(); fitRow(); });   // the page's own font can change the widths
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', fitRow);   // it can also come after load
 
   // ---- Sign-in: "Sign in", or the first name (opens My Dashboard). Instructors also get "Instructor". ----
   // The name comes from this device at once; the server confirms it afterwards. If the server or
