@@ -13,7 +13,7 @@ Version 6, 12/24/2026. **It is the only plan.** Everything written before is mer
 - **Status 12/24/2026:** Stephen said "go". 0.1 and 0.2 are done. Building goes on.
 - **One main session and two agents.** See Part A.
 - **Approvals are already granted.** See "Approved in advance" in Part A. Do not stop to ask.
-- **Next task:** agent 1: step 2.7. Agent 2: dates written in blocks under a heading, then step 1.6. The newest state is in `docs/agent-1.md` and `docs/agent-2.md`, and at the top of `../101Labs-preview/HANDOFF.md`.
+- **Next task:** agent 1: steps 5.1 to 5.4, then 6.3 (moved here from agent 2, 12/24/2026, because agent 1 is free). Agent 2: step 1.6 and 1.8 with photos, then 5.6, 5.7 and 5.5. The newest state is in `docs/agent-1.md` and `docs/agent-2.md`, and at the top of `../101Labs-preview/HANDOFF.md`.
 - **Uncommitted in the main folder:** `shared/bios-nav.js`, `01_Science_of_Biology/new.html` and `shared/lab-path.js` belong to the Lab 1 sample: do not stage them.
 
 The main session keeps this block up to date. Agents write in their own notes.
@@ -443,7 +443,8 @@ For the class: course number, instructor name, first and last day.
 - **Reuse:** `plan.miss`, `plan.shelf`, "Let it go".
 - **Done when:** E gets a realistic next 3 days, and D never gets study during sleep.
 
-### [ ] 2.7 First things first, and not too much at once
+### [x] 2.7 First things first, and not too much at once
+- **Done 12/24/2026,** commit 8fc4cdd. Tests: test-first-things 304 at 320, 390, 1366. Not tried on a real phone or signed in.
 - **Do:** a round on an idea comes after the ideas it needs. Osmosis needs solute, water and membrane. The links come from 5.1.
 - **Do:** something new and hard starts with a 12-minute round. The student can always pick shorter.
 - **Do:** the guess for time looks at what the student does, not only the kind: reading, solving, writing, explaining.
@@ -474,12 +475,14 @@ For the class: course number, instructor name, first and last day.
 - **Do:** a stopped round still does not count. One tap says why, then the page offers a 12-minute round.
 - **Done when:** a round rings once on a lab page, and a closed tab or sleeping phone never makes a false finished round.
 
-### [ ] 3.4 More practice where it is weak
+### [x] 3.4 More practice where it is weak
+- **Done 12/24/2026,** commit d65c693. Tests: test-weak 80 at 320, 390, 1366. When a Study page gets new questions: node .claude-tools/make-study-topics.mjs <repo>. Not tried on a real phone or signed in.
 - **Do:** topics missed on the lab Study pages (`lab1.study.v1`, `lab3.study.v1`, `lab4.study.v1`, `lab5.study.v1`) get a round before the next quiz or exam on that lab.
 - **Do:** say why: "You missed 4 questions on osmosis."
 - **Done when:** three missed topics show up in the plan, and fixing them takes them out.
 
-### [ ] 3.5 Five kinds of rounds
+### [x] 3.5 Five kinds of rounds
+- **Done 12/24/2026,** commit 79cb787. Tests: test-round-kinds 63 at 320, 390, 1366. Not tried on a real phone or signed in.
 - **Rebuild, explain, read data, compare, use it.** Each one is a short card: what to do, what to have ready, how to end.
 - **Every round ends with one small check from memory,** about 30 seconds, with an answer to compare. This builds on "Say one thing you just learned", which exists.
 - **Compare** puts two ideas side by side that are easy to mix up: diffusion and osmosis, starch and cellulose, mitosis and meiosis. Only after both were learned.
@@ -489,19 +492,23 @@ For the class: course number, instructor name, first and last day.
 
 ## Phase 4. See it and learn from it
 
-### [ ] 4.1 Better guesses
+### [x] 4.1 Better guesses
+- **Done 12/24/2026,** commit 60d13c7. Tests: test-guesses 47 at 320, 390, 1366. Not tried on a real phone or signed in.
 - **Do:** real rounds change the next guess for the same kind of work in the same class. Say why. The student can say no.
 - **Done when:** three slow readings raise the next one, and one strange day changes nothing.
 
-### [ ] 4.2 Month view
+### [x] 4.2 Month view
+- **Done 12/24/2026,** commit d04554e. Tests: test-month 39 at 320, 32 at 390 and 1366. Not tried on a real phone or signed in.
 - **Do:** a fourth view. Exams, quizzes, due dates, labs and how full each day is. Tap a day to open it. On a phone: marks in the grid, names under it.
 - **Done when:** D sees the three-exam week at once at 320 wide.
 
-### [ ] 4.3 One page for each class
+### [x] 4.3 One page for each class
+- **Done 12/24/2026,** commit 4a0517b. Tests: test-class-page 54 at 320, 390, 1366. Not tried on a real phone or signed in.
 - **Do:** next date, what is left, time planned and done, instructor name, the syllabus dates.
 - **Done when:** C and D see every date of every class, and the totals match `log`.
 
-### [ ] 4.4 Look back
+### [x] 4.4 Look back
+- **Done 12/24/2026,** commit 21e8317. Tests: test-look-back 82 at 320, 50 at 390 and 1366. Not tried on a real phone or signed in.
 - **Do:** first ask, "What would you do first next week?" Then compare with the plan. The student gets better at planning alone.
 - **Do:** once a week: planned against done by class, best time of day (after 10 finished rounds), **one** change to try.
 - **No** points, streaks or comparing with other students.
@@ -735,6 +742,9 @@ Both agents report here through their notes: date, step, what was decided, where
 - 1.7: an exam with only a start time holds one hour in the plan.
 - 2.4: travel time starts at 10 minutes for each class; the student can change it.
 - 2.6: "Fewer rounds" lowers that class by one hour a week for the rest of the semester.
+- 3.5: the "Compare" rounds quote the Spring 2025 lab manual, p. 3-3, 3-5, 5-5 and 7-14. Read them again with the Spring 2027 manual.
+- 4.1: exams are left out of the better guesses, because they are studied on set days.
+- 4.4: "planned" is what was due in that week and not done before it. In a very full week this number is high.
 - 3.3: a round counts by itself only when a page of the site was open at the end. After a phone sleeps, the plan asks "Did you study until then?"
 
 ## Where the steps of version 2 went
