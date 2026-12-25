@@ -150,7 +150,7 @@ function seqCard(st) {
 }
 // ---- the column beside the task: the molecule, then the step's own card ----
 var KEY = '<p class="kit"><span><i style="background:#222"></i>carbon</span><span><i style="background:#d3222a"></i>nitrogen</span><span><i style="background:#1f6fdb"></i>oxygen</span><span><i style="background:#fff"></i>hydrogen</span></p>';
-var BALLS = /^(denature|hemoglobin)$/, MORE = KEY.replace('</p>', '<span><i style="background:#f2c230"></i>R group</span><span><i style="background:#b59a00"></i>sulfur</span><span><b aria-hidden="true">····</b>hydrogen bond</span><span><i style="background:#9a4fa3;border-radius:3px"></i>ribbon = the shape of the backbone</span></p>');
+var BALLS = /^(denature|hemoglobin)$/, MORE = KEY.replace('</p>', '<span><i style="background:#f2c230"></i>R group</span><span><i style="background:#b59a00"></i>sulfur</span><span><i style="background:#0a8f3c;width:20px;height:8px;border-radius:4px"></i>hydrogen bond</span><span><i style="background:#9a4fa3;border-radius:3px"></i>ribbon = the shape of the backbone</span></p>');
 function wideItem(st) { var c = st.seq && cur(st); return !!c && (c.type === 'draw' || (c.type === 'grid' && !st.mol)); }
 function sideHtml(st) { return typeof st.side === 'function' ? st.side(api4) : st.side || ''; }   // a side that is empty for now leaves the task the whole width
 function helpOn(st) { return !!st.help && (!st.seq || !!cur(st)); }

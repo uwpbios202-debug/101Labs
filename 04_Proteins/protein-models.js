@@ -3,6 +3,7 @@
  * m.find(group, cb) waits for a tap: cb(true or false, name of what was tapped). m.still(true) stops the turning while a student aims.
  * Models: amino (general formula) glycine alanine valine threonine dipeptide polypeptide (built atom by atom, colors of the lab's model kit)
  * and fold denature hemoglobin (atoms first, then ribbons from protein-shapes.js, which these three need). Atoms keep their ids from view to view, so what moves glides.
+ * slide = the view has a slider under it (straight chain to coil, strands apart to together) and a pull test: at(s) gives the places at s = 0 to 1, need[j] = when hydrogen bond j snaps on. Hydrogen bonds are the thick green lines.
  * A view may also have ribs (ribbons), dots (hydrogen bonds: [atom, atom]), tags (words), turn ([x, y] it is seen from), enter (it comes in from the right), extra() (other shapes), reach. */
 (function () {
 'use strict';
@@ -84,7 +85,7 @@ function chain(kinds, joined, wet) {
 }
 // ---- how a protein folds, drawn like the textbook's four levels (Fig. 5.18): real atoms first, then ribbons. Everything is in angstroms ----
 var LET = 'abcdefghijklmnopqrstuvwxyz', SEQ = ['Gly', 'Pro', 'Thr', 'Gly', 'Thr', 'Gly', 'Glu', 'Ser', 'Lys', 'Cys', 'Pro', 'Leu', 'Met', 'Val'];   // the first 14 of transthyretin, as in the textbook
-var PURPLE = 0x9a4fa3, BLUE = 0x7f93d1, ALPHA = 0x5468b4, BETA = 0x22b3a6;
+var LINK = { ion: '#c2185b', ss: '#7a6600', hp: '#b85000' }, PURPLE = 0x9a4fa3, BLUE = 0x7f93d1, ALPHA = 0x5468b4, BETA = 0x22b3a6;
 function mean(l) { return l.reduce(function (s, p) { return add(s, p, 1 / l.length); }, [0, 0, 0]); }
 function spread(m) { return Object.assign({ atoms: {}, bonds: [], groups: {}, ribs: [], dots: [], tags: [] }, m); }
 function set(m, id, t, p, g, r) { m.atoms[id] = { t: t, p: p, r: r }; (Array.isArray(g) ? g : [g]).forEach(function (k) { (m.groups[k] = m.groups[k] || []).push(id); }); }
@@ -137,11 +138,22 @@ function primary() {   // 14 amino acids in a row that turns once, so it fits
   for (var i = 0; i < 14; i++) { residue(m, LET[i], moved(LINE[i], bend), !i, i === 13); if (i) link(m, i - 1); m.tags.push({ t: SEQ[i], p: add(m.atoms[LET[i] + 'R'].p, [0, 0, .9]), s: 1 }); }
   return centre(m);
 }
-function helix() {
-  var r = backbone(14, -57, -47), ax = [0, 0, 0], i, m = spread(), d = []; for (i = 1; i < 13; i++) d.push(sub(add(r[i - 1].CA, r[i + 1].CA), add(r[i].CA, r[i].CA))); for (i = 1; i < 12; i++) ax = add(ax, cross(d[i - 1], d[i]));
-  ax = unit(ax); if (dot(ax, sub(r[13].CA, r[0].CA)) < 0) ax = ax.map(function (v) { return -v; }); r = turnTo(r, ax, [0, 1, 0]).map(function (q) { return sides(q); });
-  r.forEach(function (q, i) { residue(m, LET[i], q, !i, i === 13, .5); if (i) link(m, i - 1); if (i > 3) { m.dots.push([LET[i - 4] + 'O', LET[i] + 'H1']); (m.groups.hbond = m.groups.hbond || []).push(LET[i - 4] + 'O', LET[i] + 'H1'); } });
-  m.ribs.push({ id: 'a', t: 'HHHHHHHHHHHHHH', p: r.map(function (q) { return q.CA; }), w: r.map(function () { return [1, 0, 0]; }), c: PURPLE, o: .5 }); m.turn = [.15, 0]; m.tags.push({ t: 'α helix', p: [0, 6.6, 0] }); return m;
+function helix() {   // and every shape on the way from the straight chain to the coil: only the two twists of the backbone change, no bond gets longer
+  var N = 40, frames = [], i, k, m;
+  function build(r) { var q = spread(); r.forEach(function (x, j) { residue(q, LET[j], x, !j, j === 13, .5); if (j) link(q, j - 1); }); return q; }
+  for (k = N; k >= 0; k--) {   // from the coil back to straight, each one turned to fit the one before
+    var f = k / N, r = backbone(14, -139 + 82 * f, 135 - 182 * f), ca = r.map(function (q) { return q.CA; }), last = frames[0];
+    r = turnTo(r, unit(sub(mean(ca.slice(10)), mean(ca.slice(0, 4)))), [.01, 1, .02]).map(function (q) { return sides(q); });
+    if (last) { var c = 0, z = 0; r.forEach(function (q, j) { var p = q.CA, o = last[j].CA; c += p[1] * o[1] + p[2] * o[2]; z += p[1] * o[2] - p[2] * o[1]; }); var l = Math.hypot(c, z) || 1; c /= l; z /= l; r = r.map(function (q) { return moved(q, function (p) { return [p[0], p[1] * c - p[2] * z, p[1] * z + p[2] * c]; }); }); }
+    frames.unshift(r);
+  }
+  m = build(frames[N]); var shapes = frames.map(function (r) { return build(r).atoms; });
+  for (i = 4; i < 14; i++) { m.dots.push([LET[i - 4] + 'O', LET[i] + 'H1']); (m.groups.hbond = m.groups.hbond || []).push(LET[i - 4] + 'O', LET[i] + 'H1'); }
+  function rib(s) { var x = s * N, j = Math.min(N - 1, Math.floor(x)); return { id: 'a', t: 'HHHHHHHHHHHHHH', p: frames[j].map(function (q, n) { return add(q.CA, sub(frames[j + 1][n].CA, q.CA), x - j); }), w: frames[j].map(function () { return [s * s, 1.02 - s, 0]; }), c: PURPLE, o: .5 }; }
+  m.ribs.push(rib(1)); m.turn = [.15, 0]; m.tags.push({ t: 'α helix', p: [0, 6.6, 0] });
+  m.slide = { ends: ['Straight', 'Coiled'], name: 'Hydrogen bonds', start: 'Slide it. Each green line is a hydrogen bond.', holds: 'It holds. One hydrogen bond is weak. ' + m.dots.length + ' together are strong.', opens: 'The coil opened. The peptide bonds still hold the chain in one piece.',
+    need: m.dots.map(function (d, j) { return .78 + .2 * j / 9; }), rib: rib, at: function (s) { var x = s * N, j = Math.min(N - 1, Math.floor(x)), o = {}; Object.keys(m.atoms).forEach(function (id) { var p = shapes[j][id].p; o[id] = add(p, sub(shapes[j + 1][id].p, p), x - j); }); return o; } };
+  return m;
 }
 function sheet() {   // three strands side by side; the chain turns back between them
   var m = spread(), n = 6, one = LINE.slice(0, n).map(function (r) { return { N: r.N, CA: r.CA, C: r.C, O: r.O, H: r.H }; }), rib = { id: 'a', t: '', p: [], w: [], c: PURPLE, o: .5 };
@@ -162,7 +174,17 @@ function sheet() {   // three strands side by side; the chain turns back between
   m.ribs.push(rib);
   var O = [], H = []; Object.keys(m.atoms).forEach(function (i) { if (/O$/.test(i)) O.push(i); if (/H1$/.test(i)) H.push(i); });
   O.forEach(function (o) { H.forEach(function (h) { var a = m.atoms[o].p, b = m.atoms[h].p, d = sub(a, b); if (Math.floor(LET.indexOf(o[0]) / n) !== Math.floor(LET.indexOf(h[0]) / n) && Math.sqrt(dot(d, d)) < 2.6) { m.dots.push([o, h]); (m.groups.hbond = m.groups.hbond || []).push(o, h); } }); });
-  centre(m); m.turn = [-.5, 0]; var top = Math.max.apply(null, Object.keys(m.atoms).map(function (i) { return m.atoms[i].p[1]; })); m.tags.push({ t: 'β pleated sheet', p: [0, top + 1.6, 0] }); return m;
+  centre(m); m.turn = [-.5, 0]; var top = Math.max.apply(null, Object.keys(m.atoms).map(function (i) { return m.atoms[i].p[1]; })); m.tags.push({ t: 'β pleated sheet', p: [0, top + 1.6, 0] });
+  // the slider: the first strand comes down to the middle one, then the last strand comes up to it
+  function off(q, s) { var k = Math.max(0, Math.min(1, q ? (s - .45) / .5 : s / .5)); return q === 1 ? 0 : (q ? -5 : 5) * (1 - k); }
+  function row(id) { return Math.floor(LET.indexOf(id[0]) / n); }
+  m.dots.sort(function (a, b) { return Math.min(row(a[0]), row(a[1])) - Math.min(row(b[0]), row(b[1])) || m.atoms[a[0]].p[0] - m.atoms[b[0]].p[0]; });
+  var half = m.dots.filter(function (d) { return Math.min(row(d[0]), row(d[1])) === 0; }).length;
+  m.slide = { ends: ['Apart', 'Together'], name: 'Green bonds', start: 'Slide it. Watch the green lines.', holds: 'It holds. One green bond is weak. ' + m.dots.length + ' together are strong.', opens: 'The strands came apart. The chain itself did not break.',
+    need: m.dots.map(function (d, j) { return j < half ? .36 + .12 * j / half : .84 + .15 * (j - half) / (m.dots.length - half); }),
+    at: function (s) { var o = {}; Object.keys(m.atoms).forEach(function (id) { o[id] = add(m.atoms[id].p, [0, off(row(id), s), 0]); }); return o; },
+    rib: function (s) { return Object.assign({}, rib, { p: rib.p.map(function (p, i) { var q = Math.floor(i / (n + 5)), k = i % (n + 5), f = k < n ? 0 : (k - n + 1) / 6; return add(p, [0, off(q, s) * (1 - f) + (q < 2 ? off(q + 1, s) * f : 0), 0]); }) }); } };
+  return m;
 }
 // what holds the folded chain: R groups, after the textbook figure with the four kinds of bonds
 function pulls() {
@@ -173,19 +195,27 @@ function pulls() {
   function b(x, y, n) { m.bonds.push([x, y, n || 1]); }
   function hs(id, g, dx, dy, n) { var p = m.atoms[id].p; (n === 1 ? [0] : [-1, 1]).forEach(function (z) { var h = id + 'h' + z; set(m, h, 'H', add(p, [dx, dy, z * .7]), ['r', g]); b(id, h); }); }
   function stem(id, x, y) { var h = id + 's'; set(m, h, 'C', at(x, y), 'chain', .2); b(id, h); }
-  var c, o, h, d, e, f, n;
+  var c, o, h, d, e, f, n, ends;
   // hydrogen bond: –CH2–OH ... O=C(NH2)–CH2–
   c = a('C', 262, 95, 'hb'); hs(c, 'hb', -.7, 0); stem(c, 262, 42); o = a('O', 262, 140, 'hb'); b(c, o); h = a('H', 262, 170, 'hb'); b(o, h);
   d = a('O', 262, 226, 'hb'); e = a('C', 240, 262, 'hb'); b(d, e, 2); n = a('N', 198, 250, 'hb'); b(e, n); hs(n, 'hb', -.6, .3); f = a('C', 240, 310, 'hb'); b(e, f); hs(f, 'hb', .7, 0); stem(f, 240, 362); m.dots.push([h, d]);
   // hydrophobic: two –CH(CH3)2
-  [[128, 170, 74, 1], [330, 288, 368, -1]].forEach(function (y) { c = a('C', 640, y[0], 'hp'); stem(c, 640, y[2]); hs(c, 'hp', 0, 0, 1); m.atoms[c + 'h0'].p = add(m.atoms[c].p, [0, 0, 1]); [600, 680].forEach(function (x) { var q = a('C', x, y[1], 'hp'); b(c, q); hs(q, 'hp', x < 640 ? -.6 : .6, -.3 * y[3]); }); });
+  [[128, 170, 74, 1], [330, 288, 368, -1]].forEach(function (y) { c = a('C', 640, y[0], 'hp'); stem(c, 640, y[2]); (ends = ends || []).push(c); hs(c, 'hp', 0, 0, 1); m.atoms[c + 'h0'].p = add(m.atoms[c].p, [0, 0, 1]); [600, 680].forEach(function (x) { var q = a('C', x, y[1], 'hp'); b(c, q); hs(q, 'hp', x < 640 ? -.6 : .6, -.3 * y[3]); }); });
+  m.dots.push([ends[0], ends[1], 'hp']);
   // ionic: –COO(-) ... (+)H3N–(CH2)4–
-  c = a('C', 850, 385, 'ion'); hs(c, 'ion', .7, 0); stem(c, 850, 342); d = a('C', 850, 432, 'ion'); b(c, d); e = a('O', 812, 452, 'ion'); b(d, e, 2); o = a('O', 876, 474, 'ion'); b(d, o); n = a('N', 876, 540, 'ion'); hs(n, 'ion', -.75, .1); m.dots.push([o, n]);
+  c = a('C', 850, 385, 'ion'); hs(c, 'ion', .7, 0); stem(c, 850, 342); d = a('C', 850, 432, 'ion'); b(c, d); e = a('O', 812, 452, 'ion'); b(d, e, 2); o = a('O', 876, 474, 'ion'); b(d, o); n = a('N', 876, 540, 'ion'); hs(n, 'ion', -.75, .1); m.dots.push([o, n, 'ion']);
   [[850, 582], [876, 624], [850, 666], [876, 708]].forEach(function (p) { var q = a('C', p[0], p[1], 'ion'); b(n, q); hs(q, 'ion', p[0] < 860 ? -.75 : .75, 0); n = q; }); stem(n, 876, 774);
   // disulfide bridge: –CH2–S–S–CH2–
-  c = a('C', 440, 420, 'ss'); hs(c, 'ss', -.7, 0); stem(c, 440, 366); d = a('S', 440, 478, 'ss'); b(c, d); e = a('S', 440, 544, 'ss'); b(d, e); f = a('C', 440, 600, 'ss'); b(e, f); hs(f, 'ss', .7, 0); stem(f, 440, 648);
+  c = a('C', 440, 420, 'ss'); hs(c, 'ss', -.7, 0); stem(c, 440, 366); d = a('S', 440, 478, 'ss'); b(c, d); e = a('S', 440, 544, 'ss'); m.dots.push([d, e, 'ss']); f = a('C', 440, 600, 'ss'); b(e, f); hs(f, 'ss', .7, 0); stem(f, 440, 648);
   Object.keys(m.atoms).forEach(function (i) { var x = m.atoms[i]; if (!x.r) x.r = KIT[x.t][1] * 1.25; });   // a little bigger: this view is wide
-  m.tags = [{ t: 'Hydrogen bond', n: 1, p: at(435, 200, 1) }, { t: 'Hydrophobic', n: 1, p: at(812, 228, 1) }, { t: 'Disulfide bridge', n: 1, p: at(262, 500, 1) }, { t: 'Ionic bond', n: 1, p: at(690, 560, 1) }]; m.turn = [0, 0];
+  m.tags = [{ t: 'Hydrogen bond', n: 1, j: 0, c: '#0a7a33', p: at(435, 200, 1) }, { t: 'Hydrophobic', n: 1, j: 1, c: LINK.hp, p: at(812, 228, 1) }, { t: 'Ionic bond', n: 1, j: 2, c: LINK.ion, p: at(690, 508, 1) }, { t: '−', s: 1, j: 2, p: at(918, 462, 2) }, { t: '+', s: 1, j: 2, p: at(930, 548, 2) }, { t: 'Disulfide bridge', n: 1, j: 3, c: LINK.ss, p: at(262, 500, 1) }]; m.turn = [0, 0];
+  // the chain closes: the top comes down to the middle, two links; then the bottom comes up, two links. Between the snaps there is time to read
+  function lift(y, k) { var top = Math.max(0, 1 - k / .18), low = 1 - Math.max(0, Math.min(1, (k - .46) / .22)), v = 420 - y * S; return v < 200 ? 4.4 * top : v < 325 ? 4.4 * top * (325 - v) / 125 : v < 400 ? 0 : v < 480 ? -4.4 * low * (v - 400) / 80 : -4.4 * low; }
+  var level = {}; Object.keys(m.atoms).forEach(function (i) { var v = 420 - m.atoms[i].p[1] * S; level[i] = v < 205 ? 0 : v < 482 ? 380 : 700; });   // a side group moves with the part of the ribbon it hangs on
+  m.slide = { ends: ['Open', 'Closed'], name: 'Links', ms: 9000, need: [.18, .42, .68, .92], start: 'Watch the chain close. Tap a name to see it again.',
+    links: [['Hydrogen bond', '#0a7a33', 'Hydrogen bond: the H of one part is pulled to the O of the other.'], ['Hydrophobic', LINK.hp, 'Hydrophobic: both parts avoid water, so they crowd together.'], ['Ionic bond', LINK.ion, 'Ionic bond: a plus charge and a minus charge attract.'], ['Disulfide bridge', LINK.ss, 'Disulfide bridge: two sulfurs join by a covalent bond. It is the strongest of the four.']],
+    at: function (k) { var o = {}; Object.keys(m.atoms).forEach(function (i) { o[i] = add(m.atoms[i].p, [0, lift((420 - level[i]) / S, k), 0]); }); return o; },
+    rib: function (k) { var x = m.ribs[0]; return Object.assign({}, x, { p: x.p.map(function (p) { return add(p, [0, lift(p[1], k), 0]); }) }); } };
   return m;
 }
 function shape(d, id, c, f, more) {   // a chain from protein-shapes.js
@@ -194,8 +224,24 @@ function shape(d, id, c, f, more) {   // a chain from protein-shapes.js
 }
 function halfTurn(q) { return [-q[0], -q[1], q[2]]; }
 function data() { return window.PROTEIN_SHAPES || { hb: [], ttr: [], lys: [] }; }
-function tertiary() { var m = spread(), r = shape(data().ttr[0], 'a', PURPLE), c = mean(r.p); r.p = r.p.map(function (p) { return sub(p, c); }); m.ribs.push(r); m.turn = [0, 0]; m.groups.subunit = []; m.tags = [{ t: 'α helix', p: add(mean(r.p.slice(74, 83)), [3, -7, 0]) }, { t: 'β strands', p: add(mean(r.p.slice(104, 111)), [-4, 9, 0]) }]; return m; }
-function quaternary() { var d = data().ttr, m = spread(); m.ribs.push(shape(d[0], 'a', PURPLE), shape(d[1], 'b', BLUE), shape(d[0], 'c', PURPLE, halfTurn), shape(d[1], 'd', BLUE, halfTurn)); m.turn = [0, 0]; return m; }
+function tertiary() {   // turned like the textbook figure: long side across, the helix on the left
+  var m = spread(), d = data().ttr[0], q = shape(d, 'a', PURPLE), c = mean(q.p), hx = sub(mean(q.p.slice(74, 83)), c), x, y, z, k;
+  function wide(skip) { var v = [.3, .5, .8]; for (var i = 0; i < 60; i++) { var o = [0, 0, 0]; q.p.forEach(function (p) { p = sub(p, c); if (skip) p = add(p, skip, -dot(p, skip)); o = add(o, p, dot(p, v)); }); v = unit(o); } return v; }
+  x = wide(); y = wide(x); if (dot(hx, x) > 0) x = x.map(function (v) { return -v; }); if (dot(hx, y) > 0) y = y.map(function (v) { return -v; }); z = cross(x, y);
+  function f(p) { return [dot(p, x), dot(p, y), dot(p, z)]; }
+  k = shape(d, 'a', PURPLE, f); c = mean(k.p); k.p = k.p.map(function (p) { return sub(p, c); }); k.body = 3.4; m.ribs.push(k); m.turn = [0, 0]; m.groups.subunit = [];
+  var h = mean(k.p.slice(74, 83)), e = mean(k.p.slice(104, 111)); m.tags = [{ t: 'α helix', to: h, p: add(h, [-15, -8, 0]) }, { t: 'β pleated sheet', to: e, p: [e[0], (e[1] < 0 ? -1 : 1) * 21, 0] }]; return m;
+}
+function quaternary() {   // turned so that all four chains can be seen. They come from the four corners, one after another
+  var d = data().ttr, m = spread(), l = [shape(d[0], 'a', PURPLE), shape(d[1], 'b', BLUE), shape(d[0], 'c', PURPLE, halfTurn), shape(d[1], 'd', BLUE, halfTurn)], c = l.map(function (r) { return mean(r.p); }), mid = mean(c), u = unit(sub(c[0], c[2])), w = sub(c[1], c[3]), z = unit(cross(u, w)), v = cross(z, u), p = dot(w, u), q = dot(w, v);
+  var t = (Math.atan2(q, p) + (q < 0 ? Math.PI : 0)) / 2, x = add(u.map(function (k) { return k * Math.cos(t); }), v, Math.sin(t)), y = cross(z, x);   // left to right runs between the two diagonals
+  function f(g) { g = sub(g, mid); return [dot(g, x), dot(g, y), dot(g, z)]; }
+  l.forEach(function (r) { r.p = r.p.map(f); r.w = r.w.map(function (k) { return f(add(k, mid)); }); r.body = 3.2; m.ribs.push(r); }); m.turn = [0, 0];
+  var go = l.map(function (r) { var k = mean(r.p); return [k[0] < 0 ? -1 : 1, k[1] < 0 ? -1 : 1]; }), need = [.4, .6, .8, .98];
+  m.slide = { ends: ['Apart', 'Together'], name: 'Chains', ms: 5200, again: 1, need: need, start: 'Slide it. Four chains, each one already folded.', done: 'Four chains together make one working protein.', at: function () { return {}; },
+    move: function (k) { return l.map(function (r, i) { var e = Math.max(0, Math.min(1, (k - need[i] + .4) / .4)); e = 1 - e * e * (3 - 2 * e); return [go[i][0] * 40 * e, go[i][1] * 21 * e, 0]; }); } };
+  return m;
+}
 function enzyme(loose) {   // lysozyme. Light at the amino end, dark at the carboxyl end, so the order can be followed
   var m = spread(), r = shape(data().lys[0], 'a', 0, null, { grad: [0xffc83d, 0x8a2f9b] }), n = r.p.length;
   if (loose) {   // the same 129 amino acids, every one still joined to the next
@@ -259,43 +305,80 @@ function start(name) {
   function has(id, g) { return (views[cur].groups[g] || []).indexOf(id) > -1; }
   function nameOf(id) { if (id === '#rib') return WORD.rib; var k = ['water', 'iron', 'heme', 'oxygen', 'amino', 'carboxyl', 'alphaH', 'alpha', 'r', 'subunit'].filter(function (g) { return has(id, g); })[0]; return WORD[k] || 'something else'; }
   api = { el: el, views: views, cur: function () { return cur; }, show: show, light: light, find: function (g, cb, front) { waiting = g ? { g: g, cb: cb, front: front } : null; turnTo = !!g; box.classList.toggle('aim', !!g); }, still: function (x) { held = x; }, front: function () { if (all) all.rotation.set(0, .5, 0); stale = true; }, ok: true };
-  var scene, cam, ren, all, bonds, tube, glow, ribs = {}, tags, extras = {}, dotMat, face0 = null;
+  var scene, cam, ren, all, bonds, tube, glow, ribs = {}, tags, extras = {}, mats = {}, bodies, lines, hMat, hGlow, rodGeo, face0 = null, bar, slide = 1, cut = false, holding = false, play = null, next = false, focus = -1, seen = -1;
   try {
     scene = new THREE.Scene(); scene.background = new THREE.Color(0xf4f2ee); cam = new THREE.PerspectiveCamera(36, 1.4, .5, 900);
     ren = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: false }); ren.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); box.appendChild(ren.domElement);
   } catch (e) { api.ok = false; box.innerHTML = '<p>The 3D model cannot open on this device. Use the figure in your textbook, and tap “Show me” to go on.</p>'; spin.hidden = true; api.show = function (i) { cur = i; }; api.light = function () {}; return api; }
   scene.add(new THREE.AmbientLight(0xffffff, .68)); var sun = new THREE.DirectionalLight(0xffffff, .65); sun.position.set(4, 8, 9); scene.add(sun);
   all = new THREE.Group(); scene.add(all); all.rotation.y = views.says ? .5 : /peptide/.test(name) ? .25 : 0;   // so both hydrogens of NH2 show
-  bonds = new THREE.Group(); all.add(bonds); tags = new THREE.Group(); all.add(tags); dotMat = new THREE.MeshBasicMaterial({ color: 0x111111 }); tube = new THREE.MeshPhongMaterial({ color: 0xbdbdbd });
+  bonds = new THREE.Group(); all.add(bonds); bodies = new THREE.Group(); all.add(bodies); lines = new THREE.Group(); all.add(lines); tags = new THREE.Group(); all.add(tags); hMat = new THREE.MeshBasicMaterial({ color: 0x0a8f3c, transparent: true }); hGlow = new THREE.MeshBasicMaterial({ color: 0x2fe070, transparent: true, opacity: .4, depthWrite: false }); rodGeo = new THREE.CylinderGeometry(1, 1, 1, 12); tube = new THREE.MeshPhongMaterial({ color: 0xbdbdbd });
   glow = new THREE.MeshBasicMaterial({ color: 0xffc400, transparent: true, opacity: .85, depthWrite: false, side: THREE.BackSide });
   function ball(r) { var k = r.toFixed(2); return sphere[k] || (sphere[k] = new THREE.SphereGeometry(r, 24, 16)); }
   function spec(a) { return a.t === 'B' ? [a.c, a.r] : a.r ? [KIT[a.t][0], a.r] : KIT[a.t]; }
+  function V(i) { return typeof i === 'object' ? i : views[i]; }
   function reach(v) {
-    if (v.reach) return v.reach; var w = 0, h = 0, pts = Object.keys(v.atoms).map(function (i) { return v.atoms[i].p; }); (v.ribs || []).forEach(function (r) { pts = pts.concat(r.p); }); (v.tags || []).forEach(function (t) { pts.push(t.p); });
+    if (v.reach) return v.reach; var w = 0, h = 0, pts = Object.keys(v.atoms).map(function (i) { return v.atoms[i].p; }); (v.ribs || []).forEach(function (r) { pts = pts.concat(r.p); if (r.body) r.p.forEach(function (p) { pts.push([p[0] + (p[0] > 0 ? 3.5 : -3.5), p[1] + (p[1] > 0 ? 3.5 : -3.5), p[2]]); }); }); (v.tags || []).forEach(function (t) { pts.push(t.p); });
     pts.forEach(function (p) { w = Math.max(w, wide ? Math.abs(p[0]) + Math.abs(p[2]) * .3 : Math.hypot(p[0], p[2])); h = Math.max(h, Math.hypot(p[1], p[2] * .5)); }); return [w + .8, h + .8];
   }
   function tall(g) { var narrow = box.clientWidth < 420; return g.s ? (narrow ? 15 : 20) : g.n ? (narrow ? 17 : 21) : narrow ? 20 : 25; }   // height of a word on the screen
   function dist(i) {
-    var r = reach(views[i]), t = Math.tan(cam.fov * Math.PI / 360), d = Math.max(r[0] / (t * cam.aspect), r[1] / t) + (wide ? 1 + r[0] * .3 : r[0] * .6), W = Math.max(1, box.clientWidth);
-    (views[i].tags || []).forEach(function (g) { var half = tall(g) * (g.t.length * .2 + .3); d = Math.max(d, Math.abs(g.p[0]) / (t * cam.aspect * Math.max(.3, 1 - 2 * half / W)) + Math.abs(g.p[2])); });   // the words stay inside the picture
+    var r = reach(V(i)), t = Math.tan(cam.fov * Math.PI / 360), d = Math.max(r[0] / (t * cam.aspect), r[1] / t) + (wide ? 1 + r[0] * .3 : r[0] * .6), W = Math.max(1, box.clientWidth);
+    (V(i).tags || []).forEach(function (g) { var half = tall(g) * (g.t.length * .2 + .3); d = Math.max(d, Math.abs(g.p[0]) / (t * cam.aspect * Math.max(.3, 1 - 2 * half / W)) + Math.abs(g.p[2])); });   // the words stay inside the picture
     return d;
   }
-  function zoom(i) { return dist(views.says ? views.length - 1 : i); }   // a molecule being built stays the same size
+  function zoom(i) { if (views[i].slide) return dist(shapeAt(views[i], slide)); return dist(views.says ? views.length - 1 : i); }   // a molecule being built stays the same size
   function fit() { var w = box.clientWidth, h = box.clientHeight; if (!w || !h) return; ren.setSize(w, h); stale = true; cam.aspect = w / h; cam.updateProjectionMatrix(); if (cur > -1) { far = [zoom(cur), zoom(cur)]; sizeTags(); } }
   if (window.ResizeObserver) new ResizeObserver(fit).observe(box); window.addEventListener('resize', fit);
+  // ---- the slider: 0 = straight or apart, 1 = coiled or together. cut = the student broke the hydrogen bonds
+  function shapeAt(v, s) { if (v.slide.move) { var g = v.slide.move(s); return { atoms: {}, tags: v.tags, ribs: v.ribs.map(function (r, i) { return { body: r.body, p: r.p.map(function (q) { return add(q, g[i]); }) }; }) }; } var p = v.slide.at(s), a = {}; Object.keys(p).forEach(function (id) { a[id] = { p: p[id] }; }); return { atoms: a, ribs: [], tags: v.tags }; }
+  function bondOn(j) { var S = views[cur].slide; if (!S) return true; if (cut) return play && play.off && play.k < .3 * (j + 1) / S.need.length; return holding || slide >= S.need[j]; }
+  function shift(s, e) { views[cur].slide.move(s).forEach(function (g, i) { var id = views[cur].ribs[i].id, k = i ? 1 : e; ribs[id].mesh.position.set(g[0] * k, g[1] * k, 0); bodies.children.forEach(function (b) { if (b.userData.rib === id) b.position.copy(ribs[id].mesh.position); }); }); }
+  function slideTo(s) {
+    var v = views[cur], S = v.slide, p = S.at(s), z, o; slide = s; Object.keys(p).forEach(function (id) { if (atoms[id]) atoms[id].position.set(p[id][0], p[id][1], p[id][2]); });
+    if (S.move) shift(s, 1); else v.ribs.forEach(function (r) { o = ribs[r.id]; if (o) { o.from = null; o.to = band(S.rib(s)); skin(o, 1); o.mesh.material.opacity = r.o === 1 ? 1 : r.o * (.35 + .65 * s); } });
+    z = holding ? far[1] : zoom(cur); far = [z, z]; sizeTags(); stick(); dots(); tagShow(); stale = true; said();
+  }
+  function tagShow() { tags.children.forEach(function (t) { var j = t.userData.tag.j; t.visible = j === undefined ? !views[cur].slide || slide > .9 : bondOn(j); }); }
+  function said() {
+    var S = views[cur].slide, n = S.need.filter(function (x, j) { return bondOn(j); }).length; bar.range.value = Math.round(slide * 100); bar.range.setAttribute('aria-valuetext', S.name + ': ' + n + ' of ' + S.need.length);
+    bar.n.innerHTML = '<i></i>' + S.name + ': <b>' + n + '</b> of ' + S.need.length; bar.el.classList.toggle('all', n === S.need.length);
+    if (S.links) { bar.links.querySelectorAll('button').forEach(function (b, j) { b.disabled = j >= n; b.setAttribute('aria-pressed', String(focus === j)); }); if (n !== seen) { focus = n && n > seen ? n - 1 : -1; seen = n; bar.say.textContent = n && focus > -1 ? S.links[focus][2] : S.start; } }
+  }
+  function run(o) { play = Object.assign({ t: performance.now() }, o); if (calm) play.t = -1e9; stale = true; }
+  function playing(now) {
+    var P = play, k = P.k = Math.min(1, (now - P.t) / P.ms); 
+    if (P.hold) { slideTo(1 - .13 * Math.abs(Math.sin(k * 2 * Math.PI))); } else { var q = P.off ? Math.max(0, (k - .35) / .65) : k; if (!views[cur].slide.links) q = q < .5 ? 2 * q * q : 1 - Math.pow(-2 * q + 2, 2) / 2; slideTo(P.a + (P.b - P.a) * q); }
+    if (k >= 1) { play = null; holding = false; slideTo(P.b); if (P.say || views[cur].slide.done) bar.say.textContent = P.say || views[cur].slide.done; }
+  }
+  function makeBar() {
+    var d = document.createElement('div'), id = 'molSlide' + name; d.className = 'mol-bar'; d.hidden = true;
+    d.innerHTML = '<div class="mb-row"><label for="' + id + '" class="mb-a"></label><input type="range" id="' + id + '" min="0" max="100" step="1"><span class="mb-b" aria-hidden="true"></span><span class="mb-n"></span></div><div class="mb-row mb-links"></div><div class="mb-row"><button type="button" class="mb-again">Play again</button><button type="button" class="mb-pull">Pull on it</button><button type="button" class="mb-cut">Break them, then pull</button><p class="mb-say" role="status"></p></div>';
+    function q(x) { return d.querySelector(x); } bar = { el: d, a: q('.mb-a'), b: q('.mb-b'), range: q('input'), n: q('.mb-n'), say: q('.mb-say'), links: q('.mb-links'), again: q('.mb-again'), pull: q('.mb-pull'), cut: q('.mb-cut') };
+    bar.again.onclick = function () { if (moving) return; seen = -1; focus = -1; bar.say.textContent = views[cur].slide.start; slideTo(0); run({ a: 0, b: 1, ms: views[cur].slide.ms }); };
+    bar.range.addEventListener('input', function () { if (moving) return; play = null; holding = false; cut = false; slideTo(+bar.range.value / 100); bar.say.textContent = views[cur].slide.start; });
+    q('.mb-pull').onclick = function () { if (moving) return; cut = false; holding = true; slideTo(1); bar.say.textContent = ''; run({ hold: 1, a: 1, b: 1, ms: 2200, say: views[cur].slide.holds }); };
+    q('.mb-cut').onclick = function () { if (moving) return; holding = false; cut = true; slideTo(1); bar.say.textContent = ''; run({ off: 1, a: 1, b: 0, ms: 3600, k: 0, say: views[cur].slide.opens }); };
+    el.appendChild(d);
+    if (!document.getElementById('molBarCss')) { var c = document.createElement('style'); c.id = 'molBarCss'; c.textContent = '.mol-in{display:grid;grid-template-columns:minmax(0,1fr)}.mol-in>.mol-view{grid-area:1/1}.mol-in>.mol-spin.mol-spin{grid-area:1/1;position:relative;align-self:end;justify-self:end;z-index:1}.mol-bar{grid-area:2/1;margin-top:6px}.mol-bar[hidden],.mol-bar [hidden]{display:none!important}.mol-bar,.mol-bar *{font-size:max(16px,1em)}.mb-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}.mb-row+.mb-row{margin-top:4px}.mb-links button{background:#fff;font-weight:700}.mb-links button[aria-pressed=true]{box-shadow:0 0 0 2px currentColor}.mb-links button:disabled{opacity:1;color:#444!important;border:2px dashed #777!important}.mb-a,.mb-b{font-weight:700}@media(max-width:520px){.mol-bar:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}.mb-row{display:contents}.mol-bar input{flex-basis:calc(100% - 190px)}}.mol-bar input{flex:1 1 120px;min-width:0;height:44px;margin:0;accent-color:#0a8f3c;cursor:pointer}.mb-n{padding:3px 10px;border:2px solid #0a8f3c;border-radius:8px;background:#fff;color:#000}.mol-bar.all .mb-n{background:#c9f2d6}.mb-n i{display:inline-block;width:18px;height:7px;border-radius:4px;margin-right:6px;vertical-align:2px;background:#0a8f3c}.mol-bar .mb-say{flex:1 1 220px;margin:0!important;min-height:1.5em;font-weight:600;color:#000}'; document.head.appendChild(c); }
+  }
   function show(i, jump) {
-    var first = cur < 0, v = views[i]; cur = i; el.setAttribute('data-view', i); from = {}; to = {};
+    var first = cur < 0, v = views[i]; cur = i; play = null; holding = cut = false; bar.el.hidden = !v.slide;
+    var way = v.slide && !calm; slide = way ? 0 : 1; next = !!way; var spot = v.slide && v.slide.at(slide); seen = -1; focus = -1;
+    if (v.slide) { bar.a.textContent = v.slide.ends[0]; bar.b.textContent = v.slide.ends[1]; bar.say.textContent = v.slide.start; var L = v.slide.links; bar.links.hidden = !L; bar.again.hidden = !L && !v.slide.again; bar.pull.hidden = bar.cut.hidden = !bar.again.hidden; bar.links.textContent = '';
+      (L || []).forEach(function (l, j) { var b = document.createElement('button'); b.type = 'button'; b.textContent = l[0]; b.style.color = b.style.borderColor = l[1]; b.onclick = function () { focus = j; bar.say.textContent = l[2]; bar.links.querySelectorAll('button').forEach(function (x, i) { x.setAttribute('aria-pressed', String(i === j)); }); if (!play && !moving) { stick(); dots(); } stale = true; }; bar.links.appendChild(b); });
+      if (L && !way) seen = L.length; said(); } el.setAttribute('data-view', i); from = {}; to = {};
     Object.keys(atoms).forEach(function (id) { if (!v.atoms[id]) { all.remove(atoms[id]); atoms[id].material.dispose(); delete atoms[id]; } });
     Object.keys(v.atoms).forEach(function (id) {
       var a = v.atoms[id], s = spec(a), m = atoms[id];
       if (!m) {
-        m = atoms[id] = new THREE.Mesh(ball(s[1]), new THREE.MeshPhongMaterial({ color: s[0], shininess: 55 })); m.userData.id = id; all.add(m); m.position.set(a.p[0], a.p[1], a.p[2]); if (views.says && !first) m.position.multiplyScalar(2.2); if (v.enter && !calm) m.position.x += v.enter;   // new pieces fly in
+        m = atoms[id] = new THREE.Mesh(ball(s[1]), new THREE.MeshPhongMaterial({ color: s[0], shininess: 55 })); m.userData.id = id; all.add(m); m.position.set.apply(m.position, spot ? spot[id] : a.p); if (views.says && !first) m.position.multiplyScalar(2.2); if (v.enter && !calm) m.position.x += v.enter;   // new pieces fly in
         var g = new THREE.Mesh(ball(s[1] + Math.max(.13, s[1] * .3)), glow); g.visible = false; g.raycast = function () {}; m.add(g); m.userData.glow = g;
       }
-      m.material.color.setHex(s[0]); if (m.geometry !== ball(s[1])) { m.geometry = ball(s[1]); m.userData.glow.geometry = ball(s[1] + Math.max(.13, s[1] * .3)); } from[id] = m.position.clone(); to[id] = new THREE.Vector3(a.p[0], a.p[1], a.p[2]);
+      m.material.color.setHex(s[0]); if (m.geometry !== ball(s[1])) { m.geometry = ball(s[1]); m.userData.glow.geometry = ball(s[1] + Math.max(.13, s[1] * .3)); } from[id] = m.position.clone(); var P = spot ? spot[id] : a.p; to[id] = new THREE.Vector3(P[0], P[1], P[2]);
     });
     if (((first || jump) && !v.enter) || calm) Object.keys(to).forEach(function (id) { atoms[id].position.copy(to[id]); from[id] = to[id].clone(); });
-    far = [first || jump ? zoom(i) : far[1], zoom(i)]; t0 = performance.now(); moving = true; light(''); ribbons(v, first || jump || calm); words(v);
+    far = [first || jump ? zoom(i) : far[1], zoom(i)]; t0 = performance.now(); moving = true; light(''); ribbons(way && v.slide.rib ? { ribs: [v.slide.rib(0)] } : v, first || jump || calm); if (v.slide && v.slide.move) shift(slide, way ? 0 : 1); words(v);
     Object.keys(extras).forEach(function (k) { extras[k].visible = +k === i; }); if (v.extra && !extras[i]) all.add(extras[i] = v.extra());
     face0 = v.turn ? [all.rotation.x, all.rotation.y, v.turn[0], v.turn[1]] : null; if (face0 && (first || jump || calm)) { all.rotation.set(v.turn[0], v.turn[1], 0); face0 = null; } swing = 0;
   }
@@ -333,17 +416,31 @@ function start(name) {
         if (r.grad) { var col = new Float32Array(n * SIDES * 3), c0 = new THREE.Color(r.grad[0]), c1 = new THREE.Color(r.grad[1]); for (i = 0; i < n; i++) for (k = 0; k < SIDES; k++) c0.clone().lerp(c1, i / (n - 1)).toArray(col, (i * SIDES + k) * 3); o.geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); }
         o.mesh = new THREE.Mesh(o.geo, new THREE.MeshPhongMaterial({ color: r.grad ? 0xffffff : r.c, vertexColors: !!r.grad, shininess: 40, side: THREE.DoubleSide, transparent: true, opacity: now ? r.o : 0, depthWrite: r.o === 1 })); o.mesh.renderOrder = r.o < 1 ? 2 : 0; all.add(o.mesh); o.op = [now ? r.o : 0, r.o];
       } else { o.op = [o.mesh.material.opacity, r.o]; o.mesh.material.color.setHex(r.grad ? 0xffffff : r.c); o.mesh.material.depthWrite = r.o === 1; }
-      o.from = same && !now ? o.to : null; o.to = s; skin(o, o.from ? 0 : 1);
+      o.mesh.position.set(0, 0, 0); o.from = same && !now ? o.to : null; o.to = s; skin(o, o.from ? 0 : 1);
+    });
+    body(v);
+  }
+  // the faint body of a chain, with a darker edge, as in the textbook: round blobs along the ribbon, every spot painted once (stencil), behind the ribbon
+  function body(v) {
+    while (bodies.children.length) { var c = bodies.children.pop(); c.geometry.dispose(); c.material.dispose(); }
+    (v.ribs || []).forEach(function (r, k) {
+      if (!r.body) return; var p = band(r).filter(function (x, i) { return i % 2 === 0; }), hex = new THREE.Color(r.c), M = new THREE.Matrix4();
+      [[r.body, .74], [r.body + .45, .12]].forEach(function (w, j) {
+        var mat = new THREE.MeshBasicMaterial({ color: hex.clone().lerp(new THREE.Color(0xffffff), w[1]), depthTest: false, depthWrite: false, stencilWrite: true, stencilRef: k + 1, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp });
+        var g = new THREE.InstancedMesh(new THREE.SphereGeometry(w[0], 20, 14), mat, p.length); p.forEach(function (x, i) { g.setMatrixAt(i, M.makeTranslation(x[0][0], x[0][1], x[0][2])); }); g.frustumCulled = false; g.userData.rib = r.id; g.renderOrder = -20 + k * 2 + j; bodies.add(g);
+      });
     });
   }
   // ---- words on the model: the same height on the screen at any distance
   function words(v) {
     while (tags.children.length) { var c = tags.children.pop(); c.material.map.dispose(); c.material.dispose(); }
     (v.tags || []).forEach(function (t) {
-      var c = document.createElement('canvas'), g = c.getContext('2d'), F = 'bold 40px system-ui,sans-serif'; g.font = F; var w = c.width = Math.ceil(g.measureText(t.t).width) + 28; c.height = 56; g = c.getContext('2d'); if (!t.s) { g.fillStyle = '#fff'; g.fillRect(0, 0, w, 56); g.strokeStyle = '#222'; g.lineWidth = 4; g.strokeRect(2, 2, w - 4, 52); }
-      g.fillStyle = '#000'; g.font = F; g.textAlign = 'center'; g.textBaseline = 'middle'; if (t.s) { g.lineJoin = 'round'; g.strokeStyle = '#fff'; g.lineWidth = 10; g.strokeText(t.t, w / 2, 30); } g.fillText(t.t, w / 2, 30);
+      var c = document.createElement('canvas'), g = c.getContext('2d'), F = 'bold 40px system-ui,sans-serif'; g.font = F; var w = c.width = Math.ceil(g.measureText(t.t).width) + 28; c.height = 56; g = c.getContext('2d'); if (!t.s) { g.fillStyle = '#fff'; g.fillRect(0, 0, w, 56); g.strokeStyle = t.c || '#222'; g.lineWidth = t.c ? 6 : 4; g.strokeRect(2, 2, w - 4, 52); }
+      g.fillStyle = t.c || '#000'; g.font = F; g.textAlign = 'center'; g.textBaseline = 'middle'; if (t.s) { g.lineJoin = 'round'; g.strokeStyle = '#fff'; g.lineWidth = 10; g.strokeText(t.t, w / 2, 30); } g.fillText(t.t, w / 2, 30);
       var s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false })); s.userData = { ratio: w / 56, tag: t }; s.position.set(t.p[0], t.p[1], t.p[2]); s.renderOrder = 12; tags.add(s);
     }); sizeTags();
+    while (lines.children.length) { var q = lines.children.pop(); q.geometry.dispose(); q.material.dispose(); }
+    (v.tags || []).forEach(function (t) { if (!t.to) return; var g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3().fromArray(t.p), new THREE.Vector3().fromArray(t.to)]), l = new THREE.Line(g, new THREE.LineBasicMaterial({ color: 0x111111, depthTest: false, transparent: true })); l.renderOrder = 11; lines.add(l); });
   }
   function sizeTags() { if (!tags || cur < 0) return; var k = 2 * far[1] * Math.tan(cam.fov * Math.PI / 360) / Math.max(1, box.clientHeight); tags.children.forEach(function (s) { var h = k * tall(s.userData.tag); s.scale.set(h * s.userData.ratio, h, 1); }); }
   function light(g) { stale = true; Object.keys(atoms).forEach(function (id) { atoms[id].userData.glow.visible = !!g && g.split(' ').some(function (x) { return has(id, x); }); }); }
@@ -360,25 +457,35 @@ function start(name) {
       });
     });
   }
-  function dots() {   // hydrogen bonds: dotted, drawn when the atoms have arrived
-    (views[cur].dots || []).forEach(function (b) { var A = atoms[b[0]], B = atoms[b[1]]; if (!A || !B) return; for (var i = 1; i < 5; i++) { var c = new THREE.Mesh(ball(.1), dotMat); c.position.lerpVectors(A.position, B.position, (i + .45) / 5.9); c.userData.dot = 1; bonds.add(c); } });
+  function linkMat(k) { if (!k) return [hMat, hGlow]; return mats[k] || (mats[k] = [new THREE.MeshBasicMaterial({ color: LINK[k], transparent: true }), new THREE.MeshBasicMaterial({ color: { ion: 0xff5c9a, ss: 0xffd83d, hp: 0xff9a3c }[k], transparent: true, opacity: .4, depthWrite: false })]); }
+  function dots() {   // hydrogen bonds: thick green dashes with a glow, drawn when the atoms have arrived. The four kinds of R group links each have a color
+    (views[cur].dots || []).forEach(function (b, j) {
+      var A = atoms[b[0]], B = atoms[b[1]], i, c; if (!A || !B || !bondOn(j)) return;
+      var d = new THREE.Vector3().subVectors(B.position, A.position), l = d.length(), turn = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize()), w = holding || focus === j ? 1.5 : 1, on = linkMat(b[2]);
+      if (b[2] === 'hp') { c = new THREE.Mesh(ball(1), on[1]); c.position.lerpVectors(A.position, B.position, .5); c.scale.set(focus === j ? 2.9 : 2.5, focus === j ? 2.9 : 2.5, 1.6); c.userData.dot = 1; c.renderOrder = 3; bonds.add(c); return; }
+      function rod(f, len, thick, mat) { c = new THREE.Mesh(rodGeo, mat); c.position.lerpVectors(A.position, B.position, f); c.quaternion.copy(turn); c.scale.set(thick, len, thick); c.userData.dot = 1; c.renderOrder = 3; bonds.add(c); }
+      if (b[2] === 'ss') rod(.5, l, .2 * w, on[0]); else for (i = 0; i < 3; i++) rod(.24 + i * .26, l * .17, .17 * w, on[0]);
+      rod(.5, l * .74, (b[2] === 'ss' ? .75 : .4) * w, on[1]);
+    });
   }
   function loop(now) {
     requestAnimationFrame(loop);
     if (!box.isConnected || cur < 0 || !box.clientWidth) return;
-    if (!moving && !turnTo && !drag && !(auto && !held) && !stale) return;   // nothing changed: save the battery
+    if (!moving && !play && !turnTo && !drag && !(auto && !held) && !stale) return;   // nothing changed: save the battery
     stale = false;
     var k = Math.min(1, (now - t0) / D), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
-    if (moving) { Object.keys(to).forEach(function (id) { atoms[id].position.lerpVectors(from[id], to[id], e); }); stick(); if (e > .97) dots(); tags.visible = e > .8;
-      Object.keys(ribs).forEach(function (i) { var o = ribs[i]; o.mesh.material.opacity = o.op[0] + (o.op[1] - o.op[0]) * e; if (o.from) skin(o, e); });
-      if (face0 && !drag) all.rotation.set(face0[0] + (face0[2] - face0[0]) * e, face0[1] + (face0[3] - face0[1]) * e, 0); if (k >= 1) { moving = false; face0 = null; } }
+    if (moving) { Object.keys(to).forEach(function (id) { atoms[id].position.lerpVectors(from[id], to[id], e); }); stick(); if (e > .97) dots(); tags.visible = lines.visible = bodies.visible = e > .8; tagShow();
+      Object.keys(ribs).forEach(function (i) { var o = ribs[i]; o.mesh.material.opacity = o.op[0] + (o.op[1] - o.op[0]) * e; if (o.from) skin(o, e); }); if (views[cur].slide && views[cur].slide.move) shift(slide, e);
+      if (face0 && !drag) all.rotation.set(face0[0] + (face0[2] - face0[0]) * e, face0[1] + (face0[3] - face0[1]) * e, 0); if (k >= 1) { moving = false; face0 = null; if (next) { next = false; run({ a: 0, b: 1, ms: views[cur].slide.ms || 2600 }); } } }
+    else if (play) playing(now);
+    var beat = calm ? .45 : .4 + .18 * Math.sin(now / 260); hGlow.opacity = beat; Object.keys(mats).forEach(function (k) { mats[k][1].opacity = beat; });
     cam.position.set(0, 0, far[0] + (far[1] - far[0]) * e);
     if (turnTo && !moving) { turnTo = false; face(waiting.g, waiting.front); }
     if (auto && !held && !drag) { swing += .011; all.rotation.y += wide ? .0035 * Math.cos(swing) : .005; }
     ren.render(scene, cam);
   }
   function setSpin(x) { auto = x; spin.textContent = x ? 'Stop turning' : 'Turn it'; spin.setAttribute('aria-pressed', String(x)); }
-  spin.onclick = function () { setSpin(!auto); }; setSpin(auto);
+  spin.onclick = function () { setSpin(!auto); }; setSpin(auto); makeBar();
   var cv = ren.domElement, ray = new THREE.Raycaster(); cv.style.touchAction = 'pan-y';
   cv.addEventListener('pointerdown', function (e) { drag = { x: e.clientX, y: e.clientY, far: 0 }; try { cv.setPointerCapture(e.pointerId); } catch (x) {} });
   cv.addEventListener('pointermove', function (e) { if (!drag) return; var x = e.clientX - drag.x, y = e.clientY - drag.y; drag.far += Math.abs(x) + Math.abs(y); if (drag.far > 6) { all.rotation.y += x * .01; all.rotation.x = Math.max(-1.4, Math.min(1.4, all.rotation.x + y * .01)); stale = true; } drag.x = e.clientX; drag.y = e.clientY; });
@@ -406,7 +513,8 @@ function start(name) {
     });
     if (best) all.rotation.set(best[0], best[1], 0);
   }
-  api.where = where; api.pick = pick; api.moving = function () { return moving || turnTo; };   // for the tests
+  api.where = where; api.pick = pick; api.moving = function () { return moving || turnTo || !!play || next; };
+  api.slide = function (s) { play = null; next = holding = cut = false; slideTo(s); }; api.bonds = function () { return (views[cur].dots || []).filter(function (d, j) { return bondOn(j); }).length; };   // for the tests
   requestAnimationFrame(loop);
   return api;
 }
