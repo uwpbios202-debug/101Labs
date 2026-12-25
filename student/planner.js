@@ -78,7 +78,7 @@ function first(d) {   // the first plan: with the lab alone it can already be us
   var have = S.own.map(function (o) { return o.id; }), l = arr(d.items); change(function () { S.set = d.set; S.items = l; S.own = S.own.concat(arr(d.own).filter(function (o) { return have.indexOf(o.id) < 0; })); Object.assign(S.ex, obj(d.ex)); delete S.draft; S.made = S.made || Date.now(); todos(l); });
   view = window.innerWidth < 900 ? 'day' : 'week'; dayAt = null; draw(); window.scrollTo(0, 0); tell('Your plan is ready.');
 }
-function todos(l) { function no(f) { return !l.some(f); } S.todo = {}; if (no(function (x) { return x.cat === 'class'; })) S.todo.cls = 1; if (no(function (x) { return x.cat === 'work' || x.cat === 'other'; })) S.todo.work = 1; S.todo.day = 1; if (!S.own.length) S.todo.date = 1; if (no(function (x) { return x.cat === 'meal'; })) S.todo.meal = 1; }
+function todos(l) { function no(f) { return !l.some(f); } S.todo = {}; if (SYLLABUS_OPEN && !Object.keys(obj(S.cls)).some(function (n) { return obj(S.cls[n]).syllabus === 'added'; })) S.todo.syl = 1; if (no(function (x) { return x.cat === 'class'; })) S.todo.cls = 1; if (no(function (x) { return x.cat === 'work' || x.cat === 'other'; })) S.todo.work = 1; S.todo.day = 1; if (!S.own.length) S.todo.date = 1; if (no(function (x) { return x.cat === 'meal'; })) S.todo.meal = 1; }
 function change(f) { load(); f(); save(); draw(); }
 function X(key) { return obj(S.x[key]); }
 function setX(key, k, v) { load(); var o = S.x[key] = obj(S.x[key]); if (v === '' || v === null || v === false) delete o[k]; else o[k] = v; if (!Object.keys(o).length) delete S.x[key]; save(); }
@@ -453,18 +453,19 @@ function nowCard() {
 function kept(d) { var l = []; if (d.set.day) l.push('lab ' + LONG[d.set.day] + (d.set.start ? ', ' + clock(at('2027-01-01', d.set.start)) : '')); if (arr(d.items).length) l = l.concat(arr(d.items).slice(0, 3).map(function (x) { return esc(x.name); })); if (arr(d.own).length) l.push(many(d.own.length, 'date')); return l.join(', '); }
 // what can come later, one card at a time (S.todo: what was not said yet)
 var LATER = {
+  syl: ['Exams and due dates.', 'I find them in your syllabi.', 'Next: add my syllabi', 'Later'],   // once, right after the first week is saved
   cls: ['Your other classes.', 'The plan studies around them.', '+ Class', 'That is all'], work: ['Work, children, sport.', 'The plan keeps that time free.', '+ Work', 'That is all', '+ Something else'],
   day: ['Your day.', '', 'Change it', 'That is right'], date: ['Exams and due dates.', 'You study on the days before.', '+ Exam or due date', 'Not now'], meal: ['Meals and breaks.', 'Tap the ones you want.', 'Pick them', 'Not now'] };
 function later() { return S.todo ? Object.keys(LATER).filter(function (k) { return S.todo[k]; })[0] : ''; }
 function laterCard() {
   var k = later(), L = LATER[k], n = k && S.items.filter(function (x) { return k === 'cls' ? x.cat === 'class' : k === 'work' && (x.cat === 'work' || x.cat === 'other'); }); if (!k) return '';
-  return '<div class="note" id="more1"><p><b>' + L[0] + '</b> ' + (n.length ? 'In the plan: ' + esc(n.map(function (x) { return x.name; }).join(', ')) + '. Another one?' : k === 'day' ? 'Now the plan uses ' + clock(at('2027-01-01', S.set.wake)) + ' to ' + clock(at('2027-01-01', S.set.sleep)) + '.' : L[1]) + '</p>' + (k === 'date' && SYLLABUS_OPEN ? '<a class="b" href="syllabus.html">Add my syllabi</a>' : '') + '<button type="button" class="b" id="m1a">' + L[2] + '</button>' + (L[4] ? '<button type="button" class="b" id="m1b">' + L[4] + '</button>' : '') + '<button type="button" class="b" id="m1x">' + L[3] + '</button></div>';
+  return '<div class="note" id="more1"><p><b>' + L[0] + '</b> ' + (n.length ? 'In the plan: ' + esc(n.map(function (x) { return x.name; }).join(', ')) + '. Another one?' : k === 'day' ? 'Now the plan uses ' + clock(at('2027-01-01', S.set.wake)) + ' to ' + clock(at('2027-01-01', S.set.sleep)) + '.' : L[1]) + '</p>' + (k === 'syl' ? '<a class="b" id="m1a" href="syllabus.html">' + L[2] + '</a>' : '<button type="button" class="b" id="m1a">' + L[2] + '</button>') + (L[4] ? '<button type="button" class="b" id="m1b">' + L[4] + '</button>' : '') + '<button type="button" class="b" id="m1x">' + L[3] + '</button></div>';
 }
-function past(k) { change(function () { delete S.todo[k]; if (!Object.keys(S.todo).length) delete S.todo; }); if (el('more1')) el('more1').querySelector('button').focus({ preventScroll: true }); }
+function past(k) { change(function () { delete S.todo[k]; if (!Object.keys(S.todo).length) delete S.todo; }); if (el('more1')) el('more1').querySelector('a, button').focus({ preventScroll: true }); }
 function wireLater() {
   var k = later(); if (!k || !el('more1')) return; function add(c) { itemSheet(Object.assign({ id: 'i' + Date.now().toString(36), cat: c, name: '', days: [], start: '', end: '' }, c === 'class' ? { study: 3 } : {}), true); }
   el('m1x').onclick = function () { past(k); }; if (el('m1b')) el('m1b').onclick = function () { add('other'); };
-  el('m1a').onclick = function () { if (k === 'cls') add('class'); else if (k === 'work') add('work'); else if (k === 'day') times(2); else if (k === 'date') addOwn('', { test: true }); else mealSheet(); };
+  el('m1a').onclick = function () { if (k === 'syl') past(k); else if (k === 'cls') add('class'); else if (k === 'work') add('work'); else if (k === 'day') times(2); else if (k === 'date') addOwn('', { test: true }); else mealSheet(); };
 }
 function mealSheet() {
   var l = fresh().items; sheet('Meals and breaks', '<p>Tap the ones you want. Change the time later.</p><div class="row">' + l.map(function (x, i) { return '<button type="button" class="b" data-meal="' + i + '" aria-pressed="false">' + esc(x.name.replace(/[:,].*/, '')) + ', ' + clock(at('2027-01-01', x.start)) + '</button>'; }).join('') + '</div><div class="row"><button type="button" class="b go" id="mealGo">Put them in</button></div>');
