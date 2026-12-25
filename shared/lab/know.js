@@ -2,7 +2,7 @@
  * The look and the way it works come from Lab 6, The Leaf, step 2. Used on the first Pre-Lab page of Labs 7 to 10.
  * LabKnow.step({ id, name, doneMsg, pic, vb: [x, y, w, h], groups: [['Top', ['a', 'b']]], items: { a: { name, job, at: [x, y], see: [shapes], ok: /regex/ } },
  *   cols: ['Structure', 'Function'], study: 'Study structure and function', what: 'names', note })
- * Places are in the units of vb. Shapes: ['e', x, y, rx, ry, turn] ellipse, ['r', x, y, w, h] box, ['l', width, x1, y1, x2, y2, ...] thick line, ['o', x, y, rx, ry, width] ring.
+ * Places are in the units of vb. Shapes: ['e', x, y, rx, ry, turn] ellipse, ['r', x, y, w, h] box, ['l', width, x1, y1, x2, y2, ...] thick line, ['o', x, y, rx, ry, width] ring, ['p', x1, y1, x2, y2, ...] filled area.
  * Saved: S.v['n_' + id + '_' + key] the name, S.v['f_' + id + '_' + key] the function in the student's words. Load after bench.js. */
 (function () {
 'use strict';
@@ -12,6 +12,7 @@ function shape(s, grow, col) {
   if (s[0] === 'e') return '<ellipse cx="' + s[1] + '" cy="' + s[2] + '" rx="' + (s[3] + g) + '" ry="' + (s[4] + g) + '"' + (s[5] ? ' transform="rotate(' + s[5] + ' ' + s[1] + ' ' + s[2] + ')"' : '') + fill + '/>';
   if (s[0] === 'r') return '<rect x="' + (s[1] - g) + '" y="' + (s[2] - g) + '" width="' + (s[3] + 2 * g) + '" height="' + (s[4] + 2 * g) + '" rx="' + (g + 4) + '"' + fill + '/>';
   if (s[0] === 'o') return '<ellipse cx="' + s[1] + '" cy="' + s[2] + '" rx="' + s[3] + '" ry="' + s[4] + '"' + line + (s[5] + 2 * g) + '"/>';
+  if (s[0] === 'p') return '<polygon points="' + s.slice(1).join(' ') + '"' + fill + (g ? ' stroke="' + col + '" stroke-linejoin="round" stroke-width="' + 2 * g + '"' : '') + '/>';
   return '<polyline points="' + s.slice(2).join(' ') + '"' + line + (s[1] + 2 * g) + '"/>';
 }
 function light(pw, c, k) {   // everything else gets dark, a gold line goes around the structure
