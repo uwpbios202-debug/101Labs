@@ -1,7 +1,7 @@
 # Agent 1: the planner
 
-**Doing now:** nothing: round 5 (rest of 5.4, 5.5, 5.7, 5.8) is ready for review.
-**Exact next action:** wait for the review of the main session.
+**Doing now:** step 6.1, the full check.
+**Exact next action:** first the cause of the old failures: test-work-sync, test-nav-signin, p8-e2e.
 
 ## Finished (branch agent-1, not published)
 - 0.3 da3f451: the dates of the semester are in `shared/semester.json`.
