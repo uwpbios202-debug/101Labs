@@ -267,6 +267,20 @@ footer p { margin: 0; }
   .stage-card[data-st="in"] ol { flex: 1; grid-auto-rows: 1fr; }
 }
 @media (max-width: 639px) { .lab-hero-in, .container { padding-left: 12px; padding-right: 12px; } }
+/* One tight band for each stage: name on the left, steps side by side, each check box beside its step (Stephen, 12/24: no white space) */
+.stage-cards { grid-template-columns: 1fr; grid-template-rows: none; gap: 8px; }
+.stage-card, .stage-card[data-st="in"] { grid-column: auto; grid-row: auto; display: block; padding: 6px 14px; }
+.stage-card::before { display: none; }
+.stage-card ol, .stage-card[data-st="in"] ol { display: flex; flex-wrap: wrap; gap: 0 12px; margin: 0; }
+.stage-card li, .stage-card[data-st="in"] li:nth-child(n) { border: 0; }
+.stage-card li a { flex: 0 1 auto; margin-left: 0; padding: 0 4px; font-size: 1rem; } .stage-note { color: #fff; font-size: 1rem; }
+.stage-card li .nx { margin-left: 2px; }
+.tick { margin: 0 -6px 0 -4px; }
+@media (min-width: 800px) {
+  .stage-card, .stage-card[data-st="in"] { display: grid; grid-template-columns: 150px 1fr; align-items: start; }
+  .stage-card h2 { grid-column: 1; grid-row: 1 / span 2; line-height: 44px; margin: 0; } .stage-card ol { grid-column: 2; }
+  .stage-card .stage-note { grid-column: 2; grid-row: 1; margin: 6px 0 0 4px; } .stage-card .stage-note ~ ol { grid-row: 2; }
+}
 </style>
 <script src="/101Labs/shared/bios101-sync.js" data-work="lab3.stepsDone carbs_lab_tracker_v2"></script>
 </head>
