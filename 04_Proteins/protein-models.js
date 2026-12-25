@@ -452,18 +452,24 @@ function start(name) {
     });
     body(v);
   }
-  // the faint body of a chain, with a darker edge, as in the textbook: round blobs along the ribbon, every spot painted once (stencil), behind the ribbon
+  // the faint cloud around a chain: strongest near the ribbon, fading to nothing, no edge. Rings of growing size, every spot painted once (stencil), behind the ribbon
+  var disc = null;
+  function cloud(group, pts, near, wide, color, strong, ref, order) {
+    if (!disc) { var c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = 128; x.fillStyle = '#fff'; x.beginPath(); x.arc(64, 64, 63, 0, 7); x.fill(); disc = new THREE.CanvasTexture(c); }
+    var pos = []; pts.forEach(function (p) { pos.push(p[0], p[1], p[2]); }); var N = 14, l = [];
+    for (var j = 0; j < N; j++) {
+      var t = j / (N - 1), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      var m = new THREE.Points(g, new THREE.PointsMaterial({ color: color, map: disc, size: 2 * (near + (wide - near) * t) / Math.tan(cam.fov * Math.PI / 360), transparent: true, depthTest: false, depthWrite: false, stencilWrite: true, stencilRef: ref, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp }));
+      m.material.onBeforeCompile = function (sh) { sh.fragmentShader = sh.fragmentShader.replace('#include <map_particle_fragment>', '#include <map_particle_fragment>\n if ( texture2D( map, gl_PointCoord ).a < .5 ) discard;'); };   // round, and the stencil only where it is round
+      m.userData.op = strong * Math.pow(1 - t, 1.4) + .004; m.frustumCulled = false; m.renderOrder = order + j * .01; fade(m, 1); group.add(m); l.push(m);
+    }
+    return l;
+  }
+  function fade(m, k) { m.material.color.copy(m.userData.c || (m.userData.c = m.material.color.clone())); m.material.opacity = m.userData.op * k; }
   function body(v) {
     while (bodies.children.length) { var c = bodies.children.pop(); c.geometry.dispose(); c.material.dispose(); }
-    (v.ribs || []).forEach(function (r, k) {
-      if (!r.body) return; var p = band(r).filter(function (x, i) { return i % 2 === 0; }), hex = new THREE.Color(r.c), M = new THREE.Matrix4();
-      [[r.body, .74], [r.body + .45, .12]].forEach(function (w, j) {
-        var mat = new THREE.MeshBasicMaterial({ color: hex.clone().lerp(new THREE.Color(0xffffff), w[1]), depthTest: false, depthWrite: false, stencilWrite: true, stencilRef: k + 1, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp });
-        var g = new THREE.InstancedMesh(new THREE.SphereGeometry(w[0], 20, 14), mat, p.length); p.forEach(function (x, i) { g.setMatrixAt(i, M.makeTranslation(x[0][0], x[0][1], x[0][2])); }); g.frustumCulled = false; g.userData.rib = r.id; g.renderOrder = -20 + k * 2 + j; bodies.add(g);
-      });
-    });
+    (v.ribs || []).forEach(function (r, k) { if (r.body) cloud(bodies, band(r).filter(function (x, i) { return i % 2 === 0; }).map(function (x) { return x[0]; }), 1.4, r.body * 2.1, r.c, .28, k + 1, -20 + k).forEach(function (m) { m.userData.rib = r.id; }); });
   }
-  // ---- words on the model: the same height on the screen at any distance
   function words(v) {
     while (tags.children.length) { var c = tags.children.pop(); c.material.map.dispose(); c.material.dispose(); }
     (v.tags || []).forEach(function (t) {
@@ -521,7 +527,6 @@ function start(name) {
   var st = { on: '', want: '', s: 0, v: 0, t: 0 }, films = {}, TIME = { heat: 6500, ph: 7000, soap: 7000, salt: 6000 }, stuff = null;
   function ramp(x, a, b) { return Math.max(0, Math.min(1, (x - a) / (b - a))); }
   function soft(x) { return x * x * (3 - 2 * x); }
-  function flat(color, k) { return new THREE.MeshBasicMaterial({ color: color, transparent: true, depthTest: false, depthWrite: false, stencilWrite: true, stencilRef: k, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp }); }
   function many(geo, mat, n) { var g = new THREE.InstancedMesh(geo, mat, n); g.frustumCulled = false; stuff.add(g); return g; }
   function put(kind) {   // the charges, the detergent, the water and the salt
     if (stuff) { all.remove(stuff); stuff.traverse(function (c) { if (c.geometry && !c.isSprite) c.geometry.dispose(); if (c.material) { if (c.material.map) c.material.map.dispose(); c.material.dispose(); } }); stuff = null; }
@@ -537,7 +542,7 @@ function start(name) {
       stuff.userData.at = []; for (i = 0; i < n; i++) stuff.userData.at.push({ c: i % 4, i: 6 + Math.floor((Math.floor(i / 4) + rnd()) / 11 * 114), d: D3[(i * 29) % 80], w: rnd() * .16 });
     }
     if (kind === 'salt') {
-      stuff.userData.halo = [[7.5, 0xd3e6f0, -40], [8, 0x9fc4d6, -39]].map(function (h) { var l = [].concat.apply([], F).filter(function (p, i) { return i % 3 === 0; }), g = many(new THREE.SphereGeometry(h[0], 18, 12), flat(h[1], 30), l.length); g.renderOrder = h[2]; l.forEach(function (p, i) { g.setMatrixAt(i, M.makeTranslation(p[0], p[1], p[2])); }); return g; });
+      stuff.userData.halo = cloud(stuff, [].concat.apply([], F), 5, 12, 0x4f9fc4, .3, 30, -40);
       stuff.userData.ion = many(new THREE.SphereGeometry(1, 14, 10), new THREE.MeshPhongMaterial({ color: 0x9a9f9f, shininess: 30 }), 80); stuff.userData.at = D3.map(function (d) { return { d: d, r: 27 + rnd() * 17, w: rnd() * .2 }; });
     }
   }
@@ -567,10 +572,10 @@ function start(name) {
       for (i = 0; i < n; i++) { A = a[i]; B = b[i]; p[i] = [A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f, A[2] + (B[2] - A[2]) * f]; u[i] = ua[i] + (ub[i] - ua[i]) * f; if (shake) { p[i][0] += shake * Math.sin(w + i * .8 + c); p[i][1] += shake * Math.sin(w * 1.13 + i * .7 + 2 + c); p[i][2] += shake * Math.sin(w * .91 + i * .9 + 4); } }
       P.push(p); quick(ribs[r.id], r, p, u);
     });
-    var hide = st.on === 'salt' ? 1 - ramp(q, .3, .5) : 1 - ramp(q, .02, .2); bodies.visible = hide > 0; bodies.children.forEach(function (b) { b.material.transparent = true; b.material.opacity = hide; });
+    var hide = st.on === 'salt' ? 1 - ramp(q, .3, .5) : 1 - ramp(q, .02, .2); bodies.visible = hide > 0; bodies.children.forEach(function (b) { fade(b, hide); });
     if (U.marks) U.marks.forEach(function (m) { var p = add(P[m.c][m.i], m.out, 3.4), i = ramp(q, 0, .03); m.ring.position.set(p[0], p[1], p[2]); m.sign.position.copy(m.ring.position); m.sign.material.opacity = i * (1 - ramp(q, .1, .22)); m.ring.material.opacity = i * (1 - ramp(q, .22, .34)); });
     if (U.pill) { U.at.forEach(function (k, i) { var e = soft(ramp(q, k.w, k.w + .4)), d = 4.5 + 32 * (1 - e), p = add(P[k.c][k.i], k.d, d), z = ramp(q, 0, .06); M.compose(new THREE.Vector3(p[0], p[1], p[2]), Q.setFromUnitVectors(Y, new THREE.Vector3(k.d[0], k.d[1], k.d[2])), new THREE.Vector3(z, z, z)); U.pill[0].setMatrixAt(i, M); U.pill[1].setMatrixAt(i, M); }); U.pill.forEach(function (g) { g.instanceMatrix.needsUpdate = true; }); }
-    if (U.halo) U.halo.forEach(function (g) { g.material.opacity = ramp(q, 0, .04) * (1 - ramp(q, .12, .4)); });
+    if (U.halo) U.halo.forEach(function (g) { fade(g, ramp(q, 0, .04) * (1 - ramp(q, .12, .4))); });
     if (U.ion) { U.at.forEach(function (k, i) { var z = .75 * soft(ramp(q, .1 + k.w, .24 + k.w)), d = k.r - 7 * ramp(q, .35, 1); M.compose(new THREE.Vector3(k.d[0] * d * 1.25, k.d[1] * d, k.d[2] * d), Q.set(0, 0, 0, 1), new THREE.Vector3(z, z, z)); U.ion.setMatrixAt(i, M); }); U.ion.instanceMatrix.needsUpdate = true; }
     var z = film.near + (film.far - film.near) * (st.on === 'salt' ? ramp(q, 0, .05) : q); far = [z, z]; stale = true;
   }
