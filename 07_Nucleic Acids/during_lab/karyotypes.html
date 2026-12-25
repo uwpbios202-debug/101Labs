@@ -18,7 +18,7 @@
 <script src="/101Labs/01_Science_of_Biology/during_lab/sketch-pad.js?v=2"></script>
 <script src="/101Labs/shared/lab/bench.js?v=10"></script>
 <script src="../manual7.js?v=3"></script>
-<script src="../models7.js?v=3"></script>
+<script src="../models7.js?v=4"></script>
 <script>
 (function () {
 'use strict';
@@ -32,13 +32,21 @@ function odd(b, k) {
   return { n: n + x + y, l: l, sex: sex, y: y, x: x, c: c };
 }
 function board(b, k) { var o = odd(b, k); return o.n < 40 ? 'Put your cup on the board first (the step before).' : o.l.length > 1 ? 'More than one place on your board has an unusual number. Compare those chromosomes with the key again.' : !o.l.length ? 'Your board shows a typical set of 46. These cups are not typical: count each place again.' : ''; }
+// row 4: a sex chromosome must be the one that is unusual on this board. With a Y, one X and one Y are typical; without a Y, two X
+function which(v, o) {
+  var t = String(v).toLowerCase(), look = 'Look for the place on your board that does not have the usual number.';
+  if (!o.sex) return t.replace(/[^0-9]/g, '') === o.l[0] ? '' : look;
+  var said = (t.match(/\b[xy0o]+\b/g) || []).join(''), want = (o.x !== (o.y ? 1 : 2) ? 'x' : '') + (o.y > 1 ? 'y' : ''), got = (/x/.test(said) ? 'x' : '') + (/y/.test(said) ? 'y' : '');
+  if (got === want) return '';
+  return !got ? look : got === 'xy' ? 'Write only the letter that is one too many or missing.' : want === 'xy' ? 'Both kinds have an unusual number on your board. Compare them with the key again.' : 'Your board has the usual number of that one. Usual is two X, or one X and one Y. Which letter is one too many or missing?';
+}
 function rows(k) {
   function chk(f) { return function (v, b) { return board(b, k) || f(v, odd(b, k)); }; }
   var r = [
    [{ text: 'How many total chromosomes does this individual have?' }, { id: k + '1', check: chk(function (v, o) { return +v === o.n ? '' : 'Your board does not have that many. Count again.'; }), ph: 'number' }],
    [{ text: 'Is this an example of a trisomy or a monosomy condition?' }, { id: k + '2', opts: ['trisomy', 'monosomy'], check: chk(function (v, o) { return (+v === 0) === (o.n > 46) ? '' : 'Tri- means three, mono- means one. What does your board have?'; }) }],
    [{ text: 'Is this condition due to an abnormal number of autosomes or sex chromosomes?' }, { id: k + '3', opts: ['autosomes', 'sex chromosomes'], check: chk(function (v, o) { return (+v === 1) === o.sex ? '' : 'Autosomes are the numbered ones, 1 to 22. Look at the place that is unusual.'; }) }],
-   [{ text: 'What particular chromosome/s is abnormal in number?' }, { id: k + '4', ph: 'number or letter', check: chk(function (v, o) { var t = String(v).toLowerCase(); return (o.sex ? /[xy]/.test(t) : t.replace(/[^0-9]/g, '') === o.l[0]) ? '' : 'Look for the place on your board that does not have two.'; }) }],
+   [{ text: 'What particular chromosome/s is abnormal in number?' }, { id: k + '4', ph: 'number or letter', check: chk(which) }],
    [{ text: 'Which particular aneuploidy condition/syndrome does this person have?' }, { id: k + '5', opts: LISTS, check: chk(function (v, o) { var t = LISTS[+v] || '', ok = o.sex ? t.indexOf('XXXXXXXX'.slice(0, o.x) + 'YYYY'.slice(0, o.y) + (o.x + o.y === 1 ? '0' : '')) > -1 && !(o.x === 1 && o.y === 1) && t.replace(/[^XY]/g, '').length === o.x + o.y : new RegExp('trisomy ' + o.l[0] + '\\b').test(t) && o.c[o.l[0]] === 3; return ok ? '' : 'That one does not fit your board. Read the list on p. 7-9.'; }) }],
    [{ text: 'Is this individual a male or female?' }, { id: k + '6', opts: ['male', 'female'], check: chk(function (v, o) { return (+v === 0) === o.y > 0 ? '' : 'Look at the sex chromosomes. Is there a Y?'; }) }]];
   if (k === 'A') r.push([{ text: 'Are individuals with this condition always the same gender?' }, { id: 'A7', opts: ['yes', 'no'], draft: true, src: 'Campbell 12th ed., Ch. 15 (307-309)', check: chk(function (v, o) { return (+v === 0) === o.sex ? '' : 'Is the unusual chromosome a sex chromosome, or one that everybody has?'; }) }]);

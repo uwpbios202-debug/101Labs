@@ -49,12 +49,17 @@ function ladder(L, R, at, o) {
   }
   return svg(360, H, 'DNA ladder drawing: ' + L.map(function (x, k) { return (x || '?') + (R ? '-' + (R[k] || '?') : ''); }).join(', '), h, 340);
 }
-function helix(L, R) {
-  var n = L.length, H = 390, h = '', a = '', b = '', i, y, k = Math.PI * 2 / 10.5;
+function helix(L, R) {   // right-handed: a strand is in front where it runs from top right to bottom left; so the two take turns at the crossings
+  var n = L.length, H = 390, h = '', back = '', front = '', i, y, k = Math.PI * 2 / 10.5;
   function x(i, o) { return 170 + 78 * Math.sin(i * k + o); }
-  for (i = -0.8; i <= n - .2; i += .1) { y = 40 + i * 44; a += (a ? 'L' : 'M') + x(i, 0).toFixed(1) + ' ' + y.toFixed(1); b += (b ? 'L' : 'M') + x(i, 2.4).toFixed(1) + ' ' + y.toFixed(1); }
+  function rail(o, c) {
+    var parts = [], last, i, f;
+    for (i = -0.8; i <= n - .2; i += .1) { f = Math.cos(i * k + o) < 0; var at = x(i, o).toFixed(1) + ' ' + (40 + i * 44).toFixed(1); if (f !== last) { if (parts.length) parts[parts.length - 1].d += 'L' + at; parts.push({ f: f, d: 'M' + at }); last = f; } else parts[parts.length - 1].d += 'L' + at; }
+    parts.forEach(function (p) { var s = '<path d="' + p.d + '" fill="none" stroke="' + c + '" stroke-width="9" stroke-linecap="round"/>'; if (p.f) front += '<path d="' + p.d + '" fill="none" stroke="#fff" stroke-width="14"/>' + s; else back += s; });
+  }
+  rail(0, '#014a27'); rail(2.4, '#4B2E83');
   for (i = 0; i < n; i++) { y = 40 + i * 44; var p = x(i, 0), q = x(i, 2.4), mid = (p + q) / 2, sp = Math.abs(p - q); h += line(p, y, mid, y, '#111', 16) + line(p, y, mid, y, COL[L[i]], 13) + line(mid, y, q, y, '#111', 16) + line(mid, y, q, y, COL[R[i]], 13) + (sp > 62 ? t((p + mid) / 2, y + 6, L[i], { s: 16 }) + t((q + mid) / 2, y + 6, R[i], { s: 16 }) : ''); }
-  return svg(340, H, 'The ladder twisted into a double helix', '<path d="' + a + '" fill="none" stroke="#014a27" stroke-width="9"/>' + h + '<path d="' + b + '" fill="none" stroke="#4B2E83" stroke-width="9"/>', 320);
+  return svg(340, H, 'The ladder twisted into a double helix', back + h + front, 320);
 }
 
 var K = {};
