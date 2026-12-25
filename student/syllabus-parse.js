@@ -94,7 +94,7 @@ function dates(s) {
   // 22-26 March
   each(new RegExp(pre + '\\b(\\d{1,2})(?:st|nd|rd|th)?\\s*(?:-|to|through|until)\\s*(?:' + WL + ',?\\s*)?(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?' + MON + '(?!\\s*\\d{1,2}\\b)' + yr, 'i'), function (m) { m[1] = big(m[1]); if (+m[2] >= +m[3] || +m[3] > 31 || (/^may/i.test(m[4]) && !/^May/.test(m[4])) || /(?:quiz|exam|test|midterm|homework|hw|lab|week|set|unit|chapters?|chs?\.?|pages?|pp?\.|#)\s*$/i.test(s.slice(0, m.index))) return; take(m, { wd: m[1] ? wdOf(m[1]) : -1, m: monOf(m[4]), d: +m[2], y: +m[5] || 0, to: { m: monOf(m[4]), d: +m[3] } }); });
   // 17 February
-  each(new RegExp(pre + '\\b(\\d{1,2})(?:st|nd|rd|th)?(?:\\s+(?:of\\s+)?|-)' + MON + '(?!\\s*\\d{1,2}\\b)' + yr, 'i'), function (m) { m[1] = big(m[1]); if (/^may/i.test(m[3]) && (!/^May/.test(m[3]) || /^\s+[a-z]/.test(s.slice(m.index + m[0].length)))) return; if (/(?:quiz|exam|test|midterm|homework|hw|lab|week|set|unit|chapter|#)\s*$/i.test(s.slice(0, m.index)) && !m[1]) return; take(m, { wd: m[1] ? wdOf(m[1]) : -1, m: monOf(m[3]), d: +m[2], y: +m[4] || 0 }); });
+  each(new RegExp(pre + '\\b(\\d{1,2})(?:st|nd|rd|th)?(?:\\s+(?:of\\s+)?|-)' + MON + '(?!\\s*\\d{1,2}\\b)' + yr, 'i'), function (m) { m[1] = big(m[1]); if (/^may/i.test(m[3]) && (!/^May/.test(m[3]) || /^\s+[a-z]/.test(s.slice(m.index + m[0].length)))) return; if (/(?:quiz|exam|test|midterm|homework|hw|lab|week|set|unit|chapter|#)\s*$/i.test(s.slice(0, m.index)) && !/\bfinal\s+(?:exam|test)\s*$/i.test(s.slice(0, m.index)) && !m[1]) return; take(m, { wd: m[1] ? wdOf(m[1]) : -1, m: monOf(m[3]), d: +m[2], y: +m[4] || 0 }); });
   // 2/17 | Mon 2/17-2/21 | 2/17-21 | 2/17/27
   each(new RegExp('(?:\\b(' + WL + ')\\s*[,.]?\\s*)?(\\d{1,2})\\/(\\d{1,2})(?:\\/(20\\d\\d|\\d\\d))?(?![\\d/])(?:' + RANGE + '(?:' + WL + ',?\\s*)?(\\d{1,2})(?:\\/(\\d{1,2})(?:\\/(?:20)?\\d\\d)?)?(?![\\d/:]|\\s*(?:%|am\\b|pm\\b|pts?\\b|points?\\b|a\\.m|p\\.m)))?', 'i'), function (m) { m[1] = big(m[1]);
     var a = +m[2], b = +m[3]; if (NOTBEFORE.test(s.slice(Math.max(0, m.index - 14), m.index)) || (!m[1] && NOTAFTER.test(s.slice(m.index + m[0].length))) || !a || !b || (a > 12 && b > 12) || a > 31 || b > 31 || (a === 24 && b === 7)) return;
@@ -345,7 +345,7 @@ function parse(text, o) {
         if (!events(b2, block.d || null, { src: src, why: w, week: block.week, via: 'over' })) { var q = out.rows[out.rows.length - 1]; if (q && q.src.indexOf(shown(block.src)) === 0 && !q.time && time(s) && s.replace(/[^a-z]/gi, '').length < 12) q.time = time(s); else if (hot(s) || (block.d && !block.line && !block.far && s.length < 50 && dir === 'over' && (block.got || !hotNext(ui)))) left(src, block.d); else topic(src, block.d); } else block.got = true;
         return;
       }
-      if (real.length) wait.push(u); note(s, ks); return;
+      if (real.length) wait.push(u); note(s, ks); if (ui && U[ui - 1].tab && !u.gap && main(ks) && !/^(due|reading|no-class)$/.test(main(ks).kind) && s.length < 60) left(s, null, 'nodate'); return;
     }
     var only = dayOnly(u);
     if (only) {
@@ -502,13 +502,13 @@ function parse(text, o) {
   R.forEach(function (r) {
     if (r.kind !== 'no-class' && r.to) {   // a week: which day?
       r.from = r.date; if (r.why.indexOf('range') < 0) r.why.push('range'); r.date = ''; if (onlyDay > -1) for (var d = r.from; d <= r.to; d = plus(d, 1)) if (wday(d) === onlyDay) r.date = d; }
-    if (inClass.test(r.kind) && r.date && !r.why.length && cls.days.length) { if (cls.days.indexOf(wday(r.date)) < 0) bad++; else good++; }
+    if (inClass.test(r.kind) && !r.open && r.date && !r.why.length && cls.days.length) { if (cls.days.indexOf(wday(r.date)) < 0) bad++; else good++; }
   });
   if (!out.old && !o.yearOk && bad > 2 && bad > good * 2) out.old = { year: 0, season: '', how: 'classday' };
   R.forEach(function (r) {
     function no(w) { if (r.why.indexOf(w) < 0) r.why.push(w); } if (out.old) no('old'); if (out.askYear) no('year'); var k = r.date || r.from;
     if (k && (k < plus(sem.first, -7) || k > end)) no('out'); if (!r.date) return; var w = wday(r.date), said = r.wd > -1;
-    if (r.kind !== 'no-class' && isOff(r.date)) no('break'); if (!said && /^(quiz|lecture-exam|lab-exam|practical|final|presentation)$/.test(r.kind) && (w === 0 || w === 6) && r.time < '21') no('weekend'); if (inClass.test(r.kind) && cls.days.length && cls.days.indexOf(w) < 0) no('classday');
+    if (r.kind !== 'no-class' && isOff(r.date)) no('break'); if (!said && /^(quiz|lecture-exam|lab-exam|practical|final|presentation)$/.test(r.kind) && (w === 0 || w === 6) && r.time < '21' && !r.open) no('weekend'); if (inClass.test(r.kind) && !r.open && cls.days.length && cls.days.indexOf(w) < 0) no('classday');
   });
 
   // ---- the same thing twice, and two dates for one thing ----
