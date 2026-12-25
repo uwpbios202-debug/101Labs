@@ -1,0 +1,52 @@
+/* Lab 10 only: Punnett square, pedigree, bead person (genetics.js). After shared/lab/bench.css. */
+.gx { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px 20px; justify-content: start; }
+.gx p { margin: 0 0 6px; }
+.gx .q:focus { outline: none; }
+.gx .row { margin: 4px 0 6px; }
+.lb .gx-ch button.opt, .lb .gx button.opt, .lb .gx1 button.opt { flex: 0 1 auto; min-width: 64px; min-height: 48px; text-align: center; }
+.lb .gx-ch button.opt { font-size: 1.2rem; }
+.gx sup, .gx1 sup { font-size: 1rem; line-height: 1; vertical-align: super; }
+.gx-loc { font-weight: 700; }
+@container (min-width: 680px) { .gx { grid-template-columns: auto minmax(280px, 480px); align-items: start; } .gx.gx-tr { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); justify-content: stretch; } }
+/* the kit's Check button waits until the model is finished */
+.now:has(.gx:not(.fin)) [data-model], .now:has(.gx1:not(.fin)) [data-model] { display: none; }
+/* the square */
+.lb table.gx-sq { width: auto; border-collapse: collapse; }
+.gx-sq caption { max-width: 360px; font-weight: 400; }
+.lb .gx-sq td, .lb .gx-sq th { height: 58px; min-width: 74px; padding: 2px 6px; border: 2px solid #000; background: #fff; color: #000; text-align: center; font-size: 1.25rem; white-space: nowrap; }
+.lb .gx-sq th { border: 0; background: none; }
+.lb .gx-sq td.gx-0 { border: 0; background: none; min-width: 0; }
+.lb .gx-sq td.now { background: #FFD100; font-weight: 700; }
+.gx-sq small { display: block; font-size: 1rem; line-height: 1.1; }
+.gx-g { display: inline-block; min-width: 44px; padding: 4px 6px; border-radius: 20px; border: 2px solid var(--line); background: #fff; }
+.gx-g.on, .gx-g.slot { border-color: #000; background: #FFD100; }
+.lb .gx-sq.n4 td { min-width: 78px; padding: 2px 3px; font-size: 1.1rem; }
+.lb .gx-sq.n4 th { padding: 2px; font-size: 1.1rem; min-width: 0; }
+@media (max-width: 480px) {
+  .lb .gx-sq.n4 td { min-width: 0; width: 25%; height: 52px; white-space: normal; line-height: 1.15; font-size: 1.05rem; }
+  .lb .gx-sq.n4 { width: 100%; table-layout: fixed; } .lb .gx-sq.n4 td.gx-0, .lb .gx-sq.n4 th[scope=row] { width: 48px; }
+  .gx-sq.n4 .gx-g { min-width: 0; padding: 3px 4px; }
+}
+/* counting */
+.gx-n { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; }
+.gx-n label { min-width: 11em; font-weight: 700; }
+.lb .gx-n input { width: 4.6em; min-height: 44px; padding: 6px 8px; border: 2px solid #9fb6a3; border-radius: 8px; font: inherit; }
+.gx-dot { display: inline-block; width: 20px; height: 20px; margin-right: 4px; border: 2px solid #000; border-radius: 50%; vertical-align: -4px; }
+.gx-dot.sq { border-radius: 3px; }
+/* pedigrees */
+.gx-fit { min-width: 0; }
+@media (max-width: 480px) { .gx-fit { margin: 0 -10px; } }   /* a little more room for the drawing on a phone */
+.gx-ped { display: block; }
+@container (min-width: 900px) { .gx-pd .gx-ped { zoom: 1.25; } }
+.lb button.gx-i { display: inline-flex; align-items: center; gap: 8px; }
+.gx-i[aria-pressed="true"] svg { background: #fff; border-radius: 6px; }
+.gx-print table.gx-sq td { height: 40px; }
+.sh-q .gx-ped { width: auto; }
+@media print { .gx-sq td { background: #fff !important; } }
+/* corn */
+.lb table.fill input.cellin { max-width: 7em; }
+.corn5 { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0 0 6px; padding: 0; list-style: none; }
+.lb button[data-right] { min-width: 44px; }
+.gx button small, .gx-g small { display: block; font-size: 1rem; line-height: 1.1; font-weight: 400; }
+@media (max-width: 480px) { .lb table.fill:has([data-v=c1p], [data-v=rt]) { width: 100%; table-layout: fixed; } .lb table.fill:has([data-v=c1p], [data-v=rt]) th:first-child { width: 3.4em; } .lb table.fill:has([data-v=c1p], [data-v=rt]) :is(th, td) { padding: 4px 3px; } .lb table.fill:has([data-v=c1p], [data-v=rt]) input.cellin { width: 100%; min-width: 0; padding: 6px 4px; } .lb table.fill:has([data-v=rt]) th:first-child { width: 5.2em; } .lb table.fill :is(th, td) { padding-left: 4px; padding-right: 4px; } }
+@media (max-width: 480px) { .gx-sq td small { max-width: 4.6em; margin: 0 auto; white-space: normal; } }

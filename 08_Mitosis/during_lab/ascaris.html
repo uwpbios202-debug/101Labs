@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ascaris</title>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab8.ascaris.v1"></script>
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
+<link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=10">
+</head>
+<body class="lb lb-in">
+<main></main>
+<script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
+<script src="/101Labs/shared/lab/approved.js?v=10"></script>
+<script src="/101Labs/01_Science_of_Biology/during_lab/sketch-pad.js?v=2"></script>
+<script src="/101Labs/shared/lab/bench.js?v=10"></script>
+<script src="../manual8.js?v=3"></script>
+<script>
+(function () {
+'use strict';
+var quote = Mastery.quote, M = M8, C12 = 'Campbell 12th ed., Ch. 12', CH = 'replicated chromosomes (sister chromatids)', CE = 'centriole (in the centrosomes)';
+function card(t, qs) { return '<section class="card"><h2>' + t + '</h2>' + qs.map(quote).join('') + '</section>'; }
+LabBench.init({ lab: 8, key: 'lab8.ascaris.v1', next: 'squash.html', title: '<i>Ascaris</i>', pages: '8-7',
+ where: 'Few chromosomes, clear centrioles: here you see the poles of the process.',
+ todo: { do: ['Look at the demonstration microscopes in order, starting with interphase.', 'Make five sketches with labels. Draw the shell each time.', 'Get your instructor’s initials.'], bring: 'your manual and a pencil', go: 'the side counter, with the demonstration microscopes' },
+ look: { label: 'What did you see here that you could not see in the onion?', ph: 'Here I saw…' },
+ steps: [
+ { name: 'Know what to look for', side: card('Eggs in a shell', [M.uterus, M.inorder]), doneMsg: 'Now go to the demonstration microscopes.', seq: [
+  { id: 'g1', type: 'text', lead: 'Guess before you look', label: 'This worm has only a few chromosomes in each cell. Will that make the stages easier or harder to tell apart? Why?', ph: 'I think…' },
+  { id: 'l1', type: 'label', lead: 'Name the structures', q: 'Tap a number, then its name.', pic: { svg: D8.svg(D8.cell('worm', 'metaphase')), alt: 'A cell of the roundworm in its shell', credit: 'Drawing', max: 440 }, spots: [{ id: 'sh', name: 'shell', x: 12, y: 40 }, { id: 'pm', name: 'plasma membrane', x: 23, y: 53 }, { id: 'ce', name: 'centriole (in the centrosome)', x: 50, y: 25 }, { id: 'ch', name: 'replicated chromosomes', x: 64, y: 50 }], extra: ['cell wall'], hints: ['The bluish ring is around the cell, not part of it.'], x: 'The shell is around the cell. The dividing cell is the purple one inside.', draft: true, src: C12 },
+  { id: 'q1', type: 'pick', lead: 'Why this worm?', q: 'What are these cells excellent for?', opts: ['seeing the centrioles', 'seeing a cell plate', 'counting many chromosomes'], a: 0, quote: M.few, hint: 'The whitefish slide did not show them clearly.' },
+  { id: 'a1', type: 'act', lead: 'Go to the demonstration microscopes', quotes: [M.demos, M.inorder], more: '<p>The slides are in focus. Turn only the fine focus, a little.</p>', btn: 'I am at the first microscope' }] }
+ ].concat(D8.sketches({ kind: 'worm', labels: ['uncondensed chromatin', 'nuclear membrane', 'plasma membrane', 'metaphase plate', CH, CE, 'single chromosomes', 'cleavage furrow'], lens: 'demonstration microscope',
+  quote: [M.drawshell, M.vanish, M.shell, M.dead, M.combined],
+  tip: { interphase: 'Draw the shell and the cell inside.', prophase: 'Draw the shell again. Look for two dark dots: the centrosomes.', metaphase: 'Find the two poles first. The chromosomes are between them.', anaphase: 'Draw both groups of chromosomes and both poles.', telophase: 'Two cells in one shell.' },
+  right: { interphase: ['uncondensed chromatin', 'nuclear membrane', 'plasma membrane'], prophase: ['plasma membrane', CH, CE], metaphase: ['plasma membrane', 'metaphase plate', CH, CE], anaphase: ['plasma membrane', CE, 'single chromosomes'], telophase: ['plasma membrane', 'cleavage furrow', 'nuclear membrane'] },
+  maybe: { interphase: [CE], prophase: ['nuclear membrane'], anaphase: ['cleavage furrow'], telophase: [CE, 'uncondensed chromatin', 'single chromosomes'] },
+  hint: { interphase: 'Is the DNA loose or coiled up?', prophase: 'What is at the center of the star at each side?', metaphase: 'Four labels: the edge of the cell, the plane, the chromosomes, the poles.', anaphase: 'What is a separated sister called?', telophase: 'How does an animal cell divide its cytoplasm?' },
+  look: { interphase: '<p>A round nucleus inside the purple cell. The shell is around it.</p>', prophase: '<p>The centrosomes move to opposite sides.</p>', metaphase: '<p>Few chromosomes in one line, with a centrosome at each pole.</p>', anaphase: '<p>Two groups of chromosomes. Each group is on the way to a centrosome.</p>', telophase: '<p>Two cells inside one shell.</p>' } }),
+ [{ name: 'Compare and initials', side: card('Three organisms, one process', [M.precise]), doneMsg: 'The three prepared slides are done.', seq: [
+  { id: 'c1', type: 'cmp', of: 'g1', lead: 'Look back at your guess', about: 'Few chromosomes: easier or harder?' },
+  { id: 't1', type: 'table', lead: 'Compare what you saw', q: 'Fill in the table for the three slides.', cols: ['', 'Onion', 'Whitefish', '<i>Ascaris</i>'], rows: [
+    ['How the cytoplasm divides', { id: 't1a', opts: ['cell plate', 'cleavage furrow'], a: 0, hint: 'The onion cell has a stiff wall.' }, { id: 't1b', opts: ['cell plate', 'cleavage furrow'], a: 1, hint: 'An animal cell has no wall.' }, { id: 't1c', opts: ['cell plate', 'cleavage furrow'], a: 1, hint: 'A worm is an animal.' }],
+    ['Centrioles seen clearly?', { id: 't1d', opts: ['yes', 'no'], a: 1, hint: 'Centrioles are in animal cells.' }, { id: 't1e', opts: ['yes', 'no'], a: 1, hint: 'See p. 8-6.' }, { id: 't1f', opts: ['yes', 'no'], a: 0, hint: 'See p. 8-7.' }]], draft: true, src: C12 },
+  { id: 'i1', type: 'act', lead: 'Show your instructor', quotes: [M.ainit], btn: 'My sketches have initials' }] },
+ { name: 'Look back', back: true }]) });
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>

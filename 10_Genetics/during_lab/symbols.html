@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Symbols</title>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab10.symbols.v1"></script>
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
+<link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=10">
+<link rel="stylesheet" href="../genetics.css?v=1">
+</head>
+<body class="lb lb-in">
+<main></main>
+<script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
+<script src="/101Labs/shared/lab/approved.js?v=10"></script>
+<script src="/101Labs/shared/lab/bench.js?v=10"></script>
+<script src="../manual10.js?v=1"></script>
+<script src="../genetics.js?v=10"></script>
+<script>
+(function () {
+'use strict';
+var M = M10, I = Mastery.I, S14 = Gen.SRC14, S15 = Gen.SRC15;
+var FIG = function (n, w, h, alt, fig, max) { return { src: '../images/' + n, w: w, h: h, alt: alt, max: max || 560, credit: 'Campbell Biology, Figure ' + fig }; };
+function card(t, qs) { return '<section class="card"><h2>' + t + '</h2>' + qs.map(function (q) { return typeof q === 'string' ? q : Mastery.quote(q); }).join('') + '</section>'; }
+var KEY = card('Key for these peas', ['<p><b>T</b> = tall &nbsp; <b>t</b> = short</p><p><b>R</b> = red flowers &nbsp; <b>r</b> = white flowers</p>', M.tall]);
+function g(id, letter, lead, label, want, hint, yes, hints) { return { id: id, type: 'text', line: true, lead: letter + ') ' + lead, label: label, ph: 'Letters only', answer: want, read: Gen.read(want, hint, yes), hints: hints, draft: true, src: S14 }; }
+LabBench.init({ lab: 10, key: 'lab10.symbols.v1', next: 'monohybrid.html', title: 'Write the Symbols', pages: '10-1, 10-2', where: 'the first stop. Before you cross anything, write down which alleles the parents have.',
+ todo: { do: ['Read the key.', 'Write 4 genotypes and 2 gametes.', 'Watch upper case and lower case.'], bring: 'pencil and lab manual, page 10-2' },
+ look: { label: 'How can you see at once that something is a gamete and not a plant?', ph: 'A gamete has…' }, steps: [
+ { name: 'Four plants', side: KEY + card('Rules', [M.homo, M.space]), doneMsg: 'Copy them to page 10-2.', seq: [
+  g('a', 'a', 'A homozygous tall plant', 'Its genotype for height', 'TT', 'A plant has two alleles for each locus. Homozygous: both the same.', 'TT: two of the same allele.', [M.homo]),
+  g('b', 'b', 'A plant heterozygous for flower color', 'Its genotype for flower color', 'Rr', 'Heterozygous: two different alleles. Which letter stands for flower color?', 'Rr: two different alleles.', [M.homo]),
+  g('c', 'c', 'A short plant with white flowers', 'Its genotype at both loci', 'tt rr', 'Short and white are both recessive. How many recessive alleles does it need at each locus?', 'tt rr. A recessive trait shows only with two recessive alleles.', [M.recShow]),
+  g('d', 'd', 'A plant heterozygous at both loci', 'Its genotype at both loci', 'Tt Rr', 'Two different alleles for height, then two different alleles for flower color.', 'Tt Rr.', [M.space])] },
+ { name: 'Two gametes', side: KEY + card('Rules', [M.gamete]), doneMsg: 'Copy them to page 10-2.', seq: [
+  g('e', 'e', 'A gamete with the tall allele', 'One allele for this trait', 'T', 'A gamete has a single allele for each locus. So how many letters?', 'T: one letter, one allele.', [M.gamete]),
+  g('f', 'f', 'A gamete with the short and red alleles', 'One allele for each trait', 't R', 'Two loci, and one letter for each. Short is t.', 't R: two loci, one allele each.', [M.gamete])] },
+ { name: 'Dominant or normal?', side: KEY, seq: [
+  { id: 'n1', type: 'pick', lead: 'What the letter tells you', q: 'An allele is written with an upper-case letter. What do you know for sure?', opts: ['It is dominant.', 'It is normal.', 'It is the most frequent one.'], a: 0, quote: M.normal, hint: 'The symbols tell us only one thing.' }] },
+ { name: 'Look back', back: true }
+] });
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chromatin</title>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab7.chromatin.v1"></script>
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
+<link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=10">
+<link rel="stylesheet" href="../lab7.css?v=2">
+</head>
+<body class="lb lb-in">
+<main></main>
+<script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
+<script src="/101Labs/shared/lab/approved.js?v=10"></script>
+<script src="/101Labs/shared/lab/bench.js?v=10"></script>
+<script src="../manual7.js?v=3"></script>
+<script src="../models7.js?v=4"></script>
+<script>
+(function () {
+'use strict';
+var M = M7, I = Mastery.I, quote = Mastery.quote, card = M7.card;
+var SRC = 'Campbell Biology, Figure 16.22 (16.23 in the 12th ed.)';
+LabBench.init({ lab: 7, key: 'lab7.chromatin.v1', next: 'spinach.html', title: 'Chromatin Packing in a Eukaryotic Chromosome', pages: '7-5',
+ where: 'the DNA with all its genes must fit into the nucleus.',
+ todo: { do: ['Pack a DNA double helix, step by step.', 'Answer questions 1 to 6.'], bring: 'your textbook, pp. 330-331, Figure 16.23' },
+ look: { label: 'One thing I will check in Figure 16.23', ph: '' }, steps: [
+ { name: 'Guess', side: card('DNA and protein', [M.histones, M.chromatin, M.units]), doneMsg: 'Saved. You will calculate it two pages from here, on DNA Length.', seq: [
+  { id: 'g1', type: 'ask', why: false, lead: 'Your guess', q: 'How long is the DNA of ONE of your cells, stretched out?', opts: ['about as long as the cell', 'about 2 millimeters', 'about 2 meters'] }] },
+ { name: 'Pack it', seq: [
+  M.model('pack', 'm1', 'From double helix to chromosome', { q: 'What comes next? Guess, then see.', x: 'Coil, coil, loop, condense.' }) ] },
+ { name: 'Questions 1 to 3', side: card('Read this again', [M.half]), seq: [
+  { id: 'q1', type: 'num', lead: 'Question 1', label: 'Starting with the naked DNA molecule, what does the TEM show is the width of the double helix?', unit: 'nm', a: 2, hint: 'Look at the top left of Figure 16.23. It is thinner than the 10-nm fiber.', x: 'The double helix is 2 nm wide.', draft: true, src: SRC },
+  { id: 'q2', type: 'text', lead: 'Question 2', label: 'What is the function of histones in chromatin?', ph: 'Histones…', hints: ['What does the DNA wind around?'], draft: true, src: SRC, key: '<p>Histones are the proteins that DNA winds around. They do the first level of packing.</p><p>Their positive charges hold the negative DNA tightly.</p>' },
+  { id: 'q3', type: 'num', lead: 'Question 3', label: 'How many types of histones are most common in chromatin?', unit: 'types', a: 4, hint: 'Read “Histones” in Figure 16.23.', x: 'H2A, H2B, H3 and H4.', draft: true, src: SRC }] },
+ { name: 'Questions 4 to 6', side: card('Read this again', [M.beads, M.thirty, M.further]), doneMsg: 'Saved on <a href="../postlab/sheet.html">My Sheet</a> (lab manual p. 7-5).', seq: [
+  { id: 'q4', type: 'text', lead: 'Question 4', label: 'The most common histones in eukaryotic cells are very similar. What might be the significance of these similarities?', ph: 'It might mean…', hints: ['Something that works well for all eukaryotes changes little in evolution.'], draft: true, src: SRC, key: '<p>Histone genes changed very little during evolution. This suggests that histones have an important job in every eukaryotic cell: organizing the DNA.</p>' },
+  { id: 'q5', type: 'text', lead: 'Question 5', pic: M.pic.tem, label: 'The 10-nm fiber of unfolded chromatin resembles “beads on a string”. Explain what makes it look this way.', ph: 'The beads are… The string is…', hints: ['Look at step 2 of your packing.'], draft: true, src: SRC, key: '<p>Each bead is a nucleosome: DNA wound almost twice around eight histones.</p><p>The string between the beads is linker DNA.</p>' },
+  { id: 'q6', type: 'num', lead: 'Question 6', label: 'What is the width of one chromatid of this metaphase chromosome?', unit: 'nm', a: 700, eg: 500, hint: 'Look at the last picture of Figure 16.23. Take ONE chromatid, not the whole chromosome.', x: 'One chromatid is 700 nm wide. The whole chromosome is 1,400 nm.', draft: true, src: SRC }] },
+ { name: 'In the textbook', seq: [
+  { id: 'l1', sheet: false, type: 'label', wide: true, lead: 'The first levels', pic: M.pic.packA, after: M.pic.packAL, spots: [{ id: 'd', name: 'DNA double helix', x: 12, y: 78 }, { id: 'h', name: 'histone', x: 36.5, y: 91 }, { id: 'n', name: 'nucleosome', x: 68, y: 83 }], extra: ['chromatid'], hints: ['A nucleosome is DNA wound around histones.'], x: '2 nm, then 10 nm.', draft: true, src: 'Campbell Biology, Figure 16.22' },
+  { id: 'l2', sheet: false, type: 'label', wide: true, lead: 'The next levels', pic: M.pic.packB, after: M.pic.packBL, spots: [{ id: 't', name: '30-nm fiber', x: 14, y: 40 }, { id: 'l', name: 'looped domains', x: 58, y: 73 }, { id: 'c', name: 'one chromatid', x: 93, y: 48 }], extra: ['nucleotide'], hints: [M.thirty], x: '30 nm, 300 nm, and 700 nm for one chromatid.', draft: true, src: 'Campbell Biology, Figure 16.22' }] },
+ { name: 'How many chromosomes?', side: card('A number for each species', [M.number]), seq: [
+  { id: 's1', type: 'match', lead: 'Chromosomes per body cell', q: 'Guess first. The manual checks you.', pairs: [['one desert plant', '4'], ['fruit fly', '8'], ['cabbage', '20'], ['bread wheat', '42'], ['human', '46'], ['one species of fern', 'about 1,250']], hints: [M.species], x: 'More chromosomes does not mean a more complex organism.' }] },
+ { name: 'From memory', seq: [
+  { id: 'r1', sheet: false, type: 'order', sure: true, lead: 'Thin to thick', list: ['DNA double helix', '10-nm fiber (beads on a string)', '30-nm fiber', '300-nm fiber (loops)', 'mitotic chromosome'], hints: ['The numbers help you.', M.thirty], x: 'Each level is thicker than the one before.' },
+  { id: 'r2', sheet: false, type: 'pick', sure: true, lead: 'Chromatin', q: 'Chromatin is made of…', opts: ['DNA and protein', 'DNA only', 'RNA and sugar'], a: 0, quote: M.chromatin, hint: 'Histones belong to it.' },
+  { id: 'r3', sheet: false, type: 'pick', sure: true, lead: 'When can you see chromosomes?', q: 'Separate chromosomes become visible when the cell…', opts: ['prepares to divide', 'is not dividing', 'is dead'], a: 0, quote: M.condense, hint: 'The fibers coil up then.' }] },
+ { name: 'Look back', back: true }
+] });
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>

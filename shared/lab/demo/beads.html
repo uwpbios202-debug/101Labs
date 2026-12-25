@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Demo Beads</title>
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
+<link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=10">
+</head>
+<body class="lb lb-in">
+<main></main>
+<script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
+<script src="/101Labs/shared/lab/approved.js?v=10"></script>
+<script src="/101Labs/shared/lab/bench.js?v=10"></script>
+<script src="/101Labs/shared/lab/beads.js?v=10"></script>
+<script>
+function it(stages, model, group, opts) { return stages.map(function (t) { return { id: group + '_' + t, type: 'beads', group: group, model: model, stage: t, opts: opts, lead: t, q: 'Set up the cell in ' + t + '.' }; }); }
+LabBench.init({ lab: 8, key: 'demo.beads.v1', next: 'beads.html', title: 'Demo beads', pages: '8-2', steps: [
+ { name: 'Mitosis', seq: it(['G1', 'S', 'G2', 'prophase', 'metaphase', 'anaphase', 'telophase'], 'mitosis', 'mi') },
+ { name: 'Meiosis', seq: it(['S', 'G2', 'prophase1', 'metaphase1', 'anaphase1', 'telophase1', 'prophase2', 'metaphase2', 'anaphase2', 'telophase2'], 'meiosis', 'me', { letters: true }) },
+ { name: 'Error in I', seq: it(['metaphase1', 'anaphase1', 'telophase1', 'metaphase2', 'anaphase2', 'telophase2'], 'meiosis', 'e1', { error: 'I' }) },
+ { name: 'Error in II', seq: it(['metaphase2', 'anaphase2', 'telophase2'], 'meiosis', 'e2', { error: 'II', start: 'metaphase2' }) },
+ { name: 'Drawings', custom: function () { return '<section class="card"><h2>Drawings</h2><div class="defs">' + LabBeads.stages.meiosis.map(function (t) { return '<div class="def"><b>' + t + '</b>' + LabBeads.picture(t, { model: 'meiosis', counts: true }) + '</div>'; }).join('') + ['I', 'II'].map(function (e) { return '<div class="def"><b>error in ' + e + '</b>' + LabBeads.picture('telophase2', { error: e, counts: true }) + '</div>'; }).join('') + '<div class="def">' + LabBeads.strands(null, { letters: true }) + '</div></div></section>'; } },
+ { name: 'Look back', back: true }] });
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>

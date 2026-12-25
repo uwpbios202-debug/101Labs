@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Demo Bench</title>
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
+<link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=10">
+</head>
+<body class="lb lb-in">
+<main></main>
+<script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
+<script src="/101Labs/shared/lab/approved.js?v=10"></script>
+<script src="/101Labs/01_Science_of_Biology/during_lab/sketch-pad.js?v=2"></script>
+<script src="/101Labs/shared/lab/bench.js?v=10"></script>
+<script>
+var Q = Mastery.Q, PIC = { svg: '<svg viewBox="0 0 300 200"><rect width="300" height="200" fill="#eef7ee" stroke="#016836"/><circle cx="150" cy="100" r="60" fill="#cfe8cf" stroke="#016836"/><circle cx="150" cy="100" r="18" fill="#4B2E83"/></svg>', alt: 'A cell with a nucleus', credit: 'Drawing' };
+var SP = [{ id: 'nu', name: 'nucleus', x: 50, y: 50 }, { id: 'cy', name: 'cytoplasm', x: 38, y: 32 }, { id: 'me', name: 'membrane', x: 70, y: 50 }];
+LabBench.init({ lab: 6, key: 'demo.bench.v1', next: 'bench.html', title: 'Demo of every item', pages: '6-1', where: 'Demo only. Here you see one of each kind.', measure: true,
+ todo: { do: ['Try each kind of item.'], bring: 'nothing' }, look: { label: 'One thing to look at again', ph: '' },
+ steps: [
+ { name: 'Old kinds', side: '<section class="card"><h2>Side card</h2><p>Stays beside the questions.</p></section>', seq: [
+  { id: 'a1', type: 'act', lead: 'Get a slide of <i>Hydra</i>', quotes: [Q('A quote.', '6-1')] },
+  { id: 'g1', type: 'ask', why: false, lead: 'Your guess', q: 'More or less?', opts: ['more', 'less'] },
+  { id: 'k1', type: 'pick', lead: 'Checked', q: 'Which one is right?', opts: ['the right one', 'a wrong one', 'one more'], a: 0, quote: Q('The right one.', '6-1'), hint: 'It says right.', sure: true },
+  { id: 'k2', type: 'ask', lead: 'With a reason', q: 'Which one?', opts: ['right', 'wrong'], a: 0, x: 'Because.', hints: ['First hint', 'Second hint'], draft: true, src: 'Campbell 12th ed., Ch. 10' },
+  { id: 't1', type: 'text', lead: 'Write', label: 'Say it in your words', key: '<p>The key.</p>', draft: true, src: 'Campbell 12th ed., Ch. 10' },
+  { id: 'n1', type: 'num', lead: 'Count', label: 'How many?', unit: 'cells', a: 4, hint: 'Count again.', x: 'Four.' },
+  { id: 'c1', type: 'cmp', of: 'g1', opts: ['more', 'less'], lead: 'Compare' }] },
+ { name: 'New kinds', seq: [
+  { id: 'tb', type: 'table', lead: 'Corn', caption: 'Table 1', cols: ['', 'Purple', 'Yellow', 'Total'], need: 2, rows: [['Ear 1', { id: 'e1p', a: 3, hint: 'Count the purple ones.' }, 'e1y', { calc: function (b) { var n = b.num('e1p') + b.num('e1y'); return isNaN(n) ? '' : n; } }], ['Ear 2', { id: 'e2p', opts: ['+', '−'], a: 0 }, { id: 'e2y', a: ['yellow', 'gold'] }, { text: 'printed' }]] },
+  { id: 'm1', type: 'match', lead: 'Pair them', q: 'What belongs together?', pairs: [['chlorophyll', 'green'], ['carotene', 'orange'], ['xanthophyll', 'yellow']], extra: ['blue'], hints: ['Think of a carrot.'], x: 'Good.' },
+  { id: 'o1', type: 'order', lead: 'Order', q: 'Put them in order.', list: ['prophase', 'metaphase', 'anaphase', 'telophase'], x: 'PMAT', hints: ['M is the middle.'], sure: true },
+  { id: 's1', type: 'spot', lead: 'Find it', q: 'Where is the nucleus?', pic: PIC, spots: SP, a: 'nu', x: 'The nucleus.', hint: 'It is dark.' },
+  { id: 's2', type: 'spot', lead: 'Find it on a photo', q: 'Tap the nucleus.', pic: PIC, spots: SP, a: 'nu', dots: false, x: 'The nucleus.', hint: 'It is dark.' },
+  { id: 'l1', type: 'label', lead: 'Name them', q: 'Pick the name of each number.', pic: PIC, spots: SP, extra: ['chloroplast'], hint: 'Look at the size.', x: 'All named.' },
+  { id: 'x1', type: 'explore', lead: 'Look inside', q: 'Tap each structure.', pic: PIC, spots: [{ id: 'a', name: 'Nucleus', x: 50, y: 50, html: '<p>Holds DNA.</p>', ask: { id: 'x1a', q: 'What is in it?', opts: ['DNA', 'air'], a: 0, hint: 'Genes.' } }, { id: 'b', name: 'Membrane', x: 70, y: 50, html: '<p>The border.</p>' }] },
+  { id: 'gr', type: 'grid', lead: 'Three words', boxes: [['gr1', 'Pigment', Q('A pigment.', '6-1')], ['gr2', 'Light', '']], look: 'Textbook' },
+  { id: 'd1', type: 'draw', lead: 'Draw it', lens: '10X', quote: Q('Make a sketch.', '6-1'), list: [['d1a', 'nucleus'], ['d1b', 'wall']] },
+  { id: 'mo', type: 'model', lead: 'Own model', q: 'Tap until it says 3.', make: function (box, saved, b) { var n = saved || 0, t = document.createElement('button'); t.type = 'button'; t.id = 'own'; function s() { t.textContent = 'Taps: ' + n; } t.onclick = function () { n++; s(); }; s(); box.appendChild(t); return { data: function () { return n; }, check: function () { return n === 3 ? { ok: true } : { ok: false, say: 'You have ' + n + '.' }; } }; }, x: 'Three.' }] },
+ { name: 'Sure first', side: '<section class="card"><h2>Side card</h2><p>Beside a question.</p></section>', items: [Mastery.I('i1', 'What does <i>Hydra</i> do?', ['bud', 'fly', 'sing'], 0, Q('It buds.', '9-1'), 'Not a bird.')] },
+ { name: 'Look back', back: true }] });
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>

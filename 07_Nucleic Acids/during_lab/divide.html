@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mitosis or Meiosis</title>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab7.divide.v1"></script>
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
+<link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=10">
+<link rel="stylesheet" href="../lab7.css?v=2">
+</head>
+<body class="lb lb-in">
+<main></main>
+<script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
+<script src="/101Labs/shared/lab/approved.js?v=10"></script>
+<script src="/101Labs/shared/lab/bench.js?v=10"></script>
+<script src="../manual7.js?v=3"></script>
+<script src="../models7.js?v=4"></script>
+<script>
+(function () {
+'use strict';
+var M = M7, I = Mastery.I, quote = Mastery.quote, card = M7.card;
+var AP = 'Campbell 12th ed., Ch. 11 (229-231)';
+LabBench.init({ lab: 7, key: 'lab7.divide.v1', next: '../postlab/rebuild.html', title: 'Cells That Die, Cells That Divide', pages: '7-12 to 7-14',
+ where: 'proteins act as signals. They tell a cell to divide or to die.',
+ todo: { do: ['Follow a cell that is told to die.', 'Compare mitosis and meiosis.', 'Answer the questions on 7-13 and 7-14.'], bring: 'your textbook, pp. 229-231, 257 and 382' },
+ look: { label: 'What will I need for Lab 8?', ph: 'Mitosis…' }, steps: [
+ { name: 'Guess', side: card('Cells obey signals', [M.community, M.signals]), seq: [
+  { id: 'g1', type: 'ask', why: false, lead: 'Your guess', q: 'Before birth, your fingers had skin between them. What happened to those cells?', opts: ['they moved into the fingers', 'they were told to die', 'they are still there, but small'] }] },
+ { name: 'Apoptosis: 1 to 3', side: card('Cells decide', [M.decide, M.worm131]), seq: [
+  { id: 'q1', type: 'text', lead: 'Question 1', label: 'Define apoptosis.', ph: 'Apoptosis is…', hints: ['Page 7-12 has another name for it, in three words.'], key: quote(M.dying) + quote(M.told) },
+  { id: 'q2', type: 'text', line: true, lead: 'Question 2', label: 'What is the Greek meaning of “apoptosis”?', ph: '', hints: ['Think of leaves in fall. Textbook p. 229.'], draft: true, src: AP, key: '<p>“Falling off”, like leaves from a tree.</p>' },
+  { id: 'q3', type: 'text', lead: 'Question 3', label: 'Describe what happens during this process.', ph: 'First…', hints: [M.cutup, M.engulf], draft: true, src: AP, key: '<p>The cell gets a signal. Enzymes cut up its DNA and proteins. The cell shrinks and forms bulges (blebs).</p><p>It breaks into small packages. Other cells engulf and digest them, so nothing leaks out.</p>' },
+  { id: 'o1', type: 'order', lead: 'Now put it in order', list: ['The cell gets a signal to die', 'Proteases and nucleases are activated', 'Proteins and DNA of the cell are cut up', 'The cell breaks into small pieces', 'Other cells engulf the pieces'], hints: [M.cutup, M.engulf], x: 'It is neat: no inflammation.', draft: true, src: AP }] },
+ { name: 'Apoptosis: 4 and 5', side: card('Where the signal comes from', [M.decide]), seq: [
+  { id: 'q4', type: 'ask', lead: 'Question 4', q: 'Does the signal that triggers apoptosis come from only outside the cell?', opts: ['No, also from inside', 'Yes, only from outside'], a: 0, keep: true, hints: [M.damage], x: 'Damaged DNA, for example, sets off a signal inside the cell.' },
+  { id: 'q4b', type: 'text', lead: 'Explain and include details', label: 'Which signals come from outside? Which come from inside?', ph: 'From outside… From inside…', hints: [M.decide, M.damage], draft: true, src: AP, key: '<p><b>From outside:</b> a “death” signal from another cell binds to a receptor. Or the “life” signals stop.</p><p><b>From inside:</b> DNA damage that cannot be repaired, or many misfolded proteins.</p>' + quote(M.damage) },
+  { id: 'q5a', type: 'text', lead: 'Question 5: morphogenesis', label: 'Define morphogenesis (p. 382).', ph: 'Morpho- = form, -genesis = …', hints: ['Morpho- means form. -genesis means beginning.'], draft: true, src: 'Campbell 12th ed., Ch. 18 (p. 382)', key: '<p>Morphogenesis is the development of the form of an organism and its structures.</p>' },
+  { id: 'q5b', type: 'text', lead: 'Question 5: the mouse paw', label: 'Describe the effect of apoptosis during paw development in a mouse (p. 231, Fig. 11.21).', ph: 'Between the digits…', hints: ['Compare a mouse paw with the webbed foot of a duck.'], draft: true, src: AP, key: '<p>At first there is tissue between the digits. The cells there die by apoptosis. The digits become separate.</p>' }] },
+ { name: 'Where it happens', side: card('Examples', [M.worm131, M.webbing, M.duck, M.tadpole, M.brain]), seq: [
+  { id: 'x1', type: 'match', lead: 'Who loses what?', pairs: [['a human fetus', 'the webbing between fingers and toes'], ['a tadpole', 'the cells of its tail'], ['the developing brain', 'extra nerve cells'], ['the worm <i>C. elegans</i>', 'exactly 131 cells']], hints: ['Read the examples.'], x: 'Cell death is a normal part of development.' },
+  { id: 'c1', type: 'cmp', of: 'g1', lead: 'Did your guess match?', about: 'What happened to the cells between the fingers', opts: true },
+  { id: 'x2', type: 'pick', lead: 'When cells do not die', q: 'Cells that should die go on living. What can this cause?', opts: ['some cancers', 'webbed feet in a duck', 'a haploid cell'], a: 0, quote: M.cancers, hint: 'Too many cells, out of control.' }] },
+ { name: 'Mitosis and meiosis', seq: [
+  M.model('divide', 'm1', 'The same cell, two ways', { q: 'A cell with 4 chromosomes (2n = 4). Go step by step.', x: 'Same start, different end.' }),
+  { id: 'd1', type: 'table', wide: true, lead: 'Compare them', cols: ['', 'Mitosis', 'Meiosis'], rows: [
+   ['Number of divisions', { id: 'd1a', a: 1, hint: 'Count them in the drawing.' }, { id: 'd1b', a: 2, hint: M.germ.t }],
+   ['Number of new cells', { id: 'd2a', a: 2, hint: 'Look at the last row.' }, { id: 'd2b', a: 4, hint: 'Look at the last row.' }],
+   ['Chromosome sets in each', { id: 'd3a', opts: ['n', '2n'], a: 1, hint: 'The same as the parent cell.' }, { id: 'd3b', opts: ['n', '2n'], a: 0, hint: 'Half of the parent cell.' }],
+   ['Same genes as the parent cell?', { id: 'd4a', opts: ['yes', 'no, unique'], a: 0, hint: 'Growth and repair need the same cells.' }, { id: 'd4b', opts: ['yes', 'no, unique'], a: 1, hint: 'Brothers and sisters are not the same.' }]] }] },
+ { name: 'Review questions', side: card('Read this again', [M.diploid, M.haploid]), doneMsg: 'Saved on <a href="../postlab/sheet.html">My Sheet</a> (lab manual p. 7-14).', seq: [
+  { id: 'v1', type: 'text', line: true, lead: 'Review question 1', label: 'What does the letter “n” represent in these abbreviations (one word answer)?', ph: 'one word', hints: ['Textbook p. 257. 2n = 46 in humans.'], draft: true, src: 'Campbell 12th ed., Ch. 13 (p. 257)', key: '<p><b>number</b>: the number of chromosomes in one set. In humans n = 23.</p>' },
+  { id: 'v2', type: 'pick', lead: 'Review question 2', q: 'Which type of cell division starts with a 2n cell and produces two genetically identical 2n cells?', opts: ['mitosis', 'meiosis'], a: 0, quote: M.mitosis, hint: 'Your skin grows this way.' },
+  { id: 'v3', type: 'pick', lead: 'Review question 3', q: 'Which type of cell division starts with a 2n germ cell in the gonads and produces four haploid (n) cells that are genetically different from the starting cell?', opts: ['meiosis', 'mitosis'], a: 0, quote: M.meiosis, hint: 'It makes sperm and egg cells.' }] },
+ { name: 'Look back', back: true, end: '<div class="links"><a href="../../08_Mitosis/index.html">Lab 8 comes next: Mitosis</a><a href="../DNA_names.html">Extra: what is DNA called in each phase?</a></div>' }
+] });
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lily Leaf</title>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab6.lily.v1"></script>
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
+<link rel="stylesheet" href="/101Labs/03_Carbohydrates/during_lab/lab3-draw.css?v=3">
+<link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=10">
+<link rel="stylesheet" href="../lab6.css?v=1">
+</head>
+<body class="lb lb-in">
+<main></main>
+<script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
+<script src="/101Labs/shared/lab/approved.js?v=10"></script>
+<script src="/101Labs/01_Science_of_Biology/during_lab/sketch-pad.js?v=2"></script>
+<script src="/101Labs/shared/lab/bench.js?v=10"></script>
+<script src="../manual6.js?v=1"></script>
+<script src="../lab6.js?v=1"></script>
+<script>
+(function () {
+'use strict';
+var I = Mastery.I, quote = Mastery.quote, M = M6;
+function card(t, qs) { return '<section class="card"><h2>' + t + '</h2>' + qs.map(quote).join('') + '</section>'; }
+function act(id, lead, q, btn, more) { return { id: id, type: 'act', lead: lead, quotes: q, btn: btn || 'Done', more: more }; }
+
+var C36 = 'Campbell 12th ed., Ch. 36', L = D6.LILY;
+LabBench.init({ lab: 6, key: 'lab6.lily.v1', next: '../postlab/rebuild.html', title: 'Lily Leaf', pages: '6-14 to 6-16',
+ where: 'Carbon dioxide comes in here. Oxygen and water go out here.',
+ todo: { do: ['Look at the lily (<i>Lilium</i>) leaf epidermis.', 'Sketch two stomata with their guard cells.', 'Find out what opens and closes the pore.'], go: 'the demonstration microscope on a side counter.', bring: 'pencil, lab manual p. 6-14, textbook.' },
+ look: { label: 'What would I tell a friend about guard cells?', ph: 'Guard cells…' }, steps: [
+ { name: 'Look and label', side: card('The slide', [M.lily, M.surface]), seq: [
+  { id: 'g1', type: 'text', lead: 'Guess first', label: 'You look down on the surface of a leaf. What do you think a pore looks like?', ph: 'It looks like…' },
+  act('a1', 'Find the slide', [M.lily], 'I see it', '<p>The slide is a demonstration, set at 400X. Only turn the fine focus.</p>'),
+  { id: 'l1', type: 'label', lead: 'Label the drawing', q: 'Tap a number, then its name.', pic: D6.lily, spots: [['pore', 'stoma pore'], ['guard', 'guard cell'], ['nucleus', 'nucleus (of a guard cell)'], ['epidermal', 'epidermal cell']].map(function (k) { return { id: k[0], name: k[1], x: L[k[0]][0], y: L[k[0]][1] }; }), hints: [M.guard, 'The pore is the opening itself.'] },
+  { id: 'l2', type: 'label', lead: 'A real leaf', q: 'This is a spiderwort leaf (<i>Tradescantia</i>), not lily. Find the same structures.', pic: { src: '../images/leaf-surface-unlabeled.jpg', alt: 'Photo through a microscope: a leaf surface with two stomata', w: 543, h: 342, credit: 'Campbell Biology, Figure 35.18' }, after: { src: '../images/leaf-surface-labeled.jpg', alt: 'The same photo with names', w: 1000, h: 470, max: 700, credit: 'Campbell Biology, Figure 35.18' }, spots: [{ id: 'pore', name: 'stoma pore', x: 38, y: 50 }, { id: 'guard', name: 'guard cell', x: 84.5, y: 74 }, { id: 'epidermal', name: 'epidermal cell', x: 55, y: 60 }], hints: ['The pore is the thin white slit.', 'A guard cell is right beside the pore.'] }] },
+ { name: 'Sketch it', seq: [
+  { id: 'm', type: 'cmp', lead: 'Look back at your guess', text: '<p>Now you have seen it: a pore is an opening between two guard cells.</p>' + quote(M.guard), about: 'what a pore looks like', of: 'g1' },
+  { id: 's1', type: 'draw', lens: 'w.m. 400X', lead: 'Sketch of Lily leaf epidermis, w.m. 400X', quote: M.lilysketch, list: [['t1', 'stoma pore'], ['t2', 'guard cells (two border each pore)'], ['t3', 'nucleus (of guard cells)'], ['t4', 'epidermal cells']] }] },
+ { name: 'Gases', side: card('Remember the equation', [M.capture]), seq: [
+  { id: 'q5', type: 'pick', lead: 'Question 5', q: 'What microscopic pores on the surface of a leaf allow gases to enter and exit the leaf?', opts: ['veins', 'stomata', 'chloroplasts'], a: 1, quote: M.surface, hint: 'You just sketched them.' },
+  { id: 'q6', type: 'ask', lead: 'Question 6', q: 'What gas needed for photosynthesis enters the leaf through these microscopic pores?', opts: ['oxygen', 'nitrogen', 'carbon dioxide'], a: 2, hints: [M.capture], x: 'Carbon dioxide comes in from the air.' },
+  { id: 'q7', type: 'ask', lead: 'Question 7', q: 'What photosynthetic end product gas escapes out of the leaf through these microscopic pores?', opts: ['oxygen', 'carbon dioxide', 'glucose'], a: 0, hints: ['It is on the right side of the equation, and it is a gas.'], x: 'Oxygen goes out.', draft: true, src: 'Campbell 12th ed., Ch. 10' }] },
+ { name: 'Open and close', side: card('The guards', [M.regulate]), seq: [
+  { id: 'q13', type: 'pick', lead: 'Question 13', q: 'What specific cells flank the pore of a stoma and regulate the opening and closing of these pores?', opts: ['epidermal cells', 'guard cells', 'xylem cells'], a: 1, quote: M.guard, quote2: M.regulate, hint: 'They guard the opening.' },
+  { id: 'm1', type: 'model', lead: 'Try it', make: D6.m('guard', 'm1') },
+  { id: 'q14', type: 'ask', keep: true, lead: 'Question 14', q: 'When these cells are turgid (full of water), the size of the pore…', opts: ['decreases', 'increases'], a: 1, hints: ['Go back to the model. Move water into the guard cells.'], x: 'Full guard cells bend apart. The pore opens.', draft: true, src: C36 }] },
+ { name: 'Water', side: card('The problem', [M.dehydr]), doneMsg: 'Saved on <a href="../postlab/sheet.html">My Sheet</a>.', seq: [
+  { id: 'q12', type: 'ask', keep: true, lead: 'Question 12', q: 'About what percent of a plant’s water loss occurs through the stomata?', opts: ['a small part of it', 'about half', 'most of it'], a: 2, hints: ['What else can water go through on the outside of a leaf? Think of the cuticle layer.'], x: 'Most of the water a plant loses goes out through its stomata.', draft: true, src: C36 },
+  { id: 'q15', type: 'text', lead: 'Question 15', label: 'Discuss whether stomata are generally open during the night as well as the day and the reason why.', ph: 'During the day… At night…', hints: ['When does the leaf need carbon dioxide?', 'What does the plant lose while the pores are open?'], key: '<p>Generally they are open during the day and mostly closed at night.</p><p>At night there is no light for photosynthesis, so the leaf does not need carbon dioxide. Closed pores save water.</p>', draft: true, src: C36 },
+  { id: 'q17', type: 'text', lead: 'Question 17', label: 'Name three cues that contribute to why stomata will open:', ph: '1) … 2) … 3) …', hints: ['One cue comes from the sun.', 'One cue is a gas that gets low inside the leaf.', 'One cue is inside the guard cells: it keeps time.'], key: '<ol><li>Light</li><li>Little carbon dioxide left in the air spaces of the leaf</li><li>The internal “clock” of the guard cells</li></ol>', draft: true, src: C36 },
+  { id: 'q18', type: 'text', lead: 'Question 18', label: 'What circumstances can cause stomata to close during the daytime when they are generally open?', ph: 'When it is…', hints: ['Think of a day when a plant loses more water than its roots can bring.'], key: '<p>Drought, high temperature and wind: the plant loses too much water.</p><p>The guard cells lose turgor. A hormone, abscisic acid (ABA), also tells them to close.</p>', draft: true, src: C36 }] },
+ { name: 'Look back', back: true }
+] });
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>

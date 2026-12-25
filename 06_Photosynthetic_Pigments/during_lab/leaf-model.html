@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leaf Model</title>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab6.leafModel.v1"></script>
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
+<link rel="stylesheet" href="/101Labs/03_Carbohydrates/during_lab/lab3-draw.css?v=3">
+<link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=10">
+<link rel="stylesheet" href="../lab6.css?v=1">
+</head>
+<body class="lb lb-in">
+<main></main>
+<script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
+<script src="/101Labs/shared/lab/approved.js?v=10"></script>
+<script src="/101Labs/01_Science_of_Biology/during_lab/sketch-pad.js?v=2"></script>
+<script src="/101Labs/shared/lab/bench.js?v=10"></script>
+<script src="../manual6.js?v=1"></script>
+<script>
+(function () {
+'use strict';
+var I = Mastery.I, quote = Mastery.quote, M = M6;
+function card(t, qs) { return '<section class="card"><h2>' + t + '</h2>' + qs.map(quote).join('') + '</section>'; }
+function act(id, lead, q, btn, more) { return { id: id, type: 'act', lead: lead, quotes: q, btn: btn || 'Done', more: more }; }
+
+var C35 = 'Campbell 12th ed., Ch. 35', C10 = 'Campbell 12th ed., Ch. 10', L = D6.LEAF;
+function sp(id, name, html) { return { id: id, name: name, x: L[id][0], y: L[id][1], html: html }; }
+var N = [['cuticle', 'cuticle layer'], ['upper', 'upper epidermis'], ['palisade', 'palisade mesophyll'], ['chloroplast', 'chloroplast'], ['spongy', 'spongy mesophyll'], ['xylem', 'xylem cells'], ['phloem', 'phloem cells'], ['bundle', 'a vascular bundle (vein)'], ['lower', 'lower epidermis'], ['guard', 'guard cell'], ['pore', 'stoma pore (opening)']];
+LabBench.init({ lab: 6, key: 'lab6.leafModel.v1', next: 'lily.html', title: 'Leaf Model', pages: '6-14 to 6-16',
+ where: 'The whole process happens inside this leaf. Find where each molecule comes in and goes out.',
+ todo: { do: ['Look at the leaf model from top to bottom.', 'Label, then sketch it.', 'Say what each structure does.'], go: 'the leaf model.', bring: 'pencil, lab manual p. 6-14, textbook.' },
+ look: { label: 'Which structure do I still mix up?', ph: 'I mix up…' }, steps: [
+ { name: 'Tour of the leaf', side: '', seq: [
+  { id: 'g1', type: 'ask', why: false, lead: 'Guess first', q: 'Which layer of the leaf has numerous small chloroplasts?', opts: ['the upper epidermis', 'the middle layer', 'the lower epidermis'] },
+  { id: 'x1', type: 'explore', lead: 'Look inside', q: 'Tap each number, from the top down. Find the same place on the model.', pic: D6.leaf, need: 'all', spots: [
+   sp('cuticle', 'Cuticle layer', '<p>A thin layer on the outside of the epidermis.</p>' + quote(M.dehydr)),
+   sp('upper', 'Upper epidermis', '<p>The top layer of cells.</p>' + quote(M.sandwich)),
+   sp('palisade', 'Palisade mesophyll', '<p>Look at the shape: tall cells, side by side. They are parenchyma cells.</p>' + quote(M.parench)),
+   sp('chloroplast', 'Chloroplasts', quote(M.meso) + quote(M.site)),
+   sp('spongy', 'Spongy mesophyll', '<p>Look at the shape: irregular cells with space between them. They are parenchyma cells too.</p>'),
+   sp('bundle', 'A vascular bundle (vein)', quote(M.water) + quote(M.sugar)),
+   sp('xylem', 'Xylem cells', '<p>In the upper half of the vein.</p>'),
+   sp('phloem', 'Phloem cells', '<p>In the lower half of the vein.</p>'),
+   sp('lower', 'Lower epidermis', '<p>The bottom layer of cells. In this leaf the stomata are here.</p>'),
+   sp('guard', 'Guard cells', quote(M.guard)),
+   sp('pore', 'Stoma pore', '<p>The opening between two guard cells. One is a stoma, many are stomata.</p>' + quote(M.surface))] }] },
+ { name: 'Label it', seq: [
+  { id: 'm', type: 'cmp', lead: 'Look back at your guess', text: quote(M.meso), about: 'where the chloroplasts are', of: 'g1', opts: true },
+  { id: 'l1', type: 'label', lead: 'Label the leaf', q: 'From memory. Tap a number, then its name.', pic: D6.leaf, spots: N.map(function (k) { return { id: k[0], name: k[1], x: L[k[0]][0], y: L[k[0]][1] }; }), hints: ['Start with the layers, from the top down.', 'Xylem is in the upper half of the vein, phloem in the lower half.'] },
+  { id: 'l2', type: 'ask', lead: 'Two layers, one name', q: 'Palisade and spongy mesophyll are both made of…', opts: ['parenchyma cells', 'guard cells', 'xylem cells'], a: 0, hints: [M.airspace], x: 'Both mesophyll layers are parenchyma cells with chloroplasts.' },
+  { id: 'l3', type: 'label', lead: 'Now in your textbook', q: 'The same leaf, cut open like a cake. Name the structures.', pic: { src: '../images/leaf-cutaway-unlabeled.jpg', alt: 'Cutaway drawing of a leaf without names', w: 850, h: 990, max: 520, credit: 'Campbell Biology, Figure 35.18' }, after: { src: '../images/leaf-cutaway-labeled.jpg', alt: 'The same drawing with names', w: 1100, h: 728, max: 760, credit: 'Campbell Biology, Figure 35.18' }, spots: [['cut', 'cuticle', 30, 30.5], ['up', 'upper epidermis', 36, 40], ['pal', 'palisade mesophyll', 28, 49], ['vein', 'vein', 48, 61], ['xy', 'xylem', 29, 64], ['ph', 'phloem', 31, 73], ['sp', 'spongy mesophyll', 12, 67], ['low', 'lower epidermis', 33, 87], ['gu', 'guard cells', 59, 88]].map(function (k) { return { id: k[0], name: k[1], x: k[2], y: k[3] }; }), hints: ['Compare it with the drawing you just labeled.', 'The vein is the thick blue structure. Xylem is on its upper side.'] }] },
+ { name: 'Sketch the model', doneMsg: 'Your sketch is saved.', seq: [
+  { id: 's1', type: 'draw', lens: 'leaf model', lead: 'Sketch: the leaf model', quote: M.model, list: [['t1', 'upper epidermis'], ['t2', 'a vascular bundle (vein)'], ['t3', 'lower epidermis'], ['t4', 'phloem cells'], ['t5', 'cuticle layer'], ['t6', 'xylem cells'], ['t7', 'stoma (pl.=stomata)'], ['t8', 'mesophyll layers'], ['t9', 'guard cells'], ['t10', 'palisade mesophyll'], ['t11', 'stoma pore (opening)'], ['t12', 'spongy mesophyll'], ['t13', 'chloroplasts'], ['t14', 'parenchyma cells']] }] },
+ { name: 'What the cells do', side: card('Structure and function', [M.linked]), seq: [
+  { id: 'q1', type: 'text', lead: 'Question 1', label: 'Explain the difference between an autotroph and a heterotroph:', ph: 'An autotroph… A heterotroph…', hints: ['Auto- means self. Hetero- means other. -troph means feeder.'], key: quote(M.auto) },
+  { id: 'q2a', type: 'text', line: true, lead: 'Question 2', label: 'What is the primary function of the mesophyll cells of leaves?', ph: '', hints: ['What do they have a lot of?'], key: quote(M.parench) },
+  { id: 'q2b', type: 'ask', lead: 'Question 2, chloroplasts in one cell', q: 'About how many chloroplast organelles does a typical mesophyll cell have?', opts: ['30 to 40', '1 or 2', 'about 5,000'], a: 0, hints: ['More than you can count on your fingers, but you can still count them.'], x: 'About 30 to 40 in a typical mesophyll cell.', draft: true, src: 'Campbell lecture slides, Ch. 10' },
+  { id: 'q2c', type: 'ask', lead: 'Question 2, chloroplasts in one square millimeter', q: 'About how many chloroplast organelles are there per square millimeter of leaf?', opts: ['half a million', '500', '50'], a: 0, hints: ['Many layers of cells sit under one square millimeter. The number is very large.'], x: 'About 500,000 in each square millimeter of leaf.', draft: true, src: 'Florida State University, Molecular Expressions: Chloroplasts (micro.magnet.fsu.edu)' },
+  { id: 'q3', type: 'html', lead: 'Question 3: the equation', sheet: false, html: '<p>You wrote it in Pre-Lab: <a href="../prelab/focal.html">The Equation</a>. Say it now without looking.</p>' },
+  { id: 'q4', type: 'ask', lead: 'Question 4', q: 'What specific organelle is the site of cellular respiration in plants and animal cells?', opts: ['the mitochondrion', 'the chloroplast', 'the nucleus'], a: 0, hints: [M.reverse, 'Animal cells have it too. So it is not the chloroplast.'], x: 'Plant cells have both: chloroplasts and mitochondria.', draft: true, src: 'Campbell 12th ed., Ch. 10' }] },
+ { name: 'Layers and veins', side: card('From the manual', [M.water, M.sugar]), doneMsg: 'Saved on <a href="../postlab/sheet.html">My Sheet</a>. Questions 5 to 7 and 12 to 18 are on the next page.', seq: [
+  { id: 'q8a', type: 'ask', lead: 'Question 8', q: 'The layer with air spaces between irregularly shaped cells is called the … mesophyll.', opts: ['spongy', 'palisade'], a: 0, hints: ['A sponge has holes.'], x: 'The air spaces let gases reach the cells.', draft: true, src: 'Campbell Biology, Figure 35.18' },
+  { id: 'q8b', type: 'ask', lead: 'Question 8, second blank', q: 'The layer in the upper half of the leaf, with cells that are columnar in shape, is called the … mesophyll.', opts: ['palisade', 'spongy'], a: 0, hints: ['A palisade is a fence of tall posts.'], x: 'Tall cells near the light.', draft: true, src: 'Campbell Biology, Figure 35.18' },
+  { id: 'q9', type: 'ask', lead: 'Question 9', q: 'What specific tissue in the vascular bundle transports water to the leaf cells?', opts: ['xylem', 'phloem', 'cuticle'], a: 0, hints: ['It starts with x.'], x: 'Xylem carries water up.', draft: true, src: C35 },
+  { id: 'q10', type: 'ask', lead: 'Question 10', q: 'What specific tissue transports the end product of glucose (as sucrose) away from the leaf?', opts: ['phloem', 'xylem', 'epidermis'], a: 0, hints: ['It is the other tissue in the vein.'], x: 'Phloem carries sugar.', draft: true, src: C35 },
+  { id: 'q11a', type: 'ask', lead: 'Question 11', q: 'Leaves generally have a … surface area-to-volume ratio.', opts: ['high', 'low'], a: 0, hints: ['A leaf is wide and very thin.'], x: 'Wide and thin: much surface, little volume.', draft: true, src: C35 },
+  { id: 'q11', type: 'text', lead: 'Question 11, why it helps', label: 'In what ways does this ratio help to increase the rate of photosynthesis?', ph: 'More surface means…', hints: ['Which two things come in through the surface of a leaf?', M.thirty], key: '<p>More surface catches more light.</p><p>More carbon dioxide can diffuse in, and it has only a short way to the cells.</p>', draft: true, src: C35 },
+  { id: 'q16', type: 'ask', lead: 'Question 16', q: 'What layer is secreted by the epidermal cells that helps reduce the amount of water lost to evaporation?', opts: ['the cuticle', 'the mesophyll', 'the phloem'], a: 0, hints: ['It was number 1 at the top of your drawing.'], x: 'The cuticle is waxy, so water does not pass easily.', draft: true, src: C35 }] },
+ { name: 'Look back', back: true }
+] });
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>

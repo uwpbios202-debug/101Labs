@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Variation</title>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab9.variation.v1"></script>
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
+<link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=10">
+</head>
+<body class="lb lb-in">
+<main></main>
+<script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
+<script src="/101Labs/shared/lab/approved.js?v=10"></script>
+<script src="/101Labs/shared/lab/bench.js?v=10"></script>
+<script src="../manual9.js?v=4"></script>
+<script>
+(function () {
+'use strict';
+var quote = Mastery.quote, M = M9, C13 = 'Campbell 12th ed., Ch. 13, pp. 262-266';
+function card(t, qs) { return '<section class="card"><h2>' + t + '</h2>' + qs.map(quote).join('') + '</section>'; }
+LabBench.init({ lab: 9, key: 'lab9.variation.v1', next: 'testis.html', title: 'Variation', pages: '9-4',
+ where: 'Three stops where chance makes every gamete, and every child, different.',
+ todo: { do: ['Answer questions 10 to 16.', 'Work out how many different gametes a cell can make.'], bring: 'your textbook (pp. 262-266)' },
+ look: { label: 'Which of the three events adds the most variation, do you think? Why?', ph: 'I think…' },
+ steps: [
+ { name: 'Crossing over', side: card('Two events in meiosis', [M.profound]), doneMsg: 'Crossing over mixes the genes inside one chromosome.', seq: [
+  { id: 'g1', type: 'ask', why: false, lead: 'Guess first', q: 'Can one chromosome in your sperm or egg hold genes from both your father and your mother?', opts: ['yes', 'no', 'I am not sure'] },
+  { id: 'q10', type: 'text', lead: 'Question 10', label: 'Define crossing over.', ph: 'Crossing over is…', hints: ['Who trades? What do they trade? When?'], key: '<p>In prophase I, non-sister chromatids of a homologous pair trade matching pieces of DNA.</p>', draft: true, src: C13 },
+  { id: 'q11', type: 'text', lead: 'Question 11', label: 'Explain what is meant by “recombinant chromosomes”.', ph: 'A recombinant chromosome…', hints: ['Look at the two colors on one chromosome in the next picture.'], key: '<p>Chromosomes that carry DNA from both parents, because of crossing over.</p>', draft: true, src: C13 },
+  { id: 'q11s', type: 'spot', lead: 'Find one', q: 'The bottom row shows the four daughter cells. Tap a cell with a recombinant chromosome.', pic: D9.fig('crossing', '13.12', 'One pair of homologs from prophase I at the top to four daughter cells at the bottom', 330), spots: [{ id: 'c1', name: 'first daughter cell', x: 29, y: 93, r: 9 }, { id: 'c2', name: 'second daughter cell', x: 49, y: 93, r: 9 }, { id: 'c3', name: 'third daughter cell', x: 70, y: 93, r: 9 }, { id: 'c4', name: 'fourth daughter cell', x: 90, y: 93, r: 9 }], a: ['c2', 'c3'], hints: ['Look for two colors on one chromosome.'], x: 'The second and the third cell have one. The first and the fourth got a chromatid that did not trade.', draft: true, src: 'Campbell 12th ed., Ch. 13, Figure 13.12' },
+  { id: 'q12', type: 'ask', sure: true, lead: 'Question 12', q: 'In the case of humans, how many cross-over events occur (on average) per chromosome pair?', opts: ['1 to 3', 'none', '23', 'thousands'], a: 0, x: 'So almost every chromosome of a gamete is a mix.', hints: ['More than none, but you can count them on one hand.'], draft: true, src: 'Campbell 12th ed., Ch. 13; NCBI Bookshelf NBK26840: between two and three on average' },
+  { id: 'c1', type: 'cmp', of: 'g1', needs: 'q11s', lead: 'Look back at your guess', about: 'Genes of both parents on one chromosome', opts: true }] },
+ { name: 'Independent assortment', side: card('Two events in meiosis', [M.twoevents]), doneMsg: 'Every pair decides for itself.', seq: [
+  { id: 'q13', type: 'text', lead: 'Question 13', label: 'Describe independent assortment of chromosomes.', ph: 'Each pair…', hints: ['Think of two coins that you toss at the same time.'], key: '<p>Each homologous pair turns to the poles by chance, no matter how the other pairs turn. So the chromosomes from the father and from the mother are mixed in the gametes.</p>' + quote(M.orient), draft: true, src: C13 },
+  { id: 'q14', type: 'ask', sure: true, lead: 'Question 14', q: 'What specific phase of meiosis is independent assortment associated with?', opts: ['metaphase I', 'prophase I', 'metaphase II', 'anaphase II'], a: 0, x: 'There the pairs stand side by side and can turn either way.', hints: ['When do the pairs line up?'], draft: true, src: C13 },
+  { id: 'n1', type: 'num', lead: 'Count the combinations', html: D9.show(D9.fig('assort', '13.11', 'Two possible ways to line up two pairs, and the daughter cells of each', 560)), label: 'This cell has two pairs. How many different kinds of daughter cells can it make? Count both sides of the picture.', unit: 'kinds', a: 4, hint: 'Each side of the picture gives two kinds.', draft: true, src: 'Campbell 12th ed., Ch. 13, p. 265, Figure 13.11' },
+  { id: 'n2', type: 'num', lead: 'One more pair', label: 'With one pair there are 2 kinds, with two pairs 2 × 2. How many are there with three pairs?', unit: 'kinds', a: 8, hint: 'Every new pair doubles the number: 2 × 2 × 2.', draft: true, src: C13 },
+  { id: 'n3', type: 'ask', lead: 'And in humans?', q: 'Humans have 23 pairs. How do you work it out?', opts: ['2 multiplied by itself 23 times (2<sup>23</sup>)', '2 × 23', '23 × 23'], a: 0, x: 'That is about 8.4 million different gametes, even without crossing over.', hints: ['Every pair doubles the number.'], draft: true, src: C13 }] },
+ { name: 'Random fertilization', side: card('And then two gametes meet', [M.fert, M.gamhap]), doneMsg: 'Any sperm can meet any egg.', seq: [
+  { id: 'q15', type: 'text', lead: 'Question 15', label: 'Explain what is meant by random fertilization in humans. Include the number of possible diploid combinations from one set of parents.', ph: 'Any sperm…', hints: ['About 8.4 million kinds of sperm and 8.4 million kinds of eggs. Multiply.'], key: '<p>Any sperm can fertilize any egg. About 8.4 million kinds of sperm × 8.4 million kinds of eggs (2<sup>23</sup> × 2<sup>23</sup>) = about 70 trillion diploid combinations, even without crossing over.</p>', draft: true, src: 'Campbell 12th ed., Ch. 13, p. 266' },
+  { id: 'q16', type: 'text', lead: 'Question 16', label: 'Gametes are haploid. Explain how the diploid number is restored.', ph: 'When…', hints: ['n + n = ?'], key: '<p>In fertilization a haploid sperm (n) joins a haploid egg (n). The zygote is diploid (2n).</p>', draft: true, src: C13 }] },
+ { name: 'Look back', back: true }
+] });
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>

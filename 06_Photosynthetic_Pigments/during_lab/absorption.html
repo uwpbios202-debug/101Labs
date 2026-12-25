@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Absorption Graph</title>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab6.absorption.v1"></script>
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
+<link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=10">
+<link rel="stylesheet" href="../lab6.css?v=1">
+</head>
+<body class="lb lb-in">
+<main></main>
+<script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
+<script src="/101Labs/shared/lab/approved.js?v=10"></script>
+<script src="/101Labs/shared/lab/bench.js?v=10"></script>
+<script src="../manual6.js?v=1"></script>
+<script src="../lab6.js?v=1"></script>
+<script>
+(function () {
+'use strict';
+var I = Mastery.I, quote = Mastery.quote, M = M6;
+function card(t, qs) { return '<section class="card"><h2>' + t + '</h2>' + qs.map(quote).join('') + '</section>'; }
+function act(id, lead, q, btn, more) { return { id: id, type: 'act', lead: lead, quotes: q, btn: btn || 'Done', more: more }; }
+
+var C10 = 'Campbell 12th ed., Ch. 10', COL = ['violet', 'blue', 'green', 'yellow', 'orange', 'red'];
+function color(id, lead, q, a, x, hint) { return { id: id, type: 'ask', keep: true, lead: lead, q: q, opts: COL, a: a, most: true, x: x, hints: [hint || 'Read the color band under your graph at that wavelength.'], draft: true, src: C10 }; }
+LabBench.init({ lab: 6, key: 'lab6.absorption.v1', next: 'leaf-model.html', title: 'Absorption Graph', pages: '6-9, 6-11 to 6-13',
+ where: 'Now you see which colors of light can start photosynthesis.',
+ todo: { do: ['Guess which colors chlorophyll absorbs.', 'Make a graph from your own readings.', 'Answer the questions on p. 6-12 and 6-13 from your graph.'], bring: 'your Excel file with the three columns.' },
+ look: { label: 'What did my graph show that I did not expect?', ph: 'I did not expect…' }, steps: [
+ { name: 'Guess', side: card('Absorption spectrum', [M.spectrum, M.suggests]), seq: [
+  { id: 'g1', type: 'ask', why: false, lead: 'Guess first', q: 'Which light does chlorophyll absorb the most?', opts: ['violet/blue and red', 'green', 'yellow'] },
+  { id: 'e1', type: 'model', lead: 'Practice: read a graph', make: D6.m('readExample', 'chloro', 'e1') }] },
+ { name: 'My graph', doneMsg: 'Your graph stays here. The questions check your answers with your own readings.', seq: [
+  { id: 'graph', type: 'model', lead: 'Make your own graph', quotes: [M.three], make: D6.m('graph', 'graph'), print: function (v) { return D6.graph(v); } },
+  act('x1', 'Make it in Excel too', [], 'My Excel chart is done', '<ul><li>Select A19 to D80. Insert, Charts, <b>Scatter</b>, the first one.</li><li>Format the X-axis: minimum 400, maximum 700, major 25.</li><li>Click each highest peak: Add data labels, then Add data callouts.</li><li>Chart title: <b>Absorbance of Photosynthetic Pigments</b>. Axis titles: <b>Wavelength</b> and <b>Absorbance</b>.</li></ul>')] },
+ { name: 'Chlorophyll', side: '<section class="card"><h2>Experiment #1</h2><p>Open your graph again: <button type="button" data-go="1" data-item="graph">My graph</button></p></section>', seq: [
+  { id: 'q1', type: 'num', lead: 'Question 1', label: 'At which wavelength (nanometers) was the absorbance value the highest for the chlorophyll pigment molecules?', unit: 'nm', check: D6.near('chloro', 400, 700) },
+  color('q2', 'Question 2', 'What color of visible light does this wavelength correspond to?', 0, 'Chlorophyll absorbs violet/blue light the most.'),
+  { id: 'q3a', type: 'ask', keep: true, lead: 'Question 3', q: 'Was there a second absorbance peak above 600 nm?', opts: ['yes', 'no'], a: 0, most: true, x: 'Chlorophyll has a second, smaller peak above 600 nm.', hints: ['Look at the right side of your graph.'], draft: true, src: C10 },
+  { id: 'q3', type: 'num', lead: 'Question 3, the wavelength', label: 'If so, at what wavelength was this smaller peak?', unit: 'nm', check: D6.near('chloro', 600, 700) },
+  color('q3c', 'Question 3, the color', 'What color is this smaller peak?', 5, 'Above 620 nm the light is red.'),
+  { id: 'q4', type: 'ask', keep: true, lead: 'Question 4', q: 'Were the absorbance values for chlorophyll high or low in the green range (525 nm and 550 nm)?', opts: ['high', 'low'], a: 1, most: true, x: 'Chlorophyll absorbs little green light.', hints: ['Compare 525 and 550 nm with the highest place.'], draft: true, src: C10 },
+  { id: 'q5', type: 'pick', keep: true, lead: 'Question 5', q: 'This supports that green light is … by chlorophyll molecules.', opts: ['absorbed', 'reflected'], a: 1, quote: M.chlA, hint: 'Chlorophyll looks green to your eye.' },
+  { id: 'f1', type: 'html', lead: 'Why leaves are green', html: '<p>Follow the green arrows. Where does the green light go?</p>' + LabBench.pic({ src: '../images/why-green-labeled.jpg', alt: 'Light enters a chloroplast. Green light is reflected and transmitted, the other colors are absorbed.', w: 800, h: 747, max: 440, credit: 'Campbell Biology, Figure 10.8' }) }] },
+ { name: 'Carotene, anthocyanin', side: '<section class="card"><h2>Experiments #2 and #3</h2><p>Open your graph again: <button type="button" data-go="1" data-item="graph">My graph</button></p></section>', seq: [
+  { id: 'q6', type: 'num', lead: 'Question 6', label: 'At which wavelength was the absorbance value the highest for the carotene pigment molecules?', unit: 'nm', check: D6.near('carot', 400, 700) },
+  color('q6c', 'Question 6, the color', 'What color is it?', 1, 'Carotene absorbs blue light the most.'),
+  { id: 'q7', type: 'ask', keep: true, lead: 'Question 7', q: 'Were the absorbance values for carotene high or low in the yellow/orange range (575 nm to 625 nm)?', opts: ['high', 'low'], a: 1, most: true, x: 'Carotene reflects yellow and orange light. That is why it looks orange.', hints: ['Slide the reader line from 575 to 625 nm.'], draft: true, src: C10 },
+  { id: 'q8', type: 'num', lead: 'Question 8', label: 'At which wavelength was the absorbance value the highest for the anthocyanin pigment molecules?', unit: 'nm', check: D6.near('antho', 400, 700) },
+  color('q8c', 'Question 8, the color', 'What color is it?', 2, 'Anthocyanin absorbs green light the most. It looks red or purple.')] },
+ { name: 'The hypothesis', side: card('Question 9', [M.hypothesis, M.tested]), seq: [
+  { id: 'v1', type: 'ask', lead: 'Dependent variable', q: 'What is the dependent variable?', opts: ['wavelength of light', 'the solvent', 'absorbance'], a: 2, hints: [M.depend, 'What did the instrument measure?'], x: 'You measured the absorbance.', draft: true, src: 'Lab manual p. 1-6' },
+  { id: 'v2', type: 'ask', lead: 'Independent variable', q: 'What is the independent variable?', opts: ['absorbance', 'wavelength of light', 'the cuvette'], a: 1, hints: [M.indep, 'What did you change from 400 to 700?'], x: 'You changed the wavelength, in steps of 5 nm.', draft: true, src: 'Lab manual p. 1-6' },
+  { id: 'v3', type: 'text', lead: 'Control variables', label: 'Name two control variables:', ph: '1) … 2) …', hints: [M.controlv, 'Think of the solvent, the cuvette, the instrument, the pigment.'], key: '<p>Two of these: the same pigment solution, the same solvent (acetone), the same kind of cuvette, the same instrument, the same temperature.</p>', draft: true, src: 'Lab manual p. 1-6' },
+  { id: 'v4', type: 'ask', keep: true, lead: 'Your results', q: 'Do your results support or falsify this hypothesis?', opts: ['support', 'falsify'], a: 0, most: true, x: 'The two peaks are in violet/blue and in red.', hints: ['Where are your two chlorophyll peaks?'], draft: true, src: C10 },
+  { id: 'm', type: 'cmp', lead: 'Look back at your guess', about: 'which light chlorophyll absorbs', of: 'g1', needs: 'v4', opts: ['violet/blue and red', 'green', 'yellow'] }] },
+ { name: 'Which line is it?', side: card('For the exam', [M.pickout]), seq: [
+  { id: 'w1', type: 'match', lead: 'Three lines, no names', q: 'Which pigment is each line?', html: LabBench.pic ? LabBench.pic(D6.abc) : '<div class="pic">' + D6.abc.svg + '</div>', pairs: [['line A', 'anthocyanin'], ['line B', 'chlorophyll'], ['line C', 'carotene']], hints: ['Which line has a peak in the red?', 'A red pigment absorbs green light.'], x: 'Two peaks, violet/blue and red: chlorophyll. Only blue: carotene. Green: anthocyanin.', draft: true, src: C10 },
+  { id: 'w2', type: 'label', lead: 'In your textbook', q: 'Now three other pigments. Name each line.', pic: { src: '../images/spectra-unlabeled.jpg', alt: 'Three absorption spectra without names', w: 900, h: 440, max: 700, credit: 'Campbell Biology, Figure 10.10' }, after: { src: '../images/spectra-labeled.jpg', alt: 'The three absorption spectra with names', w: 900, h: 424, max: 700, credit: 'Campbell Biology, Figure 10.10' }, spots: [{ id: 'a', name: 'chlorophyll a', x: 83, y: 42 }, { id: 'b', name: 'chlorophyll b', x: 21.5, y: 9 }, { id: 'c', name: 'carotenoids', x: 31, y: 32 }], hints: ['Carotenoids absorb no red light.', 'Chlorophyll a has the peak farthest to the right, in the red.'] }] },
+ { name: 'Look back', back: true }
+] });
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Demo Journeys</title>
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
+<link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=10">
+<link rel="stylesheet" href="/101Labs/shared/lab/process.css?v=10">
+</head>
+<body class="lb lb-pre">
+<main></main>
+<script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
+<script src="/101Labs/shared/lab/approved.js?v=10"></script>
+<script src="/101Labs/shared/lab/bench.js?v=10"></script>
+<script src="/101Labs/shared/lab/process.js?v=10"></script>
+<script>
+var PIC = { svg: '<svg viewBox="0 0 400 220"><rect width="400" height="220" fill="#eaf6ea"/><ellipse cx="200" cy="110" rx="170" ry="90" fill="#cfe8cf" stroke="#016836" stroke-width="3"/><rect x="90" y="80" width="70" height="60" fill="#5b9b5b"/></svg>', alt: 'A chloroplast', credit: 'Drawing' };
+LabProcess.journeys({ lab: 6, key: 'demo.journeys.v1', title: 'Demo journeys', pages: '6-1', next: 'rebuild.html', journeys: [
+ { id: 'water', name: 'Water', start: 'I am a water molecule in the soil.', pic: PIC, stops: [
+  { id: 'root', name: 'Root', where: 'in a root hair', what: 'I move in by osmosis.', become: 'still water', x: 10, y: 80 },
+  { id: 'leaf', name: 'Leaf', where: 'in the leaf', what: 'I arrive.', x: 30, y: 60, change: { q: 'What happens to me here?', opts: ['I arrive', 'I burn'], a: 0, hint: 'No fire.', x: 'I came up.' }, next: { q: 'Where next?', opts: ['chloroplast', 'root'], a: 0, hint: 'Green.' } },
+  { id: 'split', name: 'Chloroplast', where: 'thylakoid', what: 'I am split.', become: 'oxygen', x: 50, y: 50, draft: true, src: 'Campbell 12th ed., Ch. 10', cross: { journey: 'co2', stop: 'stroma', say: 'My energy is used where carbon dioxide is joined.' } } ] },
+ { id: 'co2', name: 'Carbon dioxide', stops: [ { id: 'air', name: 'Air', where: 'outside', what: 'I drift.' }, { id: 'stoma', name: 'Stoma', where: 'the leaf surface', what: 'I go in.' }, { id: 'stroma', name: 'Stroma', where: 'inside the chloroplast', what: 'I am joined.', become: 'glucose', cross: { journey: 'water', stop: 'split' } } ] } ] });
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>

@@ -108,7 +108,7 @@ begin
     return jsonb_build_object('saved', false, 'name', p_name, 'version', coalesce(v_row.version, 0),
                               'updated_at', v_row.updated_at, 'value', v_row.value);
   end if;
-  if (select count(*) >= 100 or coalesce(sum(octet_length(w.value)), 0) + coalesce(octet_length(p_value), 0) > 6000000
+  if (select count(*) >= 500 or coalesce(sum(octet_length(w.value)), 0) + coalesce(octet_length(p_value), 0) > 6000000
       from (select a.name, a.value from bios101_work a where a.email = v_email and bios101_work_shared(a.name)
             union all
             select p.name, p.value from bios101_private p where p.email = v_email) w where w.name <> p_name) then

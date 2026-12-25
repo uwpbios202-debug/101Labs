@@ -1,245 +1,55 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Lab 9 • Meiosis: Goals</title>
-    <style>
-        :root { --uwp-green: #016836; --border: #d5d5d5; }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: system-ui, -apple-system, sans-serif; background: #fff; color: #000; line-height: 1.35; }
-        main { max-width: 1200px; margin: 0 auto; padding: 8px 12px; }
-        .top { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
-        h1 { font-size: 1.15rem; color: var(--uwp-green); margin-right: auto; }
-        .how { font-size: .88rem; margin: 2px 0 6px; }
-        .btn { min-height: 36px; padding: 0 12px; border: 0; border-radius: 6px; background: var(--uwp-green); color: #fff; font: inherit; font-size: .88rem; cursor: pointer; }
-        .btn:hover { background: #00502f; }
-        .btn:disabled { opacity: .5; cursor: not-allowed; }
-        .btn-secondary { background: #5c5c5c; }
-        .progress-bar { height: 6px; background: #e0e0e0; border-radius: 3px; overflow: hidden; margin-bottom: 8px; }
-        .progress-fill { height: 100%; width: 0; background: var(--uwp-green); transition: width .3s; }
-        table { width: 100%; border-collapse: collapse; font-size: .92rem; }
-        th, td { border: 1px solid var(--border); padding: 3px 8px; text-align: left; vertical-align: middle; }
-        thead th { background: var(--uwp-green); color: #fff; font-size: .85rem; padding: 6px 8px; }
-        .part { width: 27%; background: #f0f0f0; color: var(--uwp-green); font-weight: 600; vertical-align: top; padding-top: 8px; }
-        .part a { display: inline-block; margin: 4px 10px 4px 0; color: var(--uwp-green); font-weight: 400; }
-        .goal label { display: flex; align-items: center; gap: 8px; min-height: 30px; cursor: pointer; }
-        .goal-check { flex: none; width: 20px; height: 20px; accent-color: var(--uwp-green); }
-        .sure { width: 160px; }
-        .stars { display: flex; }
-        .star { width: 28px; height: 30px; border: 0; background: none; color: #6b6b6b; font-size: 1.2rem; line-height: 1; cursor: pointer; }
-        .star.on { color: #b36b00; }
-        :focus-visible { outline: 3px solid #b36b00; outline-offset: 1px; }
-        @media (pointer: coarse) { .btn { min-height: 44px; } .star { width: 44px; height: 44px; } .sure { width: 237px; } .part a { padding: 12px 0; margin-top: 0; margin-bottom: 0; min-width: 44px; text-align: center; } .goal label { min-height: 44px; } .goal-check { width: 24px; height: 24px; } }
-        @media (max-width: 768px) {
-            thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-            table, tbody, tr, td, tbody th { display: block; width: 100%; }
-            tbody { margin-bottom: 8px; border: 1px solid var(--border); }
-            th, td { border: 0; }
-            tr + tr { border-top: 1px solid var(--border); }
-            .part { width: 100%; padding: 6px 8px; }
-            .top { gap: 4px 6px; }
-            h1 { font-size: 1.05rem; }
-            .top .btn { padding: 0 9px; }
-            .part br, .wide { display: none; }
-            .part a { margin-left: 10px; margin-right: 0; }
-            .goal { padding-top: 6px; padding-bottom: 0; }
-            .sure { width: 100%; padding: 0 8px 0 24px; }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab 9 Meiosis</title>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab9.stepsDone meiosis_ch9_tracker"></script>
+<link rel="stylesheet" href="/101Labs/shared/lab/hub.css?v=10">
 </head>
-
 <body>
-<nav class="bios-nav">
-  <div class="bios-nav-inner">
-    <a href="/101Labs/index.html" class="bios-home">BIOS101</a>
-    <button class="bios-toggle" aria-label="Toggle menu">☰</button>
-    <div class="bios-menus" id="biosMenus"></div>
-  </div>
-</nav>
-    <main>
-        <div class="top">
-            <h1>Lab 9 goals: <span id="count" aria-live="polite"></span></h1>
-            <button class="btn" id="nextBtn" disabled>Next<span class="wide"> unchecked</span></button>
-            <button class="btn btn-secondary" id="resetBtn">Reset all</button>
-        </div>
-        <p class="how">Check a goal when you can do it. Tap the stars to rate how sure you are (1 to 5).</p>
-        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
-
-        <table>
-            <thead><tr><th scope="col">Lab manual, Exercise 9</th><th scope="col">Goals</th><th scope="col">How sure (1 to 5)</th></tr></thead>
-            <tbody>
-                <tr>
-                    <th class="part" scope="rowgroup" rowspan="1">I. Asexual versus Sexual Reproduction</th>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="m9_hydra"><span>Locate the demonstration microscope with a slide of a Hydra budding and sketch</span></label></td>
-                    <td class="sure"><div class="stars" data-id="m9_hydra" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-            </tbody>
-            <tbody>
-                <tr>
-                    <th class="part" scope="rowgroup" rowspan="5">II. Sexual Life Cycles</th>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="m9_animalcycle"><span>Draw a typical animal sexual life cycle</span></label></td>
-                    <td class="sure"><div class="stars" data-id="m9_animalcycle" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-                <tr>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="m9_plantcycle"><span>Draw a typical plant sexual life cycle</span></label></td>
-                    <td class="sure"><div class="stars" data-id="m9_plantcycle" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-                <tr>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="m9_plantcells"><span>What specific haploid cells are formed from plant meiosis?</span></label></td>
-                    <td class="sure"><div class="stars" data-id="m9_plantcells" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-                <tr>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="m9_animalcells"><span>What specific haploid cells are formed from animal meiosis?</span></label></td>
-                    <td class="sure"><div class="stars" data-id="m9_animalcells" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-                <tr>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="m9_generations"><span>What are the names of these two generations in a plant life cycle</span></label></td>
-                    <td class="sure"><div class="stars" data-id="m9_generations" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-            </tbody>
-            <tbody>
-                <tr>
-                    <th class="part" scope="rowgroup" rowspan="5">III. Meiosis</th>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="m9_terms"><span>You will need to become familiar with terms like homologous chromosomes, synapsis, tetrads, chiasmata, and crossing over.</span></label></td>
-                    <td class="sure"><div class="stars" data-id="m9_terms" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-                <tr>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="m9_recombinant"><span>Explain what is meant by “recombinant chromosomes”</span></label></td>
-                    <td class="sure"><div class="stars" data-id="m9_recombinant" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-                <tr>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="m9_assortment"><span>Describe independent assortment of chromosomes</span></label></td>
-                    <td class="sure"><div class="stars" data-id="m9_assortment" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-                <tr>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="m9_fertilization"><span>Explain what is meant by random fertilization in humans</span></label></td>
-                    <td class="sure"><div class="stars" data-id="m9_fertilization" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-                <tr>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="m9_restored"><span>Gametes are haploid. Explain how the diploid number is restored.</span></label></td>
-                    <td class="sure"><div class="stars" data-id="m9_restored" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-            </tbody>
-            <tbody>
-                <tr>
-                    <th class="part" scope="rowgroup" rowspan="2">IV. Specific Locations in Animals and Plants Where Meiosis Occurs</th>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="m9_testis"><span>Make a sketch of this section of the testis</span></label></td>
-                    <td class="sure"><div class="stars" data-id="m9_testis" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-                <tr>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="m9_flower"><span>Identify the anthers and the ovary of the flower</span></label></td>
-                    <td class="sure"><div class="stars" data-id="m9_flower" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-            </tbody>
-            <tbody>
-                <tr>
-                    <th class="part" scope="rowgroup" rowspan="5">V. The Mechanics of Meiosis</th>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="m9_stages"><span>Discuss what is occurring during each stage of the two divisions of meiosis while also using the materials to demonstrate what is occurring</span></label></td>
-                    <td class="sure"><div class="stars" data-id="m9_stages" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-                <tr>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="m9_synapsis"><span>What specifically is happening during synapsis and what is the synaptonemal complex?</span></label></td>
-                    <td class="sure"><div class="stars" data-id="m9_synapsis" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-                <tr>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="m9_crossing"><span>What is the significance of crossing over to the overall process of meiosis?</span></label></td>
-                    <td class="sure"><div class="stars" data-id="m9_crossing" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-                <tr>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="m9_mendel"><span>Be able to demonstrate Mendel’s Law of Independent Assortment with the chromosomes during metaphase I.</span></label></td>
-                    <td class="sure"><div class="stars" data-id="m9_mendel" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-                <tr>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="m9_outcome"><span>Explain how the final outcome of meiosis differs from the final outcome of mitosis in regard to chromosome number per cell.</span></label></td>
-                    <td class="sure"><div class="stars" data-id="m9_outcome" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-            </tbody>
-            <tbody>
-                <tr>
-                    <th class="part" scope="rowgroup" rowspan="3">VI. Meiosis Errors: Nondisjunction of Chromosomes</th>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="m9_nondis1"><span>Be able to demonstrate (with the beads) what happens when nondisjunction occurs in meiosis I (anaphase I).</span></label></td>
-                    <td class="sure"><div class="stars" data-id="m9_nondis1" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-                <tr>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="m9_nondis2"><span>Be able to demonstrate (with the beads) what happens when nondisjunction occurs in meiosis II (anaphase II).</span></label></td>
-                    <td class="sure"><div class="stars" data-id="m9_nondis2" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-                <tr>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="m9_down"><span>Explain how nondisjunction could result in a person that has Down Syndrome</span></label></td>
-                    <td class="sure"><div class="stars" data-id="m9_down" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-            </tbody>
-            <tbody>
-                <tr>
-                    <th class="part" scope="rowgroup" rowspan="3">REVIEW QUESTIONS: Comparisons of Mitosis and Meiosis</th>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="m9_different"><span>Which type of cell division results in daughter cells that are genetically different from the parent cells?</span></label></td>
-                    <td class="sure"><div class="stars" data-id="m9_different" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-                <tr>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="m9_gametes"><span>Which type of cell division produces gametes in animals and spores in plants?</span></label></td>
-                    <td class="sure"><div class="stars" data-id="m9_gametes" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-                <tr>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="m9_replacing"><span>Which type of cell division is responsible for replacing cells that die from normal wear and tear or accidents?</span></label></td>
-                    <td class="sure"><div class="stars" data-id="m9_replacing" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-            </tbody>
-        </table>
-    </main>
-
-<script src="/101Labs/shared/bios101-sync.js" data-work="meiosis_ch9_tracker"></script>
-    <script>
-        const STORAGE_KEY = 'meiosis_ch9_tracker';
-        let saved = {};
-        try { const s = JSON.parse(localStorage.getItem(STORAGE_KEY)); if (s && typeof s === 'object' && !Array.isArray(s)) saved = s; } catch (e) { /* damaged or blocked: start empty */ }
-        const checkboxes = [...document.querySelectorAll('.goal-check')];
-        const starRows = [...document.querySelectorAll('.stars')];
-        const nextBtn = document.getElementById('nextBtn');
-
-        function store() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saved)); } catch (e) { /* storage is off: the page still works */ } }
-        function goal(id) { if (!saved[id] || typeof saved[id] !== 'object') saved[id] = {}; return saved[id]; }
-        function show() {
-            checkboxes.forEach(cb => { cb.checked = !!(saved[cb.id] && saved[cb.id].checked); });
-            starRows.forEach(r => {
-                const rating = Number(saved[r.dataset.id] && saved[r.dataset.id].rating) || 0;
-                r.querySelectorAll('.star').forEach(s => {
-                    const on = Number(s.dataset.star) <= rating;
-                    s.classList.toggle('on', on);
-                    s.textContent = on ? '★' : '☆';
-                    s.setAttribute('aria-pressed', String(Number(s.dataset.star) === rating));
-                });
-            });
-            const done = checkboxes.filter(cb => cb.checked).length;
-            document.getElementById('count').textContent = done + ' of ' + checkboxes.length;
-            document.getElementById('progressFill').style.width = done / checkboxes.length * 100 + '%';
-            nextBtn.disabled = done === checkboxes.length;
-        }
-
-        checkboxes.forEach(cb => cb.addEventListener('change', () => { goal(cb.id).checked = cb.checked; store(); show(); }));
-        starRows.forEach(r => r.addEventListener('click', e => {
-            const s = e.target.closest('.star');
-            if (!s) return;
-            goal(r.dataset.id).rating = Number(s.dataset.star); store(); show();
-        }));
-        nextBtn.addEventListener('click', () => {
-            const t = checkboxes.find(cb => !cb.checked);
-            if (t) { t.scrollIntoView({ behavior: 'smooth', block: 'center' }); t.focus({ preventScroll: true }); }
-        });
-        // Reset asks on the button itself (no pop-up box): the first tap arms it for 5 seconds, a second tap resets
-        let resetArmed = null;
-        document.getElementById('resetBtn').addEventListener('click', e => {
-            const b = e.currentTarget;
-            if (!resetArmed) { b.textContent = 'Tap again to reset all'; resetArmed = setTimeout(() => { resetArmed = null; b.textContent = 'Reset all'; }, 5000); return; }
-            clearTimeout(resetArmed); resetArmed = null; b.textContent = 'Reset all';
-            saved = {};
-            try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* storage is off */ }
-            show();
-        });
-        show();
-    </script>
+<div id="hub"></div>
+<script src="/101Labs/shared/lab/hub.js?v=10"></script>
+<script>
+LabHub.init({ lab: 9, title: 'Life Cycles, Meiosis, Nondisjunction', goalsKey: 'meiosis_ch9_tracker',
+ week: {
+  build: ['Meiosis I and II with beads: 2n = 4.', 'Nondisjunction in anaphase I and in anaphase II.'],
+  observe: ['A budding <i>Hydra</i>.', 'Testis at 10X and 40X, anther at 4X, 10X and 40X.'],
+  decide: ['Which stage is it, I or II?', 'Is it mitosis, meiosis, or both?'] },
+ goals: [
+  { part: "I. Asexual versus Sexual Reproduction (9-1)", links: [["<i>Hydra</i>", "during_lab/hydra.html"]], rows: [
+   ["m9_hydra", "Locate the demonstration microscope with a slide of a <i>Hydra</i> budding and sketch"]] },
+  { part: "II. Sexual Life Cycles (9-2)", links: [["Life Cycles", "during_lab/life-cycles.html"]], rows: [
+   ["m9_animalcycle", "Draw a typical animal sexual life cycle"],
+   ["m9_plantcycle", "Draw a typical plant sexual life cycle"],
+   ["m9_plantcells", "What specific haploid cells are formed from plant meiosis?"],
+   ["m9_animalcells", "What specific haploid cells are formed from animal meiosis?"],
+   ["m9_generations", "What are the names of these two generations in a plant life cycle"]] },
+  { part: "III. Meiosis (9-3, 9-4)", links: [["Meiosis Stages", "during_lab/stages.html"], ["Variation", "during_lab/variation.html"]], rows: [
+   ["m9_terms", "You will need to become familiar with terms like homologous chromosomes, synapsis, tetrads, chiasmata, and crossing over."],
+   ["m9_recombinant", "Explain what is meant by “recombinant chromosomes”"],
+   ["m9_assortment", "Describe independent assortment of chromosomes"],
+   ["m9_fertilization", "Explain what is meant by random fertilization in humans"],
+   ["m9_restored", "Gametes are haploid. Explain how the diploid number is restored."]] },
+  { part: "IV. Specific Locations in Animals and Plants Where Meiosis Occurs (9-5, 9-6)", links: [["Testis", "during_lab/testis.html"], ["Anther", "during_lab/anther.html"]], rows: [
+   ["m9_testis", "Make a sketch of this section of the testis"],
+   ["m9_flower", "Identify the anthers and the ovary of the flower"]] },
+  { part: "V. The Mechanics of Meiosis (9-7 to 9-9)", links: [["Bead Model", "during_lab/beads.html"]], rows: [
+   ["m9_stages", "Discuss what is occurring during each stage of the two divisions of meiosis while also using the materials to demonstrate what is occurring"],
+   ["m9_synapsis", "What specifically is happening during synapsis and what is the synaptonemal complex?"],
+   ["m9_crossing", "What is the significance of crossing over to the overall process of meiosis?"],
+   ["m9_mendel", "Be able to demonstrate Mendel’s Law of Independent Assortment with the chromosomes during metaphase I."],
+   ["m9_outcome", "Explain how the final outcome of meiosis differs from the final outcome of mitosis in regard to chromosome number per cell."]] },
+  { part: "VI. Meiosis Errors: Nondisjunction of Chromosomes (9-10, 9-11)", links: [["Nondisjunction", "during_lab/nondisjunction.html"]], rows: [
+   ["m9_nondis1", "Be able to demonstrate (with the beads) what happens when nondisjunction occurs in meiosis I (anaphase I)."],
+   ["m9_nondis2", "Be able to demonstrate (with the beads) what happens when nondisjunction occurs in meiosis II (anaphase II)."],
+   ["m9_down", "Explain how nondisjunction could result in a person that has Down Syndrome"]] },
+  { part: "REVIEW QUESTIONS: Comparisons of Mitosis and Meiosis (9-12)", links: [["Mitosis or Meiosis", "during_lab/compare.html"]], rows: [
+   ["m9_different", "Which type of cell division results in daughter cells that are genetically different from the parent cells?"],
+   ["m9_gametes", "Which type of cell division produces gametes in animals and spores in plants?"],
+   ["m9_replacing", "Which type of cell division is responsible for replacing cells that die from normal wear and tear or accidents?"]] }],
+ extra: [['MeioLingo: practice 5 words', 'MeioLingo.html'], ['DNA Names (Lab 8): what is the DNA called in each phase?', '../08_Mitosis/CycLingo.html'], ['More practice', 'advanced/optional.html']] });
+</script>
 <script src="/101Labs/shared/bios-nav.js"></script>
 </body>
-
 </html>

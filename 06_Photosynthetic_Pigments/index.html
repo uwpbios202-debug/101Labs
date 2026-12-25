@@ -1,229 +1,27 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Lab 6 • Photosynthetic Pigments: Goals</title>
-    <style>
-        :root { --uwp-green: #016836; --border: #d5d5d5; }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: system-ui, -apple-system, sans-serif; background: #fff; color: #000; line-height: 1.35; }
-        main { max-width: 1200px; margin: 0 auto; padding: 8px 12px; }
-        .top { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
-        h1 { font-size: 1.15rem; color: var(--uwp-green); margin-right: auto; }
-        .how { font-size: .88rem; margin: 2px 0 6px; }
-        .btn { min-height: 36px; padding: 0 12px; border: 0; border-radius: 6px; background: var(--uwp-green); color: #fff; font: inherit; font-size: .88rem; cursor: pointer; }
-        .btn:hover { background: #00502f; }
-        .btn:disabled { opacity: .5; cursor: not-allowed; }
-        .btn-secondary { background: #5c5c5c; }
-        .progress-bar { height: 6px; background: #e0e0e0; border-radius: 3px; overflow: hidden; margin-bottom: 8px; }
-        .progress-fill { height: 100%; width: 0; background: var(--uwp-green); transition: width .3s; }
-        table { width: 100%; border-collapse: collapse; font-size: .92rem; }
-        th, td { border: 1px solid var(--border); padding: 3px 8px; text-align: left; vertical-align: middle; }
-        thead th { background: var(--uwp-green); color: #fff; font-size: .85rem; padding: 6px 8px; }
-        .part { width: 27%; background: #f0f0f0; color: var(--uwp-green); font-weight: 600; vertical-align: top; padding-top: 8px; }
-        .part a { display: inline-block; margin: 4px 10px 4px 0; color: var(--uwp-green); font-weight: 400; }
-        .goal label { display: flex; align-items: center; gap: 8px; min-height: 30px; cursor: pointer; }
-        .goal-check { flex: none; width: 20px; height: 20px; accent-color: var(--uwp-green); }
-        .sure { width: 160px; }
-        .stars { display: flex; }
-        .star { width: 28px; height: 30px; border: 0; background: none; color: #6b6b6b; font-size: 1.2rem; line-height: 1; cursor: pointer; }
-        .star.on { color: #b36b00; }
-        :focus-visible { outline: 3px solid #b36b00; outline-offset: 1px; }
-        @media (pointer: coarse) { .btn { min-height: 44px; } .star { width: 44px; height: 44px; } .sure { width: 237px; } .part a { padding: 12px 0; margin-top: 0; margin-bottom: 0; min-width: 44px; text-align: center; } .goal label { min-height: 44px; } .goal-check { width: 24px; height: 24px; } }
-        @media (max-width: 768px) {
-            thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-            table, tbody, tr, td, tbody th { display: block; width: 100%; }
-            tbody { margin-bottom: 8px; border: 1px solid var(--border); }
-            th, td { border: 0; }
-            tr + tr { border-top: 1px solid var(--border); }
-            .part { width: 100%; padding: 6px 8px; }
-            .top { gap: 4px 6px; }
-            h1 { font-size: 1.05rem; }
-            .top .btn { padding: 0 9px; }
-            .part br, .wide { display: none; }
-            .part a { margin-left: 10px; margin-right: 0; }
-            .goal { padding-top: 6px; padding-bottom: 0; }
-            .sure { width: 100%; padding: 0 8px 0 24px; }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab 6 Photosynthesis</title>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab6.stepsDone photosynthesis_ch6_goals_tracker"></script>
+<link rel="stylesheet" href="/101Labs/shared/lab/hub.css?v=10">
 </head>
-
 <body>
-<nav class="bios-nav">
-  <div class="bios-nav-inner">
-    <a href="/101Labs/index.html" class="bios-home">BIOS101</a>
-    <button class="bios-toggle" aria-label="Toggle menu">☰</button>
-    <div class="bios-menus" id="biosMenus"></div>
-  </div>
-</nav>
-    <main>
-        <div class="top">
-            <h1>Lab 6 goals: <span id="count" aria-live="polite"></span></h1>
-            <button class="btn" id="nextBtn" disabled>Next<span class="wide"> unchecked</span></button>
-            <button class="btn btn-secondary" id="resetBtn">Reset all</button>
-        </div>
-        <p class="how">Check a goal when you can do it. Tap the stars to rate how sure you are (1 to 5).</p>
-        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
-
-        <table>
-            <thead><tr><th scope="col">Lab manual, Exercise 6</th><th scope="col">Goals</th><th scope="col">How sure (1 to 5)</th></tr></thead>
-            <tbody>
-                <tr>
-                    <th class="part" scope="rowgroup" rowspan="7">I. Separation and Identification of Leaf Pigments by Paper Chromatography<br><a href="LeafLingo.html">LeafLingo: practice 5 words</a></th>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="p6_polarity"><span>To determine polarity, count the number of oxygens present in each molecule.</span></label></td>
-                    <td class="sure"><div class="stars" data-id="p6_polarity" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-                <tr>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="p6_nonpolar"><span>Which pigment would you predict: to be the most nonpolar?</span></label></td>
-                    <td class="sure"><div class="stars" data-id="p6_nonpolar" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-                <tr>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="p6_bands"><span>Determine which specific pigment each colored band represents</span></label></td>
-                    <td class="sure"><div class="stars" data-id="p6_bands" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-                <tr>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="p6_rates"><span>Give several reasons why the different pigment molecules moved (with the flowing solvent) at different rates</span></label></td>
-                    <td class="sure"><div class="stars" data-id="p6_rates" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-                <tr>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="p6_senescence"><span>Define senescence</span></label></td>
-                    <td class="sure"><div class="stars" data-id="p6_senescence" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-                <tr>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="p6_autumn"><span>Explain why leaves that are green all summer turn to red, yellow, and orange each autumn.</span></label></td>
-                    <td class="sure"><div class="stars" data-id="p6_autumn" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-                <tr>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="p6_abscission"><span>Discuss how a change in the balance of ethylene and auxin (plant hormones) controls leaf abscission.</span></label></td>
-                    <td class="sure"><div class="stars" data-id="p6_abscission" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-            </tbody>
-            <tbody>
-                <tr>
-                    <th class="part" scope="rowgroup" rowspan="7">II. Determining the Absorption Spectra for Three Different Leaf Pigments</th>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="p6_wavelength"><span>Define wavelength</span></label></td>
-                    <td class="sure"><div class="stars" data-id="p6_wavelength" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-                <tr>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="p6_absorption"><span>Define absorption spectrum</span></label></td>
-                    <td class="sure"><div class="stars" data-id="p6_absorption" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-                <tr>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="p6_instrument"><span>Name the specific instrument that is used to measure the ability of a pigment to absorb various wavelengths of light</span></label></td>
-                    <td class="sure"><div class="stars" data-id="p6_instrument" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-                <tr>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="p6_pickout"><span>You should be able to pick out which absorption spectrum belongs to each of these three pigment if asked on a similar graph.</span></label></td>
-                    <td class="sure"><div class="stars" data-id="p6_pickout" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-                <tr>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="p6_accessory"><span>Explain the role of the accessory pigments for photosynthesis</span></label></td>
-                    <td class="sure"><div class="stars" data-id="p6_accessory" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-                <tr>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="p6_action"><span>Define action spectrum</span></label></td>
-                    <td class="sure"><div class="stars" data-id="p6_action" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-                <tr>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="p6_differ"><span>The absorption spectrum for chlorophyll a is different from the action spectrum of photosynthesis. Explain why they aren’t identical.</span></label></td>
-                    <td class="sure"><div class="stars" data-id="p6_differ" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-            </tbody>
-            <tbody>
-                <tr>
-                    <th class="part" scope="rowgroup" rowspan="9">III. Leaf Structure</th>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="p6_model"><span>Make a sketch of the model and label all the structures/layers</span></label></td>
-                    <td class="sure"><div class="stars" data-id="p6_model" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-                <tr>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="p6_autotroph"><span>Explain the difference between an autotroph and a heterotroph</span></label></td>
-                    <td class="sure"><div class="stars" data-id="p6_autotroph" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-                <tr>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="p6_mesophyll"><span>What is the primary function of the mesophyll cells of leaves?</span></label></td>
-                    <td class="sure"><div class="stars" data-id="p6_mesophyll" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-                <tr>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="p6_equation"><span>Write the simplified equation of photosynthesis</span></label></td>
-                    <td class="sure"><div class="stars" data-id="p6_equation" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-                <tr>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="p6_water"><span>What specific tissue in the vascular bundle transports water to the leaf cells?</span></label></td>
-                    <td class="sure"><div class="stars" data-id="p6_water" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-                <tr>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="p6_guard"><span>What specific cells flank the pore of a stoma and regulate the opening and closing of these pores?</span></label></td>
-                    <td class="sure"><div class="stars" data-id="p6_guard" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-                <tr>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="p6_night"><span>Discuss whether stomata are generally open during the night as well as the day and the reason why.</span></label></td>
-                    <td class="sure"><div class="stars" data-id="p6_night" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-                <tr>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="p6_cues"><span>Name three cues that contribute to why stomata will open</span></label></td>
-                    <td class="sure"><div class="stars" data-id="p6_cues" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-                <tr>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="p6_close"><span>What circumstances can cause stomata to close during the daytime when they are generally open?</span></label></td>
-                    <td class="sure"><div class="stars" data-id="p6_close" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-            </tbody>
-        </table>
-    </main>
-
-<script src="/101Labs/shared/bios101-sync.js" data-work="photosynthesis_ch6_goals_tracker"></script>
-    <script>
-        const STORAGE_KEY = 'photosynthesis_ch6_goals_tracker';
-        let saved = {};
-        try { const s = JSON.parse(localStorage.getItem(STORAGE_KEY)); if (s && typeof s === 'object' && !Array.isArray(s)) saved = s; } catch (e) { /* damaged or blocked: start empty */ }
-        const checkboxes = [...document.querySelectorAll('.goal-check')];
-        const starRows = [...document.querySelectorAll('.stars')];
-        const nextBtn = document.getElementById('nextBtn');
-
-        function store() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saved)); } catch (e) { /* storage is off: the page still works */ } }
-        function goal(id) { if (!saved[id] || typeof saved[id] !== 'object') saved[id] = {}; return saved[id]; }
-        function show() {
-            checkboxes.forEach(cb => { cb.checked = !!(saved[cb.id] && saved[cb.id].checked); });
-            starRows.forEach(r => {
-                const rating = Number(saved[r.dataset.id] && saved[r.dataset.id].rating) || 0;
-                r.querySelectorAll('.star').forEach(s => {
-                    const on = Number(s.dataset.star) <= rating;
-                    s.classList.toggle('on', on);
-                    s.textContent = on ? '★' : '☆';
-                    s.setAttribute('aria-pressed', String(Number(s.dataset.star) === rating));
-                });
-            });
-            const done = checkboxes.filter(cb => cb.checked).length;
-            document.getElementById('count').textContent = done + ' of ' + checkboxes.length;
-            document.getElementById('progressFill').style.width = done / checkboxes.length * 100 + '%';
-            nextBtn.disabled = done === checkboxes.length;
-        }
-
-        checkboxes.forEach(cb => cb.addEventListener('change', () => { goal(cb.id).checked = cb.checked; store(); show(); }));
-        starRows.forEach(r => r.addEventListener('click', e => {
-            const s = e.target.closest('.star');
-            if (!s) return;
-            goal(r.dataset.id).rating = Number(s.dataset.star); store(); show();
-        }));
-        nextBtn.addEventListener('click', () => {
-            const t = checkboxes.find(cb => !cb.checked);
-            if (t) { t.scrollIntoView({ behavior: 'smooth', block: 'center' }); t.focus({ preventScroll: true }); }
-        });
-        // Reset asks on the button itself (no pop-up box): the first tap arms it for 5 seconds, a second tap resets
-        let resetArmed = null;
-        document.getElementById('resetBtn').addEventListener('click', e => {
-            const b = e.currentTarget;
-            if (!resetArmed) { b.textContent = 'Tap again to reset all'; resetArmed = setTimeout(() => { resetArmed = null; b.textContent = 'Reset all'; }, 5000); return; }
-            clearTimeout(resetArmed); resetArmed = null; b.textContent = 'Reset all';
-            saved = {};
-            try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* storage is off */ }
-            show();
-        });
-        show();
-    </script>
+<div id="hub"></div>
+<script src="/101Labs/shared/lab/hub.js?v=10"></script>
+<script>
+LabHub.init({ lab: 6, title: 'Photosynthetic Pigments', goalsKey: 'photosynthesis_ch6_goals_tracker',
+ week: {
+  build: ['A paper strip that separates the pigments of one leaf.', 'An absorption graph from your own readings.'],
+  observe: ['Four colored bands on your strip.', 'A leaf model, and the stomata of a lily (<i>Lilium</i>) leaf.'],
+  decide: ['Which pigment is the most nonpolar?', 'Which light does chlorophyll absorb, and why does that matter?'] },
+ goals: [
+  {"part": "I. Separation and Identification of Leaf Pigments by Paper Chromatography", "links": [["Chromatography", "during_lab/chromatography.html"], ["Pigment Bands", "during_lab/bands.html"], ["Leaf Color", "during_lab/leaf-color.html"]], "rows": [["p6_polarity", "To determine polarity, count the number of oxygens present in each molecule."], ["p6_nonpolar", "Which pigment would you predict: to be the most nonpolar?"], ["p6_bands", "Determine which specific pigment each colored band represents"], ["p6_rates", "Give several reasons why the different pigment molecules moved (with the flowing solvent) at different rates"], ["p6_senescence", "Define senescence"], ["p6_autumn", "Explain why leaves that are green all summer turn to red, yellow, and orange each autumn."], ["p6_abscission", "Discuss how a change in the balance of ethylene and auxin (plant hormones) controls leaf abscission."]]},
+  {"part": "II. Determining the Absorption Spectra for Three Different Leaf Pigments", "links": [["Absorption Graph", "during_lab/absorption.html"], ["Questions", "postlab/postlab.html"]], "rows": [["p6_wavelength", "Define wavelength"], ["p6_absorption", "Define absorption spectrum"], ["p6_instrument", "Name the specific instrument that is used to measure the ability of a pigment to absorb various wavelengths of light"], ["p6_pickout", "You should be able to pick out which absorption spectrum belongs to each of these three pigment if asked on a similar graph."], ["p6_accessory", "Explain the role of the accessory pigments for photosynthesis"], ["p6_action", "Define action spectrum"], ["p6_differ", "The absorption spectrum for chlorophyll a is different from the action spectrum of photosynthesis. Explain why they aren’t identical."]]},
+  {"part": "III. Leaf Structure", "links": [["Leaf Model", "during_lab/leaf-model.html"], ["Lily Leaf", "during_lab/lily.html"]], "rows": [["p6_model", "Make a sketch of the model and label all the structures/layers"], ["p6_autotroph", "Explain the difference between an autotroph and a heterotroph"], ["p6_mesophyll", "What is the primary function of the mesophyll cells of leaves?"], ["p6_equation", "Write the simplified equation of photosynthesis"], ["p6_water", "What specific tissue in the vascular bundle transports water to the leaf cells?"], ["p6_guard", "What specific cells flank the pore of a stoma and regulate the opening and closing of these pores?"], ["p6_night", "Discuss whether stomata are generally open during the night as well as the day and the reason why."], ["p6_cues", "Name three cues that contribute to why stomata will open"], ["p6_close", "What circumstances can cause stomata to close during the daytime when they are generally open?"]]}],
+ extra: [['LeafLingo: hear and practice the words', 'LeafLingo.html'], ['More practice and videos', 'advanced/optional.html']] });
+</script>
 <script src="/101Labs/shared/bios-nav.js"></script>
 </body>
-
 </html>

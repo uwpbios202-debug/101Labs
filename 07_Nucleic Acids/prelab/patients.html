@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Patients</title>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab7.patients.v1"></script>
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
+<link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=10">
+<link rel="stylesheet" href="../karyotype/karyo.css?v=2">
+</head>
+<body class="lb lb-pre">
+<main></main>
+<script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
+<script src="/101Labs/shared/lab/approved.js?v=10"></script>
+<script src="/101Labs/shared/lab/bench.js?v=10"></script>
+<script src="../manual7.js?v=1"></script>
+<script src="../karyotype/karyo-data.js?v=1"></script>
+<script src="../karyotype/karyo.js?v=2"></script>
+<script>
+(function () {
+'use strict';
+var M = M7, K = window.Karyo;   // My Sheet and Study read this page without the drawings
+var NOTE = 'These patients tell you nothing about cups A, B and C.', ISCN = 'ISCN, the international rules for writing karyotypes';
+var GUESS = ['one chromosome too many', 'one chromosome too few', '46, a typical set', 'I do not know yet'];
+var DX = ['Down syndrome', 'Edward’s syndrome', 'Patau syndrome', 'Klinefelter syndrome', 'Turner syndrome', 'a typical karyotype'];
+function first(a) { return [DX[a]].concat(DX.filter(function (x, i) { return i !== a; })); }
+// n = the unknown chromosomes, in the order they come; the last one has no free partner. sex = the finished sex chromosomes.
+var P = [
+ { sex: 'XX', extra: '21', n: ['4', '17', '10', '22', 'X', '14', '21'], note: '47,XX,+21',
+  story: 'A baby girl is three weeks old. Her muscles are soft, and the doctor hears a small extra sound from her heart. She drinks well. Her parents ask for a karyotype. The cells come from her blood.',
+  sexOpts: ['XX', 'XY', 'XXY', 'X'], ex: ['one more number 21', 'one more number 22', 'one more X', 'one number 21 is missing'], dx: 0,
+  more: { id: 'p1_why', type: 'pick', lead: 'How it happened', q: 'An egg or a sperm cell had one chromosome too many. What is the mistake called?', opts: ['nondisjunction', 'point mutation', 'apoptosis'], a: 0, quote: M.mishap, hint: 'Chromosomes that do not (non-) come apart (dis-).' },
+  mean: '<p><b>She has Down syndrome</b>, also called trisomy 21. It is found in about 1 in 700 newborns.</p><ul><li>She will learn, but more slowly. For most people the difference is mild to moderate.</li><li>About half of the children are born with a heart defect. Doctors check for it early.</li><li>It is a chance event. Her parents did nothing wrong.</li></ul>',
+  pic: { src: '../karyotype/fig-15-15.jpg', w: 1000, h: 690, max: 415, alt: 'A karyotype with three chromosomes number 21, and a smiling girl who has Down syndrome.', credit: 'Campbell Biology, Figure 15.15' },
+  src: 'MedlinePlus Genetics, Down syndrome' },
+ { sex: 'XXY', extra: 'Y', n: ['6', '19', '9', '15', 'X', '21', 'Y'], note: '47,XXY',
+  story: 'A man, 31 years old, feels well and works as a teacher. He and his wife have hoped for a child for two years. A test found very few sperm cells. The cells for the karyotype come from his blood.',
+  sexOpts: ['XXY', 'XY', 'XX', 'XYY'], ex: ['one more sex chromosome', 'one more number 21', 'one more number 22', 'one Y is missing'], dx: 3,
+  more: { id: 'p2_auto', type: 'pick', lead: 'Autosome or sex chromosome', q: 'Which kind of chromosome is there one too many of?', opts: ['a sex chromosome', 'an autosome'], a: 0, quote: M.xy, hint: 'Autosomes are the pairs with a number, 1 to 22.' },
+  mean: '<p><b>He has Klinefelter syndrome</b>, XXY. It is found in about 1 in 650 newborn boys. Many men never learn that they have it.</p><ul><li>The Y chromosome leads to a male body, also with two X chromosomes.</li><li>His testes are small and make less testosterone. Many men with XXY are tall.</li><li>Having children is harder, but up to half may be able to, with medical help.</li></ul>',
+  src: 'MedlinePlus Genetics, Klinefelter syndrome' },
+ { sex: 'XY', extra: '13', n: ['11', '3', '18', '13', '20', 'Y', '13'], note: '47,XY,+13',
+  story: 'A baby boy was born with an opening in his lip, six fingers on each hand and a serious heart defect. He lived for five days, and his parents were with him. They want to understand why. The cells come from a small piece of skin.',
+  sexOpts: ['XY', 'XX', 'XXY', 'X'], ex: ['one more number 13', 'one more number 14', 'one more number 18', 'one number 13 is missing'], dx: 2,
+  more: { id: 'p3_tri', type: 'pick', lead: 'The word for it', q: 'He has three of one chromosome. His cells are…', opts: ['trisomic', 'monosomic', 'haploid'], a: 0, quote: M.aneu, hint: 'tri- means three.' },
+  mean: '<p><b>He had Patau syndrome</b>, also called trisomy 13. It is found in about 1 in 16,000 newborns.</p><ul><li>An extra number 13 changes how the heart, brain and face develop.</li><li>Many babies die in the first days or weeks. Between 5 and 10 of 100 live longer than one year.</li><li>It is a chance event. Nothing his parents did caused it.</li></ul>',
+  src: 'MedlinePlus Genetics, Trisomy 13' }];
+function slot(n) { return n === 'X' || n === 'Y' ? 'sex' : n; }
+function start(p) {   // everything that is in place before the unknown ones come
+ var s = {}; K.SLOTS.forEach(function (t) { s[t] = t === 'sex' ? p.sex.split('') : p.extra === t ? [t, t, t] : [t, t]; });
+ p.n.forEach(function (n) { var l = s[slot(n)]; l.splice(l.lastIndexOf(n), 1); }); return s;
+}
+function whole(p) { var s = {}; K.SLOTS.forEach(function (t) { s[t] = t === 'sex' ? p.sex.split('') : p.extra === t ? [t, t, t] : [t, t]; }); return s; }
+function norm(t) { return String(t).toUpperCase().replace(/＋/g, '+').replace(/[^0-9XY+]/g, ''); }
+function story(k) { return '<b>Patient ' + k + '.</b> ' + P[k - 1].story + ' (Practice case, not a real person.)'; }
+function match(p, k) {
+ var id = 'p' + k + '_';
+ function all(S) { return p.n.every(function (n, i) { return S.v[id + 'k' + i]; }); }
+ return { name: 'Patient ' + k + ': find the partners',
+  custom: function (S) {
+   if (S.v[id + 'g'] === undefined) return '<section class="card k-case"><h2>Patient ' + k + '</h2><p class="k-note">Practice case, not a real person. ' + NOTE + '</p><p>' + P[k - 1].story + '</p><p class="q">What do you expect to find?</p><div class="row">' + GUESS.map(function (g, i) { return '<button type="button" data-guess="' + i + '">' + g + '</button>'; }).join('') + '</div></section>';
+   return '<section class="card kcard"><div id="kb"></div></section>';
+  },
+  ready: all, finished: all,
+  mount: function (stage, api, b) {
+   stage.querySelectorAll('[data-guess]').forEach(function (q) { q.onclick = function (e) { b.S().v[id + 'g'] = +q.getAttribute('data-guess'); b.save(); api.render(); window.scrollTo(0, 0); if (e.detail === 0) { var s = stage.querySelector('.k-slot[tabindex="0"]'); if (s) s.focus(); } }; });
+   var el = document.getElementById('kb'); if (!el) return;
+   K.board(el, { set: start(p), one: true, story: story(k), loose: p.n.map(function (n, i) { return { key: id + 'k' + i, n: n }; }), last: 'Every place is full now, and one is left over. Where does it belong?',
+    done: function (x) { return !!b.S().v[x]; }, end: 'The karyotype is finished. Go on and read it.',
+    put: function (x, ok) { var S = b.S(); if (S.first[x] === undefined) S.first[x] = ok; S.v[x] = 1; b.save(); },
+    miss: function (x) { var S = b.S(); if (S.first[x] === undefined) { S.first[x] = false; b.save(); } },
+    after: function (left, byKey) { if (left) return; var n = document.getElementById('next'); n.disabled = false; if (byKey) n.focus({ preventScroll: true }); } });
+  } };
+}
+function read(p, k) {
+ var id = 'p' + k + '_', two = p.extra.length > 1, back = ' Count again in the karyotype.';
+ function step(name, say, seq) { return { name: 'Patient ' + k + ': ' + name, doneMsg: say, side: '<section class="card kcard"><h2>Patient ' + k + ': the finished karyotype</h2><div id="kfull"></div></section>',
+  mount: function () { var e = document.getElementById('kfull'); if (e) K.still(e, whole(p)); }, seq: seq }; }
+ return [step('read it', 'You read the karyotype. Next: the diagnosis.', [
+  { id: id + 'n', type: 'num', lead: 'Patient ' + k + ': how many', label: 'Total number of chromosomes', a: 47, hint: '22 pairs of autosomes make 44. Look for a place with one or three, and add the sex chromosomes.' },
+  { id: id + 's', type: 'ask', lead: 'Patient ' + k + ': sex chromosomes', q: 'Which sex chromosomes do you see?', opts: p.sexOpts, a: 0, hints: ['The last place. X is long, Y is short.' + back] },
+  { id: id + 'e', type: 'ask', lead: 'Patient ' + k + ': extra or missing', q: 'What is extra or missing?', opts: p.ex, a: 0, hints: ['Go along the rows. Which place does not have two?', two ? 'Read the number under the place with three.' : 'All places with a number have two.'] },
+  { id: id + 'w', type: 'text', line: true, lead: 'Patient ' + k + ': write the notation', label: 'Total number, sex chromosomes, then + and the number of an extra autosome', ph: 'for example 47,XY,+18 or 47,XXX', answer: p.note, draft: true, src: ISCN,
+   hints: ['An extra X or Y is already in the letters. It needs no plus sign.'], key: '<p>' + p.note + '</p>',
+   read: function (t) { var a = norm(t), w = norm(p.note), m = /^(\d+)([XY]*)(.*)$/.exec(a) || [0, '', '', '']; return a === w ? { ok: true, say: 'Yes. <b>' + p.note + '</b>' } : { ok: false, say: +m[1] !== 47 ? 'Start with the total number. Count again.' : m[2] !== p.sex ? 'After the number come the sex chromosomes. Look at the last place.' : two ? 'Now add a plus sign and the number of the extra chromosome.' : 'The number and the letters are enough here.' }; } }]),
+  step('diagnosis', 'Patient ' + k + ' is done.', [
+  { id: id + 'd', type: 'pick', sure: true, lead: 'Patient ' + k + ': the diagnosis', q: 'What does this karyotype show?', opts: first(p.dx), a: 0, quote: M.list, hint: 'Which place does not have two? Count there again. Then find it in the list on p. 7-9 of the manual.' },
+  p.more,
+  { id: id + 'm', type: 'act', wide: !!p.pic, lead: 'Patient ' + k + ': what it means', pic: p.pic, draft: true, src: p.src, btn: 'I read it',
+   text: (LabBench.live({ draft: true }, 7) ? p.mean + '<p>Source: ' + p.src + '</p>' : Mastery.quote(M.mishap)), html: function (b) { return (b.val(id + 'g') !== '' ? '<p>Your first guess: <b>' + GUESS[+b.val(id + 'g')] + '</b>.</p>' : '') ; } }])];
+}
+var steps = []; P.forEach(function (p, i) { steps = steps.concat(match(p, i + 1), read(p, i + 1)); });
+LabBench.init({ lab: 7, key: 'lab7.patients.v1', next: '../during_lab/build-dna.html', title: 'Patients', pages: '7-8, 7-9', measure: true,
+ look: { label: 'How do you find an extra chromosome quickly?', ph: 'First I…' },
+ steps: steps.concat([{ name: 'Look back', back: true, end: function (b) {
+  var S = b.S(), ok = 0, all = 0; P.forEach(function (p, i) { p.n.forEach(function (n, j) { var x = 'p' + (i + 1) + '_k' + j; if (S.v[x]) { all++; if (S.first[x]) ok++; } }); });
+  return (all ? '<p class="q">Partners found on the first try: ' + ok + ' of ' + all + '</p>' : '') + '<p>' + NOTE + '</p>';
+ } }]) });
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>

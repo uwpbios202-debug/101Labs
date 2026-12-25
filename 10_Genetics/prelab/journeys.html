@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Journeys</title>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab10.journeys.v1"></script>
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
+<link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=10">
+<link rel="stylesheet" href="/101Labs/shared/lab/process.css?v=10">
+<link rel="stylesheet" href="../genetics.css?v=1">
+</head>
+<body class="lb lb-pre">
+<main></main>
+<script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
+<script src="/101Labs/shared/lab/approved.js?v=10"></script>
+<script src="/101Labs/shared/lab/bench.js?v=10"></script>
+<script src="/101Labs/shared/lab/process.js?v=10"></script>
+<script src="../manual10.js?v=1"></script>
+<script src="../genetics.js?v=10"></script>
+<script>
+(function () {
+'use strict';
+var M = M10, I = Mastery.I, S14 = Gen.SRC14, S15 = Gen.SRC15;
+var FIG = function (n, w, h, alt, fig, max) { return { src: '../images/' + n, w: w, h: h, alt: alt, max: max || 560, credit: 'Campbell Biology, Figure ' + fig }; };
+function card(t, qs) { return '<section class="card"><h2>' + t + '</h2>' + qs.map(function (q) { return typeof q === 'string' ? q : Mastery.quote(q); }).join('') + '</section>'; }
+var P1 = { src: '../images/alleles-to-offspring.svg', w: 360, h: 456, max: 380, alt: 'Two parents that are Gg, their gametes, and one green seed that is gg.', credit: 'Drawing' };
+var P2 = { src: '../images/x-family.svg', w: 340, h: 380, max: 380, alt: 'A pedigree: a color-blind grandfather, a grandmother with normal vision, their daughter who is a carrier, her husband with normal vision, a son and a daughter.', credit: 'Drawing' };
+LabProcess.journeys({ lab: 10, key: 'lab10.journeys.v1', title: 'Journeys', pages: '10-1 to 10-7', next: '../during_lab/symbols.html', where: 'Follow one allele all the way from parent to child.', journeys: [
+ { id: 'g', name: 'The green allele', pic: P1, start: 'I am g, the allele for green seeds. I am in a yellow pea plant.', stops: [
+  { id: 'parent', name: 'Parent plant', x: 38, y: 16, where: 'on one chromosome of a pair. My partner G is on the other one', what: 'I am hidden. G is dominant, so the plant had a yellow seed.', become: 'still g. Alleles do not mix', why: 'The plant is heterozygous: Gg.', quote: M.complete,
+    next: { q: 'Where do I go next?', opts: ['away from G, in meiosis I', 'into the same gamete as G', 'nowhere: G replaces me'], a: 0, hint: 'Think of the Law of Segregation.', x: 'G and I separate.' }, draft: true, src: S14 },
+  { id: 'gamete', name: 'Gamete', x: 40, y: 42, where: 'alone in one gamete', what: 'I am the only allele for seed color here.', become: 'a single allele', why: 'By the Law of Segregation, the two alleles go into separate gametes.', quote: M.seg, draft: true, src: S14,
+    cross: { journey: 'x', stop: 'egg', say: 'The color-blind allele also travels alone, in an egg cell.' },
+    next: { q: 'What do I need to meet, so that a green seed grows?', opts: ['another gamete with g', 'a gamete with G', 'nothing, I can do it alone'], a: 0, hint: 'Green is recessive.', x: 'Green needs gg.' } },
+  { id: 'zygote', name: 'Zygote', x: 50, y: 67, where: 'in a new cell, with an allele from the other parent', what: 'Another g came from the other parent. We are a pair: gg.', become: 'a homozygous pair', why: 'It was chance. It happens in 1 of 4 boxes of the square Gg x Gg.', quote: M.fill, draft: true, src: S14,
+    cross: { journey: 'corn', stop: 'square', say: 'The corn seeds are boxes of a square, too.' } },
+  { id: 'seed', name: 'Green seed', x: 50, y: 89, where: 'in a green pea', what: 'Now you can see me. There is no G to hide me.', become: 'a phenotype', why: 'Two yellow plants can have a green seed when both carry g.', quote: M.recShow, draft: true, src: S14 }] },
+ { id: 'x', name: 'An X-linked allele', pic: P2, start: 'I am an allele for red-green color blindness. I am on an X chromosome.', stops: [
+  { id: 'grandfather', name: 'Grandfather', x: 26, y: 10, where: 'on his only X chromosome', what: 'He is color-blind. His Y has no allele for this trait, so nothing hides me.', become: 'still the same allele', why: 'A male has one X and one Y.', quote: M.xx, draft: true, src: S15,
+    next: { q: 'To which children can he give me?', opts: ['only to his daughters', 'only to his sons', 'to all his children'], a: 0, hint: 'Which chromosome makes a child a son? And where am I?', x: 'His sons get his Y. His daughters get his X.' } },
+  { id: 'mother', name: 'His daughter', x: 47, y: 45, where: 'on one of her two X chromosomes', what: 'I am hidden. Her other X has the allele for normal vision.', become: 'an allele in a carrier', why: 'I am recessive, and she is heterozygous.', quote: M.rg, draft: true, src: S15,
+    next: { q: 'She makes egg cells. How many of them have me?', opts: ['half of them', 'all of them', 'none of them'], a: 0, hint: 'Her two X chromosomes go into separate gametes.', x: 'Half get this X, half get the other X.' } },
+  { id: 'egg', name: 'Egg cell', where: 'alone on the X of an egg cell', what: 'Her two X chromosomes went into separate egg cells.', become: 'a single allele', why: 'Segregation is the same for X chromosomes.', quote: M.seg, draft: true, src: S15,
+    cross: { journey: 'g', stop: 'gamete', say: 'The green allele also travels alone in a gamete.' },
+    next: { q: 'A sperm cell with a Y joins this egg cell. What is the child?', opts: ['a son who is color-blind', 'a son who is a carrier', 'a daughter who is a carrier'], a: 0, hint: 'X and Y make a son. Is there a second allele to hide me?', x: 'The Y has no allele for this trait.' } },
+  { id: 'son', name: 'Her son', x: 47, y: 86, where: 'on his only X chromosome', what: 'He is color-blind, like his grandfather. His mother and his father have normal vision.', become: 'a phenotype again', why: 'I skipped a generation: I was hidden in the mother.', quote: M.yno, draft: true, src: S15 }] },
+ { id: 'corn', name: 'Corn seeds, back to the parents', pic: { src: '../images/corn-ear.svg', w: 440, h: 186, max: 440, alt: 'An ear of corn with purple and yellow seeds', credit: 'Drawing, not a real count' }, start: 'I am a purple seed on an ear of corn. Nobody wrote down who my parents were.', stops: [
+  { id: 'ear', name: 'On the ear', where: 'in a row, with my brothers and sisters', what: 'Each seed is one offspring. You count the purple and the yellow ones.', become: 'a number in Table 10-1', why: 'All seeds have the same two parents.', quote: M.seed,
+    next: { q: 'What do you do with the numbers?', opts: ['divide both by the lower one', 'subtract them', 'keep only the larger one'], a: 0, hint: 'You want a ratio, something to 1.', x: 'That gives the ratio.' } },
+  { id: 'ratio', name: 'A ratio', where: 'in the last row of the table', what: 'The totals give one ratio, purple to yellow.', become: 'a pattern', why: 'Many seeds make the ratio more reliable.', quote: M.large,
+    next: { q: 'Where do you look for the same ratio?', opts: ['in the Punnett squares of possible parents', 'in the longest row', 'in the color of the ear'], a: 0, hint: 'A square predicts a ratio from the parents. Can you use it backwards?', x: 'Each pair of parents predicts its own ratio.' } },
+  { id: 'square', name: 'The right square', where: 'in one box of the square that fits', what: 'One pair of parents predicts a ratio close to yours.', become: 'one box of that square', why: 'There are just a few possible ratios.', quote: M.few, cross: { journey: 'g', stop: 'zygote', say: 'The green pea was also one box of a square.' } },
+  { id: 'found', name: 'The parents', where: 'back where it started', what: 'Now you know the genotypes of my parents, and you never saw them.', become: 'offspring with known parents', why: 'The alleles went forward. You followed them back.', quote: M.recognize }] }] });
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>

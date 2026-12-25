@@ -1,0 +1,50 @@
+/* Words to Know, Labs 6 to 10: a copy of 05_Lipids/prelab/words.css. After bench.css; purple comes from body.lb-pre. Every rule starts with main, so nothing reaches the navbar. */
+main .w3 { display: grid; gap: 8px; }
+main .w-box { border: 2px solid var(--line); border-radius: 10px; padding: 8px 12px; background: #fff; }
+main .w-box.now { border: 3px solid var(--gold); }
+main .w-box.ok { border-color: #1f7a3d; }
+main .w-box h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 1.1rem; }
+main .w-box h2:focus { outline: none; }
+main .w-box h2 b { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: var(--g); color: #fff; font-size: 1rem; }
+main .w-box.ok h2 b { background: #1f7a3d; }
+main .w-box p { margin: 6px 0 0; }
+main .w-word { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 0 8px; }
+main .w-word strong { font-size: 1.9rem; line-height: 1.15; color: var(--g); }
+main .w-slow { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+main .w-slow input { width: 24px; height: 24px; }
+main .w-parts { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px 8px; margin: 6px 0 0; }
+main .w-part { padding: 4px 12px; border: 2px solid var(--g2); border-radius: 8px; background: #f7f5fb; text-align: center; }
+main .w-part b { display: block; font-size: 1.2rem; color: var(--g); }
+main .w-plus { align-self: center; font-weight: 700; }
+main .w-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 8px; }
+main .w-list .w-box { display: grid; grid-template-columns: 1fr auto; grid-auto-rows: auto; align-content: start; align-items: center; gap: 2px 8px; }
+main .w-list strong { font-size: 1.15rem; color: var(--g); }
+main .w-list .w-ok { font-style: normal; color: #1f7a3d; }
+main .w-go { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; }
+main .w-list p { grid-column: 1 / -1; margin: 0; }
+@media print { .nextrow, main .w-list button, main .w-slow, #wPrint, #wAgain, .bios-nav { display: none !important; } main .w-list .w-box { break-inside: avoid; } }
+/* bench.css measures .now for pictures; a word card is not one */
+.lb-words main .w-box.now { container-type: normal; }
+/* one bright card: the card or box you are on is white with a gold edge, the others alternate between three light purples (Stephen, 12/22/2026) */
+main .w-box { background: #cdbde6; }
+main .w-box:nth-child(3n+2) { background: #f5f1fb; }
+main .w-box:nth-child(3n) { background: #e2d8f1; }
+/* 1, 2 or 3 cards in a row. Three in a row: each row starts one shade later, so no card matches the one above it */
+main .w-list { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 680px) { main .w-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1000px) {
+  main .w-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  main .w-list .w-box:nth-child(9n+1), main .w-list .w-box:nth-child(9n+6), main .w-list .w-box:nth-child(9n+8) { background: #cdbde6; }
+  main .w-list .w-box:nth-child(9n+2), main .w-list .w-box:nth-child(9n+4), main .w-list .w-box:nth-child(9n) { background: #f5f1fb; }
+  main .w-list .w-box:nth-child(9n+3), main .w-list .w-box:nth-child(9n+5), main .w-list .w-box:nth-child(9n+7) { background: #e2d8f1; }
+}
+main .w-box.now, main .w-list .w-box.now:nth-child(n) { background: #fff; border: 3px solid var(--gold); box-shadow: 0 2px 10px rgba(75, 46, 131, .3); }
+main .w-list .w-box { border-width: 3px; cursor: pointer; }
+main .w-list .w-box strong { overflow-wrap: anywhere; }
+@media print { main .w-box:nth-child(n), main .w-list .w-box:nth-child(n) { background: #fff; border: 1px solid #000; box-shadow: none; } }
+/* the gold and the "In my words" boxes as on Lab 5's page */
+.lb-words main { --gold: #f2c230; }
+.lb-words main .def { padding-bottom: 0; }
+.lb-words main .w-word a.btn { display: block; min-height: 48px; padding: 8px 16px; text-decoration: underline; }
+/* phones: Pronounce goes under a long word, so no word breaks in the middle */
+@media (max-width: 480px) { main .w-list .w-box { grid-template-columns: 1fr; } main .w-list .w-box > * { grid-column: 1; justify-self: start; } main .w-list .w-box > strong { overflow-wrap: normal; } }

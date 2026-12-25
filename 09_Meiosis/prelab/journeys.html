@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Journeys</title>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab9.journeys.v1"></script>
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
+<link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=10">
+<link rel="stylesheet" href="/101Labs/shared/lab/process.css?v=10">
+</head>
+<body class="lb lb-pre">
+<main></main>
+<script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
+<script src="/101Labs/shared/lab/approved.js?v=10"></script>
+<script src="/101Labs/shared/lab/bench.js?v=10"></script>
+<script src="/101Labs/shared/lab/beads.js?v=10"></script>
+<script src="/101Labs/shared/lab/process.js?v=10"></script>
+<script src="../manual9.js?v=4"></script>
+<script>
+(function () {
+'use strict';
+var M = M9, C13 = 'Campbell 12th ed., Ch. 13, pp. 260-262', C15 = 'Campbell 12th ed., Ch. 15, p. 307, Figure 15.13', P = { svg: D9.cycle(), alt: 'Meiosis in eight pictures, two rows, read left to right', credit: 'Drawing' };
+function st(i, o) { var p = D9.at(i); o.x = p.x; o.y = p.y; o.draft = true; o.src = C13; return o; }
+function bad(stage, o) { o.pic = { svg: LabBeads.picture(stage, { model: 'meiosis', error: 'I' }), alt: 'The bead cell at this stop, with one pair that failed to separate', credit: 'Drawing', max: 420 }; o.draft = true; o.src = C15; return o; }
+LabProcess.journeys({ lab: 9, key: 'lab9.journeys.v1', title: 'Journeys', pages: '9-3 to 9-11', next: '../during_lab/hydra.html',
+ look: { label: 'At which stop do the healthy pair and the failing pair part ways?', ph: 'At…' },
+ journeys: [
+ { id: 'pair', name: 'A homologous pair', start: 'We are two chromosomes with the same genes. One of us came from the father, one from the mother.', pic: P, stops: [
+  st(0, { id: 'apart', name: 'Both copied, not together', where: 'in the nucleus, in two different places', what: 'Each of us is replicated.', become: 'two replicated chromosomes', why: 'Two divisions are coming.', quote: M.replicated, next: { q: 'What do we do in prophase I?', opts: ['We find each other and lie side by side', 'Our sister chromatids separate', 'We leave the cell'], a: 0, hint: 'This does not happen in mitosis.' } }),
+  st(1, { id: 'syn', name: 'Side by side', where: 'in prophase I', what: 'We lie side by side, gene beside gene. This is synapsis.', become: 'one pair with four chromatids', why: 'Now we can trade pieces.', quote: M.synapsis, cross: { journey: 'co', stop: 'trade', say: 'Here the crossover happens.' }, next: { q: 'How do we stand in metaphase I?', opts: ['together, one of us facing each pole', 'in single file', 'both facing the same pole'], a: 0, hint: 'We are still a pair.' } }),
+  st(2, { id: 'line', name: 'Together in the middle', where: 'at the metaphase plate', what: 'We line up as a pair. Chance decides who faces which pole.', become: 'still a pair, held from both sides', why: 'Every pair decides for itself.', quote: M.orient, change: { q: 'Who decides which of us faces which pole?', opts: ['chance', 'the father’s chromosome', 'the larger chromosome'], a: 0, hint: 'Think of a coin.' }, next: { q: 'And in anaphase I?', opts: ['We separate, each still with two sister chromatids', 'Our sisters separate', 'We are copied again'], a: 0, hint: 'This is why the number is halved.' } }),
+  st(3, { id: 'part', name: 'We say goodbye', where: 'on the way to opposite poles', what: 'Each of us goes to its own pole.', become: 'one replicated chromosome at each side', why: 'Each new cell gets one of us, not both.', cross: { journey: 'nd', stop: 'fail', say: 'If we fail to separate here, it is nondisjunction.' }, next: { q: 'Will we be in the same cell again after telophase I?', opts: ['No, we are in two cells now', 'Yes, always'], a: 0, hint: 'The cell divides between us.' } }),
+  st(4, { id: 'two', name: 'In two cells', where: 'one of us in each cell', what: 'Each cell has one chromosome of our pair.', become: 'haploid cells', why: 'One of each pair is one set.', next: { q: 'What still has to separate?', opts: ['our sister chromatids', 'nothing', 'the nucleoli'], a: 0, hint: 'We are still double.' } }),
+  st(7, { id: 'end', name: 'In four cells', where: 'one single chromosome in each cell', what: 'Meiosis II separated the sisters.', become: 'four single chromosomes in four gametes', why: 'A gamete needs one copy of every gene.', quote: M.gamhap })] },
+ { id: 'co', name: 'A crossover', start: 'I am a piece of DNA near the end of the father’s chromosome.', pic: P, stops: [
+  st(0, { id: 'home', name: 'At home', where: 'on the father’s chromosome', what: 'My chromosome is copied. My copy sits on the sister chromatid.', become: 'two identical pieces', why: 'The whole DNA is copied.', quote: M.replicated, next: { q: 'Where can I go in prophase I?', opts: ['onto the mother’s chromosome', 'out of the nucleus', 'nowhere, ever'], a: 0, hint: 'The mother’s chromosome lies beside mine.' } }),
+  st(1, { id: 'trade', name: 'I trade places', where: 'at a chiasma, in prophase I', what: 'I change places with the same piece of the mother’s chromosome.', become: 'a father’s piece on a mother’s chromosome', why: 'Now her chromosome has a new mix of genes.', cross: { journey: 'pair', stop: 'syn', say: 'Here the pair lies side by side.' }, change: { q: 'What do we call a chromosome with pieces from both parents?', opts: ['a recombinant chromosome', 'a sister chromatid', 'a zygote'], a: 0, hint: 'It was combined again.' }, next: { q: 'Are the two sister chromatids of this chromosome still identical?', opts: ['No, only one of them has me', 'Yes'], a: 0, hint: 'Only one chromatid traded.' } }),
+  st(6, { id: 'sep', name: 'Away from the other sister', where: 'in anaphase II', what: 'The two different sisters separate.', become: 'one recombinant chromosome', why: 'Each goes to another cell.', next: { q: 'How many of the four cells hold a recombinant chromosome from this one crossover?', opts: ['2', '4', '1'], a: 0, hint: 'Two chromatids traded pieces.' } }),
+  st(7, { id: 'gam', name: 'In a gamete', where: 'in one of the four cells', what: 'I travel with genes that I never met before.', become: 'part of a new combination', why: 'This is one reason why brothers and sisters differ.', quote: M.unique })] },
+ { id: 'nd', name: 'A pair that fails to separate', start: 'We are a homologous pair too, but today something goes wrong.', stops: [
+  bad('metaphase1', { id: 'ok', name: 'All looks well', where: 'at the metaphase plate of meiosis I', what: 'We line up as a pair.', become: 'still a pair', why: 'So far there is no error.', quote: M.n1, next: { q: 'What goes wrong in anaphase I?', opts: ['We both go to the same pole', 'We both dissolve', 'We are copied again'], a: 0, hint: 'Disjunction means coming apart.' } }),
+  bad('anaphase1', { id: 'fail', name: 'Both to the same side', where: 'at one pole', what: 'We do not separate.', become: 'two chromosomes at one pole, none at the other', why: 'The spindle did not pull us apart.', quote: M.nondis, cross: { journey: 'pair', stop: 'part', say: 'Here a healthy pair separates.' }, next: { q: 'What do the two cells have after telophase I?', opts: ['one has both of us, the other has none', 'each has one of us', 'both have two'], a: 0, hint: 'We went together.' } }),
+  bad('telophase1', { id: 'uneven', name: 'Two uneven cells', where: 'both of us in one cell', what: 'Meiosis II goes on as usual.', become: 'our sisters will separate', why: 'Meiosis II cannot repair it.', next: { q: 'How many of the four gametes will be normal?', opts: ['none', 'two', 'four'], a: 0, hint: 'Both cells are already wrong.' } }),
+  bad('telophase2', { id: 'gametes', name: 'Four wrong gametes', where: 'in the gametes', what: 'Two gametes get one chromosome too many. Two get one too few.', become: 'n+1, n+1, n−1, n−1', why: 'Both sisters of both chromosomes were in one cell.', quote: M.some })] }
+ ] });
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>

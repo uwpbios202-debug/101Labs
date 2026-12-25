@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Point Mutation</title>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab7.mutation.v1"></script>
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
+<link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=10">
+<link rel="stylesheet" href="../lab7.css?v=2">
+</head>
+<body class="lb lb-in">
+<main></main>
+<script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
+<script src="/101Labs/shared/lab/approved.js?v=10"></script>
+<script src="/101Labs/shared/lab/bench.js?v=10"></script>
+<script src="../manual7.js?v=3"></script>
+<script src="../models7.js?v=4"></script>
+<script>
+(function () {
+'use strict';
+var M = M7, I = Mastery.I, quote = Mastery.quote, card = M7.card;
+var SRC = 'Campbell 12th ed., Ch. 17 (356-357)';
+LabBench.init({ lab: 7, key: 'lab7.mutation.v1', next: 'chromatin.html', title: 'Point Mutation', pages: '7-4',
+ where: 'one base is wrong in the gene. Follow it to the protein.',
+ todo: { do: ['Change one base in the hemoglobin gene.', 'See what happens to the amino acid.', 'Answer questions 1 to 3.'], bring: 'your answers from Lab 4, p. 4-13' },
+ look: { label: 'What would I like to know about sickle-cell disease?', ph: '' }, steps: [
+ { name: 'Guess', side: card('Copying is not perfect', [M.notperfect, M.mutations]), seq: [
+  { id: 'g1', type: 'ask', why: false, lead: 'Your guess', q: 'One base in a gene is changed. What happens to the protein?', opts: ['always nothing', 'maybe one amino acid is different', 'every amino acid is different'] }] },
+ { name: 'Change one base', side: card('Normal hemoglobin', [M.sixth, M.ctc]), seq: [
+  M.model('change', 'm1', 'Find the sickle-cell change', { q: 'Position 6 of hemoglobin.', x: 'CTC became CAC. The codon GAG became GUG. Glu became Val.', hints: ['Sickle-cell hemoglobin has valine (Val) in position 6. Look at p. 4-13 in your manual.', 'Valine codons start with G U.'] }, { from: 'CTC', want: 'Val', q: 'Change ONE base so that the amino acid becomes valine (Val).', no: 'You are looking for Val.', x: 'One base changed, and one amino acid changed.' }) ] },
+ { name: 'Questions 1 to 3', side: card('Read this again', [M.sixth, M.ctc]), doneMsg: 'Saved on <a href="../postlab/sheet.html">My Sheet</a> (lab manual p. 7-4).', seq: [
+  { id: 'q1', type: 'text', lead: 'Question 1', label: 'What exactly is a point mutation?', ph: 'A point mutation is…', hints: [M.mutations, 'How many base pairs did you change?'], draft: true, src: SRC, key: '<p>A point mutation is a change in a single nucleotide pair of a gene.</p>' },
+  { id: 'q2', type: 'table', lead: 'Question 2', q: 'What specific point mutation occurred in the triplet CTC (that results in sickle-cell disease)?', cols: ['', '1st base', '2nd base', '3rd base'], rows: [[{ text: 'Normal' }, { text: 'C' }, { text: 'T' }, { text: 'C' }], [{ text: 'Sickle cell' }, { id: 'q2a', a: 'C', hint: 'This base did not change.' }, { id: 'q2b', a: 'A', hint: 'This is the one that changed.' }, { id: 'q2c', a: 'C', hint: 'This base did not change.' }]], hints: ['Look at your model on the step before.'], draft: true, src: SRC },
+  { id: 'q3', type: 'ask', lead: 'Question 3', q: 'After the mutation, what amino acid is added in the 6th position of the hemoglobin protein instead of Glu?', opts: ['valine (Val)', 'leucine (Leu)', 'proline (Pro)', 'none: the chain stops'], a: 0, x: 'The manual says it on p. 4-13: valine.', hints: ['Its codon is GUG.'] }] },
+ { name: 'See it', seq: [
+  { id: 'l1', sheet: false, type: 'label', wide: true, lead: 'Left normal, right sickle cell', q: 'Find the four differences. Numbers 1 to 3 stand to the right of the dark place, number 4 to the left of the cell.', pic: M.pic.sickle, after: M.pic.sickleL, spots: [{ id: 'd', name: 'changed base pair in the DNA', x: 83, y: 33.5 }, { id: 'm', name: 'changed base in the mRNA', x: 83, y: 61.5 }, { id: 'a', name: 'different amino acid', x: 83, y: 85.5 }, { id: 'c', name: 'sickle-shaped red blood cell', x: 73, y: 10 }], extra: ['stop codon'], hints: ['DNA is blue, mRNA is orange, amino acids are purple.'], x: 'One changed base pair, all the way to the cell.', draft: true, src: 'Campbell Biology, Figure 17.26' }] },
+ { name: 'Does every change matter?', side: card('Mutations', [M.benefit, M.evolution]), seq: [
+  { id: 'c1', type: 'cmp', of: 'g1', lead: 'Did your guess match?', about: 'What one changed base does to the protein', opts: ['always nothing', 'maybe one amino acid is different', 'every amino acid is different'] },
+  { id: 'e1', type: 'pick', lead: 'Good or bad?', q: 'Mutations are…', opts: ['sometimes harmful, sometimes a benefit', 'always harmful', 'always a benefit'], a: 0, quote: M.benefit, hint: 'Without them, evolution would not be possible.' }] },
+ { name: 'From memory', seq: [
+  { id: 'r1', sheet: false, type: 'order', sure: true, lead: 'One changed base, step by step', list: ['One base pair of the gene changes', 'One codon of the mRNA is different', 'One amino acid is different: Val, not Glu', 'The hemoglobin molecules stick together', 'The red blood cell takes a sickle shape'], hints: ['DNA first, then mRNA, then protein, then the cell.'], x: 'From one base to a whole cell.', draft: true, src: 'Campbell 12th ed., Ch. 14 (286-287), Ch. 17 (356-357)' },
+  { id: 'r2', sheet: false, type: 'ask', sure: true, lead: 'The codon', q: 'DNA triplet CAC. Which codon is in the mRNA?', opts: ['GUG', 'GTG', 'CUC'], a: 0, x: 'C pairs with G, A with U, C with G.', hints: ['There is no T in RNA.'] }] },
+ { name: 'Look back', back: true }
+] });
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>

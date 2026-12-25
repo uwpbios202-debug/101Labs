@@ -1,0 +1,375 @@
+/* Lab 7 models. Each one is one item of a page: { id, type: 'model', make: M7.make('ladder', id, opts) } (M7.make is in manual7.js).
+ * make(box, saved, b): draws into box, saves after every tap, check() says if it is finished. Needs lab7.css. Raise ?v= in the pages when this changes.
+ * Colors of the bases = the model kit on lab manual p. 7-2 (A orange, G yellow, T green, C blue). The letter is always written too. */
+(function () {
+'use strict';
+var COL = { A: '#F5A03C', G: '#FFDF5A', T: '#6CC58A', C: '#86B9F0', U: '#D3B6F2' };
+var NAME = { A: 'adenine', G: 'guanine', T: 'thymine', C: 'cytosine', U: 'uracil' };
+var PAIR = { A: 'T', T: 'A', G: 'C', C: 'G' }, RPAIR = { A: 'U', T: 'A', G: 'C', C: 'G' };
+var BONDS = { A: 2, T: 2, G: 3, C: 3, U: 2 };
+function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function t(x, y, s, o) { o = o || {}; return '<text x="' + x + '" y="' + y + '" text-anchor="' + (o.a || 'middle') + '" font-size="' + (o.s || 18) + '" font-weight="' + (o.w || 700) + '" fill="' + (o.f || '#000') + '">' + esc(s) + '</text>'; }
+function line(x1, y1, x2, y2, c, w, d) { return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + (c || '#000') + '" stroke-width="' + (w || 2) + '"' + (d ? ' stroke-dasharray="' + d + '"' : '') + '/>'; }
+function svg(w, h, alt, body, max) { return '<svg viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="' + esc(alt).replace(/"/g, '&quot;') + '" style="max-width:' + (max || w) + 'px" font-family="Open Sans,Segoe UI,sans-serif">' + body + '</svg>'; }
+function baseBtns(l) { return '<div class="row m7-bases">' + l.map(function (x) { return '<button type="button" class="m7-b" data-base="' + x + '" style="background:' + COL[x] + '"><b>' + x + '</b> ' + NAME[x] + '</button>'; }).join('') + '</div>'; }
+function say(m, ok) { return m ? '<p class="msg ' + (ok ? 'ok' : 'bad') + '" role="status">' + m + '</p>' : '<p class="m7-say" role="status"></p>'; }
+
+/* the frame every model stands in: picture beside the controls */
+function frame(box, first, saved, keep, draw) {
+  var s = saved && typeof saved === 'object' && !Array.isArray(saved) ? JSON.parse(JSON.stringify(saved)) : {}, note = '', good = false;
+  Object.keys(first).forEach(function (k) { if (s[k] === undefined || Array.isArray(first[k]) !== Array.isArray(s[k]) || typeof s[k] !== typeof first[k]) s[k] = JSON.parse(JSON.stringify(first[k])); });
+  var m = { s: s, tell: function (x, ok) { note = x || ''; good = !!ok; }, put: function (focus) {
+    var on = document.activeElement, sel = box.contains(on) && on.getAttribute('data-f');
+    var d = draw(m); box.className = 'm7' + (d.wide ? ' m7-wide' : '');
+    box.innerHTML = '<div class="m7-pic">' + d.pic + '</div><div class="m7-ctl">' + d.ctl + say(note, good) + (d.reset === false ? '' : '<div class="row m7-again"><button type="button" data-f="again" data-again>Start this model again</button></div>') + '</div>';
+    if (d.on) d.on(box);
+    var g = box.querySelector('[data-again]'); if (g) g.onclick = function () { Object.keys(s).forEach(function (k) { delete s[k]; }); Object.keys(first).forEach(function (k) { s[k] = JSON.parse(JSON.stringify(first[k])); }); note = ''; m.put(); keep(s); };
+    var f = focus ? box.querySelector(focus) : sel ? box.querySelector('[data-f="' + sel + '"]') : null; if (f && !f.disabled) f.focus({ preventScroll: true });
+  }, save: function () { keep(s); m.put(); } };
+  box.innerHTML = ''; m.put(); return m;
+}
+function each(box, sel, fn) { box.querySelectorAll(sel).forEach(function (b) { b.onclick = function () { fn(b); }; }); }
+
+/* ---- drawings used again and again ---- */
+function pent(x, y, down, r) { r = r || 13; var p = []; for (var i = 0; i < 5; i++) { var a = (down ? 90 : -90) + i * 72; p.push((x + r * Math.cos(a * Math.PI / 180)).toFixed(1) + ',' + (y + r * Math.sin(a * Math.PI / 180)).toFixed(1)); } return '<polygon points="' + p.join(' ') + '" fill="#111" stroke="#111"/>'; }
+function base(x, y, w, b, left) { return b ? '<rect x="' + (left ? x : x - w) + '" y="' + (y - 13) + '" width="' + w + '" height="26" rx="6" fill="' + COL[b] + '" stroke="#111" stroke-width="1.5"/>' + t(left ? x + w / 2 : x - w / 2, y + 7, b, { s: 19 }) : '<rect x="' + (left ? x : x - w) + '" y="' + (y - 13) + '" width="' + w + '" height="26" rx="6" fill="#fff" stroke="#111" stroke-width="2" stroke-dasharray="5 4"/>' + t(left ? x + w / 2 : x - w / 2, y + 7, '?', { s: 19 }); }
+function wide(b) { return b === 'A' || b === 'G' ? 88 : 62; }     // a purine has two rings: longer
+function dots(x, y, n) { var h = ''; for (var i = 0; i < n; i++) { var yy = y + (i - (n - 1) / 2) * 7; h += line(x - 9, yy, x + 9, yy, '#111', 2.5, '3 3'); } return h; }
+function ladder(L, R, at, o) {
+  o = o || {}; var n = o.n || 8, H = n * 40 + 56, h = '', y, i, up = o.dir !== 'same';
+  h += t(46, 20, '5′') + t(46, H - 6, '3′');
+  if (o.dir) h += t(314, 20, up ? '3′' : '5′') + t(314, H - 6, up ? '5′' : '3′');
+  h += line(46, 28, 46, H - 26, '#111', 3) + (R ? line(314, 28, 314, H - 26, '#111', 3) : '');
+  for (i = 0; i < n; i++) {
+    y = 50 + i * 40; var l = L[i], r = R ? R[i] : undefined;
+    if (l || i === at) h += line(46, y, 70, y, '#111', 3) + pent(46, y) + '<rect x="38" y="' + (y - 26) + '" width="16" height="11" rx="4" fill="#fff" stroke="#111" stroke-width="1.5"/>' + base(68, y, l ? wide(l) : 62, l, true);
+    if (R && (r || i === at)) h += line(290, y, 314, y, '#111', 3) + pent(314, y, up) + '<rect x="306" y="' + (up ? y + 15 : y - 26) + '" width="16" height="11" rx="4" fill="#fff" stroke="#111" stroke-width="1.5"/>' + base(292, y, r ? wide(r) : l ? wide(PAIR[l]) : 62, r, false);
+    if (l && r) { var a = 68 + wide(l), b = 292 - wide(r); h += dots((a + b) / 2, y, BONDS[l]); }
+    if (i === at) h += '<path d="M' + (R ? 336 : 178) + ' ' + y + ' l12 -8 v16 z" fill="#4B2E83"/>';
+  }
+  return svg(360, H, 'DNA ladder drawing: ' + L.map(function (x, k) { return (x || '?') + (R ? '-' + (R[k] || '?') : ''); }).join(', '), h, 340);
+}
+function helix(L, R) {   // right-handed: a strand is in front where it runs from top right to bottom left; so the two take turns at the crossings
+  var n = L.length, H = 390, h = '', back = '', front = '', i, y, k = Math.PI * 2 / 10.5;
+  function x(i, o) { return 170 + 78 * Math.sin(i * k + o); }
+  function rail(o, c) {
+    var parts = [], last, i, f;
+    for (i = -0.8; i <= n - .2; i += .1) { f = Math.cos(i * k + o) < 0; var at = x(i, o).toFixed(1) + ' ' + (40 + i * 44).toFixed(1); if (f !== last) { if (parts.length) parts[parts.length - 1].d += 'L' + at; parts.push({ f: f, d: 'M' + at }); last = f; } else parts[parts.length - 1].d += 'L' + at; }
+    parts.forEach(function (p) { var s = '<path d="' + p.d + '" fill="none" stroke="' + c + '" stroke-width="9" stroke-linecap="round"/>'; if (p.f) front += '<path d="' + p.d + '" fill="none" stroke="#fff" stroke-width="14"/>' + s; else back += s; });
+  }
+  rail(0, '#014a27'); rail(2.4, '#4B2E83');
+  for (i = 0; i < n; i++) { y = 40 + i * 44; var p = x(i, 0), q = x(i, 2.4), mid = (p + q) / 2, sp = Math.abs(p - q); h += line(p, y, mid, y, '#111', 16) + line(p, y, mid, y, COL[L[i]], 13) + line(mid, y, q, y, '#111', 16) + line(mid, y, q, y, COL[R[i]], 13) + (sp > 62 ? t((p + mid) / 2, y + 6, L[i], { s: 16 }) + t((q + mid) / 2, y + 6, R[i], { s: 16 }) : ''); }
+  return svg(340, H, 'The ladder twisted into a double helix', back + h + front, 320);
+}
+
+var K = {};
+
+/* 1. Build DNA: the student's own strand, then the direction, then the partners, then the twist */
+K.ladder = function (box, saved, keep) {
+  var m = frame(box, { l: [], dir: '', r: [], twist: false }, saved, keep, function (m) {
+    var s = m.s, n = 8, ctl, pic;
+    if (s.l.length < n) {
+      pic = ladder(s.l, null, s.l.length, { n: n });
+      ctl = '<p class="q">Strand 1: add nucleotide ' + (s.l.length + 1) + ' of 8</p><p>You choose the order. Each one brings its own sugar and phosphate.</p>' + baseBtns(['A', 'T', 'G', 'C']);
+    } else if (!s.dir) {
+      pic = ladder(s.l, [], -1, { n: n });
+      ctl = '<p class="q">Which way does strand 2 run?</p><p>Strand 1 has its 5′ end at the top.</p><div class="row"><button type="button" class="opt" data-dir="same">Its 5′ end is at the top too</button><button type="button" class="opt" data-dir="anti">Its 5′ end is at the bottom</button></div>';
+    } else if (s.r.length < n) {
+      pic = ladder(s.l, s.r, s.r.length, { n: n, dir: s.dir });
+      ctl = '<p class="q">Strand 2: which base pairs with ' + s.l[s.r.length] + '?</p><p>Pair ' + (s.r.length + 1) + ' of 8.</p>' + baseBtns(['A', 'T', 'G', 'C']);
+    } else {
+      pic = s.twist ? helix(s.l, s.r) : ladder(s.l, s.r, -1, { n: n, dir: s.dir });
+      ctl = '<p class="q">' + (s.twist ? 'A double helix' : 'Eight rungs. All pairs fit.') + '</p><p>' + (s.twist ? 'The rails turn around each other. The base pairs stay inside.' : 'Now twist the ladder.') + '</p><div class="row"><button type="button" class="' + (s.twist ? '' : 'go') + '" data-f="tw" data-twist>' + (s.twist ? 'Show the ladder' : 'Twist it') + '</button></div>';
+    }
+    return { pic: pic, ctl: ctl, on: function (box) {
+      each(box, '[data-base]', function (b) {
+        var x = b.getAttribute('data-base'), at = s.r.length, f = '[data-base="A"]';
+        if (s.l.length < n) { s.l.push(x); m.tell(''); return m.save(); }
+        if (PAIR[s.l[at]] !== x) { var pu = function (z) { return z === 'A' || z === 'G'; }; m.tell(pu(x) === pu(s.l[at]) ? 'Not yet. ' + (pu(x) ? 'Two double-ring bases are too wide for one rung.' : 'Two single-ring bases are too short for one rung.') : 'Not yet. The size fits, but these two do not make the right hydrogen bonds. Try the other one.'); return m.put(f); }
+        s.r.push(x); m.tell(s.l[at] + ' and ' + x + ': ' + BONDS[x] + ' hydrogen bonds.', true); m.save();
+      });
+      each(box, '[data-dir]', function (b) { if (b.getAttribute('data-dir') === 'same') { m.tell('Not yet. “Antiparallel” means side by side, but in opposite directions.'); return m.put('[data-dir]'); } s.dir = 'anti'; m.tell('Yes. The two strands are antiparallel.', true); m.save(); });
+      each(box, '[data-twist]', function () { s.twist = !s.twist; m.tell(''); m.save(); });
+    } };
+  });
+  return { data: function () { return m.s; }, check: function () { var s = m.s; return s.r.length < 8 ? { ok: false, say: 'Finish both strands first: 8 rungs.' } : s.twist || s.seen ? { ok: true, say: 'Eight rungs, antiparallel strands, twisted into a helix.' } : { ok: false, say: 'Twist the ladder first.' }; } };
+};
+
+/* 2. Copy DNA: open the fork, leading strand toward the fork, lagging strand away from it */
+var OLD1 = 'TACGGACT'.split(''), OLD2 = OLD1.map(function (x) { return PAIR[x]; });      // top 3′ to 5′, bottom 5′ to 3′
+function fork(s) {
+  var h = '', i, x, open = s.open, W = 380, X = function (i) { return 36 + i * 42; };
+  function up(i) { return i < open ? 0 : 44; }
+  function rail(y0, sign) { var d = 'M16 ' + y0; for (var i = 0; i < 8; i++) d += ' L' + X(i) + ' ' + (y0 + sign * up(i)); return '<path d="' + d + ' L' + (W - 14) + ' ' + (y0 + sign * up(7)) + '" fill="none" stroke="#014a27" stroke-width="7"/>'; }
+  function sq(x, y, b, nw) { return '<rect x="' + (x - 15) + '" y="' + y + '" width="30" height="30" rx="5" fill="' + (b ? COL[b] : '#fff') + '" stroke="' + (nw ? '#4B2E83' : '#111') + '" stroke-width="' + (nw ? 3 : 1.5) + '"' + (b ? '' : ' stroke-dasharray="4 3"') + '/>' + t(x, y + 22, b || '?', { s: 18 }); }
+  h += rail(34, 1) + rail(326, -1);
+  for (i = 0; i < 8; i++) { x = X(i); h += sq(x, 38 + up(i), OLD1[i]) + sq(x, 292 - up(i), OLD2[i]); if (i >= open) h += dots(x, 130, 0) + line(x, 113, x, 247, '#111', 2, '3 4'); }
+  // new strands
+  var lead = s.lead, lag = s.lag, order = [3, 2, 1, 0, 7, 6, 5, 4];
+  for (i = 0; i < open; i++) {
+    x = X(i);
+    if (i < lead.length || (s.on === 'lead' && i === lead.length)) h += sq(x, 78, lead[i], 1) + (lead[i] ? '' : '');
+    var k = order.indexOf(i);
+    if (k < lag.length || (s.on === 'lag' && k === lag.length)) h += sq(x, 252, lag[k], 1);
+  }
+  if (lead.length) h += line(X(0) - 18, 114, X(lead.length - 1) + 14, 114, '#4B2E83', 6) + '<path d="M' + (X(lead.length - 1) + 12) + ' 105 l14 9 l-14 9z" fill="#4B2E83"/>';
+  function piece(a, z) { return line(X(a) + 18, 246, X(z) - 12, 246, '#4B2E83', 6) + '<path d="M' + (X(z) - 10) + ' 237 l-14 9 l14 9z" fill="#4B2E83"/>'; }
+  if (lag.length) h += piece(3, 4 - Math.min(4, lag.length)); if (lag.length > 4) h += piece(7, 8 - (lag.length - 4));
+  h += t(12, 24, '3′') + t(W - 12, 24 + (open < 8 ? 0 : 0), '5′') + t(12, 352, '5′') + t(W - 12, 352, '3′');
+  if (lead.length) h += t(open < 8 ? 96 : 190, 146, 'Leading strand', { s: 17, f: '#3a2170' }); if (lag.length) h += t(open < 8 ? 96 : 190, 224, 'Lagging strand', { s: 17, f: '#3a2170' });
+  if (open < 8 && !lead.length) h += open ? t(100, 185, 'fork opens this way →', { s: 16 }) : '';
+  return svg(W, 360, 'Replication fork drawing. Old strands dark green, new strands outlined in purple with an arrow. ' + open + ' of 8 pairs are open.', h, 460);
+}
+function two() {
+  var h = '', X = function (i) { return 40 + i * 42; };
+  [[34, 'Molecule 1', 0], [204, 'Molecule 2', 1]].forEach(function (z) {
+    var y = z[0], i; h += t(190, y - 12, z[1], { s: 17 });
+    for (var r = 0; r < 2; r++) { var old = (r === 0) === (z[2] === 0), yy = r ? y + 100 : y + 4; h += line(16, yy, 366, yy, old ? '#014a27' : '#4B2E83', 7, old ? '' : '12 5'); h += t(190, r ? yy + 24 : yy + 64, '', {}); }
+    for (i = 0; i < 8; i++) { h += '<rect x="' + (X(i) - 15) + '" y="' + (y + 9) + '" width="30" height="34" rx="5" fill="' + COL[OLD1[i]] + '" stroke="#111" stroke-width="1.5"/>' + t(X(i), y + 33, OLD1[i]) + '<rect x="' + (X(i) - 15) + '" y="' + (y + 61) + '" width="30" height="34" rx="5" fill="' + COL[OLD2[i]] + '" stroke="#111" stroke-width="1.5"/>' + t(X(i), y + 85, OLD2[i]) + line(X(i), y + 44, X(i), y + 60, '#111', 2.5, '3 3'); }
+    h += t(190, y + 128, z[2] === 0 ? 'top rail old, bottom rail new' : 'top rail new, bottom rail old', { s: 16, w: 600 });
+  });
+  return svg(380, 340, 'Two finished DNA molecules. Each has one old strand (solid line) and one new strand (dashed line).', h, 460);
+}
+K.fork = function (box, saved, keep) {
+  var order = [3, 2, 1, 0, 7, 6, 5, 4];
+  var m = frame(box, { open: 0, on: '', lead: [], lag: [], q1: false, q2: false, q3: false, end: false }, saved, keep, function (m) {
+    var s = m.s, c, pic = s.end ? two() : fork(s), pick = null;
+    if (s.open < 4) c = '<p class="q">Unzip the first four pairs</p><p>Break the hydrogen bonds, one pair at a time.</p><div class="row"><button type="button" class="go" data-f="open" data-open>Unzip one pair</button></div>';
+    else if (!s.q1) c = '<p class="q">New nucleotides join only at the 3′ end.</p><p>Look at the top old strand: 3′ is on the left. Which way does its new strand grow?</p><div class="row"><button type="button" class="opt" data-q1="1">To the right, toward the fork</button><button type="button" class="opt" data-q1="0">To the left, away from the fork</button></div>';
+    else if (s.lead.length < 4) { pick = OLD1[s.lead.length]; c = '<p class="q">Leading strand: what pairs with ' + pick + '?</p>'; }
+    else if (!s.q2) c = '<p class="q">Now the bottom old strand: 5′ is on the left.</p><p>Which way does its new strand grow?</p><div class="row"><button type="button" class="opt" data-q2="0">To the right, toward the fork</button><button type="button" class="opt" data-q2="1">To the left, away from the fork</button></div>';
+    else if (s.lag.length < 4) { pick = OLD2[order[s.lag.length]]; c = '<p class="q">Lagging strand: what pairs with ' + pick + '?</p><p>It grows from right to left.</p>'; }
+    else if (s.open < 8) c = '<p class="q">Unzip the last four pairs</p><div class="row"><button type="button" class="go" data-f="open" data-open>Unzip one pair</button></div>';
+    else if (s.lead.length < 8) c = '<p class="q">The leading strand just goes on.</p><p>Its 3′ end points at the fork.</p><div class="row"><button type="button" class="go" data-f="lead" data-more>Add the next four</button></div>';
+    else if (!s.q3) c = '<p class="q">Can the lagging strand just go on too?</p><div class="row"><button type="button" class="opt" data-q3="0">Yes, it goes on to the right</button><button type="button" class="opt" data-q3="1">No, it starts a new piece near the fork</button></div>';
+    else if (s.lag.length < 8) c = '<p class="q">Second piece of the lagging strand</p><div class="row"><button type="button" class="go" data-f="lag" data-more2>Add the next four</button></div>';
+    else if (!s.end) c = '<p class="q">Both new strands are complete.</p><p>The pieces of the lagging strand are joined.</p><div class="row"><button type="button" class="go" data-f="end" data-end>Show the two molecules</button></div>';
+    else c = '<p class="q">Two molecules, the same order of bases.</p><p>Each one kept one old strand. That is why it is called <b>semiconservative</b>.</p>';
+    if (pick) c += baseBtns(['A', 'T', 'G', 'C']);
+    return { pic: pic, ctl: c, on: function (box) {
+      each(box, '[data-open]', function () { s.open++; m.tell(''); m.save(); });
+      function q(k, attr, yes, no, next) { each(box, '[data-' + attr + ']', function (b) { if (b.getAttribute('data-' + attr) === '0') { m.tell(no); return m.put('[data-' + attr + ']'); } s[k] = true; if (next !== undefined) s.on = next; m.tell(yes, true); m.save(); }); }
+      q('q1', 'q1', 'Yes. This is the leading strand: one long strand.', 'Not yet. The new strand runs opposite to the old one: its 5′ is on the left, its 3′ on the right.', 'lead');
+      q('q2', 'q2', 'Yes. This is the lagging strand: it grows away from the fork.', 'Not yet. The new strand runs opposite to the old one, so its 3′ end is on the left.', 'lag');
+      q('q3', 'q3', 'Yes. The lagging strand is made in short pieces.', 'Not yet. On the right it ends with 5′. Nucleotides join only at the 3′ end.');
+      each(box, '[data-base]', function (b) {
+        var x = b.getAttribute('data-base'), L = s.lead.length < 4;
+        if (PAIR[pick] !== x) { m.tell('Not yet. Which base always pairs with ' + pick + '?'); return m.put('[data-base="A"]'); }
+        (L ? s.lead : s.lag).push(x); m.tell(''); m.save();
+      });
+      each(box, '[data-more]', function () { s.lead = OLD2.slice(); s.on = ''; m.tell(''); m.save(); });
+      each(box, '[data-more2]', function () { s.lag = order.map(function (i) { return OLD1[i]; }); m.tell(''); m.save(); });
+      each(box, '[data-end]', function () { s.end = true; m.tell(''); m.save(); });
+    } };
+  });
+  return { data: function () { return m.s; }, check: function () { return m.s.end ? { ok: true, say: 'One old strand and one new strand in each molecule.' } : { ok: false, say: 'Go on until you see two molecules.' }; } };
+};
+
+/* the genetic code (textbook p. 341, Figure 17.6) */
+var CODE = {}, AA = { Phe: 'phenylalanine', Leu: 'leucine', Ile: 'isoleucine', Met: 'methionine', Val: 'valine', Ser: 'serine', Pro: 'proline', Thr: 'threonine', Ala: 'alanine', Tyr: 'tyrosine', Stop: 'stop: no amino acid', His: 'histidine', Gln: 'glutamine', Asn: 'asparagine', Lys: 'lysine', Asp: 'aspartic acid', Glu: 'glutamic acid', Cys: 'cysteine', Trp: 'tryptophan', Arg: 'arginine', Gly: 'glycine' };
+(function () {
+  var l = 'Phe Phe Leu Leu Ser Ser Ser Ser Tyr Tyr Stop Stop Cys Cys Stop Trp Leu Leu Leu Leu Pro Pro Pro Pro His His Gln Gln Arg Arg Arg Arg Ile Ile Ile Met Thr Thr Thr Thr Asn Asn Lys Lys Ser Ser Arg Arg Val Val Val Val Ala Ala Ala Ala Asp Asp Glu Glu Gly Gly Gly Gly'.split(' '), b = 'UCAG', i, j, k, n = 0;
+  for (i = 0; i < 4; i++) for (j = 0; j < 4; j++) for (k = 0; k < 4; k++) CODE[b[i] + b[j] + b[k]] = l[n++];
+})();
+function cell(x, y, b, s, w) { return '<rect x="' + x + '" y="' + y + '" width="' + (w || 24) + '" height="30" rx="5" fill="' + (b ? COL[b] : '#fff') + '" stroke="#111" stroke-width="' + (s ? 3 : 1.3) + '"' + (b ? '' : ' stroke-dasharray="4 3"') + '/>' + t(x + (w || 24) / 2, y + 22, b || '', { s: 18 }); }
+
+/* 3. Gene to protein: transcribe base by base, then find each codon in the table. opts: gene (DNA strand that is read), codons already known, mark = a base to show in a ring */
+K.gene = function (box, saved, keep, o) {
+  var D = o.gene.split(''), n = D.length / 3, per = Math.min(n, 4), first = { r: [], f: [], aa: [] };
+  var m = frame(box, first, saved, keep, function (m) {
+    var s = m.s, i, h = '', c, at = s.r.length, k = s.aa.length, W = 372, want, x;
+    var gap = (W - 16 - D.length * 24) / Math.max(1, n - 1); if (gap > 26) gap = 26; var x0 = (W - D.length * 24 - gap * (n - 1)) / 2;
+    function X(i) { return x0 + i * 24 + Math.floor(i / 3) * gap; }
+    h += t(x0, 18, 'DNA strand that is read', { a: 'start', s: 16 });
+    for (i = 0; i < D.length; i++) { h += cell(X(i), 26, D[i], i === at || i === o.mark); if (i < at) h += line(X(i) + 12, 58, X(i) + 12, 76, '#111', 2, '3 3') + cell(X(i), 78, s.r[i], at === D.length && Math.floor(i / 3) === k); else if (i === at) h += cell(X(i), 78, '', true); }
+    if (o.mark !== undefined) h += '<circle cx="' + (X(o.mark) + 12) + '" cy="41" r="21" fill="none" stroke="#B3261E" stroke-width="3.5"/>';
+    h += t(x0, 128, 'mRNA', { a: 'start', s: 16 });
+    if (at === D.length) {
+      h += t(x0, 154, 'amino acids', { a: 'start', s: 16 });
+      for (i = 0; i < n; i++) { x = X(i * 3 + 1) + 12; var a = s.aa[i]; if (i && a && a !== 'Stop') h += line(X(i * 3 - 2) + 38, 184, x - 27, 184, '#111', 4); h += a === 'Stop' ? '<rect x="' + (x - 28) + '" y="166" width="56" height="36" fill="#fff" stroke="#B3261E" stroke-width="3"/>' + t(x, 191, 'Stop', { s: 18 }) : '<circle cx="' + x + '" cy="184" r="27" fill="' + (a ? '#FFE9A8' : '#fff') + '" stroke="#111" stroke-width="' + (i === k ? 3 : 1.5) + '"' + (a ? '' : ' stroke-dasharray="5 4"') + '/>' + t(x, 190, a || '?', { s: 18 }); }
+    }
+    if (at < D.length) c = '<p class="q">Transcription: which RNA base pairs with ' + D[at] + '?</p><p>Base ' + (at + 1) + ' of ' + D.length + '. RNA has U in place of T.</p>' + baseBtns(['A', 'U', 'G', 'C']);
+    else if (k < n) {
+      want = s.r.slice(k * 3, k * 3 + 3); var f = s.f, w = ['first', 'second', 'third'];
+      c = '<p class="q">Translation: codon ' + (k + 1) + ' is ' + want.join('') + '</p><p>Find it in the genetic code. Tap its ' + w[f.length] + ' base.</p>' + baseBtns(['U', 'C', 'A', 'G']) + '<p>You tapped: <b>' + (f.join(' ') || 'nothing yet') + '</b></p>';
+      if (f.length === 2) c += '<table class="m7-code"><tr>' + ['U', 'C', 'A', 'G'].map(function (z) { return '<th>' + f.join('') + z + '</th>'; }).join('') + '</tr><tr>' + ['U', 'C', 'A', 'G'].map(function (z) { return '<td>' + CODE[f.join('') + z] + '</td>'; }).join('') + '</tr></table>';
+    } else c = '<p class="q">' + (o.done || 'The message is translated.') + '</p><p>' + s.aa.map(function (a) { return a === 'Stop' ? '<b>Stop</b>: the ribosome lets go' : '<b>' + a + '</b> ' + AA[a]; }).join('<br>') + '</p>';
+    return { pic: svg(W, at === D.length ? 214 : 136, 'DNA ' + o.gene + ', mRNA ' + (s.r.join('') || 'not started') + ', amino acids ' + (s.aa.join(', ') || 'none yet'), h, 480), ctl: c, on: function (box) {
+      each(box, '[data-base]', function (b) {
+        var x = b.getAttribute('data-base'), f = '[data-base]';
+        if (at < D.length) {
+          if (RPAIR[D[at]] !== x) { m.tell(D[at] === 'A' && x === 'T' ? 'T is not in RNA.' : 'Not yet. ' + (D[at] === 'A' ? 'In DNA, A pairs with T. RNA has U in place of T.' : 'Which base always pairs with ' + D[at] + '?')); return m.put(f); }
+          s.r.push(x); m.tell(''); return m.save();
+        }
+        if (want[s.f.length] !== x) { m.tell('Not yet. The codon is ' + want.join('') + '. Its ' + ['first', 'second', 'third'][s.f.length] + ' base is ' + want[s.f.length] + '.'); return m.put(f); }
+        s.f.push(x); m.tell('');
+        if (s.f.length === 3) { var a = CODE[s.f.join('')]; s.aa.push(a); s.f = []; m.tell(want.join('') + ' = ' + a + ' (' + AA[a] + ')', true); }
+        m.save();
+      });
+    } };
+  });
+  return { data: function () { return m.s; }, check: function () { return m.s.aa.length === n ? { ok: true, say: 'Every codon is translated.' } : { ok: false, say: m.s.r.length < D.length ? 'Finish the mRNA first.' : 'Translate every codon first.' }; } };
+};
+
+/* 4. Change one base: a normal triplet and the changed one, side by side. The student changes one base and sees codon and amino acid */
+K.change = function (box, saved, keep, o) {
+  var m = frame(box, { t: o.from.split(''), at: -1, tries: 0 }, saved, keep, function (m) {
+    var s = m.s, h = '', now = s.t.map(function (x) { return RPAIR[x]; }).join(''), was = o.from.split('').map(function (x) { return RPAIR[x]; }).join(''), diff = s.t.filter(function (x, i) { return x !== o.from[i]; }).length;
+    function col(x, name, T, R) { var g = t(x + 48, 20, name, { s: 17 }) + t(x + 48, 44, 'DNA', { s: 16, w: 600 }); T.forEach(function (b, i) { g += cell(x + i * 32, 52, b, b !== o.from[i], 30) + cell(x + i * 32, 112, R[i], b !== o.from[i], 30) + line(x + i * 32 + 15, 83, x + i * 32 + 15, 90, '#111', 2); }); return g + t(x + 48, 106, 'mRNA', { s: 16, w: 600 }) + '<circle cx="' + (x + 48) + '" cy="186" r="30" fill="' + (CODE[R] === CODE[was] ? '#FFE9A8' : '#fff') + '" stroke="' + (CODE[R] === CODE[was] ? '#111' : '#B3261E') + '" stroke-width="3"/>' + t(x + 48, 192, CODE[R], { s: 18 }); }
+    h = col(30, 'Normal', o.from.split(''), was) + col(222, 'Changed', s.t, now) + line(150, 186, 200, 186, '#111', 3) + '<path d="M198 178 l14 8 l-14 8z"/>';
+    var c = '<p class="q">' + o.q + '</p><p>Tap a base of the changed DNA triplet. Then tap its new letter.</p><div class="row">' + s.t.map(function (b, i) { return '<button type="button" class="m7-b" data-f="p' + i + '" data-at="' + i + '" aria-pressed="' + (s.at === i) + '" style="background:' + COL[b] + '">' + (i + 1) + ': <b>' + b + '</b></button>'; }).join('') + '</div>' + (s.at > -1 ? '<p><b>Change base ' + (s.at + 1) + ' to:</b></p>' + baseBtns(['A', 'T', 'G', 'C']) : '') + '<p>' + (diff === 0 ? 'Nothing is changed yet.' : diff + (diff > 1 ? ' bases are' : ' base is') + ' changed. Codon ' + now + ' = <b>' + CODE[now] + '</b>, ' + AA[CODE[now]] + '.') + '</p>';
+    return { pic: svg(350, 226, 'Normal DNA ' + o.from + ', codon ' + was + ', ' + CODE[was] + '. Changed DNA ' + s.t.join('') + ', codon ' + now + ', ' + CODE[now], h, 440), ctl: c, on: function (box) {
+      each(box, '[data-at]', function (b) { s.at = +b.getAttribute('data-at'); m.tell(''); m.put(); });
+      each(box, '[data-base]', function (b) { s.t[s.at] = b.getAttribute('data-base'); s.at = -1; s.tries++; m.tell(''); m.save(); });
+    } };
+  });
+  return { data: function () { return m.s; }, check: function () {
+    var s = m.s, diff = s.t.filter(function (x, i) { return x !== o.from[i]; }).length, a = CODE[s.t.map(function (x) { return RPAIR[x]; }).join('')];
+    if (!diff) return { ok: false, say: 'Change one base first.' };
+    if (diff > 1) return { ok: false, say: 'A point mutation changes only one base pair. You changed ' + diff + '.' };
+    return a === o.want ? { ok: true, say: o.x } : { ok: false, say: 'This change gives ' + a + '. ' + o.no };
+  } };
+};
+
+/* 5. Chromatin packing: the student says what comes next, the drawing packs one step more */
+var PACK = [
+  ['DNA double helix', 'Only DNA. No protein yet.', function () { var a = '', b = '', h = '', x; for (x = 20; x <= 340; x += 4) { var y = 90 + 34 * Math.sin(x / 22), z = 90 - 34 * Math.sin(x / 22); a += (a ? 'L' : 'M') + x + ' ' + y.toFixed(1); b += (b ? 'L' : 'M') + x + ' ' + z.toFixed(1); if (x % 12 === 8) h += line(x, y, x, z, '#8a6d00', 3); } return h + '<path d="' + a + '" fill="none" stroke="#014a27" stroke-width="6"/><path d="' + b + '" fill="none" stroke="#4B2E83" stroke-width="6"/>'; }],
+  ['10-nm fiber: beads on a string', 'Histones are here now. Look closely: what could a bead be, and what is the string?', function () { var h = '<path d="M10 100 H350" stroke="#014a27" stroke-width="5"/>', i, x; for (i = 0; i < 5; i++) { x = 42 + i * 69; h += '<circle cx="' + x + '" cy="92" r="25" fill="#E9B8D4" stroke="#111" stroke-width="2"/><path d="M' + (x - 27) + ' 100 q27 -22 54 -6 M' + (x - 27) + ' 86 q27 -20 54 -6" fill="none" stroke="#014a27" stroke-width="5"/>'; } return h; }],
+  ['30-nm fiber', 'The string of beads coils up.', function () { var h = '', i, x; for (i = 0; i < 17; i++) { x = 26 + i * 19; h += '<circle cx="' + x + '" cy="' + (i % 2 ? 62 : 118) + '" r="17" fill="#E9B8D4" stroke="#111" stroke-width="1.6"/>' + (i ? line(x - 19, i % 2 ? 118 : 62, x, i % 2 ? 62 : 118, '#014a27', 4) : ''); } return h; }],
+  ['300-nm fiber: loops', 'The 30-nm fiber folds into loops. They hang on a scaffold of protein.', function () { var h = '<rect x="10" y="84" width="340" height="14" rx="6" fill="#C9C2B0" stroke="#111"/>', i, x; for (i = 0; i < 7; i++) { x = 34 + i * 48; h += '<path d="M' + x + ' 84 C' + (x - 34) + ' 6 ' + (x + 46) + ' 6 ' + (x + 12) + ' 84 M' + x + ' 98 C' + (x - 34) + ' 176 ' + (x + 46) + ' 176 ' + (x + 12) + ' 98" fill="none" stroke="#B0568A" stroke-width="8"/>'; } return h; }],
+  ['Mitotic chromosome', 'Fully condensed. Two sister chromatids, joined at the centromere.', function () { return '<g fill="#B0568A" stroke="#111" stroke-width="2.5"><path d="M150 12 q-22 0 -18 26 q6 36 32 52 q-28 18 -34 54 q-4 26 18 26 q20 0 26 -30 q6 -28 2 -50 q6 -22 -2 -48 q-6 -30 -24 -30z"/><path d="M212 12 q22 0 18 26 q-6 36 -32 52 q28 18 34 54 q4 26 -18 26 q-20 0 -26 -30 q-6 -28 -2 -50 q-6 -22 2 -48 q6 -30 24 -30z"/></g><circle cx="181" cy="90" r="9" fill="#FFD100" stroke="#111" stroke-width="2"/>'; }]
+];
+K.pack = function (box, saved, keep) {
+  var m = frame(box, { n: 1, look: 0 }, saved, keep, function (m) {
+    var s = m.s, see = s.look, p = PACK[see], left = PACK.slice(s.n), mixd = left.slice().sort(function (a, b) { return a[0] < b[0] ? 1 : -1; });
+    var c = '<p class="q">' + (see + 1) + ' of 5: ' + p[0] + '</p><p>' + p[1] + '</p>' + (s.n < 5 ? '<p><b>What does it form next?</b></p><div class="row">' + mixd.map(function (x) { return '<button type="button" class="opt" data-next="' + PACK.indexOf(x) + '">' + x[0] + '</button>'; }).join('') + '</div>' : '<p><b>Look at each level again:</b></p>') + (s.n > 1 ? '<div class="row">' + PACK.slice(0, s.n).map(function (x, i) { return '<button type="button" data-f="l' + i + '" data-look="' + i + '" aria-pressed="' + (i === see) + '" aria-label="Look at ' + x[0] + '">' + (i + 1) + '</button>'; }).join('') + '</div>' : '');
+    return { pic: svg(360, 184, 'Drawing: ' + p[0], p[2](), 520), ctl: c, on: function (box) {
+      each(box, '[data-next]', function (b) { var i = +b.getAttribute('data-next'); if (i !== s.n) { m.tell('Not yet. That is a later step. Each step is a little thicker than the one before.'); return m.put('[data-next]'); } s.n++; s.look = i; m.tell(''); m.save(); });
+      each(box, '[data-look]', function (b) { s.look = +b.getAttribute('data-look'); m.tell(''); m.save(); });
+    } };
+  });
+  return { data: function () { return m.s; }, check: function () { return m.s.n >= 5 ? { ok: true, say: 'From a thin double helix to a chromosome you can see.' } : { ok: false, say: 'Pack it all the way to the chromosome.' }; } };
+};
+
+/* 6. Spinach: one drawing per step (0 to 5), and clocks */
+function glass(n) {
+  var h = '', g = '#6FA84F';
+  function tube(x, a) { return '<path d="M' + x + ' 20 V150 a24 24 0 0 0 48 0 V20" fill="#fff" stroke="#111" stroke-width="3"/>' + a + '<path d="M' + (x - 5) + ' 20 h58" stroke="#111" stroke-width="4"/>'; }
+  function lab(x, y, s, x2, y2) { return line(x - 4, y - 5, x2, y2, '#111', 1.5) + t(x, y, s, { a: 'start', s: 17 }); }
+  if (n === 0) h = '<path d="M90 40 h90 l-12 110 h-66z" fill="#EAF3E3" stroke="#111" stroke-width="3"/><rect x="98" y="150" width="74" height="28" rx="6" fill="#555"/><path d="M104 146 l-5 -46 h72 l-5 46z" fill="' + g + '"/><path d="M120 142 l30 0 M126 132 l18 0" stroke="#111" stroke-width="4"/>' + '<ellipse cx="118" cy="96" rx="16" ry="8" fill="#2F7A34"/><ellipse cx="146" cy="90" rx="17" ry="9" fill="#2F7A34"/>' + lab(200, 74, 'spinach', 160, 90) + lab(200, 114, 'water and salt', 162, 120) + lab(200, 146, 'blade', 150, 142);
+  if (n === 1) h = '<path d="M80 26 h110 l-44 52 v22 h-22 v-22z" fill="#fff" stroke="#111" stroke-width="3"/><path d="M88 30 q47 34 94 0 l-34 40 h-26z" fill="#F3ECD8" stroke="#8a6d00" stroke-width="2" stroke-dasharray="4 3"/><path d="M122 84 v26 l-38 62 q-4 10 8 10 h86 q12 0 8 -10 l-38 -62 v-26" fill="none" stroke="#111" stroke-width="3"/><path d="M94 156 l-8 16 q-3 8 6 8 h86 q9 0 6 -8 l-8 -16z" fill="' + g + '"/>' + line(135, 100, 135, 150, g, 5) + lab(214, 40, 'cheesecloth', 176, 40) + lab(214, 80, 'funnel', 152, 74) + lab(214, 166, 'green extract', 176, 168);
+  if (n === 2) h = '<path d="M122 26 v60 l-46 84 q-4 12 8 12 h102 q12 0 8 -12 l-46 -84 v-60" fill="#fff" stroke="#111" stroke-width="3"/><path d="M96 136 l-18 34 q-3 9 7 9 h100 q10 0 7 -9 l-18 -34z" fill="' + g + '"/><path d="M104 160 a32 9 0 1 0 62 -4" fill="none" stroke="#fff" stroke-width="4"/><path d="M168 146 l2 14 l-13 -4z" fill="#fff"/>' + lab(212, 100, 'detergent goes in', 146, 60) + lab(212, 160, 'swirl gently', 172, 156);
+  if (n > 2) h = tube(110, n === 3 ? '<path d="M112 96 V150 a22 22 0 0 0 44 0 V96z" fill="' + g + '"/>' : '<path d="M112 96 V150 a22 22 0 0 0 44 0 V96z" fill="' + g + '"/><rect x="112" y="46" width="44" height="50" fill="#E4F1FA"/>' + line(112, 96, 156, 96, '#111', 1.5) + (n === 5 ? '<path d="M116 92 q8 -20 15 -4 t14 -8 t9 10 M120 84 q10 -16 18 -2 t14 -6 M118 78 q14 -14 30 4" fill="none" stroke="#fff" stroke-width="5"/><path d="M116 92 q8 -20 15 -4 t14 -8 t9 10 M120 84 q10 -16 18 -2 t14 -6 M118 78 q14 -14 30 4" fill="none" stroke="#555" stroke-width="1.2"/>' : '')) + lab(186, 140, 'spinach extract', 152, 130) + (n > 3 ? lab(186, 58, 'ethanol', 152, 60) : '') + (n === 5 ? lab(186, 100, 'DNA', 150, 86) : '');
+  return svg(360, 190, ['Blender with spinach, water and salt', 'Funnel with cheesecloth over a flask', 'Flask: swirl gently with detergent', 'Test tube with green extract', 'Test tube with a clear layer of ethanol on top of the green extract', 'White threads of DNA where the two layers meet'][n], h, 420);
+}
+// the clocks of the act items: they go on after a reload
+function clocks(stage, b) {
+  stage.querySelectorAll('[data-clock]').forEach(function (d) {
+    var id = 'clk_' + d.getAttribute('data-clock'), sec = +d.getAttribute('data-sec'), out = d.querySelector('b'), go = d.querySelector('button');
+    function show() {
+      if (!document.body.contains(d)) return clearInterval(run);
+      var to = +b.S().v[id] || 0, x = to ? Math.ceil((to - Date.now()) / 1000) : sec, s = x <= 0 ? 'Time is up.' : Math.floor(x / 60) + ':' + ('0' + x % 60).slice(-2);
+      if (out.textContent !== s) out.textContent = s; if (to) go.textContent = 'Start the clock again';
+    }
+    var run = setInterval(show, 500); show();
+    go.onclick = function () { b.S().v[id] = Date.now() + sec * 1000; b.save(); show(); };
+  });
+}
+
+/* 7. Chromosomes: real lengths and centromere places (million base pairs), band pattern simplified */
+var CHR = { 1: [249, 125], 2: [243, 93], 3: [198, 91], 4: [191, 50], 5: [181, 48], 6: [171, 61], 7: [159, 60], 8: [146, 46], 9: [141, 49], 10: [136, 40], 11: [135, 54], 12: [134, 36], 13: [115, 18], 14: [107, 18], 15: [103, 19], 16: [90, 37], 17: [81, 24], 18: [78, 17], 19: [59, 27], 20: [63, 28], 21: [48, 13], 22: [51, 15], X: [155, 61], Y: [59, 13] };
+var ALL = Object.keys(CHR).filter(function (k) { return k !== 'X' && k !== 'Y'; }).map(String).concat(['X', 'Y']);
+function chrom(k, x, cy, sc, w) {        // cy = the centromere line
+  var L = CHR[k][0] * sc, c = CHR[k][1] * sc, top = cy - c, seed = (ALL.indexOf(k) + 3) * 7919, h = '', y = 5, id = 'c' + k + Math.round(x) + '_' + Math.round(cy), n = 0; w = w || 15;
+  h += '<clipPath id="' + id + '"><rect x="' + x + '" y="' + top + '" width="' + w + '" height="' + (c - 1) + '" rx="' + w / 2 + '"/><rect x="' + x + '" y="' + (cy + 1) + '" width="' + w + '" height="' + (L - c - 1) + '" rx="' + w / 2 + '"/></clipPath><g clip-path="url(#' + id + ')"><rect x="' + x + '" y="' + top + '" width="' + w + '" height="' + L + '" fill="#F1EAF8"/>';
+  while (y < L && n++ < 30) { seed = (seed * 1103515 + 12345) % 2147483; var b = 3 + seed % 7, g = 3 + (seed >> 5) % 8; h += '<rect x="' + x + '" y="' + (top + y).toFixed(1) + '" width="' + w + '" height="' + b + '" fill="' + (seed % 3 ? '#4A3A6B' : '#8E7BB5') + '"/>'; y += b + g; }
+  return h + '</g><rect x="' + x + '" y="' + top + '" width="' + w + '" height="' + (c - 1) + '" rx="' + w / 2 + '" fill="none" stroke="#111" stroke-width="1.4"/><rect x="' + x + '" y="' + (cy + 1) + '" width="' + w + '" height="' + (L - c - 1) + '" rx="' + w / 2 + '" fill="none" stroke="#111" stroke-width="1.4"/>';
+}
+/* 7a. Practice: find the number of one chromosome, then place its homolog. opts.set = the chromosomes of the example, mixed */
+K.sort = function (box, saved, keep, o) {
+  var set = o.set, keys = set.filter(function (k, i) { return set.indexOf(k) === i; }).sort(function (a, b) { return ALL.indexOf(a) - ALL.indexOf(b); });
+  var m = frame(box, { n: 0 }, saved, keep, function (m) {
+    var s = m.s, i, h = '', cw = 356 / keys.length, k = set[s.n], c;
+    keys.forEach(function (q, j) {
+      var got = set.slice(0, s.n).filter(function (z) { return z === q; }).length, x = 2 + j * cw + cw / 2;
+      h += line(x - cw * .36, 196, x + cw * .36, 196, '#111', 2) + t(x, 216, q, { s: 18 });
+      for (i = 0; i < got; i++) h += chrom(q, got === 1 ? x - 7 : x - 16 + i * 17, 88, .7, 14);
+    });
+    h += line(0, 88, 360, 88, '#B3261E', 1.5, '7 5');
+    var one = k ? svg(90, 190, 'One chromosome from the cup', chrom(k, 34, 88, .7, 20) + line(6, 88, 84, 88, '#B3261E', 1.5, '6 4'), 90) : '';
+    c = k ? '<p class="q">Chromosome ' + (s.n + 1) + ' of ' + set.length + ': which one is it?</p><div class="m7-one">' + one + '<div>' + '<p>Compare it with the key: size, centromere, arms, bands.</p><div class="row">' + keys.map(function (q) { return '<button type="button" class="m7-n" data-f="n' + q + '" data-n="' + q + '">' + q + '</button>'; }).join('') + '</div></div></div>' : '<p class="q">All ' + set.length + ' are on the board.</p><p>' + (o.done || '') + '</p>';
+    var kw = 356 / keys.length, key = keys.map(function (q, j) { return chrom(q, 2 + j * kw + kw / 2 - 7, 88, .7, 14) + t(2 + j * kw + kw / 2, 216, q, { s: 18 }); }).join('');
+    return { pic: '<p class="q">Chromosome key</p>' + svg(360, 222, 'Chromosome key: ' + keys.join(', '), key + line(0, 88, 360, 88, '#B3261E', 1.5, '7 5'), 440) + '<p class="q">Your board</p>' + svg(360, 222, 'Layout board with ' + s.n + ' of ' + set.length + ' chromosomes', h, 440), ctl: c, on: function (box) {
+      each(box, '[data-n]', function (b) {
+        var q = b.getAttribute('data-n');
+        if (q !== k) { m.tell('Not yet. ' + (Math.abs(CHR[q][0] - CHR[k][0]) > 12 ? 'Yours is ' + (CHR[k][0] > CHR[q][0] ? 'longer' : 'shorter') + ' than number ' + q + '.' : 'The size is close. Compare the centromere and the bands.')); return m.put(); }
+        var first = set.slice(0, s.n).indexOf(k) < 0; s.n++; m.tell(first ? 'Yes, ' + k + '. ' + (k === 'X' || k === 'Y' ? '' : 'Its homolog is still in the cup.') : 'Yes. The homologous pair ' + k + ' is complete.', true); m.save();
+      });
+    } };
+  });
+  return { data: function () { return m.s; }, check: function () { return m.s.n >= set.length ? { ok: true, say: 'The example is sorted.' } : { ok: false, say: 'Place every chromosome first.' }; } };
+};
+/* 7b. The board of the student's own cup: works with any cup. It counts what the student placed and never names a condition */
+K.board = function (box, saved, keep, o) {
+  function tot(s) { return ALL.reduce(function (a, k) { return a + (s.c[k] || 0); }, 0); }
+  var m = frame(box, { c: {} }, saved, keep, function (m) {
+    var s = m.s, n = tot(s); ALL.forEach(function (k) { var v = +s.c[k]; s.c[k] = v > 0 && v < 10 ? v | 0 : 0; });
+    var pic = '<div class="m7-board">' + ALL.map(function (k) { var c = s.c[k], w = Math.max(44, 12 + c * 15), g = ''; for (var i = 0; i < c; i++) g += chrom(k, 6 + i * 15, 33, .25, 11); return '<div class="m7-slot"><button type="button" data-f="a' + k + '" data-add="' + k + '" aria-label="Add one chromosome ' + k + '. Now ' + c + '"><b>' + k + '</b><svg viewBox="0 0 ' + w + ' 68" aria-hidden="true" style="width:' + w + 'px;height:68px">' + g + '</svg><span>' + c + '</span></button><button type="button" data-f="d' + k + '" data-del="' + k + '" aria-label="Take one chromosome ' + k + ' away"' + (c ? '' : ' disabled') + '>−</button></div>'; }).join('') + '</div>';
+    return { wide: true, pic: pic, ctl: '<p class="q">On your board: ' + n + ' chromosomes</p>', on: function (box) {
+      each(box, '[data-add]', function (b) { var k = b.getAttribute('data-add'); if (s.c[k] < 4) s.c[k]++; m.tell(''); m.save(); });
+      each(box, '[data-del]', function (b) { var k = b.getAttribute('data-del'); if (s.c[k]) s.c[k]--; m.tell(''); m.save(); });
+    } };
+  });
+  return { data: function () { return m.s; }, check: function () { var n = tot(m.s), z = ALL.filter(function (k) { return k !== 'X' && k !== 'Y' && !m.s.c[k]; }); return n < 40 ? { ok: false, say: 'You have ' + n + '. Put every chromosome of the cup on the board first.' } : z.length ? { ok: false, say: 'Nothing is on number ' + z.join(', ') + '. Compare those again with the key.' } : { ok: true, say: 'Your board is saved with ' + n + ' chromosomes. Check it with your group.' }; } };
+};
+
+/* 8. Nondisjunction: choose where the mishap is, watch one pair, see what each gamete has */
+function blob(x, y, big, c, two) { var h = big ? 30 : 20, f = c ? '#4B2E83' : '#F5A03C'; return two ? '<g stroke="#111" stroke-width="1.5"><rect x="' + (x - 11) + '" y="' + (y - h / 2) + '" width="9" height="' + h + '" rx="4.5" fill="' + f + '"/><rect x="' + (x + 2) + '" y="' + (y - h / 2) + '" width="9" height="' + h + '" rx="4.5" fill="' + f + '"/><circle cx="' + x + '" cy="' + y + '" r="5" fill="#fff"/></g>' : '<g stroke="#111" stroke-width="1.5"><rect x="' + (x - 4.5) + '" y="' + (y - h / 2) + '" width="9" height="' + h + '" rx="4.5" fill="' + f + '"/><circle cx="' + x + '" cy="' + y + '" r="4" fill="#fff"/></g>'; }
+function meio(kind, st) {
+  var h = '', E = 'ellipse', cellx = function (x, y, r) { return '<ellipse cx="' + x + '" cy="' + y + '" rx="' + r + '" ry="28" fill="#FFF6DC" stroke="#111" stroke-width="2"/>'; };
+  h += cellx(180, 36, 60) + blob(162, 36, 1, 1, 1) + blob(194, 36, 1, 0, 1);
+  if (st > 0) { h += line(150, 62, 100, 84) + line(210, 62, 260, 84) + cellx(92, 112, 56) + cellx(268, 112, 56);
+    if (kind === 'I') h += blob(78, 112, 1, 1, 1) + blob(108, 112, 1, 0, 1); else h += blob(92, 112, 1, 1, 1) + blob(268, 112, 1, 0, 1); }
+  if (st > 1) { [48, 136, 224, 312].forEach(function (x, i) { h += line(i < 2 ? 92 + (i ? 14 : -14) : 268 + (i > 2 ? 14 : -14), 139, x, 162) + cellx(x, 190, 38); });
+    var g = kind === 'I' ? [[1, 0], [1, 0], [], []] : kind === 'II' ? [[1, 1], [], [0], [0]] : [[1], [1], [0], [0]];
+    g.forEach(function (l, i) { l.forEach(function (c, j) { h += blob([48, 136, 224, 312][i] + (l.length > 1 ? (j ? 11 : -11) : 0), 190, 1, c, 0); }); }); }
+  return svg(360, 226, 'Meiosis of one homologous pair, ' + (kind === 'ok' ? 'normal' : 'nondisjunction in meiosis ' + kind) + (st > 1 ? '. Chromosomes in the four gametes: ' + (kind === 'I' ? '2, 2, 0, 0' : kind === 'II' ? '2, 0, 1, 1' : '1, 1, 1, 1') : ''), h, 460);
+}
+K.nondis = function (box, saved, keep) {
+  var ANS = { ok: [23, 23, 23, 23], I: [24, 24, 22, 22], II: [24, 22, 23, 23] }, NM = { ok: 'Normal meiosis', I: 'Mishap in meiosis I', II: 'Mishap in meiosis II' }, SAY = { ok: 'The pair separates. Then the sister chromatids separate.', I: 'The homologous pair does not separate. Both go to the same cell.', II: 'One chromosome’s sister chromatids do not separate.' };
+  var m = frame(box, { kind: 'ok', st: 0, got: {}, a: [] }, saved, keep, function (m) {
+    var s = m.s, k = ANS[s.kind] ? s.kind : 'ok', seq = ['ok', 'I', 'II'], c, i = s.a.length;
+    c = '<div class="row">' + seq.map(function (x) { return '<button type="button" data-f="k' + x + '" data-k="' + x + '" aria-pressed="' + (x === k) + '">' + (s.got[x] ? '✓ ' : '') + NM[x] + '</button>'; }).join('') + '</div><p>' + SAY[k] + '</p>';
+    if (s.st < 2) c += '<div class="row"><button type="button" class="go" data-f="step" data-step>' + (s.st ? 'Meiosis II' : 'Meiosis I') + '</button></div>';
+    else if (!s.got[k]) c += '<p class="q">The other 22 pairs separate normally. How many chromosomes are in gamete ' + (i + 1) + ' (from the left)?</p><div class="row">' + [22, 23, 24].map(function (x) { return '<button type="button" class="m7-n" data-f="g' + x + '" data-g="' + x + '">' + x + '</button>'; }).join('') + '</div>' + (i ? '<p>So far: ' + s.a.join(', ') + '</p>' : '');
+    else c += '<p class="q">Gametes: ' + ANS[k].join(', ') + '</p>' + (seq.some(function (x) { return !s.got[x]; }) ? '<p>Now tap another one above.</p>' : '<p>You have seen all three.</p>');
+    return { pic: meio(k, s.st), ctl: c, on: function (box) {
+      each(box, '[data-k]', function (b) { s.kind = b.getAttribute('data-k'); s.a = []; s.st = s.got[s.kind] ? 2 : 0; m.tell(''); m.save(); });
+      each(box, '[data-step]', function () { s.st++; m.tell(''); m.save(); });
+      each(box, '[data-g]', function (b) { var v = +b.getAttribute('data-g'); if (v !== ANS[k][i]) { m.tell('Not yet. Count this pair’s chromosomes in the drawing, then add the other 22.'); return m.put(); } s.a.push(v); m.tell('Yes. 22 + ' + (v - 22) + ' = ' + v, true); if (s.a.length === 4) { s.got[k] = 1; s.a = []; } m.save(); });
+    } };
+  });
+  return { data: function () { return m.s; }, check: function () { var g = m.s.got; return g.ok && g.I && g.II ? { ok: true, say: 'A gamete can have one too many (24) or one too few (22).' } : { ok: false, say: 'Try all three: normal, meiosis I and meiosis II.' }; } };
+};
+
+/* 9. Mitosis and meiosis side by side, 2n = 4, step by step */
+function divide(st) {
+  var h = t(90, 18, 'Mitosis', { s: 18 }) + t(270, 18, 'Meiosis', { s: 18 }) + line(180, 4, 180, 300, '#111', 1.5, '6 5');
+  function c(x, y, rx, ry) { return '<ellipse cx="' + x + '" cy="' + y + '" rx="' + rx + '" ry="' + ry + '" fill="#FFF6DC" stroke="#111" stroke-width="2"/>'; }
+  function set(x, y, two) { return blob(x - 38, y, 1, 1, two) + blob(x - 13, y, 1, 0, two) + blob(x + 13, y, 0, 1, two) + blob(x + 38, y, 0, 0, two); }
+  h += c(90, 58, 66, 30) + set(90, 58, st > 0) + c(270, 58, 66, 30) + set(270, 58, st > 0);
+  if (st > 1) { [90, 270].forEach(function (x, j) { h += line(x - 20, 88, x - 44, 116) + line(x + 20, 88, x + 44, 116); [-44, 44].forEach(function (d, i) { h += c(x + d, 150, 41, 34); if (!j) h += blob(x + d - 26, 150, 1, 1) + blob(x + d - 9, 150, 1, 0) + blob(x + d + 9, 150, 0, 1) + blob(x + d + 26, 150, 0, 0); else h += blob(x + d - 14, 150, 1, i ? 0 : 1, 1) + blob(x + d + 14, 150, 0, i ? 1 : 0, 1); }); }); }
+  if (st > 2) { h += t(90, 236, 'finished', { s: 17 }); [-66, -22, 22, 66].forEach(function (d, i) { var a = i < 2; h += line(270 + (a ? -44 : 44), 184, 270 + d, 212) + c(270 + d, 246, 21, 32) + blob(270 + d - 8, 246, 1, a ? 1 : 0) + blob(270 + d + 8, 246, 0, a ? 0 : 1); }); }
+  return svg(360, 304, 'Mitosis and meiosis from the same cell with 4 chromosomes, step ' + (st + 1) + ' of 4', h + t(90, 294, st > 1 ? '2 cells, 2n = 4' : '2n = 4', { s: 16 }) + t(270, 294, st > 2 ? '4 cells, n = 2' : st > 1 ? '2 cells, n = 2' : '2n = 4', { s: 16 }), 480);
+}
+var DSAY = ['The same diploid cell on both sides: 4 chromosomes, 2 pairs.', 'Both copy their DNA first. Each chromosome now has two sister chromatids.', 'First division. Mitosis separates the <b>sister chromatids</b>. Meiosis separates the <b>homologous pairs</b>.', 'Mitosis has finished. Meiosis divides once more: now the sister chromatids separate.'];
+K.divide = function (box, saved, keep) {
+  var m = frame(box, { st: 0, max: 0 }, saved, keep, function (m) {
+    var s = m.s; s.st = Math.min(3, Math.max(0, s.st | 0));
+    return { pic: divide(s.st), ctl: '<p class="q">Step ' + (s.st + 1) + ' of 4</p><p>' + DSAY[s.st] + '</p><div class="row"><button type="button" data-f="b" data-d="-1"' + (s.st ? '' : ' disabled') + '>Step back</button><button type="button" class="go" data-f="n" data-d="1"' + (s.st < 3 ? '' : ' disabled') + '>Next step</button></div>', on: function (box) { each(box, '[data-d]', function (b) { s.st += +b.getAttribute('data-d'); s.max = Math.max(s.max, s.st); m.save(); }); } };
+  });
+  return { data: function () { return m.s; }, check: function () { return m.s.max >= 3 ? { ok: true, say: 'Mitosis: 2 cells, 2n. Meiosis: 4 cells, n.' } : { ok: false, say: 'Go through all 4 steps first.' }; } };
+};
+
+window.Model7 = { kinds: K, CODE: CODE, AA: AA, CHR: CHR, glass: glass, clocks: clocks, ladder: ladder, helix: helix, divide: divide, meio: meio, chrom: chrom, two: two };
+})();

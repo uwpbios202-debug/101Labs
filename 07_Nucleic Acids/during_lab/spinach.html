@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spinach DNA</title>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab7.spinach.v1"></script>
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
+<link rel="stylesheet" href="/101Labs/03_Carbohydrates/during_lab/lab3-draw.css?v=3">
+<link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=10">
+<link rel="stylesheet" href="../lab7.css?v=2">
+</head>
+<body class="lb lb-in">
+<main></main>
+<script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
+<script src="/101Labs/shared/lab/approved.js?v=10"></script>
+<script src="/101Labs/01_Science_of_Biology/during_lab/sketch-pad.js?v=2"></script>
+<script src="/101Labs/shared/lab/bench.js?v=10"></script>
+<script src="../manual7.js?v=3"></script>
+<script src="../models7.js?v=4"></script>
+<script>
+(function () {
+'use strict';
+var M = M7, I = Mastery.I, quote = Mastery.quote, card = M7.card;
+function pic(n) { return function () { return '<div class="m7-glass">' + Model7.glass(n) + '<p>Drawing</p></div>'; }; }
+function clocks(stage, api, b) { Model7.clocks(stage, b); }
+LabBench.init({ lab: 7, key: 'lab7.spinach.v1', next: 'dna-length.html', title: 'Spinach DNA Extraction', pages: '7-5, 7-6',
+ where: 'you take real DNA out of the nucleus and look at it.',
+ todo: { do: ['Break the spinach cells open.', 'Let the DNA come out of the water.', 'Look for white threads.'], bring: '150 ml fresh spinach, 50 ml water, NaCl (¼ teaspoon = 0.5 g), 4 ml 50% detergent, 5 ml 95% ethanol, test tube and rack, 10 ml and 50 ml cylinders, 250 ml beaker, 125 ml flask, funnel, cheesecloth, blender' },
+ look: { label: 'What would I do differently next time?', ph: '' }, steps: [
+ { name: 'Plan it', side: card('Safety', [M.unplugged, M.lid], '<p>Ethanol burns. Keep it away from flames.</p>'), seq: [
+  { id: 'g1', type: 'ask', why: false, lead: 'Your guess', q: 'What will spinach DNA look like in the test tube?', opts: ['green drops', 'white threads', 'nothing: it is too small to see'] },
+  { id: 'p1', type: 'order', lead: 'Put the steps in order', list: ['Blend spinach, water and salt', 'Strain it through cheesecloth', 'Add detergent and swirl', 'Move 5 ml to a test tube', 'Pour ethanol on top', 'Wait 5 minutes'], hints: ['First break the leaves, then the cells.', 'The ethanol comes last, on top.'], x: 'Now do it.' }] },
+ { name: 'Blend and strain', mount: clocks, seq: [
+  { id: 'a1', type: 'act', wide: true, lead: 'Set up the blender', quotes: [M.unplugged, M.s150], btn: 'The spinach is in' },
+  { id: 'a2', type: 'act', wide: true, lead: 'Add salt and water', html: pic(0), quotes: [M.salt], btn: 'Salt and water are in' },
+  { id: 'a3', type: 'act', wide: true, lead: 'Blend', quotes: [M.lid, M.blend], more: M.clock('a3', 45, '45 seconds'), btn: 'It is dark green' },
+  { id: 'a4', type: 'act', wide: true, lead: 'Strain', html: pic(1), quotes: [M.fold, M.strain, M.discard], more: M.clock('a4', 60, '1 minute'), btn: 'The extract is in the flask' }] },
+ { name: 'Detergent and ethanol', mount: clocks, seq: [
+  { id: 'a5', type: 'act', wide: true, lead: 'Add detergent and swirl', html: pic(2), quotes: [M.detergent], btn: 'I swirled it gently' },
+  { id: 'a6', type: 'act', wide: true, lead: 'Fill the test tube', html: pic(3), quotes: [M.transfer], btn: '5 ml are in the tube' },
+  { id: 'a7', type: 'act', wide: true, lead: 'Ethanol on top', html: pic(4), quotes: [M.ethanol, M.layers], btn: 'I see two layers' },
+  { id: 'a8', type: 'act', wide: true, lead: 'Wait', quotes: [M.wait], more: M.clock('a8', 300, '5 minutes') + '<p>While you wait: go on to the next step, then to <a href="dna-length.html">DNA Length</a>. Come back to look.</p>', btn: 'Go on' }] },
+ { name: 'What each thing does', side: card('Key Concepts', [M.sodium]), seq: [
+  { id: 'k1', sheet: false, type: 'match', lead: 'Which one does what?', pairs: [['blender', 'breaks the leaves into small pieces'], ['detergent', 'disrupts membranes and opens cells and nuclei'], ['salt (Na+)', 'goes to the negative phosphate groups of DNA'], ['ethanol', 'makes the DNA come out of the solution']], hints: [M.lysis, M.sodium], x: 'Cells open, DNA dissolves in water, then ethanol brings it out.' },
+  { id: 'k2', type: 'pick', lead: 'Why does detergent work?', q: 'The detergent attacks…', opts: ['membranes', 'the base pairs of DNA', 'the salt'], a: 0, quote: M.lysis, hint: 'Think of Lab 5: what is a membrane made of?' },
+  { id: 'k3', type: 'pick', lead: 'Salt', q: 'Which group of DNA is negative and attracts Na+?', opts: ['the phosphate group', 'the base', 'the sugar'], a: 0, quote: M.sodium, hint: 'It is in the backbone.' }] },
+ { name: 'Look at your tube', side: '<section class="card"><h2>What to look for</h2>' + quote(M.web) + quote(M.cotton) + '</section>', seq: [
+  { id: 'o1', type: 'ask', most: true, lead: 'What do you see?', q: 'Between the two layers, or floating higher, I see…', opts: ['white, cotton-like threads', 'only two clear layers', 'green drops'], a: 0, x: 'That is DNA of many cells.' },
+  { id: 'o2', type: 'draw', lead: 'Draw your test tube', lens: 'test tube', quote: M.web, list: [['d1', 'spinach extract'], ['d2', 'ethanol'], ['d3', 'DNA']] },
+  { id: 'c1', type: 'cmp', of: 'g1', lead: 'Did your guess match?', about: 'What spinach DNA looks like', opts: ['green drops', 'white threads', 'nothing: it is too small to see'] },
+  { id: 'o3', type: 'pick', lead: 'How can you see it?', q: 'One DNA molecule is far too thin to see. Why can you see these threads?', opts: ['many, many DNA strands lie together', 'spinach DNA is thicker', 'the ethanol makes each strand wider'], a: 0, quote: M.miles, hint: 'How much DNA is in the tube?' }] },
+ { name: 'Look back', back: true }
+] });
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>
