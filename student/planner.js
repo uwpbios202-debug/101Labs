@@ -480,7 +480,7 @@ function draw() {
   plan = build(); if (run) return focus();
   if (!dayAt) { var t0 = iso(new Date()); dayAt = t0 < SEM.first ? SEM.first : t0; }
   el('tools').hidden = !!demo; el('today').hidden = false; el('today').innerHTML = nowCard(); el('sub').textContent = SEM.name + (SEM.sure ? '' : ' (the dates are not confirmed yet)') + '. Miss a round? It moves to your next free time.'; document.title = 'My Study Plan | BIOS101 Labs';
-  var h = notes() + '<div class="tabs" role="group" aria-label="View">' + [['day', 'Day'], ['week', 'Week'], ['month', 'Month'], ['sem', 'Semester']].map(function (x) { return '<button type="button" class="b" data-v="' + x[0] + '" aria-pressed="' + (view === x[0]) + '">' + x[1] + '</button>'; }).join('') + '<span class="grow"></span><button type="button" class="b" id="ics">Send to my phone calendar</button><button type="button" class="b" id="print">Print</button></div>' + { day: dayView, week: weekView, month: monthView, sem: semView }[view]();
+  var N = notes(), h = N[0] + '<div class="tabs" role="group" aria-label="View">' + [['day', 'Day'], ['week', 'Week'], ['month', 'Month'], ['sem', 'Semester']].map(function (x) { return '<button type="button" class="b" data-v="' + x[0] + '" aria-pressed="' + (view === x[0]) + '">' + x[1] + '</button>'; }).join('') + '<span class="grow"></span><button type="button" class="b" id="ics">Send to my phone calendar</button><button type="button" class="b" id="print">Print</button></div>' + { day: dayView, week: weekView, month: monthView, sem: semView }[view]() + N[1];
   app.innerHTML = h + (demo ? '<p class="safe">' + SAFE + '</p>' : ''); wire();
 }
 function key() { return '<p class="key">' + Object.keys(CAT).map(function (c) { return '<span style="--c:' + CAT[c][1] + '">' + CAT[c][0] + '</span>'; }).join('') + '</p>'; }
@@ -557,15 +557,16 @@ function week7(now) {   // the next 7 days of exams, quizzes and due dates
 }
 var SAFE = 'Your instructor cannot see this plan on the site.';
 function notes() {
-  if (demo) return (demo.own.length ? '<div class="note"><p><b>' + many(demo.own.length, 'date') + ' from your syllabi ' + (demo.own.length === 1 ? 'is' : 'are') + ' saved.</b> Now add your week. Then the plan makes the study time.</p></div>' : '');
-  var h = '', out = false; try { out = !localStorage.getItem('bios101_session'); } catch (e) { /* storage is off */ }
-  h += laterCard(); h += threeDays();
-  var full = plan.miss.filter(function (t) { return !inEasy(t); }); if (full.length) { var F = fullWeek(full); h += '<div class="note" id="tight"><p><b>The week of ' + short(at(F.w)) + ' is too full.</b> ' + many(over(F.l), 'round') + ' did not fit: ' + esc(F.l.slice(0, 3).map(title).join(', ')) + (F.l.length > 3 ? ' and more' : '') + '.</p><button type="button" class="b" id="fit">Make it fit</button></div>'; }
-  if (plan.shelf.length) h += '<div class="note"><p><b>' + many(plan.shelf.length, 'step') + ' from before.</b> Pick one, or let them go.</p><button type="button" class="b" id="shelf">Look at them</button></div>';
-  if (!S.later && !later() && !myClasses().some(said)) h += '<div class="note"><p><b>3 quick questions for each class.</b> Then a hard class gets your best time.</p><button type="button" class="b" id="askCls">Answer them</button><button type="button" class="b" id="noCls">Not now</button></div>';
-  if (S.pad.length) h += '<div class="note"><p><b>' + many(S.pad.length, 'thing') + ' you wrote down</b> while you studied.</p><button type="button" class="b" id="pad">Look at them</button></div>';
-  if (out) h += '<div class="note"><p>Your plan is saved on this device only. ' + SAFE + '</p><a class="b" href="' + BASE + 'account/index.html">Sign in to keep it everywhere</a></div>'; else h += '<p class="safe">Your plan is saved in your account. ' + SAFE + '</p>';
-  return h;
+  if (demo) return [(demo.own.length ? '<div class="note"><p><b>' + many(demo.own.length, 'date') + ' from your syllabi ' + (demo.own.length === 1 ? 'is' : 'are') + ' saved.</b> Now add your week. Then the plan makes the study time.</p></div>' : ''), ''];
+  var l = [], h = '', out = false; function put(x) { if (x) l.push(x); } try { out = !localStorage.getItem('bios101_session'); } catch (e) { /* storage is off */ }
+  put(threeDays()); put(laterCard()); h = '';
+  var full = plan.miss.filter(function (t) { return !inEasy(t); }); if (full.length) { var F = fullWeek(full); h += '<div class="note" id="tight"><p><b>The week of ' + short(at(F.w)) + ' is too full.</b> ' + many(over(F.l), 'round') + ' did not fit: ' + esc(F.l.slice(0, 3).map(title).join(', ')) + (F.l.length > 3 ? ' and more' : '') + '.</p><button type="button" class="b" id="fit">Make it fit</button></div>'; put(h); h = ''; }
+  put(lookCard());
+  if (plan.shelf.length) h += '<div class="note"><p><b>' + many(plan.shelf.length, 'step') + ' from before.</b> Pick one, or let them go.</p><button type="button" class="b" id="shelf">Look at them</button></div>'; put(h); h = '';
+  if (!S.later && !later() && !myClasses().some(said)) h += '<div class="note"><p><b>3 quick questions for each class.</b> Then a hard class gets your best time.</p><button type="button" class="b" id="askCls">Answer them</button><button type="button" class="b" id="noCls">Not now</button></div>'; put(h); h = '';
+  if (S.pad.length) h += '<div class="note"><p><b>' + many(S.pad.length, 'thing') + ' you wrote down</b> while you studied.</p><button type="button" class="b" id="pad">Look at them</button></div>'; put(h); h = '';
+  if (out) h += '<div class="note"><p>Your plan is saved on this device only. ' + SAFE + '</p><a class="b" href="' + BASE + 'account/index.html">Sign in to keep it everywhere</a></div>'; put(h); h = out ? '' : '<p class="safe">Your plan is saved in your account. ' + SAFE + '</p>';
+  return [l.slice(0, 3).join(''), l.slice(3).join('') + h];   // never more than three cards above the calendar. The others are under it
 }
 function offBtn(k) { return k < iso(new Date()) ? '' : '<button type="button" class="b" data-off="' + k + '">' + (isOff(k) ? 'Study on this day' : 'No study this day') + '</button>'; }
 function strip() { var m = monday(at(dayAt)), t = iso(new Date()); return '<div class="strip"><button type="button" class="b" data-go="' + iso(plus(m, -7)) + '" aria-label="Week before">←</button>' + [0, 1, 2, 3, 4, 5, 6].map(function (i) { var d = plus(m, i), k = iso(d); return '<button type="button" class="b' + (k === t ? ' today' : '') + '" data-go="' + k + '" aria-label="' + LONG[d.getDay()] + ', ' + MON[d.getMonth()] + ' ' + d.getDate() + '" aria-pressed="' + (k === dayAt) + '"><span>' + DAYS[d.getDay()] + '</span><b>' + d.getDate() + '</b></button>'; }).join('') + '<button type="button" class="b" data-go="' + iso(plus(m, 7)) + '" aria-label="Week after">→</button></div>'; }
@@ -624,7 +625,7 @@ function flip(k) { change(function () { S.off[k] = isOff(k) ? 0 : 1; if (S.off[k
 function wire() {
   function on(id, f) { if (el(id)) el(id).onclick = f; } function each(s, f) { [app, el('today')].forEach(function (z) { z.querySelectorAll(s).forEach(function (b) { b.onclick = function () { f(b.dataset, b); }; }); }); }
   var T = nextUp(), n = T && plan.blocks.filter(function (b) { return b.t === T; })[0];
-  on('mine', mine); on('goOn', goOn); on('anew', function () { demo = null; load(); delete S.draft; if (S.own.length || S.cls || S.me) save(); else try { localStorage.removeItem(KEY); } catch (e) { /* storage is off */ } draw(); }); wireLater(); on('talk', speak); on('start', function () { start(T, first12(T)); }); on('full', function () { start(T, fits()); }); if (el('goal')) el('goal').oninput = function () { var v = el('goal').value.trim(); if (v) goals[T.id] = v; else delete goals[T.id]; }; on('quick', function () { start(T, 12); }); on('other', function () { passed.push(T.id); draw(); tell('Now: ' + title(nextUp())); if (el('other')) el('other').focus({ preventScroll: true }); }); on('mv', function () { move(n); }); on('notToday', function () { flip(iso(new Date())); }); on('fit', fitSheet); on('slowOff', function () { change(function () { delete S.slow; }); }); on('shelf', shelf); on('pad', pad); on('askCls', function () { askClass(myClasses()[0].course, true); }); on('noCls', function () { change(function () { S.later = 1; }); }); on('ics', calendar); on('print', function () { window.print(); });
+  on('mine', mine); on('goOn', goOn); on('anew', function () { demo = null; load(); delete S.draft; if (S.own.length || S.cls || S.me) save(); else try { localStorage.removeItem(KEY); } catch (e) { /* storage is off */ } draw(); }); wireLater(); on('talk', speak); on('start', function () { start(T, first12(T)); }); on('full', function () { start(T, fits()); }); if (el('goal')) el('goal').oninput = function () { var v = el('goal').value.trim(); if (v) goals[T.id] = v; else delete goals[T.id]; }; on('quick', function () { start(T, 12); }); on('other', function () { passed.push(T.id); draw(); tell('Now: ' + title(nextUp())); if (el('other')) el('other').focus({ preventScroll: true }); }); on('mv', function () { move(n); }); on('notToday', function () { flip(iso(new Date())); }); on('fit', fitSheet); on('look', lookBack); on('lookNo', function () { change(function () { S.look = { w: iso(lookWeek()) }; }); }); on('slowOff', function () { change(function () { delete S.slow; }); }); on('shelf', shelf); on('pad', pad); on('askCls', function () { askClass(myClasses()[0].course, true); }); on('noCls', function () { change(function () { S.later = 1; }); }); on('ics', calendar); on('print', function () { window.print(); });
   each('[data-v]', function (x) { view = x.v; draw(); }); each('[data-go]', function (x) { dayAt = x.go; draw(); var b = app.querySelector('[data-go="' + x.go + '"]'); if (b) b.focus({ preventScroll: true }); }); each('[data-day]', function (x) { dayAt = x.day; view = 'day'; draw(); }); each('[data-week]', function (x) { dayAt = x.week; view = 'week'; draw(); }); each('[data-off]', function (x) { flip(x.off); }); each('[data-lab]', function (x) { labSheet(x.lab); });
   each('[data-un]', function (x) { change(function () { if (S.x[x.un]) delete S.x[x.un].skip; }); }); each('[data-e]', function (x) { evSheet(evOf(x.k, x.e)); }); each('[data-own]', function (x) { dateSheet(x.own); }); each('[data-labexam]', exams);
   var held = null, grab = 0;   // a mouse can drag a block to another time
@@ -961,6 +962,50 @@ function focus() {
   if (run.end && p !== 'late') { ticker = setInterval(show, 500); chime(); show(); }
 }
 
+// ---- look back, once a week (step 4.4): first the student decides, then the plan, then the numbers and one change ----
+// From Sunday to Tuesday, for the week that ends or ended. No points, no comparing with others. Only S.look = {w: that week} is saved, by a tap
+function lookWeek() { var now = new Date(); return now.getDay() === 0 ? monday(now) : plus(monday(now), -7); }
+function lookCard() {
+  var d = new Date().getDay(), w = lookWeek(); if (d > 2 || iso(w) < iso(monday(at(SEM.first))) || iso(w) > SEM.end || !S.made || S.made >= +plus(w, 5) || obj(S.look).w === iso(w)) return '';
+  return '<div class="note" id="lookC"><p><b>Look back at your week.</b> Two minutes.</p><button type="button" class="b" id="look">Look back</button><button type="button" class="b" id="lookNo">Not this week</button></div>';
+}
+function size(l) { return (l.len || 25) < S.set.len && (l.len || 25) === HALF[S.set.len] ? .5 : 1; }
+function weekSum(w) {   // by class: rounds planned for that week (what was due in it, and not done before it), and rounds done in it
+  var z = plus(w, 7), by = {}, before = {}; function row(c) { return by[c] = by[c] || { c: c, plan: 0, done: 0, min: 0 }; }
+  S.log.forEach(function (l) { if (l.at < +w) before[l.id] = (before[l.id] || 0) + size(l); else if (l.at < +z) { var r = row(clsOf(l)); r.done += size(l); r.min += l.len || 25; } });
+  plan.all.forEach(function (t) { var d = t.hard || t.due; if (S.let[t.id] || t.from >= z || d <= w || d > z || (S.done[t.id] && S.done[t.id] < +w)) return; if (S.done[t.id] && !(S.r[t.id])) return; var n = Math.max(0, t.need - Math.floor(before[t.id] || 0)); if (n) row(t.cls || 'No class').plan += n; });
+  return Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return b.plan + b.done - a.plan - a.done; });
+}
+var PARTDAY = { am: 'morning', pm: 'afternoon', eve: 'evening' };
+function bestTime() {   // from all finished rounds, ten or more: when most of them were
+  if (S.log.length < 10) return null; var n = { am: 0, pm: 0, eve: 0 }; S.log.forEach(function (l) { var h = new Date(l.at - (l.len || 25) * MIN).getHours(); n[h < 12 ? 'am' : h < 17 ? 'pm' : 'eve']++; });
+  var k = ['am', 'pm', 'eve'].sort(function (a, b) { return n[b] - n[a]; })[0]; return { k: k, n: n[k], all: S.log.length };
+}
+function half2(n) { return (n % 1 ? (Math.floor(n) || '') + '½' : n) + (n > 1 || n === 0 ? ' rounds' : ' round'); }
+function oneChange(rows, w) {   // one thing to try: the first that fits. {say, go, do}
+  var p = 0, d = 0, b = bestTime(), gap = rows.filter(function (r) { return r.c !== 'No class' && r.plan - r.done >= 2 && about({ cls: r.c }).sure !== 'hard'; }).sort(function (x, y) { return (y.plan - y.done) - (x.plan - x.done); })[0], hard2 = arr(S.stops).filter(function (s) { return s.at >= +w && s.at < +plus(w, 7) && s.why === WHYS[2][0]; }).length; rows.forEach(function (r) { p += r.plan; d += r.done; });
+  if (!d) return { say: 'Start with one round of 12 minutes. Only one.' };
+  if (b && b.k !== S.set.best && b.n / b.all >= .6) return { say: 'You study most in the ' + PARTDAY[b.k] + '. The plan uses the ' + (PARTDAY[S.set.best] || 'afternoon') + '.', go: 'Plan the ' + PARTDAY[b.k], f: function () { S.set.best = b.k; } };
+  if (hard2 >= 2) return { say: 'It was too hard ' + hard2 + ' times. Start with one small piece, 12 minutes.' };
+  if (gap && d < p * .8) return { say: gap.c + ' got less time than planned. A hard class gets your best time of the day.', go: 'Mark ' + gap.c + ' as hard', f: function () { setClass(gap.c, 'sure', 'hard'); } };
+  return d < p * .8 ? { say: 'Do the first round of each day before anything else.' } : { say: 'Keep it as it is. It works.' };
+}
+function lookBack() {
+  var next = plus(lookWeek(), 7), from = Math.max(+next, Date.now()), z = plus(next, 7), l = heap(plan.all.filter(function (t) { return !isDone(t) && !S.let[t.id] && t.from < z && (t.hard || t.due) > from && !WEEKLY[t.kind]; }).map(function (t) { return [weigh(t, new Date(from)), t]; }).sort(function (a, b) { for (var j = 0; j < 5; j++) if (a[0][j] !== b[0][j]) return a[0][j] - b[0][j]; return 0; }).map(function (x) { return x[1]; }));
+  if (!l.length) return lookNumbers(); var top = l[0], show = l.slice(0, 6).sort(function (a, b) { return a.name < b.name ? -1 : 1; });
+  sheet('Your next week', '<p><b>What would you do first?</b></p><div class="row" id="lk">' + show.map(function (g, i) { return '<button type="button" class="b" data-pick="' + i + '">' + esc(g.name) + '</button>'; }).join('') + '<button type="button" class="b" data-pick="">I do not know</button></div>');
+  dlg.querySelectorAll('[data-pick]').forEach(function (b) { b.onclick = function () {
+    var g = b.dataset.pick === '' ? null : show[b.dataset.pick], why = function (x) { return esc(reason(x.l[0])); };
+    el('lk').outerHTML = '<div id="lk" tabindex="-1">' + (g ? '<p>You: <b>' + esc(g.name) + '</b></p>' : '') + '<p>The plan: <b>' + esc(top.name) + '</b>. ' + why(top) + '</p>' + (g && g.key === top.key ? '<p><b>The same.</b></p>' : g ? '<p>Both can be right. On the day, tap “Not this one” to change the order.</p>' : '') + '<div class="row"><button type="button" class="b go big" id="lkN">Now the last week</button></div></div>'; el('lk').focus({ preventScroll: true }); el('lkN').onclick = lookNumbers;
+  }; });
+}
+function lookNumbers() {
+  var w = lookWeek(), rows = weekSum(w), p = 0, d = 0, m = 0, b = bestTime(), c = oneChange(rows, w); rows.forEach(function (r) { p += r.plan; d += r.done; m += r.min; });
+  sheet('Your week, ' + short(w) + ' to ' + short(plus(w, 6)), '<div id="ln"><p>' + (d ? '<b>' + half2(d) + ' done</b>, ' + long(m) + '. Planned: ' + p + '.' : '<b>No rounds this week.</b> That happens. The dates that are left are still in the plan.') + '</p>' + (rows.length ? '<ul class="list">' + rows.map(function (r) { return '<li><b class="grow">' + esc(r.c) + '</b><span>planned ' + r.plan + ', done ' + String(half2(r.done)).split(' ')[0] + '</span></li>'; }).join('') + '</ul>' : '') + (b ? '<p>Your best time so far: <b>the ' + PARTDAY[b.k] + '</b>. ' + b.n + ' of your ' + b.all + ' rounds.</p>' : '') + '<h2>One change to try</h2><p>' + esc(c.say) + '</p><div class="row">' + (c.go ? '<button type="button" class="b go big" id="lnG">' + esc(c.go) + '</button><button type="button" class="b big" id="lnX">No change</button>' : '<button type="button" class="b go big" id="lnX">Done</button>') + '</div></div>');
+  function over(f) { change(function () { S.look = { w: iso(w) }; if (f) f(); }); tell(f ? 'Changed.' : 'Done.'); }
+  if (el('lnG')) el('lnG').onclick = function () { over(c.f); }; el('lnX').onclick = function () { over(); }; el('shut').focus();
+}
+
 // ---- to the calendar on the phone or computer ----
 function calendar() {
   sheet('Send to my phone calendar', '<div class="row"><button type="button" class="b go" id="c1">Study and classes</button><button type="button" class="b" id="c2">Everything, also meals and rest</button></div><ol class="num"><li>Pick one. A file called <b>my-study-plan.ics</b> is saved.</li><li>Open it, and say yes to add the events.</li><li>You get a reminder 10 minutes before class and study.</li></ol><p>The file is a copy of today’s plan. It does not change when you move a block here.</p>');
@@ -996,5 +1041,5 @@ Promise.all([file('labs.json'), file('semester.json'), IDEAS_OPEN ? file('ideas.
   ideas = arr(j[2].list || j[2].ideas || j[2]).filter(function (x) { return x.kind === 'idea'; });
   semester(j[1]); labs = j[0].filter(function (l) { return l.week; }); load(); takeRun(); draw(); askTicks();
 }).catch(function (e) { console.error(e); app.innerHTML = '<p>The list of labs did not load. Check your connection, then open this page again.</p>'; });
-window.__plan = { get: function () { return plan; }, S: function () { return S; }, run: function () { return run; }, demo: function () { return !!demo; }, skip: function (left) { run.end = Date.now() + (left || 300); RB.begin(run); keepRun(); chime(); }, sem: SEM, choices: choices, next: nextUp, goal: function (t) { var p = purpose(t); return { goal: goalOf(t), for: p.name, cls: t.cls || 'No class', total: p.all }; }, start: function (id) { start(find(id)); }, pom: function () { return pom(); }, limit: function () { return perDay(); }, half: function () { return half(); }, put: put, cards: cards, clsOf: clsOf, datesOf: datesOf, guess: guessOf, learned: learned, ideas: function (l) { ideas = l; load(); draw(); } };
+window.__plan = { get: function () { return plan; }, S: function () { return S; }, run: function () { return run; }, demo: function () { return !!demo; }, skip: function (left) { run.end = Date.now() + (left || 300); RB.begin(run); keepRun(); chime(); }, sem: SEM, choices: choices, next: nextUp, goal: function (t) { var p = purpose(t); return { goal: goalOf(t), for: p.name, cls: t.cls || 'No class', total: p.all }; }, start: function (id) { start(find(id)); }, pom: function () { return pom(); }, limit: function () { return perDay(); }, half: function () { return half(); }, put: put, cards: cards, weekSum: weekSum, lookWeek: lookWeek, clsOf: clsOf, datesOf: datesOf, guess: guessOf, learned: learned, ideas: function (l) { ideas = l; load(); draw(); } };
 })();
