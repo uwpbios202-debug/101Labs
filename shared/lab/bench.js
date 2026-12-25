@@ -370,7 +370,7 @@ function seqCard(st) {
 }
 // reset (resets: true on the page): the answers of these items go away, everywhere. S.rs remembers when, so that another open tab does not bring them back
 function wipe(t, it) {
-  var ids = [it.id, it.id + '_r'].concat((it.spots || []).map(function (p) { return p.ask && p.ask.id; }).filter(Boolean), it.type === 'table' ? cells(it).map(function (c) { return c.id; }) : []);
+  var ids = [it.id, it.id + '_r'].concat((it.spots || []).map(function (p) { return p.ask && p.ask.id; }).filter(Boolean), it.type === 'table' ? cells(it).map(function (c) { return c.id; }) : [], (it.boxes || []).map(function (g) { return g[0]; }), it.type === 'draw' ? it.list.map(function (k) { return k[0]; }) : [], it.type === 'beads' && it.group || []);
   MAPS.forEach(function (m) { ids.forEach(function (k) { if (o(t[m])[k] !== undefined) delete t[m][k]; }); });
 }
 function reset(list) {
@@ -379,7 +379,51 @@ function reset(list) {
 }
 function resetsOf(theirs) {   // before two tabs join
   var a = S.rs = o(S.rs), b = o(theirs.rs);
-  C.steps.forEach(function (st) { (st.seq || []).forEach(function (it) { var x = a[it.id] || 0, y = b[it.id] || 0; if (y > x) { wipe(S, it); a[it.id] = y; } else if (x > y) wipe(theirs, it); }); });
+  C.steps.forEach(function (st) { (st.seq || []).forEach(function (it) { var x = a[it.id] || 0, y = b[it.id] || 0; if (y > x) { wipe(S, it); a[it.id] = y; } else if (x > y) wipe(theirs, it); });
+    var n = 'step ' + st.name, x = a[n] || 0, y = b[n] || 0; if (y > x) { wipeRest(S, st); a[n] = y; } else if (x > y) wipeRest(theirs, st); });
+}
+// clears: true on the page: "Clear this step" and "Clear all N steps" in the title row, as on the Lab 4 pages. Two taps, then Undo until the student leaves the page
+// what a step holds apart from its seq: questions of mastery.js, what was opened, and the step's own clear(S)
+function wipeRest(t, st) {
+  var i = C.steps.indexOf(st); ['seen', 'ord'].forEach(function (m) { if (o(t[m])[i] !== undefined) delete t[m][i]; });
+  (st.items || []).forEach(function (x) { [x.id, x.id + '*', 'P:' + x.id].concat(x.follow ? [x.follow.id, 'P:' + x.follow.id] : []).forEach(function (k) { delete o(t.ans)[k]; delete o(t.last)[k]; }); });
+  if (st.clear) st.clear(t);
+}
+function stamp(list) { S.rs = o(S.rs); list.forEach(function (st) { S.rs['step ' + st.name] = Date.now(); (st.seq || []).forEach(function (it) { S.rs[it.id] = Date.now(); }); }); }
+var undo = null;   // only in memory: the next student on this computer must not find it
+function cleared(list, say) {
+  undo.list = list; undo.at = S.step; var b = el('clearedBar'); b.hidden = false; b.innerHTML = '<span>' + say + '</span> <button type="button" id="undoClear">Undo</button>';
+  el('undoClear').onclick = function () {
+    var x = JSON.parse(undo.snap), l = undo.list, rs = o(S.rs); undo = null; b.hidden = true; forget();
+    Object.keys(x).forEach(function (k) { if (MAPS.indexOf(k) < 0) { S[k] = x[k]; return; } S[k] = o(S[k]); Object.keys(o(x[k])).forEach(function (n) { S[k][n] = x[k][n]; }); });   // work done after the clearing stays
+    S.rs = Object.assign(o(x.rs), rs); stamp(l); wantFocus = true; A.save(); A.render(); window.scrollTo(0, 0);
+  };
+}
+function clearStep(st) {
+  undo = { snap: JSON.stringify(S) }; (st.seq || []).forEach(function (it) { wipe(S, it); }); wipeRest(S, st); stamp([st]);
+  forget(); S.at = ''; S.sub = 0; S.retry = null; wantFocus = true; A.save(); A.render(); window.scrollTo(0, 0); cleared([st], 'This step is empty.');
+}
+function clearAll() {
+  undo = { snap: JSON.stringify(S) }; forget(); C.steps.forEach(function (st) { if (st.clear) st.clear(S); }); A.reset(); A.save(); window.scrollTo(0, 0);
+  cleared(C.steps, 'All ' + C.steps.length + ' steps are empty. You are back at step 1.');
+}
+// another tab cleared all: this tab empties itself and takes what is saved now. It never removes the saved work: this message can come late, after Undo in the other tab
+function emptied() {
+  forget(); MAPS.forEach(function (m) { S[m] = {}; }); C.steps.forEach(function (st) { if (st.clear) st.clear(S); });
+  S.rs = {}; S.step = S.sub = 0; S.at = ''; S.retry = S.prac = null; undo = null; if (el('clearedBar')) el('clearedBar').hidden = true; A.render(); join();
+}
+function twice(b, name, sure, fn) {
+  clearTimeout(b.wait); b.wait = 0; b.textContent = name;
+  b.onclick = function () { if (!b.wait) { b.textContent = sure; b.wait = setTimeout(function () { b.wait = 0; b.textContent = name; }, 5000); return; } clearTimeout(b.wait); b.wait = 0; b.textContent = name; fn(); };
+}
+function clearRow(st) {
+  if (!el('clearStep')) {
+    el('stepsMenu').insertAdjacentHTML('beforebegin', '<button type="button" id="clearStep"></button><button type="button" id="clearAll"></button>');
+    document.querySelector('.prog').insertAdjacentHTML('afterend', '<div id="clearedBar" role="status" hidden></div>');
+  }
+  var one = el('clearStep'), all = el('clearAll'), n = C.steps.length; one.hidden = !!(S.prac || st.back); all.hidden = !!S.prac;
+  twice(one, 'Clear this step', 'Tap again to clear', function () { clearStep(st); }); twice(all, 'Clear all ' + n + ' steps', 'Tap again to clear all ' + n, clearAll);
+  if (undo && undo.list && S.step !== undo.at) { undo.at = S.step; el('clearedBar').querySelector('span').textContent = 'You cleared your work. Undo brings the old work back.'; }
 }
 // pages with resets: "n more", the resets, Back and Next step stand in the free space beside the picture. home() takes Back and Next out again before the stage is drawn anew
 function beside(stage) {
@@ -540,7 +584,7 @@ function after(s, api) {
   var over = el('startOver'), armed = 0;
   if (over) over.onclick = function () {
     if (!armed) { over.textContent = 'Tap again to erase this page'; armed = setTimeout(function () { armed = 0; over.textContent = 'Start this page over'; }, 5000); return; }
-    clearTimeout(armed); forget(); A.reset(); window.scrollTo(0, 0);
+    clearTimeout(armed); if (C.clears) { clearAll(); return; } forget(); A.reset(); window.scrollTo(0, 0);
   };
   if (!st.seq || S.prac) return;
   function reopen(b) { S.at = b.getAttribute('data-re'); delete flash[S.at]; wantFocus = true; A.save(); A.render(); }
@@ -682,7 +726,7 @@ var MAPS = ['v', 'done', 'first', 'sure', 'ticks', 'hint', 'sk', 'bd', 'ans', 't
 function join() {
   var t; try { t = JSON.parse(localStorage.getItem(C.key)); } catch (e) { return; }
   if (!t || typeof t !== 'object' || !S || !A) return;
-  if (C.resets) resetsOf(t);
+  if (C.resets || C.clears) resetsOf(t);
   var got = false, more = false, bd = false, sk = [];
   MAPS.forEach(function (m) {
     var theirs = o(t[m]), mine = S[m] = o(S[m]), k;
@@ -722,12 +766,12 @@ function init(cfg) {
   cfg.after = function (s, api) {
     S = s; A = api; var st = api.STEPS[s.step];
     if (st.items && sideOn(st)) el('stage').insertAdjacentHTML('beforeend', '<div class="aside">' + sideOf(st) + '</div>');
-    after(s, api); if (cfg.resets && st.seq && !s.prac) beside(el('stage'));
+    if (cfg.clears) clearRow(st); after(s, api); if (cfg.resets && st.seq && !s.prac) beside(el('stage'));
     if (st.mount && !s.prac) st.mount(el('stage'), api, b5);
     if (cfg.near) near();
   };
   Mastery.init(cfg);
-  window.addEventListener('storage', function (e) { if (e.key !== C.key) return; if (e.newValue === null) { forget(); A.reset(); } else join(); });
+  window.addEventListener('storage', function (e) { if (e.key !== C.key) return; if (e.newValue === null) { if (C.clears) emptied(); else { forget(); A.reset(); } } else join(); });
   window.addEventListener('focus', join); document.addEventListener('visibilitychange', function () { if (!document.hidden) join(); }); window.addEventListener('pageshow', function (e) { if (e.persisted) join(); });
 }
 // a page's own list of steps, for My Sheet and Study: runs only its inline init script and hands the list back

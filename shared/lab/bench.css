@@ -113,3 +113,14 @@ body.lb main, body.lb:not(.two) main { max-width: 1400px; }
 }
 /* words that are only true when our own answers can be seen (when-shown), or only while they are still checked (when-hidden) */
 body.drafts-off :where(main, #sheet, dialog) .when-shown, body:not(.drafts-off) :where(main, #sheet, dialog) .when-hidden { display: none; }
+
+/* clears: true. Clear this step, Clear all, All steps stand together on the right */
+.lb #clearStep { margin-left: auto; } .lb #clearStep[hidden] + #clearAll { margin-left: auto; }
+.lb #clearStep[hidden], .lb #clearAll[hidden], .lb #clearedBar[hidden] { display: none; }
+.lb .top:has(#clearStep) { justify-content: flex-start; align-items: center; }
+.lb #clearedBar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 0 8px; padding: 6px 12px; background: #fff6d6; border: 2px solid #f2c230; border-radius: 8px; color: #000; }
+@media (max-width: 700px) {
+  .lb main .top:has(#clearStep) h1 { order: 0; flex: 1 1 60%; } .lb .top #clearStep ~ #stepsMenu { order: 1; margin-left: auto; } .lb .top:has(#clearStep) .kick { order: 4; }
+  .lb #clearStep, .lb #clearStep[hidden] + #clearAll { order: 2; margin-left: 0; } .lb #clearAll { order: 3; }
+}
+@media print { .lb #clearStep, .lb #clearAll, .lb #clearedBar { display: none !important; } }

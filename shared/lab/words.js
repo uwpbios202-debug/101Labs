@@ -98,10 +98,10 @@ function init(cfg) {
     if (focusOn) { focusOn = false; var q = document.getElementById('nowLead'), nx = document.getElementById('next'); if (q) { q.focus({ preventScroll: true }); var r = (q.closest('.w-box') || q).getBoundingClientRect(); if (r.top < 60 || r.bottom > innerHeight) window.scrollTo(0, Math.max(0, scrollY + r.top - 64)); } else if (!nx.disabled) nx.focus(); }
   }
   var steps = [
-    { name: 'All words', custom: function () { return W[S.open] ? wordCard(W[S.open]) : listCard(); }, mount: mount, ticked: function () { return W.every(done); } },
-    { name: 'From memory', custom: memCard, mount: mount, ticked: function () { return !S.mem.q.length; } }];
+    { name: 'All words', custom: function () { return W[S.open] ? wordCard(W[S.open]) : listCard(); }, mount: mount, ticked: function () { return W.every(done); }, clear: function (s) { s.w = {}; if (s !== S) return; s.open = -1; active = -1; hush(); Object.keys(bad).forEach(function (k) { delete bad[k]; }); } },
+    { name: 'From memory', custom: memCard, mount: mount, ticked: function () { return !S.mem.q.length; }, clear: function (s) { s.mem = { n: SIGN, r: (o(s.mem).r | 0) + 1, q: mixed(N, 'line'), miss: [] }; } }];
   if (cfg.memory === false) steps.pop();   // a page may leave out "From memory"
-  if (cfg.mine) steps.push({ name: 'In my words', custom: myCard, mount: mount, ticked: function () { return cfg.mine.terms.every(function (f) { return String(S.v[f[0]] || '').trim(); }); } });
+  if (cfg.mine) steps.push({ name: 'In my words', custom: myCard, mount: mount, ticked: function () { return cfg.mine.terms.every(function (f) { return String(S.v[f[0]] || '').trim(); }); }, clear: function (s) { cfg.mine.terms.forEach(function (f) { delete o(s.v)[f[0]]; }); } });
   var c = {}, k; for (k in cfg) c[k] = cfg[k]; c.steps = steps.concat(cfg.steps || []);
   c.fix = function (s) {
     S = s; s.w = o(s.w); s.mem = o(s.mem); if (typeof s.open !== 'number') s.open = -1;
