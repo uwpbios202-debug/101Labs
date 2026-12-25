@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
 <link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
 <link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=2">
+<link rel="stylesheet" href="/101Labs/shared/lab/words.css?v=1">
 <link rel="stylesheet" href="../lab7.css?v=2">
 </head>
 <body class="lb lb-pre">
@@ -15,15 +16,53 @@
 <script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
 <script src="/101Labs/shared/lab/approved.js?v=1"></script>
 <script src="/101Labs/shared/lab/bench.js?v=2"></script>
-<script src="../manual7.js?v=2"></script>
-<script src="../models7.js?v=2"></script>
+<script src="/101Labs/shared/lab/words.js?v=1"></script>
+<script src="../manual7.js?v=3"></script>
+<script src="../models7.js?v=3"></script>
 <script>
 (function () {
 'use strict';
 var M = M7, I = Mastery.I, quote = Mastery.quote, card = M7.card;
 var P = 'word parts, from the dictionary';
 function w(id, lead, q, pairs, extra, hints, x, d) { var i = { id: id, type: 'match', lead: lead, q: q, pairs: pairs, extra: extra, hints: hints, x: x }; if (d) { i.draft = true; i.src = d; } return i; }
-LabBench.init({ lab: 7, key: 'lab7.words.v1', next: 'focal.html', title: 'Words', pages: '7-1 to 7-14',
+// the cards: meanings follow Exercise 7, word parts are from the dictionary. The first meaning is the right one; the page mixes them
+var CARDS = [
+  { w: 'Nucleotide', mean: 'the small subunit of DNA and RNA: a sugar, a phosphate group and a nitrogenous base', wrong: ['the small subunit of a protein', 'one of the two strands of DNA'], tip: 'Your DNA model is built from many of them.', mix: ['Histone', 'Purine', 'Chromatin'] },
+  { w: 'Purine', mean: 'a double-ring base: adenine or guanine', wrong: ['a single-ring base: thymine or cytosine', 'the sugar in DNA'], tip: 'The short word has the big base.', mix: ['Pyrimidine', 'Nucleotide', 'Histone'] },
+  { w: 'Pyrimidine', mean: 'a single-ring base: thymine or cytosine (in RNA, uracil)', wrong: ['a double-ring base: adenine or guanine', 'the phosphate group of DNA'], tip: 'The long word has the small base.', mix: ['Purine', 'Nucleotide', 'Histone'] },
+  { w: 'Antiparallel', mean: 'side by side, but running in opposite directions, like the two strands of DNA', wrong: ['side by side and running in the same direction', 'crossing each other in the middle'],
+    parts: [['anti-', 'against, opposite', 'beside', 'half', 'Antifreeze works against ice.'], ['parallel', 'side by side', 'twisted', 'separated', 'Think of two railroad tracks.']], mix: ['Semiconservative', 'Homologous', 'Diploid'] },
+  { w: 'Semiconservative', mean: 'half is kept: each new DNA molecule has one old strand and one new strand', wrong: ['all is kept: one molecule is old, the other is all new', 'nothing is kept: both strands of each molecule are new'],
+    parts: [['semi-', 'half', 'two', 'against', 'A semicircle is half a circle.'], ['conserv-', 'keep', 'copy', 'cut', 'Conservation keeps nature safe.']], mix: ['Antiparallel', 'Diploid', 'Haploid'] },
+  { w: 'Transcription', mean: 'RNA is made from the information in DNA', wrong: ['a protein is made from the information in RNA', 'DNA is copied into more DNA'],
+    parts: [['trans-', 'across', 'half', 'before', 'Transport carries something across.'], ['script-', 'write', 'read', 'fold', 'A script is written text.']], mix: ['Translation', 'Mutation', 'Nondisjunction'] },
+  { w: 'Translation', mean: 'a protein is made from the information in RNA', wrong: ['RNA is made from the information in DNA', 'DNA is copied into more DNA'],
+    parts: [['trans-', 'across', 'after', 'one', 'Transport carries something across.'], ['-lat-', 'carried', 'written', 'broken', 'A translator carries words into another language.']], mix: ['Transcription', 'Mutation', 'Nondisjunction'] },
+  { w: 'Mutation', mean: 'a change in the nucleotide sequence of DNA', wrong: ['a copy of DNA without any change', 'a protein that copies DNA'], tip: 'Copying is not perfect.', mix: ['Transcription', 'Aneuploidy', 'Apoptosis'] },
+  { w: 'Histone', mean: 'a small protein that is part of chromatin', wrong: ['a small piece of RNA', 'a sugar in the backbone of DNA'], tip: 'DNA and this protein are packed together.', mix: ['Chromatin', 'Nucleotide', 'Purine'] },
+  { w: 'Chromatin', mean: 'DNA together with its proteins, in the nucleus', wrong: ['DNA without any protein', 'the membrane around the nucleus'],
+    parts: [['chroma-', 'color', 'body', 'thread', 'A monochrome picture has only one color.'], ['-in', 'a substance', 'inside', 'three', 'Many proteins end this way: insulin, keratin.']], mix: ['Histone', 'Karyotype', 'Nucleotide'] },
+  { w: 'Karyotype', mean: 'the chromosomes of one cell, arranged in homologous pairs, longest first', wrong: ['the order of the bases in one gene', 'a cell with an abnormal number of chromosomes'],
+    parts: [['karyo-', 'nucleus', 'color', 'pair', 'A eukaryote has a true one.'], ['-type', 'form, model', 'number', 'cell', 'A prototype is a first model.']], mix: ['Chromatin', 'Aneuploidy', 'Homologous'] },
+  { w: 'Homologous', mean: 'the same size, centromere position and banding pattern, but from different parents', wrong: ['two copies of one chromosome, joined at the centromere', 'one X and one Y chromosome'],
+    parts: [['homo-', 'same', 'different', 'half', 'A homogeneous mix is the same everywhere.'], ['-log-', 'relation', 'long', 'light', 'Analogous things are related too.']], mix: ['Antiparallel', 'Diploid', 'Trisomic'] },
+  { w: 'Aneuploidy', mean: 'an abnormal chromosome number', wrong: ['two complete sets of chromosomes', 'one changed base in a gene'],
+    parts: [['an-', 'not', 'one', 'above', 'Anaerobic: not with air.'], ['eu-', 'good, true', 'bad', 'new', 'A eukaryote has a true nucleus.'], ['-ploid', 'sets of chromosomes', 'cells', 'copies of a gene', 'Diploid has it too.']], mix: ['Nondisjunction', 'Mutation', 'Karyotype'] },
+  { w: 'Trisomic', mean: 'one chromosome is there three times', wrong: ['one chromosome is there only once', 'there are three complete sets of chromosomes'],
+    parts: [['tri-', 'three', 'two', 'one', 'A triangle has this many sides.'], ['-som-', 'body', 'set', 'same', 'A chromosome is a “colored body”.']], mix: ['Monosomic', 'Haploid', 'Diploid'] },
+  { w: 'Monosomic', mean: 'one chromosome is there only once', wrong: ['one chromosome is there three times', 'the cell has only one chromosome'],
+    parts: [['mono-', 'one', 'three', 'many', 'A monologue has one speaker.'], ['-som-', 'body', 'set', 'same', 'A chromosome is a “colored body”.']], mix: ['Trisomic', 'Haploid', 'Diploid'] },
+  { w: 'Nondisjunction', mean: 'chromosomes do not separate in meiosis', wrong: ['chromosomes break into pieces', 'two cells join and become one'],
+    parts: [['non-', 'not', 'one', 'two', 'Nonstop: it does not stop.'], ['dis-', 'apart', 'together', 'across', 'Disconnect: take apart.'], ['junct-', 'join', 'cut', 'jump', 'Two roads join at a junction.']], mix: ['Aneuploidy', 'Apoptosis', 'Mutation'] },
+  { w: 'Apoptosis', mean: 'programmed cell death: the cell is told to die', wrong: ['the cell divides into two cells', 'the cell is killed by an accident'], tip: 'The cell has a program for this. Nobody kills it.', mix: ['Nondisjunction', 'Mutation', 'Translation'] },
+  { w: 'Diploid', mean: 'with two sets of chromosomes (2n)', wrong: ['with one set of chromosomes (n)', 'with two chromosomes'],
+    parts: [['di-', 'two', 'three', 'half', 'Carbon dioxide has two oxygens.'], ['-ploid', 'sets of chromosomes', 'cells', 'strands', 'Haploid has it too.']], mix: ['Haploid', 'Trisomic', 'Monosomic'] },
+  { w: 'Haploid', mean: 'with one set of chromosomes (n), like sperm and egg cells', wrong: ['with two sets of chromosomes (2n), like body cells', 'with half a chromosome'],
+    parts: [['haplo-', 'single', 'double', 'many', 'Gametes are haploid. How many sets do they have?'], ['-ploid', 'sets of chromosomes', 'cells', 'strands', 'Diploid has it too.']], mix: ['Diploid', 'Monosomic', 'Trisomic'] },
+  { w: 'Gamete', mean: 'a sperm or egg cell, with a single set of chromosomes', wrong: ['a body cell, with two sets of chromosomes', 'a cell that is told to die'], tip: 'Two of them meet and make a new life.', mix: ['Somatic', 'Haploid', 'Diploid'] },
+  { w: 'Somatic', mean: 'of the body: every cell that is not a sperm or egg cell or one of their parent cells', wrong: ['of the sperm and egg cells', 'of the nucleus only'],
+    parts: [['soma-', 'body', 'nucleus', 'half', 'A chromosome is a “colored body”.'], ['-tic', 'belonging to', 'against', 'three', 'Genetic: belonging to genes.']], mix: ['Gamete', 'Diploid', 'Homologous'] }];
+LabWords.init({ lab: 7, key: 'lab7.words.v1', next: 'focal.html', lingo: ['NucleoLingo', 'NucleoLingo.html'], words: CARDS,
  look: { label: 'A word I will say out loud three times', ph: '' }, steps: [
  { name: 'Word parts', intro: 'Know the small pieces. Then you can guess the big words.', seq: [
   w('p1', 'Front pieces', 'What does each piece mean?', [['semi-', 'half'], ['anti-', 'against, opposite'], ['tri-', 'three'], ['mono-', 'one'], ['trans-', 'across']], [], ['Think of semicircle, triangle, monologue, transport.'], 'Semiconservative: half is kept.', P),

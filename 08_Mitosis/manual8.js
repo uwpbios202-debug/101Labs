@@ -219,13 +219,17 @@ function put(inner, x, y, k) { return '<g transform="translate(' + x + ' ' + y +
 function text(x, y, t, size, more) { return '<text x="' + x + '" y="' + y + '" font-size="' + (size || 20) + '" font-weight="700" text-anchor="middle" fill="#000"' + (more || '') + '>' + t + '</text>'; }
 // the whole cell cycle, read left to right, two rows
 var ROW = [['G1', 'g1'], ['S', 's'], ['G2', 'g2'], ['Prophase', 'prophase'], ['Metaphase', 'metaphase'], ['Anaphase', 'anaphase'], ['Telophase', 'telophase'], ['Two cells', 'two']];
+// above each cell there is room for its number, so that it never covers the cell
+var TOP = 84;
+function tall(names) { return 2 * TOP + (names === false ? 416 : 510); }
+function at(i, names) { return { x: Math.round(((i % 4) * 250 + 120) / 9.9), y: Math.round(((i < 4 ? 0 : TOP + (names ? 258 : 212)) + 42) / tall(names || false) * 1000) / 10 }; }
 function cycle(names) {
   var h = ''; ROW.forEach(function (r, i) {
-    var x = (i % 4) * 250, y = i < 4 ? 0 : 245, in1 = r[1] === 'g1' || r[1] === 's' || r[1] === 'g2' ? inter(r[1]) : r[1] === 'two' ? put(inter('g1'), 58, -2, .52) + put(inter('g1'), 58, 98, .52) : cell('animal', r[1]);
-    h += put(in1, x, y + 6) + (names === false ? '' : text(x + 120, y + 226, (i + 1) + '. ' + r[0], 22));
+    var x = (i % 4) * 250, y = TOP + (i < 4 ? 0 : TOP + (names === false ? 212 : 258)), in1 = r[1] === 'g1' || r[1] === 's' || r[1] === 'g2' ? inter(r[1]) : r[1] === 'two' ? put(inter('g1'), 58, -2, .52) + put(inter('g1'), 58, 98, .52) : cell('animal', r[1]);
+    h += put(in1, x, y) + (names === false ? '' : text(x + 120, y + 240, r[0], 40));
     if (i % 4 < 3) h += '<path d="M' + (x + 222) + ' ' + (y + 104) + ' h26 m-9 -8 l9 8 l-9 8" fill="none" stroke="#000" stroke-width="4"/>';
   });
-  return svg(h, 990, 480, 'The cell cycle: G1, S, G2, prophase, metaphase, anaphase, telophase, then two cells');
+  return svg(h, 990, tall(names), 'The cell cycle: G1, S, G2, prophase, metaphase, anaphase, telophase, then two cells');
 }
 // the root tip at 4X, long section. a = above the zone, b = zone of cell division, c = root cap
 function root() {
@@ -294,5 +298,5 @@ function fig(file, no, alt, max) { var z = SIZE[file] || []; return { w: z[0], h
 function side(list) { return '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end">' + list.join('') + '</div>'; }
 // several quotes of one manual page as one checklist in one box, with one source line
 function quoteList(qs) { return '<div class="quote"><ul style="margin:0;padding-left:22px">' + qs.map(function (q) { return '<li>“' + q.t.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '”</li>'; }).join('') + '</ul><small>Lab manual p. ' + qs[0].p + '</small></div>'; }
-window.D8 = { quoteList: quoteList, tapper: tapper, fig: fig, side: side, show: show, sketches: sketches, STAGES: STAGES, NAME: NAME, cell: cell, inter: inter, svg: svg, put: put, text: text, cycle: cycle, root: root, field: field, big: big, two: two, twoways: twoways, pic: pic, choose: choose, pair: pair, rod: rod, vee: vee, centro: centro, nucleus: nucleus, spindle: spindle, grains: grains, threads: threads, rnd: rnd };
+window.D8 = { quoteList: quoteList, tapper: tapper, fig: fig, side: side, show: show, sketches: sketches, STAGES: STAGES, NAME: NAME, cell: cell, inter: inter, svg: svg, put: put, text: text, cycle: cycle, at: at, root: root, field: field, big: big, two: two, twoways: twoways, pic: pic, choose: choose, pair: pair, rod: rod, vee: vee, centro: centro, nucleus: nucleus, spindle: spindle, grains: grains, threads: threads, rnd: rnd };
 })();

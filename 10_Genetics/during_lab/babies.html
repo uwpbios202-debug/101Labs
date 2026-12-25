@@ -28,6 +28,16 @@ var TY = ['A', 'B', 'AB', 'O'], GT = ['Iᴬ Iᴬ or Iᴬ iᵒ', 'Iᴮ Iᴮ or I�
 function pg(id, of) { return { id: id, opts: GT, check: function (v, b) { var t = b.val(of); return t === '' || String(v) === t ? '' : 'You wrote type ' + TY[+t] + ' for this parent. Which genotypes have that type?'; } }; }
 var CHART = '<p><b>A:</b> I<sup>A</sup>I<sup>A</sup> or I<sup>A</sup>i<sup>o</sup></p><p><b>B:</b> I<sup>B</sup>I<sup>B</sup> or I<sup>B</sup>i<sup>o</sup></p><p><b>AB:</b> I<sup>A</sup>I<sup>B</sup></p><p><b>O:</b> i<sup>o</sup>i<sup>o</sup></p>';
 function facts(b) { function t(x) { var v = b.val(x); return v === '' ? '?' : TY[+v]; } return '<section class="card"><h2>Your facts</h2><p><b>Family 1:</b> ' + t('m1') + ' and ' + t('f1') + '</p><p><b>Family 2:</b> ' + t('m2') + ' and ' + t('f2') + '</p><p><b>Baby 1:</b> ' + t('b1') + ' &nbsp; <b>Baby 2:</b> ' + t('b2') + '</p>' + (b.val('more') ? '<p>' + Mastery.esc(b.val('more')) + '</p>' : '') + '</section>'; }
+var REASON = '<p>A complete answer names the baby, its genotype, and the allele that a parent does not have.</p><p><b>Example, not the hospital case:</b> Baby X is type O, so it is i<sup>o</sup>i<sup>o</sup>. Each parent gave an i<sup>o</sup>. A person who is type AB has no i<sup>o</sup>, so this person cannot be a parent of Baby X.</p>';
+// Only the blood types that the student copied from the handout are compared. Nothing about the case is stored here.
+var CAN = { A: ['A', 'o'], B: ['B', 'o'], AB: ['A', 'B'], O: ['o'] };
+function fam(b, f, k) { var m = b.val('m' + f), d = b.val('f' + f), y = b.val('b' + k); if (m === '' || d === '' || y === '') return null; return CAN[TY[+m]].some(function (p) { return CAN[TY[+d]].some(function (q) { var g = (p + q).replace(/o/g, '').split('').sort().join(''); return (g === 'AA' ? 'A' : g === 'BB' ? 'B' : g || 'O') === TY[+y]; }); }); }
+function decide(v, b) {
+  var a = fam(b, 1, 1), z = fam(b, 2, 2), c = fam(b, 1, 2), d = fam(b, 2, 1), one = a === false || z === false, two = c === false || d === false; v = +v;
+  if (one && two) return 'With the blood types you typed, neither way is possible. Compare your facts with the handout.';
+  if (v === 2) return one !== two ? 'One of the two ways is impossible with your facts. Look for a baby with an allele that a parent does not have.' : '';
+  return (v === 0 ? one : two) ? 'This does not fit your facts. In one family, a parent does not have an allele that the baby needs.' : (a === null && z === null && c === null && d === null) || one === two ? 'Your facts do not rule out the other way. Is that enough to decide?' : '';
+}
 LabBench.init({ lab: 10, key: 'lab10.babies.v1', next: 'color-blindness.html', title: 'Two Babies Are Mixed Up', pages: '10-7', where: 'the process in both directions: from the parents forward, and from the baby back.',
  todo: { do: ['Practice the reasoning with an example.', 'Write down the facts from your handout.', 'Decide, and give your evidence.'], bring: 'the handout with the list of known facts, and a pencil' },
  look: { label: 'Which one fact helped you most?', ph: 'The fact that…' }, steps: [
@@ -42,10 +52,10 @@ LabBench.init({ lab: 10, key: 'lab10.babies.v1', next: 'color-blindness.html', t
  { name: 'Work it out', side: facts, seq: [
   { id: 'gt', type: 'table', lead: 'Possible genotypes of the parents', more: 'For type A and type B there are two possibilities. Keep both.', cols: ['', 'Mother', 'Father'], rows: [['Family 1', pg('gm1', 'm1'), pg('gf1', 'f1')], ['Family 2', pg('gm2', 'm2'), pg('gf2', 'f2')]], hints: ['Use the chart from the step before.'] },
   { id: 'sq', type: 'draw', lens: 'my squares', lead: 'Draw a Punnett square for each family', more: 'Draw here or on paper. If a parent has two possible genotypes, use the heterozygous one: it can give more kinds of children.', list: [['k1', 'a square for Family 1'], ['k2', 'a square for Family 2'], ['k3', 'the blood types that each family can have']] },
-  { id: 'no', type: 'text', lead: 'What is impossible?', label: 'Which family cannot have which baby? Say which allele is missing.', ph: 'Family … cannot have Baby … because…', hints: ['Look at each baby. Which allele must come from each parent?', 'Does that parent have it?'] }] },
+  { id: 'no', type: 'text', lead: 'What is impossible?', label: 'Which family cannot have which baby? Say which allele is missing.', ph: 'Family … cannot have Baby … because…', hints: ['Look at each baby. Which allele must come from each parent?', 'Does that parent have it?'], key: REASON, draft: true, src: S14 }] },
  { name: 'Your decision', side: facts, seq: [
-  { id: 'd', type: 'ask', why: false, lead: 'Which baby belongs to which family?', q: 'Your answer is saved. This page does not say if it is right: your instructor has the case.', opts: ['Baby 1 with Family 1, Baby 2 with Family 2', 'Baby 1 with Family 2, Baby 2 with Family 1', 'the facts are not enough to decide'] },
-  { id: 'w', type: 'text', lead: 'Your evidence', label: 'Explain it to the two families. Use the facts and your squares.', ph: 'Baby 1 is type … It must have got …' },
+  { id: 'd', type: 'table', lead: 'Which baby belongs to which family?', more: 'The check uses only the facts that you typed. Your instructor has the case.', cols: ['', 'My decision'], rows: [['The babies', { id: 'd1', opts: ['Baby 1 with Family 1, Baby 2 with Family 2', 'Baby 1 with Family 2, Baby 2 with Family 1', 'the facts are not enough to decide'], answer: 2, check: decide }]], hints: ['Look at your squares. Which blood types can each family have?'] },
+  { id: 'w', type: 'text', lead: 'Your evidence', label: 'Explain it to the two families. Use the facts and your squares.', ph: 'Baby 1 is type … It must have got …', key: REASON, draft: true, src: S14 },
   { id: 'a', type: 'act', lead: 'Show your reasoning to your instructor', btn: 'I showed it' }] },
  { name: 'Look back', back: true }
 ] });

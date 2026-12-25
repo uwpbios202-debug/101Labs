@@ -65,16 +65,17 @@ function square(c) {
   }
   function grid(S, st) {
     var at = st === 'b' ? S.b.length : -1, row = Math.floor(at / N), col = at % N, showPh = c.phen && (S.ok.phen || !kinds.length);
-    function head(l, i, on, slot) { return '<span class="gx-g' + (on ? ' on' : '') + (slot ? ' slot' : '') + '">' + (l[i] ? l[i].split(' ').map(al).join(' ') : '?') + '</span>'; }
+    function head(l, i, on, slot) { return '<span class="gx-g' + (on ? ' on' : '') + (slot ? ' slot' : '') + '">' + (l[i] ? l[i].split(' ').map(al).join(' ') + word(l[i]) : '?') + '</span>'; }
     var h = '<table class="gx-sq n' + N + '"><caption>' + esc(c.top.name) + ' across the top: <b>' + html(c.top.g.map(function (x) { return pair(x[0], x[1]); }).join(' ')) + '</b><br>' + esc(c.side.name) + ' down the left side: <b>' + html(c.side.g.map(function (x) { return pair(x[0], x[1]); }).join(' ')) + '</b></caption><tr><td class="gx-0"></td>';
     for (var i = 0; i < N; i++) h += '<th scope="col">' + head(S.t, i, i === col && at > -1, st === 't' && i === S.t.length) + '</th>';
     h += '</tr>';
     for (var r = 0; r < N; r++) { h += '<tr><th scope="row">' + head(S.d, r, r === row && at > -1, st === 'd' && r === S.d.length) + '</th>';
       for (i = 0; i < N; i++) { var k = r * N + i, v = S.b[k], p = v && showPh ? c.phen.filter(function (x) { return x.t(v); })[0] : null;
-        h += '<td class="' + (k === at ? 'now' : v ? 'in' : '') + '"' + (p ? ' style="background:' + (p.bg || '#fff') + '"' : '') + '>' + (v ? html(v) + (p ? '<small>' + esc(p.s || p.n) + '</small>' : '') : k === at ? '?' : '') + '</td>'; }
+        h += '<td class="' + (k === at ? 'now' : v ? 'in' : '') + '"' + (p ? ' style="background:' + (p.bg || '#fff') + '"' : '') + '>' + (v ? html(v) + (p ? '<small>' + esc(p.s || p.n) + '</small>' : '') : k === at ? '?' : '') + (v && !p ? word(v) : '') + '</td>'; }
       h += '</tr>'; }
     return h + '</table>';
   }
+  function word(k) { return c.word ? '<small>' + k.split(/[| ]/).map(function (a) { return c.word[a] || ''; }).filter(Boolean).join(' + ') + '</small>' : ''; }
   function chips(l, attr, cls) { return '<div class="row gx-ch">' + l.map(function (k) { return '<button type="button" class="' + (cls || 'opt') + '" ' + attr + '="' + k + '" aria-label="' + said(k) + '">' + html(k) + '</button>'; }).join('') + '</div>'; }
   function make(box, saved, b) {
     var S = fix(saved), msg = '', miss = {}, half = {}, on = live(b, it);
@@ -92,12 +93,12 @@ function square(c) {
       if (st === 't' || st === 'd') {
         var P = st === 't' ? c.top : c.side, g = gamChips(P), l = S[st];
         h += '<p class="q" tabindex="-1">' + (st === 't' ? '1' : '2') + '. Gametes of ' + esc(P.name) + '</p><p>' + esc(P.name) + ' is <b>' + html(P.g.map(function (x) { return pair(x[0], x[1]); }).join(' ')) + '</b>. ' + (n > 1 ? (uniq(gametes(P.g)).length === N ? 'Tap its ' + N + ' different gametes.' : 'Fill its ' + N + ' places. The same gamete can come more than once.') : 'Tap what goes into each of its two gametes.') + '</p>';
-        h += '<div class="row gx-ch">' + g.real.map(function (k) { return '<button type="button" class="opt" data-gam="' + k + '" aria-label="' + said(k) + '">' + k.split(' ').map(al).join(' ') + '</button>'; }).join('') + g.extra.map(function (k) { return '<button type="button" class="opt" data-gam="' + k + '" aria-label="' + said(k) + '">' + html(k) + '</button>'; }).join('') + '</div>';
+        h += '<div class="row gx-ch">' + g.real.map(function (k) { return '<button type="button" class="opt" data-gam="' + k + '" aria-label="' + said(k) + '">' + k.split(' ').map(al).join(' ') + word(k) + '</button>'; }).join('') + g.extra.map(function (k) { return '<button type="button" class="opt" data-gam="' + k + '" aria-label="' + said(k) + '">' + html(k) + word(k) + '</button>'; }).join('') + '</div>';
         if (l.length) h += '<div class="row"><button type="button" data-undo>Undo</button></div>';
       } else if (st === 'b') {
         var a = S.b.length;
         h += '<p class="q" tabindex="-1">3. Fill the gold box (' + (a + 1) + ' of ' + N * N + ')</p><p>One gamete from the top, one from the left side.</p>';
-        per.forEach(function (l, i) { h += (n > 1 ? '<p class="gx-loc">' + esc(c.loci[i]) + '</p>' : '') + '<div class="row gx-ch">' + l.map(function (k) { return '<button type="button" class="opt" data-box="' + i + '" data-k="' + k + '" aria-label="' + said(k) + '" aria-pressed="' + (half[i] === k) + '">' + html(k) + '</button>'; }).join('') + '</div>'; });
+        per.forEach(function (l, i) { h += (n > 1 ? '<p class="gx-loc">' + esc(c.loci[i]) + '</p>' : '') + '<div class="row gx-ch">' + l.map(function (k) { return '<button type="button" class="opt" data-box="' + i + '" data-k="' + k + '" aria-label="' + said(k) + '" aria-pressed="' + (half[i] === k) + '">' + html(k) + word(k) + '</button>'; }).join('') + '</div>'; });
         h += '<div class="row">' + (a ? '<button type="button" data-undo>Undo</button>' : '') + (N > 2 && a >= N && on ? '<button type="button" class="go" data-rest>I see the pattern: fill the rest</button>' : '') + '</div>';
       } else if (st === 'phen' || st === 'geno') {
         h += '<p class="q" tabindex="-1">4. Count your boxes: ' + (st === 'phen' ? 'phenotypes' : 'genotypes') + '</p><p>' + (st === 'phen' ? 'How does each one look?' : 'Which alleles does each one have?') + ' All together: ' + N * N + '.</p>';
@@ -247,7 +248,7 @@ var FIG = {
 };
 function subs(F, k) { return k.replace(/A/g, F.alleles[0]).replace(/a/g, F.alleles[1]); }
 function svgAl(k) { // 'XN|Y' in svg, with raised letters
-  return k.split('|').map(function (a) { var m = /^(X|I|i|R)(.)$/.exec(a); return m ? m[1] + '<tspan dy="-5" font-size="15">' + m[2] + '</tspan><tspan dy="5">​</tspan>' : a; }).join('');
+  return k.split('|').map(function (a) { var m = /^(X|I|i|R)(.)$/.exec(a); return m ? m[1] + '<tspan dy="-5" font-size="16.5">' + m[2] + '</tspan><tspan dy="5">​</tspan>' : a; }).join('');
 }
 var SZ = 17;
 function shape(x, y, form, s, extra) {
@@ -275,11 +276,11 @@ function pedSvg(F, st, now, opt) {
     else h += '<rect x="' + (p.x - SZ) + '" y="' + (p.y - SZ) + '" width="' + 2 * SZ + '" height="' + 2 * SZ + '" rx="10" fill="#fff" stroke="#000" stroke-width="2" stroke-dasharray="5 4"/>';
     var L = p.l || p.n, two = g && g.indexOf(' or ') > -1 ? g.split(' or ') : null;
     h += '<text x="' + p.x + '" y="' + (p.y + 34) + '" text-anchor="middle" font-size="' + (F.w > 340 ? 18 : 16) + '" fill="#00499c">' + L + '</text>';
-    if (g) h += '<text x="' + p.x + '" y="' + (p.y + 52) + '" text-anchor="middle" font-size="17" font-weight="700">' + (two ? svgAl(two[0]) + ' or' : svgAl(g)) + '</text>' + (two ? '<text x="' + p.x + '" y="' + (p.y + 68) + '" text-anchor="middle" font-size="17" font-weight="700">' + svgAl(two[1]) + '</text>' : '');
+    if (g) h += '<text x="' + p.x + '" y="' + (p.y + 54) + '" text-anchor="middle" font-size="17" font-weight="700">' + (two ? svgAl(two[0]) + ' or' : svgAl(g)) + '</text>' + (two ? '<text x="' + p.x + '" y="' + (p.y + 71) + '" text-anchor="middle" font-size="17" font-weight="700">' + svgAl(two[1]) + '</text>' : '');
     h += '</g>';
   });
   var said = F.name + ', a family with ' + F.cond + '. ' + F.people.map(function (p) { var a = st[p.n] || {}; return (p.l || 'Person ' + p.n) + ': ' + (F.build && !a.f && !opt.key ? 'not drawn yet' : (p.sex === 'f' ? 'circle' : 'square') + ', ' + WORD[opt.key ? p.S || p.s : a.s || p.s || 'w']) + (a.g ? ', ' + text(a.g) : ''); }).join('. ');
-  return '<svg class="gx-ped" viewBox="0 0 ' + F.w + ' ' + (maxY + 74) + '" style="width:' + F.w + 'px;' + (F.w > 340 ? 'max-width:100%;min-width:312px' : 'max-width:none') + '" role="img" aria-label="' + esc(said).replace(/"/g, '&quot;') + '" font-family="inherit">' + h + '</svg>';
+  return '<svg class="gx-ped" viewBox="0 0 ' + F.w + ' ' + (maxY + 78) + '" style="width:' + F.w + 'px;max-width:100%" role="img" aria-label="' + esc(said).replace(/"/g, '&quot;') + '" font-family="inherit">' + h + '</svg>';
 }
 function icon(form, s) { return '<svg viewBox="0 0 40 40" width="30" height="30" aria-hidden="true">' + shape(20, 20, form, s) + '</svg>'; }
 function pedigree(c) {
@@ -295,7 +296,7 @@ function pedigree(c) {
     function keep() { if (b && b.S) { b.S().v[c.id] = S; b.save(); } }
     function draw(focus) {
       var p = next(S), k = p && left(S, p)[0], n = F.people.filter(function (x) { return !left(S, x).length; }).length;
-      var h = '<div class="gx gx-pd' + (p ? '' : ' fin') + '"><div class="gx-l gx-scroll" tabindex="0" role="group" aria-label="Pedigree">' + pedSvg(F, S.a, p && p.n) + '</div><div class="gx-r">';
+      var h = '<div class="gx gx-pd' + (p ? '' : ' fin') + '"><div class="gx-l gx-fit">' + pedSvg(F, S.a, p && p.n) + '</div><div class="gx-r">';
       if (good) h += '<p class="msg ok">' + good + '</p>';
       if (p) {
         h += '<p class="q" tabindex="-1">' + esc(who(p)).replace(/^./, function (x) { return x.toUpperCase(); }) + ' (' + (n + 1) + ' of ' + F.people.length + ')</p>';
@@ -328,7 +329,7 @@ function pedigree(c) {
     var n = el.querySelector('rect[fill="#FFD100"]').parentNode.getAttribute('data-p'), p = by[n], b = function (v) { return el.querySelector('[data-set="' + v + '"]'); }, g = F.x ? p.g[0] : subs(F, p.g[0]);
     (b(g) || (b('m') ? b(p.sex) : b(p.S))).click(); } };
   ITEMS[c.id] = it; it.fig = F; it.need = need; it.sub = function (g) { return F.x ? g : subs(F, g); };
-  it.show = function (saved) { var S = fix(saved); return Object.keys(S.a).length ? '<div class="gx-scroll">' + pedSvg(F, S.a) + '</div>' : ''; };
+  it.show = function (saved) { var S = fix(saved); return Object.keys(S.a).length ? '<div class="gx-fit">' + pedSvg(F, S.a) + '</div>' : ''; };
   it.print = function (v) { return it.show(v) || '<p class="sh-a sh-no">Not done yet</p>'; };   // My Sheet
   return it;
 }
@@ -392,32 +393,67 @@ function own(c) {
 
 // ================= corn (Table 10-1): only the student's own counts =================
 // '4.6 : 1', dividing both numbers by the lower one
-function ratio(p, y) { p = +p || 0; y = +y || 0; function r(x) { return String(Math.round(x * 10) / 10); } if (!p && !y) return ''; if (!y) return 'all purple'; if (!p) return 'all yellow'; return p >= y ? r(p / y) + ' : 1' : '1 : ' + r(y / p); }
+function one(x) { return String(Math.round(x * 10) / 10); }
+function ratio(p, y) { p = +p || 0; y = +y || 0; if (!p && !y) return ''; if (!y) return 'all purple'; if (!p) return 'all yellow'; return p >= y ? one(p / y) + ' : 1' : '1 : ' + one(y / p); }
+function count(v) { v = String(v === undefined || v === null ? '' : v).trim(); return /^\d+$/.test(v) ? +v : NaN; }   // a whole number, or not a count
+function row(b, i) { return { p: count(b.val('c' + i + 'p')), y: count(b.val('c' + i + 'y')) }; }
+// the ratio of one row. Never a ratio when one of the two counts is still missing
+function rowRatio(b, i) { var r = row(b, i), n = isNaN(r.p) + isNaN(r.y); return n === 2 ? '' : n ? 'type both counts' : ratio(r.p, r.y); }
+function counted(v) { return isNaN(count(v)) ? 'Type how many you counted. Write 0 if there are none.' : ''; }
 function ratioSay(t, p, y) {   // '' = right
-  t = String(t).trim().toLowerCase(); if (!(+p > 0) && !(+y > 0)) return 'Type your two counts first.';
-  if (!(+p > 0) || !(+y > 0)) return /all|0/.test(t) ? '' : 'One of your counts is 0. Write: all ' + (+p > 0 ? 'purple' : 'yellow') + '.';
-  var n = t.replace(/,/g, '.').split(/:|to/).map(parseFloat), lo = Math.min(p, y), a = p / lo, b = y / lo;
+  t = String(t).trim().toLowerCase().replace(/,/g, '.'); if (isNaN(p) || isNaN(y) || !(p + y > 0)) return 'Type your two counts first.';
+  var c = p ? 'purple' : 'yellow', d = p ? 'yellow' : 'purple', n = t.split(/:|\bto\b|\//).map(parseFloat), raw = n[0] === p && n[1] === y;
+  if (!p || !y) {
+    if (n.length > 1 && !isNaN(n[0]) && !isNaN(n[1])) return n[0] > 0 === p > 0 && n[1] > 0 === y > 0 ? '' : n[1] > 0 === p > 0 && n[0] > 0 === y > 0 ? 'Purple goes first.' : 'You counted 0 ' + d + ' seeds, so one side has to be 0.';
+    return t.indexOf(c) > -1 && t.indexOf(d) < 0 ? '' : t.indexOf(d) > -1 ? 'You counted ' + (p + y) + ' ' + c + ' and 0 ' + d + ' seeds. Which color do they all have?' : 'There is no ' + d + ' seed, so you cannot divide by the lower number. Say it in words: all …';
+  }
+  if (/all|purple|yellow/.test(t) && isNaN(n[0])) return 'You counted both colors: ' + p + ' purple and ' + y + ' yellow.';
+  var lo = Math.min(p, y), a = p / lo, b = y / lo;
   if (n.length < 2) n = p >= y ? [n[0], 1] : [1, n[0]];
-  if (isNaN(n[0]) || isNaN(n[1]) || !n[0] || !n[1]) return 'Write it like this: 4.6 : 1';
-  if (Math.abs(n[0] - a) < .11 && Math.abs(n[1] - b) < .11) return '';
-  if (Math.abs(n[0] - b) < .11 && Math.abs(n[1] - a) < .11) return 'Purple goes first.';
-  return 'Divide both numbers by ' + lo + ', the lower one.';
+  if (isNaN(n[0]) || isNaN(n[1]) || !(n[0] > 0) || !(n[1] > 0)) return 'Write two numbers with a colon between them, for example 4.6 : 1';
+  function near(u, v) { return Math.abs(u - a) < .1 && Math.abs(v - b) < .1; }
+  function same(u, v) { return Math.abs(u / v / (p / y) - 1) < .015; }   // reduced in another way: 3 : 2 for 30 and 20
+  if (near(n[0], n[1])) return '';
+  if (raw) return 'These are your two counts. Now divide both by ' + lo + ', the lower one.';
+  if (same(n[0], n[1])) return '';
+  if (near(n[1], n[0]) || same(n[1], n[0])) return 'The numbers are right, but purple goes first.';
+  if ((n[1] === 1 || n[0] === 1) && Math.abs(n[0] - a) <= .5 && Math.abs(n[1] - b) <= .5) return 'You are close. Do not round to a whole number: keep one decimal.';
+  return p > y && n[0] < n[1] || p < y && n[0] > n[1] ? 'You counted more ' + (p > y ? 'purple' : 'yellow') + ' seeds. Your ratio says the opposite.' : 'Divide both of your counts, ' + p + ' and ' + y + ', by ' + lo + ', the lower one.';
 }
-function totals(b, n) { var p = 0, y = 0, i, a, c; for (i = 1; i <= n; i++) { a = b.num('c' + i + 'p'); c = b.num('c' + i + 'y'); p += a > 0 ? a : 0; y += c > 0 ? c : 0; } return { p: p, y: y }; }
-function parents(c) {   // which of the five crosses fits the student's own ratio
+function totals(b, n) { var p = 0, y = 0, i, r; for (i = 1; i <= n; i++) { r = row(b, i); if (!isNaN(r.p) && !isNaN(r.y)) { p += r.p; y += r.y; } } return { p: p, y: y }; }
+function parents(c) {   // which of the five crosses fits the student's own counts. f = the predicted share of purple seeds
   var X = [['RR x Rr', 1], ['rr x rr', 0], ['Rr x Rr', .75], ['rr x RR', 1], ['Rr x rr', .5]];
-  function near(f) { var d = Math.min.apply(null, X.map(function (x) { return Math.abs(x[1] - f); })); return { d: d, ok: X.map(function (x) { return Math.abs(Math.abs(x[1] - f) - d) < 1e-9; }) }; }
+  function chi(p, y, f) { var n = p + y, a = n * f, b = n * (1 - f); return (p - a) * (p - a) / a + (y - b) * (y - b) / b; }
+  // ok: the crosses that follow from the counts. far: neither 3 : 1 nor 1 : 1 is near. two: too few seeds to choose between them
+  function judge(p, y) {
+    if (!p || !y) return { ok: X.map(function (x) { return x[1] === (p ? 1 : 0); }), few: Math.pow(p ? .75 : .5, p + y) > .05 };
+    var a = chi(p, y, .75), b = chi(p, y, .5), q = p / y, two = Math.max(a, b) < 3.84;
+    return { both: true, two: two, far: a <= b ? q < 2.3 || q > 4 : q > 1.4 || q < 1 / 1.4, best: a <= b ? 2 : 4, ok: X.map(function (x, i) { return i === 2 ? two || a <= b : i === 4 ? two || b < a : false; }) };
+  }
+  function no(i, p, y, J) {
+    if (J.both && i !== 2 && i !== 4) return i === 1 ? 'This cross gives only yellow seeds. You counted ' + p + ' purple.' : 'This cross gives only purple seeds. You counted ' + y + ' yellow.';
+    if (J.both) return 'This cross can give both colors. But which predicted ratio is closer to yours, 3 : 1 or 1 : 1?';
+    if (p) return i === 1 ? 'This cross gives only yellow seeds. Yours are all purple.' : 'This cross also gives yellow seeds. You counted none.';
+    return i === 4 || i === 2 ? 'This cross also gives purple seeds. You counted none.' : 'This cross gives only purple seeds. Yours are all yellow.';
+  }
+  function yes(p, y, J) {
+    var r = ratio(p, y), best = J.both && X[J.best][0], say = J.best === 2 ? '3 : 1' : '1 : 1';
+    if (!J.both) return (p ? 'All your seeds are purple. RR x Rr and rr x RR both give only purple seeds, so your counts cannot tell them apart.' : 'All your seeds are yellow. Only rr x rr gives only yellow seeds.') + (J.few ? ' But you counted few seeds. The other color could be missing by chance: count more.' : '');
+    if (J.two) return 'With only ' + (p + y) + ' seeds, both Rr x Rr (3 : 1) and Rr x rr (1 : 1) are still possible. The closest is ' + say + ', from ' + best + '. Count more seeds, or add the counts of the class.';
+    if (J.far) return 'Only Rr x Rr and Rr x rr can give both colors. But your ratio, ' + r + ', is not near 3 : 1 or 1 : 1. The closest one is ' + say + ', from ' + best + '. Count again, or add the counts of the class.';
+    return 'Your ratio, ' + r + ', is ' + (r === say ? 'the same as' : 'close to') + ' the predicted ratio of ' + best + (r === say ? '' : ', ' + say) + '.';
+  }
   function make(box, saved, b) {
-    var S = obj(saved), msg = '', t = totals(b, c.rows), f = t.p / (t.p + t.y), N = near(f);
+    var S = obj(saved), msg = '', t = totals(b, c.rows), J = judge(t.p, t.y);
     function draw(go) {
       if (!(t.p + t.y)) { box.innerHTML = '<p class="msg">First count your seeds: step “Count”. This question uses your own numbers.</p>'; return; }
-      var ok = S.p !== undefined && N.ok[S.p]; it.x = ok ? 'That cross fits your own ratio, ' + ratio(t.p, t.y) + '.' + (N.d > .1 ? ' Your ratio is far from all five squares. Show it to your instructor.' : '') : 'Saved.';
+      var ok = S.p !== undefined && J.ok[S.p]; it.x = ok ? yes(t.p, t.y, J) : 'Saved.';
       box.innerHTML = '<div class="gx1' + (ok ? ' fin' : '') + '"><p>Your totals: <b>' + t.p + ' purple, ' + t.y + ' yellow</b>. Your ratio: <b>' + ratio(t.p, t.y) + '</b>.</p><div class="row gx-ch">' + X.map(function (x, i) { return '<button type="button" class="opt" data-o="' + i + '" aria-pressed="' + (S.p === i) + '">' + x[0] + '</button>'; }).join('') + '</div>' + (msg ? '<p class="msg bad" role="alert">' + msg + '</p>' : '') + '</div>';
-      box.querySelectorAll('[data-o]').forEach(function (e) { e.onclick = function () { S.p = +e.getAttribute('data-o'); msg = N.ok[S.p] ? '' : 'Not yet. Look at your five squares. Which predicted ratio is closest to yours?'; b.S().v[c.id] = S; b.save(); draw(1); }; });
+      box.querySelectorAll('[data-o]').forEach(function (e) { e.onclick = function () { S.p = +e.getAttribute('data-o'); msg = J.ok[S.p] ? '' : 'Not yet. ' + no(S.p, t.p, t.y, J); b.S().v[c.id] = S; b.save(); draw(1); }; });
       if (go && ok) auto(box);
     }
     draw();
-    return { data: function () { return S; }, check: function () { return S.p !== undefined && N.ok[S.p] ? { ok: true, say: '' } : { ok: false, say: 'Tap the cross that fits your ratio.' }; } };
+    return { data: function () { return S; }, check: function () { return S.p !== undefined && J.ok[S.p] ? { ok: true, say: '' } : { ok: false, say: 'Tap the cross that fits your counts.' }; } };
   }
   var it = { id: c.id, type: 'model', lead: c.lead, q: c.q, x: 'Saved.', make: make, corn: true, show: function (v) { v = obj(v); return v.p === undefined ? '' : '<p class="sh-a">' + X[v.p][0] + '</p>'; } };
   it.play = function (el) { for (var i = 0; i < 5 && !el.querySelector('.fin'); i++) el.querySelector('[data-o="' + i + '"]').click(); };
@@ -425,7 +461,7 @@ function parents(c) {   // which of the five crosses fits the student's own rati
   return it;
 }
 
-window.Gen = { square: square, ratio: ratio, ratioSay: ratioSay, totals: totals, parents: parents, pedigree: pedigree, trait: trait, own: own, geno: geno, draft: draft, html: html, text: text, txt: txt, al: al, has: has, pair: pair, plain: plain, pedSvg: pedSvg, icon: icon, FIG: FIG, TRAIT: TRAIT, beads: beads, SRC14: SRC14, SRC15: SRC15,
+window.Gen = { square: square, ratio: ratio, row: row, rowRatio: rowRatio, counted: counted, ratioSay: ratioSay, totals: totals, parents: parents, pedigree: pedigree, trait: trait, own: own, geno: geno, draft: draft, html: html, text: text, txt: txt, al: al, has: has, pair: pair, plain: plain, pedSvg: pedSvg, icon: icon, FIG: FIG, TRAIT: TRAIT, beads: beads, SRC14: SRC14, SRC15: SRC15,
   // a square or pedigree the student made on another step of the page, for the side card. n = number of the step to go to
   shown: function (b, id, n) { var it = ITEMS[id], h = it && it.show(obj(obj(b.S().v)[id])); return h || '<p>Not made yet.</p>'; },
   // a list of gametes: every one once, in any order

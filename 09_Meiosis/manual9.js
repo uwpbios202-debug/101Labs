@@ -13,9 +13,9 @@ window.M9 = {
  unique: Q('The products of meiosis contribute to genetic variability among the offspring by generating unique combinations of genes.', '9-1'),
  bulbs: Q('Plants commonly use both types of reproduction, for example, bulbs and tubers are asexual structures, while seeds are the result of sexual reproduction.', '9-1'),
  budding: Q('Many invertebrate animals can reproduce asexually by fission or by budding, however, vertebrate animals cannot.', '9-1'),
- hydra: Q('The Hydra, a relative of the jellyfish, commonly reproduces by budding.', '9-1'),
+ hydra: Q('The <i>Hydra</i>, a relative of the jellyfish, commonly reproduces by budding.', '9-1'),
  bud: Q('The cells of the bud are derived from mitosis, therefore, this offspring is a clone of the parent', '9-1'),
- hydraslide: Q('Locate the demonstration microscope with a slide of a  Hydra budding and sketch below.', '9-1'),
+ hydraslide: Q('Locate the demonstration microscope with a slide of a  <i>Hydra</i> budding and sketch below.', '9-1'),
  vertebrate: Q('Vertebrate animals, including humans, only reproduce sexually.', '9-1'),
  lifecycle: Q('A sexual life cycle is the generation-to-generation sequence of stages from conception to the production of its own offspring.', '9-1'),
  timing: Q('Although the alternation of meiosis and fertilization is common to all organisms that reproduce sexually, the timing of these two events varies, depending on the species.', '9-1'),
@@ -200,12 +200,14 @@ function cell(st) {
 }
 // the whole process: 8 pictures in 2 rows of 4, read left to right
 var ROW = ['inter', 'pro1', 'meta1', 'ana1', 'telo1', 'meta2', 'ana2', 'four'];
+// above each cell there is room for its number, so that it never covers the cell
+var TOP = 84;
 function cycle() {
-  var h = '', i; for (i = 0; i < 8; i++) h += put(cell(ROW[i]), (i % 4) * 250, i < 4 ? 0 : 245);
-  for (i = 0; i < 8; i++) if (i % 4 < 3) { var x = (i % 4) * 250 + 226, y = (i < 4 ? 0 : 245) + 100; h += line(x, y, x + 24, y, '#000', 3) + path('M' + (x + 17) + ' ' + (y - 7) + ' L' + (x + 25) + ' ' + y + ' L' + (x + 17) + ' ' + (y + 7), '#000', 3); }
-  return svg(h, 990, 450, 'One cell becomes four cells in eight pictures, two rows, read left to right');
+  var h = '', i; for (i = 0; i < 8; i++) h += put(cell(ROW[i]), (i % 4) * 250, i < 4 ? TOP : 2 * TOP + 200);
+  for (i = 0; i < 8; i++) if (i % 4 < 3) { var x = (i % 4) * 250 + 226, y = (i < 4 ? TOP : 2 * TOP + 200) + 100; h += line(x, y, x + 24, y, '#000', 3) + path('M' + (x + 17) + ' ' + (y - 7) + ' L' + (x + 25) + ' ' + y + ' L' + (x + 17) + ' ' + (y + 7), '#000', 3); }
+  return svg(h, 990, 2 * TOP + 400, 'One cell becomes four cells in eight pictures, two rows, read left to right');
 }
-function at(i) { return { x: Math.round(((i % 4) * 250 + 120) / 9.9), y: Math.round(((i < 4 ? 0 : 245) + 100) / 4.5) }; }
+function at(i) { return { x: Math.round(((i % 4) * 250 + 120) / 9.9), y: Math.round(((i < 4 ? 0 : TOP + 200) + 42) / (2 * TOP + 400) * 1000) / 10 }; }
 function spermcell(x, y, a, k) { return '<g transform="translate(' + f(x) + ' ' + f(y) + ') rotate(' + f(a) + ') scale(' + (k || 1) + ')">' + path('M3 0 Q12 -5 20 0 T36 0', '#6d4a8f', 1.3) + '<ellipse rx="4" ry="2.4" fill="' + INK + '"/></g>'; }
 function field(inner, w) { return svg('<defs><clipPath id="fv"><circle cx="150" cy="150" r="145"/></clipPath></defs><g clip-path="url(#fv)"><rect width="300" height="300" fill="#fdf3f7"/>' + inner + '</g><circle cx="150" cy="150" r="146" fill="none" stroke="#000" stroke-width="4"/>', 300, 300, w); }
 function leydig(x, y, k, seed) { var R = rnd(seed), h = '', i; for (i = 0; i < 6; i++) { var a = i * 1.05, r = (i ? 11 : 0) * k; h += '<circle cx="' + f(x + Math.cos(a) * r) + '" cy="' + f(y + Math.sin(a) * r) + '" r="' + f(6.5 * k) + '" fill="#f3a8a0" stroke="#a5463c" stroke-width="1"/><circle cx="' + f(x + Math.cos(a) * r + R() * 2) + '" cy="' + f(y + Math.sin(a) * r) + '" r="' + f(2.6 * k) + '" fill="' + INK + '"/>'; } return h; }
@@ -236,5 +238,7 @@ function anther40() { return field('<rect width="300" height="300" fill="#fffaf0
 function pic(name, alt, max) { return { svg: { testis10: testis10, testis40: testis40, anther4: anther4, anther10: anther10, anther40: anther40, cycle: cycle }[name](), alt: alt, credit: 'Drawing', max: max || 420 }; }
 // several quotes of one manual page as one checklist in one box, with one source line
 function quoteList(qs) { return '<div class="quote"><ul style="margin:0;padding-left:22px">' + qs.map(function (q) { return '<li>“' + q.t.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '”</li>'; }).join('') + '</ul><small>Lab manual p. ' + qs[0].p + '</small></div>'; }
+// Mastery.quote shows tags as letters; the genus name in a quote stays italic
+if (window.Mastery && Mastery.quote) { var plainQuote = Mastery.quote; Mastery.quote = function (m) { return plainQuote(m).replace(/&lt;(\/?i)&gt;/g, '<$1>'); }; }
 window.D9 = { quoteList: quoteList, cell: function (st, max) { return { svg: svg(cell(st), 240, 200, 'A cell in meiosis'), alt: 'A cell in meiosis', credit: 'Drawing', max: max || 280 }; }, cycle: cycle, at: at, pic: pic, fig: fig, side: side, show: show, choose: choose, tapper: tapper };
 })();

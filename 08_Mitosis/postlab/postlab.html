@@ -7,15 +7,15 @@
 <script src="/101Labs/shared/bios101-sync.js" data-work="lab8.questions.v1"></script>
 <link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
 <link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
-<link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=1">
+<link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=2">
 </head>
 <body class="lb lb-post">
 <main></main>
 <script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
 <script src="/101Labs/shared/lab/approved.js?v=1"></script>
 <script src="/101Labs/01_Science_of_Biology/during_lab/sketch-pad.js?v=2"></script>
-<script src="/101Labs/shared/lab/bench.js?v=1"></script>
-<script src="../manual8.js?v=2"></script>
+<script src="/101Labs/shared/lab/bench.js?v=2"></script>
+<script src="../manual8.js?v=3"></script>
 <script>
 (function () {
 'use strict';
@@ -23,7 +23,7 @@ var quote = Mastery.quote, M = M8, C12 = 'Campbell 12th ed., Ch. 12, pp. 238-239
 function four(a) { return [FOUR[a]].concat(FOUR.filter(function (s, i) { return i !== a; })); }
 function stage(id, n, q, a, x, hint) { return { id: id, type: 'ask', sure: true, lead: n, q: q, opts: four(a), a: 0, x: x, hints: [hint], draft: true, src: C12 }; }
 function photo(id, n, file, a, x, hint) { return { id: id, type: 'ask', sure: true, lead: 'Photo ' + n, q: 'Blue: chromosomes. Green: microtubules. Which stage is it?', html: D8.show(D8.fig(file, '12.7', 'Photo ' + n + ': a newt cell with blue chromosomes and green microtubules', 280)), opts: four(a), a: 0, x: x, hints: [hint], draft: true, src: 'Campbell 12th ed., Ch. 12, Figure 12.7' }; }
-var HOW = '<section class="card"><h2>How to use this page</h2><ol><li>Close your manual.</li><li>Say how sure you are. Then answer.</li><li>Stuck? Take a hint.</li><li>Open <a href="sheet.html">My Sheet</a> and compare.</li></ol></section>';
+var HOW = '<section class="card"><h2>How to use this page</h2><ol><li>Close your manual.</li><li>Say how sure you are. Then answer.</li><li class="when-shown">Stuck? Take a hint.</li><li class="when-shown">Open <a href="sheet.html">My Sheet</a> and compare.</li></ol></section>';
 var ROLE = D8.side([['role_amoeba', 'An amoeba'], ['role_zygote', 'A zygote that has divided once'], ['role_marrow', 'Bone marrow cells of an adult']].map(function (r) { return D8.show(D8.fig(r[0], '12.2', r[1], 190), r[1]); }));
 LabBench.init({ lab: 8, key: 'lab8.questions.v1', next: 'sheet.html', title: 'Questions', pages: '8-10',
  look: { label: 'What will I study first before the exam?', ph: 'First…' },
@@ -49,9 +49,9 @@ LabBench.init({ lab: 8, key: 'lab8.questions.v1', next: 'sheet.html', title: 'Qu
   { id: 'r10m', type: 'match', lead: 'Check question 10', q: 'Match each one with the role of mitotic cell division.', pairs: [['a single-celled organism', 'asexual reproduction: one division makes a new organism'], ['a zygote', 'growth and development into a multicellular organism'], ['an adult multicellular organism', 'tissue renewal: new cells for old ones']], hints: ['After an amoeba divides, there are two of what?'], draft: true, src: 'Campbell 12th ed., Ch. 12, pp. 234-235, Figure 12.2' }] },
  { name: 'Replicated chromosomes', side: HOW, doneMsg: 'All 12 questions have an answer.', seq: [
   { id: 'r11', type: 'draw', lens: 'large sketch', lead: 'Question 11', quote: M.rsketch, list: [['r11a', 'sister chromatids'], ['r11b', 'centromere']] },
-  { id: 'r11c', type: 'label', lead: 'Check question 11', q: 'A real replicated chromosome. Tap a number, then its name.', pic: D8.fig('chromosome_sem', '12.4', 'A replicated chromosome under an electron microscope', 520), spots: [{ id: 'cm', name: 'centromere', x: 39.5, y: 48 }, { id: 'c1', name: 'one sister chromatid', x: 71, y: 27 }, { id: 'c2', name: 'the other sister chromatid', x: 71, y: 72 }], extra: ['centrosome'], hints: ['At the centromere the chromosome is narrow.'], draft: true, src: 'Campbell 12th ed., Ch. 12, p. 236, Figure 12.4' },
+  { id: 'r11c', type: 'label', lead: 'Check question 11', q: 'A real replicated chromosome. Tap a number, then its name.', pic: D8.fig('chromosome_sem', '12.4', 'A replicated chromosome under an electron microscope', 520), spots: [{ id: 'cm', name: 'centromere', x: 39.5, y: 48 }, { id: 'c1', name: 'sister chromatid', x: 71, y: 27 }, { id: 'c2', name: 'sister chromatid', x: 71, y: 72 }], extra: ['centrosome'], hints: ['At the centromere the chromosome is narrow.'], draft: true, src: 'Campbell 12th ed., Ch. 12, p. 236, Figure 12.4' },
   { id: 'r12', type: 'model', lead: 'Question 12', q: 'In which stages of the mitotic (M) phase (not interphase) are the chromosomes in their replicated form (each chromosome consists of 2 sister chromatids rather than single chromosomes)? Tap every stage that fits.', right: ['prophase', 'metaphase'], make: D8.choose(FOUR, ['prophase', 'metaphase']), play: D8.tapper(FOUR, ['prophase', 'metaphase']), hints: ['When do the sisters come apart? Every stage before that fits.'], draft: true, src: C12 }] },
- { name: 'Look back', back: true, end: '<div class="links"><a href="../CycLingo.html">CycLingo: what is the DNA called in each phase?</a></div>' }
+ { name: 'Look back', back: true, end: '<div class="links"><a href="../MitoLingo.html">MitoLingo: practice 5 words</a><a href="../CycLingo.html">DNA Names: what is the DNA called in each phase?</a></div>' }
 ] });
 })();
 </script>

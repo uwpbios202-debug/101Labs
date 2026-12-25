@@ -180,7 +180,7 @@ M7.pic = {
  packB: { src: '../images/pack-b-u.jpg', w: 1000, h: 690, max: 640, alt: 'A thick purple fiber forms loops and ends in an X-shaped structure. No labels.', credit: C + '16.22' },
  packBL: { src: '../images/pack-b-l.jpg', w: 1000, h: 690, max: 640, alt: 'The same picture with labels: 30-nm fiber, looped domain, scaffold, 300-nm fiber, chromatid 700 nm, replicated chromosome 1,400 nm.', credit: C + '16.22' },
  tem: { src: '../images/beads-tem-u.jpg', w: 733, h: 193, max: 560, alt: 'Electron microscope photo: a thin line with dark round dots at even distances.', credit: C + '16.22' },
- chrom: { src: '../images/chromosomes-u.jpg', w: 1000, h: 626, max: 560, alt: 'A cell with six duplicated chromosomes, three red and three blue. No labels.', credit: C + '13.4' },
+ chrom: { src: '../images/chromosomes-cell-u.jpg', w: 440, h: 415, max: 440, alt: 'A cell with six duplicated chromosomes, three red and three blue. No labels.', credit: C + '13.4' },
  chromL: { src: '../images/chromosomes-l.jpg', w: 1000, h: 626, max: 560, alt: 'The same picture with labels: maternal set red, paternal set blue, sister chromatids, centromere, pair of homologous chromosomes.', credit: C + '13.4' },
  nondis: { src: '../images/nondis-u.jpg', w: 1000, h: 740, max: 560, alt: 'Two cells go through two divisions and make four gametes each. A yellow star shows where a mistake happens: on the left in the first division, on the right in the second.', credit: C + '15.13' },
  nondisL: { src: '../images/nondis-l.jpg', w: 1000, h: 974, max: 560, alt: 'The same picture with labels. Left: n+1, n+1, n-1, n-1. Right: n+1, n-1, n, n.', credit: C + '15.13' },

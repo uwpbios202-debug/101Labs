@@ -1,5 +1,5 @@
 /* Lab 10 only: Punnett square, pedigree, bead person (genetics.js). After shared/lab/bench.css. */
-.gx { display: grid; gap: 6px 20px; justify-content: start; }
+.gx { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px 20px; justify-content: start; }
 .gx p { margin: 0 0 6px; }
 .gx .q:focus { outline: none; }
 .gx .row { margin: 4px 0 6px; }
@@ -34,7 +34,8 @@
 .gx-dot { display: inline-block; width: 20px; height: 20px; margin-right: 4px; border: 2px solid #000; border-radius: 50%; vertical-align: -4px; }
 .gx-dot.sq { border-radius: 3px; }
 /* pedigrees */
-.gx-scroll { overflow-x: auto; }
+.gx-fit { min-width: 0; }
+@media (max-width: 480px) { .gx-fit { margin: 0 -10px; } }   /* a little more room for the drawing on a phone */
 .gx-ped { display: block; }
 @container (min-width: 900px) { .gx-pd .gx-ped { zoom: 1.25; } }
 .lb button.gx-i { display: inline-flex; align-items: center; gap: 8px; }
@@ -46,3 +47,6 @@
 .lb table.fill input.cellin { max-width: 7em; }
 .corn5 { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0 0 6px; padding: 0; list-style: none; }
 .lb button[data-right] { min-width: 44px; }
+.gx button small, .gx-g small { display: block; font-size: 1rem; line-height: 1.1; font-weight: 400; }
+@media (max-width: 480px) { .lb table.fill:has([data-v=c1p], [data-v=rt]) { width: 100%; table-layout: fixed; } .lb table.fill:has([data-v=c1p], [data-v=rt]) th:first-child { width: 3.4em; } .lb table.fill:has([data-v=c1p], [data-v=rt]) :is(th, td) { padding: 4px 3px; } .lb table.fill:has([data-v=c1p], [data-v=rt]) input.cellin { width: 100%; min-width: 0; padding: 6px 4px; } .lb table.fill:has([data-v=rt]) th:first-child { width: 5.2em; } .lb table.fill :is(th, td) { padding-left: 4px; padding-right: 4px; } }
+@media (max-width: 480px) { .gx-sq td small { max-width: 4.6em; margin: 0 auto; white-space: normal; } }
