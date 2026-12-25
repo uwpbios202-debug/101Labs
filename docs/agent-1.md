@@ -1,7 +1,7 @@
 # Agent 1: the planner
 
-**Doing now:** round 3, the full final run.
-**Exact next action:** the report.
+**Doing now:** nothing. Round 3 is finished and waits for the review.
+**Exact next action:** the next message of the main session.
 
 ## Finished (branch agent-1, not published)
 - 0.3 da3f451: the dates of the semester are in `shared/semester.json`.
@@ -38,13 +38,13 @@ Student F is left out of the comparison in test-semester since 2.3: F sees the e
 - A syllabus cannot change the lab weeks. There is no row kind for that.
 - Exam dates of BIOS 101 are not known yet. The page says so.
 
-**Needed from agent 2:** `student/syllabus.html`. Then the main session sets `SYLLABUS_OPEN` to true.
+**Needed from agent 2:** `shared/ideas.json` = a list of the ideas in `docs/records.md`. Then the main session sets `IDEAS_OPEN` to true in `student/planner.js`.
 
 ## For agent 2: how dates get into the plan (step 1.2)
 Load on `student/syllabus.html`, in this order:
 ```html
 <script src="/101Labs/shared/bios101-sync.js" data-work="bios101.studyPlan.v1"></script>   <!-- in the head -->
-<script src="plan-dates.js?v=1"></script>
+<script src="plan-dates.js?v=2"></script>
 ```
 `planner.js` is not needed. It also works for a student who has no plan yet: the dates wait.
 
@@ -73,4 +73,4 @@ Load on `student/syllabus.html`, in this order:
 - `StudyPlan.KINDS[kind].name` the words the student sees: "Lecture exam", "Homework".
 - `StudyPlan.same(a, b)` are two names the same class? `StudyPlan.real(date)` does the day exist?
 
-**The button** "Add my syllabi" in the planner opens `student/syllabus.html`. It is off: `SYLLABUS_OPEN = false` near the top of `student/planner.js`.
+**The button** "Add my syllabi" in the planner opens `student/syllabus.html`. It is on: `SYLLABUS_OPEN = true` near the top of `student/planner.js`.
