@@ -1,7 +1,7 @@
 # Agent 1: the planner
 
-**Doing now:** round 2, step 3.1 (each round knows its goal).
-**Exact next action:** write `test-goal.mjs`, then the goal line in `student/planner.js`.
+**Doing now:** round 2, step 3.2 (finished lab work ticks itself off).
+**Exact next action:** write `test-lab-done.mjs`, then read `labN.stepsDone` in `student/planner.js`; never write them.
 
 ## Finished (branch agent-1, not published)
 - 0.3 da3f451: the dates of the semester are in `shared/semester.json`.
@@ -14,6 +14,7 @@
 - 2.4 d51338f: travel time, hours without study, 12 minutes in short gaps (`set.trip`, `set.no`, `set.gaps`). Test: test-life.
 - 2.5: the lab first, then the plan; the rest later, one card at a time (`S.todo`); a first visit that stops halfway is kept (`S.draft`). Test: test-first-visit. One line of test-speak changed on purpose: half a schedule is saved now.
 - 2.6: "I fell behind" (`triage()`, `S.slow`), "Make it fit" (`fitSheet()`). Test: test-bad-week.
+- 3.1: a goal line, what a round was for, a question once in 4 rounds; `log` holds `cls`, `for`, `goal`, `think`. Test: test-goal.
 
 ## Tests (in 101Labs/.claude-tools, outside git)
 New: plan-students (the students A to H), test-semester 51/0, test-records 43/0, test-dates 67/0, test-exams 33/0, test-rounds 155/0, test-classes 23/0, test-next 181/0 (all 10 screen sizes).
