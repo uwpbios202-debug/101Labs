@@ -7,7 +7,10 @@ var SKILL = { know: 'Know the idea', judge: 'Judge the experiment', read: 'Read 
 var STEP = [['question', 'The question'], ['hypothesis', 'The hypothesis'], ['method', 'The method', 'know'], ['groups', 'The two groups', 'judge'], ['data', 'The numbers', 'read'], ['result', 'The result', 'reason'], ['weak', 'One weakness'], ['last', '']];
 function el(id) { return document.getElementById(id); }
 function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
-function put(h, f) { app.innerHTML = h; app.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { f[b.dataset.go](b); }; }); }
+function put(h, f) { app.innerHTML = h; fit(); app.querySelectorAll('details').forEach(function (d) { d.ontoggle = fit; }); app.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { f[b.dataset.go](b); }; }); }
+// large letters: a table that is wider than its card shows its rows under each other
+function fit() { app.querySelectorAll('.la-tab').forEach(function (t) { t.classList.remove('th-under'); if (t.getClientRects().length && t.getBoundingClientRect().right > t.closest('.la-c').getBoundingClientRect().right - 8) t.classList.add('th-under'); }); }
+window.addEventListener('resize', fit);
 function top() { window.scrollTo(0, 0); var h = app.querySelector('h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); el('live').textContent = h.textContent; } }
 function btn(k, t, c, a) { return '<button type="button" class="la-b ' + (c || '') + '" data-go="' + k + '"' + (a || '') + '>' + t + '</button>'; }
 function mixed(l) { var a = l.slice(), n, j, t; for (n = a.length - 1; n > 0; n--) { j = Math.floor(Math.random() * (n + 1)); t = a[n]; a[n] = a[j]; a[j] = t; } return a; }
@@ -23,7 +26,7 @@ function label(l) { return l.mcat ? 'Optional: thinking for the MCAT' : 'Optiona
 function numbers(d) {
   var h = '<div class="la-box th-num"><b>' + esc(d.name) + '</b>', W = 280, X = function (n) { return 46 + n * 68; }, Y = function (v) { return 154 - v / d.max * 128; };
   if (d.kind === 'bars') h += '<ul class="th-bars">' + d.rows.map(function (r) { return '<li><span>' + esc(r[0]) + '</span><b>' + r[1] + (d.unit === '%' ? '%' : d.unit ? ' ' + esc(d.unit) : '') + '</b><i><b style="width:' + r[1] / d.max * 100 + '%"></b></i></li>'; }).join('') + '</ul>';
-  if (d.kind === 'table') h += '<table class="la-tab"><thead><tr>' + d.head.map(function (t) { return '<th scope="col">' + esc(t).replace(/ (?=cm|°C)/, '\u00a0') + '</th>'; }).join('') + '</tr></thead><tbody>' + d.rows.map(function (r) { return '<tr>' + r.map(function (c, n) { return n ? '<td>' + esc(typeof c === 'number' && d.rows.some(function (q) { return q[n] % 1; }) ? c.toFixed(1) : c) + '</td>' : '<th scope="row">' + esc(c) + '</th>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>';
+  if (d.kind === 'table') h += '<table class="la-tab" aria-label="' + esc(d.name) + '"><thead><tr>' + d.head.map(function (t) { return '<th scope="col">' + esc(t).replace(/ (?=cm|°C)/, '\u00a0') + '</th>'; }).join('') + '</tr></thead><tbody>' + d.rows.map(function (r) { return '<tr>' + r.map(function (c, n) { return n ? '<td data-h="' + esc(d.head[n]) + '">' + esc(typeof c === 'number' && d.rows.some(function (q) { return q[n] % 1; }) ? c.toFixed(1) : c) + '</td>' : '<th scope="row">' + esc(c) + '</th>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>';
   if (d.kind === 'line') h += '<div class="th-key">' + d.rows.map(function (r, n) { return '<span><svg width="34" height="12" aria-hidden="true"><path d="M0 6H34" stroke="' + INK[n] + '" stroke-width="4"' + (n ? ' stroke-dasharray="8 5"' : '') + '/></svg>' + esc(r[0]) + '</span>'; }).join('') + '</div>' +
     '<svg class="th-line" viewBox="0 0 ' + W + ' 202" role="img" aria-label="' + esc(d.name + '. ' + d.rows.map(function (r) { return r[0] + ': ' + r[1].map(function (v, n) { return d.xname.toLowerCase() + ' ' + d.x[n] + ', ' + v; }).join('; '); }).join('. ')) + '"><path d="M28 14V154H' + (W - 4) + '" fill="none" stroke="#000" stroke-width="2"/><text x="24" y="159" text-anchor="end">0</text>' +
     d.x.map(function (t, n) { return '<text x="' + X(n) + '" y="175" text-anchor="middle">' + esc(t) + '</text>'; }).join('') + '<text x="' + X(1.5) + '" y="196" text-anchor="middle">' + esc(d.xname) + '</text>' +
@@ -64,9 +67,10 @@ function step(n) {
   put(h + '</section><div class="la-side">' + sofar(n) + '</div></div>', { stop: list, back: function () { if (n) step(n - 1); else open(x.lab); }, next: function () { step(n + 1); }, show: show, pick: function (b) { pick(q, s[2], +b.dataset.i); } });
   if (old != null) pick(q, s[2], old, true); top();
 }
+function mark(b, t) { b.insertAdjacentHTML('afterbegin', '<span class="la-sr">' + t + '</span>'); }   // a screen reader does not see the color or the border
 function pick(q, k, c, again) {
   var right = c === q.a; done[k] = c; if (!again) { miss = miss.filter(function (m) { return m !== k; }); if (!right) miss.push(k); }
-  app.querySelectorAll('[data-i]').forEach(function (b) { var n = +b.dataset.i; b.disabled = true; if (n === q.a) b.classList.add('ok'); else if (n === c) b.classList.add('no'); });
+  app.querySelectorAll('[data-i]').forEach(function (b) { var n = +b.dataset.i; b.disabled = true; if (n === q.a) { b.classList.add('ok'); mark(b, 'The right answer: '); } else if (n === c) { b.classList.add('no'); mark(b, 'Your answer: '); } });
   el('fb').innerHTML = '<div class="la-fb"><p><b>' + (right ? 'Right.' : 'Not this one. The right answer is marked.') + '</b></p><p>' + esc(q.say) + '</p>' + from(q) + '<div class="la-row"><button type="button" class="la-b la-go" id="on">Next</button></div></div>';
   el('on').onclick = function () { step(i + 1); }; if (again) return; el('on').focus({ preventScroll: true }); el('on').scrollIntoView({ block: 'nearest' }); el('live').textContent = (right ? 'Right. ' : 'Not this one. The right answer: ' + q.opts[q.a] + '. ') + q.say;
 }
@@ -85,6 +89,7 @@ function pagesUsed() {
   var l = x.labp.slice(); ['know', 'judge', 'read', 'reason', 'last'].forEach(function (k) { x[k].pages.forEach(function (p) { if (l.indexOf(p) < 0) l.push(p); }); });
   return l.sort(function (a, b) { a = a.split('-'); b = b.split('-'); return a[0] - b[0] || a[1] - b[1]; });
 }
-fetch('think.json?v=1').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) { D = d; var n = +new URLSearchParams(location.search).get('lab'); if (n) open(n); else list(); })
-  .catch(function () { app.innerHTML = '<section class="la-c"><h2>This page did not load</h2><p>Check your internet, then load it again.</p><div class="la-row"><a class="la-b la-go" href="">Load again</a><a class="la-b" href="planner.html">My Study Plan</a></div></section>'; });
+function begin() { fetch('think.json?v=2').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) { D = d; var n = +new URLSearchParams(location.search).get('lab'); if (n) open(n); else list(); })
+  .catch(function () { put('<section class="la-c"><h2>This page did not load</h2><p>Check your internet, then load it again.</p><div class="la-row">' + btn('load', 'Load again', 'la-go') + '<a class="la-b" href="planner.html">My Study Plan</a></div></section>', { load: begin }); top(); }); }
+begin();
 })();
