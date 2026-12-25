@@ -11,58 +11,106 @@
 <link rel="stylesheet" href="/101Labs/shared/lab/process.css?v=10">
 <link rel="stylesheet" href="../lab6.css?v=1">
 <link rel="stylesheet" href="../eq6.css?v=5">
+<style>
+/* outlines on the leaf photo: the regions show all the time, the structure that is picked turns yellow */
+.lf .r { fill: none; stroke: none; }
+.lf .r.reg { stroke: #fff; stroke-width: 2.5; stroke-dasharray: 7 5; }
+.lf .r.pick { stroke: #FFD100; stroke-width: 4.5; stroke-dasharray: none; fill: rgba(255, 209, 0, .22); }
+.lf .r-cuticle.pick { fill: none; }
+.lf .way { fill: none; stroke: #fff; stroke-width: 3; stroke-dasharray: 3 6; }
+.lf .co { fill: #fff; stroke: #000; stroke-width: 2.5; }
+@media (prefers-reduced-motion: reduce) { .lf .go { display: none; } }
+@media not (prefers-reduced-motion: reduce) { .lf .still { display: none; } }
+</style>
 </head>
 <body class="lb lb-pre">
 <main></main>
 <script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
 <script src="/101Labs/shared/lab/approved.js?v=10"></script>
-<script src="/101Labs/shared/lab/bench.js?v=10"></script>
+<script src="/101Labs/shared/lab/bench.js?v=11"></script>
 <script src="/101Labs/shared/lab/process.js?v=10"></script>
 <script src="../manual6.js?v=1"></script>
 <script>
 (function () {
 'use strict';
-var quote = Mastery.quote, M = M6, MODEL = { src: '../images/leaf-model.jpg', alt: 'Photo of the leaf model, cut open from top to bottom', w: 643, h: 437, max: 640, credit: 'The leaf model in our lab' };
-// place on the photo in percent
-var AT = { cuticle: ['cuticle layer', 85, 5.5], upper: ['upper epidermis', 68.5, 11], palisade: ['palisade mesophyll', 89, 28], chloroplast: ['chloroplasts', 65.8, 32], spongy: ['spongy mesophyll', 73, 63], vein: ['vascular bundle (vein)', 17.6, 36.6], xylem: ['xylem cells', 9.6, 44.6], phloem: ['phloem cells', 8.2, 61], lower: ['lower epidermis', 36.7, 90.6], guard: ['guard cell', 64.5, 90], pore: ['stoma pore', 41, 9.5] };
+var quote = Mastery.quote, M = M6, CO2 = 'CO<sub>2</sub>';
+// outlines, in pixels of the photo (643 x 437)
+var R = {
+  cuticle: 'M20 40L42 28 100 14 158 28 204 22M312 27L360 21 398 32 450 18 480 32 540 19 574 31 634 28',
+  upper: 'M22 42L60 28 155 20 206 26 206 58 155 70 60 72 22 68ZM312 32L398 34 480 34 574 34 634 32 634 62 575 66 480 70 398 68 330 70 312 60Z',
+  palisade: 'M112 74L205 64 305 64 330 73 480 72 575 68 634 65 634 181 600 178 486 188 400 188 350 192 300 182 236 180 216 200 182 198 168 178 150 150 128 132Z',
+  chloroplast: 'M360 72L398 72 398 186 362 184ZM404 72L438 72 440 180 404 180ZM446 72L482 72 482 184 450 188ZM508 240L560 204 584 202 584 226 545 240 524 264 508 258Z',
+  vein: 'M8 85L60 68 98 72 104 110 126 145 148 215 134 290 118 370 60 378 8 362 12 200Z',
+  xylem: 'M12 140L40 136 88 144 98 166 104 190 98 215 100 229 60 231 10 234 8 180Z',
+  phloem: 'M8 238L100 234 98 262 90 295 62 312 30 318 14 300Z',
+  spongy: 'M150 160L170 186 180 203 217 205 238 185 300 187 350 197 400 193 487 193 600 183 634 187 632 300 626 354 560 360 502 362 480 350 440 343 400 350 390 364 330 370 200 364 124 364 138 292 152 215Z',
+  air: 'M440 343L438 312 476 304 494 345 466 350ZM354 196L396 192 402 215 384 238 360 236ZM450 206L494 216 502 250 482 252 455 232ZM162 280L206 282 202 306 170 310ZM278 274L326 270 346 296 330 316 290 300ZM400 262L432 246 452 276 480 298 420 300 390 290ZM505 288L518 275 538 280 536 292Z',
+  lower: 'M10 378L398 374 398 412 20 414ZM498 366L626 364 620 408 498 412Z',
+  guard: 'M398 376L434 378 432 412 398 414ZM460 378L496 376 496 412 458 412Z',
+  pore: 'M434 374L458 374 458 412 434 412Z' };
+var REGION = ['palisade', 'spongy', 'xylem', 'phloem'];
+// the way of the gas: in through a pore, on through the air spaces
+var WAY = ['M447 436L447 385 455 330 425 285 398 272', 'M447 436L447 385 458 330 490 303 520 284', 'M447 436L447 385 455 330 420 292 340 296 292 286', 'M257 4L257 40 262 120 250 196 262 216'];
+function leaf(co) {
+  var h = '<svg class="lf" viewBox="0 0 643 437"><image href="../images/leaf-model.jpg" width="643" height="437"/>' + Object.keys(R).map(function (k) { return '<path class="r r-' + k + (REGION.indexOf(k) > -1 ? ' reg' : '') + '" d="' + R[k] + '"/>'; }).join('');
+  if (co) WAY.forEach(function (d, i) {
+    h += '<path class="way" d="' + d + '"/>';
+    d.replace(/[ML]/g, ' ').trim().split(/\s+/).forEach(function (x, j, a) { if (j % 4 === 2 && a[j + 1]) h += '<circle class="co still" r="8" cx="' + x + '" cy="' + a[j + 1] + '"/>'; });
+    [0, 2.4, 4.8].forEach(function (t) { h += '<circle class="co go" r="8"><animateMotion dur="7.2s" begin="' + (t - 7.2 + i * .6 - 2) + 's" repeatCount="indefinite" path="' + d + '"/></circle>'; });
+  });
+  return { svg: h + '</svg>', alt: 'Photo of the leaf model, cut open from top to bottom. Outlines show the regions.' + (co ? ' White dots move in through the pores and between the loose cells.' : ''), w: 643, max: 640, credit: co ? 'White dots = ' + CO2 + '. The air spaces are joined, also behind the cells.' : 'The leaf model in our lab. A dashed outline is a region: many cells together.' };
+}
+var MODEL = leaf(), GAS = leaf(1), PLAIN = { src: '../images/leaf-model.jpg', alt: 'Photo of the leaf model, cut open from top to bottom', w: 643, h: 437, max: 640, credit: 'The leaf model in our lab' };
+// place on the photo in percent. This list goes from the top of the leaf to the bottom: its order IS the number of each structure, the same on every step
+var AT = { cuticle: ['cuticle layer', 85, 5.5], upper: ['upper epidermis', 68.5, 11], palisade: ['palisade mesophyll', 89, 28], chloroplast: ['chloroplasts with chlorophyll', 65.8, 32], vein: ['vascular bundle (vein)', 20, 33.5], xylem: ['xylem cells', 7.5, 45], phloem: ['phloem cells', 8, 65], spongy: ['spongy mesophyll', 36, 66], air: ['air spaces', 71, 75], lower: ['lower epidermis', 36.7, 88], guard: ['guard cell', 60.2, 88.3], pore: ['stoma pore', 71.8, 97.5] };
+var JOB = { cuticle: 'keeps water in', upper: 'lets light through to the cells below', palisade: 'absorbs most of the light', chloroplast: 'are the site of photosynthesis', vein: 'holds both transport tissues', xylem: 'brings water from the roots', phloem: 'takes sugar away', spongy: 'is loose, so there is room for air', air: 'let gases circulate inside the leaf', lower: 'covers the bottom of the leaf', guard: 'opens and closes the gap', pore: 'lets gases in and out' };
+var DOWN = Object.keys(AT), N = DOWN.length;
+function pins(keys, text) { return keys.map(function (k) { return { id: k, n: DOWN.indexOf(k) + 1, name: text(k), x: AT[k][1], y: AT[k][2] }; }); }
 function big(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
-function sp(k, q, opts, hint, html) { return { id: k, name: big(AT[k][0]), x: AT[k][1], y: AT[k][2], html: html, ask: { id: 'b_' + k, q: q, opts: opts, a: 0, hint: hint } }; }
-LabBench.init({ lab: 6, key: 'lab6.leaf.v1', title: 'The Leaf', pages: '6-14 to 6-16', next: 'focal.html', measure: true, steps: [
- { name: 'Top and bottom', doneMsg: 'Keep your ideas. You will test them.', seq: [
+function sp(k, q, opts, hint, html) { return { id: k, n: DOWN.indexOf(k) + 1, name: big(AT[k][0]), x: AT[k][1], y: AT[k][2], html: html, ask: { id: 'b_' + k, q: q, opts: opts, a: 0, hint: hint } }; }
+LabBench.init({ lab: 6, key: 'lab6.leaf.v1', title: 'The Leaf', pages: '6-14 to 6-16', next: 'focal.html', measure: true, resets: true, steps: [
+ { name: 'Two sides', doneMsg: 'Keep your ideas. You will test them.', seq: [
   { id: 'lf1', type: 'text', lead: 'A leaf has two sides', label: 'Pick up any leaf. Look at the top, then turn it over. What is different? Look at the color, the shine and the veins.', ph: 'The top is… The bottom is…' },
   { id: 'lf2', type: 'ask', why: false, lead: 'What do you think?', q: 'Gases go in and out through tiny openings. Where does a leaf have more of them?', opts: ['on the top', 'on the bottom', 'the same on both sides'] },
   { id: 'lf3', type: 'text', line: true, lead: 'Your reason', label: 'Why do you think so?', ph: 'Because…' }] },
  { name: 'Read the shapes', doneMsg: 'You read the shapes before the names. Now find out what each part does.', seq: [
-  { id: 'sh1', type: 'text', lead: 'The leaf, cut open', html: function (b) { return b.pic(MODEL); }, label: 'No names yet. Find two parts with different shapes. What could each shape be good for?', ph: 'The tall cells could… The loose cells could…' },
-  { id: 'bef1', type: 'num', any: true, lead: 'What do you know now?', label: 'The model has 11 structures to learn. How many can you name today?', unit: 'of 11' }] },
- { name: 'The outside', seq: [
-  { id: 'xo', type: 'explore', lead: 'The skin of the leaf', q: 'Tap a number. Decide first, then read.', pic: MODEL, need: 'all', spots: [
+  { id: 'sh1', type: 'text', lead: 'The leaf, cut open', html: function (b) { return b.pic(PLAIN); }, label: 'No names yet. Find two parts with different shapes. What could each shape be good for?', ph: 'The tall cells could… The loose cells could…' },
+  { id: 'bef1', type: 'num', any: true, lead: 'What do you know now?', label: 'The model has ' + N + ' structures to learn. How many can you name today?', unit: 'of ' + N }] },
+ { name: 'Top to bottom', doneMsg: 'You went from the top to the bottom. Now go back up.', seq: [
+  { id: 'd1', type: 'explore', lead: 'Go down: 1 to 4', q: 'Start at the top and go down. Decide first, then read.', pic: MODEL, need: 'all', spots: [
    sp('cuticle', 'It is a thin layer on the very outside. What is it for?', ['it keeps water in', 'it makes sugar', 'it lets gases in'], 'Land plants can dry out.', quote(M.dehydr)),
    sp('upper', 'These cells have no small green dots. What can pass through them to the cells below?', ['light', 'sugar', 'nothing'], 'What do the green cells below need from the sun?', '<p>The top layer of cells.</p>' + quote(M.sandwich)),
-   sp('lower', 'This is the same kind of layer, on the other side. What does it do?', ['it covers the bottom of the leaf', 'it carries water', 'it absorbs most of the light'], 'Which side of the leaf is it on?', '<p>The bottom layer of cells.</p>'),
-   sp('guard', 'There are two of these cells, side by side, with a gap between them. What do they do?', ['open and close the gap', 'carry sugar', 'hold up the leaf'], 'What could two cells do to the gap between them?', quote(M.guard)),
-   sp('pore', 'This is the gap. What goes through it?', ['gases', 'light only', 'sugar'], 'What does a leaf take from the air?', '<p>The opening between two guard cells. One is a stoma, many are stomata.</p>' + quote(M.surface))] }] },
- { name: 'The middle', seq: [
-  { id: 'xm', type: 'explore', lead: 'Where the work is done', q: 'Tap a number. Decide first, then read.', pic: MODEL, need: 'all', spots: [
-   sp('palisade', 'Tall cells, packed side by side near the top. What are they good at?', ['catching light', 'letting gases flow', 'carrying water'], 'What comes from above?', '<p>Palisade mesophyll: tall cells in the upper half of the leaf.</p>' + quote(M.parench)),
-   sp('chloroplast', 'Many small green bodies inside the cells. What makes them green?', ['chlorophyll', 'water', 'the cuticle'], 'It is a pigment.', quote(M.meso) + quote(M.site)),
-   sp('spongy', 'Loose cells with space between them. What moves through the spaces?', ['gases', 'sugar', 'roots'], 'The spaces are full of air.', '<p>Spongy mesophyll: irregular cells with air spaces.</p>')] },
-  { id: 'fit1', type: 'text', lead: 'Shape and job', label: 'Look back at your idea about the shapes. Explain now: how does the shape of the palisade cells and of the spongy cells fit their jobs?', ph: 'Palisade cells are… so… Spongy cells are… so…', key: '<p>Palisade cells are tall and packed near the top, so they absorb much light.</p><p>Spongy cells are loose, so gases can move between them to the cells.</p>' }] },
- { name: 'The vein', seq: [
-  { id: 'xv', type: 'explore', lead: 'The transport', q: 'Tap a number. Decide first, then read.', pic: MODEL, need: 'all', spots: [
+   sp('palisade', 'Tall cells, packed side by side near the top. What are they good at?', ['catching light', 'letting gases flow', 'carrying water'], 'What comes from above?', '<p>Palisade mesophyll: the region of tall cells in the upper half of the leaf.</p>' + quote(M.parench)),
+   sp('chloroplast', 'Many small green bodies inside the cells. They are green because of chlorophyll. What does chlorophyll do?', ['it absorbs light', 'it carries water', 'it opens the pores'], 'Chlorophyll is a pigment.', quote(M.meso) + quote(M.site))] },
+  { id: 'd2', type: 'explore', lead: 'Go down: 5 to 7, the vein', q: 'Keep going down. Decide first, then read.', pic: MODEL, need: 'all', spots: [
    sp('vein', 'A vein holds two kinds of tissue. Why two?', ['water comes in and sugar goes out', 'one is a spare', 'one is for light'], 'What does the leaf need? What does it make?', quote(M.water) + quote(M.sugar)),
    sp('xylem', 'This tissue brings something up from the roots. What?', ['water', 'sugar', 'carbon dioxide'], 'What do roots absorb?', '<p>Xylem is in the upper half of the vein.</p>'),
-   sp('phloem', 'This tissue takes something away from the leaf. What?', ['sugar', 'light', 'oxygen'], 'What does the leaf make?', '<p>Phloem is in the lower half of the vein. It carries the sugar as sucrose.</p>')] }] },
+   sp('phloem', 'This tissue takes something away from the leaf. What?', ['sugar', 'light', 'oxygen'], 'What does the leaf make?', '<p>Phloem is in the lower half of the vein. It carries the sugar as sucrose.</p>')] },
+  { id: 'd3', type: 'explore', lead: 'Go down: 8 to 12', q: 'Go on to the bottom. Decide first, then read.', pic: MODEL, need: 'all', spots: [
+   sp('spongy', 'Irregular cells, packed loosely. What does this leave between them?', ['air spaces', 'sugar', 'more veins'], 'Think of a kitchen sponge.', '<p>Spongy mesophyll: the region of irregular cells under the palisade.</p>'),
+   sp('air', 'These are the dark gaps between the loose cells. What moves through them?', ['gases, such as ' + CO2, 'only water', 'sugar'], 'What comes in through a pore?', '<p>The gaps are joined to each other and to the pores.</p>' + quote(M.airspace)),
+   sp('lower', 'This is the same kind of layer, on the other side. What does it do?', ['it covers the bottom of the leaf', 'it carries water', 'it absorbs most of the light'], 'Which side of the leaf is it on?', '<p>The bottom layer of cells.</p>'),
+   sp('guard', 'There are two of these cells, side by side, with a gap between them. What do they do?', ['open and close the gap', 'carry sugar', 'hold up the leaf'], 'What could two cells do to the gap between them?', quote(M.guard)),
+   sp('pore', 'This is the gap. What goes through it?', ['gases', 'light only', 'sugar'], 'What does a leaf take from the air?', '<p>The opening between two guard cells. One is a stoma, many are stomata.</p>' + quote(M.surface))] },
+  { id: 'fit1', type: 'text', lead: 'Shape and job', label: 'Look back at your idea about the shapes. Explain now: how does the shape of the palisade cells and of the spongy cells fit their jobs?', ph: 'Palisade cells are… so… Spongy cells are… so…', key: '<p>Palisade cells are tall and packed near the top, so they absorb much light.</p><p>Spongy cells are loose, so gases can move between them to the cells.</p>' }] },
+ { name: 'Bottom to top', doneMsg: 'You know the way down and the way up. Next: all the names from memory.', seq: [
+  { id: 'up1', type: 'label', lead: 'Go up: ' + N + ' to 1', q: 'Start at the bottom. Say the name of each structure to yourself. Then tap its job.', what: 'What is the job of number #?', pickme: 'pick its job', pic: MODEL, spots: pins(DOWN.slice().reverse(), function (k) { return JOB[k]; }), hints: ['Begin with the opening at the bottom, then the cell beside it.', 'Look at the shape and the place. What could it be good for?'] },
+  { id: 'gas1', type: 'order', lead: 'The way of ' + CO2, q: 'A molecule of ' + CO2 + ' is under the leaf. Which way does it go?', pic: MODEL, list: ['through the stoma pore', 'into the air spaces', 'into a mesophyll cell', 'into a chloroplast with chlorophyll'], hints: ['It starts at number 12.', 'The chloroplasts with chlorophyll are inside the cells.'] },
+  { id: 'gas2', type: 'html', lead: 'Now watch it', pic: GAS, text: '<p>' + CO2 + ' comes in through the pores. It circulates in the air spaces until it reaches a cell.</p><p>Compare: was your order the same?</p>' + quote(M.airspace) },
+  { id: 'up2', type: 'text', lead: 'Down or up?', label: 'Which way was harder for you, down or up? At which number did you have to stop and think?', ph: 'Harder was… I stopped at number… because…' }] },
  { name: 'From memory', doneMsg: 'Knowing how well you know it is part of learning it.', seq: [
-  { id: 'pre1', type: 'num', any: true, lead: 'Predict yourself', label: 'Next you name all 11 structures without help. How many will you get right the first time?', unit: 'of 11' },
-  { id: 'lab1', type: 'label', lead: 'Name all 11', q: 'Tap a number, then its name.', pic: MODEL, spots: Object.keys(AT).map(function (k) { return { id: k, name: AT[k][0], x: AT[k][1], y: AT[k][2] }; }), hints: ['Start with the layers, from the top down.', 'Xylem is in the upper half of the vein, phloem in the lower half.'] },
+  { id: 'pre1', type: 'num', any: true, lead: 'Predict yourself', label: 'Next you name all ' + N + ' structures without help. How many will you get right the first time?', unit: 'of ' + N },
+  { id: 'lab2', type: 'label', lead: 'Name all ' + N, q: 'Go from the top to the bottom. Tap a number, then its name.', pic: MODEL, spots: pins(DOWN, function (k) { return AT[k][0]; }), hints: ['1 is at the top, 12 is at the bottom.', 'Xylem is in the upper half of the vein, phloem in the lower half.'] },
   { id: 'cal1', type: 'text', lead: 'Prediction and result', html: function (b) { return '<p>At the start you could name <b>' + b.esc(b.val('bef1') || '…') + '</b>. Your prediction was <b>' + b.esc(b.val('pre1') || '…') + '</b>.</p>'; }, label: 'How many did you really get the first time? Which structure will you study again, and how?', ph: 'I got… I mixed up… I will…' }] },
  { name: 'Why it is built so', doneMsg: 'Now you know the leaf. Next: the equation that happens inside it.', seq: [
-  { id: 'job1', type: 'match', lead: 'Structure and job', q: 'Tap a structure, then its job.', pairs: [['cuticle layer', 'keeps water in'], ['guard cells', 'open and close the pore'], ['stoma pore', 'lets gases in and out'], ['palisade mesophyll', 'absorbs most of the light'], ['spongy mesophyll', 'has air spaces for gases'], ['xylem', 'brings water'], ['phloem', 'takes sugar away']], hints: ['Begin with the ones you are sure of.'] },
   { id: 'cmp2', type: 'cmp', of: 'lf2', opts: true, lead: 'Top or bottom?', html: function (b) { return b.pic({ src: '../images/leaf-cutaway-labeled.jpg', alt: 'Textbook drawing of a cut leaf with names. Two stomata are drawn on the bottom and one on the top', w: 1100, h: 728, max: 620, credit: 'Campbell Biology, Figure 35.18' }); }, text: '<p>In most leaves, more of the stomata are on the <b>bottom</b>. Some leaves have them on both sides, like our model.</p>', about: 'your idea about the openings' },
   { id: 'why2', type: 'text', lead: 'Two sides, two jobs', label: 'Why is it useful that the top and the bottom are different?', ph: 'The top… The bottom…', key: '<p>The top gets the most light, so the palisade cells are there.</p><p>The bottom is shaded and cooler. With more stomata there, gases can pass and less water is lost.</p>' }] },
  { name: 'Look back', back: true }
  ], look: { label: 'Which structure do you still mix up?', ph: 'I mix up…' } });
+// the outline of the picked structure turns yellow
+function light() { document.querySelectorAll('#stage .pw').forEach(function (w) { var d = w.querySelector('.dot.on'), k = d && (d.getAttribute('data-see') || d.getAttribute('data-left')); w.querySelectorAll('.lf .r').forEach(function (r) { r.classList.toggle('pick', !!k && r.classList.contains('r-' + k)); }); }); }
+var stage = document.getElementById('stage');   // not there when My Sheet reads this page
+if (stage) { new MutationObserver(light).observe(stage, { childList: true }); light(); }
 })();
 </script>
 <script src="/101Labs/shared/bios-nav.js"></script>
