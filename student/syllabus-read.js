@@ -111,7 +111,8 @@ function gutter(it, width) {   // two columns of text on a page: where is the em
   var a = it.filter(function (w) { return w.x + w.w <= best.x + 5 && best.over.indexOf(w) < 0; }), b = it.filter(function (w) { return w.x >= best.x - 5 && best.over.indexOf(w) < 0; }), la = lines(a), lb = lines(b); if (la.length < 8 || lb.length < 8 || best.over.length > .2 * (la.length + lb.length)) return null;
   best.over = it.filter(function (w) { return best.over.some(function (z) { return Math.abs(z.y - w.y) < 2; }); }); a = a.filter(function (w) { return best.over.indexOf(w) < 0; }); b = b.filter(function (w) { return best.over.indexOf(w) < 0; });
   function wide(l) { var s = l.map(function (r) { var z = r.i[r.i.length - 1]; return z.x + z.w - r.i[0].x; }).sort(function (p, q) { return p - q; }); return s[Math.floor(s.length * .75)]; } var x0 = Math.min.apply(null, it.map(function (w) { return w.x; })), x1 = Math.max.apply(null, it.map(function (w) { return w.x + w.w; }));
-  return Math.min(wide(la), wide(lb)) > .28 * width && wide(la) > .55 * (best.x - x0) && wide(lb) > .55 * (x1 - best.x) ? { a: a, b: b, over: best.over } : null;
+  var sched = la.filter(function (r) { return P.dates(r.i.map(function (w) { return w.s; }).join(' ').slice(0, 16)).length; }).length > .3 * la.length;   // a schedule is one table, not two columns of text
+  return Math.min(wide(la), wide(lb)) > (sched ? .28 : .22) * width && wide(la) > .55 * (best.x - x0) && wide(lb) > .55 * (x1 - best.x) ? { a: a, b: b, over: best.over } : null;
 }
 function page(it, seg, width) {
   var T = tables(seg), rest = it, parts = [];
@@ -138,6 +139,13 @@ function flow(it) {   // text without drawn lines: a wide gap is a new cell, and
   }); return out;
 }
 
-var api = { read: read, wordText: wordText, page: page, words: words, rules: rules };
+function pictures(file, nums, max) {   // the pages of a scan, each one as a picture when it is its turn. Only one is in memory
+  return Promise.all([load(), file.arrayBuffer()]).then(function (a) { var task = a[0].getDocument({ data: new Uint8Array(a[1]), isEvalSupported: false, verbosity: 0 }); return task.promise.then(function (doc) {
+    if (!nums) { nums = []; for (var i = 1; i <= doc.numPages; i++) nums.push(i); } if (nums.length > (max || 20)) { task.destroy(); throw fail('longscan'); }
+    return nums.map(function (n) { return { get: function () { return doc.getPage(n).then(function (pg) { var v = pg.getViewport({ scale: 1 }), c = document.createElement('canvas'); v = pg.getViewport({ scale: 1700 / Math.min(v.width, v.height) }); c.width = Math.round(v.width); c.height = Math.round(v.height); return pg.render({ canvasContext: c.getContext('2d', { willReadFrequently: true }), viewport: v }).promise.then(function () { pg.cleanup(); return c; }); }); } }; });
+  }); }).catch(function (e) { throw e.code ? e : fail('broken'); });
+}
+
+var api = { pictures: pictures, read: read, wordText: wordText, page: page, words: words, rules: rules };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.SyllabusRead = api;
 })(typeof window === 'undefined' ? this : window);

@@ -44,7 +44,7 @@ function all(re, s) { var out = [], m, r = new RegExp(re.source, re.flags.replac
 // ---- the text, written one way ----
 function tidy(t) {
   return String(t || '').replace(/\r\n?/g, '\n').replace(/\f/g, '\n').replace(/[\u2010-\u2015\u2212]/g, '-').replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/[\u00a0\u2000-\u200a\u202f]/g, ' ').replace(/[\u200b\ufeff\u00ad]/g, '')
-    .replace(/ ?(?:\. ?){3,}/g, ' : ').replace(/ ?\u2026 ?/g, ' : ').replace(/(\w\)?) ?[\u2022\u00b7] ?(?=due\b)/gi, '$1 : ').replace(/_{4,}/g, ' ').replace(/\b(quiz|exam|test|hw|homework|p-?sets?|ps|essay|paper|project|midterm|assignment|rr|practical)(\d{1,2})\b(?![\/:])/gi, '$1 $2').replace(/[\u2022\u25cf\u25aa\u25e6\uf0b7]/g, '\u2022');
+    .replace(/ ?(?:\. ?){3,}/g, ' : ').replace(/ ?\u2026 ?/g, ' : ').replace(/(\w\)?) ?[\u2022\u00b7] ?(?=due\b)/gi, '$1 : ').replace(/_{4,}/g, ' ').replace(/(\t[^\t\n]*\d),? (?:at|@|from) (?=\d{1,2}(?::\d\d)?(?:\s*[ap]\.?m\b|\s*(?:-|\u2013|to)))/gi, '$1, ').replace(/\b(quiz|exam|test|hw|homework|p-?sets?|ps|essay|paper|project|midterm|assignment|rr|practical)(\d{1,2})\b(?![\/:])/gi, '$1 $2').replace(/[\u2022\u25cf\u25aa\u25e6\uf0b7]/g, '\u2022');
 }
 function spoken(t) {   // "quiz one is february fifth"
   return t.replace(/\btwenty[ -](first|second|third|fourth|fifth|sixth|seventh|eighth|ninth)\b/gi, function (m, w) { return 21 + ORDW.indexOf(w.toLowerCase()); }).replace(/\bthirty[ -]first\b/gi, '31').replace(/\bthirtieth\b/gi, '30')
@@ -233,7 +233,7 @@ function units(t) {
       var end = p.txt, hang = /\b(?:on|by|the|of|and|is|are|at|in|from|until|for|an?|to|will|be)$|,$/i.test(end), own = !/^\s*[a-z]/.test(l) && dates(l).length && main(kinds(l)), own = own || /[.!?]$/.test(l) && !dates(l).length && VERB.test(l) && /^\s*[A-Z]/.test(l) && dates(end.slice(-24)).some(function (d, q, a) { return q === a.length - 1 && d.end >= Math.min(24, end.length) - 1; }), both = dates(l).length && dates(end).length && !/^\s*[a-z]/.test(l), long = !both && (size >= 60 || more && size >= 40) && !(ind < (p.cont || 0)) && !own && !(more ? /[.!?:]$/ : /[.!?:;]$/).test(end) && !/^\s*(?:quiz|exam|test|midterm|final exam)\b[^.]*$/i.test(l);
       // a new date starts a new line, unless the line before has no date yet and stops in the middle of a sentence
       var torn = new RegExp('(?:\\b' + WL + '\\s*,?|\\b' + MON + ')$', 'i').test(end) && !dates(end.slice(-14)).length && new RegExp('^\\s*(?:\\d{1,2}\\b|' + MON + '\\s*\\d)', 'i').test(l) && (/[ ,]/.test(end)) && !(p.first && ind <= p.ind);   // "is due on Wednesday," and then "April 14."
-      if (more && /\b(?:quiz|exam|test|homework|hw|set|report|essay|assignment|#)$/i.test(end) && /^\s*#?\d{1,2}\b(?!\/)/.test(l) || more && /^\s*[a-z]/.test(l) && !/[.!?:]$/.test(end)) torn = true;
+      if (more && /\b(?:quiz|exam|test|homework|hw|set|report|essay|assignment|#)$/i.test(end) && /^\s*#?\d{1,2}\b(?!\/)/.test(l) || /[ ,(](?:quiz|exam|test|homework|hw|set|report|essay|paper|assignment|lab)$/i.test(end) && size >= 40 && /^\s*#?\d{1,2}\s+(?:on|is|due|will|opens?|closes?)\b/.test(l) || more && /^\s*[a-z]/.test(l) && !/[.!?:]$/.test(end)) torn = true;
       if (torn || (dl ? !p.first && !dates(end).length && ind >= p.ind && hang && !/,$/.test(end) : hang || long)) { if (p.first && !dl && dates(l).length && !hang && !torn && !(ind > p.ind)) { /* its own line */ } else { p.txt = end + ' ' + l.trim(); p.wrap = true; p.last = l.length; p.cont = ind; if (p.first && dates(l).length) p.loose = false; return; } }
       if (dl && p.first && /\b(?:on|by|until|is|are)$/i.test(end)) p.open = open = true;
     }
@@ -309,7 +309,9 @@ function parse(text, o) {
   function hotNext(i) { var n = U[i + 1]; return n && !n.gap && !n.tab && !dates(n.txt).length && main(kinds(n.txt)); }
   function hot(s) { return kinds(s).length > 0 || /\bdeadline|last day to\b/i.test(s); }
   function left(src, d, why) { cover(d); out.unused.push({ src: shown(src), date: d ? d.date : '', why: why || '' }); }
-  function topic(src, d) { cover(d); var x = shown(src), p = out.topics[out.topics.length - 1], b = block && block.src && shown(block.src) + ' | '; if (b && p && d && p.date === d.date && p.src.indexOf(b) === 0 && x.indexOf(b) === 0) { if (p.src.length < 160) p.src += ', ' + x.slice(b.length); return; } out.topics.push({ src: x, date: d ? d.date : '' }); }
+  function topic(src, d) {   // a line that names an exam is never only a topic
+    var mk = main(kinds(src).filter(function (z) { return !z.neg && !z.side; })); if (mk && /^(?:quiz|lecture-exam|lab-exam|practical|final)$/.test(mk.kind) && !out.rows.some(function (r) { return d && r.date === d.date || shown(r.src) === shown(src); })) { left(src, d); return; }
+    cover(d); var x = shown(src), p = out.topics[out.topics.length - 1], b = block && block.src && shown(block.src) + ' | '; if (b && p && d && p.date === d.date && p.src.indexOf(b) === 0 && x.indexOf(b) === 0) { if (p.src.length < 160) p.src += ', ' + x.slice(b.length); return; } out.topics.push({ src: x, date: d ? d.date : '' }); }
   function setts(s) { return dates(s).map(function (d) { return settle(d, ctx); }).filter(Boolean); }
   function weekOf(d) { var k = plus(d.date, -((wday(d.date) + 6) % 7)); return { day: d.date, i: d.i, end: d.end, date: d.wd > -1 ? d.date : k, to: plus(k, 4), why: d.why.filter(function (w) { return w !== 'day'; }), wd: -1 }; }
 
