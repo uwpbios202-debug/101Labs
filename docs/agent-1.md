@@ -1,7 +1,7 @@
 # Agent 1: the planner
 
-**Doing now:** 5.4: the planner brings osmosis back (bigIdeas, ideaDay, examWeek, lastDay in student/planner.js). IDEAS_OPEN is true. Test: test-comes-back.
-**Exact next action:** run test-ladder at 3 widths again and look at the pictures, write docs/records.md (ladder format), then 6.3.
+**Doing now:** the full run of all tests for round 4.
+**Exact next action:** report to the main session.
 
 ## Finished (branch agent-1, not published)
 - 0.3 da3f451: the dates of the semester are in `shared/semester.json`.
@@ -29,6 +29,7 @@
 - 5.1 `shared/ideas.json`: 13 ideas, 36 links, 23 words, 3 chains. Every page was read again: .claude-tools/test-ideas.mjs.
 - 5.2, 5.3 `student/idea.html` + `idea.js` + `student/ladder/osmosis.json`, rules in `shared/ladder.js`. The delayed test comes by itself 21 days after the first visit. Tests: test-ladder, test-ladder-rules.
 - 5.4 Visits in the plan: first one after Lab 5, then the date in nu.review.v1; two a week at most, none in an exam week, the break or finals. Read from the account too. Test: test-comes-back. test-first-things changed on purpose (osmosis shows now).
+- 6.3 New semester: `oldPlan()`, `newSemester()`, `moveOn()`, `pastSheet()` in `student/planner.js`. New optional fields of the plan: `sem` and `past` ([{sem, on, plan}], the whole old plan). Test: test-new-semester. The comparison with the Spring 2027 manual waits for the manual.
 
 ## Tests (in 101Labs/.claude-tools, outside git)
 New: plan-students (the students A to H), test-semester 51/0, test-records 43/0, test-dates 67/0, test-exams 33/0, test-rounds 155/0, test-classes 23/0, test-next 181/0 (all 10 screen sizes).
@@ -41,7 +42,12 @@ Student F is left out of the comparison in test-semester since 2.3: F sees the e
 - A syllabus cannot change the lab weeks. There is no row kind for that.
 - Exam dates of BIOS 101 are not known yet. The page says so.
 
-**Needed from agent 2:** `shared/ideas.json` = a list of the ideas in `docs/records.md`. Then the main session sets `IDEAS_OPEN` to true in `student/planner.js`.
+## A new semester: what to change (step 6.3)
+1. `shared/semester.json`: name, dates, quizzes, lab exams. A day nobody has given stays empty.
+2. `shared/labs.json`: the week of every lab (a Monday), and the readings.
+3. Compare both with the syllabus in the new manual. Put each difference on the list for Stephen, with the Lab 2 leaf question.
+4. If page numbers of the manual moved: `test-ideas.mjs` and `test-ladder-rules.mjs` say which ones.
+5. `test-new-semester.mjs`, then `test-semester.mjs`.
 
 ## For agent 2: how dates get into the plan (step 1.2)
 Load on `student/syllabus.html`, in this order:

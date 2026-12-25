@@ -32,15 +32,34 @@ So no id holds a course, a lab or a semester. The labs of an idea stand in a lis
 - `chains`: `{name, links: [ids]}`. Links to read one after the other.
 - `.claude-tools/test-ideas.mjs <repo>` checks every page against the lab manual. A new idea, word or link needs its words in `PROOF` there, or the test fails.
 
+**The exercises of an idea: `student/ladder/<name>.json`** (only osmosis today). The page is `student/idea.html?i=<name>`. An idea opens when `ideas.json` gives it `ladder` and `start`, and this file is there. No code.
+- `counts`: what counts at each step, in words. `mixups`: `{id, wrong, right, pages}`.
+- `teach`: the pictures: `{h, pic: {in, out, ring, arrow}, lines, pages}`. `in` and `out` are percent of solute.
+- `know`: questions `{id, q, opts, a, mix, why, pages}`. `a` = number of the right one. `mix` `{"1": "less-solute"}` = the mix-up behind a wrong one. Four at a time.
+- `rebuild`: `{spots, edges, arrows, ends, setups: [{id, who, in, out, pages}]}`. This picture is made for osmosis. Another idea needs its own drawing in `idea.js`.
+- `model`: an example of a good explanation. `explain`: `{id, q, facts, cause, how, result, check: [3 questions], pages}`.
+- `use`: new cases: `{id, name, story, predict, why, vars, graph, claim, change, pages}`. In `vars` the first one of each list is right; the page mixes them.
+- `test`: the delayed test: `{explain, use, compare: {about, explain, use}}`. Its cases stand nowhere else on the site.
+- `.claude-tools/test-ladder-rules.mjs <repo>` checks every page against the lab manual.
+
+**The rules: `shared/ladder.js`** (`Ladder`, no screen code; node can load it)
+- `next(result, {wait, due, today, end})` the next visit `{step, wait, due}`. `visit(about, proofs, review, today, hasTest)` what the page does now.
+- `standing(about, proofs)` `{told, understand, mixed, explain, use}`: for the four lines the student sees. The last try at a step counts.
+- `kinds(about, proofs)` `{recognized, remembered, rebuilt, explained, used, newCase}`: the first day of each, or "". Never add them up. For the map (5.5): show what `rebuilt` and `explained` say.
+- `mixed(about, proofs)` the mix-ups shown twice, until a new case is solved without a hint.
+
 **explanation**: the student's own words or drawing.
 - id by itself · `about` (id of an idea or a link) · `text` · `sketch` (`paper` when it was drawn on paper) · `checked` `{cause, how, result}`, true or false, by the student
+- `prompt` (id of the exercise) · `ask` (the question as it was shown) · `said` true: said out loud · `test` true: from the delayed test · `draft` true: still typing, never show it as finished
 
 **proof**: one time the student showed something. Never changed later: the next time is a new record.
-- id by itself · `about` · `step`: `know`, `rebuild`, `explain` or `use` · `right` true or false · `reason` true, false, or left out when it was not asked · `hint` true or false · `case` (which new situation) · `mixup` (which one, if any)
+- id by itself · `about` · `step`: `know`, `rebuild`, `explain` or `use` · `right` true or false · `reason` true, false, or left out when it was not asked · `hint` true or false · `case` (which new situation) · `mixup` (which one, if any) · `mixups` (all of them, when there is more than one)
+- `missing` (explain: how many of the three points) · `words` (id of the explanation) · `paper` true · `data` (use: variables, graph and hypothesis right) · `test` true: from the delayed test
+- "use" only counts when `right` and `reason` are both true
 
 **review**: the next visit to an idea.
 - id `review.osmosis`, one for each idea · `about` · `due` "2027-03-08" · `wait` (days) · `step` (the step it asks for) · `last` (id of the newest proof)
-- Agent 1 reads `about`, `due` and `step` in `tasks()`.
+- `student/planner.js` reads `about`, `due` and `step` (`bigIdeas()`). Only `student/idea.js` writes it.
 
 ## Where they are saved
 Private: only the student gets them (step 0.1). Each name holds `{"v": 1, "list": [records]}`.

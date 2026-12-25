@@ -33,11 +33,10 @@ function pic(o, alt) {
   function arrow(x, d) { return '<path d="M' + (x - 24 * d) + ' 90h' + 34 * d + 'v-9l' + 16 * d + ' 14l' + -16 * d + ' 14v-9h' + -34 * d + 'z" fill="#1a5fb4" stroke="#fff" stroke-width="1.5"/>'; }
   var i = tag(o['in']), u = tag(o.out), a = '';
   if (o.arrow === 'in') a = arrow(92, 1) + arrow(228, -1); if (o.arrow === 'out') a = arrow(82, -1) + arrow(238, 1); if (o.arrow === 'both') a = arrow(92, 1) + arrow(238, 1);
-  return '<svg class="la-pic" viewBox="0 0 320 216" role="img" aria-label="' + esc(alt || 'A cell in a beaker. Inside: ' + i.join(', ') + '. Outside: ' + u.join(', ') + '.' + (o.arrow ? ' Water moves ' + (o.arrow === 'both' ? 'equally in and out' : o.arrow) + '.' : '')) + '">' +
+  return '<div class="la-fig"><svg class="la-pic" viewBox="0 0 320 170" role="img" aria-label="' + esc(alt || 'A cell in a beaker. Inside: ' + i.join(', ') + '. Outside: ' + u.join(', ') + '.' + (o.arrow ? ' Water moves ' + (o.arrow === 'both' ? 'equally in and out' : o.arrow) + '.' : '')) + '">' +
     '<rect x="4" y="4" width="312" height="162" rx="10" fill="' + (o.out == null ? '#fff' : '#d8ecfb') + '" stroke="#000" stroke-width="2"' + (o.out == null ? ' stroke-dasharray="6 5"' : '') + '/>' + dots(many(o.out), OUT) +
     '<ellipse cx="160" cy="88" rx="58" ry="52" fill="' + (o['in'] == null ? '#fff' : '#d8ecfb') + '" stroke="' + (o.ring ? '#014a27' : '#000') + '" stroke-width="' + (o.ring === 'wall' ? 9 : o.ring ? 5 : 1.5) + '" stroke-dasharray="' + (o.ring === 'wall' ? 'none' : o.ring ? '14 5' : '3 5') + '"/>' + dots(many(o['in']), IN) + a +
-    '<text x="160" y="95" text-anchor="middle">' + (i[1] ? 'inside' : '?') + '</text><text x="6" y="188">Inside: ' + (i[1] ? i[0] + ', ' + i[1] : '?') + '</text>' +
-    '<text x="6" y="210">Outside: ' + (u[1] ? u[0] + ', ' + u[1] : '?') + '</text></svg>';
+    '<text x="160" y="95" text-anchor="middle">' + (i[1] ? 'inside' : '?') + '</text></svg><p><b>Inside:</b> ' + (i[1] ? i[0] + ', ' + i[1] : '?') + '<br><b>Outside:</b> ' + (u[1] ? u[0] + ', ' + u[1] : '?') + '</p></div>';
 }
 
 // ---- the first screen of an idea ----
