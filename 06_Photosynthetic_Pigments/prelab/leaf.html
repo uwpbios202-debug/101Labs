@@ -16,10 +16,10 @@
 <main></main>
 <script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
 <script src="/101Labs/shared/lab/approved.js?v=10"></script>
-<script src="/101Labs/shared/lab/bench.js?v=19"></script>
+<script src="/101Labs/shared/lab/bench.js?v=20"></script>
 <script src="/101Labs/shared/lab/process.js?v=10"></script>
 <script src="../manual6.js?v=2"></script>
-<script src="../leafmap6.js?v=5"></script>
+<script src="../leafmap6.js?v=6"></script>
 <script>
 (function () {
 'use strict';
@@ -36,10 +36,7 @@ function leaf(co) {
   return { svg: h + '</svg>', alt: 'Photo of the leaf model, cut open from top to bottom.' + (co ? ' White dots move in through the pores and between the loose cells.' : ''), w: 643, max: 640, credit: co ? 'White dots = ' + CO2 + '. The air spaces are joined, also behind the cells.' : '' };
 }
 var MODEL = leaf(), GAS = leaf(1);
-// place on the photo in percent. This list goes from the top of the leaf to the bottom: its order IS the number of each structure, the same on every step
-var AT = { cuticle: ['cuticle layer', 85, 5.5], upper: ['upper epidermis', 68.5, 11], guard: ['guard cell', 30.5, 11], pore: ['stoma pore', 40.8, 17.5], palisade: ['palisade mesophyll', 89, 28], chloroplast: ['chloroplasts with chlorophyll', 65.8, 32], vein: ['vascular bundle (vein)', 20, 33.5], xylem: ['xylem cells', 7.5, 45], phloem: ['phloem cells', 8, 65], spongy: ['spongy mesophyll', 36, 66], air: ['air spaces', 71, 75], lower: ['lower epidermis', 36.7, 88] };
-// the bottom of the leaf has these three as well: the same structure, the same number
-var TWIN = { cuticle: [90, 97.5], guard: [60.2, 88.3], pore: [71.8, 97.5] };
+var AT = LeafMap.AT, TWIN = LeafMap.TWIN;   // the places and the numbers: leafmap6.js, the same on the In-Lab Leaf Model page
 var LAYERS = [['Top', ['cuticle', 'upper', 'guard', 'pore']], ['Middle', ['palisade', 'chloroplast', 'vein', 'xylem', 'phloem', 'spongy', 'air']], ['Bottom', ['cuticle', 'lower', 'guard', 'pore']]];
 // what a student may write for a name
 var WRITE = { cuticle: /cutic/, upper: /(upper|top).*epid|epid.*(upper|top)/, guard: /g[ua]+rd/, pore: /stom|pore/, palisade: /pal+[ia]s+[aei]d/, chloroplast: /chloro/, vein: /vein|vascular|bundle/, xylem: /x[yi]l/, phloem: /ph?lo/, spongy: /spong/, air: /air|space/, lower: /(lower|bottom).*epid|epid.*(lower|bottom)/ };
@@ -145,34 +142,8 @@ function study(stage, api, b) {
   if (!named(b)) marks = null; pq.__show = function (k, low) { show(rows().filter(function (x) { return x.getAttribute('data-k') === k && (!TWIN[k] || (x.getAttribute('data-part') === 'low') === low); })[0]); };
   setTimeout(function () { if (pq.isConnected) { mode(way); if (marks) paint(); } });   // after light() below has put the second numbers on the photo
 }
-// many choices (.all) go over the whole width. On a computer the choices, the buttons, Back and Next step stand under the leaf. On a phone they stay after the questions
-function under() {
-  var pq = document.querySelector('#stage .now > .pq'), left = pq && pq.firstElementChild, right = pq && pq.children[1], box = pq && pq.querySelector('.undr'), had = document.activeElement; if (!pq || !right || !left.querySelector('.lf')) return;
-  var side = getComputedStyle(pq).gridTemplateColumns.split(' ').length > 1, more = pq.querySelector('.more1'), acts = pq.querySelector('.acts');
-  if (!box) {
-    box = document.createElement('div'); var from = right.querySelector('.lbs'); box.className = 'undr' + (from ? ' all' : ''); var by = right.querySelector('.by'), l = [];
-    if (from) for (var e = from.nextElementSibling; e; e = e.nextElementSibling) l.push(e); else l = [acts, right.querySelector('.chk'), by];
-    l.forEach(function (x) { if (x) box.appendChild(x); });
-  }
-  var to = box.classList.contains('all') ? pq : side ? left : right; if (box.parentNode !== to) to.appendChild(box);
-  if (more) { if (side) acts.appendChild(more); else left.appendChild(more); }
-  if (had && had !== document.activeElement && box.contains(had)) had.focus({ preventScroll: true });
-}
-window.addEventListener('resize', under);
-// the picked structure is shown off. On the learning steps the camera flies to it; on a memory step the whole leaf stays in view
-var last = '';
-function light() {
-  document.querySelectorAll('#stage .pw').forEach(function (w) {
-    Object.keys(TWIN).forEach(function (k) {
-      var a = w.querySelector('.dot[data-left="' + k + '"], .dot[data-row="' + k + '"]'), t; if (!a || w.querySelector('.twin[data-of="' + k + '"]')) return;
-      t = a.cloneNode(true); t.classList.add('twin'); t.setAttribute('data-of', k); t.style.left = TWIN[k][0] + '%'; t.style.top = TWIN[k][1] + '%'; t.tabIndex = -1; t.setAttribute('aria-hidden', 'true'); if (a.hasAttribute('data-left')) t.onclick = function () { a.click(); }; a.after(t);
-    });
-    var svg = w.querySelector('.lf'), d = w.querySelector('.dot.on'), see = d && d.getAttribute('data-see'), k = d && (see || d.getAttribute('data-left')); if (!svg || d && d.hasAttribute('data-row')) return;
-    var now = __mastery.S().step + ':' + k, b = k && k.replace('2', ''); LeafMap.pick(svg, k ? [b] : [], { fly: !!see, calm: now === last, part: see && TWIN[b] ? b === k ? 'top' : 'low' : '' }); last = now;
-  });
-}
 var stage = document.getElementById('stage');   // not there when My Sheet reads this page
-if (stage) { stage.addEventListener('click', function (e) { if (e.target.closest('[data-see]')) last = ''; }, true);   // tap it again: see it again
+if (stage) {
   // naming: a number on the picture opens its row, and the row lights its structure
   function row(k) {
     var svg = stage.querySelector('.now .lf'), on = stage.querySelector('.dot.on[data-row]'); if (!svg || on && on.getAttribute('data-row') === k) return;
@@ -185,7 +156,7 @@ if (stage) { stage.addEventListener('click', function (e) { if (e.target.closest
   stage.addEventListener('focusin', function (e) {
     var m = /^[sf]_(.+)$/.exec(e.target.getAttribute('data-v') || ''); if (m && stage.querySelector('.dot[data-row]')) row(m[1]);
   });
-  new MutationObserver(function () { light(); under(); }).observe(stage, { childList: true }); light(); under(); }
+  LeafMap.watch(stage); }
 })();
 </script>
 <script src="/101Labs/shared/bios-nav.js"></script>
