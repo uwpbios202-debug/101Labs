@@ -14,15 +14,15 @@
 <script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
 <script src="/101Labs/shared/lab/approved.js?v=10"></script>
 <script src="/101Labs/01_Science_of_Biology/during_lab/sketch-pad.js?v=2"></script>
-<script src="/101Labs/shared/lab/bench.js?v=23"></script>
-<script src="../manual8.js?v=3"></script>
+<script src="/101Labs/shared/lab/bench.js?v=24"></script>
+<script src="../manual8.js?v=4"></script>
 <script>
 (function () {
 'use strict';
 var quote = Mastery.quote, M = M8, C12 = 'Campbell 12th ed., Ch. 12';
 function card(t, qs) { return '<section class="card"><h2>' + t + '</h2>' + qs.map(quote).join('') + '</section>'; }
-var F = D8.field('fish', ['anaphase', 'interphase', 'prophase', 'interphase', 'telophase', 'metaphase'], 3), CH = 'replicated chromosomes (consisting of 2 sister chromatids)';
-function find(id, stage, name, hint) { return { id: id, type: 'spot', lead: 'Practice: find ' + name, q: 'Tap a cell in ' + name + '.', pic: { svg: F.svg, alt: 'Six whitefish cells in different stages', credit: 'Drawing', max: 460 }, spots: F.spots, a: F.spots.filter(function (s) { return s.stage === stage; }).map(function (s) { return s.id; }), hints: [hint], draft: true, src: C12 }; }
+var F = D8.field('fish'), CH = 'replicated chromosomes (consisting of 2 sister chromatids)';
+function find(id, stage, name, hint) { return { id: id, type: 'spot', lead: 'Practice: find ' + name, q: 'Tap a cell in ' + name + '.', pic: F.pic, grid: [2, 3], spots: F.spots, a: F.spots.filter(function (s) { return s.stage === stage; }).map(function (s) { return s.id; }), hints: [hint], draft: true, src: C12 }; }
 LabBench.init({ lab: 8, key: 'lab8.whitefish.v1', next: 'ascaris.html', title: 'Whitefish', pages: '8-6',
  where: 'The same process in an animal. Watch how the cell divides at the end.',
  todo: { do: ['Find a cluster of dividing cells at 4X.', 'Find each stage at 10X, then 40X.', 'Make five sketches with labels.', 'Get your instructor’s initials.'], bring: 'a slide of whitefish (<i>Coregonus</i>) embryo, a microscope', go: 'the side counter, for the tray of whitefish slides' },
@@ -33,7 +33,7 @@ LabBench.init({ lab: 8, key: 'lab8.whitefish.v1', next: 'ascaris.html', title: '
   { id: 'o1', type: 'pick', lead: 'Purple spheres', q: 'You see purple spheres over and among the cells. What are they?', opts: ['stained oil: stored food for the embryo', 'nuclei', 'centrioles'], a: 0, quote: M.oil, hint: 'A nucleus is inside a cell. These are also between the cells.' },
   find('f1', 'metaphase', 'metaphase', 'One dark line in the middle.'),
   find('f2', 'anaphase', 'anaphase', 'Two dark lines that move apart.'),
-  find('f3', 'telophase', 'telophase', 'The cell is pinched in the middle.')] },
+  find('f3', 'telophase', 'telophase', 'Two dark lines, far apart. The cell starts to pinch in the middle.')] },
  { name: 'Focus: 4X, 10X, 40X', side: card('On this slide', [M.wmany, M.wcent]), doneMsg: 'You are at 40X in a cluster of cells.', seq: [
   { id: 'a1', type: 'act', lead: 'Click in 4X, then put the slide on', quotes: [M.wtray, M.four] },
   { id: 'a2', type: 'act', lead: 'Find the clusters at 4X', quotes: [M.w4], btn: 'I see clusters' },
@@ -44,7 +44,7 @@ LabBench.init({ lab: 8, key: 'lab8.whitefish.v1', next: 'ascaris.html', title: '
   right: { interphase: ['uncondensed chromatin', 'nuclear membrane', 'plasma membrane'], prophase: [CH, 'plasma membrane'], metaphase: [CH, 'metaphase plate', 'plasma membrane'], anaphase: ['single chromosomes', 'plasma membrane'], telophase: ['cleavage furrow', 'plasma membrane', 'nuclear membrane'] },
   maybe: { prophase: ['nuclear membrane'], anaphase: ['cleavage furrow'], telophase: ['uncondensed chromatin', 'single chromosomes'] },
   hint: { interphase: 'Is the DNA loose or coiled up?', prophase: 'Each chromosome still has its sister.', metaphase: 'One label is not a structure. It is a plane.', anaphase: 'What is a separated sister called?', telophase: 'An animal cell is pinched in two. What is the groove called?' },
-  look: { interphase: '<p>One round nucleus with loose chromatin.</p>', prophase: '<p>Short, dark chromosomes, not in a line.</p>', metaphase: '<p>One line in the middle. You can often see the spindle on both sides.</p>', anaphase: '<p>Two groups, on the way to the poles.</p>', telophase: '<p>The cleavage furrow pinches the cell in two.</p>' } }),
+  look: { interphase: '<p>One round nucleus with loose chromatin.</p>', prophase: '<p>Short, dark chromosomes, not in a line.</p>', metaphase: '<p>One line in the middle. You can often see the spindle on both sides.</p>', anaphase: '<p>Two groups, on the way to the poles.</p>', telophase: '<p>The two groups are far apart. In this photo the cleavage furrow has just started: look at the edges of the cell, halfway between the groups.</p>' } }),
  [{ name: 'Compare and initials', side: card('Before you put the slide away', [M.winit]), doneMsg: 'The whitefish is done. Next: a worm with visible centrioles.', seq: [
   { id: 'c1', type: 'cmp', of: 'g1', lead: 'Look back at your guess', about: 'Cytokinesis in an animal cell' },
   { id: 'q1', type: 'ask', lead: 'Plant or animal?', html: D8.side([D8.show(D8.fig('cell_plate', '12.10', 'Cell A under an electron microscope: a line forms between two nuclei', 320), 'A'), D8.show(D8.fig('cleavage_furrow', '12.10', 'Cell B under an electron microscope: a deep groove across a round cell', 250), 'B')]), q: 'Which picture shows an animal cell?', opts: ['B, with a cleavage furrow', 'A, with a cell plate'], a: 0, x: 'Animal cells are pinched in two by a cleavage furrow. Plant cells build a cell plate.', hints: ['A cell with a stiff wall cannot be pinched.'], draft: true, src: C12 },

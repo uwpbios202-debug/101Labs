@@ -654,7 +654,8 @@ function after(s, api) {
   // spot
   function spot(id) { if (it.a === undefined) { if (!id) return; S.v[it.id] = id; finish(it.id); return; } var ok = [].concat(it.a).indexOf(id) > -1; if (ok) S.v[it.id] = id; tried(it, ok); A.save(); redraw(); }
   on('[data-spot]', function (b) { spot(b.getAttribute('data-spot')); });
-  if (it.type === 'spot' && !stage.querySelector('.dot.ok')) { var pw = stage.querySelector('.tapme .pw'); if (pw) pw.addEventListener('click', function (e) { if (!e.target.closest('.dot')) spot(''); }); }
+  if (it.type === 'spot' && !stage.querySelector('.dot.ok')) { var pw = stage.querySelector('.tapme .pw'); if (pw) pw.addEventListener('click', function (e) { if (e.target.closest('.dot')) return; if (!it.grid) { spot(''); return; }   // grid: [columns, rows], one photo per place: a tap anywhere on a photo picks it
+    var r = pw.getBoundingClientRect(), g = it.grid, s = it.spots[Math.min(g[1] - 1, Math.floor((e.clientY - r.top) / r.height * g[1])) * g[0] + Math.min(g[0] - 1, Math.floor((e.clientX - r.left) / r.width * g[0]))]; if (s) spot(s.id); }); }
   // explore
   on('[data-see]', function (b) { var id = b.getAttribute('data-see'), p = it.spots.filter(function (x) { return x.id === id; })[0]; opened[it.id] = id; if (!p.ask) seen(it, id); redraw(); });
   on('[data-sq]', function (b) {

@@ -17,13 +17,13 @@
 <script src="/101Labs/shared/lab/bench.js?v=23"></script>
 <script src="/101Labs/shared/lab/beads.js?v=10"></script>
 <script src="/101Labs/shared/lab/process.js?v=10"></script>
-<script src="../manual9.js?v=4"></script>
+<script src="../manual9.js?v=5"></script>
 <script>
 (function () {
 'use strict';
-var M = M9, C13 = 'Campbell 12th ed., Ch. 13, pp. 260-262', C15 = 'Campbell 12th ed., Ch. 15, p. 307, Figure 15.13', P = { svg: D9.cycle(), alt: 'Meiosis in eight pictures, two rows, read left to right', credit: 'Drawing' };
+var M = M9, C13 = 'Campbell 12th ed., Ch. 13, pp. 260-262', C15 = 'Campbell 12th ed., Ch. 15, p. 307, Figure 15.13', P = D9.stops;
 function st(i, o) { var p = D9.at(i); o.x = p.x; o.y = p.y; o.draft = true; o.src = C13; return o; }
-function bad(stage, o) { o.pic = { svg: LabBeads.picture(stage, { model: 'meiosis', error: 'I' }), alt: 'The bead cell at this stop, with one pair that failed to separate', credit: 'Drawing', max: 420 }; o.draft = true; o.src = C15; return o; }
+function bad(stage, o) { o.pic = D9.pic(stage, 'The cell at this stop'); o.draft = true; o.src = C15; return o; }
 LabProcess.journeys({ lab: 9, key: 'lab9.journeys.v1', title: 'Journeys', pages: '9-3 to 9-11', next: '../during_lab/hydra.html',
  look: { label: 'At which stop do the healthy pair and the failing pair part ways?', ph: 'At…' },
  journeys: [
@@ -41,9 +41,9 @@ LabProcess.journeys({ lab: 9, key: 'lab9.journeys.v1', title: 'Journeys', pages:
   st(7, { id: 'gam', name: 'In a gamete', where: 'in one of the four cells', what: 'I travel with genes that I never met before.', become: 'part of a new combination', why: 'This is one reason why brothers and sisters differ.', quote: M.unique })] },
  { id: 'nd', name: 'A pair that fails to separate', start: 'We are a homologous pair too, but today something goes wrong.', stops: [
   bad('metaphase1', { id: 'ok', name: 'All looks well', where: 'at the metaphase plate of meiosis I', what: 'We line up as a pair.', become: 'still a pair', why: 'So far there is no error.', quote: M.n1, next: { q: 'What goes wrong in anaphase I?', opts: ['We both go to the same pole', 'We both dissolve', 'We are copied again'], a: 0, hint: 'Disjunction means coming apart.' } }),
-  bad('anaphase1', { id: 'fail', name: 'Both to the same side', where: 'at one pole', what: 'We do not separate.', become: 'two chromosomes at one pole, none at the other', why: 'The spindle did not pull us apart.', quote: M.nondis, cross: { journey: 'pair', stop: 'part', say: 'Here a healthy pair separates.' }, next: { q: 'What do the two cells have after telophase I?', opts: ['one has both of us, the other has none', 'each has one of us', 'both have two'], a: 0, hint: 'We went together.' } }),
-  bad('telophase1', { id: 'uneven', name: 'Two uneven cells', where: 'both of us in one cell', what: 'Meiosis II goes on as usual.', become: 'our sisters will separate', why: 'Meiosis II cannot repair it.', next: { q: 'How many of the four gametes will be normal?', opts: ['none', 'two', 'four'], a: 0, hint: 'Both cells are already wrong.' } }),
-  bad('telophase2', { id: 'gametes', name: 'Four wrong gametes', where: 'in the gametes', what: 'Two gametes get one chromosome too many. Two get one too few.', become: 'n+1, n+1, n−1, n−1', why: 'Both sisters of both chromosomes were in one cell.', quote: M.some })] }
+  bad('fail', { id: 'fail', name: 'Both to the same side', where: 'at one pole', what: 'We do not separate.', become: 'two chromosomes at one pole, none at the other', why: 'The spindle did not pull us apart.', quote: M.nondis, cross: { journey: 'pair', stop: 'part', say: 'Here a healthy pair separates.' }, next: { q: 'What do the two cells have after telophase I?', opts: ['one has both of us, the other has none', 'each has one of us', 'both have two'], a: 0, hint: 'We went together.' } }),
+  bad('uneven', { id: 'uneven', name: 'Two uneven cells', where: 'both of us in one cell', what: 'Meiosis II goes on as usual.', become: 'our sisters will separate', why: 'Meiosis II cannot repair it.', next: { q: 'How many of the four gametes will be normal?', opts: ['none', 'two', 'four'], a: 0, hint: 'Both cells are already wrong.' } }),
+  bad('gametes', { id: 'gametes', name: 'Four wrong gametes', where: 'in the gametes', what: 'Two gametes get one chromosome too many. Two get one too few.', become: 'n+1, n+1, n−1, n−1', why: 'Both sisters of both chromosomes were in one cell.', quote: M.some })] }
  ] });
 })();
 </script>

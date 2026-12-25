@@ -137,21 +137,18 @@ window.M9 = {
  replicated: Q('a replicated chromosome consists of two identical sister chromatids', '8-3'),
  somatic: Q('Somatic cells are capable of mitosis but not meiosis.', '8-10')
 };
-/* ---- Drawings: D9. Stand-ins until we have photos of our own slides. The small helpers are the same as in manual8.js. ---- */
-var INK = '#3a1a5e', SP = '#8a6a1c', P = '#7a3fa0', M = '#1d7a80', YEL = '#ffd21f', BLU = '#2f6fe0';
-function rnd(seed) { var s = seed; return function () { s = (Math.imul(s, 1103515245) + 12345) >>> 0; return (s >>> 8) % 10000 / 10000; }; }
-function f(n) { return Math.round(n * 10) / 10; }
-function line(x1, y1, x2, y2, c, w, more) { return '<line x1="' + f(x1) + '" y1="' + f(y1) + '" x2="' + f(x2) + '" y2="' + f(y2) + '" stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="round"' + (more || '') + '/>'; }
-function path(d, c, w, more) { return '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round"' + (more || '') + '/>'; }
-function threads(cx, cy, r, n, seed, c, w) {
-  var R = rnd(seed), h = '', i, k, a, d, p; function pt() { a = R() * 6.283; d = Math.sqrt(R()) * (r - 6); return f(cx + Math.cos(a) * d) + ' ' + f(cy + Math.sin(a) * d); }
-  for (i = 0; i < n; i++) { p = 'M' + pt(); for (k = 0; k < 2; k++) p += ' Q' + pt() + ' ' + pt(); h += path(p, c, w); } return h;
-}
-function spindle(cx, py, qy, spread, n, c) { var h = '', i, x; for (i = 0; i < n; i++) { x = cx + (i / (n - 1) * 2 - 1) * spread; h += path('M' + cx + ' ' + py + ' Q' + f(x) + ' ' + f(py + (qy - py) * .2) + ' ' + f(x) + ' ' + f((py + qy) / 2) + ' Q' + f(x) + ' ' + f(qy - (qy - py) * .2) + ' ' + cx + ' ' + qy, c, 1.1, ' opacity=".85"'); } return h; }
-// a centrosome: a pair of centrioles with short microtubules around it
-function svg(inner, w, h, title) { return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + (w || 240) + ' ' + (h || 200) + '" role="img" aria-label="' + (title || 'Drawing of a cell') + '" font-family="Open Sans, Segoe UI, sans-serif">' + inner + '</svg>'; }
-function put(inner, x, y, k) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + (k || 1) + ')">' + inner + '</g>'; }
-// the whole cell cycle, read left to right, two rows/* Tap every label that belongs. right = must be tapped, maybe = either way is fine. Used as a 'model' item. */
+/* ---- Pictures: textbook figures (Campbell) and photos of real slides. Nothing is drawn by us (Stephen, 12/25/2026). ---- */
+// the eight stops of meiosis in one picture; numbers 6 to 8 stand between the two cells
+var AT = [[8, 6], [21, 4], [42, 9], [62, 3], [85, 2], [36.5, 62], [62, 62], [88, 63]];
+function at(i) { return { x: AT[i][0], y: AT[i][1] }; }
+var STOPS = { src: '../images/meiosis_stops.jpg', w: 1402, h: 1190, alt: 'Meiosis from one cell to four. Top row: interphase and meiosis I. Below: meiosis II in both cells', credit: 'Campbell Biology, Figures 13.10 and 13.8. Blue: from the father. Red: from the mother' };
+// one picture of a stage or a slide: [file, w, h, credit, max]
+var B13 = 'Campbell Biology, Figure 13.', PICS = {
+  metaphase: ['cell_mitosis_meta', 538, 538, B13 + '10', 280], anaphase: ['cell_mitosis_ana', 455, 490, 'Campbell Biology, Figure 12.7', 280], metaphase1: ['cell_meta1', 320, 320, B13 + '8', 280], anaphase1: ['cell_ana1', 335, 365, B13 + '8', 280], metaphase2: ['cell_meta2', 290, 795, B13 + '8', 170], prophase1: ['cell_pro1', 488, 488, B13 + '8', 300],
+  fail: ['nondis_fail', 484, 484, 'Campbell Biology, Figure 15.13', 300], uneven: ['nondis_uneven', 752, 352, 'Campbell Biology, Figure 15.13', 420], gametes: ['nondis_gametes', 824, 216, 'Campbell Biology, Figure 15.13', 460],
+  testis10: ['testis_photo', 1157, 868, 'Photo of a testis slide', 480], anther4: ['anther_photo', 1139, 854, 'Photo of an anther slide', 460], anther10: ['anther_compartment', 670, 620, 'Photo of an anther slide', 340] };
+function pic(name, alt, max) { var p = PICS[name]; return { src: '../images/' + p[0] + '.jpg', w: p[1], h: p[2], alt: alt, credit: p[3], max: max || p[4] }; }
+/* Tap every label that belongs. right = must be tapped, maybe = either way is fine. Used as a 'model' item. */
 function choose(labels, right, maybe) {
   return function (box, saved, b) {
     var on = saved && Array.isArray(saved.on) ? saved.on.slice() : [];
@@ -177,68 +174,9 @@ function show(p, cap) { return '<figure style="margin:6px 0;max-width:' + (p.max
 var SIZE = { assort: [900, 526], crossing: [543, 800], cycle_animal: [753, 760], cycle_animal_labeled: [753, 760], cycle_plant: [748, 820], cycle_plant_labeled: [748, 820], flower: [700, 578], flower_labeled: [700, 578], hydra: [395, 640], karyotype21: [676, 700], meiosis1: [1000, 361], meiosis2: [1000, 593], nondis1_labeled: [370, 560], nondis2_labeled: [376, 560], synapsis: [640, 239], tubule_wall: [320, 500], versus: [900, 481] };
 function fig(file, no, alt, max) { var z = SIZE[file] || []; return { w: z[0], h: z[1], src: '../images/' + file + '.jpg', alt: alt, credit: 'Campbell Biology, Figure ' + no, max: max || 300 }; }
 function side(list) { return '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end">' + list.join('') + '</div>'; }
-
-// one lying chromatid, L long; swap = its right tip came from the homolog
-function bar(x, y, L, c, swap, dot) { var h = line(x - L / 2, y, x + L / 2, y, c, 7); if (swap) h += line(x + L * .22, y, x + L / 2, y, swap, 7); return h + (dot === null ? '' : '<circle cx="' + f(x) + '" cy="' + f(y) + '" r="5" fill="' + (dot || YEL) + '" stroke="#000" stroke-width="1"/>'); }
-// a replicated chromosome; swap marks one chromatid only (up = the upper one)
-function dup(x, y, L, c, o) { o = o || {}; return bar(x, y - 4.5, L, c, o.swap && o.up ? o.swap : '', null) + bar(x, y + 4.5, L, c, o.swap && !o.up ? o.swap : '', null) + '<ellipse cx="' + f(x) + '" cy="' + f(y) + '" rx="5" ry="8" fill="' + (c === P ? YEL : BLU) + '" stroke="#000" stroke-width="1"/>'; }
-function one(x, y, L, c, swap) { return bar(x, y, L, c, swap, c === P ? YEL : BLU); }
-function ring(cx, cy, rx, ry) { return '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="' + ry + '" fill="#fff3dc" stroke="#9a6a1f" stroke-width="3"/>'; }
-function poles(cx, a, b, s) { return spindle(cx, a, b, s, 5, SP) + [a, b].map(function (y) { return '<circle cx="' + cx + '" cy="' + y + '" r="5" fill="#e08a3c" stroke="#000"/>'; }).join(''); }
-// one cell with 2n = 4 on its way through meiosis. Purple with a yellow centromere = from the father, green with a blue one = from the mother
-function cell(st) {
-  var A = 78, B = 46, h = '';
-  if (st === 'inter') return ring(120, 100, 100, 88) + '<ellipse cx="120" cy="100" rx="76" ry="62" fill="#efe6fb" stroke="' + INK + '" stroke-width="2.5"/>' + dup(118, 64, A, P) + dup(122, 137, A, M) + dup(158, 100, B, P) + dup(78, 100, B, M);
-  if (st === 'pro1') return ring(120, 100, 100, 88) + '<ellipse cx="120" cy="100" rx="80" ry="68" fill="none" stroke="' + INK + '" stroke-width="2" stroke-dasharray="7 9"/>' + dup(110, 72, A, P, { swap: M }) + dup(110, 91, A, M, { swap: P, up: true }) + dup(135, 122, B, M) + dup(135, 141, B, P);
-  if (st === 'meta1') return ring(120, 100, 100, 88) + poles(120, 20, 180, 66) + dup(82, 90.5, A, P, { swap: M }) + dup(82, 109.5, A, M, { swap: P, up: true }) + dup(166, 90.5, B, M) + dup(166, 109.5, B, P);
-  if (st === 'ana1') return ring(120, 100, 100, 88) + poles(120, 20, 180, 66) + dup(88, 56, A, P, { swap: M }) + dup(160, 56, B, M) + dup(88, 144, A, M, { swap: P, up: true }) + dup(160, 144, B, P);
-  if (st === 'telo1') return ring(120, 53, 84, 45) + ring(120, 147, 84, 45) + dup(92, 53, A, P, { swap: M }) + dup(164, 53, B, M) + dup(92, 147, A, M, { swap: P, up: true }) + dup(164, 147, B, P);
-  function two(fn) { return fn(54, P, M, M) + fn(164, M, P, P); }
-  if (st === 'meta2') return two(function (x, c, sw, sh) { return ring(x, 100, 52, 80) + poles(x, 28, 172, 32) + dup(x - 16, 100, 46, c, { swap: sw, up: c === M }) + dup(x + 28, 100, 28, sh); });
-  if (st === 'ana2') return two(function (x, c, sw, sh) { var u = c === M ? [sw, ''] : ['', sw]; return ring(x, 100, 52, 80) + poles(x, 28, 172, 32) + one(x - 16, 62, 46, c, u[0]) + one(x + 28, 62, 28, sh) + one(x - 16, 138, 46, c, u[1]) + one(x + 28, 138, 28, sh); });
-  return two(function (x, c, sw, sh) { var u = c === M ? [sw, ''] : ['', sw]; return ring(x, 52, 51, 42) + ring(x, 148, 51, 42) + one(x - 16, 52, 46, c, u[0]) + one(x + 28, 52, 28, sh) + one(x - 16, 148, 46, c, u[1]) + one(x + 28, 148, 28, sh); });
-}
-// the whole process: 8 pictures in 2 rows of 4, read left to right
-var ROW = ['inter', 'pro1', 'meta1', 'ana1', 'telo1', 'meta2', 'ana2', 'four'];
-// above each cell there is room for its number, so that it never covers the cell
-var TOP = 84;
-function cycle() {
-  var h = '', i; for (i = 0; i < 8; i++) h += put(cell(ROW[i]), (i % 4) * 250, i < 4 ? TOP : 2 * TOP + 200);
-  for (i = 0; i < 8; i++) if (i % 4 < 3) { var x = (i % 4) * 250 + 226, y = (i < 4 ? TOP : 2 * TOP + 200) + 100; h += line(x, y, x + 24, y, '#000', 3) + path('M' + (x + 17) + ' ' + (y - 7) + ' L' + (x + 25) + ' ' + y + ' L' + (x + 17) + ' ' + (y + 7), '#000', 3); }
-  return svg(h, 990, 2 * TOP + 400, 'One cell becomes four cells in eight pictures, two rows, read left to right');
-}
-function at(i) { return { x: Math.round(((i % 4) * 250 + 120) / 9.9), y: Math.round(((i < 4 ? 0 : TOP + 200) + 42) / (2 * TOP + 400) * 1000) / 10 }; }
-function spermcell(x, y, a, k) { return '<g transform="translate(' + f(x) + ' ' + f(y) + ') rotate(' + f(a) + ') scale(' + (k || 1) + ')">' + path('M3 0 Q12 -5 20 0 T36 0', '#6d4a8f', 1.3) + '<ellipse rx="4" ry="2.4" fill="' + INK + '"/></g>'; }
-function field(inner, w) { return svg('<defs><clipPath id="fv"><circle cx="150" cy="150" r="145"/></clipPath></defs><g clip-path="url(#fv)"><rect width="300" height="300" fill="#fdf3f7"/>' + inner + '</g><circle cx="150" cy="150" r="146" fill="none" stroke="#000" stroke-width="4"/>', 300, 300, w); }
-function leydig(x, y, k, seed) { var R = rnd(seed), h = '', i; for (i = 0; i < 6; i++) { var a = i * 1.05, r = (i ? 11 : 0) * k; h += '<circle cx="' + f(x + Math.cos(a) * r) + '" cy="' + f(y + Math.sin(a) * r) + '" r="' + f(6.5 * k) + '" fill="#f3a8a0" stroke="#a5463c" stroke-width="1"/><circle cx="' + f(x + Math.cos(a) * r + R() * 2) + '" cy="' + f(y + Math.sin(a) * r) + '" r="' + f(2.6 * k) + '" fill="' + INK + '"/>'; } return h; }
-function tubule(cx, cy, r, seed) {
-  var R = rnd(seed), h = '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + r + '" ry="' + f(r * .92) + '" fill="#ecd3ea" stroke="#8e4b86" stroke-width="2.5"/><circle cx="' + cx + '" cy="' + cy + '" r="' + f(r * .36) + '" fill="#fffafc"/>', k, i, n, a;
-  [[.88, 3], [.72, 3], [.57, 2.4], [.45, 1.8]].forEach(function (q) { n = Math.floor(6.28 * r * q[0] / (q[1] * 3)); for (i = 0; i < n; i++) { a = i / n * 6.283 + R() * .1; h += '<circle cx="' + f(cx + Math.cos(a) * r * q[0]) + '" cy="' + f(cy + Math.sin(a) * r * q[0] * .92) + '" r="' + q[1] + '" fill="' + INK + '" opacity=".85"/>'; } });
-  for (i = 0; i < 12; i++) { a = i / 12 * 6.283; h += path('M' + f(cx + Math.cos(a) * r * .38) + ' ' + f(cy + Math.sin(a) * r * .36) + ' Q' + f(cx + Math.cos(a + .4) * r * .22) + ' ' + f(cy + Math.sin(a + .4) * r * .2) + ' ' + f(cx + Math.cos(a + .2) * r * .08) + ' ' + f(cy + Math.sin(a + .2) * r * .08), '#6d4a8f', 1.1); }
-  return h;
-}
-function testis10() { return field(tubule(88, 92, 62, 3) + tubule(222, 84, 58, 5) + tubule(150, 214, 64, 7) + tubule(20, 214, 50, 9) + tubule(284, 210, 52, 11) + leydig(154, 125, 1, 2) + leydig(82, 176, .9, 4) + leydig(218, 160, .9, 6), 'Testis at 10X'); }
-function testis40() {
-  var cx = 150, cy = 330, h = '<circle cx="150" cy="330" r="250" fill="#ecd3ea" stroke="#8e4b86" stroke-width="5"/><circle cx="150" cy="330" r="112" fill="#fffafc"/>', R = rnd(21), i, a;
-  function rowOf(r, s, step, fill, look) { for (a = 3.5; a < 5.95; a += step) { var x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r; h += '<circle cx="' + f(x) + '" cy="' + f(y) + '" r="' + s + '" fill="' + fill + '" stroke="#8e4b86"/>' + (look ? threads(x, y, s * .8, 5, Math.round(a * 100), INK, 1.8) : '<circle cx="' + f(x) + '" cy="' + f(y) + '" r="' + f(s * .55) + '" fill="' + INK + '"/>'); } }
-  rowOf(232, 12, .115, '#f7e6f5'); rowOf(200, 16, .17, '#f7e6f5', true); rowOf(168, 12, .155, '#fbf0fa'); rowOf(143, 8, .125, '#fbf0fa');
-  for (i = 0; i < 15; i++) { a = 3.65 + i * .15; h += spermcell(cx + Math.cos(a) * (118 - R() * 8), cy + Math.sin(a) * (118 - R() * 8), a * 57.3 + 180, 1.15); }
-  return field(h + leydig(30, 82, 2, 3) + leydig(262, 74, 2, 8), 'The wall of one tubule at 40X');
-}
-// anther, cross section: four compartments
-var LOBE = [[92, 96], [208, 96], [92, 204], [208, 204]];
-function pros(x, y, r, seed, big) { return '<circle cx="' + f(x) + '" cy="' + f(y) + '" r="' + r + '" fill="#fbeeda" stroke="#a2602a" stroke-width="' + (big ? 2.5 : 1) + '"/>' + (big ? threads(x, y, r * .72, 7, seed, INK, 3.4) : '<circle cx="' + f(x) + '" cy="' + f(y) + '" r="' + f(r * .55) + '" fill="' + INK + '"/>'); }
-function pack(cx, cy, r, s, seed) { var R = rnd(seed), h = '', y, x, o = 0; for (y = -r; y <= r; y += s * 1.9) { o = o ? 0 : s * 1.08; for (x = -r + o; x <= r; x += s * 2.16) if (x * x + y * y < (r - s) * (r - s)) h += pros(cx + x + R() * 2, cy + y + R() * 2, s, Math.round(seed + x * 7 + y * 13 + 900), s > 16); } return h; }
-function anther4() {
-  var h = '<rect x="118" y="70" width="64" height="160" rx="26" fill="#d9e8b8" stroke="#5b7a2a" stroke-width="2"/>'; LOBE.forEach(function (p, i) { h += '<ellipse cx="' + p[0] + '" cy="' + p[1] + '" rx="54" ry="50" fill="#c9dd9e" stroke="#5b7a2a" stroke-width="3"/><ellipse cx="' + p[0] + '" cy="' + p[1] + '" rx="42" ry="38" fill="#fffaf0" stroke="#a2602a" stroke-width="1.5"/>' + pack(p[0], p[1], 40, 5, i + 3); });
-  return field(h + '<circle cx="150" cy="150" r="13" fill="#e8c27a" stroke="#5b7a2a" stroke-width="2"/>', 'One anther, cross section, at 4X');
-}
-function anther10() { return field('<ellipse cx="150" cy="150" rx="140" ry="132" fill="#c9dd9e" stroke="#5b7a2a" stroke-width="4"/><ellipse cx="150" cy="150" rx="126" ry="118" fill="none" stroke="#5b7a2a" stroke-width="2" stroke-dasharray="14 4"/><ellipse cx="150" cy="150" rx="112" ry="104" fill="#fffaf0" stroke="#a2602a" stroke-width="3"/>' + pack(150, 150, 106, 11, 5), 'One compartment at 10X'); }
-function anther40() { return field('<rect width="300" height="300" fill="#fffaf0"/>' + [[92, 88], [196, 74], [60, 186], [156, 170], [248, 164], [114, 262], [214, 254]].map(function (p, i) { return pros(p[0], p[1], 46, 31 + i * 17, true); }).join(''), 'Cells in prophase I at 40X'); }
-function pic(name, alt, max) { return { svg: { testis10: testis10, testis40: testis40, anther4: anther4, anther10: anther10, anther40: anther40, cycle: cycle }[name](), alt: alt, credit: 'Drawing', max: max || 420 }; }
 // several quotes of one manual page as one checklist in one box, with one source line
 function quoteList(qs) { return '<div class="quote"><ul style="margin:0;padding-left:22px">' + qs.map(function (q) { return '<li>“' + q.t.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '”</li>'; }).join('') + '</ul><small>Lab manual p. ' + qs[0].p + '</small></div>'; }
 // Mastery.quote shows tags as letters; the genus name in a quote stays italic
 if (window.Mastery && Mastery.quote) { var plainQuote = Mastery.quote; Mastery.quote = function (m) { return plainQuote(m).replace(/&lt;(\/?i)&gt;/g, '<$1>'); }; }
-window.D9 = { quoteList: quoteList, cell: function (st, max) { return { svg: svg(cell(st), 240, 200, 'A cell in meiosis'), alt: 'A cell in meiosis', credit: 'Drawing', max: max || 280 }; }, cycle: cycle, at: at, pic: pic, fig: fig, side: side, show: show, choose: choose, tapper: tapper };
+window.D9 = { quoteList: quoteList, at: at, stops: STOPS, pic: pic, fig: fig, side: side, show: show, choose: choose, tapper: tapper };
 })();

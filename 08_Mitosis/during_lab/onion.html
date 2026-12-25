@@ -14,15 +14,15 @@
 <script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
 <script src="/101Labs/shared/lab/approved.js?v=10"></script>
 <script src="/101Labs/01_Science_of_Biology/during_lab/sketch-pad.js?v=2"></script>
-<script src="/101Labs/shared/lab/bench.js?v=23"></script>
-<script src="../manual8.js?v=3"></script>
+<script src="/101Labs/shared/lab/bench.js?v=24"></script>
+<script src="../manual8.js?v=4"></script>
 <script>
 (function () {
 'use strict';
 var quote = Mastery.quote, M = M8, C12 = 'Campbell 12th ed., Ch. 12';
 function card(t, qs) { return '<section class="card"><h2>' + t + '</h2>' + qs.map(quote).join('') + '</section>'; }
-var F = D8.field('plant', ['interphase', 'metaphase', 'interphase', 'prophase', 'interphase', 'anaphase', 'interphase', 'telophase', 'interphase'], 3);
-function find(id, stage, name, hint) { return { id: id, type: 'spot', lead: 'Practice: find ' + name, q: 'Tap a cell in ' + name + '.', pic: { svg: F.svg, alt: 'Nine onion cells in different stages', credit: 'Drawing', max: 420 }, spots: F.spots, a: F.spots.filter(function (s) { return s.stage === stage; }).map(function (s) { return s.id; }), hints: [hint], draft: true, src: C12 }; }
+var F = D8.field('plant');
+function find(id, stage, name, hint) { return { id: id, type: 'spot', lead: 'Practice: find ' + name, q: 'Tap a cell in ' + name + '.', pic: F.pic, grid: [2, 3], spots: F.spots, a: F.spots.filter(function (s) { return s.stage === stage; }).map(function (s) { return s.id; }), hints: [hint], draft: true, src: C12 }; }
 var CH = 'replicated chromosomes (consisting of 2 sister chromatids)';
 LabBench.init({ lab: 8, key: 'lab8.onion.v1', next: 'whitefish.html', title: 'Onion Root Tip', pages: '8-4, 8-5',
  where: 'Real cells, stopped at every stop of the process: a plant.',
@@ -31,7 +31,7 @@ LabBench.init({ lab: 8, key: 'lab8.onion.v1', next: 'whitefish.html', title: 'On
  steps: [
  { name: 'Know what to look for', side: card('The root tip', [M.cap, M.capjob, M.zone]), doneMsg: 'You know what each stage looks like. Now find it on a real slide.', seq: [
   { id: 'g1', type: 'ask', why: false, lead: 'Guess first', q: 'Which stage will you see most often on the slide?', opts: ['interphase', 'prophase', 'metaphase', 'anaphase', 'telophase'] },
-  { id: 'z1', type: 'spot', lead: 'Where are the dividing cells?', q: 'Tap the zone of cell division.', pic: { svg: D8.root(), alt: 'A root tip at 4X, cut lengthwise. The rounded end is at the bottom.', credit: 'Drawing', max: 340 }, spots: [{ id: 'up', name: 'long cells, far from the tip', x: 50, y: 24, r: 12 }, { id: 'zone', name: 'small cells just behind the cap', x: 50, y: 64, r: 12 }, { id: 'cap', name: 'root cap', x: 50, y: 88, r: 8 }], a: 'zone', hints: [M.zone], x: 'Just behind the root cap. The cells are small, with dense cytoplasm.' },
+  { id: 'z1', type: 'spot', lead: 'Where are the dividing cells?', q: 'Tap the zone of cell division.', pic: D8.fig('root_tip', '35.13', 'A root tip, cut lengthwise. The tip is at the bottom.', 260), spots: [{ id: 'up', name: 'long cells, far from the tip', x: 45.6, y: 14, r: 12 }, { id: 'zone', name: 'small cells just behind the cap', x: 45.6, y: 74, r: 12 }, { id: 'cap', name: 'root cap', x: 45.6, y: 90, r: 8 }], a: 'zone', hints: [M.zone], x: 'Just behind the root cap. The cells are small, with dense cytoplasm.' },
   find('f1', 'metaphase', 'metaphase', 'All chromosomes stand in one line in the middle.'),
   find('f2', 'anaphase', 'anaphase', 'Two groups of chromosomes, on the way to the poles.'),
   find('f3', 'prophase', 'prophase', 'You see separate threads, but they are not in a line.'),

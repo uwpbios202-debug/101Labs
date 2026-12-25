@@ -21,41 +21,23 @@
 (function () {
 'use strict';
 var M = M7, I = Mastery.I, quote = Mastery.quote, card = M7.card;
-// One chromosome, seven times: a drawing for each phase
-function strip() {
- var P = '#4B2E83', h = '', i, N = ['G1', 'S', 'G2', 'Prophase', 'Metaphase', 'Anaphase', 'Telophase'];
- function thread(x) { return '<path d="M' + x + ' -34 q12 8 0 17 t0 17 t0 17 t0 17" fill="none" stroke="' + P + '" stroke-width="4" stroke-linecap="round"/>'; }
- function rod(x, dx) { return '<path d="M' + x + ' -20 q' + dx + ' 20 0 40" fill="none" stroke="' + P + '" stroke-width="10" stroke-linecap="round"/>'; }
- function cell(x, y, c) { return '<g transform="translate(' + x + ' ' + y + ')"><ellipse rx="66" ry="62" fill="#FFF8E6" stroke="#111" stroke-width="2"/>' + c + '</g>'; }
- var ring = '<circle r="46" fill="none" stroke="#111" stroke-width="2"/>', dash = '<circle r="46" fill="none" stroke="#111" stroke-width="2" stroke-dasharray="6 6"/>', cen = '<circle r="5" fill="#fff" stroke="#111" stroke-width="2"/>';
- var both = rod(-8, 10) + rod(8, -10) + cen, C = [
-  ring + thread(0),
-  ring + '<path d="M0 -36 V-16 M0 16 V36 M0 -16 q-20 16 0 32 M0 -16 q20 16 0 32" fill="none" stroke="' + P + '" stroke-width="4" stroke-linecap="round"/>',
-  ring + thread(-8) + thread(4) + cen,
-  dash + both,
-  '<path d="M0 -58 V58" stroke="#111" stroke-width="1.5" stroke-dasharray="4 5"/><path d="M-60 0 H-10 M10 0 H60" stroke="#111" stroke-width="1.5"/>' + both,
-  rod(-26, -14) + rod(26, 14) + '<path d="M-62 0 H-36 M36 0 H62" stroke="#111" stroke-width="1.5"/>',
-  '<circle cx="-34" r="25" fill="none" stroke="#111" stroke-width="2"/><circle cx="34" r="25" fill="none" stroke="#111" stroke-width="2"/><g transform="translate(-36 0) scale(.55)">' + thread(0) + '</g><g transform="translate(32 0) scale(.55)">' + thread(0) + '</g><path d="M0 -62 v18 M0 62 v-18" stroke="#111" stroke-width="3"/>'];
- for (i = 0; i < 7; i++) { var x = i < 4 ? 80 + i * 150 : 155 + (i - 4) * 150, y = i < 4 ? 70 : 240; h += cell(x, y, C[i]) + '<text x="' + x + '" y="' + (y + 86) + '" text-anchor="middle" font-size="24" font-weight="700" fill="#000">' + N[i] + '</text>'; }
- return '<svg viewBox="0 0 610 335">' + h + '</svg>';
-}
-var PIC = { svg: strip(), alt: 'One chromosome in seven phases: G1, S, G2, prophase, metaphase, anaphase, telophase.', credit: 'Drawing: one chromosome only. Real cells have many.', max: 620 };
+var PIC = { src: '../08_Mitosis/images/cycle_stops.jpg', w: 1402, h: 1140, alt: 'Top left: the cell cycle as a round chart with G1, S and G2. Then cells in prophase, metaphase, anaphase and telophase', credit: 'Campbell Biology, Figures 12.6 and 12.7', max: 620 };
 function s(id, name, x, y, names, more, ask) { return { id: id, name: name, x: x, y: y, html: '<p><b>' + names + '</b></p><p>' + more + '</p>', ask: ask }; }
 var SRC = 'Campbell 12th ed., Ch. 12, 16';
 LabBench.init({ lab: 7, key: 'lab7.dnaNames.v1', next: 'index.html', title: 'What Is DNA Called in Each Phase?', noSheet: true,
  look: { label: 'Which two names do I still mix up?', ph: '' }, steps: [
  { name: 'Seven phases', intro: 'Extra practice. It helps you with Lab 8.', seq: [
   { id: 'e1', type: 'explore', wide: true, lead: 'The same DNA, seven looks', q: 'Tap each phase. Guess first.', pic: PIC, draft: true, src: SRC, spots: [
-   s('g1', 'G1', 4, 5, 'chromatin, unreplicated chromosome', 'One chromosome = one DNA molecule. It is long and thin, so genes can be read.', { id: 'a1', q: 'How many DNA molecules are in one chromosome in G1?', opts: ['one', 'two', 'four'], a: 0, hint: 'It is not copied yet.' }),
-   s('s', 'S', 28.5, 5, 'replicating chromatin', 'The DNA is copied. The two copies are called sister chromatids.', { id: 'a2', q: 'S stands for synthesis. What is made?', opts: ['a new nucleus', 'DNA', 'ribosomes'], a: 1, hint: 'You did this with your model.' }),
-   s('g2', 'G2', 53, 5, 'replicated chromatin, replicated chromosome', 'One chromosome = two sister chromatids. They are still long and thin. The cell is still 2n: the number of chromosomes did not change.', { id: 'a3', q: 'All DNA is copied. How many chromosomes does a human body cell have now?', opts: ['92', '23', '46'], a: 2, hint: 'Two sister chromatids that are joined count as ONE chromosome.' }),
-   s('pro', 'Prophase', 77.5, 5, 'condensing chromosome', 'The chromatin coils up. Now you can see chromosomes in a light microscope.', { id: 'a4', q: 'Why can you see chromosomes now?', opts: ['they are condensed', 'there are more of them', 'the nucleus is bigger'], a: 0, hint: 'Short and thick.' }),
-   s('meta', 'Metaphase', 16, 56, 'metaphase chromosome', 'Fully condensed, lined up in the middle of the cell. A karyotype is made from these.', { id: 'a5', q: 'Where are the chromosomes?', opts: ['at the two ends', 'in the middle', 'in two nuclei'], a: 1, hint: 'Meta: M like middle.' }),
-   s('ana', 'Anaphase', 41, 56, 'daughter chromosomes', 'The sister chromatids separate. From now on each one is called a chromosome.', { id: 'a6', q: 'What separates?', opts: ['homologous chromosomes', 'base pairs', 'sister chromatids'], a: 2, hint: 'They were joined at the centromere.' }),
-   s('telo', 'Telophase', 65.5, 56, 'chromosomes that uncoil, then chromatin', 'Two nuclei form. The chromosomes become long and thin again.', { id: 'a7', q: 'What forms around each set of chromosomes?', opts: ['a nucleus', 'a cell wall', 'a ribosome'], a: 0, hint: 'It was gone during mitosis.' })] }] },
+   s('g1', 'G1', 16, 17, 'chromatin, unreplicated chromosome', 'One chromosome = one DNA molecule. It is long and thin, so genes can be read.', { id: 'a1', q: 'How many DNA molecules are in one chromosome in G1?', opts: ['one', 'two', 'four'], a: 0, hint: 'It is not copied yet.' }),
+   s('s', 'S', 44, 16, 'replicating chromatin', 'The DNA is copied. The two copies are called sister chromatids.', { id: 'a2', q: 'S stands for synthesis. What is made?', opts: ['a new nucleus', 'DNA', 'ribosomes'], a: 1, hint: 'You did this with your model.' }),
+   s('g2', 'G2', 35, 36, 'replicated chromatin, replicated chromosome', 'One chromosome = two sister chromatids. They are still long and thin. The cell is still 2n: the number of chromosomes did not change.', { id: 'a3', q: 'All DNA is copied. How many chromosomes does a human body cell have now?', opts: ['92', '23', '46'], a: 2, hint: 'Two sister chromatids that are joined count as ONE chromosome.' }),
+   s('pro', 'Prophase', 80, 11, 'condensing chromosome', 'The chromatin coils up. Now you can see chromosomes in a light microscope.', { id: 'a4', q: 'Why can you see chromosomes now?', opts: ['they are condensed', 'there are more of them', 'the nucleus is bigger'], a: 0, hint: 'Short and thick.' }),
+   s('meta', 'Metaphase', 4, 57, 'metaphase chromosome', 'Fully condensed, lined up in the middle of the cell. A karyotype is made from these.', { id: 'a5', q: 'Where are the chromosomes?', opts: ['at the two ends', 'in the middle', 'in two nuclei'], a: 1, hint: 'Meta: M like middle.' }),
+   s('ana', 'Anaphase', 38, 56, 'daughter chromosomes', 'The sister chromatids separate. From now on each one is called a chromosome.', { id: 'a6', q: 'What separates?', opts: ['homologous chromosomes', 'base pairs', 'sister chromatids'], a: 2, hint: 'They were joined at the centromere.' }),
+   s('telo', 'Telophase', 71, 56, 'chromosomes that uncoil, then chromatin', 'Two nuclei form. The chromosomes become long and thin again.', { id: 'a7', q: 'What forms around each set of chromosomes?', opts: ['a nucleus', 'a cell wall', 'a ribosome'], a: 0, hint: 'It was gone during mitosis.' })] }] },
  { name: 'Which name?', seq: [
   { id: 'm1', type: 'match', lead: 'Interphase', q: 'Which name fits?', pairs: [['G1', 'unreplicated chromosome'], ['S', 'replicating chromatin'], ['G2', 'replicated chromosome, still thin']], hints: ['First one, then copying, then two.'], x: 'In interphase the DNA is chromatin.', draft: true, src: SRC },
-  { id: 'm2', type: 'match', lead: 'Mitosis', q: 'Which name fits?', pairs: [['prophase', 'condensing chromosome'], ['metaphase', 'fully condensed, in the middle'], ['anaphase', 'daughter chromosomes'], ['telophase', 'uncoiling back to chromatin']], hints: ['Look at the drawing again.'], x: 'Condense, line up, separate, uncoil.', draft: true, src: SRC },
+  { id: 'm2', type: 'match', lead: 'Mitosis', q: 'Which name fits?', pairs: [['prophase', 'condensing chromosome'], ['metaphase', 'fully condensed, in the middle'], ['anaphase', 'daughter chromosomes'], ['telophase', 'uncoiling back to chromatin']], hints: ['Look at the picture again.'], x: 'Condense, line up, separate, uncoil.', draft: true, src: SRC },
   { id: 'q1', type: 'ask', sure: true, lead: 'The important change', q: 'In which phase do “sister chromatids” become “daughter chromosomes”?', opts: ['anaphase', 'metaphase', 'prophase', 'telophase'], a: 0, hints: ['When do they separate?'], x: 'They get the new name when they separate.', draft: true, src: SRC }] },
  { name: 'Look back', back: true, end: '<div class="links"><a href="../08_Mitosis/index.html">Lab 8: Mitosis</a></div>' }
 ] });

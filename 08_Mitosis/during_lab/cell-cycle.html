@@ -14,19 +14,12 @@
 <script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
 <script src="/101Labs/shared/lab/approved.js?v=10"></script>
 <script src="/101Labs/shared/lab/bench.js?v=23"></script>
-<script src="../manual8.js?v=3"></script>
+<script src="../manual8.js?v=4"></script>
 <script>
 (function () {
 'use strict';
 var quote = Mastery.quote, M = M8;
 function card(t, qs) { return '<section class="card"><h2>' + t + '</h2>' + qs.map(quote).join('') + '</section>'; }
-// one day of a cell as a bar: G1 6, S 11, G2 6, M 1 hour (inside the ranges of manual p. 8-1)
-function day() {
-  var x = 12, h = '', P = [['G1', 6, '#cfe6d4'], ['S', 11, '#ffe08a'], ['G2', 6, '#cfe0f5'], ['M', 1, '#4B2E83']];
-  P.forEach(function (p) { var w = p[1] * 24; h += '<rect x="' + x + '" y="44" width="' + w + '" height="76" fill="' + p[2] + '" stroke="#000" stroke-width="2"/>' + D8.text(x + w / 2, 34, p[0], 34); x += w; });
-  h += '<path d="M13 206 v10 h550 v-10" fill="none" stroke="#000" stroke-width="3"/>' + D8.text(288, 252, 'interphase: about 23 hours', 34);
-  return D8.svg(h, 600, 264, 'A bar of 24 hours: G1, S, G2 and a very thin M');
-}
 LabBench.init({ lab: 8, key: 'lab8.cellCycle.v1', next: 'beads.html', title: 'Cell Cycle', pages: '8-1',
  where: 'The whole process, on a clock: how long does each stop take?',
  todo: { do: ['Guess how long a cell takes to divide.', 'Read the clock of one cell.', 'Say which cells stop dividing.'], bring: 'your lab manual, open at p. 8-1' },
@@ -34,14 +27,14 @@ LabBench.init({ lab: 8, key: 'lab8.cellCycle.v1', next: 'beads.html', title: 'Ce
  steps: [
  { name: 'The clock', side: card('Where new cells come from', [M.preexisting, M.replaced]), doneMsg: 'Most of the time, a cell is in interphase.', seq: [
   { id: 'g1', type: 'ask', why: false, lead: 'Guess before you look', q: 'Some cells of your body divide once in about 24 hours. How many of those hours is the cell really dividing (M phase)?', opts: ['about 12 hours', 'about 6 hours', 'less than 1 hour'] },
-  { id: 'e1', type: 'explore', lead: 'One day of one cell', q: 'Tap each number. Read what the cell does.', pic: { svg: day(), alt: 'A bar of 24 hours. G1, S and G2 fill almost all of it. M is a thin strip at the end.', credit: 'Drawing', max: 420 }, need: 'all', spots: [
-    { id: 'g', name: 'G1', x: 14, y: 62, html: '<p><b>G1: about 5-6 hours.</b> The chromosomes are single. The cell does its job.</p>' + quote(M.g1vary) },
-    { id: 's', name: 'S', x: 48, y: 62, html: '<p><b>S: about 10-12 hours.</b> Each chromosome is replicated.</p>' + quote(M.replicated) },
-    { id: 'h', name: 'G2', x: 81, y: 62, html: '<p><b>G2: about 4-6 hours.</b> The last subphase before the cell divides.</p>' + quote(M.three) },
-    { id: 'm', name: 'M phase', x: 94.5, y: 62, html: '<p><b>M: less than 1 hour.</b> Mitosis and cytokinesis.</p>' + quote(M.mphase) }] },
+  { id: 'e1', type: 'explore', lead: 'One day of one cell', q: 'Tap each number. Read how long it takes. Interphase is about 23 of the 24 hours.', pic: D8.fig('cell_cycle', '12.6', 'The cell cycle as a circle with four sections', 520), need: 'all', spots: [
+    { id: 'g', name: 'G1', x: 33, y: 30, html: '<p><b>G1: about 5-6 hours.</b> The chromosomes are single. The cell does its job.</p>' + quote(M.g1vary) },
+    { id: 's', name: 'S', x: 69, y: 30, html: '<p><b>S: about 10-12 hours.</b> Each chromosome is replicated.</p>' + quote(M.replicated) },
+    { id: 'h', name: 'G2', x: 59, y: 59, html: '<p><b>G2: about 4-6 hours.</b> The last subphase before the cell divides.</p>' + quote(M.three) },
+    { id: 'm', name: 'M phase', x: 25, y: 82, html: '<p><b>M: less than 1 hour.</b> Mitosis and cytokinesis.</p>' + quote(M.mphase) }] },
   { id: 'c1', type: 'cmp', of: 'g1', opts: ['about 12 hours', 'about 6 hours', 'less than 1 hour'], lead: 'Look back at your guess', about: 'How long the M phase takes' },
   { id: 'm1', type: 'match', lead: 'Now from memory', q: 'Match each phase with its time in this 24-hour cell.', pairs: [['G1', 'about 5-6 hours'], ['S', 'about 10-12 hours'], ['G2', 'about 4-6 hours'], ['M phase', 'less than 1 hour']], hints: ['The longest one copies all of the DNA.'], x: 'Interphase is about 23 of the 24 hours.' },
-  { id: 'l1', type: 'label', lead: 'The textbook draws it as a circle', q: 'Follow the arrow around. Tap a number, then its name.', pic: D8.fig('cell_cycle', '12.6', 'The cell cycle as a circle with four sections', 520), after: D8.fig('cell_cycle_labeled', '12.6', 'The cell cycle with its labels: G1, S (DNA synthesis), G2, mitotic (M) phase with mitosis and cytokinesis', 520), spots: [{ id: 'g1', name: 'G1', x: 33, y: 30 }, { id: 's', name: 'S', x: 69, y: 30 }, { id: 'g2', name: 'G2', x: 59, y: 59 }, { id: 'm', name: 'M phase', x: 25, y: 82 }], hints: ['Two young cells come out of the yellow arrow. The next cycle starts beside them.'], x: 'The outer ring is interphase. The circle is not to scale: the M phase is even shorter.', draft: true, src: 'Campbell 12th ed., Ch. 12, Figure 12.6' }] },
+  { id: 'l1', type: 'label', lead: 'Now name each section', q: 'Follow the arrow around. Tap a number, then its name.', pic: D8.fig('cell_cycle', '12.6', 'The cell cycle as a circle with four sections', 520), after: D8.fig('cell_cycle_labeled', '12.6', 'The cell cycle with its labels: G1, S (DNA synthesis), G2, mitotic (M) phase with mitosis and cytokinesis', 520), spots: [{ id: 'g1', name: 'G1', x: 33, y: 30 }, { id: 's', name: 'S', x: 69, y: 30 }, { id: 'g2', name: 'G2', x: 59, y: 59 }, { id: 'm', name: 'M phase', x: 25, y: 82 }], hints: ['Two young cells come out of the yellow arrow. The next cycle starts beside them.'], x: 'The outer ring is interphase. The circle is not to scale: the M phase is even shorter.', draft: true, src: 'Campbell 12th ed., Ch. 12, Figure 12.6' }] },
  { name: 'Time and your slide', side: card('Interphase', [M.nosequence]), doneMsg: 'You will use this at the microscope.', seq: [
   { id: 'n1', type: 'num', lead: 'What will you see most?', html: quote(M.ninety), label: 'You look at 100 cells that all divide again and again. About how many are in interphase?', unit: 'cells', check: function (v) { return v >= 85 && v <= 97 ? '' : v < 50 ? 'Interphase takes most of the cycle. So most cells are in it.' : v > 97 ? 'A few cells are dividing.' : 'Take 90% of 100 cells. Or use your 24-hour cell: 23 of its 24 hours.'; }, x: 'About 90 is right for many cells, and about 96 for the 24-hour cell of step 1 (23 of 24 hours).' },
   { id: 'n2', type: 'text', lead: 'Why is anaphase hard to find?', label: 'Use the time of each phase to explain it.', ph: 'Anaphase is hard to find because…', hints: ['How long is the whole M phase? Anaphase is only one stage of it.'], key: '<p>The whole M phase takes less than 1 hour, and anaphase is only one of its stages. So only a few cells are in anaphase when the slide is made.</p>' + quote(M.hours) }] },

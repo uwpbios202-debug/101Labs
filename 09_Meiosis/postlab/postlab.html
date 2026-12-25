@@ -15,23 +15,23 @@
 <script src="/101Labs/shared/lab/approved.js?v=10"></script>
 <script src="/101Labs/shared/lab/bench.js?v=23"></script>
 <script src="/101Labs/shared/lab/beads.js?v=10"></script>
-<script src="../manual9.js?v=4"></script>
+<script src="../manual9.js?v=5"></script>
 <script>
 (function () {
 'use strict';
 var quote = Mastery.quote, M = M9, C13 = 'Campbell 12th ed., Ch. 13, pp. 260-263';
 var HOW = '<section class="card"><h2>How to use this page</h2><p>The 14 review questions of p. 9-12 are on <a href="../during_lab/compare.html">Mitosis or Meiosis</a>. These are new ones, like on an exam.</p><ol><li>Close your manual.</li><li>Say how sure you are. Then answer.</li><li class="when-shown">Stuck? Take a hint.</li></ol></section>';
 var ALL = ['metaphase of mitosis', 'metaphase I', 'metaphase II', 'anaphase of mitosis', 'anaphase I', 'anaphase II'];
-function cell(id, n, stage, model, a, x, hint) { return { id: id, type: 'ask', sure: true, keep: true, lead: 'Cell ' + n, q: 'This cell comes from an animal with 2n = 4. Which stage is it?', html: D9.show({ svg: LabBeads.picture(stage, { model: model, alt: 'Bead cell ' + n, title: 'Bead cell ' + n }), alt: 'Bead cell ' + n, credit: 'Drawing', max: 400 }), opts: ALL, a: a, x: x, hints: [hint], draft: true, src: C13 }; }
+function cell(id, n, stage, model, a, x, hint) { return { id: id, type: 'ask', sure: true, keep: true, lead: 'Cell ' + n, q: 'This cell comes from an animal with 2n = 6. Which stage is it?', html: D9.show(D9.pic(stage, 'Cell ' + n)), opts: ALL, a: a, x: x, hints: [hint], draft: true, src: C13 }; }
 function O(id, opts, a, hint) { return { id: id, opts: opts, a: a, hint: hint }; }
 LabBench.init({ lab: 9, key: 'lab9.questions.v1', next: 'sheet.html', title: 'Questions', pages: '9-1 to 9-12',
  look: { label: 'What will I study first before the exam?', ph: 'First…' },
  steps: [
  { name: 'Which stage?', side: HOW, doneMsg: 'You can tell the stages apart by the pairs and the number of cells.', seq: [
   cell('b1', 1, 'metaphase1', 'meiosis', 1, 'The chromosomes stand in pairs.', 'Single file, or in pairs?'),
-  cell('b2', 2, 'metaphase', 'mitosis', 0, 'One cell with all 4 chromosomes in single file.', 'How many cells? And do the chromosomes stand in pairs?'),
+  cell('b2', 2, 'metaphase', 'mitosis', 0, 'One cell with all 6 chromosomes in single file.', 'How many cells? And do the chromosomes stand in pairs?'),
   cell('b3', 3, 'anaphase1', 'meiosis', 4, 'The chromosomes that move are still double.', 'Are the moving chromosomes single or double?'),
-  cell('b4', 4, 'metaphase2', 'meiosis', 2, 'Two cells, each with 2 chromosomes in single file.', 'Count the cells.')] },
+  cell('b4', 4, 'metaphase2', 'meiosis', 2, 'Two cells, each with 3 chromosomes in single file.', 'Count the cells.')] },
  { name: 'Count', side: HOW, doneMsg: 'You can count through both divisions.', seq: [
   { id: 't1', type: 'table', lead: 'A new animal: 2n = 8', q: 'A fruit fly has 2n = 8. Type the number of chromosomes in one cell.', cols: ['', 'Chromosomes in one cell'], rows: [
     ['a body cell in G1', { id: 't1a', a: 8, hint: '2n is the number in a body cell.' }], ['a body cell in G2', { id: 't1b', a: 8, hint: 'Replicated chromosomes still count as one each.' }], ['a new cell after mitosis', { id: 't1c', a: 8, hint: 'Mitosis keeps the number.' }], ['a cell after meiosis I', { id: 't1d', a: 4, hint: 'One of each pair.' }], ['a cell after meiosis II', { id: 't1e', a: 4, hint: 'The sisters separate. The number of chromosomes in a cell stays.' }], ['a zygote', { id: 't1f', a: 8, hint: 'Sperm plus egg.' }]], draft: true, src: C13 },
