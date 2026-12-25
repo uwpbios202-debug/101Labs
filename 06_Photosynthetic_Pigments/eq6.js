@@ -142,7 +142,7 @@ function row(one, up, down) { var plus = '<span class="eqop" aria-hidden="true">
 var plain = '<div class="eqplain">' + row(function (k) { return '<span class="f">' + (P[k].n ? P[k].n + ' ' : '') + P[k].f + '</span>'; }, 'light energy', 'chlorophyll, in chloroplasts') + '</div>';
 // ---- the roads: tap a part, and the leaf shows where it comes from, what it does and where it goes. No questions ----
 // at = the place on the photo (643 x 437), d = the way to it from the stop before, on = the structures that light up (leafmap6.js), then: rays that spread from here, then: its new name when it has become something else,
-// then: { b: cells where light bursts, m: cells where chlorophyll molecules show, soft: no gold outlines }. two = the same molecule on a second way, from stop `from` on: both layers have chloroplasts
+// then: { feed: tiny CO2 and H2O arrive, card: a ring of Lab 3 (CARD), b: cells where light bursts, m: cells where chlorophyll molecules show, soft: no gold outlines }. two = the same molecule on a second way, from stop `from` on: both layers have chloroplasts
 // one chlorophyll molecule: a ring with a tail
 function molecule(cls) { return '<g class="' + cls + '"><path d="M4 5Q9 8 7 12T12 19" fill="none" stroke="#fff" stroke-width="5"/><path d="M4 5Q9 8 7 12T12 19" fill="none" stroke="#0b7a35" stroke-width="2.4"/>' + [[-4, -4], [4, -4], [-4, 4], [4, 4]].map(function (p) { return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="4" fill="#7CF29A" stroke="#064d20" stroke-width="1.8"/>'; }).join('') + '<circle r="2.4" fill="#fff" stroke="#064d20" stroke-width="1.4"/></g>'; }
 var MOL = '<svg class="moli" viewBox="-11 -11 26 33" role="img" aria-label="a ring with a tail">' + molecule('') + '</svg>';
@@ -153,10 +153,34 @@ var CELLS = {
   palisade: [[150, 24], [180, 38], [224, 32], [262, 28], [294, 24], [322, 32], [360, 39], [404, 36], [446, 38], [490, 33], [527, 27], [564, 31], [600, 35]].reduce(function (l, p, i) { [84, 109, 134, 159].forEach(function (y, j) { l.push([p[0] + p[1] / 2 + (j % 2 ? 3 : -3), y + (i % 2 ? 8 : 0)]); }); return l; }, [])
 };
 var STAR = (function () { var d = '', i, a, r; for (i = 0; i < 16; i++) { a = i * Math.PI / 8; r = i % 2 ? 4 : 12; d += (i ? 'L' : 'M') + (Math.cos(a) * r).toFixed(1) + ' ' + (Math.sin(a) * r).toFixed(1); } return d + 'Z'; })();
-function effects(f) {   // bursts of light run through the leaf from the top to the bottom
+function effects(f) {   // feed: tiny molecules arrive. b: bursts of light run through the leaf from the top to the bottom
   function each(k, draw) { return [].concat(f[k] || []).map(function (n) { return CELLS[n].map(draw).join(''); }).join(''); }
-  return each('m', function (p) { return '<g transform="translate(' + p + ') scale(.95)">' + molecule('mo') + '</g>'; }) + each('b', function (p, i) { return '<g transform="translate(' + p + ')"><path class="bu" style="animation-delay:' + (p[1] / 437 * 1.6 + i % 3 * .12).toFixed(2) + 's" d="' + STAR + '"/></g>'; });
+  return (f.feed ? feed() : '') + each('m', function (p) { return '<g transform="translate(' + p + ') scale(.95)">' + molecule('mo') + '</g>'; }) + each('b', function (p, i) { return '<g transform="translate(' + p + ')"><path class="bu" style="animation-delay:' + (p[1] / 437 * 1.6 + i % 3 * .12).toFixed(2) + 's" d="' + STAR + '"/></g>'; });
 }
+// tiny CO2 and H2O on their way to one chloroplast, again and again
+var FEED = { co2: 'M447 428L447 385 458 330 440 270 421 200 421 132', water: 'M22 172L60 185 118 190 200 150 330 140 421 130' };
+function feed() {
+  var u = small ? 34 : 21, h = '', k, n;
+  function tiny(k) { return k === 'co2' ? ball(-8, 0, 5, 'O') + ball(8, 0, 5, 'O') + ball(0, 0, 6, 'C') : ball(-6, 4, 4, 'H') + ball(6, 4, 4, 'H') + ball(0, 0, 6, 'O'); }
+  for (k in FEED) { h += '<path class="way" d="' + FEED[k] + '"/>'; for (n = 0; n < 6; n++) h += '<g class="tiny">' + tiny(k) + (still ? '' : '<animateMotion dur="5.4s" begin="' + (-n * .9 - (k === 'co2' ? 0 : .45)) + 's" repeatCount="indefinite" path="' + FEED[k] + '"/>') + '</g>'; }
+  if (still) { n = 0; h = h.replace(/<g class="tiny">/g, function () { var q = n++, w = q > 5; return '<g class="tiny" transform="translate(' + (w ? 100 + (q - 6) * 55 : 447 - q * 4) + ' ' + (w ? 185 - (q - 6) * 9 : 385 - q * 40) + ')">'; }); }
+  return h + [['CO₂', 500, 418], ['H₂O', 46, 150]].map(function (t) { return '<text x="' + t[1] + '" y="' + t[2] + '" ' + T + ' font-size="' + u + '" fill="#fff" stroke="#000" stroke-width="4" paint-order="stroke">' + t[0] + '</text>'; }).join('') + [[398, 96], [444, 104], [404, 158]].map(function (p, i) { return '<g transform="translate(' + p + ')"><path class="bu" style="animation-delay:' + i * .7 + 's" d="' + STAR + '"/></g>'; }).join('');
+}
+// ---- the rings of Lab 3, carbons numbered 1 to 6. six: glucose, five: fructose (as it stands in sucrose) ----
+var SIX = [[16, -26, 'O'], [31, 0, 1], [16, 26, 2], [-16, 26, 3], [-31, 0, 4], [-16, -26, 5]], FIVE = [[0, -27, 'O'], [-27, -4, 2], [-16, 25, 3], [16, 25, 4], [27, -4, 5]];
+function ring(x, y, at, arms, cls) {
+  var d = at.map(function (p, i) { return (i ? 'L' : 'M') + p[0] + ' ' + p[1]; }).join('') + 'Z';
+  return '<g transform="translate(' + x + ' ' + y + ')" class="' + (cls || '') + '"><path class="rl" pathLength="1" d="' + d + '" fill="' + (at === SIX ? '#ffe9a8' : '#ffd3c2') + '" stroke="#000" stroke-width="3"/>' + arms.map(function (a) { return '<path d="M' + a[0] + ' ' + a[1] + 'L' + a[2] + ' ' + a[3] + '" stroke="#000" stroke-width="3"/>'; }).join('') +
+    at.concat(arms.map(function (a) { return [a[2], a[3], a[4]]; })).map(function (p) { var ox = p[2] === 'O'; return '<g class="at" style="animation-delay:' + (ox ? 2 : p[2] * .3).toFixed(1) + 's"><circle cx="' + p[0] + '" cy="' + p[1] + '" r="9.5" fill="' + (ox ? COL.O : COL.C) + '" stroke="#000"/><text x="' + p[0] + '" y="' + (p[1] + 5) + '" ' + T + ' font-size="14" fill="#fff">' + p[2] + '</text></g>'; }).join('') + '</g>';
+}
+function hexa(x, y, k, five) { var q = five ? FIVE : SIX; return '<path d="' + q.map(function (p, i) { return (i ? 'L' : 'M') + (x + p[0] * k).toFixed(1) + ' ' + (y + p[1] * k).toFixed(1); }).join('') + 'Z" fill="' + (five ? '#ffd3c2' : '#ffe9a8') + '" stroke="#000" stroke-width="2"/>'; }
+function say(x, y, t, size, c) { return '<text x="' + x + '" y="' + y + '" ' + T + ' font-size="' + (size || 17) + '" fill="' + (c || '#000') + '">' + t + '</text>'; }
+var A6 = [-16, -26, -16, -50, 6], CARD = {
+  glucose: ['Glucose: one six-sided ring, 6 carbons', say(78, 72, '6 CO₂ + 6 H₂O') + '<path d="M22 92H130M122 85L134 92L122 99" fill="none" stroke="#000" stroke-width="3"/>' + say(78, 118, 'light energy', 17, '#7a4b00') + ring(218, 100, SIX, [A6], 'build') + say(300, 88, '6 sides') + say(300, 110, '6 C')],
+  sucrose: ['Sucrose: 6 sides + 5 sides', '<path d="M121 92L152 74L183 88" fill="none" stroke="#000" stroke-width="3"/>' + ring(90, 92, SIX, [A6]) + '<circle cx="152" cy="74" r="9.5" fill="' + COL.O + '" stroke="#000"/>' + say(152, 79, 'O', 14, '#fff') + ring(210, 92, FIVE, [[-27, -4, -27, -34, 1], [27, -4, 27, -34, 6]]) + say(90, 148, 'glucose') + say(210, 148, 'fructose') + say(292, 84, '6 + 5') + say(292, 106, 'sides')],
+  starch: ['Starch: many glucose rings in a chain', '<ellipse cx="170" cy="92" rx="160" ry="40" fill="#f4f1ea" stroke="#54534a" stroke-width="3"/>' + [0, 1, 2, 3, 4].map(function (i) { var x = 62 + i * 54; return (i < 4 ? '<path d="M' + (x + 18) + ' 92H' + (x + 36) + '" stroke="#000" stroke-width="3"/>' : '') + hexa(x, 92, .62); }).join('') + say(170, 153, 'an amyloplast, as in the potato')]
+};
+function card(k) { return '<svg viewBox="0 0 340 162" role="img" aria-label="' + CARD[k][0] + '">' + say(170, 22, CARD[k][0], 17, '#8a4b00') + CARD[k][1] + '</svg>'; }
 var ROAD = {
   co2: { t: 'CO₂', c: '#30343a', name: 'Carbon dioxide', from: [447, 428], two: { from: 3, at: [470, 312], d: 'L436 262L421 130' }, s: [
     ['Comes from', 'the air around the leaf.', '', ''],
@@ -185,11 +209,12 @@ var ROAD = {
     ['Spongy', 'Built to <b>let gases move</b>. The cells are loose, with fewer chloroplasts. They do photosynthesis too, but less.', '', 'spongy', 0, 0, { b: ['spongy'], m: ['spongy'] }],
     ['Goes to', 'nowhere. It stays in the chloroplast. It is not used up, so it stands under the arrow.', '', 'palisade spongy guard', 0, 0, { m: ['palisade', 'spongy', 'guard'], soft: 1 }]] },
   glucose: { t: 'glucose', c: '#8a4b00', name: 'Glucose, a sugar', from: [421, 130], s: [
-    ['Comes from', 'the <b>chloroplast</b>. It is built with the carbon of CO<sub>2</sub>.', '', 'chloroplast'],
-    ['Becomes', '<b>sucrose</b>, in the mesophyll cell, outside the chloroplast. Glucose + fructose = sucrose.', 'L372 168', 'palisade', 0, 'sucrose'],
+    ['Before it', 'Tiny <b>CO<sub>2</sub></b> (from the stoma pores) and tiny <b>H<sub>2</sub>O</b> (from the xylem) come to the <b>chloroplast</b>.', '', 'chloroplast', 0, '-', { feed: 1 }],
+    ['Is built', 'Light energy is used. The carbon of CO<sub>2</sub> is <b>fixed</b> into <b>glucose</b>. Remember Lab 3? It is a <b>six-sided ring</b>.', '', 'chloroplast', 0, 0, { feed: 1, card: 'glucose' }],
+    ['Becomes', '<b>sucrose</b>, in the mesophyll cell, outside the chloroplast. Remember Lab 3? Glucose (6 sides) + fructose (5 sides) = sucrose.', 'L372 168', 'palisade', 0, 'sucrose', { card: 'sucrose' }],
     ['Goes to', 'the <b>phloem</b> of the vein, as sucrose.', 'L330 180L200 220L118 262L62 272', 'phloem', 0, 'sucrose'],
     ['Leaves', 'the leaf as sucrose, to the <b>roots</b> and other plant areas.', 'L62 352', '', 0, 'sucrose'],
-    ['What it does', 'Cells split the sucrose. They use it for energy, or store it as starch.', '', '', 0, 'sucrose']] },
+    ['What it does', 'Cells split the sucrose. They use it for energy, or store it as <b>starch in amyloplasts</b>. Remember the potato cells?', '', '', 0, 'sucrose', { card: 'starch' }]] },
   oxygen: { t: 'O₂', c: '#b3141c', name: 'Oxygen gas', from: [548, 232], s: [
     ['Comes from', '<b>water</b>, when light energy splits it in the <b>chloroplast</b>.', '', 'chloroplast'],
     ['Moves', 'into the <b>air spaces</b>.', 'L519 284L470 312', 'air'],
@@ -204,15 +229,17 @@ function roads(box, saved, b) {
     var r = ROAD[at], u = small ? 38 : 24, w = wide(r.t), all = 'M' + r.from.join(' ') + r.s.map(function (x) { return x[2]; }).join('');
     function token(c) { return '<g class="' + c + '"><rect x="' + -w / 2 + '" y="' + -u * .75 + '" width="' + w + '" height="' + u * 1.5 + '" rx="' + u * .75 + '" fill="' + r.c + '" stroke="' + (r.ink || '#fff') + '" stroke-width="2.5"/><text y="' + u * .34 + '" ' + T + ' font-size="' + u + '" fill="' + (r.ink || '#fff') + '">' + r.t + '</text></g>'; }
     function btn(k) { return '<button type="button" class="idp' + (d[k] ? ' ok' : '') + '" data-road="' + k + '" aria-pressed="' + (at === k) + '"><span class="f">' + sign(k) + '</span></button>'; }
-    box.innerHTML = '<div class="idq">' + row(btn, btn('light'), btn('chl')) + '</div><div class="road"><div class="roadpic"><svg class="lf" viewBox="0 0 643 437" role="img" aria-label="The leaf model. ' + r.name + ' moves through it.">' + LeafMap.inner() +
-      (all.indexOf('L') > -1 ? '<path class="way" d="' + all + '"/>' : '') + (r.two ? '<path class="way" d="M' + r.two.at.join(' ') + r.two.d + '"/>' : '') + '<g class="fx"></g><g class="fan"></g>' + (r.two ? token('tok2') : '') + token('tok') + '</svg>' +
+    box.innerHTML = '<div class="idq">' + row(btn, btn('light'), btn('chl')) + '</div><div class="road"><div class="roadpic"><div class="ph"><svg class="lf" viewBox="0 0 643 437" role="img" aria-label="The leaf model. ' + r.name + ' moves through it.">' + LeafMap.inner() +
+      (all.indexOf('L') > -1 ? '<path class="way" d="' + all + '"/>' : '') + (r.two ? '<path class="way" d="M' + r.two.at.join(' ') + r.two.d + '"/>' : '') + '<g class="fx"></g><g class="fan"></g>' + (r.two ? token('tok2') : '') + token('tok') + '</svg><div class="ringcard" hidden></div></div>' +
       '<div class="row"><button type="button" data-play></button><button type="button" data-again>↻ Show it again</button></div></div><div class="roadtxt"><h3>' + r.name + '</h3><ol>' + r.s.map(function (x, j) { return '<li><button type="button" data-stop="' + j + '"><b class="n">' + (j + 1) + '</b><span><b>' + x[0] + ':</b> ' + x[1] + '</span></button></li>'; }).join('') + '</ol></div></div>';
     show();
   }
   function wide(t) { return (t.length * .56 + 1) * (small ? 38 : 24); }
-  function name() { return ROAD[at].s[i][5] || ROAD[at].t; }
+  function name() { var n = ROAD[at].s[i][5]; return n && n !== '-' ? n : ROAD[at].t; }
   function label() {   // the part gets its new name, with a flash
-    var g = box.querySelector('.tok'), t = name(), x = g.querySelector('text'), q = g.querySelector('rect'), w = wide(t), other = t !== ROAD[at].t; if (x.textContent === t) return;
+    var g = box.querySelector('.tok'), mini = g.querySelector('.mini'), t = name(), x = g.querySelector('text'), q = g.querySelector('rect'), w = wide(t), other = t !== ROAD[at].t; g.style.visibility = ROAD[at].s[i][5] === '-' ? 'hidden' : '';   // glucose is not there yet
+    if (at === 'glucose') { if (!mini) { mini = document.createElementNS('http://www.w3.org/2000/svg', 'g'); mini.setAttribute('class', 'mini'); g.appendChild(mini); } var e = small ? 1 : .62, up = small ? -56 : -36; mini.innerHTML = other ? hexa(-29 * e, up, e) + '<path d="M' + 2 * e + ' ' + up + 'h' + 8 * e + '" stroke="#fff" stroke-width="4"/>' + hexa(37 * e, up, e, 1) : hexa(0, up, e); }
+    if (x.textContent === t) return;
     x.textContent = t; q.setAttribute('width', w); q.setAttribute('x', -w / 2); q.setAttribute('fill', other ? '#6b2fa0' : ROAD[at].c); q.classList.toggle('new', other);
   }
   function put(p, part) {   // the name stays inside the picture, also at its edges. part = how much of the way of this stop is done
@@ -222,7 +249,7 @@ function roads(box, saved, b) {
   }
   function show() {   // the stop we are at
     var on = ROAD[at].s[i][3].split(' ').filter(Boolean), svg = box.querySelector('.lf'); if (svg.getAttribute('data-hl') !== on.join(' ')) LeafMap.pick(svg, on, { part: on.indexOf('cuticle') > -1 ? 'top' : '' });
-    var fx = ROAD[at].s[i][6], g = svg.querySelector('.fx'), key = at + i; svg.classList.toggle('soft', !!(fx && fx.soft)); if (g.getAttribute('data-at') !== key) { g.setAttribute('data-at', key); g.innerHTML = fx ? effects(fx) : ''; }
+    var fx = ROAD[at].s[i][6], g = svg.querySelector('.fx'), key = at + i; svg.classList.toggle('soft', !!(fx && fx.soft)); if (g.getAttribute('data-at') !== key) { g.setAttribute('data-at', key); g.innerHTML = fx ? effects(fx) : ''; var rc = box.querySelector('.ringcard'); rc.hidden = !(fx && fx.card); rc.innerHTML = fx && fx.card ? card(fx.card) : ''; }
     var fan = svg.querySelector('.fan'), rays = ROAD[at].s[i][4] || []; if (fan.childNodes.length !== rays.length) fan.innerHTML = rays.map(function (x, j) { return '<g><path pathLength="1" d="' + x + '"/>' + (still ? '' : [0, 1, 2].map(function (n) { return '<circle r="6"><animateMotion dur="4.5s" begin="' + (-n * 1.5 - j * .5) + 's" repeatCount="indefinite" path="' + x + '"/></circle>'; }).join('')) + '</g>'; }).join('');
     [].forEach.call(box.querySelectorAll('[data-stop]'), function (x, j) { if (j === i) x.setAttribute('aria-current', 'step'); else x.removeAttribute('aria-current'); });
     label();
