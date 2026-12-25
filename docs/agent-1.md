@@ -1,7 +1,7 @@
 # Agent 1: the planner
 
-**Doing now:** round 3, step 3.4.
-**Exact next action:** `test-weak.mjs`, then `student/planner.js`.
+**Doing now:** round 3, step 3.5.
+**Exact next action:** `test-round-kinds.mjs`, then `student/planner.js`.
 
 ## Finished (branch agent-1, not published)
 - 0.3 da3f451: the dates of the semester are in `shared/semester.json`.
@@ -21,6 +21,7 @@
 - Rest of 1.3: speech on the device where the browser offers it (`place()`, `priv()` in `student/speak.js`), never from device to service without a tap. speak.js?v=7 in planner.html and syllabus.html. Test: test-speak-device.
 - Round 3: the voice understands hours without study (`quiet()` in `speak-parse.js`, `r.no`). Tests: test-speak-parse 119, test-life.
 - 2.7 First things first. Shaky work is joined: into a quiz or exam round within 14 days, else it takes the place of one weekly study round (`comeBack`, `inPlace`). After "shaky" one question, kept as `stuck` in the last log entry. New and hard starts with 12 minutes (`small`). First guesses by what the student does (`ACTS` in `plan-dates.js`, optional `act`). Rounds on ideas wait behind `IDEAS_OPEN = false` in `planner.js` until `shared/ideas.json` is there. Test: test-first-things. Changed on purpose: test-next, test-goal, test-semester (H has a shaky step).
+- 3.4 Topics missed on the lab Study pages get one round for each lab, before the next quiz or exam (`weakSpots`). labN.study.v1 is only read. `student/study-topics.json` = which question belongs to which topic. When a Study page gets new questions: run `node .claude-tools/make-study-topics.mjs <repo>` ("check" only compares). Test: test-weak.
 
 ## Tests (in 101Labs/.claude-tools, outside git)
 New: plan-students (the students A to H), test-semester 51/0, test-records 43/0, test-dates 67/0, test-exams 33/0, test-rounds 155/0, test-classes 23/0, test-next 181/0 (all 10 screen sizes).
