@@ -511,8 +511,15 @@ function parse(text, o) {
       (dd || [null]).forEach(function (z) { var m = events(x, z, { src: src, why: w, role: cols && hr !== 'due' ? '' : hr, head: head && head.t[i], week: z ? 0 : week, tab: true, time: tm, pts: pt, by: /^(by|due)$/.test(H[at] || '') }); n += m; if (!m && cols && hot(x)) left(src, z); });
       seen = true;
     });
-    if (!n && days && (seen || c.length > 1)) { if (c.some(function (x, i) { return !used[i] && (kinds(x).some(function (k) { return !k.neg && !k.side; }) || /\bdue\b|deadline/i.test(x)); })) left(src, days[0]); else topic(src, days[0]); }
+    if (!n && days && (seen || c.length > 1)) { if (c.some(function (x, i) { return !used[i] && (kinds(x).some(function (k) { return !k.neg && !k.side; }) || /\bdue\b|deadline/i.test(x)); })) left(src, days[0]); else if (!worth(c, used, src, days, why)) topic(src, days[0]); }
     else if (!n && week && hot(raw) && !/nothing due/i.test(raw)) left(src, null);
+  }
+
+  // "Source analysis | 15% | April 7": a row with a day and a share of the grade is a question, not only a topic
+  function worth(c, used, src, days, why) {
+    if (days.length !== 1 || days[0].to || !c.some(function (x) { var m = x.match(/^\W{0,2}(\d{1,3}(?:\.\d+)?)\s*(?:%|percent\b)(?:\s*of (?:the |your )?(?:final |course )?grade)?\W*$/i); return m && +m[1] > 0 && +m[1] <= 100; })) return false;
+    var nm = c.filter(function (x, i) { return !used[i] && !/^\W{0,2}\d+(?:\.\d+)?\s*(?:%|percent)/i.test(x) && x.replace(/[^a-z]/gi, '').length > 2; })[0]; if (!nm || /^\W*(?:total|participation|attendance)\b/i.test(nm)) return false;
+    add({ kind: 'assignment', n: 0, weak: true }, sentence(nm.replace(/\s+/g, ' ').slice(0, 60).trim()), days[0], { src: src, why: why.slice(), tab: true }); return true;
   }
 
   function repeats(s, u) {   // "a quiz every Friday"

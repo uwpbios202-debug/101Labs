@@ -1,6 +1,6 @@
 # Agent 2: the syllabus reader, then understanding
 
-**Doing now:** nothing. 1.6 and 1.8 with photos are finished and wait for the review.
+**Doing now:** nothing. 5.6 is finished and waits for the review.
 **Exact next action:** the main session reviews and merges `agent-2`.
 
 ## Finished
@@ -10,6 +10,21 @@
   - `student/syllabus-photo.js`: opens the photo, turns and cuts it, reads the letters, and finds the piece of the photo for each row.
   - `student/syllabus-image.js`: a worker. It finds the sheet, lays it flat, takes shadows away, and finds the borders of tables.
   - `student/syllabus-read.js`: the pages of a scanned PDF become pictures, one at a time, 20 at most.
+
+- **5.6, Think like a scientist.** `student/think.html`, `think.js`, `think.css`, `think.json`. Ten new situations, one for each lab. `think.html?lab=5` opens one, without it the list opens.
+  - Nothing is saved, there is no score, and no record name was needed.
+  - Lab 7 has real numbers. All others are made up, and the page says so.
+- **Graded rows of a table:** "Source analysis | 15% | April 7" is a question now: "Is this something to hand in or to do on this day?"
+
+## 5.6: the outline and the sources, all opened on 12/24/2026
+- **AAMC outline:** "What's on the MCAT Exam?", PDF of 2020, https://students-residents.aamc.org/media/9261/download, linked from https://students-residents.aamc.org/prepare-mcat-exam/whats-mcat-exam-pdf-outline
+- Lab 1: Skill 3. Lab 3: 1D. Lab 4: 1A. Lab 5: 2A. Lab 6: 4D. Lab 7: 1B. Lab 8: 2C. Labs 9 and 10: 1C.
+- **Lab 2 fits no topic,** so it has no MCAT label, as the plan says.
+- **Sources:** the addresses and what each one says are in `student/think.json`, and the student sees them on the last screen.
+- **Left out, no source could be opened:** the temperature test of real Sordaria strains. The page only says made-up numbers.
+- **Weaker sources:** Lab 4 and half of Lab 7 use Wikipedia, because the other pages could not be opened.
+- **Tests:** `test-think-rules.mjs <repo>`: 3,627 of 3,627 (words on each manual page and in each saved source text, arithmetic, words for each passage: 80 to 105). `test-think.mjs`: 608 of 608 at each of 320, 360, 390, 430, 768, 1024, 1366, 1920.
+- **Hooks wanted:** a link to `student/think.html?lab=N` at the end of each lab (lab pages) and in My Study Plan (agent 1).
 
 ## The letter reader, in student/lib/tesseract
 All files come from registry.npmjs.org, unchanged. The sha512 of each package is the one the registry gives.
