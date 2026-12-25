@@ -7,17 +7,17 @@
 <script src="/101Labs/shared/bios101-sync.js" data-work="lab7.patients.v1"></script>
 <link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
 <link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
-<link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=1">
-<link rel="stylesheet" href="../karyotype/karyo.css?v=1">
+<link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=2">
+<link rel="stylesheet" href="../karyotype/karyo.css?v=2">
 </head>
 <body class="lb lb-pre">
 <main></main>
 <script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
 <script src="/101Labs/shared/lab/approved.js?v=1"></script>
-<script src="/101Labs/shared/lab/bench.js?v=1"></script>
+<script src="/101Labs/shared/lab/bench.js?v=2"></script>
 <script src="../manual7.js?v=1"></script>
 <script src="../karyotype/karyo-data.js?v=1"></script>
-<script src="../karyotype/karyo.js?v=1"></script>
+<script src="../karyotype/karyo.js?v=2"></script>
 <script>
 (function () {
 'use strict';
@@ -31,14 +31,14 @@ var P = [
  { sex: 'XX', extra: '21', n: ['4', '17', '10', '22', 'X', '14', '21'], note: '47,XX,+21',
   story: 'A baby girl is three weeks old. Her muscles are soft, and the doctor hears a small extra sound from her heart. She drinks well. Her parents ask for a karyotype. The cells come from her blood.',
   sexOpts: ['XX', 'XY', 'XXY', 'X'], ex: ['one more number 21', 'one more number 22', 'one more X', 'one number 21 is missing'], dx: 0,
-  more: { id: 'p1_why', type: 'pick', lead: 'How did it happen?', q: 'An egg or a sperm cell had one chromosome too many. What is the mistake called?', opts: ['nondisjunction', 'point mutation', 'apoptosis'], a: 0, quote: M.mishap, hint: 'Chromosomes that do not (non-) come apart (dis-).' },
+  more: { id: 'p1_why', type: 'pick', lead: 'How it happened', q: 'An egg or a sperm cell had one chromosome too many. What is the mistake called?', opts: ['nondisjunction', 'point mutation', 'apoptosis'], a: 0, quote: M.mishap, hint: 'Chromosomes that do not (non-) come apart (dis-).' },
   mean: '<p><b>She has Down syndrome</b>, also called trisomy 21. It is found in about 1 in 700 newborns.</p><ul><li>She will learn, but more slowly. For most people the difference is mild to moderate.</li><li>About half of the children are born with a heart defect. Doctors check for it early.</li><li>It is a chance event. Her parents did nothing wrong.</li></ul>',
-  pic: { src: '../karyotype/fig-15-15.jpg', w: 1000, h: 690, max: 440, alt: 'A karyotype with three chromosomes number 21, and a smiling girl who has Down syndrome.', credit: 'Campbell Biology, Figure 15.15' },
+  pic: { src: '../karyotype/fig-15-15.jpg', w: 1000, h: 690, max: 415, alt: 'A karyotype with three chromosomes number 21, and a smiling girl who has Down syndrome.', credit: 'Campbell Biology, Figure 15.15' },
   src: 'MedlinePlus Genetics, Down syndrome' },
  { sex: 'XXY', extra: 'Y', n: ['6', '19', '9', '15', 'X', '21', 'Y'], note: '47,XXY',
   story: 'A man, 31 years old, feels well and works as a teacher. He and his wife have hoped for a child for two years. A test found very few sperm cells. The cells for the karyotype come from his blood.',
   sexOpts: ['XXY', 'XY', 'XX', 'XYY'], ex: ['one more sex chromosome', 'one more number 21', 'one more number 22', 'one Y is missing'], dx: 3,
-  more: { id: 'p2_auto', type: 'pick', lead: 'Autosome or sex chromosome?', q: 'Which kind of chromosome is there one too many of?', opts: ['a sex chromosome', 'an autosome'], a: 0, quote: M.xy, hint: 'Autosomes are the pairs with a number, 1 to 22.' },
+  more: { id: 'p2_auto', type: 'pick', lead: 'Autosome or sex chromosome', q: 'Which kind of chromosome is there one too many of?', opts: ['a sex chromosome', 'an autosome'], a: 0, quote: M.xy, hint: 'Autosomes are the pairs with a number, 1 to 22.' },
   mean: '<p><b>He has Klinefelter syndrome</b>, XXY. It is found in about 1 in 650 newborn boys. Many men never learn that they have it.</p><ul><li>The Y chromosome leads to a male body, also with two X chromosomes.</li><li>His testes are small and make less testosterone. Many men with XXY are tall.</li><li>Having children is harder, but up to half may be able to, with medical help.</li></ul>',
   src: 'MedlinePlus Genetics, Klinefelter syndrome' },
  { sex: 'XY', extra: '13', n: ['11', '3', '18', '13', '20', 'Y', '13'], note: '47,XY,+13',
@@ -89,7 +89,7 @@ function read(p, k) {
   { id: id + 'd', type: 'pick', sure: true, lead: 'Patient ' + k + ': the diagnosis', q: 'What does this karyotype show?', opts: first(p.dx), a: 0, quote: M.list, hint: 'Which place does not have two? Count there again. Then find it in the list on p. 7-9 of the manual.' },
   p.more,
   { id: id + 'm', type: 'act', wide: !!p.pic, lead: 'Patient ' + k + ': what it means', pic: p.pic, draft: true, src: p.src, btn: 'I read it',
-   text: (LabBench.live({ draft: true }, 7) ? p.mean + '<p>Source: ' + p.src + '</p>' : Mastery.quote(M.survive)), html: function (b) { return (b.val(id + 'g') !== '' ? '<p>Your first guess: <b>' + GUESS[+b.val(id + 'g')] + '</b>.</p>' : '') ; } }])];
+   text: (LabBench.live({ draft: true }, 7) ? p.mean + '<p>Source: ' + p.src + '</p>' : Mastery.quote(M.mishap)), html: function (b) { return (b.val(id + 'g') !== '' ? '<p>Your first guess: <b>' + GUESS[+b.val(id + 'g')] + '</b>.</p>' : '') ; } }])];
 }
 var steps = []; P.forEach(function (p, i) { steps = steps.concat(match(p, i + 1), read(p, i + 1)); });
 LabBench.init({ lab: 7, key: 'lab7.patients.v1', next: '../during_lab/build-dna.html', title: 'Patient Cases', pages: '7-8, 7-9', measure: true,
