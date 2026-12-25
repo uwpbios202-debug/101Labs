@@ -1,7 +1,7 @@
 # Agent 1: the planner
 
 **Doing now:** step 6.1, the full check.
-**Exact next action:** first the cause of the old failures: test-work-sync, test-nav-signin, p8-e2e.
+**Exact next action:** see "Step 6.1" below: what is open.
 
 ## Finished (branch agent-1, not published)
 - 0.3 da3f451: the dates of the semester are in `shared/semester.json`.
@@ -36,6 +36,12 @@
 - 5.7: `shared/keepfile.js`, `student/keep.*`. Tests: test-keepfile, test-keep. Old files that must always open: `.claude-tools/keepfiles/`.
 - 5.8: Then and now on the map, on the idea page (`?again=1`) and in the file; the card of the last week (`byeCard()`, `S.bye`). Test: test-then-now. The written result of the osmosis trial waits for real students.
 - Round 5: the full run is done, results in the report.
+- 6.1, only files in `student/`:
+  - `student/big-text.js`: puts the class `bigtext` on the page when the letters are much bigger. Its rules are at the end of `planner.css`.
+  - `student/keep-focus.js`: after a tap the focus stays on the same button. With Tab, nothing stays hidden behind the navbar or the bottom bar.
+  - Photo page: without internet the photo stays, with "Try again". A letter reader that is cut off while it loads now says so; before, the page waited for ever.
+  - Photo page with big letters: the form "Another day" was outside the window. Fixed in `syllabus.css`.
+  - Button "Think like a scientist" (`think.html`). That page is on branch agent-2: merge agent-2 together with this.
 
 ## Tests (in 101Labs/.claude-tools, outside git)
 New: plan-students (the students A to H), test-semester 51/0, test-records 43/0, test-dates 67/0, test-exams 33/0, test-rounds 155/0, test-classes 23/0, test-next 181/0 (all 10 screen sizes).
@@ -43,6 +49,11 @@ The older planner tests pass unchanged: test-planner, -sync, -read, -drag, test-
 Student F is left out of the comparison in test-semester since 2.3: F sees the example, and the example has more dates now.
 
 **Not tested:** a real phone, a real voice, a signed-in account, a real calendar app, text at 200%.
+
+## Step 6.1: open
+- Tests: test-check-sizes, -zoom, -names, -keys, -photo, -offline.
+- **Needs `shared/bios101-sync.js`, not done:** opening 01_FieldDiameter, IodineTest, Pear or SunFlower, typing nothing, then signing in asks "Is this work yours?". The open step (`part`, `reached`, `at`) should not count as work.
+- Not tested: a real phone, a real voice, a real account, a real calendar app, a real screen reader.
 
 ## Open
 - A syllabus cannot change the lab weeks. There is no row kind for that.
