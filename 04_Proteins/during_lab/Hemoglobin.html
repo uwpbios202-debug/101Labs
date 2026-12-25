@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
 <link rel="stylesheet" href="/101Labs/03_Carbohydrates/during_lab/lab3-draw.css?v=3">
 <link rel="stylesheet" href="/101Labs/05_Lipids/bench5.css?v=2">
-<link rel="stylesheet" href="/101Labs/04_Proteins/bench4.css?v=9">
+<link rel="stylesheet" href="/101Labs/04_Proteins/bench4.css?v=10">
 </head>
 <body class="b5 b4 b5-in">
 <main>
@@ -26,29 +26,30 @@
 <script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
 <script src="/101Labs/04_Proteins/manual4.js?v=2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="/101Labs/04_Proteins/protein-models.js?v=4"></script>
+<script src="/101Labs/04_Proteins/protein-shapes.js?v=1"></script>
+<script src="/101Labs/04_Proteins/protein-models.js?v=5"></script>
 <script src="/101Labs/01_Science_of_Biology/during_lab/sketch-pad.js?v=2"></script>
-<script src="/101Labs/04_Proteins/bench4.js?v=10"></script>
+<script src="/101Labs/04_Proteins/bench4.js?v=11"></script>
 <script>
 (function () {
 'use strict';
 var I = Mastery.I, quote = Mastery.quote, M = M4;
 function card(t, qs) { return '<section class="card"><h2>' + t + '</h2>' + qs.map(function (q) { return typeof q === 'string' ? q : quote(q); }).join('') + '</section>'; }
-var T = { mol: 'hemoglobin', molTitle: 'Hemoglobin', views: ['', 'with oxygen'], note: 'A simple model: each color is one polypeptide chain. The flat dark rings are the heme groups.' };
+var T = { mol: 'hemoglobin', molTitle: 'Hemoglobin', views: ['Red blood cells', 'Inside them: hemoglobin', 'Hemoglobin with oxygen (blue)'], note: 'Each ribbon is one polypeptide chain. <b>Red</b> = heme group. <b>Black</b> = the atom in the middle of the heme.' };
 var DNA = '<section class="card"><h2>DNA to amino acid</h2>' + quote(M.triplet) + quote(M.agt) + '<p>DNA triplet → mRNA codon → amino acid</p></section>';
 var SMEAR = '<section class="card photo"><h2>Blood smear, sickle-cell disease</h2><img src="../images/sickle-blood-smear.jpg" width="754" height="418" alt="Blood smear under the microscope: many round pink erythrocytes, some narrow pointed sickled erythrocytes, and one leukocyte with a dark purple nucleus at the upper left."></section>';
 Bench4.init({ key: 'lab4.hemoglobin.v1', next: '../postlab/postlab.html', look: { label: 'What do I still want to understand about sickle-cell disease?', ph: 'I want to know…' }, steps: [
- { name: 'Warm up', mol: T.mol, molTitle: T.molTitle, molNote: T.note, views: T.views, intro: 'Two quick guesses. Nothing is graded. Say how sure you are first.', items: [
+ { name: 'Warm up', mol: T.mol, molTitle: T.molTitle, molNote: T.note, views: T.views, view: 1, intro: 'Two quick guesses. Nothing is graded. Say how sure you are first.', items: [
   I('c1', 'Where is hemoglobin?', ['in red blood cells', 'in muscle cells', 'in hair'], 0, M.rbc, 'It makes them red.'),
   I('c2', 'Sickle-cell hemoglobin is different by how many amino acids?', ['one', 'one hundred', 'all of them'], 0, M.onediff, 'A very small change.')] },
  { name: 'Questions 1 and 2', mol: T.mol, molTitle: T.molTitle, molNote: T.note, views: T.views, doneMsg: 'Saved on <a href="/101Labs/04_Proteins/postlab/sheet.html">My Lab 4 Sheet</a> (lab manual p. 4-12).', seq: [
-  { id: 'q1', type: 'num', view: 0, lead: 'Question 1', label: 'How many polypeptide subunits make up the quaternary structure of the hemoglobin protein? Count the colors on the model.', unit: 'subunits', check: function (v) { return v === 4 ? '' : 'Turn the model. Each color is one chain.'; } },
-  { id: 'q2', type: 'find', view: 0, ok: 'iron', lead: 'Question 2', ask: 'Each heme group holds one special atom that binds oxygen. Tap that atom.', hint: 'It is the orange ball in the middle of a flat dark ring.', quote: M.heme },
-  { id: 'q2b', type: 'text', line: true, view: 1, hi: 'oxygen', lead: 'Name the atom', label: 'What is this atom? Oxygen is riding on it now.', ph: 'one word', hints: ['Its symbol is Fe.', 'Textbook p. 81.'] },
-  { id: 'q2c', type: 'num', view: 1, hi: 'oxygen', lead: 'Count the oxygen', label: 'How many oxygen molecules (O₂) can one hemoglobin carry?', unit: 'O₂', check: function (v) { return v === 4 ? '' : v === 8 ? 'You counted atoms. One O₂ molecule is two atoms.' : 'One for each heme group.'; } }] },
- { name: 'Questions 3 to 5', mol: T.mol, molTitle: T.molTitle, molNote: T.note, views: T.views, view: 1, doneMsg: 'Saved on <a href="/101Labs/04_Proteins/postlab/sheet.html">My Lab 4 Sheet</a> (lab manual p. 4-12).', seq: [
-  { id: 'q3', type: 'text', line: true, lead: 'Question 3', label: 'About how many molecules of hemoglobin does each erythrocyte (RBC) contain?', ph: 'about…', hints: ['Textbook p. 935.'] },
-  { id: 'q4', type: 'text', lead: 'Question 4', label: 'What is the primary function of hemoglobin? Be complete.', ph: 'Hemoglobin picks up… and…', hints: ['Where does it pick up oxygen? Where does it let go?', 'Textbook p. 935.'] },
+  { id: 'q1', type: 'num', view: 1, lead: 'Question 1', label: 'How many polypeptide subunits make up the quaternary structure of the hemoglobin protein? Count the chains: α (blue) and β (green).', unit: 'subunits', check: function (v) { return v === 4 ? '' : 'Turn the model. Count the labels: how many α, how many β?'; } },
+  { id: 'q2', type: 'find', view: 1, ok: 'iron', lead: 'Question 2', ask: 'Each heme group holds one special atom that binds oxygen. Tap that atom.', hint: 'It is the black ball in the middle of a red heme group. Drag the model to turn it.', quote: M.heme },
+  { id: 'q2b', type: 'text', line: true, view: 2, hi: 'oxygen', lead: 'Name the atom', label: 'What is this atom? Oxygen is riding on it now.', ph: 'one word', hints: ['Its symbol is Fe.', 'Textbook p. 81.'] },
+  { id: 'q2c', type: 'num', view: 2, hi: 'oxygen', lead: 'Count the oxygen', label: 'How many oxygen molecules (O₂) can one hemoglobin carry?', unit: 'O₂', check: function (v) { return v === 4 ? '' : v === 8 ? 'You counted atoms. One O₂ molecule is two atoms.' : 'One for each heme group.'; } }] },
+ { name: 'Questions 3 to 5', mol: T.mol, molTitle: T.molTitle, molNote: T.note, views: T.views, view: 2, doneMsg: 'Saved on <a href="/101Labs/04_Proteins/postlab/sheet.html">My Lab 4 Sheet</a> (lab manual p. 4-12).', seq: [
+  { id: 'q3', type: 'text', line: true, view: 0, lead: 'Question 3', label: 'About how many molecules of hemoglobin does each erythrocyte (RBC) contain?', ph: 'about…', hints: ['Textbook p. 935.'] },
+  { id: 'q4', type: 'text', view: 2, lead: 'Question 4', label: 'What is the primary function of hemoglobin? Be complete.', ph: 'Hemoglobin picks up… and…', hints: ['Where does it pick up oxygen? Where does it let go?', 'Textbook p. 935.'] },
   { id: 'q5', type: 'text', line: true, lead: 'Question 5', label: 'About how many molecules of oxygen can one erythrocyte transport?', ph: 'about…', hints: ['Your answer to question 3, times the O₂ on one hemoglobin.'] }] },
  { name: 'Question 6: one amino acid', side: card('Sickle-cell disease', [M.sickle, M.onediff, M.seq]), doneMsg: 'Saved on <a href="/101Labs/04_Proteins/postlab/sheet.html">My Lab 4 Sheet</a> (lab manual p. 4-12).', seq: [
   { id: 'q6', type: 'row', lead: 'Write the first seven amino acids', more: 'Textbook p. 82, Figure 5.19. Short names are fine: Val, His…', rows: [['Normal', ['n1', 'n2', 'n3', 'n4', 'n5', 'n6', 'n7'], 3.6], ['Sickle-cell', ['k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7'], 3.6]] },

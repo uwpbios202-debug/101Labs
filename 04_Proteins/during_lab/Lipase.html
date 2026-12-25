@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
 <link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
 <link rel="stylesheet" href="/101Labs/05_Lipids/bench5.css?v=2">
-<link rel="stylesheet" href="/101Labs/04_Proteins/bench4.css?v=9">
+<link rel="stylesheet" href="/101Labs/04_Proteins/bench4.css?v=10">
 </head>
 <body class="b5 b4 b5-in">
 <main>
@@ -24,7 +24,7 @@
 </main>
 <script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
 <script src="/101Labs/04_Proteins/manual4.js?v=2"></script>
-<script src="/101Labs/04_Proteins/bench4.js?v=10"></script>
+<script src="/101Labs/04_Proteins/bench4.js?v=11"></script>
 <script>
 (function () {
 'use strict';
@@ -34,11 +34,11 @@ var COLS = [['b', '100°C', 'instructor', '#c2410c'], ['z', '0°C', 'tube 1', '#
 var EXAMPLE = { b: [0, 0, 0, 0, 0, 0, 0], z: [0, 1, 2, 3, 4, 5, 6], r: [0, 3, 6, 8, 10, 11, 12], i: [0, 1, 1, 2, 3, 3, 4] }, demo = false;
 function n(S, t, k) { var v = String(S.v['c' + t + k] === undefined ? '' : S.v['c' + t + k]).trim(); return /^\d+$/.test(v) && +v <= 12 ? +v : null; }
 function own(S) { return TIMES.every(function (t) { return ['z', 'r', 'i'].every(function (k) { return n(S, t, k) !== null; }); }); }
-// blue (no acid yet) through green to yellow, the way the indicator turns
-function shade(v) { var a = [150, 190, 235], b = [190, 220, 160], c = [255, 229, 90], k = v / 6, x = k < 1 ? a : b, y = k < 1 ? b : c; k = k < 1 ? k : k - 1; return 'rgb(' + x.map(function (q, i) { return Math.round(q + (y[i] - q) * k); }).join() + ')'; }
+// a filled box has the color of its line on the graph: a light tint, so the black number is easy to read
+function tint(hex, light) { return 'rgb(' + [1, 3, 5].map(function (i) { var v = parseInt(hex.substr(i, 2), 16); return Math.round(v + (255 - v) * (light || .68)); }).join() + ')'; }
 function table(S) {
- return '<section class="card t41"><h2>Table 4-1. How yellow is each tube?</h2><p>Type how many + signs, 0 to 12. <b>0</b> = still blue. <b>12</b> = the most yellow.</p><p>Copy the <b>100°C</b> numbers from your instructor.</p><p class="shade">0 <i></i> 12</p><table><thead><tr><th>Time</th>' + COLS.map(function (c) { return '<th>' + c[1] + '<small>' + c[2] + '</small></th>'; }).join('') + '</tr></thead><tbody>' +
-  TIMES.map(function (t) { return '<tr data-min="' + t + '"><th>' + t + ' min</th>' + COLS.map(function (c) { var id = 'c' + t + c[0], v = S.v[id]; return '<td><input type="text" inputmode="numeric" maxlength="2" autocomplete="off" data-v="' + id + '" aria-label="' + c[1] + ' at ' + t + ' minutes, plus signs" value="' + (v === undefined ? '' : Mastery.esc(v).replace(/"/g, '')) + '"></td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table><p id="tmsg" role="status"></p></section>';
+ return '<section class="card t41"><h2>Table 4-1. How yellow is each tube?</h2><p>Type how many + signs, 0 to 12. <b>0</b> = still blue. <b>12</b> = the most yellow.</p><p>Copy the <b>100°C</b> numbers from your instructor.</p><table><thead><tr><th>Time</th>' + COLS.map(function (c) { return '<th style="background:' + tint(c[3]) + ';border-top:5px solid ' + c[3] + '">' + c[1] + '<small>' + c[2] + '</small></th>'; }).join('') + '</tr></thead><tbody>' +
+  TIMES.map(function (t) { return '<tr data-min="' + t + '"><th>' + t + ' min</th>' + COLS.map(function (c) { var id = 'c' + t + c[0], v = S.v[id]; return '<td style="background:' + tint(c[3], .88) + '"><input type="text" inputmode="numeric" maxlength="2" autocomplete="off" data-v="' + id + '" aria-label="' + c[1] + ' at ' + t + ' minutes, plus signs" value="' + (v === undefined ? '' : Mastery.esc(v).replace(/"/g, '')) + '"></td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table><p id="tmsg" role="status"></p></section>';
 }
 function graph(S) {
  var W = 560, H = 300, L = 40, R = 150, T = 14, B = 40, x = function (i) { return L + (W - L - R) * i / 6; }, y = function (v) { return T + (H - T - B) * (1 - v / 12); }, h = '', ends = [], any = false;
@@ -55,9 +55,9 @@ function graph(S) {
  ends.forEach(function (e) { h += '<line x1="' + (e.x + 7) + '" y1="' + e.y + '" x2="' + (W - R + 14) + '" y2="' + e.ly + '" stroke="' + e.c[3] + '" stroke-width="1"/><rect x="' + (W - R + 14) + '" y="' + (e.ly - 5) + '" width="10" height="10" rx="2" fill="' + e.c[3] + '"/><text x="' + (W - R + 28) + '" y="' + (e.ly + 5) + '">' + e.c[1].replace('inhibitor', 'inhib.') + '</text>'; });
  return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="group" aria-label="Line graph of plus signs over 30 minutes, one line for each tube" font-size="15" font-family="inherit" fill="#000">' + h + '</svg>' + (any ? '' : '<p>Your lines appear here as you type.</p>') + '<span id="tip" hidden></span>';
 }
-var GRAPH = '<section class="card"><h2 id="gT">Your graph</h2><div class="lchart" id="graph"></div><div class="row"><button type="button" id="demo">Show example numbers</button></div><p>A steeper line means a faster reaction.</p></section>';
+var GRAPH = '<section class="card"><h2 id="gT">Your graph</h2><p>Each line has the color of its boxes in Table 4-1.</p><div class="lchart" id="graph"></div><div class="row"><button type="button" id="demo">Show example numbers</button></div><p>A steeper line means a faster reaction.</p></section>';
 function paint(S) {
- var bad = false; document.querySelectorAll('.t41 [data-v]').forEach(function (t) { var id = t.getAttribute('data-v'), m = id.match(/c(\d+)(\w)/), v = n(S, m[1], m[2]), full = t.value.trim(); t.classList.toggle('no', !!full && v === null); if (full && v === null) bad = true; t.style.background = v === null ? '' : shade(v); });
+ var bad = false; document.querySelectorAll('.t41 [data-v]').forEach(function (t) { var id = t.getAttribute('data-v'), m = id.match(/c(\d+)(\w)/), v = n(S, m[1], m[2]), full = t.value.trim(); t.classList.toggle('no', !!full && v === null); if (full && v === null) bad = true; var c = COLS.filter(function (x) { return x[0] === m[2]; })[0][3]; t.style.background = v === null ? '' : tint(c); t.style.borderColor = v === null ? '' : c; });
  var msg = document.getElementById('tmsg'); if (msg) msg.textContent = bad ? 'Use a whole number from 0 to 12.' : own(S) && !TIMES.every(function (t) { return n(S, t, 'b') !== null; }) ? 'Your three tubes are done. The 100°C column is still open: ask your instructor. Question 5 needs it.' : '';
  var g = document.getElementById('graph'); if (!g) return; g.innerHTML = graph(S);
  document.getElementById('gT').textContent = demo ? 'Example numbers, not your data' : 'Your graph';

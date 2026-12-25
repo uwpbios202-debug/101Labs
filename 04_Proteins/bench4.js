@@ -150,7 +150,7 @@ function seqCard(st) {
 }
 // ---- the column beside the task: the molecule, then the step's own card ----
 var KEY = '<p class="kit"><span><i style="background:#222"></i>carbon</span><span><i style="background:#d3222a"></i>nitrogen</span><span><i style="background:#1f6fdb"></i>oxygen</span><span><i style="background:#fff"></i>hydrogen</span></p>';
-var BALLS = /^(fold|denature|hemoglobin)$/;
+var BALLS = /^(denature|hemoglobin)$/, MORE = KEY.replace('</p>', '<span><i style="background:#f2c230"></i>R group</span><span><i style="background:#b59a00"></i>sulfur</span><span><b aria-hidden="true">····</b>hydrogen bond</span><span><i style="background:#9a4fa3;border-radius:3px"></i>ribbon = the shape of the backbone</span></p>');
 function wideItem(st) { var c = st.seq && cur(st); return !!c && (c.type === 'draw' || (c.type === 'grid' && !st.mol)); }
 function sideHtml(st) { return typeof st.side === 'function' ? st.side(api4) : st.side || ''; }   // a side that is empty for now leaves the task the whole width
 function helpOn(st) { return !!st.help && (!st.seq || !!cur(st)); }
@@ -160,7 +160,7 @@ function helpCard(st) {
 function sideOn(st) { return !!(st.mol || sideHtml(st) || helpOn(st)) && !(S && S.prac) && !wideItem(st); }
 function aside(st) {
   var h = '<div class="aside' + (st.mol ? ' has-mol' : '') + '">';
-  if (st.mol) h += '<section class="card mol"><h2>' + esc(st.molTitle || '') + ' </h2><p id="molWords" class="reads" aria-live="polite" hidden></p><div id="molSlot"></div>' + (st.items ? '' : '<div class="mol-ctrl"><button type="button" id="molPrev">← Back</button><p id="molSay" aria-live="polite"></p><button type="button" id="molNext" class="go">Next →</button></div>') + (BALLS.test(st.mol) ? '<p class="tiny">' + (st.molNote || 'A simple model: one ball is one amino acid.') + '</p>' : KEY) + '</section>';
+  if (st.mol) h += '<section class="card mol"><h2>' + esc(st.molTitle || '') + ' </h2><p id="molWords" class="reads" aria-live="polite" hidden></p><div id="molSlot"></div>' + (st.items ? '' : '<div class="mol-ctrl"><button type="button" id="molPrev">← Previous view</button><p id="molSay" aria-live="polite"></p><button type="button" id="molNext" class="view">Next view →</button></div>') + (BALLS.test(st.mol) ? '<p class="tiny">' + (st.molNote || '') + '</p>' : st.mol === 'fold' ? MORE : KEY) + '</section>';
   if (st.mol && st.side) h += '</div><div class="aside under">';   // on a computer: under the task, beside the molecule, so nothing needs scrolling
   return h + sideHtml(st) + (helpOn(st) ? helpCard(st) : '') + '</div>';
 }
