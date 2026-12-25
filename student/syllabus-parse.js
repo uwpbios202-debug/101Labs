@@ -5,7 +5,8 @@
  *   cls     {course, title, instructor, first, last, days}
  *   rows    [{course, kind, name, date, to, time, pts, src, sure, why, from, week, rep, key}]
  *           date '' = a day is missing: from/to is the week it is in, week is the number in the syllabus
- *           why  = the reasons a row is not sure: old year out day order range week tba repeat clash kind blank many break weekend classday
+ *           why  = the reasons a row is not sure: old year out day order range week tba repeat clash kind blank many opens break weekend classday
+ *           open = the day a quiz or exam opens (date is the day it closes), via = how the layout proves a date from another line: over under grid box month wrap
  *   unused  [{src, date, why}]   a line with a date, or a named exam or quiz, that gave no row: "I did not understand these"
  *           alt  = the other way to read 3/4, wd = the weekday the text gives, clash = the same letter for two dates of one thing
  *   topics  [{src, date}]        a day that has only a topic
@@ -53,8 +54,8 @@ function spoken(t) {   // "quiz one is february fifth"
 
 function months(t) {   // a list under the name of a month: "FEBRUARY", then "11  Quiz 1"
   var mon = '', last = 0; return t.split('\n').map(function (l) {
-    var h = l.match(new RegExp('^\\W*' + MON + '(?:,?\\s*20\\d\\d)?\\W*$', 'i')); if (h) { mon = h[1]; last = 0; return l; } if (!mon || !l.trim()) return l;
-    var d = l.match(/^\s*(\d{1,2})(?:st|nd|rd|th)?(?:\s*[:-]\s*|\s+)(?=[A-Za-z])/); if (d && +d[1] > last && +d[1] < 32) { last = +d[1]; return mon + ' ' + d[1] + ': ' + l.slice(d[0].length); } if (!/^\s/.test(l) && !d) mon = ''; return l;
+    var h = l.match(new RegExp('^\\W*' + MON + '(?:,?\\s*20\\d\\d)?[^\\w.]*$', 'i')); if (h) { mon = h[1]; last = 0; return l; } if (!mon || !l.trim()) return l;
+    var d = l.match(/^\s*(\d{1,2})(?:st|nd|rd|th)?(?:\s*[:-]\s*|\s+)(?=[A-Za-z])/); if (d && new RegExp('^\\s*\\d+\\w*\\s+' + MON, 'i').test(l)) { mon = ''; return l; } if (d && +d[1] > last && +d[1] < 32) { last = +d[1]; return '\u0005' + mon + ' ' + d[1] + ': ' + l.slice(d[0].length); } if (!/^\s/.test(l) && !d) mon = ''; return l;
   }).join('\n');
 }
 
@@ -63,6 +64,7 @@ var NOTBEFORE = /(?:\bpages?|\bpp?\.?|\bch(?:apters?|aps?|s)?\.?|\brooms?|\brm\.
 var NOTAFTER = /^\s*(?:%|of\b|(?:\w+\s+)?points?\b|pts?\b|cups?\b|max\b|per\b|hours?\b|hrs?\b|credits?\b|a letter|letter|a point|a day|page|inch|in\.)/i;
 var RANGE = '\\s*(?:-|to|through|thru|until)\\s*';
 function dates(s) {
+  if (s.indexOf('\t') > -1) { var at = 0, o = []; s.split('\t').forEach(function (c) { dates(c).forEach(function (d) { d.i += at; d.end += at; o.push(d); }); at += c.length + 1; }); return o; }   // a date never goes over the edge of a cell
   var out = [], used = s;
   function take(m, x) { x.i = m.index; x.end = m.index + m[0].length; out.push(x); used = used.slice(0, x.i) + m[0].replace(/[^\n]/g, '\u0001') + used.slice(x.end); }
   function each(re, f) { all(re, used).forEach(function (m) { if (used.substr(m.index, m[0].length) === m[0]) f(m); }); }
@@ -76,7 +78,7 @@ function dates(s) {
     if (d2) { if (m2 > x.m || (m2 === x.m && d2 > x.d)) { x.to = { m: m2, d: d2 }; } else { var cut = m[0].search(new RegExp(RANGE + '(?:' + WL + ',?\\s*)?(?:' + MON + '\\s*)?\\d{1,2}(?:st|nd|rd|th)?(?:,?\\s*20\\d\\d)?$', 'i')); m[0] = m[0].slice(0, cut); } }
     take(m, x);
     // Mar 22, 24 | Mar 22 and 24
-    var rest, last = x; while ((rest = used.slice(last.end).match(/^\s*(?:,|&|and|\/)\s*(?:and\s+)?(\d{1,2})(?:st|nd|rd|th)?(?=\s*(?:$|[,;.)\t\v|&]|:(?!\d)|and\b|-))(?!\s*,?\s*20\d\d)/i)) && +rest[1] > last.d && +rest[1] < 32) { var n = { index: last.end, 0: rest[0] }; last = { wd: -1, m: x.m, d: +rest[1], y: x.y, list: true }; take(n, last); }
+    var rest, last = x; while ((rest = used.slice(last.end).match(/^\s*(?:,|&|and|\/)\s*(?:and\s+)?(\d{1,2})(?:st|nd|rd|th)?(?=\s|$|[,;.)\v|&:-])(?!:\d|\s*,?\s*20\d\d)/i)) && /^\s*(?:$|[,;.)\v|&]|:(?!\d)|and\b|-)|^\s+[A-Z]|^\s{2,}[a-z]/.test(used.slice(last.end + rest[0].length)) && !NOTAFTER.test(used.slice(last.end + rest[0].length)) && +rest[1] > last.d && +rest[1] < 32) { var n = { index: last.end, 0: rest[0] }; last = { wd: -1, m: x.m, d: +rest[1], y: x.y, list: true }; take(n, last); }
   });
   // 17 February
   each(new RegExp(pre + '\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?' + MON + '(?!\\s*\\d{1,2}\\b)' + yr, 'i'), function (m) { m[1] = big(m[1]); if (/^may/i.test(m[3]) && (!/^May/.test(m[3]) || /^\s+[a-z]/.test(s.slice(m.index + m[0].length)))) return; if (/(?:quiz|exam|test|midterm|homework|hw|lab|week|set|unit|chapter|#)\s*$/i.test(s.slice(0, m.index)) && !m[1]) return; take(m, { wd: m[1] ? wdOf(m[1]) : -1, m: monOf(m[3]), d: +m[2], y: +m[4] || 0 }); });
@@ -116,9 +118,9 @@ var KINDS = [
   ['final', /\b(?:(?:cumulative|comprehensive)\s+)?final\s+(?:exam(?:ination)?|test)s?\b(?!\s+week)|\bfinals?\b(?!\s*(?:grades?|projects?|papers?|drafts?|presentations?|weeks?|scores?|versions?|essays?|reports?|portfolios?|points|course|exam|submission|speech|critique|performance|reflection|copy|lab|\d+\s*%))/i],
   ['lecture-exam', new RegExp('\\b' + ORD + '(?:lecture\\s+)?(?:(?:unit|hour)\\s+)?(?:mid-?terms?(?:\\s+(?:exam(?:ination)?|test)s?)?|exam(?:ination)?s?|tests?)\\b(?!\\s+(?:review|corrections?|scores?|tubes?|anxiety|banks?|prep|policy|weeks?|dates?|grades?|break|format|questions?))' + N, 'i')],
   ['quiz', new RegExp('\\b' + ORD + '(?:quiz(?:zes)?)\\b(?!\\s+(?:review|corrections?|scores?|grades?|questions?|dates?))' + N, 'i')],
-  ['presentation', new RegExp('\\b(?:presentations?|performances?|debates?|(?:is|are|be)\\s+presented|speech(?:es)?(?=\\s*#?\\d))\\b' + N, 'i')],
+  ['presentation', new RegExp('\\b(?:presentations?|poster\\s+(?:sessions?|fairs?|days?)|(?:is|are|be)\\s+presented|speech(?:es)?|recitals?|performances?|debates?|demonstrations?|critiques?|(?:research|lightning|flash|short|group|class|student|final|chalk|elevator|individual|team|\\d+[- ]min(?:ute)?)\\s+talks?|talks?(?=\\s*(?:#?\\d|$|[(:,;-]|due\\b)))\\b(?!\\s+(?:of|by|about|with)\\b)' + N, 'i')],
   ['project', new RegExp('\\bprojects?\\b' + N, 'i')],
-  ['assignment', new RegExp('\\b(?:homeworks?|hw|assignments?|problem\\s+sets?|p-?sets?|essays?|papers?|(?:lab\\s+)?reports?|worksheets?|(?:discussion\\s+)?posts?|journals?|reflections?|portfolios?|outlines?|drafts?|write-?ups?|notebooks?|bibliograph(?:y|ies)|case\\s+stud(?:y|ies)|sets?(?=\\s*#?\\d)|critiques?)\\b' + N, 'i')],
+  ['assignment', new RegExp('\\b(?:homeworks?|hw|assignments?|problem\\s+sets?|p-?sets?|essays?|papers?|(?:lab\\s+)?reports?|worksheets?|(?:discussion\\s+)?posts?|journals?|reflections?|portfolios?|outlines?|drafts?|write-?ups?|notebooks?|bibliograph(?:y|ies)|case\\s+stud(?:y|ies)|proposals?|scripts?|rrs?(?=\\s*#?\\s*\\d)|(?:reading|discussion|weekly|critical)\\s+responses?|sets?(?=\\s*#?\\d))\\b' + N, 'i')],
   ['due', /\b(?:is\s+|are\s+)?due\b|\b(?:turn(?:ed)?|hand(?:ed)?)\s+in\b|\bsubmit(?:ted)?\b/i],
   ['reading', /\bread(?:ings?)?\b[^.;]{0,14}?\b(?:ch(?:apters?|s)?\.?|pages?|pp?\.)\s*\d|^\W*(?:ch(?:apters?|s)?\.?|pp?\.|pages?)\s*\d/i]
 ];
@@ -129,7 +131,7 @@ function kinds(s) {
   var got = [], used = s;
   KINDS.forEach(function (k) {
     all(k[1], used).forEach(function (m) {
-      if (used.substr(m.index, m[0].length) !== m[0] || !m[0]) return; var pre = s.slice(0, m.index), neg = /\b(?:no|not an?|without an?|never an?)\s+(?:\w+\s+)?$/i.test(pre) && k[0] !== 'no-class';
+      if (used.substr(m.index, m[0].length) !== m[0] || !m[0] || (/^final$/i.test(m[0]) && /\bdraft\b/i.test(s))) return; var pre = s.slice(0, m.index), neg = /\b(?:no|not an?|without an?|never an?)\s+(?:\w+\s+)?$/i.test(pre) && k[0] !== 'no-class';
       var x = { kind: k[0], i: m.index, end: m.index + m[0].length, txt: m[0], neg: neg, side: k[0] !== 'due' && k[0] !== 'no-class' && (BEFORE.test(pre) || (/quiz|exam|practical|final/.test(k[0]) && AFTER.test(s.slice(m.index + m[0].length)))), n: numOf(m[2]) || numOf(m[1]) || 0 };
       if (/^(presentation|project|assignment)$/.test(k[0])) x.n = numOf(m[1]); if (/^(no-class|due|reading|final)$/.test(k[0])) x.n = 0;
       got.push(x); used = used.slice(0, x.i) + m[0].replace(/./g, '\u0001') + used.slice(x.end);
@@ -137,9 +139,11 @@ function kinds(s) {
   });
   return got.sort(function (a, b) { return a.i - b.i; });
 }
-function main(ks) { var l = ks.filter(function (k) { return !k.neg && !k.side; }); if (!l.length) return null; l = l.slice().sort(function (a, b) { return RANK[a.kind] - RANK[b.kind]; }); return l[0]; }
+var PAPER = /outline|draft|script|proposal|bibliograph|reflection/i;   // "Persuasive speech outline" is a paper, not the speech
+function main(ks) { var l = ks.filter(function (k) { return !k.neg && !k.side; }); if (!l.length) return null; var pa = l.filter(function (k) { return k.kind === 'assignment' && PAPER.test(k.txt); })[0]; if (pa && l.every(function (k) { return /^(assignment|presentation|project|due)$/.test(k.kind); })) return pa; l = l.slice().sort(function (a, b) { return RANK[a.kind] - RANK[b.kind]; }); return l[0]; }
 var KSTART = '(?:(?:the|an?|your|our)\\s+)?(?:\\w+\\s+)?(?:quiz|exam|midterm|test|final|practical|homework|hw|assignment|problem set|essay|paper|project|presentation|lab report|report|worksheet|read|speech|journal|draft|portfolio)';
 function chunks(s) {   // one cell or one piece can hold more than one thing
+  var pa = s.match(/^[^,;]*(?:outline|draft|script|proposal|reflection)[^,;\d]*,\s*[^,;\d]*$/i); if (pa && /presentation/.test(kinds(s.slice(s.indexOf(','))).map(function (k) { return k.kind; }).join())) return [s.trim()];   // "Outline, informative speech" is one thing
   return s.replace(new RegExp('\\v(?=\\s*(?:\u2022|-\\s|' + KSTART + '\\b))', 'gi'), '\u0002').replace(/\v/g, ' ').replace(/\s*[;\u2022|]\s*/g, '\u0002').replace(new RegExp('\\s*(?:,|\\+|&|\\band\\b|\\bplus\\b)\\s*(?=' + KSTART + '\\b)', 'gi'), function (m, i, a) { return kinds(a.slice(0, i)).length ? '\u0002' : m; }).split('\u0002').map(function (x) { return x.trim(); }).filter(Boolean);
 }
 
@@ -196,18 +200,28 @@ function teacherIn(t) {
 }
 
 // ---- the lines, and wrapped lines put together ----
+function dated(s) { s = s.replace(/^[\s\u2022*-]+/, ''); return dates(s.slice(0, 40)).some(function (d) { return d.i < 2; }); }   // does the line start with its own date?
 function units(t) {
   var L = t.split('\n'), out = [], gap = true;
   L.forEach(function (l) {
-    if (!l.trim()) { gap = true; return; } l = l.replace(/[ ]+$/, ''); var tab = /\t/.test(l), p = out[out.length - 1];
-    if (!tab && p && !p.tab && !gap && !/^\s*(?:[\u2022*]|-\s|\d+[.)]\s)/.test(l)) { var end = p.txt, dl = dates(l.slice(0, 16)).some(function (d) { return d.i < 3; }); if (!(dl && end.length < 30) && (/\b(?:on|by|the|of|and|is|are|at|due|in|from|until|for|an?|to|will|be)$|,$/i.test(end) || (end.length >= 60 && !/[.!?:;]$/.test(end) && !dl && !/^\s*(?:quiz|exam|test|midterm|final exam)\b/i.test(l)))) { p.txt = end + ' ' + l.trim(); return; } }
-    out.push({ txt: tab ? l : l.trim(), tab: tab, gap: gap }); gap = false;
+    if (!l.trim()) { gap = true; return; } var mon = l.charAt(0) === '\u0005'; l = l.replace(/[ ]+$/, '').replace('\u0005', ''); var tab = /\t/.test(l), p = out[out.length - 1], ind = l.length - l.replace(/^\s+/, '').length, dl = !tab && dated(l), open = false, size = p ? p.last : 0, more = p && (p.cont === undefined ? ind > p.ind + 1 : ind >= p.cont && ind > p.ind);
+    if (!tab && p && !p.tab && !gap && !/^\s*(?:[\u2022*]|-\s|\d+[.)]\s)/.test(l)) {
+      var end = p.txt, hang = /\b(?:on|by|the|of|and|is|are|at|in|from|until|for|an?|to|will|be)$|,$/i.test(end), own = !/^\s*[a-z]/.test(l) && dates(l).length && main(kinds(l)), long = (size >= 60 || more && size >= 40) && !(ind < (p.cont || 0)) && !own && !(more ? /[.!?:]$/ : /[.!?:;]$/).test(end) && !/^\s*(?:quiz|exam|test|midterm|final exam)\b[^.]*$/i.test(l);
+      // a new date starts a new line, unless the line before has no date yet and stops in the middle of a sentence
+      var torn = new RegExp('(?:\\b' + WL + '\\s*,?|\\b' + MON + ')$', 'i').test(end) && !dates(end.slice(-14)).length && new RegExp('^\\s*(?:\\d{1,2}\\b|' + MON + '\\s*\\d)', 'i').test(l) && (/[ ,]/.test(end)) && !(p.first && ind <= p.ind);   // "is due on Wednesday," and then "April 14."
+      if (more && /\b(?:quiz|exam|test|homework|hw|set|report|essay|assignment|#)$/i.test(end) && /^\s*#?\d{1,2}\b(?!\/)/.test(l) || more && /^\s*[a-z]/.test(l) && !/[.!?:]$/.test(end)) torn = true;
+      if (torn || (dl ? !p.first && !dates(end).length && ind >= p.ind && hang && !/,$/.test(end) : hang || long)) { if (p.first && !dl && dates(l).length && !hang && !torn && !(ind > p.ind)) { /* its own line */ } else { p.txt = end + ' ' + l.trim(); p.wrap = true; p.last = l.length; p.cont = ind; if (p.first && dates(l).length) p.loose = false; return; } }
+      if (dl && p.first && /\b(?:on|by|until|is|are)$/i.test(end)) p.open = open = true;
+    }
+    out.push({ txt: tab ? l : l.trim(), tab: tab, gap: gap, ind: ind, first: dl, last: l.length, mon: mon }); gap = false;
   });
   var r = []; out.forEach(function (u) {   // long sentences one by one
     if (u.tab || u.txt.length < 40) { r.push(u); return; } var parts = u.txt.replace(/([.!?])\s+(?=[A-Z"(])/g, function (m, p, i, a) { return /\b(?:Dr|Prof|Mr|Ms|Mrs|St|Ch|Chs|Fig|No|Sec|pp?|vs|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec|Mon|Tues?|Wed|Thurs?|Fri|Sat|Sun|a\.m|p\.m|[A-Z])$/.test(a.slice(Math.max(0, i - 8), i)) ? m : p + '\u0002'; }).split('\u0002');
-    parts.forEach(function (x, i) { r.push({ txt: x, tab: false, gap: i ? false : u.gap, prose: parts.length > 1 }); });
+    if (u.first) parts = parts.reduce(function (a, x) { if (a.length && !dates(x).length) a[a.length - 1] += ' ' + x; else a.push(x); return a; }, []);   // "2/4 Labor. RR #1 due": all of it is about 2/4
+    parts.forEach(function (x, i) { r.push({ txt: x, tab: false, gap: i ? false : u.gap, prose: parts.length > 1, ind: u.ind, first: i ? dated(x) : u.first, wrap: u.wrap, mon: u.mon, open: u.open, part: i }); });
   }); return r;
 }
+var SOFT = /speech|talk|debate|performance|recital|demonstration|critique/i;
 var VERB = /\b(?:is|are|was|will|have|has|must|should|can|may|do|does|takes?|write|come|read|need|counts?|starts?|happens?|gives?|write)\b/i;
 function shown(s) { return s.replace(/\s*\t\s*/g, ' | ').replace(/^(?: \| )+|(?: \| )+$/g, '').replace(/^\| | \|$/g, '').replace(/\v/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 220); }
 
@@ -221,7 +235,7 @@ function role(h) {
 
 function parse(text, o) {
   o = o || {}; var sem = o.sem || { first: '2027-01-27', last: '2027-05-10', break1: '2027-03-22', break2: '2027-03-28', finals1: '2027-05-11', finals2: '2027-05-14' };
-  var t = tidy(text); if (o.spoken) t = spoken(t); t = months(t); var U = units(t), semY = +sem.first.slice(0, 4), semS = +sem.first.slice(5, 7) < 5 ? 'spring' : +sem.first.slice(5, 7) < 8 ? 'summer' : 'fall', end = sem.finals2 || sem.last;
+  var t = tidy(text); if (o.spoken) t = spoken(t); t = months(t); var U = units(t); t = t.replace(/\u0005/g, ''); var  semY = +sem.first.slice(0, 4), semS = +sem.first.slice(5, 7) < 5 ? 'spring' : +sem.first.slice(5, 7) < 8 ? 'summer' : 'fall', end = sem.finals2 || sem.last;
   var cls = courseIn(t, o.courses); cls.instructor = teacherIn(t); cls.first = cls.last = ''; cls.days = o.days && o.days.length ? o.days.slice() : daysIn(t); var course = o.course || cls.course, labCourse = o.lab || /\blab(?:oratory)?\s+syllabus\b/i.test(t.slice(0, 1500));
   var out = { cls: cls, rows: [], unused: [], topics: [], old: null, askYear: false, order: '', says: {}, noFinal: false, empty: false, named: [] };
 
@@ -242,9 +256,12 @@ function parse(text, o) {
   var rules = o.rules || {}, seq = 0, reps = [];
   function add(k, nm, d, x) {   // d = {date, to, why} or null
     var kind = k.kind === 'due' ? 'assignment' : k.kind, why = (x.why || []).concat(d ? d.why : []); if (labCourse && kind === 'lecture-exam') kind = 'lab-exam'; if (rules[kind]) kind = rules[kind];
-    var r = { course: course, kind: kind, name: nm, date: d ? d.date : '', to: d && d.to || '', time: x.time || '', pts: x.pts === undefined ? null : x.pts, src: shown(x.src), sure: false, why: why, n: k.n || 0, at: seq++, tab: !!x.tab };
+    var r = { course: course, kind: kind, name: nm, date: d ? d.date : '', to: d && d.to || '', time: x.time || '', pts: x.pts === undefined ? null : x.pts, src: shown(x.src), sure: false, why: why, n: k.n || 0, at: seq++, tab: !!x.tab }; if (x.via || via) r.via = x.via || via; if (d && d.open) { r.open = d.open; } r.lines = []; cover(d);
     if (d && d.alt) r.alt = d.alt; if (x.week) r.week = x.week; if (x.rep) r.rep = x.rep; if (x.cont) r.cont = true; if (k.weak && kind !== 'reading') r.why.push('kind'); if (d && d.wd > -1) r.wd = d.wd; if (labCourse && kind === 'lab-exam') r.name = r.name.replace(/^Exam\b/, 'Lab exam'); out.rows.push(r); return r;
   }
+  // what was shown: every date of every line must be seen somewhere
+  var cur = 0, cov = {}, via = '';
+  function cover(d, at) { if (at === undefined) at = cur; if (!d) { cov[at] = 1; return; } [d.date, d.to, d.open, d.alt, d.day].forEach(function (k) { if (k) cov[at + '|' + k] = 1; }); }
   // everything one piece of text says about one day. rl = the column it stands in. Gives the number of rows
   function events(s, d, x) {
     var n = 0; chunks(s).forEach(function (c) {
@@ -255,74 +272,125 @@ function parse(text, o) {
       if (!k && rl === 'exam' && /^\W*\d{1,2}\W*$/.test(c) && x.head) { var hk = main(kinds(x.head)); if (hk) { k = { kind: hk.kind, i: 0, end: 0, n: +c.match(/\d+/)[0] }; c = NAMES[hk.kind] + ' ' + k.n; k.txt = c; } }
       if (!k || (rl === 'out' && /^(assignment|project|due)$/.test(k.kind))) return;
       if (rl === 'due' && k.kind === 'reading' && /\bdue\b/i.test(c)) k = { kind: 'assignment', i: 0, end: 0, txt: '', n: 0 };
-      var weak = /^(assignment|project|presentation)$/.test(k.kind) && rl !== 'due' && !k.n && !/\bdue\b/i.test(c) && points(c) === null && x.pts == null && !x.by && !(k.kind === 'presentation' && c.length < 45); if (/\b(?:assigned|handed out|posted|available|introduc\w+|sign ?up|discuss|workshop|work on|start)\b/i.test(c) && !/\bdue\b/i.test(c) && rl !== 'due' && /^(assignment|project|presentation)$/.test(k.kind)) weak = true;
+      var weak = /^(assignment|project|presentation)$/.test(k.kind) && rl !== 'due' && !k.n && !/\bdue\b/i.test(c) && points(c) === null && x.pts == null && !x.by && !(k.kind === 'presentation' && c.length < 45); if (/\b(?:assigned|handed out|posted|available|introduc\w+|sign ?up|discuss|workshop|work on|start)\b/i.test(c) && !/\bdue\b/i.test(c) && rl !== 'due' && /^(assignment|project|presentation)$/.test(k.kind)) weak = true; if (k.kind === 'presentation' && /\?\s*$/.test(c)) return; if (k.kind === 'presentation' && !k.n && !/\bdue\b/i.test(c) && points(c) === null && x.pts == null && !x.many && SOFT.test(k.txt) && !graded(k.txt)) weak = true;
       var kk = { kind: k.kind, n: k.n, weak: weak }, cont = /\bcontinu|\bcont'?d?\b/i.test(c); if (k.kind !== 'no-class' && /\bnot\b|n't\b|\blate\b/i.test(c) && VERB.test(c)) { return; }
-      add(kk, nameOf(c, k, ds), d, { src: x.src, why: x.why ? x.why.slice() : [], time: /^(no-class|reading)$/.test(k.kind) ? '' : time(c) || x.time || '', pts: k.kind === 'no-class' || k.kind === 'reading' ? null : points(c) === null && x.pts !== undefined ? x.pts : points(c), week: x.week, tab: x.tab, cont: cont }); n++;
+      add(kk, nameOf(c, k, ds), d, { src: x.src, via: x.via, why: x.why ? x.why.slice() : [], time: /^(no-class|reading)$/.test(k.kind) ? '' : time(c) || x.time || '', pts: k.kind === 'no-class' || k.kind === 'reading' ? null : points(c) === null && x.pts !== undefined ? x.pts : points(c), week: x.week, tab: x.tab, cont: cont }); n++;
     }); return n;
   }
+  function graded(w) { var z = w.match(SOFT)[0].toLowerCase().slice(0, 5); return U.some(function (u) { return u.txt.toLowerCase().indexOf(z) > -1 && (/\d\s*%|percent|\bpts?\b|points?\b|\bdue\b|\bgraded?\b/i.test(u.txt)); }); }   // "Informative speech" can be a topic. Is a speech something with points here?
+  function hotNext(i) { var n = U[i + 1]; return n && !n.gap && !n.tab && !dates(n.txt).length && main(kinds(n.txt)); }
   function hot(s) { return kinds(s).length > 0 || /\bdeadline|last day to\b/i.test(s); }
-  function left(src, d, why) { out.unused.push({ src: shown(src), date: d ? d.date : '', why: why || '' }); }
-  function topic(src, d) { var x = shown(src), p = out.topics[out.topics.length - 1], b = block && block.src && shown(block.src) + ' | '; if (b && p && d && p.date === d.date && p.src.indexOf(b) === 0 && x.indexOf(b) === 0) { if (p.src.length < 160) p.src += ', ' + x.slice(b.length); return; } out.topics.push({ src: x, date: d ? d.date : '' }); }
+  function left(src, d, why) { cover(d); out.unused.push({ src: shown(src), date: d ? d.date : '', why: why || '' }); }
+  function topic(src, d) { cover(d); var x = shown(src), p = out.topics[out.topics.length - 1], b = block && block.src && shown(block.src) + ' | '; if (b && p && d && p.date === d.date && p.src.indexOf(b) === 0 && x.indexOf(b) === 0) { if (p.src.length < 160) p.src += ', ' + x.slice(b.length); return; } out.topics.push({ src: x, date: d ? d.date : '' }); }
   function setts(s) { return dates(s).map(function (d) { return settle(d, ctx); }).filter(Boolean); }
-  function weekOf(d) { var k = plus(d.date, -((wday(d.date) + 6) % 7)); return { date: d.wd > -1 ? d.date : k, to: plus(k, 4), why: d.why.filter(function (w) { return w !== 'day'; }), wd: -1 }; }
+  function weekOf(d) { var k = plus(d.date, -((wday(d.date) + 6) % 7)); return { day: d.date, i: d.i, end: d.end, date: d.wd > -1 ? d.date : k, to: plus(k, 4), why: d.why.filter(function (w) { return w !== 'day'; }), wd: -1 }; }
 
   // blocks: does the date stand over its names, or under them?
   function dayOnly(u) { if (u.tab) return null; var ds = setts(u.txt); if (ds.length !== 1) return null; var r = (u.txt.slice(0, ds[0].i) + u.txt.slice(ds[0].end)).replace(/\b(?:week|of|class|day|date)\b|\d+(?=\W*$)/gi, '').replace(/[^a-z]/gi, ''); return r.length < 2 ? ds[0] : null; }
-  var over = 0, under = 0, grp = []; U.concat([{ gap: true, txt: '' }]).forEach(function (u) {
+  var over = 0, under = 0, grp = []; function layout(q) { return /^x*D[^D]*K/.test(q) && !/^K/.test(q) && !/D$/.test(q) ? 'over' : /^x*K[Kx]*D(?:K[Kx]*D)*$/.test(q) ? 'under' : ''; }
+  U.concat([{ gap: true, txt: '' }]).forEach(function (u) {
     if (u.gap && grp.length) {
-      var q = grp.map(function (g) { if (g.tab) return 'x'; if (dayOnly(g)) return 'D'; var k = !dates(g.txt).length && g.txt.length < 70 && main(kinds(g.txt)); return k && !/^(reading|due)$/.test(k.kind) ? 'K' : 'x'; }).join('');
-      if (/^D.*K/.test(q) || /^x+D.*[Kx]$/.test(q) && /K/.test(q)) over++; else if (/^(?:K[Kx]?D)+$/.test(q)) under++; grp = [];
+      var q = grp.map(function (g) { if (g.tab) return 'x'; if (dayOnly(g)) return 'D'; var k = !dates(g.txt).length && g.txt.length < 70 && main(kinds(g.txt)); return k && !/^(reading|due)$/.test(k.kind) ? 'K' : 'x'; }).join(''), w = layout(q);
+      if (w === 'over') over++; else if (w === 'under') under++; var f = grp.filter(function (g) { return g.first && !g.tab; }).length, e = grp.filter(function (g) { return !g.tab && !g.first && dates(g.txt).length; }).length; grp.forEach(function (g) { g.lay = w; g.firsts = f > 1 && f > 2 * e; }); grp = [];
     } if (u.txt) grp.push(u);
   });
-  var dir = over && !under ? 'over' : under && !over ? 'under' : 'both';
+  var dir = over && over >= 3 * under ? 'over' : under && under >= 3 * over ? 'under' : 'both';   // most of the text decides, and the lines around the date must not say something else
 
-  var month = 0, head = null, inTab = false, tabDate = null, tabWeek = 0, block = null, wait = [];
+  // "Bone lab    20    Feb 11" in a list where the other lines are quizzes and papers: something is due
+  (function () { var run = []; function end() { var k = run.filter(function (x) { return x.k; }).length; if (run.length > 2 && k * 2 >= run.length) run.forEach(function (x) { if (!x.k && !x.u.under) x.u.under = { kind: 'assignment', sure: false }; }); run = []; }
+    U.forEach(function (u) { var ds = u.tab || u.first || u.prose ? [] : dates(u.txt); if (u.gap || ds.length !== 1 || ds[0].i < 3 || VERB.test(u.txt) || dates(u.txt)[0] && (dates(u.txt)[0].to || /^\W*(?:module|unit|week|chapter|part|topic|lecture|lab|session|day|start|first|last)\b/i.test(u.txt)) && !main(kinds(u.txt))) end(), ds = []; if (ds.length === 1 && ds[0].i > 2 && !VERB.test(u.txt)) run.push({ u: u, k: !!main(kinds(u.txt)) }); }); end(); })();
+
+  // a heading such as "Research project" over lines such as "Topic choice: Mar 15"
+  U.forEach(function (u, i) {
+    if (u.tab || dates(u.txt).length || u.txt.length > 60 || VERB.test(u.txt) || /[.,;]$/.test(u.txt) || points(u.txt) !== null) return; var k = main(kinds(u.txt)); if (!k || /^(no-class|reading|due|final)$/.test(k.kind)) return; var got = [];
+    for (var j = i + 1; j < U.length && j < i + 12 && !U[j].tab && !(U[j].gap && j > i + 1); j++) { var ds = dates(U[j].txt); if (!ds.length) break; got.push(U[j]); }
+    got.forEach(function (g) { g.under = { kind: /^(assignment|presentation)$/.test(k.kind) ? 'assignment' : k.kind, sure: (g.ind > u.ind || /^[\u2022*-]/.test(g.txt)) && /^(project|assignment|presentation)$/.test(k.kind) }; });
+  });
+
+  var month = 0, grid = null, head = null, inTab = false, tabDate = null, tabWeek = 0, block = null, wait = [];
   U.forEach(function (u, ui) {
-    var s = u.txt, mo = !u.tab && s.match(new RegExp('^\\W*' + MON + '(?:,?\\s*20\\d\\d)?\\W*$', 'i')); if (mo) month = monOf(mo[1]);
-    if (u.tab) { block = null; wait = []; row(u, s); inTab = true; return; }
-    if (inTab) { inTab = false; head = null; tabDate = null; tabWeek = 0; }
+    cur = ui; via = u.wrap ? 'wrap' : u.mon ? 'month' : ''; var s = u.txt, mo = !u.tab && s.match(new RegExp('^\\W*' + MON + '(?:,?\\s*20\\d\\d)?\\W*$', 'i')); if (mo) month = monOf(mo[1]);
+    if (u.tab) { block = null; wait = []; row(u, s, ui); inTab = true; return; }
+    if (inTab) { inTab = false; head = null; grid = null; tabDate = null; tabWeek = 0; }
     // the first and the last day of class
-    var fl = false; s = s.replace(new RegExp('\\b(first day of (?:class(?:es)?|the semester)|class(?:es)? (?:begins?|starts?)|last day of (?:class(?:es)?|the semester)|class(?:es)? ends?)\\b\\s*(?:is|on|:|-)?\\s*(?:on\\s+)?', 'gi'), function (m, w, i, a) { var d = setts(a.slice(i + m.length))[0]; if (d && d.i < 3) { cls[/first|begin|start/i.test(w) ? 'first' : 'last'] = d.date; fl = true; return m + '\u0004'; } return m; }); if (fl) { s = s.replace(/\u0004/g, ''); if (setts(s).length < 3 && !kinds(s).length) return; }
+    var fl = false; s = s.replace(new RegExp('\\b(first day of (?:class(?:es)?|the semester)|class(?:es)? (?:begins?|starts?)|last day of (?:class(?:es)?|the semester)|class(?:es)? ends?)\\b\\s*(?:is|on|:|-)?\\s*(?:on\\s+)?', 'gi'), function (m, w, i, a) { var d = setts(a.slice(i + m.length))[0]; if (d && d.i < 3) { cls[/first|begin|start/i.test(w) ? 'first' : 'last'] = d.date; fl = true; topic(s, d); return m + '\u0004'; } return m; }); if (fl) { s = s.replace(/\u0004/g, ''); if (setts(s).length < 3 && !kinds(s).length) return; }
     if (repeats(s, u)) return;
     var ds = setts(s), ks = kinds(s), real = ks.filter(function (k) { return !k.neg && !k.side; }); if (ks.some(function (z) { return z.neg && z.kind === 'final'; })) out.noFinal = true;
+    if (u.gap) { wait = []; if (block && !ds.length) { if (block.row || (block.far && block.d)) block = null; else block.far = true; } }   // an empty line: the next lines are not sure, and after a second one they are not about this day
     if (!ds.length) {
       if (/\b(?:tba|tbd|to be (?:announced|determined|arranged))\b/i.test(s) && real.length) { events(s.replace(/,?\s*(?:date\s+)?\b(?:tba|tbd|to be (?:announced|determined|arranged))\b/i, ''), null, { src: s, why: ['tba'] }); return; }
       var wk = s.match(/^\W*week\s*#?(\d{1,2})\b\W*/i);
       if (wk) { block = { week: +wk[1], n: 0, src: s }; if (s.slice(wk[0].length).trim() && !events(s.slice(wk[0].length), null, { src: s, why: ['week'], week: +wk[1] })) topic(s); return; }
       if (block && block.n < 14 && !(VERB.test(s) && s.length > 60)) {
-        if (u.gap) block.far = true; block.n++; if (/^\(.*\)$/.test(s)) { var lr = out.rows[out.rows.length - 1]; if (lr && lr.pts === null) lr.pts = points(s); return; }
-        var b2 = block.d ? s : s, src = block.src + ' | ' + s, w = block.week ? ['week'] : dir === 'both' || block.far ? ['blank'] : [];
+        block.n++; if (block.d) cover(block.d, block.u); if (/^\(.*\)$/.test(s)) { var lr = out.rows[out.rows.length - 1]; if (lr && lr.pts === null) lr.pts = points(s); return; }
+        var b2 = block.d ? s : s, src = block.src + ' | ' + s, proof = block.line ? !block.far && (u.ind > block.ind || (u.firsts && !block.wrapped)) : !block.far && dir === 'over' && u.lay !== 'under', w = block.week ? ['week'] : proof ? [] : ['blank'];
         if (dir === 'under' && !block.week) { wait.push(u); return; }
-        if (!events(b2, block.d || null, { src: src, why: w, week: block.week })) { var q = out.rows[out.rows.length - 1]; if (q && q.src.indexOf(shown(block.src)) === 0 && !q.time && time(s) && s.replace(/[^a-z]/gi, '').length < 12) q.time = time(s); else if (hot(s) || (block.d && !block.far && s.length < 50 && dir === 'over')) left(src, block.d); else topic(src, block.d); }
-        else if (/\breview\b/i.test(s)) { /* stays */ } return;
+        if (!events(b2, block.d || null, { src: src, why: w, week: block.week, via: 'over' })) { var q = out.rows[out.rows.length - 1]; if (q && q.src.indexOf(shown(block.src)) === 0 && !q.time && time(s) && s.replace(/[^a-z]/gi, '').length < 12) q.time = time(s); else if (hot(s) || (block.d && !block.line && !block.far && s.length < 50 && dir === 'over' && (block.got || !hotNext(ui)))) left(src, block.d); else topic(src, block.d); } else block.got = true;
+        return;
       }
       if (real.length) wait.push(u); note(s, ks); return;
     }
     var only = dayOnly(u);
     if (only) {
-      if (/\bweek of\b/i.test(s)) only = weekOf(only); if (dir === 'under') { wait.filter(function (x) { return x.txt.length < 90; }).slice(-3).forEach(function (x) { events(x.txt, only, { src: x.txt + ' | ' + s, why: [] }); }); wait = []; block = null; return; }
-      block = { d: only, n: 0, src: s, far: false }; return;
+      if (/\bweek of\b/i.test(s)) only = weekOf(only); if (dir === 'under') { var W2 = wait.filter(function (x) { return x.txt.length < 90; }).slice(-3); W2.forEach(function (x) { events(x.txt, only, { src: x.txt + ' | ' + s, why: x.lay === 'under' && u.lay === 'under' && !u.gap ? [] : ['blank'], via: 'under' }); }); wait = []; block = null; return; }
+      block = { d: only, n: 0, src: s, far: false, u: ui, ind: u.ind }; return;
     }
-    wait = []; block = null; line(s, ds, ks, u);
+    wait = []; block = null; var had = out.rows.length; line(s, ds, ks, u); if (u.open) out.rows.slice(had).forEach(function (x) { x.why.push('many'); });
+    if (out.rows.length > had && u.first && ds.length === 1 && !u.prose) block = { d: ds[0], n: 0, src: s.slice(ds[0].i, ds[0].end), u: ui, ind: u.ind, line: true, row: true, got: true };   // "Feb 3 Quiz 1", then "   Homework 2" on the next line
   });
 
-  function line(s, ds, ks, u) {   // a line or a sentence with one or more dates
-    var real = ks.filter(function (k) { return !k.neg && !k.side; }), prose = VERB.test(s) && s.length > 45;
-    if (/\bweek of\b/i.test(s) && ds.length === 1 && !ds[0].to) { var w0 = weekOf(ds[0]); w0.i = ds[0].i; w0.end = ds[0].end; ds = [w0]; }
-    if (!real.length) { if (ks.length || /\b(?:deadline|last day to|drop|withdraw|bring|meet|visit|opens?|closes?)\b/i.test(s)) left(s, ds[0]); else { topic(s, ds[0]); if (ds.length === 1 && s.slice(0, ds[0].i).replace(/[^a-z]/gi, '').length < 2 && !prose) block = { d: ds[0], n: 0, src: s.slice(ds[0].i, ds[0].end), far: false }; } return; }
-    var co = s.lastIndexOf(':', ds[0].i), t0 = ''; if (co > 20 && real.some(function (z) { return z.i > co && z.i < ds[0].i; })) { t0 = time(s.slice(0, co)); var full = s; s = s.slice(co + 1); ds.forEach(function (d) { d.i -= co + 1; d.end -= co + 1; }); real = kinds(s).filter(function (k) { return !k.neg && !k.side; }); if (!real.length) return left(full, ds[0]); }
-    var first = real[0].i < ds[0].i, lastK = null, src = full || s;
-    ds.forEach(function (d, i) {
-      var a, b, seg; if (first) { a = i ? ds[i - 1].cut || ds[i - 1].end : 0; var nx = ds[i + 1]; b = nx ? 0 : s.length; if (nx) { var k = real.filter(function (z) { return z.i >= d.end && z.i < nx.i; })[0]; b = d.end; if (k) { var mid = s.slice(d.end, k.i), c = Math.max(mid.lastIndexOf(','), mid.lastIndexOf(';'), mid.lastIndexOf('.'), mid.search(/\band\b[^,;]*$/)); b = d.end + (c > -1 ? c : 0); } else b = Math.min(nx.i, d.end + (s.slice(d.end, nx.i).match(/^[^,;]*/) || [''])[0].length); } d.cut = b; }
-      else { a = d.i; b = ds[i + 1] ? ds[i + 1].i : s.length; }
-      seg = s.slice(a, b); var sk = kinds(seg).filter(function (z) { return !z.neg && !z.side; }), why = [];
-      if (/\b(?:after|since|not)\s+(?:on\s+)?$/i.test(s.slice(0, d.i)) || /\blast day to\b/i.test(seg) || /\b(?:opens?|starts?|available|begins?)\s+(?:on\s+)?$/i.test(s.slice(a, d.i)) && ds.length > 1) { left(src, d); return; }
-      if (!sk.length) { if (lastK) { var pl = lastK.k.kind === 'no-class' || /s$/i.test(lastK.k.txt.replace(/\W*\d*$/, '')) || /s\b/i.test((lastK.k.txt.match(/[a-z]+/ig) || ['']).pop()); add({ kind: lastK.k.kind, n: 0, weak: false }, lastK.k.kind === 'no-class' ? nameOf(lastK.seg, lastK.k, []) : lastK.name, d, { src: src, why: pl ? [] : ['many'], time: time(seg) || '', pts: null }); } else left(src, d); return; }
-      if (prose && sk.filter(function (z) { return z.kind !== 'due'; }).length > 1 && chunks(seg).length > 1) why.push('many');
-      var before = out.rows.length; if (!events(seg, d, { src: src, why: why, time: chunks(seg).length === 1 && time(seg) || t0 })) { left(src, d); return; }
-      var r = out.rows[before], mk = main(kinds(seg)) || sk[0]; lastK = { k: mk, seg: seg, name: r.name.replace(/s$/i, function () { return /quizzes$/i.test(r.name) ? 's' : ''; }).replace(/quizzes$/i, 'Quiz') }; if (/^quizzes$/i.test(r.name)) r.name = 'Quiz'; if (prose) r.prose = true;
+  // a quiz that opens and closes: the last day counts, the first one is told
+  function windows(s, ds, real) {
+    var W = real.filter(function (z) { return /^(quiz|lecture-exam|lab-exam|practical|final|assignment|project)$/.test(z.kind); }).length, word = /\b(?:opens?|available|window|closes?|unlocks?|between|open)\b/i.test(s); if (!W) return ds; var out2 = [];
+    for (var i = 0; i < ds.length; i++) {
+      var d = ds[i], nx = ds[i + 1], p = s.slice(i ? ds[i - 1].end : 0, d.i), mid = nx ? s.slice(d.end, nx.i) : '';
+      if (d.to && word) { d.open = d.date; d.date = d.to; d.to = ''; d.why = d.why.filter(function (w) { return w !== 'day'; }); if (d.wd > -1 && wday(d.open) !== d.wd) d.why.push('day'); d.wd = -1; out2.push(d); continue; }
+      var op = /\b(?:opens?|open|available|unlocks?|starts?|begins?|released?|assigned|posted|handed out|given(?: out)?|from|between)\b\W*(?:(?:on|from|at)\b\W*)?$/i.test(p);
+      if (nx && !kinds(mid).some(function (k) { return k.kind !== 'due' && !k.side; }) && (op || (word && /^\s*(?:-|to|through|until|and)\s*$/i.test(mid))) && nx.date > d.date) { nx.open = d.date; continue; }
+      if (op && /\b(?:opens?|open|available|unlocks?|released?|posted|assigned|handed out)\b\W*(?:(?:on|from|at)\b\W*)?$/i.test(p)) d.why.push('opens'); out2.push(d);
+    } return out2;
+  }
+
+  // a line or a sentence with one or more dates. Which date belongs to which thing?
+  function line(s, ds, ks, u) {
+    var real = ks.filter(function (k) { return !k.neg && !k.side; }), prose = VERB.test(s) && s.length > 45, full = s, t0 = '';
+    if (/\bweek of\b/i.test(s) && ds.length === 1 && !ds[0].to) ds = [weekOf(ds[0])];
+    if (!real.length && u.under && !/\b(?:last day to|drop|withdraw)\b/i.test(s) && ds.length === 1) {
+      var nm = (s.slice(0, ds[0].i) + ' ' + s.slice(ds[0].end)).replace(/\([^)]*\)/g, ' ').replace(/\bby\b.*$|\d+\s*(?:pts|points).*$/i, '').replace(/\s{2,}\d+\s*$/, '').replace(/\s+/g, ' ').replace(/^[\W_]+|[\W_]+$/g, ''), ex = !/^(project|assignment)$/.test(u.under.kind);
+      if (nm.replace(/[^a-z\d]/gi, '').length > (ex ? 0 : 2)) { add({ kind: u.under.kind, n: ex ? numIn(nm) : 0, weak: !u.under.sure }, ex ? NAMES[u.under.kind] + ' ' + nm : sentence(nm.slice(0, 60)), ds[0], { src: s, time: time(s), pts: points(s) }); return; }
+    }
+    if (!real.length) {
+      if (ks.length || /\b(?:deadline|last day to|drop|withdraw|bring|meet|visit|opens?|closes?)\b/i.test(s)) left(s, ds[0]); else { topic(s, ds[0]); if (ds.length === 1 && s.slice(0, ds[0].i).replace(/[^a-z]/gi, '').length < 2 && !prose) block = { d: ds[0], n: 0, src: s.slice(ds[0].i, ds[0].end), far: false, u: cur, ind: u.ind, line: true, wrapped: u.wrap }; }
+      ds.forEach(function (d) { cover(d); }); return;
+    }
+    var co = s.lastIndexOf(':', ds[0].i); if (co > 20 && real.some(function (z) { return z.i > co && z.i < ds[0].i; })) { t0 = time(s.slice(0, co)); s = s.slice(co + 1); ds.forEach(function (d) { d.i -= co + 1; d.end -= co + 1; }); real = kinds(s).filter(function (k) { return !k.neg && !k.side; }); if (!real.length) { ds.forEach(function (d) { left(full, d); }); return; } }
+    ds = windows(s, ds, real);
+    var G = []; ds.forEach(function (d) { var g = G[G.length - 1]; if (g && /^\s*(?:,|;|&|\/|\+|and\b|or\b)?\s*(?:and\b|&|or\b)?\s*(?:on\s+)?$/i.test(s.slice(g.end, d.i)) && !d.open) { g.l.push(d); g.end = d.end; } else G.push({ l: [d], i: d.i, end: d.end, why: [] }); });   // "3/23, 3/25" is one group
+    function inside(a, b) { return real.filter(function (z) { return z.i >= a && z.i < b; }); } function things(a, b) { var l = inside(a, b), m = l.filter(function (z) { return z.kind !== 'due'; }); return m.length ? m : l; }
+    var nameFirst = things(0, G[0].i).length > 0, tail = s.length, more = null; G[0].a = nameFirst ? 0 : G[0].i;
+    function split(a, k) { var mid = s.slice(a, k.i), c = Math.max(mid.lastIndexOf(','), mid.lastIndexOf(';'), mid.lastIndexOf('.'), mid.search(/\band\b[^,;]*$/)); return a + (c > -1 ? c : 0); }
+    for (var j = 0; j < G.length; j++) {
+      var L = G[j], N1 = G[j + 1], e = N1 ? N1.i : s.length, t = things(L.end, e), mid = s.slice(L.end, e);
+      if (!N1) { L.b = s.length; if (nameFirst && t.length && t[0].kind !== 'due' && j === G.length - 1 && !(s.slice(0, t[0].i).split('(').length > s.slice(0, t[0].i).split(')').length)) { var c1 = split(L.end, t[0]); if (/^\s*(?:,|;|and\b)/i.test(s.slice(c1))) { L.b = c1; more = { a: c1, b: s.length, l: L.l, i: L.i, end: L.end, why: ['many'] }; } else if (things(L.a, L.i).length) L.why.push('many'); } break; }
+      if (!t.length) { L.b = L.end + (mid.match(/^[^,;]*/) || [''])[0].length; N1.a = L.b; continue; }
+      if (nameFirst) { L.b = split(L.end, t[0]); N1.a = L.b; continue; }
+      var after = things(N1.end, G[j + 2] ? G[j + 2].i : s.length).filter(function (z) { return z.kind !== 'due'; }), bind = /(?:\bdue|\bby|\bon|\bis|\bare|\bcloses?|\buntil|\bdeadline|:|\()\s*(?:(?:on|by|is)\s*)?$/i.test(mid) && !/(?:,|;|\band|\.)\s*(?:(?:on|by)\s*)?$/i.test(mid);
+      if (bind && !after.length) { L.b = split(L.end, t[0]); if (L.b < L.end) L.b = L.end; N1.a = L.b; if (!things(L.a, L.b).length) L.bare = true; } else { L.b = N1.i; N1.a = N1.i; if (bind || !after.length) { L.why.push('many'); N1.why.push('many'); } }
+    }
+    if (more) G.push(more);
+    var lastK = null; G.forEach(function (g) {
+      var seg = s.slice(g.a, g.b), sk = inside(g.a, g.b), n = g.l.length;
+      g.l.forEach(function (d) {
+        var why = g.why.slice(); if (g.bare) { topic(full, d); return; }
+        if (/\b(?:after|since|not)\s+(?:on\s+)?$/i.test(s.slice(0, g.i)) || /\blast day to\b/i.test(seg)) { left(full, d); return; }
+        if (!sk.length) { if (lastK) { var r0 = add({ kind: lastK.k.kind, n: 0, weak: false }, lastK.name, d, { src: full, why: many(lastK.k) && !why.length ? [] : ['many'], time: time(seg) || '', pts: null }); r0.cont = true; } else left(full, d); return; }
+        if (prose && sk.filter(function (z) { return z.kind !== 'due'; }).length > 1 && chunks(seg).length > 1) why.push('many'); var mk = main(kinds(seg)) || sk[0]; if (n > 1 && !many(mk)) why.push('many');
+        var at = out.rows.length; if (!events(seg, d, { many: n > 1, src: full, why: why, time: chunks(seg).length === 1 && time(seg) || t0 })) { left(full, d); return; }
+        out.rows.slice(at).forEach(function (r) { if (/quizzes$/i.test(r.name)) r.name = r.name.replace(/quizzes$/i, function (q) { return q.charAt(0) === 'Q' ? 'Quiz' : 'quiz'; }); if (n > 1) r.cont = true; if (prose) r.prose = true; }); var r = out.rows[at]; if (d === g.l[g.l.length - 1]) lastK = { k: mk, seg: seg, name: mk.kind === 'presentation' ? r.name : r.name.replace(/([^s])s$/i, '$1') };
+      });
     });
   }
+  function many(k) { return /^(no-class|presentation)$/.test(k.kind) || !k.n && /s$/i.test(k.txt.replace(/\W*\d*$/, '')); }
 
   // a month as a picture: seven weekdays on top, a number in every box
   function box(c, raw) {
@@ -330,20 +398,43 @@ function parse(text, o) {
     c.forEach(function (x, i) {
       var m = x.match(/^(\d{1,2})(?!\d|[:/%])(?:st|nd|rd|th)?[\s\v]*([\s\S]*)$/); if (!m || !/^wd\d/.test(head.r[i] || '')) return; any = true; if (!m[2].trim()) return;
       var w = +head.r[i].slice(2), k = iso(ctx.year, month, +m[1]), why = []; if (!k || wday(k) !== w) { var o2 = [iso(ctx.year, month - 1 || 1, +m[1]), iso(ctx.year, Math.min(12, month + 1), +m[1])].filter(function (z) { return z && wday(z) === w; }); if (o2.length === 1) k = o2[0]; else why.push('day'); } if (!k) return left(m[2], null);
-      var src = MONS[+k.slice(5, 7) - 1].replace(/^./, function (z) { return z.toUpperCase(); }) + ' ' + m[1] + ': ' + m[2]; if (!events(m[2], { date: k, to: '', why: why, wd: -1 }, { src: src, why: [], tab: true })) { if (hot(m[2])) left(src, { date: k }); else topic(src, { date: k }); }
+      var src = MONS[+k.slice(5, 7) - 1].replace(/^./, function (z) { return z.toUpperCase(); }) + ' ' + m[1] + ': ' + m[2]; if (!events(m[2], { date: k, to: '', why: why, wd: -1 }, { src: src, why: [], tab: true, via: 'box' })) { if (hot(m[2])) left(src, { date: k }); else topic(src, { date: k }); }
     }); return any;
   }
 
-  function row(u, raw) {   // one row of a table
+  // a week in columns: a row of days, and under it a row with what happens. Joined by column
+  function calendar(c, u, ui) {
+    var H = head ? head.r : [], wdn = H.filter(function (h) { return /^wd\d/.test(h); }).length, col = c.map(function (x) { var z = setts(x); return z.length === 1 && !z[0].to && z[0].i < 3 ? z[0] : null; }), n = col.filter(Boolean).length;
+    if (!n && wdn > 2 && month && c.filter(function (x, i) { return x && /^wd/.test(H[i] || ''); }).length > 1 && c.every(function (x, i) { return !x || /^\d{1,2}$/.test(x); })) {   // only the numbers of a month
+      col = c.map(function (x, i) { if (!x || !/^wd\d/.test(H[i] || '')) return null; var w = +H[i].slice(2), k = [0, -1, 1].map(function (q) { return iso(ctx.year, month + q, +x); }).filter(function (z) { return z && wday(z) === w; })[0]; return k ? { date: k, to: '', why: [], wd: -1 } : null; }); n = col.filter(Boolean).length; if (n < 2) return false; grid = { d: col, len: c.length, u: ui, name: c.map(function (x, i) { return col[i] ? MONS[+col[i].date.slice(5, 7) - 1].replace(/^./, function (z) { return z.toUpperCase(); }) + ' ' + x : ''; }) }; return true;
+    }
+    var rest = c.filter(function (x, i) { return x && !col[i]; }), plain = rest.every(function (x) { return /^(?:(?:week|wk\.?)?\s*#?\s*\d{0,2}|dates?|days?|when)$/i.test(x); }), roles = H.some(function (h) { return /^(open|by|date|due|exam)$/.test(h); });
+    if (n > 1 && plain && !roles) {
+      var bare = c.map(function (x, i) { return col[i] && !(x.slice(0, col[i].i) + x.slice(col[i].end)).replace(/\W/g, '') && x; }), some = bare.filter(Boolean).length, nx = U[ui + 1], under1 = nx && nx.tab && !nx.txt.split('\t').some(function (x) { return setts(x).length === 1 && dayOnly({ txt: x.trim() }); });
+      if (n > 2 || wdn > 1 || some < n || under1) {
+        var l = col.filter(Boolean), up = l.every(function (d, i) { return !i || d.date > l[i - 1].date; }); col.forEach(function (d, i) { if (!d) return; if (!up) d.why.push('many'); if (/^wd\d/.test(H[i] || '') && d.wd < 0 && wday(d.date) !== +H[i].slice(2)) d.why.push('day'); });
+        c.forEach(function (x, i) { var d = col[i]; if (!d || bare[i]) return; var ks = kinds(x); var o1 = out.rows.length; if (d.why.length) { if (!events(x, d, { src: x, why: [], tab: true })) (hot(x) ? left : topic)(x, d); } else if (ks.length) line(x.replace(/\v/g, ' '), setts(x.replace(/\v/g, ' ')), kinds(x.replace(/\v/g, ' ')), { ind: 0 }); else topic(x, d); out.rows.slice(o1).forEach(function (r) { r.tab = true; }); });
+        block = null; grid = { d: col, len: c.length, u: ui, name: c.map(function (x, i) { return col[i] ? x.slice(col[i].i, col[i].end) : ''; }) }; return true;
+      }
+    }
+    if (!grid) return false; if (c.some(function (x, i) { var z = setts(x); return z.length && !kinds(x).length; }) || c.some(function (x) { return /^week\s*\d/i.test(x); })) { grid = null; return false; }
+    var off = grid.len - c.length, lr = !grid.d[0] && !off ? role(c[0]) : ''; if (off < 0) { grid = null; return false; }
+    c.forEach(function (x, i) {
+      if (!x) return; var d = grid.d[i + off]; if (setts(x).length) { line(x, setts(x), kinds(x), { ind: 0 }); return; } if (!d) { if (!lr && main(kinds(x)) && !/^(due|reading)$/.test(main(kinds(x)).kind)) left(x, null); return; }
+      var src = grid.name[i + off] + ': ' + x, g2 = { date: d.date, to: '', why: d.why, wd: d.wd }; cover(d, grid.u); if (!events(x, g2, { src: src, why: off ? ['blank'] : [], tab: true, via: 'grid', role: /^(due|exam|read|out)$/.test(lr) ? lr : '' })) { if (hot(x)) left(src, d); else topic(src, d); }
+    }); return true;
+  }
+
+  function row(u, raw, ui) {   // one row of a table
     var c = raw.split('\t').map(function (x) { return x.trim(); }), rl = c.map(role), hd = c.filter(function (x, i) { return rl[i]; }).length;
-    if (hd >= 2 && rl[c.findIndex(Boolean)] && !/\d|\btb[ad]\b/i.test(raw) && !c.some(function (x) { return dates(x).length; }) && c.every(function (x) { return x.length < 46; }) && hd * 2 >= c.filter(Boolean).length) { head = { r: rl, t: c }; tabDate = null; tabWeek = 0; return; }
-    if (box(c, raw)) return;
+    if (hd >= 2 && !(grid && !rl.some(function (z) { return /^(date|week|weekof|wd\d)$/.test(z); })) && rl[c.findIndex(Boolean)] && !/\d|\btb[ad]\b/i.test(raw) && !c.some(function (x) { return dates(x).length; }) && !kinds(raw).some(function (k) { return k.kind === 'no-class'; }) && c.every(function (x) { return x.length < 46; }) && hd * 2 >= c.filter(Boolean).length) { head = { r: rl, t: c }; grid = null; tabDate = null; tabWeek = 0; return; }
+    if (calendar(c, u, ui)) return; if (box(c, raw)) return;
     var H = head ? head.r : [], at = -1, d = null, why = [], week = 0;
     c.forEach(function (x, i) { if (at > -1 || !x) return; var ds = setts(x); if (!ds.length) return; var rest = (x.slice(0, ds[0].i) + x.slice(ds[ds.length - 1].end)).replace(/\d\s*[ap]\.?m\b/gi, '').replace(/\bto\b/gi, ''); if (/^(date|weekof|week)$/.test(H[i] || '') || rest.replace(new RegExp(WD, 'gi'), '').replace(/\bweek\b|\bof\b/gi, '').replace(/[^a-z]/gi, '').length < 2) { at = i; d = ds; } });
     // two columns with a date: the last day counts, not the day it opens
     var dc = c.map(function (x, i) { var z = setts(x); return z.length === 1 && x.replace(/[^a-z]/gi, '').length < 24 && !kinds(x).length ? { i: i, d: z[0], r: H[i] || '' } : null; }).filter(Boolean);
-    if (dc.length > 1) { var by = dc.filter(function (x) { return x.r === 'by'; }), no = dc.filter(function (x) { return x.r !== 'open' && !/^due$/.test(x.r); }); if (!by.length) by = dc.filter(function (x) { return x.r === 'due'; }); var one = by.length === 1 ? by[0] : no.length === 1 ? no[0] : null; if (one) { at = one.i; d = setts(c[at]); } else { why.push('many'); at = dc[dc.length - 1].i; d = setts(c[at]); } }
-    else if (dc.length && dc[0].r === 'open') why.push('many');
+    if (dc.length > 1) { var by = dc.filter(function (x) { return x.r === 'by'; }), no = dc.filter(function (x) { return x.r !== 'open' && !/^due$/.test(x.r); }); if (!by.length) by = dc.filter(function (x) { return x.r === 'due'; }); var one = by.length === 1 ? by[0] : no.length === 1 ? no[0] : null; if (one) { at = one.i; d = setts(c[at]); var o3 = dc.filter(function (x) { return x !== one && (x.r === 'open' || by.length) && d[0] && x.d.date < d[0].date; })[0]; if (o3) d[0].open = o3.d.date; dc.forEach(function (x) { if (x !== one) cover(x.d); }); } else { why.push('many'); at = dc[dc.length - 1].i; d = setts(c[at]); } }
+    else if (dc.length && dc[0].r === 'open') why.push('opens');
     var wc = -1; c.forEach(function (x, i) { var m = x.match(/^(?:week|wk\.?)\s*#?\s*(\d{1,2})\b/i) || (H[i] === 'week' && x.match(/^(\d{1,2})$/)); if (m && wc < 0) { wc = i; week = +m[1]; } });
     var used = {}, tm = at > -1 ? time(c[at]) : '', pt = null; if (at > -1) used[at] = 1; dc.forEach(function (x) { if (dc.length > 1) used[x.i] = 1; }); H.forEach(function (h, i) { if (h === 'pts' && c[i]) { used[i] = 1; pt = /^\D{0,3}(\d{1,4})\b(?!\s*%)/.test(c[i]) ? parseInt(c[i].replace(/^\D+/, ''), 10) : null; } }); if (wc > -1 && c[wc].replace(/^(?:week|wk\.?)?\s*#?\s*\d{1,2}\W*/i, '') === '') used[wc] = 1;
     var wdc = null; c.forEach(function (x, i) { if (i !== at && new RegExp('^' + WD + '$', 'i').test(x)) { wdc = wdOf(x); used[i] = 1; } });
@@ -358,7 +449,7 @@ function parse(text, o) {
       if (at < 0 && !days && !week && !own.length) { var tb = /\b(?:tba|tbd|to be (?:announced|determined))\b/i.test(raw); if (tb && events(x.replace(/,?\s*(?:date\s+)?\b(?:tba|tbd|to be (?:announced|determined))\b/i, ''), null, { src: src, why: ['tba'], role: '', tab: true })) { n++; return; } if (H.some(function (h) { return /^(date|week|weekof|by|open)$/.test(h); }) && events(x, null, { src: src, why: ['week'], role: hr === 'topic' ? '' : hr, head: head && head.t[i], tab: true })) { n++; return; } note(x, kinds(x)); return; }
       if (own.length) { var os = setts(x); if (os.length && kinds(x).length) { var q = out.rows.length; line(x, os, kinds(x), u); for (; q < out.rows.length; q++) { out.rows[q].src = shown(src); out.rows[q].tab = true; n++; } return; } }
       if (/^wd\d/.test(hr) && days) { var mon = plus(days[0].date, -((wday(days[0].date) + 6) % 7)); dd = [{ date: plus(mon, (+hr.slice(2) + 6) % 7), to: '', why: days[0].why.filter(function (w) { return w !== 'day'; }), wd: -1 }]; }
-      var w = why.slice(); if (!dd && week) w.push('week'); var k0 = main(kinds(x)), nc = k0 && k0.kind === 'no-class';
+      var w = why.slice(); if (!dd && week) w.push('week'); via = /^wd\d/.test(hr) && days ? 'grid' : ''; var k0 = main(kinds(x)), nc = k0 && k0.kind === 'no-class';
       if (dd && dd.length > 1 && !nc) { dd = [{ date: dd[0].date, to: dd[dd.length - 1].date, why: dd[0].why, wd: -1 }]; }
       (dd || [null]).forEach(function (z) { var m = events(x, z, { src: src, why: w, role: cols && hr !== 'due' ? '' : hr, head: head && head.t[i], week: z ? 0 : week, tab: true, time: tm, pts: pt, by: /^(by|due)$/.test(H[at] || '') }); n += m; if (!m && cols && hot(x)) left(src, z); });
       seen = true;
@@ -406,9 +497,9 @@ function parse(text, o) {
   function day(r) { return r.date || (r.from ? r.from + r.to : r.week ? 'w' + r.week : ''); }
   var keep = [];
   R.forEach(function (r) {
-    if (r.kind === 'reading' && day(r)) { var o1 = keep.filter(function (x) { return x.kind === 'reading' && day(x) === day(r) && !x.rep; })[0]; if (o1) { if (words(o1).indexOf(norm(r.name.replace(/^Read /, ''))) < 0) o1.name = (o1.name + '; ' + r.name.replace(/^Read /, '')).slice(0, 120); return; } }
+    if (r.kind === 'reading' && day(r)) { var o1 = keep.filter(function (x) { return x.kind === 'reading' && day(x) === day(r) && !x.rep; })[0]; if (o1) { o1.lines.push(r.src); if (words(o1).indexOf(norm(r.name.replace(/^Read /, ''))) < 0) o1.name = (o1.name + '; ' + r.name.replace(/^Read /, '')).slice(0, 120); return; } }
     var x = keep.filter(function (y) { return (day(y) === day(r) || (r.kind === 'no-class' && y.kind === 'no-class' && y.date && r.date)) && same(y, r); })[0];
-    if (!x) { keep.push(r); return; } if (r.kind === 'no-class') { if (r.date < x.date) x.date = r.date; if ((r.to || r.date) > (x.to || x.date)) x.to = r.to || r.date; if (x.name === 'No class') x.name = r.name; return; }
+    if (!x) { keep.push(r); return; } x.lines.push(r.src); if (r.open && !x.open) x.open = r.open; if (r.kind === 'no-class') { if (r.date < x.date) x.date = r.date; if ((r.to || r.date) > (x.to || x.date)) x.to = r.to || r.date; if (x.name === 'No class') x.name = r.name; return; }
     if (gen(x) && !gen(r) || (!x.n && r.n) || weakIn(x, r)) { x.name = r.name; x.n = r.n; } if (!x.time) x.time = r.time; if (x.pts === null) x.pts = r.pts; if (x.rep && !r.rep) { delete x.rep; x.src = r.src; x.why = r.why; } else if (r.why.length < x.why.length && !x.rep) x.why = r.why; x.tab = x.tab && r.tab;
   });
   keep.forEach(function (a, i) {
@@ -426,7 +517,11 @@ function parse(text, o) {
   // the net: a line with something like a date and a kind of work that gave nothing is always shown
   var all1 = keep.concat(out.unused, out.topics, R).map(function (x) { return x.src; }).join('\n'); U.forEach(function (u) { var z = shown(u.txt); if (all1.indexOf(z) < 0 && new RegExp('\\b' + MON + '\\s*\\d|\\b\\d{1,2} ' + MON + '|(?:^|\\s)\\d{1,2}\\/\\d{1,2}(?!\\d|\\/)', 'i').test(z) && kinds(z).some(function (k) { return !k.neg && !k.side && k.kind !== 'reading'; }) && !NOTBEFORE.test(z.slice(0, Math.max(0, z.search(/\d{1,2}\/\d/)))) && !/\d\/\d+\s*(?:points?|pts?|of|cups?|letters?)\b/i.test(z)) left(u.txt, null, 'missed'); });
   U.forEach(function (u) { note2(u.txt); }); function note2(s) { if (!dates(s).length && kinds(s).some(function (k) { return k.kind === 'due' && !k.neg; }) && new RegExp('\\b' + WD, 'i').test(s) && !reps.some(function (p) { return p.s === s; }) && !keep.some(function (r) { return r.src.indexOf(shown(s)) > -1; })) left(s, null, 'noday'); }
-  var su = {}; out.unused = out.unused.filter(function (x) { var k = x.src; if (su[k]) return false; su[k] = 1; return true; });
+  // the second net: every date of every line is seen, in one place
+  U.forEach(function (u, i) { cur = i; if (cov[i]) return; setts(u.txt).forEach(function (d) { if (!cov[i + '|' + d.date]) { block = null; if (kinds(u.txt).some(function (k) { return !k.neg && !k.side && k.kind !== 'reading'; }) && !dayOnly(u)) left(u.txt, d, 'missed'); else topic(u.txt, d); } }); });
+  function seen(x, l) { return l.some(function (r) { return (r.src === x.src || (r.lines && r.lines.indexOf(x.src) > -1)) && (!x.date || r.date === x.date || r.from === x.date || r.to === x.date || r.open === x.date); }); }
+  out.unused = out.unused.filter(function (x) { return !seen(x, keep); }); out.topics = out.topics.filter(function (x) { return !seen(x, keep) && !seen(x, out.unused); });
+  var su = {}; out.unused = out.unused.filter(function (x) { var k = x.src + '|' + x.date; if (su[k]) return false; su[k] = 1; return true; });
   out.empty = !keep.length && !out.unused.length && !out.topics.length;
   return out;
 }
