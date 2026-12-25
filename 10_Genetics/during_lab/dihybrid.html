@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Two Traits</title>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab10.dihybrid.v1"></script>
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
+<link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=1">
+<link rel="stylesheet" href="../genetics.css?v=1">
+</head>
+<body class="lb lb-in">
+<main></main>
+<script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
+<script src="/101Labs/shared/lab/approved.js?v=1"></script>
+<script src="/101Labs/shared/lab/bench.js?v=1"></script>
+<script src="../manual10.js?v=1"></script>
+<script src="../genetics.js?v=1"></script>
+<script>
+(function () {
+'use strict';
+var M = M10, I = Mastery.I, S14 = Gen.SRC14, S15 = Gen.SRC15;
+var FIG = function (n, w, h, alt, fig, max) { return { src: '../images/' + n, w: w, h: h, alt: alt, max: max || 560, credit: 'Campbell Biology, Figure ' + fig }; };
+function card(t, qs) { return '<section class="card"><h2>' + t + '</h2>' + qs.map(function (q) { return typeof q === 'string' ? q : Mastery.quote(q); }).join('') + '</section>'; }
+var KEY = '<p><b>Key:</b> G = yellow seeds, g = green seeds. F = purple flowers, f = white flowers.</p>';
+function y(k) { return Gen.has(k, 'G'); } function p(k) { return Gen.has(k, 'F'); }
+LabBench.init({ lab: 10, key: 'lab10.dihybrid.v1', next: 'corn.html', title: 'Two Traits: Dihybrid Cross', pages: '10-3', where: 'two pairs of alleles go into the gametes at the same time, each pair on its own.',
+ todo: { do: ['Find out how many kinds of gametes there are.', 'List them.', 'Fill a square with 16 boxes and count.'], bring: 'pencil and an extra sheet of paper for the large square' },
+ look: { label: 'Why does it matter that the two genes are on different chromosomes?', ph: 'Because…' }, steps: [
+ { name: 'How many gametes?', side: card('Two characters', ['<img src="../images/peas.svg" width="360" height="108" style="display:block;width:100%;max-width:360px;height:auto" alt="Drawing: a yellow and a green pea seed, a purple and a white pea flower">', M.seedcolor, M.flower]), seq: [
+  { id: 'l1', type: 'pick', lead: 'Which laws?', q: 'For a dihybrid cross we must apply…', opts: ['both laws', 'only the Law of Segregation', 'only the Law of Independent Assortment'], a: 0, quote: M.both, hint: 'Two pairs of alleles: each pair separates, and the pairs do not wait for each other.' },
+  { id: 'n', type: 'num', lead: 'First find n', label: 'Gg Ff: how many loci are heterozygous?', a: 2, hint: 'A locus is heterozygous when its two letters are different.', quotes: [M.rule], x: 'Gg and Ff. So n = 2.', draft: true, src: S14 },
+  { id: 'k', type: 'num', lead: 'Now use the rule', label: 'The number of different gametes is 2<sup>n</sup>. How many for Gg Ff?', a: 4, hint: 'n = 2. Multiply 2 by itself: 2 x 2.', x: '2 x 2 = 4 different gametes.', draft: true, src: S14 },
+  { id: 'list', type: 'text', line: true, lead: 'List them', label: 'Write the four gametes of Gg Ff', ph: 'For example: G F, …', hints: [M.combine, 'Start with G: it can go with F or with f. Then do the same with g.'], answer: 'GF, Gf, gF, gf', read: Gen.list(['G F', 'G f', 'g F', 'g f']), draft: true, src: S14 }] },
+ { name: '16 boxes', side: card('Punnett square', [M.grid]), seq: [
+  Gen.square({ id: 'sq', lead: 'Gg Ff x Gg Ff', html: KEY, loci: ['Seed color', 'Flower color'], top: { name: 'Parent 1', g: [['G', 'g'], ['F', 'f']] }, side: { name: 'Parent 2', g: [['G', 'g'], ['F', 'f']] }, same: true,
+   phen: [{ n: 'yellow seed, purple flower', s: 'yel, pur', c: '#8e44ad', bg: '#fff3b0', t: function (k) { return y(k) && p(k); }, hint: 'Yellow and purple: the box has at least one G and at least one F.' }, { n: 'yellow seed, white flower', s: 'yel, wh', c: '#ffd84d', bg: '#fffdf0', t: function (k) { return y(k) && !p(k); }, hint: 'Yellow and white: at least one G, and ff.' },
+    { n: 'green seed, purple flower', s: 'gr, pur', c: '#5fae3f', bg: '#d5efc5', t: function (k) { return !y(k) && p(k); }, hint: 'Green and purple: gg, and at least one F.' }, { n: 'green seed, white flower', s: 'gr, wh', c: '#ffffff', bg: '#eef7e8', t: function (k) { return !y(k) && !p(k); }, hint: 'Green and white: gg and ff.' }],
+   x: 'Copy the ratio to page 10-3, and write the phenotype beside each number.' })] },
+ { name: 'Read it', side: function (b) { return '<section class="card"><h2>Your square</h2>' + Gen.shown(b, 'sq', 1) + '</section>'; }, seq: [
+  { id: 'q1', type: 'ask', sure: true, a: 0, lead: 'New combinations', q: 'Both parents have yellow seeds and purple flowers. Which offspring look different from both parents in both characters?', opts: ['green seed, white flower', 'yellow seed, white flower', 'green seed, purple flower'], x: 'It got g f from both parents: 1 of 16.', hints: ['Both characters must be recessive.'], draft: true, src: S14 },
+  { id: 'q2', type: 'ask', sure: true, a: 0, lead: 'Look at one character only', q: 'In your 16 boxes, compare only yellow and green. What is the ratio?', opts: ['12 : 4, the same as 3 : 1', '9 : 7', '8 : 8'], x: 'Seed color behaves as if flower color were not there. That is independent assortment.', hints: ['Add the two yellow numbers. Then add the two green numbers.'], draft: true, src: 'Campbell 12th ed., Figure 14.8' },
+  { id: 'f1', type: 'act', lead: 'The same cross in the textbook', more: 'Mendel’s own test. Here R = round and r = wrinkled seeds. Look only at the right side: independent assortment.', pic: FIG('fig-14-08-labeled.jpg', 950, 1080, 'Mendel’s dihybrid cross with yellow or green and round or wrinkled seeds. Independent assortment predicts 9 to 3 to 3 to 1. He counted 315, 108, 101 and 32.', '14.8', 480), btn: 'I compared it with my 16 boxes' }] },
+ { name: 'Look back', back: true }
+] });
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>

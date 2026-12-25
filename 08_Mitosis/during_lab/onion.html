@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Onion Root Tip</title>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab8.onion.v1"></script>
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
+<link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=1">
+</head>
+<body class="lb lb-in">
+<main></main>
+<script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
+<script src="/101Labs/shared/lab/approved.js?v=1"></script>
+<script src="/101Labs/01_Science_of_Biology/during_lab/sketch-pad.js?v=2"></script>
+<script src="/101Labs/shared/lab/bench.js?v=1"></script>
+<script src="../manual8.js?v=1"></script>
+<script>
+(function () {
+'use strict';
+var quote = Mastery.quote, M = M8, C12 = 'Campbell 12th ed., Ch. 12';
+function card(t, qs) { return '<section class="card"><h2>' + t + '</h2>' + qs.map(quote).join('') + '</section>'; }
+var F = D8.field('plant', ['interphase', 'metaphase', 'interphase', 'prophase', 'interphase', 'anaphase', 'interphase', 'telophase', 'interphase'], 3);
+function find(id, stage, name, hint) { return { id: id, type: 'spot', lead: 'Practice: find ' + name, q: 'Tap a cell in ' + name + '.', pic: { svg: F.svg, alt: 'Nine onion cells in different stages', credit: 'Drawing', max: 420 }, spots: F.spots, a: F.spots.filter(function (s) { return s.stage === stage; }).map(function (s) { return s.id; }), hints: [hint], draft: true, src: C12 }; }
+var CH = 'replicated chromosomes (consisting of 2 sister chromatids)';
+LabBench.init({ lab: 8, key: 'lab8.onion.v1', next: 'whitefish.html', title: 'Onion Root Tip', pages: '8-4, 8-5',
+ where: 'Real cells, stopped at every stop of the process: a plant.',
+ todo: { do: ['Find the zone of cell division at 4X.', 'Find each stage at 10X, then 40X.', 'Make five sketches with labels.', 'Get your instructor’s initials.'], bring: 'a slide of onion (<i>Allium</i>) root tip, a microscope', go: 'the side counter; look at the demonstration microscope beside the slide tray' },
+ look: { label: 'Which stage was hardest to find, and how did you find it?', ph: 'The hardest was…' },
+ steps: [
+ { name: 'Know what to look for', side: card('The root tip', [M.cap, M.capjob, M.zone]), doneMsg: 'You know what each stage looks like. Now find it on a real slide.', seq: [
+  { id: 'g1', type: 'ask', why: false, lead: 'Guess first', q: 'Which stage will you see most often on the slide?', opts: ['interphase', 'prophase', 'metaphase', 'anaphase', 'telophase'] },
+  { id: 'z1', type: 'spot', lead: 'Where are the dividing cells?', q: 'Tap the zone of cell division.', pic: { svg: D8.root(), alt: 'A root tip at 4X, cut lengthwise. The rounded end is at the bottom.', credit: 'Drawing', max: 340 }, spots: [{ id: 'up', name: 'long cells, far from the tip', x: 50, y: 24, r: 12 }, { id: 'zone', name: 'small cells just behind the cap', x: 50, y: 64, r: 12 }, { id: 'cap', name: 'root cap', x: 50, y: 88, r: 8 }], a: 'zone', hints: [M.zone], x: 'Just behind the root cap. The cells are small, with dense cytoplasm.' },
+  find('f1', 'metaphase', 'metaphase', 'All chromosomes stand in one line in the middle.'),
+  find('f2', 'anaphase', 'anaphase', 'Two groups of chromosomes, on the way to the poles.'),
+  find('f3', 'prophase', 'prophase', 'You see separate threads, but they are not in a line.'),
+  find('f4', 'telophase', 'telophase', 'Two nuclei in one cell.')] },
+ { name: 'Focus: 4X, 10X, 40X', side: card('On this slide', [M.dense, M.nosequence, M.mounts]), doneMsg: 'You are at 40X in the zone of cell division.', seq: [
+  { id: 'a1', type: 'act', lead: 'Click in 4X, then put the slide on', quotes: [M.tray, M.four] },
+  { id: 'a2', type: 'act', lead: 'Find a root tip at 4X', quotes: [M.o4], btn: 'I see a root tip' },
+  { id: 'a3', type: 'act', lead: 'Turn to 10X', quotes: [M.o10], btn: 'I see chromosomes' },
+  { id: 'a4', type: 'act', lead: 'Turn to 40X, slowly', quotes: [M.o40, M.nocoarse], btn: 'It is in focus' },
+  { id: 'a5', type: 'act', lead: 'Look at the demonstration microscope', quotes: [M.demo], btn: 'I saw a nucleolus' }] }
+ ].concat(D8.sketches({ kind: 'plant', labels: ['uncondensed chromatin', 'nuclear membrane', 'nucleolus or nucleoli', 'plasma membrane', 'cell wall', CH, 'metaphase plate', 'single chromosomes', 'cell plate'],
+  quote: [M.olabels, M.vanish, M.around, M.dead, M.combined],
+  tip: { interphase: 'Draw one cell with its nucleus.', prophase: 'Look for threads that you can see one by one.', metaphase: 'Look for one line in the middle.', anaphase: 'Look for two groups that move apart.', telophase: 'Look for two nuclei in one cell.' },
+  right: { interphase: ['uncondensed chromatin', 'nuclear membrane', 'nucleolus or nucleoli', 'plasma membrane', 'cell wall'], prophase: ['plasma membrane', 'cell wall', CH], metaphase: ['plasma membrane', 'cell wall', CH, 'metaphase plate'], anaphase: ['plasma membrane', 'cell wall', 'single chromosomes'], telophase: ['plasma membrane', 'cell wall', 'cell plate', 'nuclear membrane'] },
+  maybe: { prophase: ['nuclear membrane', 'nucleolus or nucleoli'], telophase: ['uncondensed chromatin', 'nucleolus or nucleoli', 'single chromosomes'] },
+  hint: { interphase: 'You cannot see separate chromosomes. Which word names the loose DNA?', prophase: 'The DNA was copied in the S phase. What is each chromosome made of now?', metaphase: 'The sisters are still together. What do we call the plane they stand on?', anaphase: 'The sisters are apart. What is each one called now?', telophase: 'What does a plant build between the two nuclei?' },
+  look: { interphase: '<p>The nucleus looks granular. One or two dark nucleoli.</p>', prophase: '<p>Thick, dark threads: this is late prophase. The textbook calls it prometaphase.</p>' + D8.show(D8.fig('plant_prophase_early', '12.11', 'An onion cell a little earlier', 240), 'Early prophase: the chromosomes start to condense, and the nucleolus is still there.'), metaphase: '<p>The centromeres are in one line. The long arms of the chromosomes hang to both sides.</p>', anaphase: '<p>Two groups of chromosomes. Their tips point to the poles.</p>', telophase: '<p>Two nuclei in one cell. Between them the new cell plate is forming.</p>' } }),
+ [{ name: 'Initials', side: card('Before you put the slide away', [M.initial]), doneMsg: 'The onion is done. Next: an animal embryo.', seq: [
+  { id: 'c1', type: 'cmp', of: 'g1', opts: ['interphase', 'prophase', 'metaphase', 'anaphase', 'telophase'], lead: 'Look back at your guess', about: 'The stage you see most often on the slide' },
+  { id: 'q6', type: 'text', lead: 'Interphase in your own words', label: 'Regarding the onion root tip cell in interphase, describe what characteristics you observed with the microscope.', ph: 'In interphase I saw…', hints: ['Nucleus, nuclear membrane, nucleolus, wall: what did each look like?'], key: '<p>Compare with the manual. Your own words from your own slide are what counts.</p>' + quote(M.granular) + quote(M.demo) },
+  { id: 'i1', type: 'act', lead: 'Show your instructor', quotes: [M.oinit], btn: 'My sketches have initials' }] },
+ { name: 'Look back', back: true }]) });
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>

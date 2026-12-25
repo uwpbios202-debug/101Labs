@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bead Model</title>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab8.beads.v1"></script>
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
+<link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=1">
+</head>
+<body class="lb lb-in">
+<main></main>
+<script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
+<script src="/101Labs/shared/lab/approved.js?v=1"></script>
+<script src="/101Labs/shared/lab/bench.js?v=1"></script>
+<script src="/101Labs/shared/lab/beads.js?v=1"></script>
+<script src="../manual8.js?v=1"></script>
+<script>
+(function () {
+'use strict';
+var quote = Mastery.quote, M = M8, C12 = 'Campbell 12th ed., Ch. 12, pp. 238-239';
+function card(t, qs) { return '<section class="card"><h2>' + t + '</h2>' + qs.map(quote).join('') + '</section>'; }
+var KEY = '<section class="card"><h2>What stands for what</h2><ul><li><b>Yellow centromere:</b> paternal chromosome (from the father)</li><li><b>Blue centromere:</b> maternal chromosome (from the mother)</li><li><b>Colored rods:</b> centrioles</li><li><b>Strings:</b> spindle fibers</li></ul></section>';
+function bead(id, stage, lead, q, hints, x) { return { id: id, type: 'beads', group: 'cell', model: 'mitosis', stage: stage, lead: lead, q: q, hints: hints, x: x, draft: true, src: C12 }; }
+LabBench.init({ lab: 8, key: 'lab8.beads.v1', next: 'onion.html', title: 'Bead Model', pages: '8-2, 8-3',
+ where: 'You are the spindle: take one cell through every stop, until it is two.',
+ todo: { do: ['Get a pan and check that nothing is missing.', 'Set up each stage with the beads on your table, then on this page.', 'Answer the questions 2 to 11 of your manual on the way.'], bring: 'one large aluminum pan, your textbook (Fig. 12.7, pp. 238-239)', go: 'the side counter' },
+ look: { label: 'Which move would you explain to a friend first?', ph: 'I would start with…' },
+ steps: [
+ { name: 'The pan', side: KEY, doneMsg: 'The pan is complete.', seq: [
+  { id: 'a1', type: 'act', lead: 'Get your pan', quotes: [M.pan, M.verify], btn: 'I have a pan' },
+  { id: 'a2', type: 'act', lead: 'Check: the cell', quotes: [M.papers, M.nucleus], btn: 'They are there' },
+  { id: 'a3', type: 'act', lead: 'Check: the spindle', quotes: [M.rods, M.strings], btn: 'They are there' },
+  { id: 'a4', type: 'act', lead: 'Check: the chromosomes', quotes: [M.eight, M.replicates, M.yellow, M.blue], btn: 'They are there' }] },
+ { name: 'Interphase: G1', side: KEY, doneMsg: 'Your cell is in G1.', seq: [
+  { id: 'b1', type: 'act', lead: '1. The cell and its nucleus', quotes: [M.b1, M.b1b, M.pretend], btn: 'My cell is on the table' },
+  { id: 'q2', type: 'text', lead: '2. Homologous chromosomes', label: 'Define homologous chromosomes. Include three characteristics that enable a scientist to identify which chromosomes are homologous.', ph: 'Homologous chromosomes are…', hints: ['You did this with the karyotype in Lab 7.', 'Think of size, of the centromere, and of the bands.'], key: quote(M.homolog) },
+  bead('m1', 'G1', '3. Set up G1', 'Put the two pairs of single stranded homologous chromosomes inside the nucleus.', ['Before replication, every strand is alone.'], 'Four single chromosomes in the nucleus: that is G1.'),
+  { id: 'q3a', type: 'num', lead: 'Review: the diploid number', label: 'What is the diploid number of chromosomes for this example cell? 2n =', unit: 'chromosomes', a: 4, hint: 'Count the strands in the nucleus.', quotes: [] },
+  { id: 'q3b', type: 'num', lead: 'Review: sets', label: 'How many sets of chromosomes are present in a diploid (2n) cell?', unit: 'sets', a: 2, hint: 'One set came from each parent.' },
+  { id: 'q3c', type: 'ask', lead: 'Review: what is a set?', q: 'Using the chromosome bead strands, how can you identify which ones form a set?', opts: ['The same centromere color: one long and one short strand from the same parent', 'The same length: one yellow and one blue centromere', 'Any two strands'], a: 0, x: 'A set comes from one parent. Two strands of the same length are a homologous pair, not a set.', hints: ['Yellow is from the father. How many yellow ones are there?'], draft: true, src: C12 }] },
+ { name: 'Interphase: S and G2', side: card('S phase', [M.sphase]), doneMsg: 'Interphase is done. The cell can divide now.', seq: [
+  { id: 'q4', type: 'text', lead: '4. The S phase', label: 'Explain what occurs during the S phase of interphase.', ph: 'During S…', hints: ['What do you need two of, before you can make two cells?'], key: '<p>The DNA is replicated. Every chromosome now consists of two identical sister chromatids, held together at the centromere.</p>' + quote(M.replicated), draft: true, src: C12 },
+  bead('m2', 'S', 'Show the S phase', 'Add the replicate strands. Each one goes beside the strand with the same beads and the same centromere color.', ['The two sisters are identical, bead for bead.'], 'Still four chromosomes, but each one has two sister chromatids.'),
+  { id: 'q5', type: 'ask', lead: '5. The centrioles', q: 'Do the centrioles (within the centrosome) also replicate during interphase?', opts: ['yes', 'no'], a: 0, x: 'The spindle will need two poles. So the centrosome with its centrioles is copied too.', hints: ['How many poles does a spindle have?'], draft: true, src: C12 },
+  { id: 'q6', type: 'text', lead: '6. The G2 subphase', label: 'What occurs during the G2 subphase (consult textbook)?', ph: 'During G2…', hints: ['The DNA is copied already.'], key: '<p>The cell grows more and gets ready to divide. It makes the proteins that it needs for the M phase.</p>', draft: true, src: C12 },
+  bead('m3', 'G2', 'Show G2', 'Add another pair of centrioles to the cell. Both pairs stay outside the nucleus.', ['Two pairs of rods, outside the nucleus.'], 'Replicated chromosomes, two pairs of centrioles: the cell is ready.')] },
+ { name: 'Prophase', side: card('Prophase', [M.proset, M.vanish]), doneMsg: 'The chromosomes are free, and the spindle is there.', seq: [
+  { id: 'q7', type: 'text', lead: '7. Prophase (with prometaphase)', label: 'Explain what happens to the uncondensed chromatin, the nuclear membrane, the nucleolus, and the centrioles (within the centrosomes).', ph: 'The chromatin… The nuclear membrane… The nucleolus… The centrioles…', hints: ['Two things disappear. One thing coils up. One thing moves.', M.vanish], key: '<p><b>Chromatin:</b> coils up into short, thick chromosomes.</p><p><b>Nuclear membrane:</b> breaks into pieces.</p><p><b>Nucleolus:</b> disappears.</p><p><b>Centrioles:</b> move apart, toward opposite poles, while the spindle grows.</p>', draft: true, src: C12 },
+  bead('m4', 'prophase', 'Set up prophase', 'Take the nuclear membrane away. Move the two pairs of centrioles to opposite sides.', ['The nucleus must go. The two pairs of rods are not on the same side.'], 'The nuclear membrane is gone and the poles are ready.'),
+  { id: 'q8', type: 'pick', lead: '8. The strings', q: 'What do the strings that are attached to the centrioles represent?', opts: ['the spindle fibers (microtubules)', 'the DNA', 'the cell membrane'], a: 0, quote: M.strings, hint: 'They move the chromosomes.' }] },
+ { name: 'Metaphase', side: card('Metaphase', [M.metaset, M.kinetoplace]), doneMsg: 'Every chromosome is held from two sides.', seq: [
+  bead('m5', 'metaphase', '9. Set up metaphase', 'Line up the chromosomes. Attach a spindle fiber from each pole to every chromosome.', ['One line, in the middle. Homologous chromosomes do not pair up in mitosis.'], 'Four replicated chromosomes in one line, halfway between the poles.'),
+  { id: 'q9', type: 'ask', lead: 'The metaphase plate', q: 'Is the metaphase plate an imaginary or an actual cellular structure?', opts: ['imaginary', 'an actual structure'], a: 0, x: 'It is a plane that we imagine halfway between the two poles.', hints: ['Is there anything in your pan for it?'], draft: true, src: C12 },
+  { id: 'q9b', type: 'text', lead: 'Kinetochores', label: 'What are the kinetochores?', ph: 'Kinetochores are…', hints: [M.kinetoplace], key: '<p>Structures made of proteins, at the centromere of each sister chromatid. The microtubules of the spindle attach to them.</p>', draft: true, src: C12 }] },
+ { name: 'Anaphase', side: card('Anaphase', [M.anaset, M.r4]), doneMsg: 'The sisters are apart.', seq: [
+  bead('m6', 'anaphase', '10. Set up anaphase', 'Separate the sisters. Move one of each to each pole.', ['Each pole gets one copy of every chromosome.'], 'Eight single chromosomes: four on the way to each pole.'),
+  { id: 'q10', type: 'ask', lead: 'What is the name now?', q: 'Once the sisters have separated, are they called chromatids or chromosomes?', opts: ['chromosomes', 'chromatids'], a: 0, x: 'A chromatid is one half of a replicated chromosome. Alone, it is a chromosome.', hints: ['A chromatid always has a sister beside it.'], draft: true, src: C12 },
+  { id: 'q10b', type: 'num', lead: 'Count', label: 'How many chromosomes are in the whole cell during anaphase?', unit: 'chromosomes', a: 8, hint: 'Count the separated strands at both sides.', draft: true, src: C12 }] },
+ { name: 'Telophase and cytokinesis', side: card('Telophase', [M.teloset, M.r3]), doneMsg: 'One cell became two, with the same chromosomes.', seq: [
+  bead('m7', 'telophase', '11. Set up telophase and cytokinesis', 'Divide the cell in two. Give each new cell a nucleus.', ['Use the two smaller circles.'], 'Two cells, each with four single chromosomes: the same as at the start.'),
+  { id: 'q11', type: 'ask', lead: 'Compare with the start', q: 'The first cell had 4 chromosomes in G1. How many does each daughter cell have?', opts: ['4', '2', '8'], a: 0, x: 'The same number and the same genes as the parent cell.', hints: ['Count the strands in one small circle.'], draft: true, src: C12 },
+  { id: 'a9', type: 'act', lead: 'Clean up', more: '<p>Put all eight strands, the rods and the paper circles back in the pan. The next group needs them.</p>', btn: 'The pan is complete again' }] },
+ { name: 'Look back', back: true }
+] });
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>

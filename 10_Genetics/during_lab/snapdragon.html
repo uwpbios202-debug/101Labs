@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Snapdragon</title>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab10.snapdragon.v1"></script>
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
+<link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=1">
+<link rel="stylesheet" href="../genetics.css?v=1">
+</head>
+<body class="lb lb-in">
+<main></main>
+<script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
+<script src="/101Labs/shared/lab/approved.js?v=1"></script>
+<script src="/101Labs/shared/lab/bench.js?v=1"></script>
+<script src="../manual10.js?v=1"></script>
+<script src="../genetics.js?v=1"></script>
+<script>
+(function () {
+'use strict';
+var M = M10, I = Mastery.I, S14 = Gen.SRC14, S15 = Gen.SRC15;
+var FIG = function (n, w, h, alt, fig, max) { return { src: '../images/' + n, w: w, h: h, alt: alt, max: max || 560, credit: 'Campbell Biology, Figure ' + fig }; };
+function card(t, qs) { return '<section class="card"><h2>' + t + '</h2>' + qs.map(function (q) { return typeof q === 'string' ? q : Mastery.quote(q); }).join('') + '</section>'; }
+var KEY = '<p><b>Key:</b> R<sup>1</sup>R<sup>1</sup> = red, R<sup>2</sup>R<sup>2</sup> = white, R<sup>1</sup>R<sup>2</sup> = pink</p>';
+var PH = [{ n: 'red', c: '#d32f2f', bg: '#ffd6d2', t: function (k) { return k === 'R1|R1'; }, hint: 'Red is only R<sup>1</sup>R<sup>1</sup>.' }, { n: 'pink', c: '#f59ab5', bg: '#fde3ec', t: function (k) { return k === 'R1|R2'; }, hint: 'Pink has one of each: R<sup>1</sup>R<sup>2</sup>.' }, { n: 'white', c: '#ffffff', bg: '#fff', t: function (k) { return k === 'R2|R2'; }, hint: 'White is only R<sup>2</sup>R<sup>2</sup>.' }];
+var G3 = ['R<sup>1</sup>R<sup>1</sup>', 'R<sup>1</sup>R<sup>2</sup>', 'R<sup>2</sup>R<sup>2</sup>'];
+LabBench.init({ lab: 10, key: 'lab10.snapdragon.v1', next: 'blood-types.html', title: 'Snapdragon: Incomplete Dominance', pages: '10-5, 10-6', where: 'the last stop, genotype to phenotype. Here the heterozygote looks different from both parents.',
+ todo: { do: ['Guess the offspring of a red and a white flower.', 'Make the F1 square.', 'Cross two F1 plants.'], bring: 'pencil and lab manual, page 10-6' },
+ look: { label: 'The red color was gone in the first offspring and came back later. Where was it?', ph: 'The allele…' }, steps: [
+ { name: 'Red x white', side: card('No dominant allele', [M.incomplete, M.superscript]), seq: [
+  { id: 'g', type: 'ask', why: false, lead: 'Guess first', q: 'A red snapdragon is crossed with a white one. What color are the offspring?', pic: FIG('fig-14-10-parents.jpg', 653, 320, 'A red snapdragon flower and a white snapdragon flower. Each one makes gametes.', '14.10', 320), opts: ['all red', 'all pink', 'all white', 'half red, half white'] },
+  { id: 'p1', type: 'ask', a: 0, lead: 'P: the red parent', q: 'What is its genotype?', opts: G3, x: 'The manual gives this key on page 10-6.', html: KEY, hints: ['Look at the key.'] },
+  { id: 'p2', type: 'ask', a: 2, lead: 'P: the white parent', q: 'What is its genotype?', opts: G3, x: 'Red R<sup>1</sup>R<sup>1</sup> x white R<sup>2</sup>R<sup>2</sup>.', html: KEY, hints: ['Look at the key.'] },
+  Gen.square({ id: 's1', lead: 'Problem 1. The F1 generation', html: KEY, pool: [['R1', 'R2']], top: { name: 'Red parent', g: [['R1', 'R1']] }, side: { name: 'White parent', g: [['R2', 'R2']] }, phen: PH, geno: true, src: 'Campbell 12th ed., Figure 14.10', x: 'F1: all R<sup>1</sup>R<sup>2</sup>, all pink.' }),
+  { id: 'm', type: 'cmp', of: 'g', opts: ['all red', 'all pink', 'all white', 'half red, half white'], lead: 'Look back at your guess', about: 'the offspring of red x white' }] },
+ { name: 'Pink x pink', side: card('F2', [M.pinks, M.f2]), seq: [
+  { id: 'g2', type: 'ask', why: false, lead: 'Guess first', q: 'Two pink flowers are crossed. Can they have red offspring?', opts: ['yes', 'no'] },
+  Gen.square({ id: 's2', lead: 'Problem 2. Two pink flowers are crossed', html: KEY, top: { name: 'Pink parent 1', g: [['R1', 'R2']] }, side: { name: 'Pink parent 2', g: [['R1', 'R2']] }, phen: PH, geno: true, src: 'Campbell 12th ed., Figure 14.10', x: 'Red and white are back. The alleles did not mix.' })] },
+ { name: 'Read it', side: function (b) { return '<section class="card"><h2>Pink x pink</h2>' + Gen.shown(b, 's2', 1) + '</section>'; }, seq: [
+  { id: 'q1', type: 'ask', sure: true, a: 0, lead: 'Two ratios', q: 'Here the phenotypic ratio and the genotypic ratio are the same. Why?', opts: ['each genotype has its own color', 'red is dominant', 'there are only two alleles'], x: 'With complete dominance GG and Gg look the same. Here the heterozygote has its own look.', hints: ['Name the color of each of the three genotypes.'], draft: true, src: S14 },
+  { id: 'f1', type: 'act', lead: 'The same cross in the textbook', more: 'Campbell writes C<sup>R</sup> and C<sup>W</sup>. Your manual writes R<sup>1</sup> and R<sup>2</sup>. They mean the same alleles.', pic: FIG('fig-14-10-labeled.jpg', 803, 1080, 'Red crossed with white gives pink. Pink crossed with pink gives one red, two pink, one white.', '14.10', 380), btn: 'I compared it with my squares' }] },
+ { name: 'Look back', back: true }
+] });
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meiosis Stages</title>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab9.stages.v1"></script>
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
+<link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=1">
+</head>
+<body class="lb lb-in">
+<main></main>
+<script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
+<script src="/101Labs/shared/lab/approved.js?v=1"></script>
+<script src="/101Labs/shared/lab/bench.js?v=1"></script>
+<script src="../manual9.js?v=1"></script>
+<script>
+(function () {
+'use strict';
+var quote = Mastery.quote, M = M9, C13 = 'Campbell 12th ed., Ch. 13, pp. 260-261, Figure 13.8';
+var ST = ['interphase (S phase)', 'prophase I', 'metaphase I', 'anaphase I', 'telophase I and cytokinesis', 'metaphase II', 'anaphase II', 'telophase II and cytokinesis'];
+function card(t, qs) { return '<section class="card"><h2>' + t + '</h2>' + qs.map(quote).join('') + '</section>'; }
+function s(n, a, x, hint) { return { id: 's' + n, type: 'ask', sure: true, keep: true, lead: 'Statement ' + n, quotes: [M['s' + n]], q: 'Which stage is it?', opts: ST, a: a, x: x, hints: [hint, 'Count the cells first: one cell is meiosis I, two cells are meiosis II.'], draft: true, src: C13 }; }
+var CELL = '<section class="card"><h2>The cell in the statements</h2><p>It starts with 6 chromosomes: 2n = 6, three pairs.</p><ul><li>One cell: it is in meiosis I.</li><li>Two cells: they are in meiosis II.</li></ul></section>';
+LabBench.init({ lab: 9, key: 'lab9.stages.v1', next: 'variation.html', title: 'Meiosis Stages', pages: '9-3, 9-4',
+ where: 'Every stop of the process has a name. Here you learn to see which one it is.',
+ todo: { do: ['Name the stages in two pictures.', 'Give each of the 8 statements of p. 9-3 a stage, with I or II.'], bring: 'your textbook (pp. 260-261 and 263)' },
+ look: { label: 'Which stage of meiosis I and which of meiosis II look alike to you?', ph: 'I mix up…' },
+ steps: [
+ { name: 'The pictures', side: card('Two divisions', [M.fourcells, M.terms]), doneMsg: 'Now the statements of your manual.', seq: [
+  { id: 'g1', type: 'text', lead: 'Guess first', label: 'What do you think is the difference between metaphase I and metaphase II?', ph: 'In metaphase I…' },
+  { id: 'l1', type: 'label', lead: 'Meiosis I', q: 'The cell has 2n = 6. Tap a number, then its stage.', pic: D9.fig('meiosis1', '13.8', 'Four pictures of meiosis I', 700), spots: [{ id: 'p', name: 'prophase I', x: 10, y: 88 }, { id: 'm', name: 'metaphase I', x: 37, y: 95 }, { id: 'a', name: 'anaphase I', x: 63, y: 78 }, { id: 't', name: 'telophase I and cytokinesis', x: 90, y: 82 }], hints: ['The order is the same as in mitosis.'], x: 'In metaphase I the chromosomes stand in pairs. In anaphase I each one still has two sister chromatids.', draft: true, src: C13 },
+  { id: 'l2', type: 'label', lead: 'Meiosis II', q: 'Two cells now. Tap a number, then its stage.', pic: D9.fig('meiosis2', '13.8', 'Four pictures of meiosis II, two cells in each', 700), spots: [{ id: 'p', name: 'prophase II', x: 10, y: 48 }, { id: 'm', name: 'metaphase II', x: 37, y: 48 }, { id: 'a', name: 'anaphase II', x: 63, y: 48 }, { id: 't', name: 'telophase II and cytokinesis', x: 90, y: 48 }], hints: ['Look for the line in the middle, then for the sisters that separate.'], x: 'Each cell has only 3 chromosomes, in single file.', draft: true, src: C13 },
+  { id: 'c1', type: 'cmp', of: 'g1', lead: 'Look back at your guess', about: 'Metaphase I and metaphase II' }] },
+ { name: 'Statements 1 to 4', side: CELL + card('Your task', [M.assign]), doneMsg: 'Four of eight.', seq: [
+  s(1, 4, 'One cell divides, and the chromosomes are still replicated: the end of meiosis I.', 'Are the chromosomes at the end still double?'),
+  s(2, 6, 'Two cells, single chromosomes on the move: the sisters have separated. Of the six in each cell, three go to each pole.', 'What makes a chromosome single?'),
+  s(3, 0, 'The DNA is replicated once, before meiosis begins.', 'This happens before the cell divides.'),
+  s(4, 2, 'Pairs at the equator: only in metaphase I.', 'Equator means middle.')] },
+ { name: 'Statements 5 to 8', side: CELL + card('Your task', [M.assign]), doneMsg: 'All eight statements have a stage.', seq: [
+  s(5, 1, 'Synapsis and crossing over: only in prophase I.', 'It is the first stage of meiosis I.'),
+  s(6, 7, 'Two cells divide, and the chromosomes are single: the end.', 'How many cells are there at the end?'),
+  s(7, 3, 'One cell, six replicated chromosomes on the move: homologs separate.', 'One cell or two?'),
+  s(8, 5, 'Two cells, three chromosomes each, in single file.', 'Equator again, but how many cells?')] },
+ { name: 'One copying', side: card('Before meiosis', [M.inter]), doneMsg: 'One copying, two divisions.', seq: [
+  { id: 'q9', type: 'num', lead: 'Question 9', label: 'How many times does DNA replication occur for meiosis?', unit: 'time(s)', a: 1, hint: 'Look at statement 3. Does it happen between meiosis I and II too?', draft: true, src: C13 },
+  { id: 'q9b', type: 'ask', lead: 'So what is the result?', q: 'One copying and two divisions. What happens to the number of chromosome sets?', opts: ['It is halved: 2n becomes n', 'It stays 2n', 'It is doubled'], a: 0, x: 'This is why meiosis can make gametes.', hints: ['Two sets, shared out over more divisions than copyings.'], draft: true, src: C13 }] },
+ { name: 'Look back', back: true }
+] });
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>

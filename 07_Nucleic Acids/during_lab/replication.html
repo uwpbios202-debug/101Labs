@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Copy DNA</title>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab7.replication.v1"></script>
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
+<link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=2">
+<link rel="stylesheet" href="../lab7.css?v=1">
+</head>
+<body class="lb lb-in">
+<main></main>
+<script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
+<script src="/101Labs/shared/lab/approved.js?v=1"></script>
+<script src="/101Labs/shared/lab/bench.js?v=2"></script>
+<script src="../manual7.js?v=1"></script>
+<script src="../models7.js?v=1"></script>
+<script>
+(function () {
+'use strict';
+var M = M7, I = Mastery.I, quote = Mastery.quote, card = M7.card;
+LabBench.init({ lab: 7, key: 'lab7.replication.v1', next: 'protein.html', title: 'Semiconservative Replication of DNA', pages: '7-2, 7-3',
+ where: 'before a cell divides, it copies all of its DNA, with every gene.',
+ todo: { do: ['Unzip your DNA model.', 'Give each old strand new partners.', 'Explain leading and lagging strand to your instructor.'], bring: 'your DNA model from the last page, several single nucleotides' },
+ look: { label: 'What was hard to explain?', ph: 'The lagging strand…' }, steps: [
+ { name: 'Guess', side: card('Why copy?', [M.faithful, M.amount]), seq: [
+  { id: 'g1', type: 'ask', why: false, lead: 'Your guess', q: 'One DNA molecule is copied. Where are the two old strands afterwards?', opts: ['both in one molecule, and the other molecule is all new', 'one old strand in each molecule', 'old and new pieces are mixed in every strand'] }] },
+ { name: 'On the screen first', seq: [
+  M.model('fork', 'm1', 'Copy eight base pairs', { x: 'Semi- means half: half of each new molecule is old.' }),
+  { id: 'l1', sheet: false, type: 'label', wide: true, lead: 'Two forks', q: 'The DNA opens in the middle. The light arrows are the new strands.', pic: M.pic.fork, after: M.pic.forkL, spots: [{ id: 'o', name: 'origin of replication', x: 49.5, y: 30 }, { id: 'e', name: 'leading strand', x: 33, y: 39 }, { id: 'g', name: 'lagging strand', x: 37, y: 64 }, { id: 'p', name: 'old strand', x: 5, y: 47 }], extra: ['mRNA'], hints: ['Look for a long arrow, and for short pieces.'], x: 'Each new strand is leading on one side and lagging on the other.', draft: true, src: 'Campbell Biology, Figure 16.15' },
+  { id: 'c1', type: 'cmp', of: 'g1', lead: 'Did your guess match?', about: 'Where the two old strands go', opts: ['both in one molecule, and the other molecule is all new', 'one old strand in each molecule', 'old and new pieces are mixed in every strand'] }] },
+ { name: 'With your model', side: card('Replication', [M.zipper, M.fall]), doneMsg: 'You have two ladders. Each has one old strand.', seq: [
+  { id: 'b1', type: 'act', lead: 'Prepare new nucleotides', quotes: [M.single], btn: 'They are ready' },
+  { id: 'b2', type: 'act', lead: 'Unzip', quotes: [M.unzipm, M.unzip], btn: 'The fork is open' },
+  { id: 'b3', type: 'act', lead: 'Match the new partners', quotes: [M.match], btn: 'I have two ladders' },
+  { id: 'b4', type: 'text', lead: 'Practice your explanation', label: 'Say it out loud with your model. Then write it: how do the leading strand and the lagging strand differ?', ph: 'The leading strand…', hints: [M.fivethree, 'Which one grows toward the fork?'], draft: true, src: 'Campbell 12th ed., Ch. 16', key: '<p><b>Leading strand:</b> one long strand. It grows toward the fork without a stop.</p><p><b>Lagging strand:</b> it grows away from the fork, in short pieces. The pieces are joined later.</p><p>Reason: nucleotides are added only in the 5′ → 3′ direction, and the two old strands are antiparallel.</p>' },
+  { id: 'b5', type: 'act', lead: 'Show the instructor', quotes: [M.observe], more: 'Ask the instructor to initial page 7-3.', btn: 'It is initialed' }] },
+ { name: 'Question 3', side: card('Read this again', [M.attach, M.opposite]), doneMsg: 'Saved on <a href="../postlab/sheet.html">My Sheet</a> (lab manual p. 7-3).', seq: [
+  { id: 'q3a', type: 'pick', lead: 'Question 3: thymine', q: 'What nucleotide normally bonds with a thymine nucleotide?', opts: ['adenine', 'cytosine', 'uracil'], a: 0, quote: M.at, hint: 'It has two rings.' },
+  { id: 'q3b', type: 'pick', lead: 'Question 3: cytosine', q: 'What nucleotide normally bonds with a cytosine nucleotide?', opts: ['guanine', 'adenine', 'thymine'], a: 0, quote: M.gc, hint: 'It is the other purine.' }] },
+ { name: 'From memory', seq: [
+  { id: 'r1', sheet: false, type: 'order', sure: true, lead: 'Put replication in order', list: ['The hydrogen bonds open, like a zipper', 'Each old strand shows its unpaired bases', 'New nucleotides pair with the old bases', 'Two double helixes are complete'], hints: [M.unzip, M.fall], x: 'Each one has an old strand and a new strand.' },
+  { id: 'r2', sheet: false, type: 'pick', sure: true, lead: 'Direction', q: 'DNA polymerases add nucleotides in which direction?', opts: ['5′ to 3′', '3′ to 5′', 'both directions'], a: 0, quote: M.fivethree, hint: 'New nucleotides join only at the 3′ end.' },
+  { id: 'r3', sheet: false, type: 'ask', sure: true, lead: 'Which strand?', q: 'It is made in short pieces, away from the fork.', opts: ['lagging strand', 'leading strand', 'old strand'], a: 0, hints: ['It falls behind.'], x: 'The leading strand runs on without a stop.', draft: true, src: 'Campbell 12th ed., Ch. 16' }] },
+ { name: 'Look back', back: true }
+] });
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>

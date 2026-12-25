@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Build DNA</title>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab7.buildDna.v1"></script>
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
+<link rel="stylesheet" href="/101Labs/03_Carbohydrates/during_lab/lab3-draw.css?v=3">
+<link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=2">
+<link rel="stylesheet" href="../lab7.css?v=1">
+</head>
+<body class="lb lb-in">
+<main></main>
+<script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
+<script src="/101Labs/shared/lab/approved.js?v=1"></script>
+<script src="/101Labs/01_Science_of_Biology/during_lab/sketch-pad.js?v=2"></script>
+<script src="/101Labs/shared/lab/bench.js?v=2"></script>
+<script src="../manual7.js?v=1"></script>
+<script src="../models7.js?v=1"></script>
+<script>
+(function () {
+'use strict';
+var M = M7, I = Mastery.I, quote = Mastery.quote, card = M7.card;
+var D3 = 'Campbell 12th ed., Ch. 2 (38-39)', D5 = 'Campbell 12th ed., Ch. 5 (84-89)';
+LabBench.init({ lab: 7, key: 'lab7.buildDna.v1', next: 'replication.html', title: 'Build a DNA Molecule', pages: '7-1 to 7-3',
+ where: 'a gene is a piece of DNA. Here you build the DNA.',
+ todo: { do: ['Finish the DNA Replication Worksheet.', 'Build an eight-rung DNA ladder.', 'Twist it, and show it to your instructor.', 'Answer questions 1, 2 and 4 to 7.'], bring: 'the DNA model kit, the worksheet, your textbook' },
+ look: { label: 'One thing I will check in the textbook', ph: 'Chapter 16…' }, steps: [
+ { name: 'Worksheet', side: card('Before you build', [M.before, M.ch16]), doneMsg: 'Your worksheet is checked. Now build.', seq: [
+  { id: 'w1', type: 'act', lead: 'Fill in the worksheet from your instructor', quotes: [M.worksheet], btn: 'I finished it' },
+  { id: 'w2', type: 'act', lead: 'Show it to the instructor', quotes: [M.initial], btn: 'It is checked and initialed' }] },
+ { name: 'One nucleotide', seq: [
+  { id: 'n1', type: 'label', wide: true, lead: 'What are the structures of a nucleotide?', q: 'Four structures have a number.', pic: M.pic.nuc, after: M.pic.nucL, spots: [{ id: 'p', name: 'phosphate group', x: 50, y: 52 }, { id: 's', name: 'sugar', x: 80, y: 62 }, { id: 'b', name: 'nitrogenous base', x: 87, y: 44 }, { id: 'r', name: 'sugar-phosphate backbone', x: 5, y: 60 }], extra: ['amino acid'], hints: [M.nucleotide], x: 'Phosphate, sugar, base: one nucleotide.' },
+  { id: 'n2', type: 'match', lead: 'Find the materials', q: 'Which model piece is which structure?', pairs: [['black pentagon', 'deoxyribose sugar'], ['white tube', 'phosphate group'], ['orange tube', 'adenine (A)'], ['yellow tube', 'guanine (G)'], ['green tube', 'thymine (T)'], ['blue tube', 'cytosine (C)'], ['small white rod', 'hydrogen bond']], hints: ['The list is on manual page 7-2.', M.five], x: 'You do not have to memorize the colors.' }] },
+ { name: 'On the screen first', seq: [
+  M.model('ladder', 'm1', 'Build eight rungs', { q: 'Strand 1 is your choice. Strand 2 must fit.', x: 'Every rung has one purine and one pyrimidine.' }),
+  { id: 'm2', type: 'pick', lead: 'Why always one purine with one pyrimidine?', q: 'Each rung is made of…', opts: ['one single-ring base and one double-ring base', 'two double-ring bases', 'two single-ring bases'], a: 0, quote: M.rung, hint: 'All rungs have the same width.' }] },
+ { name: 'With the model kit', side: card('Building a DNA molecule', [M.materials, M.colors]), doneMsg: 'Keep your model. You need it on the next page.', seq: [
+  { id: 'b1', type: 'act', lead: 'Build an eight-rung ladder', quotes: [M.eight, M.anti], btn: 'My ladder has eight rungs' },
+  { id: 'b2', type: 'num', lead: 'Count your base pairs', label: 'How many rungs does your ladder have?', unit: 'rungs', any: true, eg: 8 },
+  { id: 'b3', type: 'act', lead: 'Twist it', quotes: [M.twist], btn: 'It is a helix now' },
+  { id: 'b4', type: 'act', lead: 'Show it', quotes: [M.show], btn: 'The instructor saw it' }] },
+ { name: 'Questions 1 and 2', side: card('Read this again', [M.nucleotide]), seq: [
+  { id: 'q1a', type: 'pick', lead: 'Question 1: the side rails', q: 'What are the side rails of the DNA ladder composed of?', opts: ['phosphate and deoxyribose sugar', 'adenine and thymine', 'histones and sugar'], a: 0, quote: M.rails, hint: 'They are the black and the white pieces of your model.' },
+  { id: 'q1b', type: 'pick', lead: 'Question 1: the rungs', q: 'What are the rungs composed of?', opts: ['nitrogen bases', 'phosphate groups', 'amino acids'], a: 0, quote: M.rungs, hint: 'They are the colored pieces.' },
+  { id: 'q2', type: 'text', lead: 'Question 2', label: 'What is the relationship between a nucleotide and a molecule of nucleic acid?', ph: 'A nucleotide is…', hints: ['Think of one bead and the whole string.'], key: quote(M.nucleotide) + '<p>Nucleotides are the small subunits. Many of them joined make one nucleic acid.</p>' }] },
+ { name: 'Questions 4 to 7', side: card('Hydrogen bonds', [M.hforce]), doneMsg: 'Saved on <a href="../postlab/sheet.html">My Sheet</a> (lab manual p. 7-3).', seq: [
+  { id: 'q4', type: 'pick', lead: 'Question 4', q: 'What type of bonds hold the pairs of nitrogenous bases in a DNA double helix together?', opts: ['hydrogen bonds', 'covalent bonds', 'ionic bonds'], a: 0, quote: M.hbond, hint: 'The same bonds hold liquid water molecules together.' },
+  { id: 'q4c', type: 'table', wide: true, lead: 'Count them', q: 'The dotted lines are the hydrogen bonds. Green: A and T. Orange: G and C.', pic: M.pic.pairs, cols: ['Pair', 'Hydrogen bonds'], rows: [['A with T', { id: 'q4at', a: 2, hint: 'Count the dotted lines between the two green bases.' }], ['G with C', { id: 'q4gc', a: 3, hint: 'Count the dotted lines between the two orange bases.' }]], draft: true, src: 'Campbell Biology, Figure 16.8' },
+  { id: 'q5', type: 'pick', lead: 'Question 5', q: 'These types of bonds are considered to be … bonds.', opts: ['weak', 'strong'], a: 0, quote: M.zipper, hint: 'They open like a zipper.' },
+  { id: 'q6', type: 'text', lead: 'Question 6', label: 'Explain (in general) how these bonds form between atoms.', ph: 'A hydrogen atom that…', hints: ['Textbook pp. 38-39.', M.hforce], draft: true, src: D3, key: '<p>A hydrogen atom that is bonded to an oxygen or nitrogen atom has a partial positive charge (δ+).</p><p>It is attracted to another oxygen or nitrogen atom nearby, which has a partial negative charge (δ−).</p>' },
+  { id: 'q7', type: 'draw', lead: 'Question 7: sketch a hydrogen bond', lens: 'water and ammonia', quote: M.sketchh, more: quote(M.dotted), list: [['h1', 'water (H2O)'], ['h2', 'ammonia (NH3)'], ['h3', 'hydrogen atom of the water'], ['h4', 'nitrogen atom of the ammonia'], ['h5', 'hydrogen bond (dotted line)']] },
+  { id: 'q8', type: 'ask', lead: 'Check your sketch', q: 'In your sketch, the dotted line goes from…', opts: ['a hydrogen of water to the nitrogen of ammonia', 'the oxygen of water to the nitrogen of ammonia', 'one hydrogen to the other hydrogen'], a: 0, x: 'δ+ hydrogen, δ− nitrogen.', hints: [M.sketchh] }] },
+ { name: 'From memory', kind: 'retrieve', intro: 'No looking back.', items: [
+  I('r1', 'Adenine always pairs with…', ['thymine', 'guanine', 'cytosine'], 0, M.at, 'Two rings with one ring.'),
+  I('r2', 'Guanine always pairs with…', ['cytosine', 'thymine', 'adenine'], 0, M.gc, 'The other purine and the other pyrimidine.'),
+  I('r3', 'What makes your DNA different from the DNA of a worm?', ['the order of the nucleotides', 'the kind of thymine', 'the kind of sugar'], 0, M.worm, 'The building blocks are the same.')] },
+ { name: 'Look back', back: true }
+] });
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>

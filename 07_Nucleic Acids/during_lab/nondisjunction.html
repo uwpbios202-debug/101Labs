@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nondisjunction</title>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab7.nondisjunction.v1"></script>
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
+<link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=2">
+<link rel="stylesheet" href="../lab7.css?v=1">
+</head>
+<body class="lb lb-in">
+<main></main>
+<script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
+<script src="/101Labs/shared/lab/approved.js?v=1"></script>
+<script src="/101Labs/shared/lab/bench.js?v=2"></script>
+<script src="../manual7.js?v=1"></script>
+<script src="../models7.js?v=1"></script>
+<script>
+(function () {
+'use strict';
+var M = M7, I = Mastery.I, quote = Mastery.quote, card = M7.card;
+var SRC = 'Campbell 12th ed., Ch. 15 (306-307)';
+LabBench.init({ lab: 7, key: 'lab7.nondisjunction.v1', next: 'divide.html', title: 'Nondisjunction and Aneuploidy', pages: '7-9',
+ where: 'this is how a whole chromosome, with all its genes, can be one too many.',
+ todo: { do: ['Watch one pair go through meiosis.', 'Let it go wrong in two ways.', 'Answer question 9.'], bring: 'your textbook, p. 307' },
+ look: { label: 'What do I still want to ask?', ph: '' }, steps: [
+ { name: 'Words', side: card('Aneuploidy', [M.aneu]), seq: [
+  { id: 'w1', type: 'match', lead: 'How many of this chromosome?', pairs: [['trisomic', 'three'], ['a typical body cell', 'two'], ['monosomic', 'one']], hints: ['Tri- as in triangle. Mono- as in monologue.'], x: 'Tri- 3, mono- 1.' },
+  { id: 'g1', type: 'ask', why: false, lead: 'Your guess', q: 'When can a chromosome pair fail to separate?', opts: ['only in meiosis I', 'only in meiosis II', 'in both'] }] },
+ { name: 'Try it', seq: [
+  M.model('nondis', 'm1', 'One pair in meiosis', { q: 'The drawing shows ONE homologous pair. The other 22 pairs separate normally.', x: 'One mishap changes the number in the gametes.' }),
+  { id: 'c1', type: 'cmp', of: 'g1', lead: 'Did your guess match?', about: 'When nondisjunction can happen', opts: ['only in meiosis I', 'only in meiosis II', 'in both'] }] },
+ { name: 'Then the egg is fertilized', seq: [
+  { id: 'n1', type: 'num', lead: 'One too many', q: 'A gamete with 24 chromosomes meets a normal gamete with 23.', label: 'How many chromosomes does the zygote have?', unit: 'chromosomes', eg: 40, a: 47, hint: 'Add them.', x: '47: one chromosome is there three times. Trisomic.' },
+  { id: 'n2', type: 'num', lead: 'One too few', q: 'A gamete with 22 chromosomes meets a normal gamete with 23.', label: 'How many chromosomes does the zygote have?', unit: 'chromosomes', eg: 40, a: 45, hint: 'Add them.', x: '45: one chromosome is there only once. Monosomic.' },
+  { id: 'n3', type: 'pick', lead: 'Can the embryo live?', q: 'Most of these changes…', opts: ['stop development long before birth', 'cannot be noticed', 'make the child stronger'], a: 0, quote: M.lost, hint: 'Hundreds of genes are out of balance.' }] },
+ { name: 'Question 9', side: card('Read this again', [M.mishap]), doneMsg: 'Saved on <a href="../postlab/sheet.html">My Sheet</a> (lab manual p. 7-9).', seq: [
+  { id: 'q9', type: 'text', lead: 'Question 9', label: 'Explain what nondisjunction is.', ph: 'Nondisjunction is…', hints: ['Non = not, dis = apart, junction = joined.', M.mishap], draft: true, src: SRC, key: '<p>In nondisjunction, a pair of homologous chromosomes does not separate in meiosis I, or sister chromatids do not separate in meiosis II.</p><p>One gamete then gets two of the same chromosome, and another gamete gets none.</p>' }] },
+ { name: 'Two mistakes compared', seq: [
+  { id: 't1', type: 'table', wide: true, lead: 'Count the gametes', q: 'A yellow star shows the mistake. Each cell here has 2 chromosome pairs, so a normal gamete has 2 chromosomes.', pic: M.pic.nondis, cols: ['The mistake is in', 'Normal gametes', 'Gametes with a wrong number'], rows: [['meiosis I (left)', { id: 't1a', a: 0, hint: 'Count the four small cells on the left that have exactly 2 chromosomes.' }, { id: 't1b', a: 4, hint: 'Count the small cells on the left with 1 or 3 chromosomes.' }], ['meiosis II (right)', { id: 't1c', a: 2, hint: 'Count the four small cells on the right that have exactly 2 chromosomes.' }, { id: 't1d', a: 2, hint: 'Count the small cells on the right with 1 or 3 chromosomes.' }]], draft: true, src: 'Campbell Biology, Figure 15.13' }] },
+ { name: 'The conditions', side: card('Can survive', [M.survive, M.mono]), seq: [
+  { id: 'r1', sheet: false, type: 'match', sure: true, lead: 'Name and chromosomes', q: 'These names are on p. 7-9.', pairs: [['Down syndrome', 'trisomy 21'], ['Edward’s syndrome', 'trisomy 18'], ['Patau syndrome', 'trisomy 13'], ['Klinefelter syndrome', 'XXY'], ['Turner syndrome', 'X0']], hints: [M.list], x: 'Three are changes in autosomes, two in sex chromosomes.' },
+  { id: 'r2', sheet: false, type: 'pick', sure: true, lead: 'One autosome is missing', q: 'An embryo with only one copy of an autosome…', opts: ['is not viable', 'has Klinefelter syndrome', 'has 47 chromosomes'], a: 0, quote: M.mono, hint: 'Viable means: able to live.' }] },
+ { name: 'Look back', back: true }
+] });
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>

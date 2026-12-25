@@ -1,244 +1,55 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Lab 7 • Nucleic Acids: Goals</title>
-    <style>
-        :root { --uwp-green: #016836; --border: #d5d5d5; }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: system-ui, -apple-system, sans-serif; background: #fff; color: #000; line-height: 1.35; }
-        main { max-width: 1200px; margin: 0 auto; padding: 8px 12px; }
-        .top { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
-        h1 { font-size: 1.15rem; color: var(--uwp-green); margin-right: auto; }
-        .how { font-size: .88rem; margin: 2px 0 6px; }
-        .btn { min-height: 36px; padding: 0 12px; border: 0; border-radius: 6px; background: var(--uwp-green); color: #fff; font: inherit; font-size: .88rem; cursor: pointer; }
-        .btn:hover { background: #00502f; }
-        .btn:disabled { opacity: .5; cursor: not-allowed; }
-        .btn-secondary { background: #5c5c5c; }
-        .progress-bar { height: 6px; background: #e0e0e0; border-radius: 3px; overflow: hidden; margin-bottom: 8px; }
-        .progress-fill { height: 100%; width: 0; background: var(--uwp-green); transition: width .3s; }
-        table { width: 100%; border-collapse: collapse; font-size: .92rem; }
-        th, td { border: 1px solid var(--border); padding: 3px 8px; text-align: left; vertical-align: middle; }
-        thead th { background: var(--uwp-green); color: #fff; font-size: .85rem; padding: 6px 8px; }
-        .part { width: 27%; background: #f0f0f0; color: var(--uwp-green); font-weight: 600; vertical-align: top; padding-top: 8px; }
-        .part a { display: inline-block; margin: 4px 10px 4px 0; color: var(--uwp-green); font-weight: 400; }
-        .goal label { display: flex; align-items: center; gap: 8px; min-height: 30px; cursor: pointer; }
-        .goal-check { flex: none; width: 20px; height: 20px; accent-color: var(--uwp-green); }
-        .sure { width: 160px; }
-        .stars { display: flex; }
-        .star { width: 28px; height: 30px; border: 0; background: none; color: #6b6b6b; font-size: 1.2rem; line-height: 1; cursor: pointer; }
-        .star.on { color: #b36b00; }
-        :focus-visible { outline: 3px solid #b36b00; outline-offset: 1px; }
-        @media (pointer: coarse) { .btn { min-height: 44px; } .star { width: 44px; height: 44px; } .sure { width: 237px; } .part a { padding: 12px 0; margin-top: 0; margin-bottom: 0; min-width: 44px; text-align: center; } .goal label { min-height: 44px; } .goal-check { width: 24px; height: 24px; } }
-        @media (max-width: 768px) {
-            thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-            table, tbody, tr, td, tbody th { display: block; width: 100%; }
-            tbody { margin-bottom: 8px; border: 1px solid var(--border); }
-            th, td { border: 0; }
-            tr + tr { border-top: 1px solid var(--border); }
-            .part { width: 100%; padding: 6px 8px; }
-            .top { gap: 4px 6px; }
-            h1 { font-size: 1.05rem; }
-            .top .btn { padding: 0 9px; }
-            .part br, .wide { display: none; }
-            .part a { margin-left: 10px; margin-right: 0; }
-            .goal { padding-top: 6px; padding-bottom: 0; }
-            .sure { width: 100%; padding: 0 8px 0 24px; }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab 7 Nucleic Acids</title>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab7.stepsDone mitosis_ch8_tracker"></script>
+<link rel="stylesheet" href="/101Labs/shared/lab/hub.css?v=1">
 </head>
-
 <body>
-<nav class="bios-nav">
-  <div class="bios-nav-inner">
-    <a href="/101Labs/index.html" class="bios-home">BIOS101</a>
-    <button class="bios-toggle" aria-label="Toggle menu">☰</button>
-    <div class="bios-menus" id="biosMenus"></div>
-  </div>
-</nav>
-    <main>
-        <div class="top">
-            <h1>Lab 7 goals: <span id="count" aria-live="polite"></span></h1>
-            <button class="btn" id="nextBtn" disabled>Next<span class="wide"> unchecked</span></button>
-            <button class="btn btn-secondary" id="resetBtn">Reset all</button>
-        </div>
-        <p class="how">Check a goal when you can do it. Tap the stars to rate how sure you are (1 to 5).</p>
-        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
-
-        <table>
-            <thead><tr><th scope="col">Lab manual, Exercise 7</th><th scope="col">Goals</th><th scope="col">How sure (1 to 5)</th></tr></thead>
-            <tbody>
-                <tr>
-                    <th class="part" scope="rowgroup" rowspan="4">II. Building a DNA molecule</th>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="n7_bases"><span>You do need to know which bases are complementary to each other</span></label></td>
-                    <td class="sure"><div class="stars" data-id="n7_bases" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-                <tr>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="n7_antiparallel"><span>Be sure that your strands are “antiparallel.”</span></label></td>
-                    <td class="sure"><div class="stars" data-id="n7_antiparallel" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-                <tr>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="n7_nucleotide"><span>What is the relationship between a nucleotide and a molecule of nucleic acid?</span></label></td>
-                    <td class="sure"><div class="stars" data-id="n7_nucleotide" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-                <tr>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="n7_bonds"><span>What type of bonds hold the pairs of nitrogenous bases in a DNA double helix together?</span></label></td>
-                    <td class="sure"><div class="stars" data-id="n7_bonds" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-            </tbody>
-            <tbody>
-                <tr>
-                    <th class="part" scope="rowgroup" rowspan="2">III. Semiconservative Replication of DNA</th>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="n7_replication"><span>Use the model of DNA that you constructed to demonstrate semiconservative DNA replication.</span></label></td>
-                    <td class="sure"><div class="stars" data-id="n7_replication" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-                <tr>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="n7_strands"><span>Be able to differentiate between the leading strand and the lagging strand of the replication fork.</span></label></td>
-                    <td class="sure"><div class="stars" data-id="n7_strands" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-            </tbody>
-            <tbody>
-                <tr>
-                    <th class="part" scope="rowgroup" rowspan="5">IV. Genetic Code: From Gene to Protein</th>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="n7_gene"><span>Define what a gene is</span></label></td>
-                    <td class="sure"><div class="stars" data-id="n7_gene" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-                <tr>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="n7_triplet"><span>Why is the genetic code considered a triplet code?</span></label></td>
-                    <td class="sure"><div class="stars" data-id="n7_triplet" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-                <tr>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="n7_transcription"><span>What is transcription?</span></label></td>
-                    <td class="sure"><div class="stars" data-id="n7_transcription" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-                <tr>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="n7_translation"><span>What is translation (p. 339)?</span></label></td>
-                    <td class="sure"><div class="stars" data-id="n7_translation" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-                <tr>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="n7_mutation"><span>What exactly is a point mutation?</span></label></td>
-                    <td class="sure"><div class="stars" data-id="n7_mutation" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-            </tbody>
-            <tbody>
-                <tr>
-                    <th class="part" scope="rowgroup" rowspan="2">V. Chromatin Packing in a Eukaryotic Chromosome</th>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="n7_histones"><span>What is the function of histones in chromatin?</span></label></td>
-                    <td class="sure"><div class="stars" data-id="n7_histones" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-                <tr>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="n7_beads"><span>The 10-nm fiber of unfolded chromatin resembles “beads on a string”. Explain what makes it look this way.</span></label></td>
-                    <td class="sure"><div class="stars" data-id="n7_beads" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-            </tbody>
-            <tbody>
-                <tr>
-                    <th class="part" scope="rowgroup" rowspan="1">Spinach DNA Extraction Procedure</th>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="n7_meters"><span>Calculate how many meters of DNA each of your cells has</span></label></td>
-                    <td class="sure"><div class="stars" data-id="n7_meters" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-            </tbody>
-            <tbody>
-                <tr>
-                    <th class="part" scope="rowgroup" rowspan="1">VI. Genomics/Bioinformatics</th>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="n7_genomics"><span>What is genomics and bioinformatics?</span></label></td>
-                    <td class="sure"><div class="stars" data-id="n7_genomics" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-            </tbody>
-            <tbody>
-                <tr>
-                    <th class="part" scope="rowgroup" rowspan="5">VII. Human Karyotypes</th>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="n7_karyotype"><span>What is a karyotype?</span></label></td>
-                    <td class="sure"><div class="stars" data-id="n7_karyotype" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-                <tr>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="n7_screen"><span>What can a karyotype be used to screen for?</span></label></td>
-                    <td class="sure"><div class="stars" data-id="n7_screen" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-                <tr>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="n7_homologous"><span>What are homologous chromosomes?</span></label></td>
-                    <td class="sure"><div class="stars" data-id="n7_homologous" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-                <tr>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="n7_nondisjunction"><span>Explain what nondisjunction is</span></label></td>
-                    <td class="sure"><div class="stars" data-id="n7_nondisjunction" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-                <tr>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="n7_abnormal"><span>You will learn to recognize certain abnormal karyotypes</span></label></td>
-                    <td class="sure"><div class="stars" data-id="n7_abnormal" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-            </tbody>
-            <tbody>
-                <tr>
-                    <th class="part" scope="rowgroup" rowspan="3">VIII. The Complex Nature of Multicellular Organisms</th>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="n7_apoptosis"><span>Define apoptosis</span></label></td>
-                    <td class="sure"><div class="stars" data-id="n7_apoptosis" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-                <tr>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="n7_mitosis"><span>Which type of cell division starts with a 2n cell and produces two genetically identical 2n cells?</span></label></td>
-                    <td class="sure"><div class="stars" data-id="n7_mitosis" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-                <tr>
-                    <td class="goal"><label><input type="checkbox" class="goal-check" id="n7_meiosis"><span>Which type of cell division starts with a 2n germ cell in the gonads and produces four haploid (n) cells that are genetically different from the starting cell?</span></label></td>
-                    <td class="sure"><div class="stars" data-id="n7_meiosis" role="group" aria-label="How sure, 1 to 5"><button type="button" class="star" data-star="1" aria-label="1 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="2" aria-label="2 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="3" aria-label="3 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="4" aria-label="4 of 5" aria-pressed="false">☆</button><button type="button" class="star" data-star="5" aria-label="5 of 5" aria-pressed="false">☆</button></div></td>
-                </tr>
-            </tbody>
-        </table>
-    </main>
-
-<script src="/101Labs/shared/bios101-sync.js" data-work="mitosis_ch8_tracker"></script>
-    <script>
-        const STORAGE_KEY = 'mitosis_ch8_tracker';
-        let saved = {};
-        try { const s = JSON.parse(localStorage.getItem(STORAGE_KEY)); if (s && typeof s === 'object' && !Array.isArray(s)) saved = s; } catch (e) { /* damaged or blocked: start empty */ }
-        const checkboxes = [...document.querySelectorAll('.goal-check')];
-        const starRows = [...document.querySelectorAll('.stars')];
-        const nextBtn = document.getElementById('nextBtn');
-
-        function store() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saved)); } catch (e) { /* storage is off: the page still works */ } }
-        function goal(id) { if (!saved[id] || typeof saved[id] !== 'object') saved[id] = {}; return saved[id]; }
-        function show() {
-            checkboxes.forEach(cb => { cb.checked = !!(saved[cb.id] && saved[cb.id].checked); });
-            starRows.forEach(r => {
-                const rating = Number(saved[r.dataset.id] && saved[r.dataset.id].rating) || 0;
-                r.querySelectorAll('.star').forEach(s => {
-                    const on = Number(s.dataset.star) <= rating;
-                    s.classList.toggle('on', on);
-                    s.textContent = on ? '★' : '☆';
-                    s.setAttribute('aria-pressed', String(Number(s.dataset.star) === rating));
-                });
-            });
-            const done = checkboxes.filter(cb => cb.checked).length;
-            document.getElementById('count').textContent = done + ' of ' + checkboxes.length;
-            document.getElementById('progressFill').style.width = done / checkboxes.length * 100 + '%';
-            nextBtn.disabled = done === checkboxes.length;
-        }
-
-        checkboxes.forEach(cb => cb.addEventListener('change', () => { goal(cb.id).checked = cb.checked; store(); show(); }));
-        starRows.forEach(r => r.addEventListener('click', e => {
-            const s = e.target.closest('.star');
-            if (!s) return;
-            goal(r.dataset.id).rating = Number(s.dataset.star); store(); show();
-        }));
-        nextBtn.addEventListener('click', () => {
-            const t = checkboxes.find(cb => !cb.checked);
-            if (t) { t.scrollIntoView({ behavior: 'smooth', block: 'center' }); t.focus({ preventScroll: true }); }
-        });
-        // Reset asks on the button itself (no pop-up box): the first tap arms it for 5 seconds, a second tap resets
-        let resetArmed = null;
-        document.getElementById('resetBtn').addEventListener('click', e => {
-            const b = e.currentTarget;
-            if (!resetArmed) { b.textContent = 'Tap again to reset all'; resetArmed = setTimeout(() => { resetArmed = null; b.textContent = 'Reset all'; }, 5000); return; }
-            clearTimeout(resetArmed); resetArmed = null; b.textContent = 'Reset all';
-            saved = {};
-            try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* storage is off */ }
-            show();
-        });
-        show();
-    </script>
+<div id="hub"></div>
+<script src="/101Labs/shared/lab/hub.js?v=1"></script>
+<script>
+LabHub.init({ lab: 7, title: 'Nucleic Acids', goalsKey: 'mitosis_ch8_tracker',
+ week: { build: ['An eight-rung DNA model.', 'Two copies of it, each with one old strand.'],
+  observe: ['DNA from spinach.', 'Human chromosomes at 1000X, and three karyotypes.'],
+  decide: ['Which condition does each karyotype show?', 'How long is all of your DNA?'] },
+ goals: [
+  { part: "II. Building a DNA molecule", links: [["Build DNA","during_lab/build-dna.html"]], rows: [
+   ["n7_bases","You do need to know which bases are complementary to each other"],
+   ["n7_antiparallel","Be sure that your strands are “antiparallel.”"],
+   ["n7_nucleotide","What is the relationship between a nucleotide and a molecule of nucleic acid?"],
+   ["n7_bonds","What type of bonds hold the pairs of nitrogenous bases in a DNA double helix together?"]] },
+  { part: "III. Semiconservative Replication of DNA", links: [["Copy DNA","during_lab/replication.html"]], rows: [
+   ["n7_replication","Use the model of DNA that you constructed to demonstrate semiconservative DNA replication."],
+   ["n7_strands","Be able to differentiate between the leading strand and the lagging strand of the replication fork."]] },
+  { part: "IV. Genetic Code: From Gene to Protein", links: [["Gene to Protein","prelab/focal.html"],["Make a Protein","during_lab/protein.html"],["Point Mutation","during_lab/mutation.html"]], rows: [
+   ["n7_gene","Define what a gene is"],
+   ["n7_triplet","Why is the genetic code considered a triplet code?"],
+   ["n7_transcription","What is transcription?"],
+   ["n7_translation","What is translation (p. 339)?"],
+   ["n7_mutation","What exactly is a point mutation?"]] },
+  { part: "V. Chromatin Packing in a Eukaryotic Chromosome", links: [["Chromatin","during_lab/chromatin.html"]], rows: [
+   ["n7_histones","What is the function of histones in chromatin?"],
+   ["n7_beads","The 10-nm fiber of unfolded chromatin resembles “beads on a string”. Explain what makes it look this way."]] },
+  { part: "Spinach DNA Extraction Procedure", links: [["Spinach DNA","during_lab/spinach.html"],["DNA Length","during_lab/dna-length.html"]], rows: [
+   ["n7_meters","Calculate how many meters of DNA each of your cells has"]] },
+  { part: "VI. Genomics/Bioinformatics", links: [["DNA Length","during_lab/dna-length.html"]], rows: [
+   ["n7_genomics","What is genomics and bioinformatics?"]] },
+  { part: "VII. Human Karyotypes", links: [["Karyotypes","during_lab/karyotypes.html"],["Nondisjunction","during_lab/nondisjunction.html"]], rows: [
+   ["n7_karyotype","What is a karyotype?"],
+   ["n7_screen","What can a karyotype be used to screen for?"],
+   ["n7_homologous","What are homologous chromosomes?"],
+   ["n7_nondisjunction","Explain what nondisjunction is"],
+   ["n7_abnormal","You will learn to recognize certain abnormal karyotypes"]] },
+  { part: "VIII. The Complex Nature of Multicellular Organisms", links: [["Mitosis or Meiosis","during_lab/divide.html"]], rows: [
+   ["n7_apoptosis","Define apoptosis"],
+   ["n7_mitosis","Which type of cell division starts with a 2n cell and produces two genetically identical 2n cells?"],
+   ["n7_meiosis","Which type of cell division starts with a 2n germ cell in the gonads and produces four haploid (n) cells that are genetically different from the starting cell?"]] }
+ ],
+ extra: [['DNA names in each phase of the cell', 'DNA_names.html'], ['More practice for Lab 7', 'advanced/optional.html']] });
+</script>
 <script src="/101Labs/shared/bios-nav.js"></script>
 </body>
-
 </html>

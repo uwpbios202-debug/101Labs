@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Testis</title>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab9.testis.v1"></script>
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
+<link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=1">
+</head>
+<body class="lb lb-in">
+<main></main>
+<script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
+<script src="/101Labs/shared/lab/approved.js?v=1"></script>
+<script src="/101Labs/01_Science_of_Biology/during_lab/sketch-pad.js?v=2"></script>
+<script src="/101Labs/shared/lab/bench.js?v=1"></script>
+<script src="../manual9.js?v=1"></script>
+<script>
+(function () {
+'use strict';
+var quote = Mastery.quote, M = M9, C46 = 'Campbell 12th ed., Ch. 46, Figure 46.11';
+function card(t, qs) { return '<section class="card"><h2>' + t + '</h2>' + qs.map(quote).join('') + '</section>'; }
+LabBench.init({ lab: 9, key: 'lab9.testis.v1', next: 'anther.html', title: 'Testis', pages: '9-5',
+ where: 'A real place where one cell becomes four: the wall of a tubule.',
+ todo: { do: ['Find a round tubule at 10X.', 'Look at its wall and its inside at 40X.', 'Make two sketches with labels.'], bring: 'a slide of a testis section, a microscope' },
+ look: { label: 'How could you see that these cells are in meiosis and not only in mitosis?', ph: 'I could see…' },
+ steps: [
+ { name: 'Know what to look for', side: card('Where meiosis happens', [M.gonads, M.names]), doneMsg: 'Now get your slide.', seq: [
+  { id: 'g1', type: 'ask', why: false, lead: 'Guess first', q: 'Sperm form in the wall of a tubule. Where do they go?', opts: ['to the inside of the tubule', 'to the outside of the tubule'] },
+  { id: 'l1', type: 'label', lead: 'Practice on a drawing', q: 'This is the slide at 10X. Tap a number, then its name.', pic: D9.pic('testis10', 'Several round tubules with small groups of cells between them', 360), spots: [{ id: 'tu', name: 'seminiferous tubule', x: 17, y: 20 }, { id: 'sp', name: 'sperm cells with flagella', x: 50, y: 71 }, { id: 'le', name: 'Leydig cells', x: 51, y: 42 }], hints: ['The tubules are the large rings.', M.leydig], draft: true, src: C46 },
+  { id: 'q0', type: 'pick', lead: 'Leydig cells', q: 'What do the Leydig cells do?', opts: ['They secrete testosterone into the blood', 'They make sperm', 'They hold the tubules together'], a: 0, quote: M.testosterone, hint: 'They are not part of the tubule.' }] },
+ { name: 'Focus: 4X, 10X, 40X', side: card('On this slide', [M.t10, M.wallcells]), doneMsg: 'You are at 40X. Now draw.', seq: [
+  { id: 'a1', type: 'act', lead: 'Click in 4X, then put the slide on', quotes: [M.testis, M.four4], btn: 'The slide is on' },
+  { id: 'a2', type: 'act', lead: 'Find round tubules at 10X', quotes: [M.t10], btn: 'I see round tubules' },
+  { id: 'a3', type: 'act', lead: 'Choose one tubule for 40X', quotes: [M.t40, M.center, M.nocoarse], btn: 'I see the wall at 40X' }] },
+ { name: 'Inside or outside?', side: card('Look closely', [M.wall]), doneMsg: 'You have evidence for your answer.', seq: [
+  { id: 'q1', type: 'ask', sure: true, lead: 'Question 1', q: 'From your observations, the haploid sperm cells (with flagella) are released…', opts: ['to the inside of the tubule', 'to the outside of the tubule'], a: 0, x: 'They swim off through the tubule.', hints: ['Where do you see the thin tails?'], draft: true, src: C46 },
+  { id: 'q1b', type: 'text', lead: 'Your evidence', label: 'What evidence do you see on the slide that supports your answer?', ph: 'I see…', hints: ['Follow the wall from the outside to the inside. How do the cells change?'], key: '<p>Your own slide is what counts. Many slides show this: the thin tails point into the open space in the middle, and the cells get smaller from the outside to the inside.</p>', draft: true, src: C46 },
+  { id: 'c1', type: 'cmp', of: 'g1', lead: 'Look back at your guess', about: 'Where the sperm go', opts: true }] },
+ { name: 'Two sketches', side: card('Your task', [M.tsketch]), doneMsg: 'Both sketches are done.', seq: [
+  { id: 's1', type: 'draw', lens: '10X', lead: '2. Sketch of the testis at 10X', quote: M.tsketch, more: 'Draw two or three tubules and what is between them. Show one whole tubule with a bracket.', list: [['s1a', 'seminiferous tubule (with a bracket)'], ['s1b', 'Leydig cells']] },
+  { id: 's2', type: 'draw', lens: '40X', lead: '2. Sketch of the testis at 40X', quote: M.wall, more: 'Draw a piece of the wall, from the outside to the open space inside.', list: [['s2a', 'sperm cells with flagella'], ['s2b', 'cells in the wall, in stages of meiosis']] },
+  { id: 'c2', type: 'act', lead: 'Compare your sketches with these', html: D9.side([D9.show(D9.pic('testis10', 'Testis at 10X', 230), '10X'), D9.show(D9.pic('testis40', 'The wall of one tubule at 40X', 230), '40X'), D9.show(D9.fig('tubule_wall', '46.11', 'A piece of the wall of a tubule, drawn large', 170), 'Textbook')]), more: '<p>The outside of the tubule is at the top in the 40X picture and in the textbook picture. The sperm are at the bottom.</p>', btn: 'I compared them' }] },
+ { name: 'One cell, how many?', side: card('Sperm and egg', [M.foursperm, M.bothhap]), doneMsg: 'Four sperm, but only one egg.', seq: [
+  { id: 'n1', type: 'num', lead: 'In the testis', label: 'One diploid germ cell goes through meiosis. How many sperm cells does it make?', unit: 'sperm cells', a: 4, hint: 'Two divisions: 1, 2, …', quote: M.foursperm },
+  { id: 'n2', type: 'num', lead: 'In the ovary', label: 'One diploid germ cell goes through meiosis. How many eggs does it make?', unit: 'egg', a: 1, hint: 'The other small cells are called polar bodies.', quote: M.foursperm },
+  { id: 'q5', type: 'text', lead: 'Think', label: 'Why could it be good for an egg to keep almost all of the cytoplasm?', ph: 'The egg needs…', hints: ['Who feeds the zygote in its first days?'], key: '<p>The zygote lives on what is in the egg at first: food, organelles and water. One large cell has more of it than four small ones.</p>', draft: true, src: C46 }] },
+ { name: 'Look back', back: true }
+] });
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>

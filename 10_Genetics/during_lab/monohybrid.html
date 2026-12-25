@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>One Trait</title>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab10.monohybrid.v1"></script>
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
+<link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=1">
+<link rel="stylesheet" href="../genetics.css?v=1">
+</head>
+<body class="lb lb-in">
+<main></main>
+<script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
+<script src="/101Labs/shared/lab/approved.js?v=1"></script>
+<script src="/101Labs/shared/lab/bench.js?v=1"></script>
+<script src="../manual10.js?v=1"></script>
+<script src="../genetics.js?v=1"></script>
+<script>
+(function () {
+'use strict';
+var M = M10, I = Mastery.I, S14 = Gen.SRC14, S15 = Gen.SRC15;
+var FIG = function (n, w, h, alt, fig, max) { return { src: '../images/' + n, w: w, h: h, alt: alt, max: max || 560, credit: 'Campbell Biology, Figure ' + fig }; };
+function card(t, qs) { return '<section class="card"><h2>' + t + '</h2>' + qs.map(function (q) { return typeof q === 'string' ? q : Mastery.quote(q); }).join('') + '</section>'; }
+var KEY = '<p><b>Key:</b> G = yellow seeds (dominant), g = green seeds (recessive)</p>';
+LabBench.init({ lab: 10, key: 'lab10.monohybrid.v1', next: 'dihybrid.html', title: 'One Trait: Monohybrid Cross', pages: '10-2', where: 'one pair of alleles, from two parents, through the gametes, into the offspring.',
+ todo: { do: ['Guess the offspring.', 'Make the gametes of both parents.', 'Fill the Punnett square and count your boxes.'], bring: 'pencil and lab manual, page 10-2' },
+ look: { label: 'Two yellow plants had a green seed. Explain it to a friend.', ph: 'Both parents…' }, steps: [
+ { name: 'Guess first', side: card('Peas', ['<img src="../images/peas.svg" width="360" height="108" style="display:block;width:100%;max-width:360px;height:auto" alt="Drawing: a yellow and a green pea seed, a purple and a white pea flower">', M.seedcolor]), seq: [
+  { id: 'g', type: 'ask', why: false, lead: 'Guess before you draw', q: 'Two plants, both heterozygous for seed color (Gg), are crossed. What do you expect?', opts: ['all seeds yellow', 'more yellow than green', 'half yellow, half green', 'all seeds green'] },
+  { id: 's1', type: 'pick', lead: 'What goes into one gamete?', q: 'In a monohybrid cross, each gamete receives…', opts: ['one allele', 'two alleles', 'both parents’ alleles'], a: 0, quote: M.mono, quote2: M.seg, hint: 'Law of Segregation.' }] },
+ { name: 'The square', side: card('Punnett square', [M.punnett]), seq: [
+  Gen.square({ id: 'sq', lead: 'Cross two plants that are both heterozygous for seed color', html: KEY, top: { name: 'Parent 1', g: [['G', 'g']] }, side: { name: 'Parent 2', g: [['G', 'g']] }, geno: true,
+   phen: [{ n: 'yellow', c: '#ffd84d', bg: '#fff3b0', t: function (k) { return Gen.has(k, 'G'); }, hint: 'Yellow is dominant: one G is enough. Count every box with at least one G.' }, { n: 'green', c: '#5fae3f', bg: '#d5efc5', t: function (k) { return !Gen.has(k, 'G'); }, hint: 'Green is recessive: only gg is green.' }],
+   x: 'Copy the square and both ratios to page 10-2.' })] },
+ { name: 'Read it', side: function (b) { return '<section class="card"><h2>Your square</h2>' + Gen.shown(b, 'sq', 0) + '</section>'; }, seq: [
+  { id: 'm', type: 'cmp', of: 'g', opts: ['all seeds yellow', 'more yellow than green', 'half yellow, half green', 'all seeds green'], lead: 'Look back at your guess', about: 'the offspring of Gg x Gg' },
+  { id: 'q1', type: 'ask', sure: true, a: 0, lead: 'Two ratios', q: 'The phenotypic ratio has two numbers. The genotypic ratio has three. Why?', opts: ['GG and Gg look the same', 'one seed was not counted', 'green seeds have two genotypes'], x: 'Both are yellow, so they count as one phenotype.', hints: ['Which boxes are yellow? Do they all have the same letters?'], draft: true, src: 'Campbell 12th ed., Figure 14.6' },
+  { id: 'f1', type: 'act', lead: 'The same two ratios in the textbook', more: 'Here the character is flower color: P = purple, p = white.', pic: FIG('fig-14-06-labeled.jpg', 1000, 887, 'Three purple flowers and one white flower: phenotypic ratio 3 to 1. Their genotypes are PP, Pp, Pp and pp: genotypic ratio 1 to 2 to 1.', '14.6', 420), btn: 'I found both ratios' },
+  { id: 'q2', type: 'ask', sure: true, a: 0, lead: 'One seed', q: 'You pick one seed of this cross. What is the chance that it is green?', opts: ['1 of 4', '1 of 3', '1 of 2'], x: 'One of the four boxes is gg.', hints: ['Count the boxes: green ones, and all of them.'], draft: true, src: S14 }] },
+ { name: 'Look back', back: true }
+] });
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>

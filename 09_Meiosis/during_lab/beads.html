@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bead Model</title>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab9.beads.v1"></script>
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
+<link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=1">
+</head>
+<body class="lb lb-in">
+<main></main>
+<script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
+<script src="/101Labs/shared/lab/approved.js?v=1"></script>
+<script src="/101Labs/shared/lab/bench.js?v=1"></script>
+<script src="/101Labs/shared/lab/beads.js?v=1"></script>
+<script src="../manual9.js?v=1"></script>
+<script>
+(function () {
+'use strict';
+var quote = Mastery.quote, M = M9, C13 = 'Campbell 12th ed., Ch. 13, pp. 260-265';
+function card(t, qs) { return '<section class="card"><h2>' + t + '</h2>' + qs.map(quote).join('') + '</section>'; }
+var KEY = '<section class="card"><h2>What stands for what</h2><ul><li><b>Yellow centromere:</b> paternal chromosome</li><li><b>Blue centromere:</b> maternal chromosome</li><li><b>Same bead length:</b> the same gene</li><li><b>Same length, other color:</b> another allele</li></ul></section>';
+function bead(id, stage, lead, q, hints, x) { return { id: id, type: 'beads', group: 'cell', model: 'meiosis', stage: stage, lead: lead, q: q, hints: hints, x: x, draft: true, src: C13 }; }
+function T(id, lead, label, ph, hint, key) { return { id: id, type: 'text', lead: lead, label: label, ph: ph, hints: [hint], key: '<p>' + key + '</p>', draft: true, src: C13 }; }
+function A(id, lead, q, opts, x, hint) { return { id: id, type: 'ask', lead: lead, q: q, opts: opts, a: 0, x: x, hints: [hint], draft: true, src: C13 }; }
+LabBench.init({ lab: 9, key: 'lab9.beads.v1', next: 'nondisjunction.html', title: 'Bead Model', pages: '9-7 to 9-9',
+ where: 'You are the spindle again. This time you divide the cell twice.',
+ todo: { do: ['Work in your group: set up each stage with the beads on the table, then on this page.', 'Talk about what happens at each stage.', 'Your instructor tests each group orally later in this lab. This quiz grade cannot be dropped.'], bring: 'the bead pan, your textbook (pp. 260-265)', watch: ['Do NOT disconnect the bead strands.'] },
+ look: { label: 'Your group is tested orally. Which stage will you practice once more?', ph: 'I will practice…' },
+ steps: [
+ { name: 'The pan', side: KEY, doneMsg: 'You know what the beads stand for.', seq: [
+  { id: 'a1', type: 'act', lead: 'Check your pan', quotes: [M.papers, M.nucleus, M.rods, M.eight, M.yellow, M.blue], btn: 'All is there' },
+  { id: 'a2', type: 'act', lead: 'Watch out', quotes: [M.strands, M.groups, M.quiz], btn: 'I understand' },
+  { id: 'q0', type: 'pick', lead: 'Alleles', q: 'Two bead strands have the same length at one place, but another color. What does this show?', opts: ['two alleles of the same gene', 'two different genes', 'a mistake in the pan'], a: 0, quote: M.onegene, quote2: M.alleles, hint: 'The length stands for the gene.' },
+  { id: 'n0', type: 'num', lead: 'The example cell', label: 'What is the diploid number of this animal cell? 2n =', unit: 'chromosomes', a: 4, hint: 'Two pairs.', quote: M.four }] },
+ { name: 'A. Interphase', side: card('Interphase', [M.inter, M.g1]), doneMsg: 'The DNA is copied. This was the only time.', seq: [
+  bead('m1', 'G1', 'Set up G1', 'Put the four single chromosomes in the nucleus.', ['Every strand is alone.'], 'Two homologous pairs, all single.'),
+  bead('m2', 'S', 'Show the S phase', 'Add the replicate strands.', ['The sister is identical, bead for bead.'], 'Four replicated chromosomes.'),
+  bead('m3', 'G2', 'Show G2', 'Add another pair of centrioles.', ['Both pairs stay outside the nucleus.'], 'The cell is ready for meiosis I.')] },
+ { name: 'B. Prophase I', side: card('Prophase I', [M.synapsis, M.showcross]), doneMsg: 'The pairs have traded pieces.', seq: [
+  bead('m4', 'prophase1', 'Set up prophase I', 'Take the nuclear membrane away, move the centrioles apart, put each homologous pair side by side, and show crossing over.', ['Same length lies beside same length: yellow beside blue.', 'Only non-sister chromatids trade pieces.'], 'Two pairs, with traded pieces.'),
+  T('q1', 'Prophase I, 1) Synapsis', 'What specifically is happening during synapsis and what is the synaptonemal complex?', 'During synapsis…', 'Think of a zipper between two chromosomes.', 'Homologous chromosomes lie side by side and are joined along their length, gene beside gene. The synaptonemal complex is the zipper-like structure of proteins that holds them together.'),
+  { id: 'pic1', type: 'act', lead: 'What it looks like', html: D9.show(D9.fig('synapsis', '13.9', 'Two chromosomes, one blue and one red, held side by side by thin green proteins', 520), 'Blue and red: a homologous pair. The thin green lines between them: the synaptonemal complex.'), btn: 'I see it' },
+  T('q2', 'Prophase I, 2) Crossing over', 'What is crossing over? What are chiasmata?', 'Crossing over is… Chiasmata are…', 'One is what happens. The other is what you can see afterward.', 'Crossing over: non-sister chromatids trade matching pieces of DNA. Chiasmata: the X-shaped places where they crossed. They hold the pair together until anaphase I.'),
+  T('q3', 'Prophase I, 3) Non-sister', 'What does it mean to say that crossing over occurs between non-sister chromatids?', 'It means…', 'Whose chromatids trade: yellow with yellow, or yellow with blue?', 'One chromatid of the paternal chromosome trades with one chromatid of the maternal chromosome. The two do not belong to the same replicated chromosome.'),
+  T('q4', 'Prophase I, 4) Between sisters?', 'Would it be evident that crossing over had occurred between sister chromatids? Explain.', 'I think…', 'Try it with your beads: trade the same piece between two sisters.', 'No. Sister chromatids are identical. If they trade the same piece, both look the same as before.'),
+  T('q5', 'Prophase I, 5) Why it matters', 'What is the significance of crossing over to the overall process of meiosis?', 'It is important because…', 'What is new about the chromosomes afterward?', 'It makes chromosomes with a new mix of genes from both parents, so it adds genetic variation. The chiasmata also hold each pair together, so that it can line up and separate correctly.')] },
+ { name: 'B. Metaphase I', side: card('Metaphase I', [M.mendel, M.strictly]), doneMsg: 'Chance has mixed the chromosomes.', seq: [
+  bead('m5', 'metaphase1', 'Set up metaphase I', 'Line up the pairs at the plate. Attach the spindle fibers.', ['The partners stand on opposite sides of the plate.'], 'Two pairs at the plate, each partner facing its own pole.'),
+  A('q6', 'Metaphase I, 1)', 'The homologous chromosomes line up … at the metaphase plate.', ['together', 'separately'], 'As pairs. In mitosis each chromosome lines up alone.', 'Look at your beads.'),
+  T('q7', 'Metaphase I, 2) Kinetochores', 'Where are the kinetochores located and what attaches to them?', 'They are…', 'It is the same place as in mitosis.', 'They are at the centromere of each chromosome. Spindle fibers (microtubules) attach to them. In meiosis I both sister chromatids are held from the same pole.'),
+  { id: 'a5', type: 'act', lead: 'Show independent assortment', quotes: [M.mendel, M.checkins], more: '<p>On your table: turn one pair around, so that yellow and blue change sides. Leave the other pair as it is. Now the gametes get another mix.</p>', btn: 'I showed it to my instructor' },
+  { id: 'q8', type: 'ask', lead: 'Metaphase I, 3)', q: 'Is this orientation random or predetermined?', opts: ['random', 'predetermined'], a: 0, quote: M.orient, x: 'Each pair turns by chance.', hints: ['Did anything tell you which side was right?'], draft: true, src: C13 },
+  A('q9', 'Metaphase I, 4)', 'In the case of humans (n = 23), how many combinations of maternal and paternal chromosomes are possible in each gamete?', ['about 8.4 million (2<sup>23</sup>)', '46', '23', '529 (23 × 23)'], '2 multiplied by itself 23 times is 8,388,608.', 'Two choices for each of the 23 pairs.')] },
+ { name: 'B. Anaphase I and telophase I', side: card('After meiosis I', [M.pause]), doneMsg: 'Two haploid cells.', seq: [
+  bead('m6', 'anaphase1', 'Set up anaphase I', 'Pull the partners of each pair to opposite poles.', ['Do not separate the sisters.'], 'Two replicated chromosomes on the way to each pole.'),
+  A('q10', 'Anaphase I, 1)', 'Which of the following are separating during anaphase I?', ['homologous chromosomes', 'sister chromatids'], 'The sisters stay together until anaphase II.', 'What did you just pull apart?'),
+  bead('m7', 'telophase1', 'Set up telophase I', 'Divide the cell in two.', ['Use two smaller circles.'], 'Two cells with two replicated chromosomes each.'),
+  T('q11', 'Telophase I, 1)', 'Are the sister chromatids still totally identical to one another after meiosis I? Explain why or why not.', 'I think…', 'What happened in prophase I?', 'No. Crossing over traded a piece of one sister with the homologous chromosome. So the two sisters differ at that place.'),
+  A('q12', 'Telophase I, 2)', 'The two cells that are produced after Meiosis I are…', ['haploid', 'diploid'], 'Each cell has only one chromosome of each pair: one set.', 'Count the centromeres in one cell, and look for pairs.'),
+  A('q13', 'Telophase I, 3)', 'Each of the chromosomes after Meiosis I…', ['consists of sister chromatids', 'is single'], 'They are still replicated.', 'Look at one chromosome in your small cell.')] },
+ { name: 'C and D. Meiosis II', side: card('Meiosis II', [M.pause, M.m2set]), doneMsg: 'One cell became four, and all are different.', seq: [
+  A('q14', 'C, 1)', 'Does the DNA replicate again in this pause before Meiosis II begins?', ['no', 'yes'], 'One copying, two divisions.', 'Are the chromosomes already double?'),
+  bead('m8', 'prophase2', 'Set up prophase II', 'Give each cell a new spindle: centrioles on opposite sides.', ['Both cells need two poles.'], 'Two cells, each with its own spindle.'),
+  bead('m9', 'metaphase2', 'Set up metaphase II', 'Line up the chromosomes in both cells, one by one.', ['Single file, as in mitosis.'], 'No pairs now: the partners are in different cells.'),
+  bead('m10', 'anaphase2', 'Set up anaphase II', 'Separate the sisters in both cells.', ['One sister to each pole.'], 'Single chromosomes on the way to the poles.'),
+  A('q15', 'D, 1)', 'Which of the following are separating during anaphase II?', ['sister chromatids', 'homologous chromosomes'], 'Now they are single chromosomes.', 'What did you just pull apart?'),
+  bead('m11', 'telophase2', 'Set up telophase II', 'Divide both cells.', ['How many cells do you need?'], 'Four haploid cells with two single chromosomes each.')] },
+ { name: 'Compare with mitosis', side: card('At the end', [M.fourcells]), doneMsg: 'You are ready for the oral test.', seq: [
+  A('q16', 'D, 2)', 'Which division is virtually identical in mechanism to mitosis?', ['meiosis II', 'meiosis I'], 'In both, sister chromatids separate.', 'Where do the chromosomes stand in single file?'),
+  T('q17', 'D, 3)', 'Explain how the final outcome of meiosis differs from the final outcome of mitosis in regard to chromosome number per cell.', 'After meiosis… After mitosis…', 'Your cell had 4. What do the new cells have?', 'Meiosis: each cell has half as many chromosomes as the parent cell (2n becomes n). Mitosis: each cell has the same number as the parent cell.'),
+  A('q18', 'D, 4)', 'The four daughter cells are genetically … from the parent cell.', ['different', 'identical'], 'Because of crossing over and independent assortment, and because each has only one set.', 'Compare the bead colors.'),
+  { id: 't1', type: 'text', lead: 'Practice for the oral test', label: 'Point at your beads and tell your group the whole of meiosis, without looking. Then write here what you forgot.', ph: 'I forgot…' },
+  { id: 'a9', type: 'act', lead: 'The oral test', quotes: [M.groups], more: '<p>Your instructor asks the questions and gives the grade. This page does not.</p>', btn: 'Our group is ready' }] },
+ { name: 'Look back', back: true }
+] });
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>

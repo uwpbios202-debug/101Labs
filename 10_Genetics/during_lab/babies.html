@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Baby Mix-Up</title>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab10.babies.v1"></script>
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
+<link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=1">
+<link rel="stylesheet" href="../genetics.css?v=1">
+</head>
+<body class="lb lb-in">
+<main></main>
+<script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
+<script src="/101Labs/shared/lab/approved.js?v=1"></script>
+<script src="/101Labs/01_Science_of_Biology/during_lab/sketch-pad.js?v=2"></script>
+<script src="/101Labs/shared/lab/bench.js?v=1"></script>
+<script src="../manual10.js?v=1"></script>
+<script src="../genetics.js?v=1"></script>
+<script>
+(function () {
+'use strict';
+var M = M10, I = Mastery.I, S14 = Gen.SRC14, S15 = Gen.SRC15;
+var FIG = function (n, w, h, alt, fig, max) { return { src: '../images/' + n, w: w, h: h, alt: alt, max: max || 560, credit: 'Campbell Biology, Figure ' + fig }; };
+function card(t, qs) { return '<section class="card"><h2>' + t + '</h2>' + qs.map(function (q) { return typeof q === 'string' ? q : Mastery.quote(q); }).join('') + '</section>'; }
+var TY = ['A', 'B', 'AB', 'O'], GT = ['Iᴬ Iᴬ or Iᴬ iᵒ', 'Iᴮ Iᴮ or Iᴮ iᵒ', 'Iᴬ Iᴮ', 'iᵒ iᵒ'];
+function pg(id, of) { return { id: id, opts: GT, check: function (v, b) { var t = b.val(of); return t === '' || String(v) === t ? '' : 'You wrote type ' + TY[+t] + ' for this parent. Which genotypes have that type?'; } }; }
+var CHART = '<p><b>A:</b> I<sup>A</sup>I<sup>A</sup> or I<sup>A</sup>i<sup>o</sup></p><p><b>B:</b> I<sup>B</sup>I<sup>B</sup> or I<sup>B</sup>i<sup>o</sup></p><p><b>AB:</b> I<sup>A</sup>I<sup>B</sup></p><p><b>O:</b> i<sup>o</sup>i<sup>o</sup></p>';
+function facts(b) { function t(x) { var v = b.val(x); return v === '' ? '?' : TY[+v]; } return '<section class="card"><h2>Your facts</h2><p><b>Family 1:</b> ' + t('m1') + ' and ' + t('f1') + '</p><p><b>Family 2:</b> ' + t('m2') + ' and ' + t('f2') + '</p><p><b>Baby 1:</b> ' + t('b1') + ' &nbsp; <b>Baby 2:</b> ' + t('b2') + '</p>' + (b.val('more') ? '<p>' + Mastery.esc(b.val('more')) + '</p>' : '') + '</section>'; }
+LabBench.init({ lab: 10, key: 'lab10.babies.v1', next: 'color-blindness.html', title: 'Two Babies Are Mixed Up', pages: '10-7', where: 'the process in both directions: from the parents forward, and from the baby back.',
+ todo: { do: ['Practice the reasoning with an example.', 'Write down the facts from your handout.', 'Decide, and give your evidence.'], bring: 'the handout with the list of known facts, and a pencil' },
+ look: { label: 'Which one fact helped you most?', ph: 'The fact that…' }, steps: [
+ { name: 'How to reason', side: card('Blood types', [CHART, '<p>A child gets one allele from each parent.</p>']), seq: [
+  { id: 'e1', type: 'ask', sure: true, a: 0, lead: 'Example. This is not the hospital case', q: 'Both parents are type O. Which types can their child have?', opts: ['only O', 'A, B or O', 'any type'], x: 'Both parents have only i<sup>o</sup> to give.', hints: ['Write the genotype of type O. What can go into a gamete?'], draft: true, src: S14 },
+  { id: 'e2', type: 'ask', sure: true, a: 0, lead: 'Example', q: 'A baby is type AB. Which person cannot be a parent of this baby?', opts: ['a person who is type O', 'a person who is type A', 'a person who is type B'], x: 'The baby has I<sup>A</sup>I<sup>B</sup>. A parent gives one of the two. Type O has neither.', hints: ['One allele came from each parent. Which alleles does the baby have?'], draft: true, src: S14 },
+  { id: 'e3', type: 'ask', sure: true, a: 0, lead: 'Example', q: 'Blood types fit. Does that prove that two people are the parents?', opts: ['no, it only shows that it is possible', 'yes, always'], x: 'Many people have the same blood type. A type that does not fit can rule parents out.', hints: ['How many people in your class have type O?'], draft: true, src: S14 }] },
+ { name: 'Your facts', side: card('From your handout', [M.dilemma, M.baby]), seq: [
+  { id: 'f', type: 'table', lead: 'Copy the blood types from the handout', more: 'Leave a box empty if the handout does not give it.', cols: ['', 'Mother', 'Father'], rows: [['Family 1', { id: 'm1', opts: TY }, { id: 'f1', opts: TY }], ['Family 2', { id: 'm2', opts: TY }, { id: 'f2', opts: TY }]] },
+  { id: 'fb', type: 'table', lead: 'The two babies', cols: ['', 'Blood type'], rows: [['Baby 1', { id: 'b1', opts: TY }], ['Baby 2', { id: 'b2', opts: TY }]] },
+  { id: 'more', type: 'text', lead: 'Other facts', label: 'Which other facts does the handout give?', ph: 'The handout also says…' }] },
+ { name: 'Work it out', side: facts, seq: [
+  { id: 'gt', type: 'table', lead: 'Possible genotypes of the parents', more: 'For type A and type B there are two possibilities. Keep both.', cols: ['', 'Mother', 'Father'], rows: [['Family 1', pg('gm1', 'm1'), pg('gf1', 'f1')], ['Family 2', pg('gm2', 'm2'), pg('gf2', 'f2')]], hints: ['Use the chart from the step before.'] },
+  { id: 'sq', type: 'draw', lens: 'my squares', lead: 'Draw a Punnett square for each family', more: 'Draw here or on paper. If a parent has two possible genotypes, use the heterozygous one: it can give more kinds of children.', list: [['k1', 'a square for Family 1'], ['k2', 'a square for Family 2'], ['k3', 'the blood types that each family can have']] },
+  { id: 'no', type: 'text', lead: 'What is impossible?', label: 'Which family cannot have which baby? Say which allele is missing.', ph: 'Family … cannot have Baby … because…', hints: ['Look at each baby. Which allele must come from each parent?', 'Does that parent have it?'] }] },
+ { name: 'Your decision', side: facts, seq: [
+  { id: 'd', type: 'ask', why: false, lead: 'Which baby belongs to which family?', q: 'Your answer is saved. This page does not say if it is right: your instructor has the case.', opts: ['Baby 1 with Family 1, Baby 2 with Family 2', 'Baby 1 with Family 2, Baby 2 with Family 1', 'the facts are not enough to decide'] },
+  { id: 'w', type: 'text', lead: 'Your evidence', label: 'Explain it to the two families. Use the facts and your squares.', ph: 'Baby 1 is type … It must have got …' },
+  { id: 'a', type: 'act', lead: 'Show your reasoning to your instructor', btn: 'I showed it' }] },
+ { name: 'Look back', back: true }
+] });
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>

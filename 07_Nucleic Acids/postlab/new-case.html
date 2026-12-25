@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>New Case</title>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab7.newCase.v1"></script>
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
+<link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=2">
+<link rel="stylesheet" href="/101Labs/shared/lab/process.css?v=2">
+<link rel="stylesheet" href="../lab7.css?v=1">
+</head>
+<body class="lb lb-post">
+<main></main>
+<script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
+<script src="/101Labs/shared/lab/approved.js?v=1"></script>
+<script src="/101Labs/shared/lab/bench.js?v=2"></script>
+<script src="/101Labs/shared/lab/process.js?v=2"></script>
+<script src="../manual7.js?v=1"></script>
+<script src="../models7.js?v=1"></script>
+<script>
+(function () {
+'use strict';
+var M = M7, I = Mastery.I, quote = Mastery.quote, card = M7.card;
+var SRC = 'Campbell 12th ed., Ch. 17 (356-357)';
+LabProcess.newCase({ lab: 7, key: 'lab7.newCase.v1', title: 'New Case', pages: '7-4', next: 'postlab.html',
+ story: '<p><b>A made-up case.</b> A blood test shows a point mutation in a person’s hemoglobin gene. It is in the same triplet as the sickle-cell mutation, number 6.</p><p>Normal: <b>CTC</b><br>This person: <b>CTT</b></p><p>The person feels healthy.</p>',
+ predict: [
+  { id: 'p1', type: 'ask', why: false, lead: 'Your prediction', q: 'What is different in this person’s hemoglobin?', opts: ['one amino acid is different', 'nothing is different', 'the chain is too short'] },
+  { id: 'p2', type: 'text', lead: 'Why?', label: 'Why do you think so?', ph: 'I think so because…' }],
+ explain: [
+  M.model('change', 'm1', 'Make the change', { q: 'Change one base of CTC, as in this person.', x: 'GAA also stands for Glu.', hints: ['Only the third base is different.'] }, { from: 'CTC', want: 'Glu', q: 'Change the LAST base to T.', no: 'Look at the person’s triplet: CTT.', x: 'One base changed. The amino acid did not.' }),
+  { id: 'e1', type: 'text', lead: 'Explain', label: 'One base is changed. Why is the person healthy?', ph: 'The codon…', hints: ['Which codon is in the mRNA now? Which amino acid does it stand for?', M.sixtyfour], draft: true, src: SRC, key: '<p>The mRNA codon is GAA, not GAG. Both stand for glutamic acid (Glu). The hemoglobin is the same.</p><p>There are 64 codons and only 20 amino acids, so most amino acids have more than one codon.</p>' + LabBench.pic(M.pic.silent) }],
+ check: [
+  { id: 'c1', type: 'ask', sure: true, lead: 'The codon', q: 'DNA triplet CTT. Which codon is in the mRNA?', opts: ['GAA', 'GUU', 'CTT'], a: 0, hints: ['C with G, T with A.'], x: 'CTT gives GAA.' },
+  { id: 'c2', type: 'ask', sure: true, lead: 'A karyotype?', q: 'Could a karyotype find this mutation?', opts: ['No: a karyotype does not show single bases', 'Yes: one chromosome would be missing', 'Yes: the chromosome would be shorter'], a: 0, hints: ['How big is one base pair, and how big is a chromosome?'], x: 'You need a DNA test.', draft: true, src: SRC },
+  { id: 'c3', type: 'ask', sure: true, lead: 'Another person', q: 'Another person’s triplet became ATC: the codon is UAG, a stop codon. What happens to the hemoglobin chain?', opts: ['it ends much too early', 'it stays normal', 'one more amino acid is added'], a: 0, hints: ['What does the ribosome do at a stop codon?'], x: 'The ribosome lets go at position 6. This protein cannot work.', draft: true, src: SRC }] });
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>

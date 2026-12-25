@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Color Blindness</title>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab10.colorBlindness.v1"></script>
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
+<link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=1">
+<link rel="stylesheet" href="../genetics.css?v=1">
+</head>
+<body class="lb lb-in">
+<main></main>
+<script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
+<script src="/101Labs/shared/lab/approved.js?v=1"></script>
+<script src="/101Labs/shared/lab/bench.js?v=1"></script>
+<script src="../manual10.js?v=1"></script>
+<script src="../genetics.js?v=1"></script>
+<script>
+(function () {
+'use strict';
+var M = M10, I = Mastery.I, S14 = Gen.SRC14, S15 = Gen.SRC15;
+var FIG = function (n, w, h, alt, fig, max) { return { src: '../images/' + n, w: w, h: h, alt: alt, max: max || 560, credit: 'Campbell Biology, Figure ' + fig }; };
+function card(t, qs) { return '<section class="card"><h2>' + t + '</h2>' + qs.map(function (q) { return typeof q === 'string' ? q : Mastery.quote(q); }).join('') + '</section>'; }
+var KEY = '<p><b>Key:</b> X<sup>N</sup> = normal, X<sup>n</sup> = color-blind, Y = no allele for this trait</p>', G3 = ['X<sup>N</sup>X<sup>N</sup>', 'X<sup>N</sup>X<sup>n</sup>', 'X<sup>n</sup>X<sup>n</sup>'];
+function ask(a, b, c, w) { return [{ q: 'What % chance do the sons have of being color-blind?', unit: '%', a: a, hint: 'Look only at the boxes with a Y. How many of those have X<sup>n</sup>?' }, { q: 'What % chance do the daughters have of being color-blind?', unit: '%', a: b, hint: 'Look only at the boxes with two X chromosomes. Color blindness is recessive: she needs X<sup>n</sup>X<sup>n</sup>.' }, { q: 'What % chance do the daughters have of being carriers of the allele?', unit: '%', a: c, hint: 'Look only at the boxes with two X chromosomes. A carrier has one X<sup>N</sup> and one X<sup>n</sup>.' }]; }
+LabBench.init({ lab: 10, key: 'lab10.colorBlindness.v1', next: 'pedigrees.html', title: 'Color Blindness: an X-Linked Gene', pages: '10-7', where: 'the same stops, but the allele travels on an X chromosome. So it matters if the child is a son or a daughter.',
+ todo: { do: ['Learn the symbols X and Y with an allele.', 'Make two Punnett squares.', 'Read the sons and the daughters apart.'], bring: 'pencil and lab manual, page 10-7' },
+ look: { label: 'Why can a father not give this allele to his son?', ph: 'His son gets…' }, steps: [
+ { name: 'X and Y', side: card('X-linked genes', [M.fewer, M.xlinked, M.symbolsx]), seq: [
+  { id: 'a1', type: 'pick', lead: 'Two sex chromosomes', q: 'In humans, a male has…', opts: ['an X and a Y chromosome', 'two X chromosomes', 'two Y chromosomes'], a: 0, quote: M.xx, hint: 'A female has two X chromosomes.' },
+  { id: 'a2', type: 'ask', sure: true, a: 0, lead: 'One allele is enough', q: 'A man has X<sup>n</sup>Y. What does he see?', opts: ['he is color-blind', 'he is a carrier with normal vision'], x: 'His Y has no allele for this trait, so nothing hides X<sup>n</sup>.', html: KEY, hints: ['Is there a second allele for this gene?'], quote: M.yno, draft: true, src: S15 }] },
+ { name: 'Problem 1', side: card('The parents', ['<p>A man with normal vision marries a woman with normal vision. Her father was color-blind.</p>', KEY]), seq: [
+  { id: 'w1', type: 'ask', sure: true, a: 1, lead: 'First: the woman', q: 'She has normal vision, but her father was color-blind. What is her genotype?', opts: G3, x: 'Her father gave her his only X: X<sup>n</sup>. She has normal vision, so her other X is X<sup>N</sup>.', hints: ['A daughter gets one X from her father. He has only one X to give.', 'She has normal vision. So which allele is on her other X?'], draft: true, src: S15 },
+  Gen.square({ id: 's1', lead: 'Problem 1. Draw the cross', html: KEY, src: 'Campbell 12th ed., Figure 15.7', top: { name: 'Father', g: [['XN', 'Y']] }, side: { name: 'Mother', g: [['XN', 'Xn']] }, ask: ask(50, 0, 50), x: 'Half of the sons, none of the daughters. Half of the daughters are carriers. Copy it to page 10-7.' }),
+  { id: 'f1', type: 'act', lead: 'The same cross in the textbook', pic: FIG('fig-15-07b-labeled.jpg', 985, 788, 'A mother who is a carrier and a father with normal vision. Of the four boxes, one is a daughter who is a carrier and one is a son who is color-blind.', '15.7b', 400), btn: 'My square says the same' }] },
+ { name: 'Problem 2', side: card('The parents', ['<p>A woman with red-green color blindness marries a man with normal vision.</p>', KEY]), seq: [
+  { id: 'g2', type: 'ask', why: false, lead: 'Guess first', q: 'Which of their children will be color-blind?', opts: ['none', 'half of all children', 'all sons, no daughters', 'all daughters, no sons'] },
+  { id: 'w2', type: 'ask', a: 2, lead: 'First: the woman', q: 'She is color-blind. What is her genotype?', opts: G3, x: 'Color blindness is recessive, and she has two X chromosomes.', hints: ['Recessive: with one X<sup>N</sup> she would have normal vision.'], draft: true, src: S15 },
+  Gen.square({ id: 's2', lead: 'Problem 2. Draw the cross', html: KEY, src: S15, pool: [['XN', 'Xn', 'Y']], top: { name: 'Father', g: [['XN', 'Y']] }, side: { name: 'Mother', g: [['Xn', 'Xn']] }, ask: ask(100, 0, 100), x: 'Every son gets X<sup>n</sup> from her. Every daughter gets X<sup>N</sup> from her father. Copy it to page 10-7.' }),
+  { id: 'm2', type: 'cmp', of: 'g2', opts: ['none', 'half of all children', 'all sons, no daughters', 'all daughters, no sons'], lead: 'Look back at your guess', about: 'the children of a color-blind mother' }] },
+ { name: 'Look back', back: true }
+] });
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Life Cycles</title>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab9.lifeCycles.v1"></script>
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
+<link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=1">
+</head>
+<body class="lb lb-in">
+<main></main>
+<script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
+<script src="/101Labs/shared/lab/approved.js?v=1"></script>
+<script src="/101Labs/01_Science_of_Biology/during_lab/sketch-pad.js?v=2"></script>
+<script src="/101Labs/shared/lab/bench.js?v=1"></script>
+<script src="../manual9.js?v=1"></script>
+<script>
+(function () {
+'use strict';
+var quote = Mastery.quote, M = M9, C13 = 'Campbell 12th ed., Ch. 13, pp. 257-259, Figure 13.6', C29 = 'Campbell 12th ed., Ch. 13, p. 259; Ch. 29, p. 620, Figure 29.5';
+function card(t, qs) { return '<section class="card"><h2>' + t + '</h2>' + qs.map(quote).join('') + '</section>'; }
+LabBench.init({ lab: 9, key: 'lab9.lifeCycles.v1', next: 'stages.html', title: 'Life Cycles', pages: '9-1, 9-2',
+ where: 'Where does meiosis sit in a whole life? It halves the number, fertilization doubles it.',
+ todo: { do: ['Draw the life cycle of an animal with 6 terms.', 'Draw the life cycle of a plant with 8 terms.', 'Say what happens to the haploid cells.'], bring: 'your textbook (pp. 257-259 and 620)' },
+ look: { label: 'What is the biggest difference between the two life cycles?', ph: 'In plants…' },
+ steps: [
+ { name: 'Animal life cycle', side: card('An animal, for example a human', [M.human, M.onlyhaploid, M.nofurther, M.zygote]), doneMsg: 'n at the top, 2n at the bottom, and round again.', seq: [
+  { id: 'o1', type: 'order', guess: true, lead: 'Guess first', q: 'Start with an adult animal. What comes next? Put it in your order.', list: ['meiosis', 'haploid gametes', 'fertilization', 'zygote', 'mitosis: it grows up'] },
+  { id: 's1', type: 'draw', lens: 'from your textbook', lead: '1. Draw a typical animal sexual life cycle', quote: M.allterms, more: 'The 6 terms: diploid organism, haploid gametes, meiosis, zygote, fertilization, mitosis. Draw a circle. Put 2n or n beside each cell.', list: [['s1a', 'All 6 terms are in my drawing'], ['s1b', 'I wrote n or 2n beside each cell']] },
+  { id: 'l1', type: 'label', lead: 'Check your drawing', q: 'Tap a number, then its name.', pic: D9.fig('cycle_animal', '13.6', 'An animal life cycle without names', 460), after: D9.fig('cycle_animal_labeled', '13.6', 'The animal life cycle with its names', 460), spots: [{ id: 'me', name: 'meiosis', x: 32, y: 30 }, { id: 'ga', name: 'haploid gametes', x: 53, y: 16 }, { id: 'fe', name: 'fertilization', x: 78, y: 30 }, { id: 'zy', name: 'zygote', x: 75, y: 59 }, { id: 'mi', name: 'mitosis', x: 49, y: 70 }, { id: 'di', name: 'diploid organism', x: 30, y: 59 }], hints: ['The green arrows are haploid (n), the pink ones diploid (2n).', 'Gametes come together from two sides.'], draft: true, src: C13 }] },
+ { name: 'Plant life cycle', side: card('Alternation of generations', [M.alternation, M.bothstages, M.spores, M.unlike, M.gametophyte]), doneMsg: 'A plant has two bodies: one is 2n, one is n.', seq: [
+  { id: 's2', type: 'draw', lens: 'from your textbook', lead: '2. Draw a typical plant sexual life cycle', quote: M.allterms, more: 'The 8 terms: diploid multicellular organism (sporophyte), haploid multicellular organism (gametophyte), haploid spores, fertilization, mitosis, haploid gametes, meiosis, zygote.', list: [['s2a', 'All 8 terms are in my drawing'], ['s2b', 'I wrote n or 2n beside each cell and organism']] },
+  { id: 'l2', type: 'label', lead: 'Check your drawing', q: 'Tap a number, then its name.', pic: D9.fig('cycle_plant', '13.6', 'A plant life cycle without names', 460), after: D9.fig('cycle_plant_labeled', '13.6', 'The plant life cycle with its names', 460), spots: [{ id: 'me', name: 'meiosis', x: 21, y: 53 }, { id: 'sp', name: 'haploid spores', x: 29, y: 35 }, { id: 'gp', name: 'gametophyte', x: 46, y: 28 }, { id: 'ga', name: 'haploid gametes', x: 65, y: 35 }, { id: 'fe', name: 'fertilization', x: 73, y: 53 }, { id: 'zy', name: 'zygote', x: 60, y: 71 }, { id: 'mi', name: 'mitosis', x: 47, y: 75 }, { id: 'so', name: 'sporophyte', x: 31, y: 68 }], hints: ['Meiosis makes spores here, not gametes.', 'The large haploid circle at the top is a whole small plant.'], x: 'Mitosis happens at three places in a plant: it builds the sporophyte, it builds the gametophyte, and it makes the gametes.', draft: true, src: C29 }] },
+ { name: 'The haploid cells', side: card('Not the same', [M.notsame]), doneMsg: 'Spore: it divides. Gamete: it joins.', seq: [
+  { id: 'q1a', type: 'ask', lead: '1 A. Plant meiosis', q: 'What specific haploid cells are formed from plant meiosis?', opts: ['spores', 'gametes', 'zygotes'], a: 0, quote: M.spores, x: '', hints: ['The plant that makes them is called a sporophyte.'] },
+  { id: 'q1b', type: 'text', lead: '1 B. Their fate', label: 'What is the fate of these haploid cells?', ph: 'A spore…', hints: ['It does not join another cell.'], key: '<p>A spore divides by mitosis and grows into a haploid gametophyte. The gametophyte makes the gametes, by mitosis.</p>' + quote(M.unlike) + quote(M.gametophyte) },
+  { id: 'q1c', type: 'ask', lead: '1 C. Animal meiosis', q: 'What specific haploid cells are formed from animal meiosis?', opts: ['gametes (sperm and egg)', 'spores', 'body cells'], a: 0, quote: M.products, x: '', hints: ['They are the only haploid cells of an animal.'] },
+  { id: 'q1d', type: 'text', lead: '1 D. Their fate', label: 'What is the fate of these haploid cells?', ph: 'A gamete…', hints: ['It takes two of them.'], key: '<p>A sperm and an egg join in fertilization and become a diploid zygote. They do not divide before that.</p>' + quote(M.nofurther) },
+  { id: 'q2', type: 'grid', lead: '2. Two generations', quote: M.twogen, boxes: [['q2a', 'the diploid generation', M.sporophyte], ['q2b', 'the haploid generation', M.gametophyte2]], ph: 'its name' },
+  { id: 'c1', type: 'cmp', of: 'o1', lead: 'Look back at your first order', about: 'The order you guessed for an animal', list: ['meiosis', 'haploid gametes', 'fertilization', 'zygote', 'mitosis'] }] },
+ { name: 'Look back', back: true }
+] });
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bead Person</title>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab10.beadPerson.v1"></script>
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
+<link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=1">
+<link rel="stylesheet" href="../genetics.css?v=1">
+</head>
+<body class="lb lb-in">
+<main></main>
+<script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
+<script src="/101Labs/shared/lab/approved.js?v=1"></script>
+<script src="/101Labs/01_Science_of_Biology/during_lab/sketch-pad.js?v=2"></script>
+<script src="/101Labs/shared/lab/bench.js?v=1"></script>
+<script src="/101Labs/shared/lab/beads.js?v=1"></script>
+<script src="../manual10.js?v=1"></script>
+<script src="../genetics.js?v=1"></script>
+<script>
+(function () {
+'use strict';
+var M = M10, I = Mastery.I, S14 = Gen.SRC14, S15 = Gen.SRC15;
+var FIG = function (n, w, h, alt, fig, max) { return { src: '../images/' + n, w: w, h: h, alt: alt, max: max || 560, credit: 'Campbell Biology, Figure ' + fig }; };
+function card(t, qs) { return '<section class="card"><h2>' + t + '</h2>' + qs.map(function (q) { return typeof q === 'string' ? q : Mastery.quote(q); }).join('') + '</section>'; }
+var P1 = card('Pair 1: centromere in the center', ['<p><b>2 beads, tongue rolling:</b> red = R, can roll. Blue = r, cannot roll.</p><p><b>4 beads, membrane protein:</b> white = T, normal protein. Yellow = t, no normal protein.</p><p><b>6 beads, blood type:</b> blue = I<sup>A</sup>. Red = I<sup>B</sup>. White = i<sup>o</sup>.</p>']);
+var P2 = card('Pair 2: centromere off center', ['<p><b>2 beads, earlobes:</b> yellow = F, free. Blue = f, attached.</p><p><b>4 beads, widow’s peak:</b> white = W, presence. Red = w, absence.</p><p><b>3 beads, hemoglobin:</b> blue = B, normal hemoglobin. Yellow = b, sickle-cell anemia.</p>']);
+function hom(k) { k = k.split('|'); return k[0] === k[1]; }
+var HH = ['homozygous', 'heterozygous'], YN = ['yes', 'no'];
+function hh(id, lead, t) { return Gen.own({ id: id, lead: lead, q: 'This person is … for this gene.', from: [t], opts: HH, right: function (g) { return hom(g[t]) ? 0 : 1; }, hint: 'Homozygous: two of the same allele. Heterozygous: two different ones.', x: function (g) { return hom(g[t]) ? 'Two of the same allele.' : 'Two different alleles.'; } }); }
+function bag() { return '<section class="card"><h2>What the strands look like</h2>' + (window.LabBeads ? '<div class="still">' + LabBeads.strands({ p1: 'RTA', m1: 'rTB', p2: 'FWB', m2: 'fWB' }, {}) + '</div>' : '') + '<p><b>Example.</b> Your bag has other colors.</p></section>'; }
+LabBench.init({ lab: 10, key: 'lab10.beadPerson.v1', next: '../postlab/rebuild.html', title: 'Bead Person: Genotypes and Phenotypes', pages: '10-13 to 10-15', where: 'from the alleles on the chromosomes to what a person shows.',
+ todo: { do: ['Find the two homologous pairs.', 'Read six genes from the beads.', 'Say what this person looks like.'], go: 'the small bags of “chromosomes” (bead strands) on a side table.', bring: 'pencil and lab manual, pages 10-13 to 10-15' },
+ look: { label: 'Which trait of this person surprised you?', ph: 'I did not expect…' }, steps: [
+ { name: 'Find the pairs', side: bag, seq: [
+  { id: 'a1', type: 'act', lead: 'Take one bag', quotes: [M.bag, M.pairs], btn: 'I have a bag' },
+  { id: 'a2', type: 'pick', lead: 'Which strands belong together?', q: 'How do you tell pair 1 from pair 2?', opts: ['by the place of the centromere', 'by the color of the first bead', 'by the number of colors'], a: 0, quote: M.centro, hint: 'The colors can be different in one pair. What is always the same?' },
+  { id: 'a3', type: 'pick', lead: 'The same gene', q: 'Two alleles of one gene on homologous chromosomes always have the same…', opts: ['bead length', 'bead color'], a: 0, quote: M.length, hint: 'The color tells you which allele it is.' }] },
+ { name: 'Pair 1', side: P1, doneMsg: 'Copy the three genotypes to page 10-13.', seq: [
+  Gen.trait({ t: 'roll', lead: '1) TWO beads at the end: tongue rolling' }), Gen.trait({ t: 'cf', lead: '2) The next FOUR beads: a membrane protein', quotes: [M.cftr] }), Gen.trait({ t: 'abo', lead: '3) Below the centromere, SIX beads: blood type', quotes: [M.twoAlleles] })] },
+ { name: 'Pair 2', side: P2, doneMsg: 'Copy the three genotypes to page 10-14.', seq: [
+  Gen.trait({ t: 'ear', lead: '1) TWO beads at the end: earlobes' }), Gen.trait({ t: 'peak', lead: '2) Below the centromere, FOUR beads: widow’s peak' }), Gen.trait({ t: 'hb', lead: '3) The last THREE beads: hemoglobin' })] },
+ { name: 'This person', side: function (b) { return '<section class="card"><h2>Your bead person</h2><p><b>Chromosome 1:</b> ' + ['roll', 'cf', 'abo'].map(function (t) { return Gen.html(Gen.geno(b, t) || '?'); }).join(' &nbsp; ') + '</p><p><b>Chromosome 2:</b> ' + ['ear', 'peak', 'hb'].map(function (t) { return Gen.html(Gen.geno(b, t) || '?'); }).join(' &nbsp; ') + '</p></section>' + P1 + P2; }, seq: [
+  { id: 'q1', type: 'act', lead: '1. The complete genotype', html: function (b) { return '<p><b>Chromosome 1:</b> ' + ['roll', 'cf', 'abo'].map(function (t) { return Gen.html(Gen.geno(b, t) || '?'); }).join(' &nbsp; ') + '</p><p><b>Chromosome 2:</b> ' + ['ear', 'peak', 'hb'].map(function (t) { return Gen.html(Gen.geno(b, t) || '?'); }).join(' &nbsp; ') + '</p>'; }, more: 'Check it against your beads. Copy it to page 10-15.', btn: 'I copied it' },
+  Gen.own({ id: 'q2', lead: '2. Earlobes', q: 'Does this person have attached or free earlobes?', from: ['ear'], opts: ['free', 'attached'], right: function (g) { return Gen.has(g.ear, 'F') ? 0 : 1; }, hint: 'F (free) is dominant.', x: function (g) { return Gen.has(g.ear, 'F') ? 'One F is enough for free earlobes.' : 'Attached needs ff.'; } }), hh('q2b', '2. Earlobes: which kind?', 'ear'),
+  Gen.own({ id: 'q3', lead: '3. Widow’s peak', q: 'Does this person have a widow’s peak?', from: ['peak'], opts: YN, right: function (g) { return Gen.has(g.peak, 'W') ? 0 : 1; }, hint: 'W (presence) is dominant.', x: function (g) { return Gen.has(g.peak, 'W') ? 'One W is enough.' : 'There is no W.'; } }),
+  { id: 'q3b', type: 'ask', a: 0, lead: '3. Widow’s peak: the trait', q: 'The presence of a widow’s peak is a … trait.', opts: ['dominant', 'recessive'], x: 'The key uses an upper-case W for it.', quote: M.upper, hints: ['Look at the letter in the key: W or w?'] },
+  Gen.own({ id: 'q4', lead: '4. Tongue rolling', q: 'Is this person able to roll their tongue?', from: ['roll'], opts: YN, right: function (g) { return Gen.has(g.roll, 'R') ? 0 : 1; }, hint: 'R (can roll) is dominant.', x: function (g) { return Gen.has(g.roll, 'R') ? 'One R is enough.' : 'There is no R.'; } }), hh('q4b', '4. Tongue rolling: which kind?', 'roll'),
+  Gen.own({ id: 'q5', lead: '5. Sickle-cell anemia', q: 'Does this person have sickle-cell anemia?', from: ['hb'], opts: YN, right: function (g) { return Gen.has(g.hb, 'B') ? 1 : 0; }, hint: 'The allele b is recessive.', x: function (g) { return g.hb === 'B|b' ? 'This person is a carrier. One B still makes normal hemoglobin.' : g.hb === 'b|b' ? 'Both alleles are b.' : 'Both alleles make normal hemoglobin.'; } }),
+  { id: 'q5b', type: 'ask', a: 0, lead: '5. Which protein?', q: 'If a person has sickle-cell anemia, which blood protein cannot be produced normally?', opts: ['hemoglobin', 'collagen', 'the chloride channel'], x: 'You saw it in Lab 4.', quote: M.hemo, hints: ['It carries oxygen in red blood cells.'] },
+  { id: 'q5c', type: 'act', lead: 'From two alleles to the whole person', pic: FIG('fig-14-17-labeled.jpg', 1000, 1035, 'Top: with two sickle-cell alleles, all hemoglobin is sickle-cell hemoglobin. It forms fibers when oxygen is low, and red blood cells become sickle-shaped. Bottom: with one sickle-cell allele and one normal allele, both kinds of hemoglobin are made.', '14.17', 480), btn: 'I followed the arrows' },
+  Gen.own({ id: 'q6', lead: '6. Blood phenotype', q: 'What blood phenotype (not genotype) does this person have?', from: ['abo'], opts: ['A', 'B', 'AB', 'O'], right: function (g) { var a = Gen.has(g.abo, 'IA'), b = Gen.has(g.abo, 'IB'); return a && b ? 2 : a ? 0 : b ? 1 : 3; }, hint: 'Which molecules are on the cells: A, B, both or none?', x: function (g) { return Gen.has(g.abo, 'io') && g.abo !== 'io|io' ? 'The i<sup>o</sup> is hidden.' : 'You read the molecules from the alleles.'; } }),
+  { id: 'q6b', type: 'ask', a: 2, lead: '6. The recessive allele', q: 'Which allele of this gene is recessive?', opts: ['I<sup>A</sup>', 'I<sup>B</sup>', 'i<sup>o</sup>'], x: 'I<sup>A</sup> and I<sup>B</sup> are both dominant to it.', quote: M.abo, hints: ['Which one makes no molecule?'] },
+  Gen.own({ id: 'q7', lead: '7. Cystic fibrosis', q: 'Does this person have cystic fibrosis disease?', from: ['cf'], opts: YN, right: function (g) { return Gen.has(g.cf, 'T') ? 1 : 0; }, hint: 'The allele t is recessive.', x: function (g) { return g.cf === 'T|t' ? 'This person is a carrier. One T still makes the normal protein.' : g.cf === 't|t' ? 'Both alleles are t.' : 'Both alleles make the normal protein.'; } }),
+  { id: 'q7b', type: 'ask', a: 1, lead: '7. Which kind of allele?', q: 'Cystic fibrosis is caused by a … allele.', opts: ['dominant', 'recessive'], x: 'The key uses a lower-case t.', quote: M.upper, hints: ['Look at the letter in the key: T or t?'] },
+  { id: 'q7c', type: 'text', lead: '7. The symptoms', label: 'What are the symptoms of this disease? Include an explanation of why bacterial infections are common for people with this disease (textbook p. 286).', ph: 'The mucus is… Bacteria…', hints: [M.cftr, 'What happens to the mucus outside the cells when chloride does not cross the membrane?'], key: '<p>Without a working chloride channel, chloride builds up outside the cells. The mucus that coats some cells becomes thicker and stickier.</p><p>It builds up in the lungs, the pancreas and the intestine: poor absorption of nutrients, chronic bronchitis, repeated infections.</p><p>Bacteria are not cleared out of the thick mucus. They stay in the lungs and grow.</p>', draft: true, src: 'Campbell 12th ed., p. 286' }] },
+ { name: 'Look back', back: true }
+] });
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Root Tip Squash</title>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab8.squash.v1"></script>
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
+<link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=1">
+</head>
+<body class="lb lb-in">
+<main></main>
+<script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
+<script src="/101Labs/shared/lab/approved.js?v=1"></script>
+<script src="/101Labs/01_Science_of_Biology/during_lab/sketch-pad.js?v=2"></script>
+<script src="/101Labs/shared/lab/bench.js?v=1"></script>
+<script src="../manual8.js?v=1"></script>
+<script>
+(function () {
+'use strict';
+var quote = Mastery.quote, M = M8, C12 = 'Campbell 12th ed., Ch. 12', CH = 'replicated chromosomes (consisting of 2 sister chromatids)';
+function card(t, qs) { return '<section class="card"><h2>' + t + '</h2>' + qs.map(quote).join('') + '</section>'; }
+var BRING = '<section class="card"><h2>At your bench</h2><p>Spot plate with 18% HCl (your instructor fills it), Carnoy fluid, forceps, clean slide, coverslip, toluidine blue, Kim Wipes, water, a timer.</p><p><b>HCl is an acid and Carnoy fluid is a chemical fixative.</b> Use the forceps, not your fingers. Ask your instructor what to wear.</p></section>';
+LabBench.init({ lab: 8, key: 'lab8.squash.v1', next: '../postlab/rebuild.html', title: 'Root Tip Squash', pages: '8-8, 8-9',
+ where: 'You stop the process yourself, in a root tip that was growing a moment ago.',
+ todo: { do: ['Fix, stain and squash one onion root tip.', 'Find the stages at 10X, then 40X.', 'Sketch every stage that you find.'], bring: 'forceps, a clean slide, a coverslip, Kim Wipes, a timer', go: 'your instructor, for one onion root tip' },
+ look: { label: 'What would you do differently with the next squash?', ph: 'Next time I would…' },
+ steps: [
+ { name: 'Make the slide', side: BRING, doneMsg: 'Your slide is ready.', seq: [
+  { id: 'o1', type: 'order', guess: true, lead: 'Plan first', q: 'In which order will you do this? Your first idea is fine.', list: ['put the tip in HCl', 'put the tip in fixative', 'stain it', 'press on the coverslip'] },
+  { id: 's1', type: 'act', lead: 'Step 1. Get a root tip', quotes: [M.q1, M.q1b], btn: 'I have a root tip' },
+  { id: 's2', type: 'act', lead: 'Step 2. HCl, 4 minutes', quotes: [M.q2], btn: '4 minutes are over' },
+  { id: 's3', type: 'act', lead: 'Step 3. Fixative, 4 minutes', quotes: [M.q3], btn: '4 minutes are over' },
+  { id: 's4', type: 'act', lead: 'Step 4. Onto the slide', quotes: [M.q4] },
+  { id: 's5', type: 'act', lead: 'Step 5. Stain, 20 to 30 seconds', quotes: [M.q5], btn: 'It is stained' },
+  { id: 's6', type: 'act', lead: 'Step 6. Blot', quotes: [M.q6] },
+  { id: 's7', type: 'act', lead: 'Step 7. Water', quotes: [M.q7] },
+  { id: 's8', type: 'act', lead: 'Step 8. Coverslip', quotes: [M.q8] },
+  { id: 's9', type: 'act', lead: 'Step 9. Press', quotes: [M.q9], btn: 'I pressed, I did not twist' }] },
+ { name: 'Why each step?', side: BRING, doneMsg: 'You can explain your own slide.', seq: [
+  { id: 'w1', type: 'pick', lead: 'Why press?', q: 'Why do you press down FIRMLY on the coverslip?', opts: ['to spread the cells out into a single layer', 'to push the stain out', 'to kill the cells'], a: 0, quote: M.q9, hint: 'Light must pass through one cell at a time.' },
+  { id: 'w2', type: 'ask', lead: 'Why HCl?', q: 'What does the acid do to the root tip?', opts: ['It loosens the cells from each other', 'It colors the chromosomes', 'It starts mitosis'], a: 0, x: 'The acid softens the material between the cell walls. That is why the tip can be squashed.', hints: ['Before the acid, the tip is hard. After it, the tip is soft.'], draft: true, src: 'standard root tip squash method' },
+  { id: 'w3', type: 'pick', lead: 'Why the tip?', q: 'Why do you use the tip of the root, and not a piece from higher up?', opts: ['The dividing cells are just behind the root cap', 'The tip has no cell walls', 'The tip is already stained'], a: 0, quote: M.zone, hint: 'Think of the zone of cell division.' }] },
+ { name: 'Focus: 4X, 10X, 40X', side: card('Be patient', [M.patient, M.advice]), doneMsg: 'You are looking at your own cells.', seq: [
+  { id: 'a1', type: 'act', lead: 'Click in 4X, then put the slide on', quotes: [M.four], btn: 'I see the squashed tip' },
+  { id: 'a2', type: 'act', lead: 'Turn to 10X, then to 40X', quotes: [M.q10, M.nocoarse], btn: 'I see chromosomes' }] }
+ ].concat(D8.sketches({ kind: 'plant', labels: ['uncondensed chromatin', 'nuclear membrane', 'cell wall', 'plasma membrane', 'metaphase plate', CH, 'single chromosomes', 'cell plate'],
+  quote: [M.eachstage, M.advice, M.patient, M.advice, M.combined],
+  tip: { interphase: 'Did you not find a stage? Ask to look at a neighbor’s slide, and write that on your sketch.', prophase: 'No luck? Move the slide a little and look again.', metaphase: 'No luck? Move the slide a little and look again.', anaphase: 'This one is rare. Look at many cells.', telophase: 'Look for two nuclei in one cell.' },
+  right: { interphase: ['uncondensed chromatin', 'nuclear membrane', 'cell wall', 'plasma membrane'], prophase: ['cell wall', 'plasma membrane', CH], metaphase: ['cell wall', 'plasma membrane', 'metaphase plate', CH], anaphase: ['cell wall', 'plasma membrane', 'single chromosomes'], telophase: ['cell wall', 'plasma membrane', 'cell plate', 'nuclear membrane'] },
+  maybe: { prophase: ['nuclear membrane'], telophase: ['uncondensed chromatin', 'single chromosomes'] },
+  hint: { interphase: 'Is the DNA loose or coiled up?', prophase: 'Each chromosome still has its sister.', metaphase: 'One label is a plane, not a structure.', anaphase: 'What is a separated sister called?', telophase: 'What does a plant build between the two nuclei?' },
+  look: { interphase: '<p>This is a prepared slide or a drawing. Your own cells are blue, and they may lie in any direction.</p>', prophase: '<p>Dark threads, not in a line.</p>', metaphase: '<p>One line. In a squash it may be tilted or a little bent.</p>', anaphase: '<p>Two groups on the way to the poles.</p>', telophase: '<p>Two nuclei and a new cell plate between them.</p>' } }),
+ [{ name: 'Initials', side: card('Almost done', [M.q11]), doneMsg: 'You made this slide yourself. In-Lab is done.', seq: [
+  { id: 'q1', type: 'text', lead: 'Your slide and the prepared slide', label: 'What was easier to see on the prepared slide, and what was easier on yours?', ph: 'On the prepared slide… On mine…' },
+  { id: 'i1', type: 'act', lead: 'Show your instructor', quotes: [M.q11], btn: 'My sketches have initials' }] },
+ { name: 'Look back', back: true }]) });
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>

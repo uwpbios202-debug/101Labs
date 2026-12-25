@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Journeys</title>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab7.journeys.v1"></script>
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
+<link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=2">
+<link rel="stylesheet" href="/101Labs/shared/lab/process.css?v=2">
+<link rel="stylesheet" href="../lab7.css?v=1">
+</head>
+<body class="lb lb-pre">
+<main></main>
+<script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
+<script src="/101Labs/shared/lab/approved.js?v=1"></script>
+<script src="/101Labs/shared/lab/bench.js?v=2"></script>
+<script src="/101Labs/shared/lab/process.js?v=2"></script>
+<script src="../manual7.js?v=1"></script>
+<script src="../models7.js?v=1"></script>
+<script>
+(function () {
+'use strict';
+var M = M7, I = Mastery.I, quote = Mastery.quote, card = M7.card;
+var S16 = 'Campbell 12th ed., Ch. 16', S17 = 'Campbell 12th ed., Ch. 17';
+LabProcess.journeys({ lab: 7, key: 'lab7.journeys.v1', title: 'Journeys', pages: '7-1 to 7-6', next: 'make-karyotype.html', journeys: [
+ { id: 'nuc', name: 'A nucleotide', start: 'I am an adenine nucleotide. I float in the nucleus.', stops: [
+  { id: 'free', name: 'Free in the nucleus', where: 'nucleus', what: 'I have a phosphate, a sugar and a base.', become: 'a free nucleotide', why: 'All DNA is built from pieces like me.', quote: M.nucleotide, next: { q: 'The DNA opens like a zipper. Where do I go?', opts: ['to a free thymine', 'to a free guanine', 'out of the cell'], a: 0, hint: 'I am adenine.', x: 'A pairs with T.' } },
+  { id: 'pair', name: 'At my partner', where: 'replication fork', what: 'Hydrogen bonds hold me beside thymine.', become: 'one half of a base pair', why: 'Only the right partner fits.', quote: M.at, change: { q: 'What holds me to thymine?', opts: ['hydrogen bonds', 'covalent bonds', 'ionic bonds'], a: 0, hint: 'Weak bonds.', x: 'Weak one by one, strong together.' }, next: { q: 'Which end of the new strand can I join?', opts: ['the 3′ end', 'the 5′ end', 'either end'], a: 0, hint: 'New strands grow 5′ to 3′.', x: 'The new strand grows only at its 3′ end.' } },
+  { id: 'strand', name: 'In the new strand', where: 'new DNA strand', what: 'My phosphate is joined to the sugar before me.', become: 'a rung of the new ladder', why: 'So the backbone gets longer.', quote: M.fivethree, next: { q: 'The copy is finished. Who is beside me now?', opts: ['one old strand', 'another new strand', 'nobody'], a: 0, hint: 'Semi- means half.', x: 'Every new molecule has one old strand.' } },
+  { id: 'done', name: 'In a new DNA molecule', where: 'nucleus', what: 'I am in a double helix with one old and one new strand.', become: 'part of a gene', why: 'Replication is semiconservative.', quote: M.semi, cross: { journey: 'pack', stop: 'helix', say: 'Now the double helix is packed.' } }] },
+ { id: 'base', name: 'One changed base', start: 'I am a base in the hemoglobin gene. By mistake, T became A.', stops: [
+  { id: 'dna', name: 'In the gene', where: 'DNA, triplet 6', what: 'CTC became CAC.', become: 'a point mutation', why: 'Copying is not perfect.', quote: M.notperfect, draft: true, src: S17, next: { q: 'The gene is transcribed. Where is the mistake now?', opts: ['in the mRNA', 'in the ribosome', 'it is gone'], a: 0, hint: 'What does transcription make?', x: 'The mRNA copies the mistake.' } },
+  { id: 'rna', name: 'In the mRNA', where: 'mRNA', what: 'The codon GAG became GUG.', become: 'a changed codon', why: 'A pairs with U.', draft: true, src: S17, change: { q: 'DNA CAC. What is the codon?', opts: ['GUG', 'GAG', 'GTG'], a: 0, hint: 'C with G, A with U.', x: 'CAC gives GUG.' }, next: { q: 'Who reads the codon?', opts: ['the ribosome', 'the histones', 'the nucleus'], a: 0, hint: 'Translation.', x: 'In the cytoplasm.' } },
+  { id: 'aa', name: 'In the protein', where: 'position 6 of the chain', what: 'Valine is put in, not glutamic acid.', become: 'a different amino acid', why: 'GUG stands for valine.', quote: M.sixth, draft: true, src: S17, next: { q: 'What does the changed hemoglobin do?', opts: ['it sticks together', 'it makes new DNA', 'it leaves the cell'], a: 0, hint: 'You saw it in Lab 4.', x: 'It makes long fibers.' } },
+  { id: 'cell', name: 'In the red blood cell', where: 'blood', what: 'The fibers bend the cell into a sickle shape.', become: 'sickle-cell disease', why: 'One base can change a whole cell.', draft: true, src: 'Campbell 12th ed., Ch. 14 (286-287)' }] },
+ { id: 'pack', name: 'A long DNA molecule', start: 'I am a DNA double helix, 2 nm thin and very long. I must fit into the nucleus.', stops: [
+  { id: 'helix', name: 'Double helix', where: 'nucleus', what: 'I am naked DNA.', become: '2 nm wide', why: 'Nothing holds me yet.', draft: true, src: S16, cross: { journey: 'nuc', stop: 'done', say: 'I was just copied.' }, next: { q: 'What do I wind around?', opts: ['histones', 'ribosomes', 'sugar'], a: 0, hint: 'Proteins of the chromosome.', x: 'Eight histones in each bead.' } },
+  { id: 'beads', name: 'Beads on a string', where: 'nucleus', what: 'I am wound around histones.', become: 'a 10-nm fiber', why: 'Each bead is a nucleosome.', quote: M.beads, draft: true, src: S16, next: { q: 'The beads coil up. How thick am I then?', opts: ['30 nm', '2 nm', '1 meter'], a: 0, hint: 'Thicker than 10 nm.', x: 'The 30-nm fiber.' } },
+  { id: 'fiber', name: 'Fiber and loops', where: 'nucleus', what: 'I coil to 30 nm. Then I make loops.', become: 'a 300-nm fiber', why: 'So I get shorter and shorter.', quote: M.thirty, draft: true, src: S16, next: { q: 'The cell prepares to divide. What happens to me?', opts: ['I condense and become visible', 'I fall apart', 'I leave the nucleus as mRNA'], a: 0, hint: 'In the microscope you see chromosomes only now.', x: 'Now a light microscope can show me.' } },
+  { id: 'chrom', name: 'Mitotic chromosome', where: 'dividing cell', what: 'I am packed as tightly as I can be.', become: 'a chromosome you can put in a karyotype', why: 'Packed DNA can be moved without tangles.', quote: M.condense }] }
+] });
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>

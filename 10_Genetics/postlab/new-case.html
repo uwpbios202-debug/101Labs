@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>New Case</title>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab10.newCase.v1"></script>
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
+<link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=1">
+<link rel="stylesheet" href="/101Labs/shared/lab/process.css?v=1">
+<link rel="stylesheet" href="../genetics.css?v=1">
+</head>
+<body class="lb lb-post">
+<main></main>
+<script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
+<script src="/101Labs/shared/lab/approved.js?v=1"></script>
+<script src="/101Labs/shared/lab/bench.js?v=1"></script>
+<script src="/101Labs/shared/lab/process.js?v=1"></script>
+<script src="../manual10.js?v=1"></script>
+<script src="../genetics.js?v=1"></script>
+<script>
+(function () {
+'use strict';
+var M = M10, I = Mastery.I, S14 = Gen.SRC14, S15 = Gen.SRC15;
+var FIG = function (n, w, h, alt, fig, max) { return { src: '../images/' + n, w: w, h: h, alt: alt, max: max || 560, credit: 'Campbell Biology, Figure ' + fig }; };
+function card(t, qs) { return '<section class="card"><h2>' + t + '</h2>' + qs.map(function (q) { return typeof q === 'string' ? q : Mastery.quote(q); }).join('') + '</section>'; }
+var KEY = '<p><b>Key:</b> X<sup>O</sup> = orange fur, X<sup>o</sup> = black fur, Y = no allele for this trait</p>', C15 = 'Campbell 12th ed., Ch. 15';
+LabProcess.newCase({ lab: 10, key: 'lab10.newCase.v1', title: 'New Case: the Tortoiseshell Cat', next: 'postlab.html',
+ story: '<p>In cats, one gene for fur color is on the X chromosome. One allele makes orange fur. The other makes black fur.</p><p>A female cat with <b>both</b> alleles has orange patches and black patches. She is called a tortoiseshell cat.</p><p>A tortoiseshell mother has kittens with a black father.</p>' + KEY,
+ pic: { src: '../images/cats.svg', w: 345, h: 132, max: 360, alt: 'Drawing of three cats: tortoiseshell, orange, black', credit: 'Drawing' },
+ predict: [
+  { id: 'p1', type: 'ask', why: false, lead: 'Predict', q: 'Which colors can the sons have?', opts: ['orange or black', 'only black, like the father', 'orange, black or tortoiseshell', 'only tortoiseshell'] },
+  { id: 'p2', type: 'text', line: true, lead: 'Predict', label: 'And the daughters? Why?', ph: 'The daughters can be…' }],
+ explain: [
+  { id: 'e1', type: 'text', lead: 'Follow the alleles', label: 'Explain where a son gets his fur color allele, and where a daughter gets hers.', ph: 'A son gets… A daughter gets…', hints: ['Which parent gives the Y?', 'A daughter has two X chromosomes. One came from each parent.'], key: '<p>A son gets his Y from his father, so his only X, with the fur color allele, comes from his mother.</p><p>A daughter gets one X from each parent.</p>', draft: true, src: C15 },
+  Gen.square({ id: 'sq', lead: 'Draw the cross', html: KEY, src: C15, top: { name: 'Father', g: [['Xo', 'Y']] }, side: { name: 'Mother', g: [['XO', 'Xo']] }, ask: [{ q: 'What % of the sons are orange?', unit: '%', a: 50, hint: 'Look only at the boxes with a Y.' }, { q: 'What % of the daughters are tortoiseshell?', unit: '%', a: 50, hint: 'Look only at the boxes with two X chromosomes. She needs both alleles.' }], x: 'Sons: half orange, half black. Daughters: half tortoiseshell, half black.' })],
+ check: [
+  { id: 'c1', type: 'ask', sure: true, a: 0, lead: 'Check', q: 'Can this father have an orange daughter?', opts: ['no, his only X has the allele for black', 'yes, if the mother gives her orange allele', 'yes, but only one of four'], x: 'Every daughter gets his X<sup>o</sup>. With orange from her mother she is tortoiseshell.', hints: ['What does every daughter get from her father?'], draft: true, src: C15 },
+  { id: 'c2', type: 'ask', sure: true, a: 0, lead: 'Check', q: 'Almost every tortoiseshell cat is female. Why?', opts: ['it takes two X chromosomes to have both alleles', 'orange is dominant in females', 'male cats have no gene for fur color'], x: 'A male has one X, so one of the two alleles.', hints: ['How many X chromosomes does a male have?'], draft: true, src: C15 },
+  { id: 'c3', type: 'ask', sure: true, a: 0, lead: 'Check: use Lab 9', q: 'Very rarely a male cat is tortoiseshell. What could have happened?', opts: ['nondisjunction: he has X X Y', 'crossing over between his X and his Y', 'his father gave him two Y chromosomes'], x: 'A gamete had one sex chromosome too many. With two X chromosomes he can have both alleles.', hints: ['He has both alleles. So how many X chromosomes does he need?', 'Which error in meiosis gives a gamete an extra chromosome?'], draft: true, src: C15 },
+  { id: 'c4', type: 'ask', sure: true, a: 2, lead: 'Check', q: 'Fur color in these cats is like which example from this lab?', opts: ['corn seeds, because one color hides the other', 'pink snapdragons, because the colors mix', 'color blindness for the chromosome, and blood group AB for both alleles showing'], x: 'X-linked, and both alleles show, each in its own patches.', hints: ['Two things are special: which chromosome, and what the heterozygote looks like.'], draft: true, src: C15 }] });
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>

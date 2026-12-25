@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Make a Karyotype</title>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab7.makeKaryotype.v1"></script>
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
+<link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=1">
+<link rel="stylesheet" href="../karyotype/karyo.css?v=1">
+</head>
+<body class="lb lb-pre">
+<main></main>
+<script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
+<script src="/101Labs/shared/lab/approved.js?v=1"></script>
+<script src="/101Labs/shared/lab/bench.js?v=1"></script>
+<script src="../manual7.js?v=1"></script>
+<script src="../karyotype/karyo-data.js?v=1"></script>
+<script src="../karyotype/karyo.js?v=1"></script>
+<script>
+(function () {
+'use strict';
+var M = M7, K = window.Karyo;   // My Sheet and Study read this page without the drawings
+// one homolog of every pair is already in place; its partner comes in one of six rounds ('?' = the second sex chromosome, X or Y)
+var ROUNDS = [
+ { name: 'Round 1: size', say: 'Clue 1: <b>size</b>. Which are long, which are short?', n: ['16', '1', '21', '3'] },
+ { name: 'Round 2: centromere', say: 'Clue 2: <b>centromere</b>, the narrow place. Is it in the middle or near an end?', n: ['18', '2', '19', '17'] },
+ { name: 'Round 3: bands', say: 'Clue 3: <b>bands</b>. Where are the dark ones?', n: ['14', '5', '13', '4', '15'] },
+ { name: 'Round 4: look-alikes', say: 'All close in size. Use the <b>centromere</b> and the <b>bands</b>.', n: ['8', '6', '9', '7'] },
+ { name: 'Round 5: more look-alikes', say: 'The hardest ones. Compare the <b>bands</b>.', n: ['12', '10', '11'] },
+ { name: 'Round 6: the last ones', say: 'Two small ones and one <b>sex chromosome</b>.', n: ['22', '?', '20'] }];
+function sex(b) { var v = b.S().v; if (v.sex !== 'X' && v.sex !== 'Y') { v.sex = Math.random() < 0.5 ? 'X' : 'Y'; b.save(); } return v.sex; }
+function base() { var s = {}; K.SLOTS.forEach(function (t) { s[t] = [t === 'sex' ? 'X' : t]; }); return s; }
+function key(r, i) { return 'r' + (r + 1) + '_' + (i + 1); }
+function filled(S, r) { return ROUNDS[r].n.every(function (n, i) { return S.v[key(r, i)]; }); }
+function whole(b) { var s = base(); K.SLOTS.forEach(function (t) { s[t].push(t === 'sex' ? sex(b) : t); }); return s; }
+function deck(b) { var l = []; K.SLOTS.forEach(function (t) { l.push(t === 'sex' ? 'X' : t, t === 'sex' ? sex(b) : t); }); return l.map(function (n, i) { return [((i + 5) * 7919) % 1013, i, n]; }).sort(function (p, q) { return p[0] - q[0]; }).map(function (x) { return { key: 'f_' + x[1], n: x[2] }; }); }
+function put(b) { return function (k, ok) { var S = b.S(); if (S.first[k] === undefined) S.first[k] = ok; S.v[k] = 1; b.save(); }; }
+function miss(b) { return function (k) { var S = b.S(); if (S.first[k] === undefined) { S.first[k] = false; b.save(); } }; }
+function round(r) {
+ return { name: ROUNDS[r].name, custom: function () { return '<section class="card kcard"><div id="kb"></div></section>'; },
+  ready: function (S) { return filled(S, r); }, finished: function (S) { return filled(S, r); },
+  mount: function (stage, api, b) {
+   var S = b.S(), set = base(), q;
+   for (q = 0; q < ROUNDS.length; q++) if (q !== r) ROUNDS[q].n.forEach(function (n, i) { if (S.v[key(q, i)]) { if (n === '?') set.sex.push(sex(b)); else set[n].push(n); } });
+   K.board(document.getElementById('kb'), { set: set, say: ROUNDS[r].say, loose: ROUNDS[r].n.map(function (n, i) { return { key: key(r, i), n: n === '?' ? sex(b) : n }; }),
+    done: function (k) { return !!b.S().v[k]; }, put: put(b), miss: miss(b), end: 'This round is done. Go to the next step.',
+    after: function (left, byKey) { if (left) return; var n = document.getElementById('next'); n.disabled = false; if (byKey) n.focus({ preventScroll: true }); } });
+  } };
+}
+function firstTry(S) {
+ var ok = 0, all = 0, no = []; ROUNDS.forEach(function (R, r) { R.n.forEach(function (n, i) { var f = S.first[key(r, i)]; if (!S.v[key(r, i)]) return; all++; if (f) ok++; else no.push(n === '?' ? S.v.sex : n); }); });
+ return { ok: ok, all: all, no: no };
+}
+LabBench.init({ lab: 7, key: 'lab7.makeKaryotype.v1', next: 'patients.html', title: 'Make a Karyotype', pages: '7-8, 7-9',
+ look: { label: 'Which chromosomes were hardest to tell apart? What helped you?', ph: 'Numbers … and … I looked at…' },
+ steps: ROUNDS.map(function (R, r) { return round(r); }).concat([
+ { name: 'Count and read', side: '<section class="card kcard"><h2>The finished karyotype</h2><div id="kfull"></div></section>',
+  mount: function (stage, api, b) { var e = document.getElementById('kfull'); if (e) K.still(e, whole(b)); },
+  seq: [
+  { id: 'read1', type: 'table', lead: 'Read your karyotype', cols: ['Question', 'Answer'], hints: [M.fortysix, M.xy], x: 'A typical set.', rows: [
+   [{ text: 'How many chromosomes are there in all?' }, { id: 'n46', a: 46, hint: 'Count the pairs, then times 2.' }],
+   [{ text: 'How many pairs have a number (autosomes)?' }, { id: 'n22', a: 22, hint: 'Leave out the last pair, the sex chromosomes.' }],
+   [{ text: 'Which sex chromosomes do you see?' }, { id: 'sexc', opts: ['XX', 'XY'], check: function (v, b) { return (+v === 1) === (b.S().v.sex === 'Y') ? '' : 'Look at the last pair. Are the two the same size?'; } }],
+   [{ text: 'Is this person female or male?' }, { id: 'sexp', opts: ['female', 'male'], check: function (v, b) { return (+v === 1) === (b.S().v.sex === 'Y') ? '' : 'Is there a Y chromosome?'; } }]] },
+  { id: 'typ', type: 'pick', lead: 'What does it show?', q: 'This karyotype is…', opts: ['typical: 46 chromosomes, all in pairs', 'one chromosome too many', 'one chromosome too few'], a: 0, quote: M.fortysix, hint: 'Look for a place with one or three chromosomes.' }] },
+ { name: 'Extra: all 46', custom: function () { return '<section class="card kcard"><p>By choice. Sort a whole cell. The pale chromosomes are your <b>key</b>. Skip it with “Next step”.</p><div id="kb"></div></section>'; },
+  finished: function (S) { for (var i = 0; i < 46; i++) if (!S.v['f_' + i]) return false; return true; },
+  mount: function (stage, api, b) { K.board(document.getElementById('kb'), { set: {}, ghost: true, deal: 5, loose: deck(b), done: function (k) { return !!b.S().v[k]; }, put: put(b), miss: miss(b), end: 'All 46 are in place. You sorted a whole cell.' }); } },
+ { name: 'Look back', back: true, end: function (b) {
+  var f = firstTry(b.S()); return !f.all ? '' : '<p class="q">Partners found on the first try: ' + f.ok + ' of ' + f.all + '</p>' + (f.no.length ? '<p>Look at these once more: <b>' + f.no.join(', ') + '</b></p>' : '');
+ } }]) });
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>

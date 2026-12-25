@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anther</title>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab9.anther.v1"></script>
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
+<link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=1">
+</head>
+<body class="lb lb-in">
+<main></main>
+<script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
+<script src="/101Labs/shared/lab/approved.js?v=1"></script>
+<script src="/101Labs/01_Science_of_Biology/during_lab/sketch-pad.js?v=2"></script>
+<script src="/101Labs/shared/lab/bench.js?v=1"></script>
+<script src="../manual9.js?v=1"></script>
+<script>
+(function () {
+'use strict';
+var quote = Mastery.quote, M = M9, C30 = 'Campbell 12th ed., Ch. 30, Figure 30.8', C13 = 'Campbell 12th ed., Ch. 13, p. 260';
+function card(t, qs) { return '<section class="card"><h2>' + t + '</h2>' + qs.map(quote).join('') + '</section>'; }
+LabBench.init({ lab: 9, key: 'lab9.anther.v1', next: 'beads.html', title: 'Anther', pages: '9-6',
+ where: 'The same process in a plant. The four cells at the end are spores.',
+ todo: { do: ['Find one whole anther at the lowest magnification.', 'Make three sketches: 4X, 10X, 40X.', 'Find anther and ovary on the flower model.'], bring: 'a slide “anther, c.s.”, a microscope', go: 'the flower model' },
+ look: { label: 'What is the same in the testis and in the anther? What is different?', ph: 'The same: … Different: …' },
+ steps: [
+ { name: 'The flower', side: card('Where meiosis happens in a flower', [M.anther, M.flower]), doneMsg: 'Now one anther, cut across.', seq: [
+  { id: 'g1', type: 'ask', why: false, lead: 'Guess first', q: 'Which structure of a flower makes the pollen?', opts: ['the anther', 'the petal', 'the ovary'] },
+  { id: 'l1', type: 'label', lead: 'Find the two places', q: 'Tap a number, then its name.', pic: D9.fig('flower', '30.8', 'A flower cut open', 460), after: D9.fig('flower_labeled', '30.8', 'A flower cut open, with the names of its structures', 560), spots: [{ id: 'an', name: 'anther', x: 38.5, y: 37 }, { id: 'ov', name: 'ovary', x: 46.5, y: 62 }, { id: 'pe', name: 'petal', x: 80, y: 35 }], extra: ['stem'], hints: ['The anther sits on a thin stalk. The ovary is at the bottom, in the center.'], draft: true, src: C30 },
+  { id: 'a0', type: 'act', lead: 'The flower model', quotes: [M.flower, M.flowersk], btn: 'I found anther and ovary on the model' },
+  { id: 'c1', type: 'cmp', of: 'g1', lead: 'Look back at your guess', about: 'Where pollen is made', opts: true }] },
+ { name: 'Spores, not gametes', side: card('Haploid cells of a plant', [M.plantspores]), doneMsg: 'Spore first, gamete later.', seq: [
+  { id: 'q1', type: 'pick', lead: 'The name', q: 'What are the haploid cells called that come from meiosis in the anther?', opts: ['microspores', 'megaspores', 'sperm'], a: 0, quote: M.plantspores, hint: 'Micro- is male here.' },
+  { id: 'q2', type: 'pick', lead: 'Are they gametes?', q: 'Are these cells gametes at this stage?', opts: ['no', 'yes'], a: 0, quote: M.notgametes, quote2: M.pollen, hint: 'What does a spore do next?' }] },
+ { name: 'One entire anther, 4X', side: card('On this slide', [M.five, M.fourcomp]), doneMsg: 'Four compartments, full of cells.', seq: [
+  { id: 'a1', type: 'act', lead: 'Start with 4X', quotes: [M.atray, M.five, M.oneanther], btn: 'I see one whole anther' },
+  { id: 's1', type: 'draw', lens: '4X', lead: '1. Sketch of an entire anther, c.s.', quote: M.a4, more: 'c.s. means cross section: the anther is cut across.', list: [['s1a', 'four internal compartments'], ['s1b', 'cells in Prophase I']] },
+  { id: 'c2', type: 'act', lead: 'Compare your sketch with this one', html: D9.show(D9.pic('anther4', 'One anther in cross section with four compartments', 300), '4X'), more: '<p>Your slide may look different: the anther can be open or bent.</p>', btn: 'I compared them' }] },
+ { name: 'One compartment, 10X', side: card('Inside', [M.micros, M.mostpro]), doneMsg: 'Now to 40X.', seq: [
+  { id: 'a2', type: 'act', lead: 'Center one compartment, then 10X', quotes: [M.center], btn: 'I see one compartment' },
+  { id: 's2', type: 'draw', lens: '10X', lead: '2. Sketch one of the internal compartments', quote: M.a10, list: [['s2a', 'cells going through meiosis'], ['s2b', 'the wall of the compartment']] },
+  { id: 'c3', type: 'act', lead: 'Compare your sketch with this one', html: D9.show(D9.pic('anther10', 'One compartment full of cells', 300), '10X'), btn: 'I compared them' }] },
+ { name: 'Cells in Prophase I, 40X', side: card('The chromosomes', [M.mostpro]), doneMsg: 'You have seen meiosis in a plant.', seq: [
+  { id: 'a3', type: 'act', lead: 'Change to 40X', quotes: [M.nocoarse], btn: 'I see dark threads in the cells' },
+  { id: 's3', type: 'draw', lens: '40X', lead: '3. Sketch several cells in Prophase I', quote: M.a40, list: [['s3a', 'visible condensed chromosomes'], ['s3b', 'I drew several cells, large']] },
+  { id: 'c4', type: 'act', lead: 'Compare your sketch with this one', html: D9.show(D9.pic('anther40', 'Cells with dark thick threads', 300), '40X'), btn: 'I compared them' },
+  { id: 'q3', type: 'ask', sure: true, lead: 'What are they doing?', q: 'You cannot see it well, but what happens to these chromosomes in prophase I?', opts: ['Homologs pair up and cross over', 'Sister chromatids separate', 'The DNA is replicated'], a: 0, x: 'Every microspore gets a new mix of genes.', hints: ['It is the first stage of meiosis I.'], draft: true, src: C13 }] },
+ { name: 'Look back', back: true }
+] });
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>

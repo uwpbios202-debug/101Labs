@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nondisjunction</title>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab9.nondisjunction.v1"></script>
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
+<link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=1">
+</head>
+<body class="lb lb-in">
+<main></main>
+<script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
+<script src="/101Labs/shared/lab/approved.js?v=1"></script>
+<script src="/101Labs/01_Science_of_Biology/during_lab/sketch-pad.js?v=2"></script>
+<script src="/101Labs/shared/lab/bench.js?v=1"></script>
+<script src="/101Labs/shared/lab/beads.js?v=1"></script>
+<script src="../manual9.js?v=1"></script>
+<script>
+(function () {
+'use strict';
+var quote = Mastery.quote, M = M9, C15 = 'Campbell 12th ed., Ch. 15, p. 307, Figure 15.13';
+function card(t, qs) { return '<section class="card"><h2>' + t + '</h2>' + qs.map(quote).join('') + '</section>'; }
+function bead(e, start, id, stage, lead, q, hints, x) { return { id: id, type: 'beads', group: 'err' + e, model: 'meiosis', opts: { error: e, start: start }, stage: stage, lead: lead, q: q, hints: hints, x: x, draft: true, src: C15 }; }
+function cells(id, a, hint) { return { id: id, type: 'table', lead: 'The four gametes', q: 'A normal gamete has n = 2 here. Count the chromosomes in each gamete of your model, then choose n+1, n or n−1.', cols: ['', 'Chromosomes', 'Number'], rows: a.map(function (k, i) { return ['Gamete ' + (i + 1), { id: id + 'c' + i, a: 2 + k, hint: 'Count the centromeres in gamete ' + (i + 1) + '.' }, { id: id + 'n' + i, opts: ['n+1', 'n', 'n−1'], a: k === 1 ? 0 : k ? 2 : 1, hint: hint }]; }), draft: true, src: C15 }; }
+LabBench.init({ lab: 9, key: 'lab9.nondisjunction.v1', next: 'compare.html', title: 'Nondisjunction', pages: '9-10, 9-11',
+ where: 'What happens when one stop goes wrong.',
+ todo: { do: ['Show with the beads: one pair fails in anaphase I.', 'Show with the beads: one pair of sisters fails in anaphase II.', 'Make a sketch of each, with the numbers of the four gametes.'], bring: 'the bead pan, your textbook (p. 307)' },
+ look: { label: 'Which error is worse for the gametes: in anaphase I or in anaphase II? Why?', ph: 'I think…' },
+ steps: [
+ { name: 'Guess first', side: card('An error of the spindle', [M.error, M.nondis]), doneMsg: 'Now show it.', seq: [
+  { id: 'g1', type: 'ask', why: false, lead: 'Your guess', q: 'One pair fails to separate in anaphase I. How many of the four gametes will have the wrong number?', opts: ['one', 'two', 'all four'] },
+  { id: 'q1', type: 'pick', lead: 'What fails?', q: 'What fails to separate in meiosis I?', opts: ['a pair of homologous chromosomes', 'sister chromatids', 'the centrioles'], a: 0, quote: M.nondis, hint: 'What separates in a normal anaphase I?' }] },
+ { name: 'A. The error in anaphase I', side: card('Meiosis I', [M.n1, M.n1b, M.n1c]), doneMsg: 'All four gametes are wrong.', seq: [
+  bead('I', 'metaphase1', 'm1', 'anaphase1', 'Anaphase I with an error', 'Only one pair fails: both partners go to the same pole. The other pair separates normally.', ['Move both partners of one pair to the same side.'], 'Three chromosomes at one pole, one at the other.'),
+  bead('I', 'metaphase1', 'm2', 'telophase1', 'Telophase I', 'Divide the cell in two.', ['Each cell keeps what is at its pole.'], 'One cell has 3 chromosomes, the other 1.'),
+  bead('I', 'metaphase1', 'm3', 'metaphase2', 'Metaphase II', 'Give each cell a spindle and line up its chromosomes.', ['Single file in both cells.'], 'Meiosis II goes on as usual.'),
+  bead('I', 'metaphase1', 'm4', 'anaphase2', 'Anaphase II', 'Separate all sisters.', ['There is no new error here.'], 'All sisters separate.'),
+  bead('I', 'metaphase1', 'm5', 'telophase2', 'Telophase II', 'Divide both cells.', ['Four cells.'], 'Four gametes, none is normal.'),
+  cells('t1', [1, 1, -1, -1], 'One more than 2 is n+1, one fewer is n−1.'),
+  { id: 's1', type: 'draw', lens: 'beads', lead: 'Sketch A: nondisjunction in anaphase I', quote: M.n1d, more: 'Draw it from metaphase I to telophase II.', list: [['s1a', 'metaphase I to telophase II'], ['s1b', 'n+1 or n−1 under each gamete']] },
+  { id: 'v1', type: 'act', lead: 'Compare your sketch with the textbook', html: D9.show(D9.fig('nondis1_labeled', '15.13', 'Nondisjunction in meiosis I: gametes n+1, n+1, n-1, n-1', 300)), btn: 'I compared them' },
+  { id: 'c1', type: 'cmp', of: 'g1', lead: 'Look back at your guess', about: 'How many gametes are wrong', opts: true }] },
+ { name: 'B. The error in anaphase II', side: card('Meiosis II', [M.n2, M.n2b]), doneMsg: 'Two are wrong, two are normal.', seq: [
+  { id: 'g2', type: 'ask', why: false, lead: 'Your guess', q: 'Now the error is in anaphase II, in only one cell. How many of the four gametes will be wrong?', opts: ['one', 'two', 'all four'] },
+  bead('II', 'metaphase2', 'm6', 'anaphase2', 'Anaphase II with an error', 'In one cell, one pair of sisters fails: both go to the same pole. Everything else separates normally.', ['Only one chromosome, in only one cell.'], 'In one cell, both sisters went to the same pole.'),
+  bead('II', 'metaphase2', 'm7', 'telophase2', 'Telophase II', 'Divide both cells.', ['Four cells.'], 'Four gametes, two are normal.'),
+  { id: 't2', type: 'grid', lead: 'The four gametes', q: '', more: 'Look at your model. Write n, n+1 or n−1 for each gamete.', boxes: [['t2a', 'Cell with the error, gamete 1', ''], ['t2b', 'Cell with the error, gamete 2', ''], ['t2c', 'Normal cell, gamete 3', ''], ['t2d', 'Normal cell, gamete 4', '']], ph: 'n, n+1 or n−1', look: 'The next question checks you.' },
+  { id: 'q3', type: 'ask', sure: true, lead: 'Check', q: 'Which four gametes come from one error in anaphase II?', opts: ['n+1, n−1, n, n', 'n+1, n+1, n−1, n−1', 'n, n, n, n'], a: 0, x: 'Only one of the two cells had the error.', hints: ['The other cell divides normally.'], draft: true, src: C15 },
+  { id: 's2', type: 'draw', lens: 'beads', lead: 'Sketch B: nondisjunction in anaphase II', quote: M.n2c, more: 'Draw it from metaphase II to telophase II.', list: [['s2a', 'two cells in metaphase II to four gametes'], ['s2b', 'the number under each gamete']] },
+  { id: 'v2', type: 'act', lead: 'Compare your sketch with the textbook', html: D9.show(D9.fig('nondis2_labeled', '15.13', 'Nondisjunction in meiosis II: gametes n+1, n-1, n, n', 300)), btn: 'I compared them' },
+  { id: 'c2', type: 'cmp', of: 'g2', lead: 'Look back at your guess', about: 'How many gametes are wrong', opts: true }] },
+ { name: 'Down syndrome', side: card('Your task', [M.down, M.some]), doneMsg: 'One extra small chromosome, from one error.', seq: [
+  { id: 'k1', type: 'num', lead: 'Read the karyotype', html: D9.show(D9.fig('karyotype21', '15.15', 'A karyotype: chromosomes in pairs with numbers below them', 460)), label: 'Every number should have two chromosomes. Which number has three?', a: 21, hint: 'Look at the bottom row.', draft: true, src: 'Campbell 12th ed., Ch. 15, p. 309, Figure 15.15' },
+  { id: 'k2', type: 'num', lead: 'Count', label: 'So how many chromosomes does each body cell of this person have?', unit: 'chromosomes', a: 47, hint: '46 and one more.', draft: true, src: 'Campbell 12th ed., Ch. 15, p. 309' },
+  { id: 'q4', type: 'text', lead: 'Question 1', label: 'Explain how nondisjunction could result in a person that has Down Syndrome. Provide details including which chromosome pair is involved.', ph: 'The pair number…', hints: ['Start with the gamete: what did it get two of? Then let it meet a normal gamete.'], key: '<p>The chromosomes of pair 21 (or the sisters of a chromosome 21) do not separate in meiosis. A gamete gets two copies of chromosome 21 (n+1 = 24). It joins a normal gamete (n = 23). The zygote has three copies of chromosome 21: 47 chromosomes, trisomy 21.</p>', draft: true, src: 'Campbell 12th ed., Ch. 15, pp. 308-309' }] },
+ { name: 'Look back', back: true }
+] });
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>
