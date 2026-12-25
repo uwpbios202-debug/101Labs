@@ -340,7 +340,7 @@ function body(it, f) {
     var fin = S.done[it.id] && S.v[it.id + '_r'] !== 'Not yet' && f !== 'redo', still = fin && it.type === 'beads' && S.bd[it.id] && window.LabBeads;
     h += askQ(it);
     if (still) h += '<div class="still">' + LabBeads.still(S.bd[it.id], it.opts, it.model) + '</div><div class="row"><button type="button" class="go" data-ok5>Go on</button><button type="button" data-redo>Do it again</button></div>';
-    else h += '<div class="mdl"></div>' + (f === 'yes' ? good(it) : under(it, f && f.say) + '<div class="row"><button type="button" class="go" data-model>' + (it.show ? 'Go on' : it.off ? 'Save and go on' : 'Check my ' + (it.type === 'beads' ? 'cell' : 'model')) + '</button></div>');
+    else h += '<div class="mdl"></div>' + (f === 'yes' ? good(it) : under(it, f && f.say) + '<div class="row"><button type="button" class="go" data-model>' + (it.btn ? it.btn : it.show ? 'Go on' : it.off ? 'Save and go on' : 'Check my ' + (it.type === 'beads' ? 'cell' : 'model')) + '</button></div>');
   } else if (it.type === 'html') h += '<div class="row"><button type="button" class="go" data-ok5>Go on</button></div>';
   return h;
 }

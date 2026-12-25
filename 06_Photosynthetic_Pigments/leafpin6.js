@@ -1,0 +1,103 @@
+/* Lab 6 Leaf Model: my photo of the model. Take it, pin 12 structures on it, then a partner names the pins. LeafPin.make is a { type: 'model' } item, LeafPin.print its place on My Sheet.
+ * Needs leafmap6.js (names and numbers) and shared/lab/photo.js (makes the photo small). Saved in S.v[id]: { p: the photo, or 'site' for the photo of this site, w, h, pins: { key: [x, y] in percent }, skip: [keys], no: [keys the partner doubted], best, paper } */
+(function () {
+'use strict';
+var AT = window.LeafMap.AT, ALL = Object.keys(AT), SITE = '../images/leaf-model.jpg';
+var HINT = { cuticle: 'The thin layer on the outside of the epidermis.', upper: 'The top layer of cells.', guard: 'Two cells with a gap between them.', pore: 'The opening between two guard cells.', palisade: 'Tall cells, side by side.', chloroplast: 'Small green dots inside the cells.', vein: 'The group of cells that holds the xylem and the phloem.', xylem: 'In the upper half of the vein.', phloem: 'In the lower half of the vein.', spongy: 'Irregular cells with space between them.', air: 'The gaps between the loose cells.', lower: 'The bottom layer of cells.' };
+// two names that can both be true for one pin are never offered together
+var BOTH = { vein: ['xylem', 'phloem'], xylem: ['vein'], phloem: ['vein'], chloroplast: ['palisade', 'spongy'], palisade: ['chloroplast'], spongy: ['chloroplast'] };
+function no(k) { return ALL.indexOf(k) + 1; }
+function name(k) { return AT[k][0]; }
+function mix(l) { l = l.slice(); for (var i = l.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = l[i]; l[i] = l[j]; l[j] = t; } return l; }
+function sum() { return '<b>' + no('guard') + ' + ' + no('pore') + '</b> = a stoma. <b>' + no('palisade') + ' + ' + no('spongy') + '</b> = the mesophyll layers, made of parenchyma cells.'; }
+function src(v) { return v.p === 'site' ? SITE : v.p; }
+function pin(k, v, cls, t) { return '<span class="pin ' + (cls || '') + '" style="left:' + v.pins[k][0] + '%;top:' + v.pins[k][1] + '%">' + (t || no(k)) + '</span>'; }
+function safe(v) {   // what was saved can be old or damaged
+  v = v && typeof v === 'object' && !Array.isArray(v) ? v : {}; var p = v.pins && typeof v.pins === 'object' ? v.pins : {}, o = { p: v.p === 'site' || /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(v.p || '') ? v.p : '', w: +v.w || 643, h: +v.h || 437, pins: {}, skip: [], no: [], best: v.best && +v.best[1] ? [+v.best[0] || 0, +v.best[1]] : null, paper: !!v.paper };
+  ALL.forEach(function (k) { var a = p[k]; if (Array.isArray(a) && isFinite(a[0]) && isFinite(a[1])) o.pins[k] = [+a[0], +a[1]]; ['skip', 'no'].forEach(function (m) { if (Array.isArray(v[m]) && v[m].indexOf(k) > -1) o[m].push(k); }); }); return o;
+}
+function make(box, saved, b) {
+  var v = safe(saved), id = 'pins', img = null, turn = 0, aim = '', hint = false, past = [], game = null, say = '', cur = [50, 50], keys = false, phone = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
+  function left() { return ALL.filter(function (k) { return !v.pins[k] && v.skip.indexOf(k) < 0; }); }
+  function pinned() { return ALL.filter(function (k) { return v.pins[k]; }); }
+  function keep() { past.push(JSON.stringify(v)); if (past.length > 30) past.shift(); }
+  function save() { b.S().v[id] = JSON.parse(JSON.stringify(v)); b.changed(); }
+  function now() { return aim || left()[0] || ''; }
+  function btn(k, t, c) { return '<button type="button" data-lp="' + k + '"' + (c ? ' class="' + c + '"' : '') + '>' + t + '</button>'; }
+  function draw() {
+    var h = '', k = now(), side = '', top = '';
+    if (!v.p) {
+      h = '<div class="lp0"><p class="ask"><b>1. Snap</b> the model. &nbsp;<b>2. Pin</b> 12 structures on your photo. &nbsp;<b>3. Play:</b> a partner names your pins.</p><div class="row">' + (phone ? btn('take', '📷 Take a photo', 'main') : '') + btn('pick', '🖼 Choose a photo of the model', phone ? '' : 'main') + btn('site', 'No camera? Use our photo') + btn('paper', v.paper ? '✓ I drew it on paper' : 'I drew it on paper') + '</div>' +
+        '<p>Stand in front of the cut side. Get the whole model in the picture.' + (phone ? '' : ' Is the photo on your phone? Sign in there and open this page.') + '</p>' + (v.paper ? '<p><b>Good.</b> Label all 12 structures on your sketch. Then go on.</p>' : '') + '<p class="lpsay" role="status">' + say + '</p></div>';
+    } else if (game) {
+      if (game.i < game.list.length) {
+        k = game.list[game.i]; top = '<p class="lpq"><small>Pin ' + (game.i + 1) + ' of ' + game.list.length + '</small><b>What is at the ?</b></p>';
+        side = '<div class="lpo">' + game.opts.map(function (x) { return '<button type="button" data-ans="' + x + '"' + (game.bad.indexOf(x) > -1 ? ' disabled' : '') + '>' + name(x) + '</button>'; }).join('') + '</div><p class="lpsay" role="status">' + say + '</p><div class="row">' + (game.bad.length ? btn('doubt', '✋ I disagree with this pin') : '') + btn('stop', 'Stop') + '</div>';
+      } else {
+        top = '<p class="lpq"><small>Done</small><b>' + game.ok + ' of ' + game.list.length + ' on the first try</b></p>';
+        side = (v.no.length ? '<p><b>Talk about it:</b> ' + v.no.map(function (x) { return no(x) + ' ' + name(x); }).join(', ') + '. Look at the model together. Move the pin if it is wrong.</p>' : '<p>You agreed on every pin.</p>') + '<div class="row">' + btn('play', '↻ Play again', 'main') + btn('stop', 'Back to my pins') + '</div>';
+      }
+    } else {
+      top = k ? '<p class="lpq"><small>' + (aim && v.pins[aim] ? 'Move the pin' : 'Find it on your photo, and tap it') + '</small><b><span class="pin">' + no(k) + '</span> ' + name(k) + '</b></p>' : '<p class="lpq"><small>All done</small><b>' + pinned().length + ' pins on ' + (v.p === 'site' ? 'the' : 'my') + ' photo</b></p>';
+      side = (k ? '<div class="row">' + btn('hint', 'Hint') + (aim ? btn('stop', 'Cancel') : btn('skip', 'Skip it')) + '</div>' + (hint ? '<p class="lpsay">' + HINT[k] + '</p>' : '') : '<p>' + sum() + '</p>' + (pinned().length > 3 ? '<div class="row">' + btn('play', '▶ Play: my partner names my pins', 'main') + '</div>' + (v.best ? '<p>Best game: ' + v.best[0] + ' of ' + v.best[1] + '.</p>' : '<p>Hide the names and hand it over. No partner? Play it yourself.</p>') : '')) +
+        '<details' + (k ? '' : ' open') + '><summary>All 12. Tap one to pin it or to move it.</summary><div class="lpl">' + ALL.map(function (x) { return '<button type="button" data-aim="' + x + '"' + (x === k ? ' aria-current="true"' : '') + '>' + (v.pins[x] ? '✓ ' : v.skip.indexOf(x) > -1 ? '– ' : '') + no(x) + ' ' + name(x) + (v.no.indexOf(x) > -1 ? ' ✋' : '') + '</button>'; }).join('') + '</div></details>' +
+        '<div class="row">' + (past.length ? btn('undo', '↶ Undo') : '') + (img && !pinned().length ? btn('turn', '↻ Turn the photo') : '') + btn('off', 'New photo') + '</div><p class="lpsay" role="status">' + say + '</p>';
+    }
+    if (v.p) h = '<div class="lp"><div class="lpt">' + top + '</div><div class="lpp" style="aspect-ratio:' + v.w + '/' + v.h + ';--r:' + v.w / v.h + '"' + (!game && k ? ' tabindex="0" role="application" aria-label="My photo. Tap the place, or use the arrow keys and Enter."' : '') + '><img src="' + src(v) + '" alt="My photo of the leaf model" draggable="false">' +
+      (game ? (game.i < game.list.length ? pin(game.list[game.i], v, 'ask', '?') : pinned().map(function (x) { return pin(x, v, v.no.indexOf(x) > -1 ? 'doubt' : ''); }).join('')) : pinned().map(function (x) { return pin(x, v, x === aim ? 'ask' : ''); }).join('') + (k && keys ? '<i class="lpx" style="left:' + cur[0] + '%;top:' + cur[1] + '%"></i>' : '')) + '</div><div class="lps">' + side + '</div></div>';
+    box.innerHTML = h + '<input type="file" hidden data-in="take" capture="environment" aria-label="Take a photo"><input type="file" hidden data-in="pick" aria-label="Choose a photo">';
+    box.querySelectorAll('input[type=file]').forEach(function (n) { LabPhoto.accept(n); n.onchange = function (e) { e.stopPropagation(); LabPhoto.open(n.files[0], function (t) { say = t; var s = box.querySelector('.lpsay[role]'); if (s) s.textContent = t; }, function (i) { img = i; turn = 0; keep(); shot(); say = ''; draw(); }); n.value = ''; }; });
+  }
+  function shot() { var r = LabPhoto.whole(img, turn); v.p = r.src; v.w = r.w; v.h = r.h; v.pins = {}; v.skip = []; v.no = []; v.best = null; v.paper = false; aim = ''; game = null; save(); }
+  function place(x, y) {
+    var k = now(); if (!k || game) return; keep(); v.pins[k] = [Math.round(Math.max(0, Math.min(100, x)) * 10) / 10, Math.round(Math.max(0, Math.min(100, y)) * 10) / 10];
+    v.skip = v.skip.filter(function (z) { return z !== k; }); v.no = v.no.filter(function (z) { return z !== k; }); aim = ''; hint = false; say = ''; save(); draw();
+  }
+  function ask() {
+    var k = game.list[game.i]; if (!k) { if (!v.best || game.ok / game.list.length >= v.best[0] / v.best[1]) v.best = [game.ok, game.list.length]; save(); return; }
+    game.bad = []; game.opts = mix([k].concat(mix(ALL.filter(function (x) { return x !== k && (BOTH[k] || []).indexOf(x) < 0; })).slice(0, 2)));
+  }
+  box.onclick = function (e) {
+    var t = e.target, a = t.closest('[data-aim]'), s = t.closest('[data-ans]'), p = t.closest('.lpp'), k = t.closest('[data-lp]'), foc = '';
+    if (p && !game) { var r = p.getBoundingClientRect(); keys = false; return place((e.clientX - r.left) / r.width * 100, (e.clientY - r.top) / r.height * 100); }
+    if (a) { aim = a.getAttribute('data-aim'); hint = false; say = ''; draw(); var tp = box.querySelector('.lpt'); if (tp.getBoundingClientRect().top < 60) tp.scrollIntoView({ block: 'center' }); return; }
+    if (s) {
+      var x = s.getAttribute('data-ans'), g = game.list[game.i];
+      if (x === g) { if (!game.bad.length) game.ok++; say = '<b>Yes: ' + name(g) + '.</b> Next one:'; game.i++; ask(); if (game.i >= game.list.length) say = ''; } else { game.bad.push(x); say = 'The pin says something else. Look again. Still sure? Then disagree.'; }
+      return draw();
+    }
+    if (!k) return; k = k.getAttribute('data-lp');
+    if (k === 'take' || k === 'pick') return box.querySelector('[data-in="' + k + '"]').click();
+    if (k === 'site') { keep(); v = safe({ p: 'site', w: 643, h: 437 }); img = null; say = ''; save(); }
+    if (k === 'paper') { v.paper = !v.paper; save(); }
+    if (k === 'hint') hint = !hint;
+    if (k === 'skip') { keep(); v.skip.push(now()); hint = false; save(); }
+    if (k === 'turn') { turn = (turn + 1) % 4; shot(); }
+    if (k === 'off') { keep(); v = safe({}); img = null; aim = ''; say = 'Your old photo is gone.'; save(); }
+    if (k === 'undo') { v = safe(JSON.parse(past.pop())); aim = ''; game = null; say = ''; save(); }
+    if (k === 'play') { v.no = []; game = { list: mix(pinned()).slice(0, 6), i: 0, ok: 0 }; aim = ''; say = ''; ask(); foc = 1; }
+    if (k === 'doubt') { v.no.push(game.list[game.i]); say = 'Noted. You two talk about it at the end.'; game.i++; ask(); if (game.i >= game.list.length) say = ''; save(); }
+    if (k === 'stop') { game = null; aim = ''; say = ''; }
+    draw(); if (foc && box.querySelector('.lpt').getBoundingClientRect().top < 60) box.querySelector('.lpt').scrollIntoView({ block: 'center' });
+  };
+  box.onkeydown = function (e) {
+    if (!e.target.classList.contains('lpp') || game) return; var d = { ArrowLeft: [-2, 0], ArrowRight: [2, 0], ArrowUp: [0, -2], ArrowDown: [0, 2] }[e.key];
+    if (d) { e.preventDefault(); keys = true; cur = [Math.max(0, Math.min(100, cur[0] + d[0])), Math.max(0, Math.min(100, cur[1] + d[1]))]; draw(); box.querySelector('.lpp').focus(); }
+    else if (e.key === 'Enter') { e.preventDefault(); keys = true; place(cur[0], cur[1]); var p = box.querySelector('.lpp[tabindex]'); if (p) p.focus(); }
+  };
+  draw();
+  return { data: function () { return JSON.parse(JSON.stringify(v)); }, check: function () { var n = left().length; if (v.paper && !v.p) return { ok: true }; if (!v.p) return { ok: false, say: 'Add a photo first, or tap “I drew it on paper”.' }; return n ? { ok: false, say: 'Pin or skip ' + (n === 1 ? 'one more structure.' : n + ' more structures.') } : { ok: true }; } };
+}
+function print(saved) {
+  var v = safe(saved); if (!v.p) return '<p class="sh-a">' + (v.paper ? 'Drawn on paper.' : 'No photo yet.') + '</p>';
+  return '<div class="lpp lpr" style="aspect-ratio:' + v.w + '/' + v.h + '"><img src="' + src(v) + '" alt="My photo of the leaf model with numbered pins">' + ALL.filter(function (k) { return v.pins[k]; }).map(function (k) { return pin(k, v); }).join('') + '</div><p>' + ALL.map(function (k) { return '<b>' + no(k) + '</b> ' + name(k) + (v.pins[k] ? '' : ' (not found yet)'); }).join(' &nbsp; ') + '</p><p>' + sum() + '</p>';
+}
+document.head.insertAdjacentHTML('beforeend', '<style>.lpp{position:relative;width:100%;touch-action:manipulation;user-select:none;-webkit-user-select:none}.lb main .lpp img{display:block;width:100%;height:100%;border:0;border-radius:8px}.lpp[tabindex]{cursor:crosshair}.lpp[tabindex]:focus-visible{outline:4px solid #FFD100}' +
+  '.pin{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;box-sizing:border-box;border:2px solid #000;border-radius:50%;background:#FFD100;color:#000;font:700 16px/1 "Segoe UI",Arial,sans-serif}.lpp .pin{position:absolute;margin:-14px 0 0 -14px;pointer-events:none;box-shadow:0 0 0 2px #fff}.lpp .pin.ask{width:36px;height:36px;margin:-18px 0 0 -18px;font-size:22px;background:#fff;border-width:3px}.lpp .pin.doubt{background:#fff}' +
+  '.lpx{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border:3px solid #000;box-shadow:0 0 0 2px #FFD100;border-radius:50%;pointer-events:none}.lb main .lp{display:grid;gap:8px 18px}.lb main .lp p,.lb main .lp0 p{margin:0 0 6px}.lb main .lp .lpq{margin:0;padding:8px 12px;border:3px solid #FFD100;border-radius:10px;background:#fffbe6;color:#000}.lpq small{display:block;font-size:1rem}.lpq b{display:flex;gap:8px;align-items:center;font-size:1.3rem}' +
+  '.lb main .lp button,.lb main .lp0 button{min-height:44px;margin:0;padding:4px 12px;border:2px solid var(--g,#00502f);border-radius:8px;background:#fff;color:#000;font:inherit;font-weight:600}.lb main .lp button.main,.lb main .lp0 button.main{background:#FFD100;border-color:#000}.lb main .lp .row,.lb main .lp0 .row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}.lpo{display:grid;gap:8px;margin:0 0 8px}.lb main .lpo button{text-align:left;font-size:1.1rem}.lb main .lpo button:disabled{opacity:.55;text-decoration:line-through}' +
+  '.lpl{display:flex;flex-wrap:wrap;gap:6px;padding:6px 0}.lb main .lpl button{font-weight:400;padding:4px 9px}.lb main .lpl button[aria-current]{background:#fff7cc;border-color:#000}.lb main .lp summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}' +
+  '@media(min-width:900px){.lb main .lp{grid-template-columns:auto minmax(320px,1fr);grid-template-rows:auto 1fr;align-items:start}.lp .lpp{grid-column:1;grid-row:1/span 2;width:min(56vw,calc((100vh - 330px)*var(--r)));min-width:240px}}.lb main .lpr{max-width:600px}' +
+  '@media not (prefers-reduced-motion:reduce){.lpp .pin.ask{animation:lpb 1s ease-in-out infinite alternate}@keyframes lpb{to{transform:scale(1.25)}}}@media print{.pin{print-color-adjust:exact;-webkit-print-color-adjust:exact}}</style>');
+window.LeafPin = { make: make, print: print };
+})();

@@ -17,6 +17,27 @@ function fit(img, turn, zoom) {   // the whole photo stands in the middle, with 
   }
   return s;
 }
+function whole(img, turn) {   // the photo in its own form, 1200 on its long side at most: { src, w, h }
+  var w = img.naturalWidth, h = img.naturalHeight, side = turn % 2, c = document.createElement('canvas'), k, z, q, s;
+  for (k = 1200; k > 400; k *= .8) {
+    z = Math.min(1, k / Math.max(w, h)); c.width = Math.round((side ? h : w) * z); c.height = Math.round((side ? w : h) * z); var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = 'high';
+    x.translate(c.width / 2, c.height / 2); x.rotate(turn * Math.PI / 2); x.drawImage(img, -w * z / 2, -h * z / 2, w * z, h * z);
+    for (q = .85; q > .5; q -= .1) { s = c.toDataURL('image/jpeg', q); if (s.length <= MOST) return { src: s, w: c.width, h: c.height }; }
+  }
+  return { src: s, w: c.width, h: c.height };
+}
+function accept(n) { n.accept = apple ? 'image/jpeg,image/png' : n.getAttribute('data-in') === 'take' ? 'image/*' : 'image/*,.heic,.heif'; }
+function open(f, say, done) {   // done gets the picture; everything that goes wrong is said in plain words
+  if (!f) return;
+  var heic = /hei[cf]/i.test(f.type + ' ' + f.name);
+  if (!heic && f.type && !/^image\//.test(f.type)) return say('That file is not a photo. Choose a photo.');
+  if (f.size > BIG) return say('This photo is too big. Take a screenshot of it, and choose the screenshot.');
+  say('Opening the photo…');
+  var u = URL.createObjectURL(f), i = new Image();
+  i.onload = function () { if (Math.min(i.naturalWidth, i.naturalHeight) < 200) { URL.revokeObjectURL(u); return say('This photo is too small to see anything. Choose a larger one.'); } done(i); URL.revokeObjectURL(u); };
+  i.onerror = function () { URL.revokeObjectURL(u); say(heic ? 'This computer cannot open an iPhone HEIC photo. Open this page on your iPhone and add it there. Or take a screenshot of the photo, and send yourself the screenshot.' : 'This photo did not open. Try another one, or a screenshot of it.'); };
+  i.src = u;
+}
 window.LabPhoto = function (slot, pad, name) {
   var img = null, turn = 0, zoom = 1, bar = document.createElement('div'); bar.className = 'ph-bar';
   bar.innerHTML = (phone ? '<button type="button" class="main" data-ph="take">📷 Take a photo</button>' : '') + '<button type="button" class="' + (phone ? '' : 'main') + '" data-ph="pick">🖼 Choose a photo of ' + name + '</button>' +
@@ -30,21 +51,8 @@ window.LabPhoto = function (slot, pad, name) {
     ['turn', 'in', 'out'].forEach(function (k) { b(k).hidden = !(on && img); }); b('off').hidden = !on; b('in').disabled = zoom > 3; b('out').disabled = zoom <= 1;
   }
   function put(first) { pad.photo(fit(img, turn, zoom), !first); show(); }
-  function take(f) {
-    if (!f) return;
-    var heic = /hei[cf]/i.test(f.type + ' ' + f.name);
-    if (!heic && f.type && !/^image\//.test(f.type)) return say('That file is not a photo. Choose a photo.');
-    if (f.size > BIG) return say('This photo is too big. Take a screenshot of it, and choose the screenshot.');
-    say('Opening the photo…');
-    var u = URL.createObjectURL(f), i = new Image();
-    i.onload = function () {
-      if (Math.min(i.naturalWidth, i.naturalHeight) < 200) { URL.revokeObjectURL(u); return say('This photo is too small to see the bands. Choose a larger one.'); }
-      img = i; turn = 0; zoom = 1; put(true); URL.revokeObjectURL(u); say('Your photo is in. Now drag an arrow from each band and type its name.');
-    };
-    i.onerror = function () { URL.revokeObjectURL(u); say(heic ? 'This computer cannot open an iPhone HEIC photo. Open this page on your iPhone and add it there. Or take a screenshot of the photo, and send yourself the screenshot.' : 'This photo did not open. Try another one, or a screenshot of it.'); };
-    i.src = u;
-  }
-  bar.querySelectorAll('input').forEach(function (n) { n.accept = apple ? 'image/jpeg,image/png' : n.getAttribute('data-in') === 'take' ? 'image/*' : 'image/*,.heic,.heif'; n.onchange = function (e) { e.stopPropagation(); var f = n.files[0]; take(f); n.value = ''; }; });
+  function take(f) { open(f, say, function (i) { img = i; turn = 0; zoom = 1; put(true); say('Your photo is in. Now drag an arrow from each band and type its name.'); }); }
+  bar.querySelectorAll('input').forEach(function (n) { accept(n); n.onchange = function (e) { e.stopPropagation(); var f = n.files[0]; take(f); n.value = ''; }; });
   bar.onclick = function (e) {
     var k = e.target.closest('[data-ph]'); if (!k) return; k = k.getAttribute('data-ph');
     if (k === 'take' || k === 'pick') return bar.querySelector('[data-in="' + k + '"]').click();
@@ -55,4 +63,5 @@ window.LabPhoto = function (slot, pad, name) {
   say('Lay it flat in good light. Fill the picture with ' + name + '.'); show();
   return show;
 };
+window.LabPhoto.open = open; window.LabPhoto.whole = whole; window.LabPhoto.accept = accept;
 })();

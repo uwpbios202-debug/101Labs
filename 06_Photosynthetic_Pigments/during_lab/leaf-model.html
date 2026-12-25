@@ -16,10 +16,11 @@
 <main></main>
 <script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
 <script src="/101Labs/shared/lab/approved.js?v=10"></script>
-<script src="/101Labs/01_Science_of_Biology/during_lab/sketch-pad.js?v=2"></script>
-<script src="/101Labs/shared/lab/bench.js?v=21"></script>
+<script src="/101Labs/shared/lab/photo.js?v=2"></script>
+<script src="/101Labs/shared/lab/bench.js?v=22"></script>
 <script src="../manual6.js?v=2"></script>
 <script src="../leafmap6.js?v=6"></script>
+<script src="../leafpin6.js?v=1"></script>
 <script>
 (function () {
 'use strict';
@@ -33,7 +34,7 @@ var AT = LeafMap.AT, TWIN = LeafMap.TWIN, DOWN = Object.keys(AT), MODEL = { svg:
 function sp(id, name, html) { return { id: id, n: DOWN.indexOf(id) + 1, name: name, x: AT[id][1], y: AT[id][2], html: html }; }
 LabBench.init({ lab: 6, key: 'lab6.leafModel.v1', clears: true, next: 'lily.html', title: 'Leaf Model', pages: '6-14 to 6-16',
  where: 'The whole process happens inside this leaf. Find where each molecule comes in and goes out.',
- todo: { do: ['Look at the leaf model from top to bottom.', 'Label, then sketch it.', 'Say what each structure does.'], go: 'the leaf model.', bring: 'pencil, lab manual p. 6-14, textbook.' },
+ todo: { do: ['Look at the leaf model from top to bottom.', 'Label it. Then take a photo and pin the structures.', 'Say what each structure does.'], go: 'the leaf model.', bring: 'your phone, pencil, lab manual p. 6-14, textbook.' },
  look: { label: 'Which structure do I still mix up?', ph: 'I mix up…' }, steps: [
  { name: 'Tour of the leaf', side: '', seq: [
   { id: 'g1', type: 'ask', why: false, lead: 'Guess first', q: 'Which layer of the leaf has numerous small chloroplasts?', opts: ['the upper epidermis', 'the middle layer', 'the lower epidermis'] },
@@ -55,8 +56,8 @@ LabBench.init({ lab: 6, key: 'lab6.leafModel.v1', clears: true, next: 'lily.html
   { id: 'l12', type: 'label', lead: 'Label the leaf', q: 'From memory. Tap a number, then its name. These are the numbers you know from Pre-Lab.', pic: MODEL, spots: DOWN.map(function (k, i) { return { id: k, n: i + 1, name: AT[k][0], x: AT[k][1], y: AT[k][2] }; }), hints: ['Start with the layers, from the top down. Numbers 1, 3 and 4 are on both sides.', 'Xylem is in the upper half of the vein, phloem in the lower half.'] },
   { id: 'l2', type: 'ask', lead: 'Two layers, one name', q: 'Palisade and spongy mesophyll are both made of…', opts: ['parenchyma cells', 'guard cells', 'xylem cells'], a: 0, hints: [M.airspace], x: 'Both mesophyll layers are parenchyma cells with chloroplasts.' },
   { id: 'l3', type: 'label', lead: 'Now in your textbook', q: 'The same leaf, cut open like a cake. Name the structures.', pic: { src: '../images/leaf-cutaway-unlabeled.jpg', alt: 'Cutaway drawing of a leaf without names', w: 850, h: 990, max: 520, credit: 'Campbell Biology, Figure 35.18' }, after: { src: '../images/leaf-cutaway-labeled.jpg', alt: 'The same drawing with names', w: 1100, h: 728, max: 760, credit: 'Campbell Biology, Figure 35.18' }, spots: [['cut', 'cuticle', 30, 30.5], ['up', 'upper epidermis', 36, 40], ['pal', 'palisade mesophyll', 28, 49], ['vein', 'vein', 48, 61], ['xy', 'xylem', 29, 64], ['ph', 'phloem', 31, 73], ['sp', 'spongy mesophyll', 12, 67], ['low', 'lower epidermis', 33, 87], ['gu', 'guard cells', 59, 88]].map(function (k) { return { id: k[0], name: k[1], x: k[2], y: k[3] }; }), hints: ['Compare it with the photo you just labeled.', 'The vein is the thick blue structure. Xylem is on its upper side.'] }] },
- { name: 'Sketch the model', doneMsg: 'Your sketch is saved.', seq: [
-  { id: 's1', type: 'draw', lens: 'leaf model', lead: 'Sketch: the leaf model', quote: M.model, list: [['t1', 'upper epidermis'], ['t2', 'a vascular bundle (vein)'], ['t3', 'lower epidermis'], ['t4', 'phloem cells'], ['t5', 'cuticle layer'], ['t6', 'xylem cells'], ['t7', 'stoma (pl.=stomata)'], ['t8', 'mesophyll layers'], ['t9', 'guard cells'], ['t10', 'palisade mesophyll'], ['t11', 'stoma pore (opening)'], ['t12', 'spongy mesophyll'], ['t13', 'chloroplasts'], ['t14', 'parenchyma cells']] }] },
+ { name: 'My photo', doneMsg: 'Your photo is on <a href="../postlab/sheet.html">My Sheet</a>.', seq: [
+  { id: 'pins', type: 'model', lead: 'My photo of the model', q: 'It takes the place of the sketch on p. 6-14.', btn: 'Go on', make: LeafPin.make, print: LeafPin.print }] },
  { name: 'What the cells do', side: card('Structure and function', [M.linked]), seq: [
   { id: 'q1', type: 'text', lead: 'Question 1', label: 'Explain the difference between an autotroph and a heterotroph:', ph: 'An autotroph… A heterotroph…', hints: ['Auto- means self. Hetero- means other. -troph means feeder.'], key: quote(M.auto) },
   { id: 'q2a', type: 'text', line: true, lead: 'Question 2', label: 'What is the primary function of the mesophyll cells of leaves?', ph: '', hints: ['What do they have a lot of?'], key: quote(M.parench) },
