@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=12">
 <link rel="stylesheet" href="/101Labs/shared/lab/process.css?v=10">
 <link rel="stylesheet" href="../lab6.css?v=2">
-<link rel="stylesheet" href="../eq6.css?v=17">
+<link rel="stylesheet" href="../eq6.css?v=18">
 </head>
 <body class="lb lb-pre">
 <main></main>
@@ -33,7 +33,7 @@ function leaf(co) {
     d.replace(/[ML]/g, ' ').trim().split(/\s+/).forEach(function (x, j, a) { if (j % 4 === 2 && a[j + 1]) h += '<circle class="co still" r="8" cx="' + x + '" cy="' + a[j + 1] + '"/>'; });
     [0, 2.4, 4.8].forEach(function (t) { h += '<circle class="co go" r="8"><animateMotion dur="7.2s" begin="' + (t - 7.2 + i * .6 - 2) + 's" repeatCount="indefinite" path="' + d + '"/></circle>'; });
   });
-  return { svg: h + '</svg>', alt: 'Photo of the leaf model, cut open from top to bottom.' + (co ? ' White dots move in through the pores and between the loose cells.' : ''), w: 643, max: 640, credit: co ? 'White dots = ' + CO2 + '. The air spaces are joined, also behind the cells.' : 'The leaf model in our lab.' };
+  return { svg: h + '</svg>', alt: 'Photo of the leaf model, cut open from top to bottom.' + (co ? ' White dots move in through the pores and between the loose cells.' : ''), w: 643, max: 640, credit: co ? 'White dots = ' + CO2 + '. The air spaces are joined, also behind the cells.' : '' };
 }
 var MODEL = leaf(), GAS = leaf(1);
 // place on the photo in percent. This list goes from the top of the leaf to the bottom: its order IS the number of each structure, the same on every step
@@ -104,9 +104,10 @@ function study(stage, api, b) {
   bar.innerHTML = [['study', 'Study structure and function'], ['name', 'Name as many as you can']].map(function (w, i) { return '<button type="button" data-way="' + w[0] + '"><b class="n">' + (i + 1) + '</b> ' + w[1] + '</button>'; }).join('');
   box.innerHTML = '<table><thead><tr><td></td><th scope="col">Structure</th><th scope="col">Function</th></tr></thead>' + LAYERS.map(function (l, g) {
     return '<tbody>' + l[1].map(function (k, i) { return '<tr data-k="' + k + '" data-part="' + (TWIN[k] ? g ? 'low' : 'top' : '') + '">' + (i ? '' : '<th scope="rowgroup" rowspan="' + l[1].length + '"><span>' + l[0] + '</span></th>') + '<td><button type="button"><b class="n">' + (DOWN.indexOf(k) + 1) + '</b> ' + big(AT[k][0]) + '</button></td><td>' + big(JOB[k]) + '</td></tr>'; }).join('') + '</tbody>'; }).join('') +
-    '</table><div class="row"><button type="button" class="go" data-way="name">Now name as many as you can</button></div>';
-  pq.before(bar); bar.appendChild(ask); tbl.before(box); var more = document.createElement('button'); more.type = 'button'; more.className = 'more1'; more.textContent = 'Show the next one'; pq.firstElementChild.appendChild(more); tbl.appendChild(chk);
-  var go = tbl.querySelector('[data-table]'); go.className = ''; go.insertAdjacentHTML('beforebegin', '<button type="button" class="go" data-names>Check my names</button>');
+    '</table>';
+  pq.before(bar); bar.appendChild(ask); tbl.before(box); var more = document.createElement('button'); more.type = 'button'; more.className = 'more1'; more.textContent = 'Show the next one'; pq.firstElementChild.appendChild(more);
+  var acts = document.createElement('div'), go = tbl.querySelector('[data-table]'); acts.className = 'row acts'; go.className = '';
+  acts.innerHTML = '<button type="button" class="go" data-way="name">Now name as many as you can</button><button type="button" class="go" data-names>Check my names</button>'; acts.appendChild(go); tbl.after(acts); acts.after(chk);
   function rows() { return [].slice.call(box.querySelectorAll('tr[data-k]')); }
   function show(tr) {
     rows().forEach(function (x) { x.classList.toggle('on', x === tr); x.querySelector('button').setAttribute('aria-pressed', x === tr); });
@@ -115,7 +116,7 @@ function study(stage, api, b) {
     LeafMap.pick(pq.querySelector('.lf'), k ? [k] : [], { part: part, fly: true });
   }
   function mode(w) {
-    way = w; var st = w === 'study'; pq.classList.toggle('studying', st); box.hidden = !st; tbl.hidden = st; more.hidden = !st;
+    way = w; var st = w === 'study'; pq.classList.toggle('studying', st); box.hidden = !st; tbl.hidden = chk.hidden = st; more.hidden = !st; acts.children.length && acts.querySelectorAll('button').forEach(function (x) { if (x !== more) x.hidden = x.hasAttribute('data-way') !== st; });
     bar.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x.getAttribute('data-way') === w); });
     ask.textContent = st ? 'Tap a row or a number. The leaf shows you where it is.' : 'No looking back. Leave a box empty if you do not know it yet.'; show(null);
   }
@@ -135,15 +136,29 @@ function study(stage, api, b) {
       if (m === 1 && f.value.trim()) f.insertAdjacentHTML('afterend', '<span class="cmpf">Compare: ' + esc2(JOB[k]) + '</span>');
     });
   }
-  stage.querySelectorAll('.now [data-way]').forEach(function (x) { x.onclick = function () { mode(x.getAttribute('data-way')); if (box.contains(x)) { bar.scrollIntoView({ block: 'nearest' }); tbl.querySelector('.cellin').focus({ preventScroll: true }); } }; });
+  stage.querySelectorAll('.now [data-way]').forEach(function (x) { x.onclick = function () { mode(x.getAttribute('data-way')); if (!bar.contains(x)) { bar.scrollIntoView({ block: 'nearest' }); tbl.querySelector('.cellin').focus({ preventScroll: true }); } }; });
   rows().forEach(function (tr) { tr.onclick = function () { show(tr); }; });
   more.onclick = function () { var l = rows(); show(l[lit === null ? 0 : (lit + 1) % l.length]); };
-  tbl.querySelector('[data-names]').onclick = check;
+  acts.querySelector('[data-names]').onclick = check;
   chk.onclick = function (e) { var m = e.target.closest('[data-miss]'), k = m && m.getAttribute('data-miss'); if (!m) return; mode('study'); show(rows().filter(function (x) { return x.getAttribute('data-k') === k; })[0]); bar.scrollIntoView({ block: 'nearest' }); };
   tbl.addEventListener('input', function (e) { var k = (/^[sf]_(.+)$/.exec(e.target.getAttribute('data-v') || '') || [])[1]; if (!k || !marks || !marks[k]) return; delete marks[k]; paint(); chk.innerHTML = ''; });
   if (!named(b)) marks = null; pq.__show = function (k, low) { show(rows().filter(function (x) { return x.getAttribute('data-k') === k && (!TWIN[k] || (x.getAttribute('data-part') === 'low') === low); })[0]); };
   setTimeout(function () { if (pq.isConnected) { mode(way); if (marks) paint(); } });   // after light() below has put the second numbers on the photo
 }
+// many choices (.all) go over the whole width. On a computer the choices, the buttons, Back and Next step stand under the leaf. On a phone they stay after the questions
+function under() {
+  var pq = document.querySelector('#stage .now > .pq'), left = pq && pq.firstElementChild, right = pq && pq.children[1], box = pq && pq.querySelector('.undr'), had = document.activeElement; if (!pq || !right || !left.querySelector('.lf')) return;
+  var side = getComputedStyle(pq).gridTemplateColumns.split(' ').length > 1, more = pq.querySelector('.more1'), acts = pq.querySelector('.acts');
+  if (!box) {
+    box = document.createElement('div'); var from = right.querySelector('.lbs'); box.className = 'undr' + (from ? ' all' : ''); var by = right.querySelector('.by'), l = [];
+    if (from) for (var e = from.nextElementSibling; e; e = e.nextElementSibling) l.push(e); else l = [acts, right.querySelector('.chk'), by];
+    l.forEach(function (x) { if (x) box.appendChild(x); });
+  }
+  var to = box.classList.contains('all') ? pq : side ? left : right; if (box.parentNode !== to) to.appendChild(box);
+  if (more) { if (side) acts.appendChild(more); else left.appendChild(more); }
+  if (had && had !== document.activeElement && box.contains(had)) had.focus({ preventScroll: true });
+}
+window.addEventListener('resize', under);
 // the picked structure is shown off. On the learning steps the camera flies to it; on a memory step the whole leaf stays in view
 var last = '';
 function light() {
@@ -170,7 +185,7 @@ if (stage) { stage.addEventListener('click', function (e) { if (e.target.closest
   stage.addEventListener('focusin', function (e) {
     var m = /^[sf]_(.+)$/.exec(e.target.getAttribute('data-v') || ''); if (m && stage.querySelector('.dot[data-row]')) row(m[1]);
   });
-  new MutationObserver(light).observe(stage, { childList: true }); light(); }
+  new MutationObserver(function () { light(); under(); }).observe(stage, { childList: true }); light(); under(); }
 })();
 </script>
 <script src="/101Labs/shared/bios-nav.js"></script>
