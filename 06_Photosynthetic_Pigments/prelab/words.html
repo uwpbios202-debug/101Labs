@@ -23,23 +23,23 @@ var I = Mastery.I, quote = Mastery.quote, M = M6;
 var HEAR = '<p>Hear each word: <a href="../LeafLingo.html">LeafLingo</a>.</p>';
 function parts(id, pairs) { return { id: id, type: 'match', lead: 'Word parts', q: 'What does each word part mean?', pairs: pairs, hints: ['Think of a word you know that has this part in it.'], html: HEAR }; }
 function means(id, pairs, extra, hints) { return { id: id, type: 'match', lead: 'The words', q: 'What does each word mean?', pairs: pairs, extra: extra, hints: hints }; }
-function say(id, w) { return { id: id, type: 'text', lead: 'Use two of them', label: 'Say one sentence out loud with two of these words. Then write it.', ph: w }; }
+function say(id, w, k) { return { id: id, type: 'text', lead: 'Use two of them', label: 'Say one sentence out loud with two of these words. Then write it.', ph: w, key: k.map(quote).join('') }; }
 LabBench.init({ lab: 6, key: 'lab6.words.v1', next: 'focal.html', title: 'Words', pages: '6-1 to 6-15',
  look: { label: 'Which word do I still mix up?', ph: 'I mix up…' }, steps: [
  { name: 'Pigments', seq: [
   parts('w1', [['chloro-', 'green'], ['-phyll', 'leaf'], ['xantho-', 'yellow'], ['chromo-', 'color'], ['-plast', 'formed body']]),
   means('w2', [['pigment (PIG-ment)', 'a substance that absorbs light'], ['chlorophyll (KLOR-uh-fil)', 'makes leaves green'], ['carotenoids (kuh-ROT-uh-noyds)', 'yellow, orange and bright red pigments'], ['anthocyanin (an-thuh-SY-uh-nin)', 'dark red, purple or blue, in the vacuole'], ['chromoplast (KROH-muh-plast)', 'a plastid without chlorophyll']], ['a gas from the air'], ['Use the word parts.', M.antho]),
-  say('w3', 'Chlorophyll is a pigment that…')] },
+  say('w3', 'Chlorophyll is a pigment that…', [M.pigment, M.green])] },
  { name: 'Chromatography', seq: [
   means('w4', [['chromatography (kroh-muh-TOG-ruh-fee)', 'color writing: it separates a mixture'], ['origin (OR-ih-jin)', 'the pencil line where the extract goes'], ['solvent front (SOL-vent FRUNT)', 'the leading edge of the solvent'], ['xanthophyll (ZAN-thuh-fil)', 'a light yellow pigment'], ['pheophytin (fee-oh-FY-tin)', 'the grey band']], ['the lid of the chamber'], [M.origin, M.front, M.pheo]),
-  say('w5', 'The solvent front moves away from…')] },
+  say('w5', 'The solvent front moves away from…', [M.origin, M.front])] },
  { name: 'Light and energy', seq: [
   parts('w6', [['photo-', 'light'], ['-meter', 'measure'], ['auto-', 'self'], ['hetero-', 'other'], ['-troph', 'feeder']]),
   means('w7', [['spectrophotometer (spek-troh-foh-TOM-ih-ter)', 'measures how much light a pigment absorbs'], ['absorption spectrum (ab-SORP-shun SPEK-trum)', 'the pattern of absorbance at each wavelength'], ['photosynthesis (foh-toh-SIN-thuh-sis)', 'light energy becomes glucose'], ['autotroph (AW-tuh-trohf)', 'can do photosynthesis'], ['heterotroph (HET-er-uh-trohf)', 'cannot make its own energy source']], ['breaks glucose down'], [M.instrument, M.auto]),
-  say('w8', 'An autotroph uses…')] },
+  say('w8', 'An autotroph uses…', [M.auto])] },
  { name: 'Inside a leaf', seq: [
   means('w9', [['mesophyll (MEZ-uh-fil)', 'the middle layer of the leaf'], ['chloroplast (KLOR-uh-plast)', 'the site of photosynthesis'], ['stomata (STOH-muh-tuh)', 'microscopic pores in the epidermis'], ['guard cells (GARD SELZ)', 'the two cells around each pore'], ['vascular bundle (VAS-kyuh-ler BUN-dul)', 'a vein of the leaf']], ['the roots'], ['Meso- means middle. Stoma means mouth.', M.surface]),
-  say('w10', 'The guard cells open the…')] },
+  say('w10', 'The guard cells open the…', [M.guard, M.regulate])] },
  { name: 'Look back', back: true, end: '<div class="links"><a href="../LeafLingo.html">LeafLingo: hear and practice the words</a></div>' }
 ] });
 })();

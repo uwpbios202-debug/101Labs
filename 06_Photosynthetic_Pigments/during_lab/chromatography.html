@@ -48,9 +48,10 @@ LabBench.init({ lab: 6, key: 'lab6.chromatography.v1', next: 'bands.html', title
   act('r2', 'The extract', [M.drag, M.lamp], 'First one is dry'),
   { id: 'r3', type: 'num', lead: 'Count your applications', quotes: [M.ten], label: 'How many did you do?', unit: 'applications', check: function (v) { return v >= 10 ? '' : 'The manual says at least 10. Do a few more.'; } },
   act('r4', 'Into the chamber', [M.table, M.forceps, M.tilt], 'It is in, and the lid is on'),
-  { id: 'r5', type: 'text', lead: 'While you wait (about 5 minutes)', quote: M.watch, label: 'Which color do you see first? Where is it?', ph: 'I see…' },
+  { id: 'r5', type: 'text', lead: 'While you wait (about 5 minutes)', quote: M.watch, label: 'Which color do you see first? Where is it?', ph: 'I see…', key: '<p>Every strip is a little different. The color nearest the solvent front is the most nonpolar pigment.</p>' + quote(M.far) },
   act('r6', 'Take it out', [M.stop, M.mark], 'The front is marked'),
-  act('r7', 'Give things back', [M.giveback])] },
+  act('r7', 'Give things back', [M.giveback]),
+  { id: 'm', type: 'cmp', lead: 'Look back at your guess', text: quote(M.four), about: 'how many pigments are in a green leaf', of: 'g1', opts: true }] },
  { name: 'Say it from memory', kind: 'retrieve', intro: 'No looking back. Misses come around once more.', items: [
   I('m1', 'The line where the extract goes is called the…', ['origin', 'solvent front', 'cuticle'], 0, M.origin, 'It is where the pigments start.'),
   I('m2', 'The leading edge of the solvent is called the…', ['solvent front', 'origin', 'extract'], 0, M.front, 'It is in front.'),
