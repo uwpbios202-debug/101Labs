@@ -198,9 +198,9 @@ function molecule(st) {
 function finish(id) { S.done[id] = 1; if (S.at === id) S.at = ''; delete flash[id]; wantFocus = true; A.save(); redraw(); }
 function redraw() { var y = window.scrollY, w = wantFocus; wantFocus = false; A.render(); window.scrollTo(0, y); if (w) { wantFocus = true; focusNow(); } }   // the page stays where it is
 // Clear: the work as it was is kept until the student leaves the page, so one tap brings it back. Not in localStorage: the next student on this computer must not find it
-var undo = null;
+var undo = null, undoAt = 0;
 function cleared(snap, what) {
-  undo = snap; var b = el('clearedBar'); b.hidden = false;
+  undo = snap; undoAt = S.step; var b = el('clearedBar'); b.hidden = false;
   b.innerHTML = '<span>' + what + '</span> <button type="button" id="undoClear">Undo</button>';
   el('undoClear').onclick = function () { var x = JSON.parse(undo); pads = {}; flash = {}; molAt = ''; Object.keys(S).forEach(function (k) { delete S[k]; }); Object.keys(x).forEach(function (k) { S[k] = x[k]; }); undo = null; b.hidden = true; A.save(); A.render(); window.scrollTo(0, 0); };
 }
@@ -257,6 +257,9 @@ function clock() {
 function menu() {
   el('stepsList').innerHTML = A.STEPS.map(function (st, i) { return '<button type="button" data-go="' + i + '"' + (i === S.step ? ' aria-current="step"' : '') + '><b>' + (stepDone(st) ? '✓' : i + 1) + '</b> ' + esc(st.name) + '</button>'; }).join('');
   el('stepsList').querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { el('stepsMenu').open = false; S.at = ''; A.go(+b.getAttribute('data-go')); }; });
+  var bar = el('pills'); if (!bar) return;   // cfg.pills: every step is a button under the title
+  bar.innerHTML = A.STEPS.map(function (st, i) { var n = i === S.step, d = stepDone(st); return '<li class="' + (d ? 'done' : '') + (n ? ' now' : '') + '"><button type="button" data-p="' + i + '"' + (n ? ' aria-current="step"' : '') + ' aria-label="Step ' + (i + 1) + ', ' + esc(st.name) + (d ? ', finished' : '') + '"><b>' + (d && !n ? '✓' : i + 1) + '</b><span>' + esc(st.short || st.name) + '</span></button></li>'; }).join('');
+  bar.querySelectorAll('button').forEach(function (b) { b.onclick = function () { S.at = ''; A.go(+b.getAttribute('data-p')); var x = document.querySelector('#pills [aria-current]'); if (x) x.focus({ preventScroll: true }); }; });
 }
 function after(s, api) {
   S = s; A = api; var st = A.STEPS[S.step], stage = el('stage'), side = sideOn(st);
@@ -264,6 +267,7 @@ function after(s, api) {
   if (side) { stage.insertAdjacentHTML('beforeend', aside(st)); if (st.mol) molecule(st); }
   var ci = !S.prac && st.seq && cur(st); document.body.classList.toggle('onmol', !!ci && /^(make|read|find)$/.test(ci.type));   // working on the molecule: a phone shows only it and the question
   menu(); clock();
+  if (undo && S.step !== undoAt && el('undoClear')) { undoAt = S.step; el('clearedBar').querySelector('span').textContent = 'You cleared your work. Undo brings the old work back.'; }
   function again(id) { A.STEPS.forEach(function (t) { (t.seq || []).forEach(function (x) { if (x.id === id && x.type === 'make') { delete S.v[id]; delete S.v[id + '_c']; delete S.v[id + '_m']; delete S.v[id + '_r']; } }); }); }   // built again from the start
   function on(sel, fn) { stage.querySelectorAll(sel).forEach(function (b) { b.onclick = function () { fn(b); }; }); }
   on('[data-go]', function (b) { S.at = b.getAttribute('data-item') || ''; again(S.at); wantFocus = true; A.go(+b.getAttribute('data-go')); });
@@ -372,11 +376,14 @@ function laugh() {
   };
 }
 var api4 = { val: function (id) { return val(id); }, num: num, S: function () { return S; }, esc: esc, quote: quote };
+function linked(cfg) { var m = /^#step-(\d+)$/.exec(location.hash); if (!m || m[1] < 1 || m[1] > cfg.steps.length) return -1; history.replaceState(null, '', location.pathname + location.search); return m[1] - 1; }
 function init(cfg) {
   C = cfg;
   document.querySelector('.prog').insertAdjacentHTML('afterend', '<div id="hour" role="status" hidden><span id="hourMsg"></span> <a id="hourGo" class="btn" href="' + ROOT + 'during_lab/Lipase.html" hidden>Open Lipase</a><a id="hourWait" class="btn" href="#" hidden></a></div>');
   el('stepsMenu').insertAdjacentHTML('beforebegin', '<button type="button" id="clearStep">Clear this step</button><button type="button" id="clearAll">Clear all steps</button>');
   document.querySelector('.prog').insertAdjacentHTML('afterend', '<div id="clearedBar" role="status" hidden></div>');
+  if (cfg.pills) { document.body.classList.add('haspills'); document.querySelector('.prog').insertAdjacentHTML('afterbegin', '<ol id="pills" class="pills" aria-label="Steps"></ol>'); }
+  window.addEventListener('hashchange', function () { var n = linked(cfg); if (n > -1 && A && A.go) { S.at = ''; A.go(n); } });   // the page is already open
   cfg.steps.forEach(function (st) {
     if (st.seq) st.ready = function () { return stepDone(st); };
     var own = st.custom;
@@ -388,7 +395,7 @@ function init(cfg) {
   });
   var fix0 = cfg.fix;
   cfg.fix = function (s) { S = s; s.done = o(s.done); s.v = o(s.v); s.at = typeof s.at === 'string' ? s.at : ''; if (fix0) fix0(s);
-    var m = /^#step-(\d+)$/.exec(location.hash); if (m && cfg.steps && m[1] >= 1 && m[1] <= cfg.steps.length) { s.step = m[1] - 1; s.at = ''; history.replaceState(null, '', location.pathname + location.search); } };   // CatTongue.html#step-8 opens step 8
+    var n = linked(cfg); if (n > -1) { s.step = n; s.at = ''; } };   // CatTongue.html#step-8 opens step 8
   cfg.after = after;
   Mastery.init(cfg);
   laugh();
