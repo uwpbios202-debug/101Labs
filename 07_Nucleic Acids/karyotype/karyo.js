@@ -2,7 +2,7 @@
  * Karyo.draw(n, o)      one chromosome as svg: o = {s: px per million bases, w: width in px, bend, rot} (radians)
  * Karyo.clue(yours, t)  {kind: size | centromere | bands, say, at}: one true difference, worked out from the data
  * Karyo.board(el, o)    the karyotype with loose chromosomes: drag, tap and tap, or keyboard
- * Karyo.still(el, set)  a finished karyotype, only to look at */
+ * Karyo.still(el, set, o)  a finished karyotype, only to look at. o.tap(slot) = every place is a button, o.mark = the slot already found */
 (function () {
 'use strict';
 var D = window.KaryoData, SLOTS = [], i;
@@ -120,8 +120,12 @@ function watch(el, fn) {   // draw again when the width changes
   var last = el.clientWidth; if (!window.ResizeObserver) return;
   new ResizeObserver(function () { var w = el.clientWidth; if (w && Math.abs(w - last) > 1) { last = w; fn(); } }).observe(el);
 }
-function still(el, set) {
-  function go() { if (el.clientWidth) el.innerHTML = boardHtml(set, { W: el.clientWidth, H: window.innerWidth < 900 ? 0 : Math.min(room(el, 82), 600) }).html; }
+function still(el, set, o) {
+  function go() {
+    if (!el.clientWidth) return; el.innerHTML = boardHtml(set, { W: el.clientWidth, H: window.innerWidth < 900 ? 0 : Math.min(room(el, 82), 600), tag: o && o.tap ? 'button' : '' }).html;
+    if (!o || !o.tap) return; el.querySelectorAll('.k-slot').forEach(function (b) { b.tabIndex = 0; if (b.dataset.slot === o.mark) b.classList.add('k-yes'); });
+  }
+  if (o && o.tap) el.onclick = function (e) { var b = e.target.closest('[data-slot]'); if (b) { o.tap(b.dataset.slot); if (b.classList.contains('k-yes')) o.mark = b.dataset.slot; } };
   go(); watch(el, go);
 }
 

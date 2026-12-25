@@ -17,7 +17,7 @@
 <script src="/101Labs/shared/lab/bench.js?v=10"></script>
 <script src="../manual7.js?v=1"></script>
 <script src="../karyotype/karyo-data.js?v=1"></script>
-<script src="../karyotype/karyo.js?v=2"></script>
+<script src="../karyotype/karyo.js?v=3"></script>
 <script>
 (function () {
 'use strict';
@@ -92,11 +92,11 @@ function read(p, k) {
    text: (LabBench.live({ draft: true }, 7) ? p.mean + '<p>Source: ' + p.src + '</p>' : Mastery.quote(M.mishap)), html: function (b) { return (b.val(id + 'g') !== '' ? '<p>Your first guess: <b>' + GUESS[+b.val(id + 'g')] + '</b>.</p>' : '') ; } }])];
 }
 var steps = []; P.forEach(function (p, i) { steps = steps.concat(match(p, i + 1), read(p, i + 1)); });
-LabBench.init({ lab: 7, key: 'lab7.patients.v1', next: '../during_lab/build-dna.html', title: 'Patients', pages: '7-8, 7-9', measure: true,
+LabBench.init({ lab: 7, key: 'lab7.patients.v1', next: 'more-patients.html', title: 'Patients', pages: '7-8, 7-9', measure: true,
  look: { label: 'How do you find an extra chromosome quickly?', ph: 'First I…' },
  steps: steps.concat([{ name: 'Look back', back: true, end: function (b) {
   var S = b.S(), ok = 0, all = 0; P.forEach(function (p, i) { p.n.forEach(function (n, j) { var x = 'p' + (i + 1) + '_k' + j; if (S.v[x]) { all++; if (S.first[x]) ok++; } }); });
-  return (all ? '<p class="q">Partners found on the first try: ' + ok + ' of ' + all + '</p>' : '') + '<p>' + NOTE + '</p>';
+  return (all ? '<p class="q">Partners found on the first try: ' + ok + ' of ' + all + '</p>' : '') + '<p>' + NOTE + '</p><p>These were three of the ten conditions on p. 7-9. The other seven come next.</p>';
  } }]) });
 })();
 </script>

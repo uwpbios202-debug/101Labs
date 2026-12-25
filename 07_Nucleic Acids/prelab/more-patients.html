@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>More Patients</title>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab7.morePatients.v1"></script>
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
+<link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=12">
+<link rel="stylesheet" href="../karyotype/karyo.css?v=3">
+<style>
+/* the karyotype gets two thirds of the width: two long rows, as on the layout board */
+@media (min-width: 1000px) { .lb main #stage:has(#kfull) { grid-template-columns: minmax(290px, 1fr) minmax(0, 2.6fr); } }
+</style>
+</head>
+<body class="lb lb-pre">
+<main></main>
+<script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
+<script src="/101Labs/shared/lab/approved.js?v=10"></script>
+<script src="/101Labs/shared/lab/bench.js?v=22"></script>
+<script src="../manual7.js?v=1"></script>
+<script src="../karyotype/karyo-data.js?v=1"></script>
+<script src="../karyotype/karyo.js?v=3"></script>
+<script>
+(function () {
+'use strict';
+// The seven conditions of the list on p. 7-9 that are not on the page Patients. Short form: the karyotype is finished, find the odd place.
+var M = M7, K = window.Karyo, MED = 'MedlinePlus Genetics', NORD = 'National Organization for Rare Disorders (NORD)';
+var SOME = '<li>Most people who live with it have it in <b>only some of their cells</b>. Their other cells have 46.</li>';
+var KIND = ['a trisomy of an autosome', 'a trisomy of the sex chromosomes', 'a monosomy'];
+var P = [
+ { sex: 'XX', odd: '18', note: '47,XX,+18', dx: ['Edward’s syndrome (trisomy 18)', 'Patau syndrome (trisomy 13)', 'Down syndrome (trisomy 21)', 'Turner syndrome (X0)'],
+  story: 'A baby girl is very small at birth. Her hands stay closed, and her fingers lie over each other. The doctor finds a heart defect.',
+  mean: '<p><b>She has Edward’s syndrome</b>, trisomy 18. It is found in about 1 in 5,000 live births.</p><ul><li>An extra number 18 changes how the heart and other organs develop.</li><li>Many babies die before birth or in the first month. Between 5 and 10 of 100 live longer than one year.</li></ul>', src: MED + ', Trisomy 18' },
+ { sex: 'XYY', odd: 'sex', note: '47,XYY', dx: ['XYY', 'Klinefelter syndrome (XXY)', 'XXX', 'Turner syndrome (X0)'],
+  story: 'A man, 24 years old, gives blood for a study. He feels well. He is taller than his brothers.',
+  mean: '<p><b>He has XYY</b>, one more Y chromosome. It is found in about 1 in 1,000 newborn boys.</p><ul><li>Many men never learn that they have it.</li><li>They are often tall. Most have typical sexual development.</li><li>Learning problems are more common than in other boys.</li></ul>', src: MED + ', 47,XYY syndrome' },
+ { sex: 'XXX', odd: 'sex', note: '47,XXX', dx: ['XXX', 'XYY', 'Klinefelter syndrome (XXY)', 'Turner syndrome (X0)'],
+  story: 'A woman, 29 years old, has a blood test before she starts a family. She is tall and feels well.',
+  mean: '<p><b>She has XXX</b>, one more X chromosome. It is found in about 1 in 1,000 newborn girls.</p><ul><li>Many women never learn that they have it.</li><li>They are often tall. Most have typical sexual development.</li><li>Learning problems are more common than in other girls.</li></ul>', src: MED + ', Trisomy X' },
+ { sex: 'X', odd: 'sex', note: '45,X', dx: ['Turner syndrome (X0)', 'Klinefelter syndrome (XXY)', 'XXX', 'Edward’s syndrome (trisomy 18)'],
+  story: 'A girl, 11 years old, is the shortest in her class. As a baby she had a heart operation. She does well at school.',
+  mean: '<p><b>She has Turner syndrome</b>, X0: one X and no second sex chromosome. It is found in about 1 in 2,000 newborn girls.</p><ul><li>Girls with it stay short.</li><li>Their ovaries do not work as usual. Most cannot become pregnant without medical help.</li><li>One third to one half are born with a heart defect.</li><li>Of the ten conditions on the list, this is the only <b>monosomy</b>.</li></ul>', src: MED + ', Turner syndrome' },
+ { sex: 'XY', odd: '8', note: '47,XY,+8', dx: ['trisomy 8', 'trisomy 9', 'trisomy 22', 'Patau syndrome (trisomy 13)'],
+  story: 'A boy, 6 years old, has very deep lines in his palms and on the soles of his feet. Some of his joints are stiff.',
+  mean: '<p><b>He has trisomy 8.</b> It is rare: about 1 in 25,000 to 50,000.</p><ul>' + SOME + '<li>Deep lines in the palms and soles are typical.</li><li>With an extra number 8 in every cell, a pregnancy almost always ends early.</li></ul>', src: 'NIH Genetic and Rare Diseases Information Center, Mosaic trisomy 8; case report PMC4975130' },
+ { sex: 'XX', odd: '9', note: '47,XX,+9', dx: ['trisomy 9', 'trisomy 8', 'trisomy 22', 'Down syndrome (trisomy 21)'],
+  story: 'A baby girl grows slowly, before birth and after it. Her muscles are soft, and drinking is hard for her. She has a heart defect.',
+  mean: '<p><b>She has trisomy 9.</b> It is very rare.</p><ul>' + SOME + '<li>How strong the effects are is very different from person to person.</li><li>Some children die early. Others grow up.</li></ul>', src: NORD + ', Chromosome 9, Trisomy Mosaic' },
+ { sex: 'XX', odd: '22', note: '47,XX,+22', dx: ['trisomy 22', 'Down syndrome (trisomy 21)', 'trisomy 9', 'trisomy 8'],
+  story: 'A girl, 5 years old, is small. One of her legs is a little shorter than the other. She had a heart operation, and she hears poorly with one ear.',
+  mean: '<p><b>She has trisomy 22.</b> It is very rare in children, but common in pregnancies that end early.</p><ul>' + SOME + '<li>The two sides of the body can grow differently.</li><li>Many are small and have a heart defect. Some develop like other children.</li></ul>', src: NORD + ', Chromosome 22, Trisomy Mosaic' }];
+var aim = {};
+function whole(p) { var s = {}; K.SLOTS.forEach(function (t) { s[t] = t === 'sex' ? p.sex.split('') : p.odd === t ? [t, t, t] : [t, t]; }); return s; }
+function found(p) {
+ return '<b>Yes.</b> ' + (p.odd !== 'sex' ? 'Three of number ' + p.odd + '.' : p.sex === 'X' ? 'One X, and no second sex chromosome.' : 'Three sex chromosomes: ' + p.sex + '.') + ' That makes ' + p.note.slice(0, 2) + ' in all. It is written <b>' + p.note + '</b>.';
+}
+function finder(p, id) {
+ return function (box, saved, b) {
+  var ok = saved === p.odd; box.innerHTML = '<p class="msg' + (ok ? ' ok' : '') + '" role="status">' + (ok ? found(p) : 'Look along the rows. Then tap the place.') + '</p>';
+  aim[id] = function (t, el) {
+   var m = box.firstChild; if (ok) return;
+   ok = t === p.odd; m.className = 'msg ' + (ok ? 'ok' : 'bad');
+   m.innerHTML = ok ? found(p) : t === 'sex' ? 'The sex chromosomes are ' + p.sex + '. That is a typical pair.' : 'Number ' + t + ' has two. That is typical.';
+   el.querySelectorAll('.k-yes,.k-no').forEach(function (x) { x.classList.remove('k-yes', 'k-no'); });
+   el.querySelector('[data-slot="' + t + '"]').classList.add(ok ? 'k-yes' : 'k-no');
+   if (ok) { b.S().v[id] = p.odd; b.save(); }
+  };
+  return { data: function () { return ok ? p.odd : undefined; }, check: function () { return ok ? { ok: true } : { ok: false, say: 'Tap the place in the karyotype that does not have two.' }; } };
+ };
+}
+var steps = P.map(function (p, i) {
+ var n = i + 4, id = 'p' + n + '_', auto = p.odd !== 'sex', seq = [
+  { id: id + 't', type: 'model', sheet: false, lead: 'Find it', q: 'Which place does <b>not</b> have two? Tap it in the karyotype.', btn: 'Go on', make: finder(p, id + 't') },
+  { id: id + 'k', type: 'ask', lead: 'What kind', q: 'This is…', opts: KIND, a: auto ? 0 : p.sex === 'X' ? 2 : 1, keep: true, hints: ['Tri- means three, mono- means one. Autosomes are the pairs with a number, 1 to 22.'] }];
+ if (!auto) seq.push({ id: id + 's', type: 'ask', lead: 'Male or female', q: 'This person is…', opts: ['female', 'male'], a: /Y/.test(p.sex) ? 1 : 0, keep: true, hints: ['Is there a Y chromosome?'] });
+ seq.push({ id: id + 'd', type: 'ask', lead: 'Patient ' + n + ': name it', q: 'What does this karyotype show?', opts: p.dx, a: 0, hints: ['Which chromosome is it? Find it in the list on p. 7-9 of the manual.'] },
+  { id: id + 'm', type: 'act', lead: 'What it means', draft: true, src: p.src, btn: 'I read it', text: p.mean + '<p>Source: ' + p.src + '</p>' });
+ return { name: 'Patient ' + n, doneMsg: 'Patient ' + n + ' is done. You can stop here and come back later.', seq: seq,
+  side: '<section class="card kcard"><h2>Patient ' + n + '</h2><p>' + p.story + ' (Practice case, not a real person.)</p><div id="kfull"></div></section>',
+  mount: function (stage, api, b) { var e = document.getElementById('kfull'); if (e) K.still(e, whole(p), { mark: b.S().v[id + 't'], tap: function (t) { if (aim[id + 't']) aim[id + 't'](t, e); } }); } };
+});
+var ROW = [['47, +8', 'trisomy 8', 'rare'], ['47, +9', 'trisomy 9', 'very rare'], ['47, +13', 'Patau syndrome', '1 in 16,000'], ['47, +18', 'Edward’s syndrome', '1 in 5,000'], ['47, +21', 'Down syndrome', '1 in 700'], ['47, +22', 'trisomy 22', 'very rare'], ['47,XXY', 'Klinefelter syndrome', '1 in 650 boys'], ['47,XYY', 'XYY', '1 in 1,000 boys'], ['47,XXX', 'XXX', '1 in 1,000 girls'], ['45,X', 'Turner syndrome (X0)', '1 in 2,000 girls']];
+LabBench.init({ lab: 7, key: 'lab7.morePatients.v1', next: '../during_lab/build-dna.html', title: 'More Patients', pages: '7-9',
+ look: { label: 'Which condition do I still mix up with another one?', ph: 'I mix up … and …' },
+ steps: steps.concat([{ name: 'All ten', doneMsg: 'You know all ten conditions on the list.', seq: [
+  { id: 'five', type: 'match', lead: 'The five with a name', q: 'Match each karyotype with its syndrome.', pairs: [['47,XX,+21', 'Down syndrome'], ['47,XX,+18', 'Edward’s syndrome'], ['47,XY,+13', 'Patau syndrome'], ['47,XXY', 'Klinefelter syndrome'], ['45,X', 'Turner syndrome']], hints: ['Down, 21. Edward’s, 18. Patau, 13.', 'Turner: one X, and nothing beside it.'] },
+  { id: 'mono', type: 'pick', lead: 'Who is not here?', q: 'The list has nobody with only one number 21, or only one number 5. Why?', opts: ['A person cannot live with only one copy of an autosome.', 'Nondisjunction never makes such a cell.', 'Nobody has looked for it.'], a: 0, quote: M.mono, hint: 'Do they not happen, or do they not survive?' },
+  { id: 'ten', type: 'html', sheet: false, lead: 'All ten on one page', html: '<div class="tbl"><table><tr><th>Karyotype</th><th>Condition</th><th>In newborns</th></tr>' + ROW.map(function (r) { return '<tr><td><b>' + r[0] + '</b></td><td>' + r[1] + '</td><td>' + r[2] + '</td></tr>'; }).join('') + '</table></div><p>With an extra autosome, the person can be XX or XY.</p>' + Mastery.quote(M.list), draft: true, src: MED }] },
+ { name: 'Look back', back: true }]) });
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>
