@@ -137,11 +137,11 @@
   Object.assign(MODELS, window.SB_MODELS);
 
   // ---- rendering ----
-  function words(text) {   // a label with words (states with tags)
+  function words(text, color) {   // a label with words (states with tags)
     var c = document.createElement('canvas'), g = c.getContext('2d'), F = 'bold 40px system-ui,sans-serif'; g.font = F;
     var w = c.width = Math.ceil(g.measureText(text).width) + 36; c.height = 60; g = c.getContext('2d');
-    g.fillStyle = '#fff'; g.fillRect(0, 0, w, 60); g.strokeStyle = '#006836'; g.lineWidth = 6; g.strokeRect(3, 3, w - 6, 54);
-    g.fillStyle = '#000'; g.font = F; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, w / 2, 32);
+    g.fillStyle = '#fff'; g.fillRect(0, 0, w, 60); g.strokeStyle = color || '#006836'; g.lineWidth = color ? 9 : 6; g.strokeRect(3, 3, w - 6, 54);
+    g.fillStyle = color || '#000'; g.font = F; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, w / 2, 32);
     var s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false }));
     s.userData.ratio = w / 60; s.renderOrder = 12; return s;
   }
@@ -264,7 +264,7 @@
     var view = root.querySelector('.sb-view');
     var count = root.querySelector('.sb-count'), prev = root.querySelector('.sb-prev'), next = root.querySelector('.sb-next'), spin = root.querySelector('.sb-spin');
     if (caps.length !== states.length) console.warn('sugar-builder: ' + caps.length + ' captions, ' + states.length + ' states');
-    root.classList.add('sb-on');
+    root.classList.add('sb-on'); prev.textContent = '← Previous view'; next.textContent = 'Next view →';   // the page has its own Next (shared/hub-steps.js): it says which step comes next
 
     var scene = new THREE.Scene(); scene.background = new THREE.Color(0xf4f2ee);
     var camera = new THREE.PerspectiveCamera(40, 1, .1, 200); camera.position.set(0, 0, 20);
@@ -288,14 +288,40 @@
     var camFrom = 20, camTo = 20, pluck = false;
     var wide = 0, wideTo = 0;   // still models: step back when the student turns them
     function tagPx() { return view.clientWidth < 420 ? 20 : 26; }   // height of a word label on the screen
+    // labels that belong to a part (tag.on = its atoms): they stay beside the model, at the height of their part, with a line to it. They never turn with the model.
+    function parts(i) { return (states[i].tags || []).filter(function (t) { return t.on; }); }
+    function round(i) { return Math.max.apply(null, Object.keys(states[i].atoms).map(function (id) { var a = states[i].atoms[id]; return Math.hypot(a.p[0], a.p[2]) + SIZES[a.t] + .1; })); }
+    function perPx(d) { return 2 * d * Math.tan(camera.fov * D2R / 2) / Math.max(view.clientHeight, 1); }
+    function partDist(i) {   // room for the model at any turn, a gap and the widest label
+      var tv = Math.tan(camera.fov * D2R / 2), r = round(i), L = Math.max.apply(null, parts(i).map(function (t) { return t.ratio = t.ratio || words(t.t).userData.ratio; })) * tagPx();
+      return Math.max((r + .5) / (tv * camera.aspect * .97 - tv * L / Math.max(view.clientHeight, 1)), (reach(states[i])[1] + .5) / tv + r * .5);
+    }
+    var marks = [];
+    function markParts(st) {
+      marks.forEach(function (m) { scene.remove(m.s); scene.remove(m.l); m.l.geometry.dispose(); }); marks = [];
+      parts(cur).forEach(function (t) { var m = { t: t, s: words(t.t, t.c), l: new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: new THREE.Color(t.c || '#006836') })) }; scene.add(m.s); scene.add(m.l); marks.push(m); });
+      (st.zones || []).forEach(function (z) { var mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(z[1]), transparent: true, opacity: .35, depthWrite: false }); z[0].forEach(function (id) { if (spheres[id]) { spheres[id].userData.glow.material = mat; spheres[id].userData.glow.visible = true; } }); });
+    }
+    function placeParts() {
+      if (!marks.length) { group.position.x = 0; return; }
+      var d = camera.position.z, k = perPx(d), h = k * tagPx(), r = round(cur), half = d * Math.tan(camera.fov * D2R / 2) * camera.aspect, L = Math.max.apply(null, marks.map(function (m) { return m.s.userData.ratio; })) * h, all = 2 * r + .8 + L;
+      group.position.x = -all / 2 + r; group.updateMatrixWorld(true);
+      var list = marks.map(function (m) { var c = new THREE.Vector3(), far = -1e9, v = new THREE.Vector3(), n = 0; m.t.on.forEach(function (id) { if (!spheres[id]) return; spheres[id].getWorldPosition(v); c.add(v); n++; if (v.x > far) far = v.x; }); c.multiplyScalar(1 / Math.max(n, 1)); return { m: m, y: c.y, x: far, py: c.y }; }).sort(function (a, b) { return b.y - a.y; });
+      list.forEach(function (q, i) { if (i && list[i - 1].y - q.y < h * 1.4) q.y = list[i - 1].y - h * 1.4; });
+      list.forEach(function (q) {
+        var w = q.m.s.userData.ratio * h, x0 = all / 2 - L, th = 2.5 * k; q.m.s.scale.set(w, h, 1); q.m.s.position.set(x0 + w / 2, q.y, 0);
+        var a = Math.min(q.x + .3, x0 - .15), dx = x0 - a, dy = q.y - q.py, len = Math.hypot(dx, dy); q.m.l.scale.set(len, th, th); q.m.l.position.set(a + dx / 2, q.py + dy / 2, 0); q.m.l.rotation.z = Math.atan2(dy, dx);
+      });
+    }
     function snug(i) {   // still models: the closest the camera can stand with every atom and label in view
       var q = new THREE.Quaternion().setFromEuler(new THREE.Euler(+root.dataset.tilt || .35, +root.dataset.turn || 0, 0)), tv = Math.tan(camera.fov * D2R / 2) * .95, th = tv * camera.aspect, d = 6, h = tagPx();
       function need(p, r, px, py) { var v = new THREE.Vector3(p[0], p[1], p[2]).applyQuaternion(q); d = Math.max(d, (Math.abs(v.x) + r) / (th * (1 - px)) + v.z, (Math.abs(v.y) + r) / (tv * (1 - py)) + v.z); }   // px, py: share of the half picture a label needs
       Object.keys(states[i].atoms).forEach(function (id) { need(states[i].atoms[id].p, Math.max(.55, SIZES[states[i].atoms[id].t] + .2), 0, 0); });
-      (states[i].tags || []).forEach(function (t) { need(t.p, 0, Math.min(.7, 1.1 * h * words(t.t).userData.ratio / Math.max(view.clientWidth, 1)), h / Math.max(view.clientHeight, 1)); });
+      (states[i].tags || []).forEach(function (t) { if (!t.on) need(t.p, 0, Math.min(.7, 1.1 * h * words(t.t).userData.ratio / Math.max(view.clientWidth, 1)), h / Math.max(view.clientHeight, 1)); });
       return d;
     }
     function distFor(i) {
+      if (parts(i).length) return partDist(i);
       if (root.dataset.still) return snug(i);
       var r = reach(states[i]), v = camera.fov * D2R, hf = 2 * Math.atan(Math.tan(v / 2) * camera.aspect);
       return (G && i > 1 ? .82 : 1) * Math.max(r[0] / Math.tan(hf / 2), (r[1] + r[0] * .35) / Math.tan(v / 2)) + r[0] * .3 + (G && i > 2 ? 1.5 : 0);   // glucose: closer, with room to pull groups off carbon 1
@@ -337,12 +363,13 @@
         }
         if (s.nums[id] && !sprites[id]) { sprites[id] = label(s.nums[id]); group.add(sprites[id]); }
         from[id] = spheres[id].position.clone(); to[id] = new THREE.Vector3(a.p[0], a.p[1], a.p[2]);
-        spheres[id].userData.glow.visible = (s.hi || []).indexOf(id) >= 0;
+        spheres[id].userData.glow.material = glowMat; spheres[id].userData.glow.visible = (s.hi || []).indexOf(id) >= 0;
       });
       Object.keys(sprites).forEach(function (id) { if (!s.nums[id]) { group.remove(sprites[id]); delete sprites[id]; } });
       camFrom = camera.position.z; camTo = distFor(cur);
       while (tagGroup.children.length) tagGroup.remove(tagGroup.children[0]);
-      (s.tags || []).forEach(function (t) { var w = words(t.t), k = camTo * .728 / Math.max(view.clientHeight, 1) * tagPx(); w.scale.set(k * w.userData.ratio, k, 1); w.position.set(t.p[0], t.p[1], t.p[2]); tagGroup.add(w); });   // same height on the screen at any zoom
+      markParts(s);
+      (s.tags || []).forEach(function (t) { if (t.on) return; var w = words(t.t), k = camTo * .728 / Math.max(view.clientHeight, 1) * tagPx(); w.scale.set(k * w.userData.ratio, k, 1); w.position.set(t.p[0], t.p[1], t.p[2]); tagGroup.add(w); });   // same height on the screen at any zoom
       t0 = performance.now();
       if (G) view3(was);
       if (R) {
@@ -402,7 +429,7 @@
       camera.position.set(0, 0, (camFrom + (camTo - camFrom) * e) * (pluck && camera.aspect < 1.2 ? 1 + .4 * Math.max(0, Math.min(1, k * 6, (1 - k) * 6)) : 1));   // narrow screen: step back for the move
       if (root.dataset.still) {
         wide += (wideTo - wide) * .12; var rr = reach(states[cur]);
-        if (wide > .01) camera.position.z += wide * Math.max(0, rr[0] / (Math.tan(camera.fov * D2R / 2) * camera.aspect) + rr[0] * .5 - camera.position.z);
+        if (wide > .01 && !marks.length) camera.position.z += wide * Math.max(0, rr[0] / (Math.tan(camera.fov * D2R / 2) * camera.aspect) + rr[0] * .5 - camera.position.z);
       }
       if ((G || R) && turnTo && !drag && k <= 1 && !done) {
         group.rotation.x = turnFrom[0] + (turnTo[0] - turnFrom[0]) * Math.min(1, k * (pluck ? 4 : 1));
@@ -417,6 +444,7 @@
       if (R) R.frame(now);
       lastFrame = now;
       if (auto && !drag) group.rotation.y += .004;
+      placeParts();
       renderer.render(scene, camera);
       requestAnimationFrame(loop);
     }
@@ -467,7 +495,7 @@
     spin.addEventListener('click', function () { setSpin(!auto); });
     fit(); show(0); lastFrame = 0; if (root.dataset.still) setSpin(false);   // long molecules start facing the reader
     requestAnimationFrame(loop);
-    root.sbShow = show;
+    root.sbShow = show; root.sbParts = function () { return marks.map(function (m) { return { t: m.t.t, y: m.s.position.y, x: m.s.position.x, w: m.s.scale.x, model: group.position.x + round(cur) }; }); };   // for the tests
   }
   function boot() { document.querySelectorAll('.sb[data-model]').forEach(start); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

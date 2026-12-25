@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
 <link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
 <link rel="stylesheet" href="../bench5.css?v=2">
+<link rel="stylesheet" href="/101Labs/05_Lipids/cell-setup.css?v=1">
 </head>
 <body class="b5 b5-in">
 <main>
@@ -23,6 +24,7 @@
 <script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
 <script src="../manual5.js?v=2"></script>
 <script src="../bench5.js?v=8"></script>
+<script src="../cell-setup.js?v=1"></script>
 <script>
 (function () {
 'use strict';
@@ -30,31 +32,59 @@ var I = Mastery.I, quote = Mastery.quote, M = M5;
 function card(t, qs) { return '<section class="card"><h2>' + t + '</h2>' + qs.map(quote).join('') + '</section>'; }
 var CELLS = '<section class="card"><h2>The cells at a glance</h2><div class="tbl"><table><tr><th></th><th>Inside the bag</th><th>In the beaker</th></tr><tr><th>Cell 1</th><td>10 ml of a 10% NaCl solution</td><td>distilled water (no solutes)</td></tr><tr><th>Cell 2</th><td>10 ml of distilled water</td><td>10% NaCl solution</td></tr><tr><th>Instructor’s Cell</th><td>10 ml of a 10% NaCl solution</td><td>10% NaCl solution</td></tr></table></div><p class="tiny">Lab manual p. 5-6</p></section>';
 var W = ['gain weight', 'lose weight', 'stay the same'];
-Bench5.init({ key: 'lab5.cells.v1', next: 'glycerol.html', look: { label: 'While I wait I will…', ph: 'What I want to finish in this hour' }, steps: [
+// the pictures: cell 1, 2 and 3 (the instructor's): % NaCl in the bag and in the beaker
+var NAMES = ['', 'Cell 1', 'Cell 2', 'Instructor’s Cell'], BAG = [0, 10, 0, 10], BATH = [0, 0, 10, 10], FILL = ['10% NaCl solution', 'distilled water (0% NaCl)'];
+function now(b, ids) { var S = b.S(); return S.at || ids.filter(function (k) { return !S.done[k]; })[0] || ''; }
+function pic(list) { return '<section class="card">' + list.map(CellSetup.html).join('') + CellSetup.key + '</section>'; }
+function setSide(b) {   // fills as the student picks; the arrows are the student's own guess
+ var S = b.S(), at = now(b, ['k1b', 'k1o', 'p1', 'k2b', 'k2o', 'p2', 'k3b', 'k3o', 'p3', 'pw']), c = +(at.match(/\d/) || [0])[0];
+ function got(k, x) { return S.done[k] || S.v[k] !== undefined ? x : undefined; }
+ function one(n) { var bag = got('k' + n + 'b', BAG[n]), bath = got('k' + n + 'o', BATH[n]), g = S.v['p' + n]; return { name: NAMES[n], bag: bag, bath: bath, inside: bag !== undefined && bath !== undefined, guess: g === undefined ? undefined : +g, note: g === undefined ? '' : 'The arrows show <b>your guess</b>: it will ' + W[+g] + '.' }; }
+ return c ? pic([one(c)]) + CELLS : pic([one(1), one(2), one(3)]);
+}
+function fillSide(b) {
+ var S = b.S(), at = now(b, ['f1', 'f2']), two = !!S.done.f1; function one(n) { return { name: NAMES[n], bag: S.done['f' + n] || at === 'f' + n ? BAG[n] : undefined, bath: undefined }; }
+ return pic(at === 'f1' || at === 'f2' ? [one(+at.charAt(1))] : [one(1), one(2)]);
+}
+function weighSide(b) {
+ var S = b.S(), at = now(b, ['i1', 'i2']); function one(n) { return { name: NAMES[n], bag: BAG[n], bath: BATH[n], weight: Mastery.esc(String(S.done['i' + n] ? S.v['i' + n] : '')) }; }
+ return pic(at ? [one(+at.charAt(1))] : [one(1), one(2)]) + card('Table 5-1', [M.weigh]);
+}
+function startSide(b) {
+ var S = b.S(), at = now(b, ['s1', 's2']); function one(n) { return { name: NAMES[n], bag: BAG[n], bath: BATH[n], inside: !!S.done['s' + n] || at === 's' + n }; }
+ return pic(at === 's1' || at === 's2' ? [one(+at.charAt(1))] : [one(1), one(2)]);
+}
+function fills(n, inQ, outQ) {   // read the table, then fill the picture
+ return [{ id: 'k' + n + 'b', type: 'pick', lead: NAMES[n] + ': fill the bag', q: 'What goes in the bag? Find it in the table, then fill the picture.', opts: FILL, a: BAG[n] ? 0 : 1, quote: inQ, hint: 'Look at the row “' + NAMES[n] + '”, under “Inside the bag”.' },
+  { id: 'k' + n + 'o', type: 'pick', lead: NAMES[n] + ': fill the beaker', q: 'What goes in the beaker?', opts: FILL, a: BATH[n] ? 0 : 1, quote: outQ, hint: 'Look at the row “' + NAMES[n] + '”, under “In the beaker”.' }];
+}
+Bench5.init({ key: 'lab5.cells.v1', next: 'glycerol.html',
+ fix: function (S) { [1, 2, 3].forEach(function (n) { if (S.done['p' + n]) S.done['k' + n + 'b'] = S.done['k' + n + 'o'] = 1; }); },   // guesses from before the picture (12/24/2026) stay finished
+ look: { label: 'While I wait I will…', ph: 'What I want to finish in this hour' }, steps: [
  { name: 'Warm up', intro: 'Three quick guesses. Nothing is graded. Say how sure you are first.', side: '<section class="card"><h2>What you will do</h2><ul><li>Make two bags that act like cells.</li><li>Weigh them.</li><li>Put them in their beakers and start the hour.</li></ul><p><b>Bring to your bench:</b> 2 strips of dialysis tubing, 4 clips, 2 beakers, 10% NaCl solution, distilled water, paper towel.</p><div class="row"><button type="button" data-go="2">Make the bags now</button></div><p class="tiny">Short on time? Start the hour first. Your guesses come back while you wait. Your answers save as you go.</p></section>', items: [
   I('c1', 'What does the dialysis tubing stand for in this experiment?', ['a plasma membrane', 'a cell wall', 'a nucleus'], 0, M.simulate, 'It lets some substances pass, but not others.'),
   I('c2', 'Osmosis is the passive transport of…', ['water', 'solutes', 'proteins'], 0, M.osmosis, 'It is the substance that solutes are dissolved in here.'),
   I('c3', 'Dialysis is the passive transport of…', ['solutes', 'water', 'cells'], 0, M.dialysis, 'NaCl is one of these.')] },
- { name: 'Predict', side: CELLS, doneMsg: 'Your guesses are saved. You will compare them with your weights later.', seq: [
-  { id: 'p1', type: 'ask', why: false, lead: 'Your guess: Cell 1', q: 'After an hour, Cell 1 will…', opts: W },
-  { id: 'p2', type: 'ask', why: false, lead: 'Your guess: Cell 2', q: 'After an hour, Cell 2 will…', opts: W },
-  { id: 'p3', type: 'ask', why: false, lead: 'Your guess: the Instructor’s Cell', q: 'After an hour, the Instructor’s Cell will…', opts: W },
-  { id: 'pw', type: 'text', lead: 'Why do you think so?', label: 'Pick one cell. Say what moves, and which way.', ph: 'I think Cell 1 will… because…' }] },
+ { name: 'Predict', side: setSide, doneMsg: 'Your guesses are saved. You will compare them with your weights later.', seq: [].concat(
+  fills(1, M.cell1in, M.cell1out), [{ id: 'p1', type: 'ask', why: false, lead: 'Your guess: Cell 1', q: 'Look at the picture. Where is more salt? After an hour, Cell 1 will…', opts: W }],
+  fills(2, M.cell2in, M.cell2out), [{ id: 'p2', type: 'ask', why: false, lead: 'Your guess: Cell 2', q: 'Where is more salt now? After an hour, Cell 2 will…', opts: W }],
+  fills(3, M.inscellin, M.inscell), [{ id: 'p3', type: 'ask', why: false, lead: 'Your guess: the Instructor’s Cell', q: 'And here? After an hour, the Instructor’s Cell will…', opts: W },
+  { id: 'pw', type: 'text', lead: 'Why do you think so?', label: 'Pick one cell. Say what moves, and which way.', ph: 'I think Cell 1 will… because…' }]) },
  { name: 'Make two bags', side: card('Two bags', [M.twopieces, M.simulate]), doneMsg: 'Two bags are open at one end and clipped at the other.', seq: [
   { id: 'b1', type: 'act', lead: 'Fold one end twice and clip it', quotes: [M.fold] },
   { id: 'b2', type: 'act', lead: 'Do the same with the second strip', quotes: [M.repeat] },
   { id: 'b3', type: 'act', lead: 'Wet both strips at a sink', quotes: [M.wet] },
   { id: 'b4', type: 'act', lead: 'Rub the open end until it opens', quotes: [M.rub], btn: 'Both are open' }] },
- { name: 'Fill and close', side: CELLS, doneMsg: 'Both cells are filled, closed, rinsed and dry on the outside.', seq: [
+ { name: 'Fill and close', side: fillSide, doneMsg: 'Both cells are filled, closed, rinsed and dry on the outside.', seq: [
   { id: 'f1', type: 'act', lead: 'Fill Cell 1', quotes: [M.cell1in] },
   { id: 'f2', type: 'act', lead: 'Fill Cell 2', quotes: [M.cell2in] },
   { id: 'f3', type: 'act', lead: 'Push out the air, fold twice, clip', quotes: [M.bubbles, M.limp] },
   { id: 'f4', type: 'act', lead: 'Rinse and blot', quotes: [M.rinse, M.clips] },
   { id: 'f5', type: 'act', lead: 'Mark which bag is which', quotes: [M.track], btn: 'I know which is which' }] },
- { name: 'Weigh both cells', side: card('Table 5-1', [M.weigh]), doneMsg: 'Saved on <a href="../postlab/sheet.html">My Lab 5 Sheet</a> (lab manual p. 5-7).', seq: [
+ { name: 'Weigh both cells', side: weighSide, doneMsg: 'Saved on <a href="../postlab/sheet.html">My Lab 5 Sheet</a> (lab manual p. 5-7).', seq: [
   { id: 'i1', type: 'wt', lead: 'Cell 1', label: 'Initial weight of Cell 1' },
   { id: 'i2', type: 'wt', lead: 'Cell 2', label: 'Initial weight of Cell 2' }] },
- { name: 'Start the hour', side: CELLS, doneMsg: 'The hour is running. The clock follows you to the other In-Lab steps on this device.', seq: [
+ { name: 'Start the hour', side: startSide, doneMsg: 'The hour is running. The clock follows you to the other In-Lab steps on this device.', seq: [
   { id: 's1', type: 'act', lead: 'Cell 1 goes in distilled water', quotes: [M.cell1out] },
   { id: 's2', type: 'act', lead: 'Cell 2 goes in the salt solution', quotes: [M.cell2out] },
   { id: 's3', type: 'hour', lead: 'Record the time and start the clock', quotes: [M.hour], btn: 'Start the hour' }] },

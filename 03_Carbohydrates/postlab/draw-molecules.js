@@ -144,6 +144,11 @@ function picture(m, n, asked, early, nums) {
   var s = state(m, n, early), h = '', no = {}, say = [];
   Object.keys(s.bonds).forEach(function (k) {
     var p = k.split('-'), a = m.atoms[p[0]], b = m.atoms[p[1]], c = s.bonds[k], dx = b[1] - a[1], dy = b[2] - a[2], l = Math.hypot(dx, dy), i;
+    if (b[0] === 'O') {   // the bond leaves the oxygen along its peg, at the angle, and curves into the carbon: first the upper peg, then the lower one (Stephen, 12/24)
+      var t = b[1] < 0 ? 1 : -1;
+      for (i = 0; i < c; i++) { var u = i ? 1 : -1; h += '<path class="curve' + (s.fresh.b[k] && i === c - 1 ? ' new' : '') + '" d="M' + (b[1] + t * .3) + ' ' + u * .38 + ' C' + (b[1] + t * .66) + ' ' + u * .86 + ' ' + (a[1] - t * .66) + ' ' + u * .86 + ' ' + (a[1] - t * .3) + ' ' + u * .38 + '"/>'; }
+      return;
+    }
     for (i = 0; i < c; i++) { var o = (i - (c - 1) / 2) * .27, x = -dy / l * o, y = dx / l * o; h += '<line class="' + (s.fresh.b[k] && i === c - 1 ? 'new' : '') + '" x1="' + (a[1] + x) + '" y1="' + (a[2] + y) + '" x2="' + (b[1] + x) + '" y2="' + (b[2] + y) + '"/>'; }
   });
   var wrote = -1; m.beats.forEach(function (b, i) { if (/Write the numbers/.test(b[1])) wrote = i; });

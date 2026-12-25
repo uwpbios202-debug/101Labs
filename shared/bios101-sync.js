@@ -151,6 +151,7 @@
     'bios101.words.lab6': 'LeafLingo words'
   };
   var HISTORY = /^bios101\.mastery\.[A-Za-z0-9_.-]{1,60}$/;     // shared/bios101-mastery.js: the last 60 checks of one tool and level
+  var RECORDS = /^nu\.(explain|proof|review)\.v1$/;              // shared/records.js: lists of records with an id. Both lists are joined
   var OLD = /^(lab[12]\.)?completed_/;                          // ticks of the first Lab pages: put away with the rest, not sent
   // Which tab or step is open is not work. On these pages a 0 at the top is not work either.
   var SKIP = { 'bios101.scienceTerms.v1': ['tab'], 'bios101.fieldDiameter.v1': ['shown'], 'bios101.scienceDetective.v1': ['at', 'pos'], 'lab2.cellDetective.v1': ['c'], 'lab2.introVideo.v1': ['t'], 'lab1.oilVideo.v1': ['t'],
@@ -228,6 +229,8 @@
     });
     return put;
   }
+  // The study round that is running (planner.js, round-bar.js) stays on the device and has no owner: it ends when the student changes
+  function dropRound() { set('bios101.studyPlan.run', null); set('bios101.studyPlan.seen', null); }
   function bringBack() {
     keptNames().forEach(function (n) {
       var k = keptKey(who, n), list = json(get(k)) || [], here = get(n);
@@ -243,7 +246,7 @@
     var owner = get(OWNER), put = false;
     try {
       if (owner && owner !== who) {
-        put = putAway(owner, deviceNames());
+        put = putAway(owner, deviceNames()); dropRound();
         set(OWNER, null);
       }
       release();
@@ -277,6 +280,7 @@
       var x = json(get(HELD + n)), here = get(n);
       if (x && blank(n, here)) { set(n, x.value); setMeta(n, x.meta || {}); }
       else if (x && HISTORY.test(n)) set(n, join(n, [x.value, here]));
+      else if (x && RECORDS.test(n)) set(n, joinRecords([x.value, here]));
       else if (x && x.value !== here) {   // typed again since: keep both, the older one put away
         var k = keptKey('unowned', n); set(k, JSON.stringify((json(get(k)) || []).concat(x)));
       }
@@ -348,6 +352,7 @@
   async function settle(n, row) {
     if (!mine()) return;
     if (HISTORY.test(n)) return settleHistory(n, row);
+    if (RECORDS.test(n)) return settleRecords(n, row);
     var m = meta(n), cur = get(n), sv = typeof row.value === 'string' ? row.value : null, sh = hash(sv), v = row.version || 0;
     if (!v && m.v) { m = { at: m.at, ap: m.ap }; setMeta(n, m); }                                                  // the account lost its copy: send it again
     if (v > (m.v || 0) && (m.sent || []).indexOf(sh) >= 0) { m.v = v; m.h = sh; delete m.sent; setMeta(n, m); }    // our own save, its answer was lost
@@ -391,6 +396,30 @@
     if (all !== cur) set(n, all);
     set(keptKey(who, n), null);
     var m = meta(n); m.v = v; m.h = hash(sv); delete m.sent; setMeta(n, m);
+    if (all !== sv) await save(n, all, v);
+  }
+  // Records of a student (docs/records.md): every record of both copies stays. The same id in both: the one changed last
+  function joinRecords(values) {
+    var at = {}, out = null;
+    values.map(json).forEach(function (c) {
+      if (!c || !Array.isArray(c.list)) return;
+      if (!out) out = Object.assign({}, c, { list: [] });
+      c.list.forEach(function (r) {
+        var id = r && typeof r.id === 'string' ? r.id : JSON.stringify(r);
+        if (!(id in at)) { at[id] = out.list.length; out.list.push(r); }
+        else if (r && r.id && String(r.changed || '') > String(out.list[at[id]].changed || '')) out.list[at[id]] = r;
+      });
+    });
+    return out ? JSON.stringify(out) : null;
+  }
+  async function settleRecords(n, row) {
+    var sv = typeof row.value === 'string' ? row.value : null, v = row.version || 0, cur = get(n), m = { v: v, h: hash(sv) };
+    var all = joinRecords([sv, cur].concat(keptOf(n).map(function (k) { return k.value; })));
+    if (all === null) return;
+    if (joinRecords([cur]) !== all && page.indexOf(n) >= 0 && !loaded && !signingOut) return bring(n, cur, all, m);   // the page opens again with all of it
+    if (all !== cur) { set(n, all); seen[n] = held[n] = all; }   // in the middle of a step: no reload. idea.js reads the records again each time
+    set(keptKey(who, n), null);
+    setMeta(n, Object.assign(meta(n), m, { sent: undefined }));
     if (all !== sv) await save(n, all, v);
   }
   // Puts another copy on this page: with a reload, or at once when signing out
@@ -509,7 +538,7 @@
           if (paused[n]) throw new Error('First choose which ' + NAMES[n] + ' to keep. Then sign out again.');
           if (keptOf(n).length || (changed(n, meta(n)) && !blank(n, get(n)))) throw new Error('Your work changed while it was being saved. Sign out again.');
         });
-        names.forEach(function (n) { set(n, null); set(META + n, null); });
+        names.forEach(function (n) { set(n, null); set(META + n, null); }); dropRound();
         putAway(who, keysLike(function (k) { return OLD.test(k); }));
         // the owner's mark stays, so anything an open page still writes is put away and never shown to the next person
       });
@@ -673,7 +702,18 @@
     ['pointerdown', 'keydown'].forEach(function (t) { window.addEventListener(t, function (e) { if (renew()) { e.preventDefault(); e.stopImmediatePropagation(); } }, true); });
   }
 
-  window.BIOS101Sync = { names: NAMES };
+  // For a page that only reads the work of another page (My Study Plan reads the lab checkmarks): what the account has that is newer
+  // than this device. Nothing is written and nothing is asked. A name that was changed in both places is left out: this device counts.
+  function peek(names) {
+    return !who ? Promise.resolve({}) : helper().then(function () { return run(async function () {
+      if (off || unclaimed || !mine()) return {};
+      var rows = byName(await call(LOAD, { p_names: names })), out = {};
+      names.forEach(function (n) { var x = rows[n], m = meta(n), here = get(n); if (x && typeof x.value === 'string' && x.version > (m.v || 0) && RECORDS.test(n)) out[n] = joinRecords([x.value, here]);
+        else if (x && typeof x.value === 'string' && x.version > (m.v || 0) && (blank(n, here) || !changed(n, m))) out[n] = x.value; });
+      return out;
+    }); }).catch(function () { return {}; });
+  }
+  window.BIOS101Sync = { names: NAMES, peek: peek };
   boot();
   if (stop) return;
   if (page.length && rawSet) guard();

@@ -57,6 +57,7 @@ function readAt(it) { return Math.min(it.parts.length, +S.v[it.id] || 0); }
 function brief(it) {
   if (it.type === 'text' || it.type === 'cmp') return val(it.id) || '(left blank)';
   if (it.type === 'num') return val(it.id) + ' ' + it.unit;
+  if (it.type === 'spot') return S.v[it.id] === 'shown' ? 'shown to me' : it.name;
   if (it.type === 'pick' || it.type === 'ask') return it.opts[+S.v[it.id]] || '';
   if (it.type === 'make') return (PLAN.length - missed(it).length) + ' of ' + PLAN.length + ' right on the first try';
   if (it.type === 'read') return it.parts.map(function (p) { return p[1]; }).join(' – ');
@@ -75,10 +76,10 @@ function open(it) {
   var h = '<p class="q" id="nowLead" tabindex="-1">' + esc(it.lead) + '</p>', f = flash[it.id] || '';
   if (it.type === 'act' || it.type === 'timer') {
     h += (it.quotes || []).map(quote).join('') + (it.more ? '<p>' + it.more + '</p>' : '') + go(it.btn || 'Done');
-  } else if (it.type === 'find') {
+  } else if (it.type === 'find' || it.type === 'spot') {   // spot: tap a place in a photo. The page gives it.hit(x, y, near), 0 to 1 across the photo
     h += '<p>' + it.ask + '</p>';
-    if (f === 'yes' || (S.done[it.id] && f !== 'no')) h += '<p class="msg ok">' + (S.v[it.id] === 'shown' ? 'There it is, glowing.' : 'Yes. That is it.') + '</p>' + (it.quote ? quote(it.quote) : '') + go();
-    else h += (f === 'no' ? '<p class="msg bad" role="alert">That is ' + esc(said[it.id]) + '. ' + esc(it.hint) + '</p>' : '<p class="msg">' + esc(it.hint) + '</p>') + '<div class="row"><button type="button" data-showme>Show me</button></div>';
+    if (f === 'yes' || (S.done[it.id] && f !== 'no')) h += '<p class="msg ok">' + (it.type === 'spot' ? (S.v[it.id] === 'shown' ? (it.here || 'Here is one.') + ' ' : 'Yes. ') + esc(it.why) : S.v[it.id] === 'shown' ? 'There it is, glowing.' : 'Yes. That is it.') + '</p>' + (it.quote ? quote(it.quote) : '') + go();
+    else h += (f === 'no' ? '<p class="msg bad" role="alert">' + (it.type === 'spot' ? '' : 'That is ') + esc(said[it.id]) + '. ' + esc(it.hint) + '</p>' : '<p class="msg">' + esc(it.hint) + '</p>') + '<div class="row"><button type="button" data-showme>Show me</button></div>';
   } else if (it.type === 'make') {
     var at = Math.min(PLAN.length, +S.v[it.id] || 0), wait = S.v[it.id + '_c'], full = at >= PLAN.length && !wait, k = full ? null : ask4(it, at);
     if (!at) h += (it.quotes || []).map(quote).join('') + '<p>' + it.more + '</p>';
@@ -150,7 +151,7 @@ function seqCard(st) {
 }
 // ---- the column beside the task: the molecule, then the step's own card ----
 var KEY = '<p class="kit"><span><i style="background:#222"></i>carbon</span><span><i style="background:#d3222a"></i>nitrogen</span><span><i style="background:#1f6fdb"></i>oxygen</span><span><i style="background:#fff"></i>hydrogen</span></p>';
-var BALLS = /^(fold|denature|hemoglobin)$/;
+var BALLS = /^(denature|hemoglobin)$/, MORE = KEY.replace('</p>', '<span><i style="background:#f2c230"></i>R group</span><span><i style="background:#b59a00"></i>sulfur</span><span><i style="background:#0a8f3c;width:20px;height:8px;border-radius:4px"></i>hydrogen bond</span><span><i style="background:#9a4fa3;border-radius:3px"></i>ribbon = the shape of the backbone</span></p>');
 function wideItem(st) { var c = st.seq && cur(st); return !!c && (c.type === 'draw' || (c.type === 'grid' && !st.mol)); }
 function sideHtml(st) { return typeof st.side === 'function' ? st.side(api4) : st.side || ''; }   // a side that is empty for now leaves the task the whole width
 function helpOn(st) { return !!st.help && (!st.seq || !!cur(st)); }
@@ -160,7 +161,7 @@ function helpCard(st) {
 function sideOn(st) { return !!(st.mol || sideHtml(st) || helpOn(st)) && !(S && S.prac) && !wideItem(st); }
 function aside(st) {
   var h = '<div class="aside' + (st.mol ? ' has-mol' : '') + '">';
-  if (st.mol) h += '<section class="card mol"><h2>' + esc(st.molTitle || '') + ' </h2><p id="molWords" class="reads" aria-live="polite" hidden></p><div id="molSlot"></div>' + (st.items ? '' : '<div class="mol-ctrl"><button type="button" id="molPrev">← Back</button><p id="molSay" aria-live="polite"></p><button type="button" id="molNext" class="go">Next →</button></div>') + (BALLS.test(st.mol) ? '<p class="tiny">' + (st.molNote || 'A simple model: one ball is one amino acid.') + '</p>' : KEY) + '</section>';
+  if (st.mol) h += '<section class="card mol"><h2>' + esc(st.molTitle || '') + ' </h2><p id="molWords" class="reads" aria-live="polite" hidden></p><div id="molSlot"></div>' + (st.items ? '' : '<div class="mol-ctrl"><button type="button" id="molPrev">← Previous view</button><p id="molSay" aria-live="polite"></p><button type="button" id="molNext" class="view">Next view →</button></div>') + (BALLS.test(st.mol) ? '<p class="tiny">' + (st.molNote || '') + '</p>' : st.mol === 'fold' ? MORE : KEY) + '</section>';
   if (st.mol && st.side) h += '</div><div class="aside under">';   // on a computer: under the task, beside the molecule, so nothing needs scrolling
   return h + sideHtml(st) + (helpOn(st) ? helpCard(st) : '') + '</div>';
 }
@@ -198,9 +199,9 @@ function molecule(st) {
 function finish(id) { S.done[id] = 1; if (S.at === id) S.at = ''; delete flash[id]; wantFocus = true; A.save(); redraw(); }
 function redraw() { var y = window.scrollY, w = wantFocus; wantFocus = false; A.render(); window.scrollTo(0, y); if (w) { wantFocus = true; focusNow(); } }   // the page stays where it is
 // Clear: the work as it was is kept until the student leaves the page, so one tap brings it back. Not in localStorage: the next student on this computer must not find it
-var undo = null;
+var undo = null, undoAt = 0;
 function cleared(snap, what) {
-  undo = snap; var b = el('clearedBar'); b.hidden = false;
+  undo = snap; undoAt = S.step; var b = el('clearedBar'); b.hidden = false;
   b.innerHTML = '<span>' + what + '</span> <button type="button" id="undoClear">Undo</button>';
   el('undoClear').onclick = function () { var x = JSON.parse(undo); pads = {}; flash = {}; molAt = ''; Object.keys(S).forEach(function (k) { delete S[k]; }); Object.keys(x).forEach(function (k) { S[k] = x[k]; }); undo = null; b.hidden = true; A.save(); A.render(); window.scrollTo(0, 0); };
 }
@@ -257,6 +258,9 @@ function clock() {
 function menu() {
   el('stepsList').innerHTML = A.STEPS.map(function (st, i) { return '<button type="button" data-go="' + i + '"' + (i === S.step ? ' aria-current="step"' : '') + '><b>' + (stepDone(st) ? '✓' : i + 1) + '</b> ' + esc(st.name) + '</button>'; }).join('');
   el('stepsList').querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { el('stepsMenu').open = false; S.at = ''; A.go(+b.getAttribute('data-go')); }; });
+  var bar = el('pills'); if (!bar) return;   // cfg.pills: every step is a button under the title
+  bar.innerHTML = A.STEPS.map(function (st, i) { var n = i === S.step, d = stepDone(st); return '<li class="' + (d ? 'done' : '') + (n ? ' now' : '') + '"><button type="button" data-p="' + i + '"' + (n ? ' aria-current="step"' : '') + ' aria-label="Step ' + (i + 1) + ', ' + esc(st.name) + (d ? ', finished' : '') + '"><b>' + (d && !n ? '✓' : i + 1) + '</b><span>' + esc(st.short || st.name) + '</span></button></li>'; }).join('');
+  bar.querySelectorAll('button').forEach(function (b) { b.onclick = function () { S.at = ''; A.go(+b.getAttribute('data-p')); var x = document.querySelector('#pills [aria-current]'); if (x) x.focus({ preventScroll: true }); }; });
 }
 function after(s, api) {
   S = s; A = api; var st = A.STEPS[S.step], stage = el('stage'), side = sideOn(st);
@@ -264,6 +268,7 @@ function after(s, api) {
   if (side) { stage.insertAdjacentHTML('beforeend', aside(st)); if (st.mol) molecule(st); }
   var ci = !S.prac && st.seq && cur(st); document.body.classList.toggle('onmol', !!ci && /^(make|read|find)$/.test(ci.type));   // working on the molecule: a phone shows only it and the question
   menu(); clock();
+  if (undo && S.step !== undoAt && el('undoClear')) { undoAt = S.step; el('clearedBar').querySelector('span').textContent = 'You cleared your work. Undo brings the old work back.'; }
   function again(id) { A.STEPS.forEach(function (t) { (t.seq || []).forEach(function (x) { if (x.id === id && x.type === 'make') { delete S.v[id]; delete S.v[id + '_c']; delete S.v[id + '_m']; delete S.v[id + '_r']; } }); }); }   // built again from the start
   function on(sel, fn) { stage.querySelectorAll(sel).forEach(function (b) { b.onclick = function () { fn(b); }; }); }
   on('[data-go]', function (b) { S.at = b.getAttribute('data-item') || ''; again(S.at); wantFocus = true; A.go(+b.getAttribute('data-go')); });
@@ -290,6 +295,11 @@ function after(s, api) {
   if (!it) { focusNow(); return; }
   if (it.type === 'draw') drawOn(it.id, stage.querySelector('.sk-pad'));
   on('[data-ok4]', function () { if (it.set) it.set(S); finish(it.id); });
+  if (it.type === 'spot') { var spot = stage.querySelector('[data-spot]'); if (spot && flash[it.id] !== 'yes') { spot.classList.add('aim'); spot.onclick = function (e) {
+    var b = spot.getBoundingClientRect(), k = it.hit((e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height, 1 / b.width);
+    if (k.ok) { S.v[it.id] = k.v; flash[it.id] = 'yes'; } else { flash[it.id] = 'no'; said[it.id] = k.said; }
+    wantFocus = true; A.save(); redraw();
+  }; } }
   on('[data-showme]', function () { S.v[it.id] = 'shown'; flash[it.id] = 'yes'; wantFocus = true; A.save(); redraw(); });
   on('[data-add]', function (b) {
     var n = +S.v[it.id] || 0;
@@ -342,7 +352,7 @@ function review() {
     var v = S.v[it.id];
     if (it.type === 'draw') it.list.forEach(function (k) { if (!S.ticks[k[0]]) miss.push([k, it]); });
     if (S.v[it.id + '_r'] === 'Not yet') notyet.push([it, i]);
-    if (it.type === 'find' && v === 'shown') shown.push([it, i]);
+    if ((it.type === 'find' || it.type === 'spot') && v === 'shown') shown.push([it, i]);
     if (it.type === 'cmp' && (v === 'Partly' || v === 'It surprised me')) sur.push(it);
     if (it.type === 'ask' && v !== undefined) { if (it.most && +v !== it.a) differ.push(it); else if (it.a === undefined && it.why !== false) asks.push(it); }
   }); });
@@ -372,11 +382,14 @@ function laugh() {
   };
 }
 var api4 = { val: function (id) { return val(id); }, num: num, S: function () { return S; }, esc: esc, quote: quote };
+function linked(cfg) { var m = /^#step-(\d+)$/.exec(location.hash); if (!m || m[1] < 1 || m[1] > cfg.steps.length) return -1; history.replaceState(null, '', location.pathname + location.search); return m[1] - 1; }
 function init(cfg) {
   C = cfg;
   document.querySelector('.prog').insertAdjacentHTML('afterend', '<div id="hour" role="status" hidden><span id="hourMsg"></span> <a id="hourGo" class="btn" href="' + ROOT + 'during_lab/Lipase.html" hidden>Open Lipase</a><a id="hourWait" class="btn" href="#" hidden></a></div>');
   el('stepsMenu').insertAdjacentHTML('beforebegin', '<button type="button" id="clearStep">Clear this step</button><button type="button" id="clearAll">Clear all steps</button>');
   document.querySelector('.prog').insertAdjacentHTML('afterend', '<div id="clearedBar" role="status" hidden></div>');
+  if (cfg.pills) { document.body.classList.add('haspills'); document.querySelector('.prog').insertAdjacentHTML('afterbegin', '<ol id="pills" class="pills" aria-label="Steps"></ol>'); }
+  window.addEventListener('hashchange', function () { var n = linked(cfg); if (n > -1 && A && A.go) { S.at = ''; A.go(n); } });   // the page is already open
   cfg.steps.forEach(function (st) {
     if (st.seq) st.ready = function () { return stepDone(st); };
     var own = st.custom;
@@ -387,7 +400,8 @@ function init(cfg) {
     };
   });
   var fix0 = cfg.fix;
-  cfg.fix = function (s) { S = s; s.done = o(s.done); s.v = o(s.v); s.at = typeof s.at === 'string' ? s.at : ''; if (fix0) fix0(s); };
+  cfg.fix = function (s) { S = s; s.done = o(s.done); s.v = o(s.v); s.at = typeof s.at === 'string' ? s.at : ''; if (fix0) fix0(s);
+    var n = linked(cfg); if (n > -1) { s.step = n; s.at = ''; } };   // CatTongue.html#step-8 opens step 8
   cfg.after = after;
   Mastery.init(cfg);
   laugh();

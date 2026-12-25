@@ -1,6 +1,7 @@
 /* Speak my week: the screen. The student talks (or types), the calendar fills in while they talk, and one question at a time asks for what is missing.
  * The words in the box are the only source: every change of the words is read again by speak-parse.js. A row changed by hand (fixes) wins until its words change.
  * The voice: the speech service of the browser (Chrome, Edge, Safari). No voice there (Firefox): typing, or the microphone on the phone keyboard. Nothing said is saved, only the schedule.
+ * Where the voice goes: on the device when the browser can (SpeechRecognition.available with processLocally), else to the service of the browser. priv() says which, and it never changes from device to service without a tap.
  * open(box, o): o = {first, plan, sem, cat, edit(item, f), hand(), back(), done(plan)}
  */
 (function () {
@@ -77,6 +78,7 @@ function paint() {
   var s = r.set, me = []; if (s.wake) me.push('Wake up ' + clock(s.wake)); if (s.sleep) me.push('Sleep ' + clock(s.sleep)); ['b', 'l', 'd'].forEach(function (k) { if (r.meals[k]) me.push({ b: 'Breakfast ', l: 'Lunch ', d: 'Dinner ' }[k] + clock(r.meals[k].start)); }); if (s.diet) me.push(s.diet.charAt(0).toUpperCase() + s.diet.slice(1)); if (s.best) me.push('Best study time: ' + { am: 'morning', pm: 'afternoon', eve: 'evening' }[s.best]); if (s.max) me.push('Study up to ' + s.max / 60 + ' h a day');
   if (o.first && !example && !(s.wake && s.sleep)) me.unshift((s.wake ? '' : 'Wake up ' + clock(o.plan.set.wake) + ' ') + (s.sleep ? '' : 'Sleep ' + clock(o.plan.set.sleep) + ' ') + '(a guess: say your own)');
   if (me.length) rows.push('<li style="--c:' + o.cat.sleep[1] + '"><span class="dot"></span><span class="grow"><b>My day</b> ' + esc(me.join(' · ')) + '</span></li>');
+  (r.no || []).forEach(function (n) { rows.push('<li style="--c:' + o.cat.sleep[1] + '"><span class="dot"></span><span class="grow"><b>No study</b> ' + esc((n.days.length === 7 ? 'Every day' : days(n.days)) + (n.start && n.end ? ', ' + clock(n.start) + ' to ' + clock(n.end) : n.start ? ', after ' + clock(n.start) : n.end ? ', before ' + clock(n.end) : ', all day')) + '</span></li>'); });
   var c = clashes(all), miss = r.unused.map(function (u) { return u.txt; }).filter(Boolean);
   if (q && !(on && !askFor)) h += '<div class="note askone"><p><b>' + esc(q.q) + '</b></p><div class="row">' + (q.pick ? picks(q) : on ? '<span>Say it now.</span>' : '<button type="button" class="b go" id="aSay">' + (Rec ? '🎤 Say it' : 'Type it') + '</button>') + (q.own || q.pick ? '' : '<button type="button" class="b" id="aTap">Tap it in</button>') + (q.it && !q.pick && q.it.cat === 'class' && q.it !== r.lab ? '<button type="button" class="b" id="aOn">It is online</button>' : '') + (q.it ? '<button type="button" class="b" id="aNo">Leave it out</button>' : q.own ? '<button type="button" class="b" data-gone="' + esc(q.own.key) + '">Leave it out</button>' : '') + '</div></div>';
   h += '<h2>' + (example ? 'Example: these words made this calendar' : o.first ? 'Your week so far' : 'Your week with the changes') + '</h2>' + (example ? '<p class="say">“' + esc(o.first ? EX1 : EX2) + '”</p>' : '') + (example && !o.first ? '' : week(r));
@@ -85,6 +87,7 @@ function paint() {
   el('out').innerHTML = h; el('out').className = example ? 'ex' : '';
   var ok = { lab: !!r.lab && !P.missing(r.lab), cls: r.items.some(function (x) { return x.cat === 'class'; }), work: r.items.some(function (x) { return x.cat === 'work'; }), more: r.items.some(function (x) { return !/class|work/.test(x.cat); }), day: !!(s.wake || s.sleep), exam: !!(r.own.length || Object.keys(r.ex).length) };
   box.querySelectorAll('[data-cue]').forEach(function (e) { e.className = !example && ok[e.dataset.cue] ? 'yes' : ''; });
+  if (o.first && !example && o.keep) o.keep(result(ready(r)));
   el('sGo').disabled = !(!example && (rows.length || r.lab)) && !Object.keys(extra).length; wire(r, q);
 }
 function picks(q) {   // the first date of "every other week", or the week of the month
@@ -109,6 +112,22 @@ function wire(r, q) {
 }
 function answer(name) { askFor = name; words = words.trim() + '\n' + name + ': '; show(); if (Rec) start(); else { var w = el('words'); w.focus(); w.selectionStart = w.selectionEnd = w.value.length; } }
 
+// ---- where the voice becomes words ----
+var here = '', asking = null;   // here: '' = the service of the browser · 'yes' = on this device · 'can' = after the student loads the voice file of the browser · 'failed'
+var LOCAL = { langs: ['en-US'], processLocally: true };
+function place() {
+  if (here || !Rec || typeof Rec.available !== 'function' || !('processLocally' in Rec.prototype)) return; var me, set = function (x) { if (asking !== me) return; asking = null; here = x === 'available' ? 'yes' : /^download/.test(x) && Rec.install ? 'can' : ''; priv(); };
+  try { me = asking = Promise.race([Rec.available(LOCAL), new Promise(function (f) { setTimeout(f, 1500); })]); me.then(set, function () { set(''); }); } catch (e) { asking = null; }
+}
+function priv() {
+  var p = el('priv'); if (!p) return; var end = ' This site keeps only the schedule, never your voice.';
+  p.innerHTML = here === 'yes' ? 'Your voice stays on this device.' + end : 'Your browser turns your voice into words. In Chrome, Google does that.' + end + (here === 'can' ? ' <button type="button" class="b" id="sKeep">Keep my voice on this device</button> Your browser loads a voice file once.' : here === 'load' ? ' <b>Loading the voice file…</b>' : here === 'failed' ? ' <b>Keeping it on this device did not work.</b>' : '');
+  if (el('sKeep')) el('sKeep').onclick = function () {
+    function end2(ok) { here = ok ? 'yes' : 'failed'; priv(); if (el('mic')) el('mic').focus({ preventScroll: true }); }
+    stop(); here = 'load'; priv(); try { Rec.install(LOCAL).then(end2, function () { end2(false); }); } catch (e) { end2(false); }
+  };
+}
+
 // ---- the microphone ----
 function show() { var w = el('words'); if (!w) return; w.value = words + live; w.scrollTop = w.scrollHeight; paint(); }
 function mic() {
@@ -132,7 +151,7 @@ function silence() {   // on for 8 seconds and no word yet: say why
 }
 function keepLive() { if (live.trim()) words = words + live.trim() + ' '; live = ''; }
 function listen() {
-  var android = /Android/i.test(navigator.userAgent), base = 0, got = false; rec = new Rec(); var me = rec; rec.lang = 'en-US'; rec.interimResults = true; rec.maxAlternatives = 5; rec.continuous = !android;   // Chrome on Android repeats itself when it listens on and on: there, one sentence at a time
+  var android = /Android/i.test(navigator.userAgent), base = 0, got = false; rec = new Rec(); var me = rec; rec.lang = 'en-US'; rec.interimResults = true; rec.maxAlternatives = 5; rec.continuous = !android; if (here === 'yes') rec.processLocally = true;   // Chrome on Android repeats itself when it listens on and on: there, one sentence at a time
   rec.onaudiostart = function () { if (me !== rec) return; if (!open_) { open_ = true; clearTimeout(waiting); waiting = setTimeout(silence, 8000); meter(); mic(); } };
   rec.onresult = function (e) {
     if (me !== rec) return; quiet = 0; got = true; if (!heard || !open_) { heard = open_ = true; note = ''; mic(); } var fin = '', now = ''; for (var i = base; i < e.results.length; i++) { var t = e.results[i][0].transcript; if (e.results[i].isFinal) { fin += P.pick(Array.prototype.map.call(e.results[i], function (a) { return a.transcript; }), { sem: o.sem, courses: courses }).trim() + ' '; if (i === base) base++; } else now += t; }
@@ -140,19 +159,25 @@ function listen() {
   };
   rec.onerror = function (e) {
     if (me !== rec) return; if (e.error === 'no-speech' || e.error === 'aborted') return;
+    if (here === 'yes' && !/not-allowed|audio-capture/.test(e.error)) { here = 'failed'; priv(); note = 'Listening on this device did not work. Tap to use the voice service of your browser. Or type below.'; stop(); return; }
     note = /not-allowed|service-not-allowed/.test(e.error) ? 'The microphone is blocked for this page. Click the icon left of the web address, allow the microphone, then tap again. Or type below.' : e.error === 'audio-capture' ? 'No microphone found. Type below.' : 'The voice service of your browser does not answer (' + e.error + '). Try again, or type below.'; stop();
   };
   rec.onend = function () { if (me !== rec) return; keepLive(); if (!got) quiet++; if (on && quiet < 3) { try { listen(); show(); return; } catch (x) { /* stop below */ } } if (on && !note) note = heard ? 'I stopped listening, because it was quiet. Tap to say more.' : 'I stopped, because I heard no words. Tap to try again, or type below.'; stop(); };
   rec.start();
 }
-function start() { if (on) return; note = ''; quiet = 0; open_ = heard = false; on = true; try { listen(); } catch (e) { on = false; note = 'The microphone did not start. Try again, or type below.'; } mic(); paint(); }
+function start() {
+  if (on || here === 'load') return; note = ''; quiet = 0; open_ = heard = false; on = true; var ask = asking;
+  function go() { try { listen(); } catch (e) { on = false; note = 'The microphone did not start. Try again, or type below.'; } }
+  if (ask) { var again = function () { if (on && !rec) { go(); mic(); paint(); } }; ask.then(again, again); } else go();   // first know where the voice goes
+  mic(); paint();
+}
 function stop() { var r = rec, was = on; on = open_ = false; rec = null; askFor = ''; clearTimeout(waiting); meterOff(); if (r) { try { r.stop(); } catch (e) { /* it was over */ } } keepLive(); mic(); if (was && el('words')) show(); }
 
 function open(b, x) {
   if (box && o && o.plan === x.plan && el('words')) { return; }
   stop(); box = b; o = x; words = live = note = askFor = ''; fixes = {}; gone = {}; extra = {};
   var cues = o.first ? [['lab', 'Your BIOS 101 lab'], ['cls', 'Your classes'], ['work', 'Work'], ['more', 'Sports, clubs, church, family'], ['day', 'When you wake up and sleep'], ['exam', 'Exam dates you know']] : [['cls', 'A class that changed'], ['work', 'New work hours'], ['more', 'Something new in your week'], ['exam', 'An exam date']];
-  box.innerHTML = '<section class="card ask talk"><div class="top"><h2 id="qh" tabindex="-1">' + (o.first ? 'Say your week' : 'Say what is new') + '</h2></div><div class="tk"><div class="tl">' + (Rec ? '<button type="button" id="mic" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4Zm7-4a7 7 0 0 1-6 6.9V21h-2v-3.1A7 7 0 0 1 5 11h2a5 5 0 0 0 10 0Z"/></svg><b>Tap and talk</b></button><div id="hear" hidden><b id="hearT" role="status"></b><span id="level" aria-hidden="true" hidden><i></i></span></div>' : '<p><b>This browser cannot listen.</b> Type below, or tap the microphone on your phone keyboard. In Chrome, Edge or Safari you can talk.</p>') + '<p class="err" id="sErr" role="alert"></p><p>Talk the way you talk. Any order.</p><ul class="cues">' + cues.map(function (c) { return '<li data-cue="' + c[0] + '">' + c[1] + '</li>'; }).join('') + '</ul><label class="f wide">Your words. You can type here too.<textarea id="words" rows="4" spellcheck="false"></textarea></label>' + (Rec ? '<p class="priv">Your browser turns your voice into words. In Chrome, Google does that. This site keeps only the schedule, never your voice.</p>' : '') + '</div><div id="out"></div></div><div class="row"><button type="button" class="b go big" id="sGo">' + (o.first ? 'Build my semester' : 'Put it in my plan') + '</button><button type="button" class="b" id="sHand">Fill it in by hand</button><button type="button" class="b" id="sBack">' + (o.first ? 'Back to the example' : 'Cancel') + '</button></div></section>';
+  box.innerHTML = '<section class="card ask talk"><div class="top"><h2 id="qh" tabindex="-1">' + (o.first ? 'Say your week' : 'Say what is new') + '</h2></div><div class="tk"><div class="tl">' + (Rec ? '<button type="button" id="mic" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4Zm7-4a7 7 0 0 1-6 6.9V21h-2v-3.1A7 7 0 0 1 5 11h2a5 5 0 0 0 10 0Z"/></svg><b>Tap and talk</b></button><div id="hear" hidden><b id="hearT" role="status"></b><span id="level" aria-hidden="true" hidden><i></i></span></div>' : '<p><b>This browser cannot listen.</b> Type below, or tap the microphone on your phone keyboard. In Chrome, Edge or Safari you can talk.</p>') + '<p class="err" id="sErr" role="alert"></p><p>Talk the way you talk. Any order.</p><ul class="cues">' + cues.map(function (c) { return '<li data-cue="' + c[0] + '">' + c[1] + '</li>'; }).join('') + '</ul><label class="f wide">Your words. You can type here too.<textarea id="words" rows="4" spellcheck="false"></textarea></label>' + (Rec ? '<p class="priv" id="priv"></p>' : '') + '</div><div id="out"></div></div><div class="row"><button type="button" class="b go big" id="sGo">' + (o.first ? 'Build my semester' : 'Put it in my plan') + '</button><button type="button" class="b" id="sHand">Fill it in by hand</button><button type="button" class="b" id="sBack">' + (o.first ? 'Back to the example' : 'Cancel') + '</button></div></section>';
   if (Rec) el('mic').onclick = function () { if (on) stop(); else start(); };
   el('words').oninput = function () { if (on) stop(); words = el('words').value; live = ''; paint(); mic(); };
   function leave(f) { stop(); box = null; f(); } el('sHand').onclick = function () { leave(o.hand); }; el('sBack').onclick = function () { leave(o.back); };
@@ -160,7 +185,7 @@ function open(b, x) {
     stop(); var q = question(seen); if (q) { paint(); var a = el('out').querySelector('.askone'); a.scrollIntoView({ block: 'center' }); a.querySelector('button').focus({ preventScroll: true }); return; }
     var said = (words + live).trim(), p = result(said ? ready(seen) : P.parse('', { sem: o.sem, courses: courses })); leave(function () { o.done(p); });
   };
-  paint(); mic(); if (o.listen && Rec) start();   // the button that opened this page was the tap: talk right away
+  place(); priv(); paint(); mic(); if (o.listen && Rec) start();   // the button that opened this page was the tap: talk right away
 }
 document.addEventListener('visibilitychange', function () { if (document.hidden && on) stop(); });
 window.Speak = { open: open, seen: function () { return seen; } };
