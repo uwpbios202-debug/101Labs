@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=10">
 <link rel="stylesheet" href="/101Labs/shared/lab/process.css?v=10">
 <link rel="stylesheet" href="../lab6.css?v=1">
+<link rel="stylesheet" href="../eq6.css?v=1">
 </head>
 <body class="lb lb-pre">
 <main></main>
@@ -18,34 +19,46 @@
 <script src="/101Labs/shared/lab/bench.js?v=10"></script>
 <script src="/101Labs/shared/lab/process.js?v=10"></script>
 <script src="../manual6.js?v=1"></script>
+<script src="../eq6.js?v=1" data-bar="scene" data-hide="Write it"></script>
 <script>
 (function () {
 'use strict';
 var I = Mastery.I, quote = Mastery.quote, M = M6;
-var C10 = 'Campbell 12th ed., Ch. 10';
-LabProcess.focal({ lab: 6, key: 'lab6.focal.v1', title: 'The Equation', pages: '6-14, 6-15', next: 'journeys.html',
- whole: 'Light energy turns carbon dioxide and water into glucose and oxygen.',
- pic: D6.flow, inOrder: true,
- guess: { q: 'A leaf makes glucose. What happens first, and what comes last? Put the steps in the order you think.' },
- stops: [
-  { id: 'light', name: 'Light is absorbed', x: D6.FLOW.light[0], y: D6.FLOW.light[1], in: 'light', what: 'Pigments like chlorophyll absorb the light.', out: 'captured energy', where: 'in the chloroplasts of the mesophyll cells', why: 'The rest of the process needs this energy.', quote: M.linked, draft: true, src: C10,
-    ask: { q: 'Before you look: what absorbs the light?', opts: ['pigments', 'the cuticle', 'the air spaces'], a: 0, hint: 'A pigment is a substance that absorbs light.' } },
-  { id: 'water', name: 'Water is split', x: D6.FLOW.water[0], y: D6.FLOW.water[1], in: 'water, from the roots', what: 'The captured energy splits water.', out: 'electrons, hydrogen ions and oxygen', where: 'in the chloroplast. It came through the xylem', why: 'Water gives the electrons that chlorophyll loses.', quote: M.water, draft: true, src: C10,
-    ask: { q: 'Before you look: how does water get to the leaf?', opts: ['from the roots, in the veins', 'through the stomata', 'through the cuticle'], a: 0, hint: 'A plant takes up water below the ground.' } },
-  { id: 'oxygen', name: 'Oxygen is let go', x: D6.FLOW.oxygen[0], y: D6.FLOW.oxygen[1], in: 'split water', what: 'The oxygen of the water becomes oxygen gas.', out: 'oxygen gas, into the air', where: 'from the chloroplast, out through a stoma', why: 'The leaf needs the electrons of water. The oxygen is left over.', quote: M.surface, draft: true, src: C10,
-    ask: { q: 'Before you look: which molecule does the oxygen gas come from?', opts: ['water', 'carbon dioxide', 'glucose'], a: 0, hint: 'It was just split.' } },
-  { id: 'co2', either: true, name: 'Carbon dioxide is built in', x: D6.FLOW.co2[0], y: D6.FLOW.co2[1], in: 'carbon dioxide, from the air', what: 'Enzymes join its carbon into sugar. This uses the captured energy.', out: 'sugar', where: 'in the chloroplast. It came in through a stoma', why: 'This is where the carbon in glucose comes from.', quote: M.enzymes, draft: true, src: C10,
-    ask: { q: 'Before you look: how does carbon dioxide get into the leaf?', opts: ['through the stomata', 'up from the roots', 'through the phloem'], a: 0, hint: 'It is a gas in the air.' } },
-  { id: 'glucose', name: 'Sugar leaves the leaf', x: D6.FLOW.glucose[0], y: D6.FLOW.glucose[1], in: 'sugar', what: 'The sugar moves to roots and other plant areas.', out: 'fuel for cells, or starch for later', where: 'in the phloem of the veins', why: 'Roots get no light. They need this sugar.', quote: M.sugar, draft: true, src: C10,
-    ask: { q: 'Before you look: which cells of the plant need this sugar?', opts: ['all of them', 'only the leaf cells', 'none'], a: 0, hint: 'Do root cells need energy?' } }
- ],
- steps: [
-  { name: 'The equation', doneMsg: 'That is question 3 on p. 6-15.', seq: [
-   { id: 'eq1', type: 'label', lead: 'Name the five arrows', q: 'What goes in, and what comes out?', pic: D6.flowAsk, draft: true, src: C10, spots: [['light', 'light'], ['co2', 'carbon dioxide'], ['oxygen', 'oxygen'], ['water', 'water'], ['glucose', 'glucose']].map(function (k) { return { id: k[0], name: k[1], x: D6.FLOW[k[0]][0], y: D6.FLOW[k[0]][1] }; }), hints: ['Three things go in. Two come out.', M.capture] },
-   { id: 'eq2', type: 'num', lead: 'Count the carbons', label: 'Glucose is C<sub>6</sub>H<sub>12</sub>O<sub>6</sub>. Each carbon dioxide brings one carbon. How many carbon dioxide molecules make one glucose?', unit: 'CO₂', a: 6, tol: 0, hint: 'How many C are in glucose?', x: 'Six carbons in, six carbons out.' },
-   { id: 'eq3', type: 'text', line: true, lead: 'Question 3', label: 'Write the simplified equation of photosynthesis by indicating only the net consumption of water:', ph: '… + … + … → … + …', hints: ['Left side: what goes in. Right side: what comes out.', 'Start with 6 CO₂ + 6 …'], key: '<p>6 CO<sub>2</sub> + 6 H<sub>2</sub>O + light energy → C<sub>6</sub>H<sub>12</sub>O<sub>6</sub> + 6 O<sub>2</sub></p>', draft: true, src: C10 }] }
- ],
- look: { label: 'Which stop is still hard to explain?', ph: 'I am not sure why…' } });
+var C10 = 'Campbell 12th ed., Ch. 10', TREE = 'A tree. Light comes from the sun, water from the roots, carbon dioxide from the air. Oxygen leaves the leaf and sugar goes down to the roots.', CHL = 'A chloroplast. Light and water go in on the left and oxygen comes out. Carbon dioxide goes in on the right and sugar comes out.';
+var NAMES = ['Light is absorbed', 'Water is split', 'Oxygen is let go', 'Carbon dioxide is built in', 'Sugar leaves the leaf'];
+function dl(rows) { return '<div class="stop"><dl>' + rows.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('') + '</dl></div>'; }
+function part(id, name, x, y, side, from, to, q) { return { id: id, name: name, x: x, y: y, html: dl([['In the equation', side], ['Comes from', from], ['Goes to', to]]) + (q ? quote(q) : '') }; }
+function stop(id, i, x, y, r, q, ask) { ask.id = 's_' + id; return { id: id, name: NAMES[i], x: x, y: y, ask: ask, html: dl([['What comes in', r[0]], ['What happens', r[1]], ['What goes out', r[2]], ['Where', r[3]], ['Why', r[4]]]) + quote(q) }; }
+LabBench.init({ lab: 6, key: 'lab6.focal.v1', title: 'The Equation', pages: '6-14, 6-15', next: 'journeys.html', measure: true, steps: [
+ { name: 'Meet the equation', doneMsg: 'Three things go in. Two come out.', seq: [
+  { id: 'meet1', type: 'explore', lead: 'Five parts, one leaf', q: 'Tap each part of the equation. Watch where it moves.', pic: Eq6.whole('tree', TREE), need: 'all', spots: [
+   part('light', 'Light energy', 27, 5, 'left side: it goes in', 'the sun', 'the leaf', M.linked),
+   part('water', 'Water', 35, 97, 'left side: it goes in', 'the soil, through the roots', 'the leaf, up through the veins', M.water),
+   part('oxygen', 'Oxygen', 46, 4.5, 'right side: it comes out', 'the leaf', 'the air'),
+   part('co2', 'Carbon dioxide', 90, 4.5, 'left side: it goes in', 'the air', 'the leaf', M.capture),
+   part('glucose', 'Glucose', 73, 31, 'right side: it comes out', 'the leaf', 'the roots and the rest of the plant. It travels as sucrose', M.sugar)] }] },
+ { name: 'Your first guess', doneMsg: 'Saved. You will look back at it later.', side: '<section class="card">' + LabBench.pic(Eq6.whole('chloroplast', CHL)) + '<p>This is a chloroplast. Nothing is right or wrong yet.</p></section>', seq: [
+  { id: 'order1', type: 'order', guess: true, lead: 'Your first guess', q: 'You know what goes in and what comes out. What happens inside the leaf first, and what comes last? Put the steps in the order you think.', list: NAMES.slice(0, 2).concat([[NAMES[2], NAMES[3]], NAMES[4]]) },
+  { id: 'why1', type: 'text', lead: 'How does it work?', label: 'Say in your own words what goes in, what happens and what comes out. A rough idea is fine.', ph: 'I think…' }] },
+ { name: 'Look inside', seq: [
+  { id: 'look1', type: 'explore', lead: 'Inside the chloroplast', q: 'Tap each number. Only that part keeps moving.', pic: Eq6.whole('chloroplast', CHL), need: 'all', spots: [
+   stop('light', 0, 7, 14, ['light', 'Pigments like chlorophyll absorb the light.', 'captured energy (ATP and NADPH)', 'in the green stacks of the chloroplast', 'The rest of the process needs this energy.'], M.site, { q: 'Before you look: what absorbs the light?', opts: ['pigments', 'the cuticle', 'the air spaces'], a: 0, hint: 'A pigment is a substance that absorbs light.' }),
+   stop('water', 1, 42, 5, ['water, from the roots', 'The captured energy splits water.', 'electrons, hydrogen ions and oxygen', 'in the green stacks. Water came through the xylem', 'Water gives the electrons that chlorophyll loses.'], M.water, { q: 'Before you look: how does water get to the leaf?', opts: ['from the roots, in the veins', 'through the stomata', 'through the cuticle'], a: 0, hint: 'A plant takes up water below the ground.' }),
+   stop('oxygen', 2, 42, 88, ['split water', 'The oxygen of the water becomes oxygen gas.', 'oxygen gas, into the air', 'from the chloroplast, out through a stoma', 'The leaf needs the electrons of water. The oxygen is left over.'], M.surface, { q: 'Before you look: which molecule does the oxygen gas come from?', opts: ['water', 'carbon dioxide', 'glucose'], a: 0, hint: 'It was just split.' }),
+   stop('co2', 3, 80, 5, ['carbon dioxide, from the air', 'Enzymes join its carbon into sugar. This uses the captured energy.', 'sugar', 'in the fluid around the green stacks', 'This is where the carbon in glucose comes from.'], M.enzymes, { q: 'Before you look: how does carbon dioxide get into the leaf?', opts: ['through the stomata', 'up from the roots', 'through the phloem'], a: 0, hint: 'It is a gas in the air.' }),
+   stop('glucose', 4, 82, 90, ['sugar', 'The sugar moves to roots and other plant areas.', 'fuel for cells, or starch for later', 'in the phloem of the veins', 'Roots get no light. They need this sugar.'], M.sugar, { q: 'Before you look: which cells of the plant need this sugar?', opts: ['all of them', 'only the leaf cells', 'none'], a: 0, hint: 'Do root cells need energy?' })] }] },
+ { name: 'Follow the atoms', doneMsg: 'No atom is lost and no atom is new. They only change partners.', seq: [
+  { id: 'atoms1', type: 'act', lead: 'The atoms change partners', text: '<p>Tap “Next change”. Follow one carbon. Then follow one oxygen with a blue ring.</p><eq-atoms></eq-atoms>', btn: 'I followed them' },
+  { id: 'net1', type: 'ask', lead: 'Why 6 water, and not 12?', q: 'The atoms show 12 water going in. The simplified equation says 6. Why?', opts: ['12 go in and 6 come out again, so 6 are used up', 'Only half of the water reaches the leaf', 'The other 6 turn into carbon dioxide'], a: 0, hints: ['Play the atoms again. What is left over beside the glucose?', 'Net means: what goes in, minus what comes out.'], x: '12 − 6 = 6. The manual calls this the net consumption of water.' }] },
+ { name: 'Say it', seq: [
+  { id: 'say1', type: 'text', lead: 'Say the whole process', label: 'Now tell it again, from start to end, in your own words.', ph: 'First… Then… At the end…', key: '<p>Light energy turns carbon dioxide and water into glucose and oxygen.</p>' },
+  { id: 'cmp1', type: 'cmp', of: 'order1', list: NAMES, lead: 'Your first guess and what you know now', text: '<p><b>The order on this page:</b> ' + NAMES.join(' → ') + '</p><p>These may stand in either order: <b>' + NAMES[2] + '</b>, <b>' + NAMES[3] + '</b>.</p>', about: 'Your first guess about the order' }] },
+ { name: 'Write it', doneMsg: 'That is question 3 on p. 6-15.', seq: [
+  { id: 'eq1', type: 'label', lead: 'Name the five parts', q: 'What goes in, and what comes out?', pic: Eq6.whole('chloroplast', 'A chloroplast with five arrows, without names', [], false), spots: [['light', 'light', 15, 8], ['co2', 'carbon dioxide', 70.6, 5.2], ['oxygen', 'oxygen', 33, 88.1], ['water', 'water', 33, 5.2], ['glucose', 'glucose', 71.3, 90.3]].map(function (k) { return { id: k[0], name: k[1], x: k[2], y: k[3] }; }), hints: ['Three things go in. Two come out.', M.capture] },
+  { id: 'eq2', type: 'num', lead: 'Count the carbons', label: 'Glucose is C<sub>6</sub>H<sub>12</sub>O<sub>6</sub>. Each carbon dioxide brings one carbon. How many carbon dioxide molecules make one glucose?', unit: 'CO₂', a: 6, tol: 0, hint: 'How many C are in glucose?', x: 'Six carbons in, six carbons out.' },
+  { id: 'eq3', type: 'text', line: true, lead: 'Question 3', label: 'Write the simplified equation of photosynthesis by indicating only the net consumption of water:', ph: '… + … + … → … + …', hints: ['Left side: what goes in. Right side: what comes out.', 'Start with 6 CO₂ + 6 …'], key: '<p>6 CO<sub>2</sub> + 6 H<sub>2</sub>O + light energy → C<sub>6</sub>H<sub>12</sub>O<sub>6</sub> + 6 O<sub>2</sub></p>' }] },
+ { name: 'Look back', back: true }
+ ], look: { label: 'Which part of the equation is still hard to explain?', ph: 'I am not sure why…' } });
 })();
 </script>
 <script src="/101Labs/shared/bios-nav.js"></script>

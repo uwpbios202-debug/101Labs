@@ -1,0 +1,166 @@
+/* Lab 6 Pre-Lab: the equation of photosynthesis as the focal point (6-15). Raise ?v= in the pages when this changes.
+ * <script src="../eq6.js" data-bar="scene|journeys|light" data-hide="Write it"> puts the equation on top of the page. Without data-bar (My Sheet, Study) it only offers the pictures.
+ * Eq6.scene(...) = a textbook picture with parts that move. <eq-atoms> = the atoms rearrange. */
+(function () {
+'use strict';
+var me = document.currentScript, still = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+var T = 'font-family="Segoe UI,Arial,sans-serif" font-weight="700" text-anchor="middle"';
+// the five parts, left to right as in the equation. t = short name on a moving part
+var P = {
+  co2: { n: 6, f: 'CO<sub>2</sub>', t: 'CO₂', name: 'carbon dioxide', j: 'Carbon dioxide', c: '#3f4650', s: '#e9ebee' },
+  water: { n: 6, f: 'H<sub>2</sub>O', t: 'H₂O', name: 'water', j: 'Water', c: '#0b5a9e', s: '#e0effb' },
+  light: { n: '', f: 'light', t: 'light', name: 'energy', j: 'Light', c: '#7a4b00', s: '#fff3c4' },
+  glucose: { n: '', f: 'C<sub>6</sub>H<sub>12</sub>O<sub>6</sub>', t: 'sugar', name: 'glucose', j: 'Glucose', c: '#0b6b43', s: '#ddf3e6' },
+  oxygen: { n: 6, f: 'O<sub>2</sub>', t: 'O₂', name: 'oxygen', j: 'Oxygen', c: '#b3141c', s: '#fde6e6' }
+};
+var COL = { C: '#30343a', O: '#d9252b', H: '#ffffff' };
+function ball(x, y, r, k) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + COL[k] + '" stroke="#000" stroke-width="1.5"/>'; }
+function mol(k) {
+  var h = '', i, a;
+  if (k === 'co2') h = ball(11, 17, 9, 'O') + ball(49, 17, 9, 'O') + ball(30, 17, 11, 'C');
+  if (k === 'water') h = ball(17, 23, 7, 'H') + ball(43, 23, 7, 'H') + ball(30, 14, 11, 'O');
+  if (k === 'oxygen') h = ball(21, 17, 11, 'O') + ball(39, 17, 11, 'O');
+  if (k === 'light') { for (i = 0; i < 8; i++) { a = i * Math.PI / 4; h += '<path d="M' + (30 + 11 * Math.cos(a)).toFixed(1) + ' ' + (17 + 11 * Math.sin(a)).toFixed(1) + 'L' + (30 + 16 * Math.cos(a)).toFixed(1) + ' ' + (17 + 16 * Math.sin(a)).toFixed(1) + '" stroke="#b36b00" stroke-width="3"/>'; } h += '<circle cx="30" cy="17" r="8.5" fill="#ffd21f" stroke="#b36b00" stroke-width="2"/>'; }
+  if (k === 'glucose') { for (i = 0; i < 6; i++) { a = i * Math.PI / 3 - Math.PI / 6; h += ball((30 + 11 * Math.cos(a)).toFixed(1), (17 + 11 * Math.sin(a)).toFixed(1), 5.5, i ? 'C' : 'O'); } h += ball(12, 17, 4, 'O') + ball(48, 25, 4, 'O') + ball(48, 6, 4, 'O'); }
+  return '<svg viewBox="0 0 60 34" aria-hidden="true">' + h + '</svg>';
+}
+
+// ---- pictures that move ----
+// go: [{ k: part, d: path, t: other text, n: 1..5 = number of its dot }], here: [x, y, text], tags: [[x, y, text, color, size]]
+var PIC = {
+  tree: { src: '../images/eq-tree.jpg', w: 634, h: 1049, u: 30, us: 30, max: 340, credit: 'Campbell Biology, Figure 10.22. Moving parts added.' },
+  chloroplast: { src: '../images/eq-chloroplast.jpg', w: 1316, h: 1080, u: 44, us: 56, max: 620, credit: 'Campbell Biology, Figure 10.6. Moving parts added.' },
+  leaf: { src: '../images/leaf-cutaway-unlabeled.jpg', w: 850, h: 990, u: 32, us: 36, max: 460, credit: 'Campbell Biology, leaf anatomy. Moving parts added.' },
+  green: { src: '../images/eq-green.jpg', w: 964, h: 969, u: 34, us: 42, max: 420, credit: 'Campbell Biology, Figure 10.8. Moving parts added.' }
+};
+function token(g, u) {
+  var p = P[g.k], t = g.t || p.t, w = Math.max(1.5, t.length * .36 + .45) * u, lightish = g.k === 'light' && !g.c, end = g.d.match(/(-?[\d.]+)[ ,](-?[\d.]+)\s*$/);
+  var body = '<ellipse rx="' + w + '" ry="' + u * .95 + '" fill="' + (g.c || (lightish ? '#ffd21f' : p.c)) + '" stroke="' + (lightish ? '#000' : '#fff') + '" stroke-width="' + u * .1 + '"/><text y="' + u * .34 + '" ' + T + ' font-size="' + u + '" fill="' + (lightish ? '#000' : '#fff') + '">' + t + '</text>';
+  return '<g class="mv mv' + (g.n || 0) + '">' + (still ? '<path d="' + g.d + '" fill="none" stroke="' + p.c + '" stroke-width="' + u * .16 + '" stroke-dasharray="' + u * .4 + ' ' + u * .3 + '"/><g transform="translate(' + end[1] + ' ' + end[2] + ')">' + body + '</g>'
+    : '<g opacity="0">' + body + '<set attributeName="opacity" to="1" begin="0.05s" fill="freeze"/><animateMotion dur="' + (g.s || 4) + 's" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;.8;1" path="' + g.d + '"/></g>') + '</g>';
+}
+function wrap(svg, cls, calm) { return '<div class="eqs' + (cls || '') + '">' + svg + (still || calm ? '' : '<button type="button" class="eqpause">Pause</button>') + '</div>'; }
+var small = innerWidth < 600;   // on a phone the words on a picture are larger, so they stay readable
+function scene(name, alt, o) {
+  var p = PIC[name], u = small ? p.us : p.u, h = '<image href="' + p.src + '" width="' + p.w + '" height="' + p.h + '"/>';
+  (o.tags || []).forEach(function (t) { if (small && /ADP⁺|^ADP$/.test(t[2])) return; if (small && t[4]) t = [t[0], t[1], t[2], t[3], name === 'tree' ? Math.max(28, t[4]) : 54]; h += '<text x="' + t[0] + '" y="' + (t[1] + (t[4] || u) * .34) + '" ' + T + ' font-size="' + (t[4] || u) + '" fill="' + (t[3] || '#fff') + '">' + t[2] + '</text>'; });
+  if (o.here) { var a = o.here, w = a[2].length * u * .56 + u, x = Math.min(p.w - w / 2 - 6, Math.max(w / 2 + 6, a[0])), y = a[1] + (a[3] || 2.4) * u;
+    h += '<circle cx="' + a[0] + '" cy="' + a[1] + '" r="' + u * 1.25 + '" fill="none" stroke="#000" stroke-width="' + u * .3 + '"/><circle cx="' + a[0] + '" cy="' + a[1] + '" r="' + u * 1.25 + '" fill="none" stroke="#FFD100" stroke-width="' + u * .16 + '"/><rect x="' + (x - w / 2) + '" y="' + (y - u * .75) + '" width="' + w + '" height="' + u * 1.5 + '" rx="' + u * .3 + '" fill="#fff" stroke="#000" stroke-width="2.5"/><text x="' + x + '" y="' + (y + u * .34) + '" ' + T + ' font-size="' + u + '" fill="#000">' + a[2] + '</text>'; }
+  (o.go || []).forEach(function (g) { h += token(g, u); });
+  return { svg: wrap('<svg class="' + name + '" viewBox="0 0 ' + p.w + ' ' + p.h + '" role="img" aria-label="' + alt + '">' + h + '</svg>', p.max < 500 ? ' slim' : '', !(o.go || []).length), max: o.max || p.max, credit: (o.go || []).length ? p.credit : p.credit.replace(' Moving parts added.', '') };
+}
+var WAY = {   // the roads on each picture
+  tree: { light: 'M88 85L405 190', water: 'M135 1020C200 1000 270 980 297 935L302 780L303 620L275 440C270 370 278 300 290 270L312 235L390 205', co2: 'M498 50C490 110 470 150 445 180', oxygen: 'M410 172C385 140 372 110 356 50', glucose: 'M425 250L371 320L340 400L322 550L318 730L315 900C320 950 380 955 455 980' },
+  chloroplast: { light: 'M215 110L364 376', water: 'M434 56L434 420', oxygen: 'M434 640L434 952', co2: 'M929 56L929 340Q1050 360 1066 506', glucose: 'M1066 506Q1050 630 938 660L938 975' }
+};
+var TAGS = {
+  tree: [[356, 47, 'O₂', '#fff', 27], [499, 47, 'CO₂', '#fff', 27], [312, 235, 'H₂O', '#fff', 25], [135, 1020, 'H₂O', '#fff', 25], [371, 324, 'sugar', '#fff', 30]],
+  chloroplast: [[434, 56, 'H₂O'], [929, 56, 'CO₂'], [434, 952, 'O₂'], [940, 975, 'sugar'], [130, 60, 'light', '#000'], [677, 317, 'NADP⁺', '#000', 34], [675, 403, 'ADP', '#000', 34], [679, 623, 'ATP', '#000', 34], [679, 714, 'NADPH', '#000', 34]]
+};
+var ORDER = ['light', 'water', 'oxygen', 'co2', 'glucose'];   // the order of the dots
+function whole(name, alt, keys, tags) { return scene(name, alt, { tags: tags === false ? [] : TAGS[name], go: (keys || ORDER).map(function (k) { return { k: k, d: WAY[name][k], n: ORDER.indexOf(k) + 1, s: k === 'light' ? 3 : k === 'glucose' || k === 'water' ? 5 : 4 }; }) }); }
+
+// The strip in its chamber (6-3, 6-4). 1 cm = 40. The solvent in the chamber (0.6 cm) stays below the origin (1 cm); only the front climbs in the paper.
+function Y(cm) { return 420 - cm * 40; }
+function strip(run) {
+  var end = 8.4, K = '0;.04;.75;1', b = [['#e08a00', .94], ['#ead94a', .7], ['#1f7f6b', .5], ['#8fb51e', .32]];
+  function an(a, l) { return still ? '' : '<animate attributeName="' + a + '" dur="9s" repeatCount="indefinite" keyTimes="' + K + '" values="' + l.join(';') + '"/>'; }
+  function lab(y, t, c) { return '<text x="250" y="' + (y + 6) + '" font-family="Segoe UI,Arial,sans-serif" font-weight="700" font-size="18" fill="' + (c || '#000') + '">' + t + '</text><path d="M246 ' + y + 'H194" stroke="#000" stroke-width="2"/>'; }
+  var h = '<rect width="400" height="450" fill="#fff"/><rect x="62" y="6" width="176" height="438" rx="14" fill="#f4f8fa" stroke="#555" stroke-width="3"/><rect x="56" y="2" width="188" height="16" rx="5" fill="#30343a"/><rect x="110" y="24" width="80" height="396" rx="2" fill="#fbfaf4" stroke="#555" stroke-width="2"/>';
+  if (run) h += '<rect x="111" y="' + Y(end) + '" width="78" height="' + end * 40 + '" fill="#cfe6f3">' + an('y', [Y(.6), Y(1), Y(end), Y(end)]) + an('height', [24, 40, end * 40, end * 40]) + '</rect>';
+  h += '<path d="M110 ' + Y(1) + 'H190" stroke="#333" stroke-width="2.5"/>';
+  if (run) b.forEach(function (x) { var y = Y(1 + (end - 1) * x[1]) - 9; h += '<rect x="117" y="' + y + '" width="66" height="18" rx="7" fill="' + x[0] + '">' + an('y', [Y(1) - 9, Y(1) - 9, y, y]) + '</rect>'; });
+  else h += '<rect x="117" y="' + (Y(1) - 7) + '" width="66" height="14" rx="7" fill="#3f8f3a"/>';
+  if (run) h += '<g><path d="M110 0H190" stroke="#0b5a9e" stroke-width="3" stroke-dasharray="7 5"/>' + '<g><path d="M246 0H194" stroke="#000" stroke-width="2"/><text x="250" y="6" font-family="Segoe UI,Arial,sans-serif" font-weight="700" font-size="18">solvent front</text>' + (still ? '' : '<animate attributeName="opacity" dur="9s" repeatCount="indefinite" keyTimes="0;.12;.15;1" values="0;0;1;1"/>') + '</g>' + (still ? '' : '<animateTransform attributeName="transform" type="translate" dur="9s" repeatCount="indefinite" keyTimes="' + K + '" values="0 ' + [Y(.6), Y(1), Y(end), Y(end)].join(';0 ') + '"/>') + '</g>';
+  if (run && still) h = h.replace(/<g><path d="M110 0H190"/, '<g transform="translate(0 ' + Y(end) + ')"><path d="M110 0H190"');
+  h += '<rect x="65" y="' + Y(.6) + '" width="170" height="42" fill="#8fc4e8" opacity=".6"/><path d="M65 ' + Y(.6) + 'H235" stroke="#0b5a9e" stroke-width="3"/>' + lab(Y(1) - 6, 'origin') + '<text x="250" y="' + (Y(.6) + 24) + '" font-family="Segoe UI,Arial,sans-serif" font-weight="700" font-size="18">solvent</text>';
+  var s = '<svg viewBox="0 0 400 450" role="img" aria-label="Drawing of a paper strip in its chamber. The solvent stays below the origin line' + (run ? ', and the solvent front climbs up the paper' : '') + '.">' + h + '</svg>';
+  return { svg: run ? wrap(s) : '<div class="eqs">' + s + '</div>', max: 300, credit: 'Drawing. The solvent in the chamber stays below the origin.' };
+}
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('.eqpause'); if (!b) return;
+  var s = b.parentNode.querySelector('svg'), p = s.animationsPaused(); if (p) s.unpauseAnimations(); else s.pauseAnimations(); b.textContent = p ? 'Pause' : 'Play';
+});
+
+// ---- the atoms: 6 CO2 + 12 H2O become glucose + 6 O2 + 6 H2O; 12 in and 6 out = 6 net ----
+var SAY = [
+  ['Six carbon dioxide and twelve water molecules go in.', '6 CO<sub>2</sub> + 12 H<sub>2</sub>O'],
+  ['The energy of light splits the water. Its oxygen (blue ring) leaves as oxygen gas. Its hydrogen stays.', '6 CO<sub>2</sub> + 24 H + 6 O<sub>2</sub>'],
+  ['Carbon dioxide and hydrogen are built into glucose. Six new water molecules are left over.', 'C<sub>6</sub>H<sub>12</sub>O<sub>6</sub> + 6 H<sub>2</sub>O + 6 O<sub>2</sub>'],
+  ['Twelve water went in and six came out. So the leaf used up six. That is the net amount in the simplified equation.', '<span>12 − 6 = 6 H<sub>2</sub>O</span><br><span>6 CO<sub>2</sub> + 6 H<sub>2</sub>O + light energy</span> <span>→ C<sub>6</sub>H<sub>12</sub>O<sub>6</sub> + 6 O<sub>2</sub></span>']
+];
+function atoms(tall) {   // every atom with its place at stage 0, 1, 2; every bond with the stages in which it is there
+  var A = [], B = [], i, j, C = [], OC = [], H = [], OW = [];
+  function at(k, p, w) { A.push({ k: k, p: p, w: w }); return A.length - 1; }
+  function bond(a, b, s, d) { B.push({ a: a, b: b, s: s, d: d }); }
+  for (i = 0; i < 6; i++) { var x = 60 + (i % 2) * 120, y = 55 + Math.floor(i / 2) * 85; C.push(at('C', [[x, y], [x, y]])); OC.push(at('O', [[x - 32, y], [x - 32, y]]), at('O', [[x + 32, y], [x + 32, y]])); bond(C[i], OC[2 * i], [0, 1], 1); bond(C[i], OC[2 * i + 1], [0, 1], 1); }
+  for (i = 0; i < 12; i++) { x = 330 + (i % 4) * 94; y = 45 + Math.floor(i / 4) * 88; var o2x = 592 + (Math.floor(i / 2) % 2) * 84 - 15 + (i % 2) * 30, o2y = 55 + Math.floor(i / 4) * 85; OW.push(at('O', [[x, y], [o2x, o2y], [o2x, o2y]], 1));
+    for (j = 0; j < 2; j++) { var n = 2 * i + j; H.push(at('H', [[x + (j ? 21 : -21), y + 17], [300 + (n % 6) * 38, 45 + Math.floor(n / 6) * 56]])); bond(OW[i], H[n], [0]); } if (i % 2) bond(OW[i - 1], OW[i], [1, 2, 3], 1); }
+  // glucose around (140, 150)
+  var cx = 135, cy = 158, R = 50, ring = [], h = 0, wo = 0;
+  function pol(r, d) { return [cx + r * Math.cos(d * Math.PI / 180), cy + r * Math.sin(d * Math.PI / 180)]; }
+  function put(a, p) { A[a].p[2] = p; return a; }
+  ring.push(put(OC[wo++], pol(R, -30))); [30, 90, 150, 210, 270].forEach(function (d, k) { ring.push(put(C[k], pol(R, d))); });
+  for (i = 0; i < 6; i++) bond(ring[i], ring[(i + 1) % 6], [2, 3]);
+  [30, 90, 150, 210].forEach(function (d, k) { var q = pol(R + 34, d), o = put(OC[wo++], q), e = put(H[h++], [q[0] + (d === 30 ? 17 : d === 90 ? 20 : -17), q[1] + (d === 90 ? 6 : d > 180 ? -13 : 13)]), g = put(H[h++], pol(R - 24, d)); bond(ring[k + 1], o, [2, 3]); bond(o, e, [2, 3]); bond(ring[k + 1], g, [2, 3]); });
+  var g5 = put(H[h++], pol(R - 24, 270)), c6 = put(C[5], [cx, cy - R - 36]), o6 = put(OC[wo++], [cx + 35, cy - R - 50]); bond(ring[5], g5, [2, 3]); bond(ring[5], c6, [2, 3]); bond(c6, o6, [2, 3]);
+  bond(o6, put(H[h++], [cx + 56, cy - R - 38]), [2, 3]); bond(c6, put(H[h++], [cx - 25, cy - R - 32]), [2, 3]); bond(c6, put(H[h++], [cx - 7, cy - R - 60]), [2, 3]);
+  for (i = 0; i < 6; i++) { x = 345 + (i % 2) * 100; y = 45 + Math.floor(i / 2) * 85; var ow = put(OC[wo++], [x, y]); for (j = 0; j < 2; j++) bond(ow, put(H[h++], [x + (j ? 21 : -21), y + 17]), [2, 3]); }
+  A.forEach(function (a) { a.p[3] = a.p[2]; if (tall) a.p = a.p.map(function (p) { return low(p); }); }); return { A: A, B: B };
+}
+function low(p) { return p[0] > 290 ? [p[0] - 284, p[1] + 320] : p; }
+var at = 0;   // stays when the page draws again
+if (window.customElements && !customElements.get('eq-atoms')) customElements.define('eq-atoms', class extends HTMLElement {
+  connectedCallback() {
+    if (this.firstChild) return;
+    var tall = (this.clientWidth || innerWidth) < 560, M = atoms(tall), r = { C: 14, O: 12.5, H: tall ? 11 : 8.5 }, fs = function (k) { return tall ? 17.5 : r[k] * 1.2; }, self = this, h = '';
+    h += '<g class="bs">' + M.B.map(function () { return '<path class="bd" stroke="#000" fill="none" stroke-width="3"/>'; }).join('') + '</g>';
+    h += M.A.map(function (a) { return '<g class="a"><circle r="' + r[a.k] + '" fill="' + COL[a.k] + '" stroke="' + (a.w ? '#0b5a9e' : '#000') + '" stroke-width="' + (a.w ? 5 : 1.5) + '"/><text y="' + fs(a.k) * .35 + '" ' + T + ' font-size="' + fs(a.k) + '" fill="' + (a.k === 'H' ? '#000' : '#fff') + '">' + a.k + '</text></g>'; }).join('');
+    h += [[0, 1, 120, 'carbon dioxide'], [0, 0, 471, 'water'], [1, 1, 395, 'hydrogen'], [1, 3, 634, 'oxygen gas'], [2, 3, 135, 'glucose'], [2, 3, 395, 'new water']].map(function (l) { var q = tall ? low([l[2], 308]) : [l[2], 308]; return '<text class="lab" data-s="' + l[0] + '" data-e="' + l[1] + '" x="' + q[0] + '" y="' + q[1] + '" ' + T + ' font-size="19">' + l[3] + '</text>'; }).join('');
+    h += '<path class="net" d="' + (tall ? 'M28 595L194 340' : 'M312 275L478 20') + '" stroke="#b3141c" stroke-width="7" stroke-linecap="round"/>';
+    this.innerHTML = '<div class="at2"><svg viewBox="0 0 ' + (tall ? '428 640' : '710 320') + '" role="img">' + h + '</svg><div><p class="eqline"></p><p class="eqsay" role="status"></p><p class="key"><span>' + ['C carbon', 'O oxygen', 'H hydrogen'].map(function (t) { return '<svg viewBox="0 0 22 22" aria-hidden="true">' + ball(11, 11, 9, t[0]) + '</svg> ' + t.slice(2); }).join('</span><span>') + '</span><span><svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="8" fill="#d9252b" stroke="#0b5a9e" stroke-width="4"/></svg> oxygen that came in with water</span></p><div class="row"><button type="button" data-atom="-1">Back</button><button type="button" class="go" data-atom="1">Next change</button></div></div></div>';
+    var G = this.querySelectorAll('g.a'), L = this.querySelectorAll('.bd'), t = 0;
+    function lines(s) { M.B.forEach(function (b, i) { var on = b.s.indexOf(s) > -1, p = M.A[b.a].p[s], q = M.A[b.b].p[s], d = ''; if (on) { var l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, x = -(q[1] - p[1]) / l * 3.5, y = (q[0] - p[0]) / l * 3.5; d = (b.d ? [1, -1] : [0]).map(function (k) { return 'M' + (p[0] + x * k) + ' ' + (p[1] + y * k) + 'L' + (q[0] + x * k) + ' ' + (q[1] + y * k); }).join(''); L[i].setAttribute('d', d); } L[i].style.opacity = on ? 1 : 0; }); }
+    function show(first) {
+      M.A.forEach(function (a, i) { var p = a.p[at]; G[i].style.transform = 'translate(' + p[0] + 'px,' + p[1] + 'px)'; });
+      clearTimeout(t); if (first || still) lines(at); else { [].forEach.call(L, function (l) { l.style.opacity = 0; }); t = setTimeout(function () { lines(at); }, 1300); }
+      [].forEach.call(self.querySelectorAll('.lab'), function (l) { l.style.opacity = at >= +l.dataset.s && at <= +l.dataset.e ? 1 : 0; });
+      self.querySelector('.net').style.opacity = at === 3 ? 1 : 0;
+      self.querySelector('svg').setAttribute('aria-label', SAY[at][0]); self.querySelector('.eqline').innerHTML = SAY[at][1]; self.querySelector('.eqsay').textContent = SAY[at][0];
+      var b = self.querySelectorAll('[data-atom]'); b[0].disabled = !at; b[1].textContent = at === 3 ? 'Play again' : 'Next change';
+    }
+    this.onclick = function (e) { var b = e.target.closest('[data-atom]'); if (!b) return; at = b.dataset.atom === '1' ? (at + 1) % 4 : Math.max(0, at - 1); show(); };
+    show(true);
+  }
+});
+
+// ---- the equation on top of the page ----
+function tile(k) { var p = P[k]; return '<button type="button" data-eq="' + k + '" style="--c:' + p.c + ';--s:' + p.s + '" aria-label="' + (p.n ? p.n + ' ' : '') + (k === 'light' ? 'light energy' : p.name) + '"><span class="f">' + (p.n ? p.n + ' ' : '') + p.f + '</span>' + mol(k) + '<span class="nm">' + p.name + '</span></button>'; }
+function bar() {
+  var kind = me.getAttribute('data-bar'), hide = me.getAttribute('data-hide'), m = document.querySelector('main'), pr = m && m.querySelector('.prog'); if (!pr) return;
+  var line = { scene: 'Tap a part to see where it moves.', journeys: 'Tap a part to follow its journey.', light: 'This page is about the light: how pigments absorb it. Tap a part to go to its journey.' }[kind], old = '';
+  pr.insertAdjacentHTML('beforebegin', '<section id="eqbar" aria-label="The equation of photosynthesis"></section>');
+  var box = document.getElementById('eqbar'), name = document.getElementById('stepName'), full = '<div class="eqrow"><div class="eqside">' + ['co2', 'water', 'light'].map(tile).join('<span class="eqop" aria-hidden="true">+</span>') + '</div><span class="eqto" role="img" aria-label="become">→</span><div class="eqside">' + ['glucose', 'oxygen'].map(tile).join('<span class="eqop" aria-hidden="true">+</span>') + '</div></div><p>' + line + '</p>';
+  function step(k) { var b = [].filter.call(document.querySelectorAll('#stepsList button'), function (x) { return x.textContent.replace(/^\s*(✓|\d+)\s*/, '') === P[k].j; })[0]; if (b) b.click(); }
+  function sync() {
+    var s = name.textContent.trim(), want = hide && s === hide ? '<p><b>The equation is hidden on this step.</b> Write it from memory.</p>' : full;
+    if (want !== old) { box.innerHTML = old = want; }
+    var o = document.querySelector('#stage [data-see][aria-pressed="true"]'), on = kind === 'light' ? 'light' : o ? o.getAttribute('data-see') : Object.keys(P).filter(function (k) { return P[k].j === s; })[0];
+    [].forEach.call(box.querySelectorAll('[data-eq]'), function (b) { var v = String(b.getAttribute('data-eq') === on); if (b.getAttribute('aria-current') !== v) b.setAttribute('aria-current', v); });
+  }
+  box.onclick = function (e) {
+    var b = e.target.closest('[data-eq]'), k = b && b.getAttribute('data-eq'); if (!k) return;
+    if (kind === 'journeys') return step(k);
+    if (kind === 'light') { location.href = 'journeys.html#' + k; return; }
+    var s = document.querySelector('#stage [data-see="' + k + '"]');
+    if (!s) { var f = document.querySelector('#stepsList button'); if (f) f.click(); var again = document.querySelector('#stage [data-re="meet1"]'); if (again) again.click(); s = document.querySelector('#stage [data-see="' + k + '"]'); }
+    if (s) s.click();
+  };
+  new MutationObserver(sync).observe(document.getElementById('stage'), { childList: true, subtree: true });
+  new MutationObserver(sync).observe(name, { childList: true, characterData: true, subtree: true });
+  sync();
+  if (kind === 'journeys' && P[location.hash.slice(1)]) step(location.hash.slice(1));
+}
+if (me && me.hasAttribute('data-bar')) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bar); else bar(); }
+window.Eq6 = { scene: scene, whole: whole, strip: strip, WAY: WAY, TAGS: TAGS, ORDER: ORDER };
+})();

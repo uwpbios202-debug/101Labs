@@ -1,0 +1,41 @@
+/* Lab 6 Pre-Lab: the equation on top of the page, moving pictures, the atoms (eq6.js). Raise ?v= in the pages when this changes. */
+#eqbar { margin: 6px 0 8px; padding: 6px 10px 8px; border: 2px solid #4B2E83; border-radius: 12px; background: #fff; }
+#eqbar .eqrow { display: flex; flex-wrap: wrap; align-items: stretch; justify-content: center; gap: 4px 8px; }
+#eqbar .eqside { display: flex; align-items: stretch; gap: 8px; }
+#eqbar .eqop { align-self: center; font-size: 1.7rem; font-weight: 700; line-height: 1; }
+#eqbar .eqto { display: grid; place-items: center; align-self: center; padding: 0 6px; font-size: 2.2rem; font-weight: 700; line-height: 1; }
+.lb main #eqbar button { display: grid; justify-items: center; align-content: center; gap: 0; min-width: 118px; min-height: 0; padding: 3px 10px 4px; border: 2px solid var(--c); border-radius: 10px; background: var(--s); color: #000; line-height: 1.25; }
+.lb main #eqbar button:hover { background: #fff; }
+.lb main #eqbar button[aria-current="true"] { box-shadow: 0 0 0 3px #FFD100, 0 0 0 5px #000; }
+#eqbar .f { font-size: 1.65rem; font-weight: 700; color: var(--c); white-space: nowrap; }
+#eqbar .f sub { font-size: .62em; line-height: 0; }
+#eqbar svg { display: block; width: 58px; height: 32px; margin-top: 5px; }
+#eqbar .nm { font-size: 1rem; font-weight: 700; }
+#eqbar p { margin: 4px 0 0; text-align: center; font-size: 1rem; }
+@media (max-width: 700px) {
+  #eqbar { padding: 5px 4px 6px; }
+  #eqbar .eqside { gap: 3px; } #eqbar .eqop { font-size: 1.2rem; }
+  .lb main #eqbar button { min-width: 0; padding: 2px 5px 3px; }
+  #eqbar .f { font-size: 1.2rem; } #eqbar svg { width: 44px; height: 25px; } #eqbar .eqto { font-size: 1.7rem; }
+}
+/* moving pictures */
+.eqs { position: relative; }
+.lb main .eqs svg { display: block; width: 100%; height: auto; border-radius: 8px; }
+.lb main .eqs button.eqpause { position: absolute; right: 0; top: calc(100% + 4px); margin: 0; min-height: 44px; padding: 2px 10px; font-size: 1rem; background: #fff; }
+.lb main .pw:has(.eqpause) + figcaption { max-width: calc(100% - 84px); min-height: 44px; }
+@container (min-width: 680px) { .lb main .pq:has(.slim) { grid-template-columns: minmax(0, 460px) minmax(0, 1fr); } .lb main .pq:has(.slim .tree) { grid-template-columns: minmax(0, 340px) minmax(0, 1fr); } }
+/* Look inside: when a part is open, only that part moves */
+.pw:has(> button.dot.on) .mv { opacity: 0; }
+.pw:has(> button.dot:nth-of-type(1).on) .mv1, .pw:has(> button.dot:nth-of-type(2).on) .mv2, .pw:has(> button.dot:nth-of-type(3).on) .mv3, .pw:has(> button.dot:nth-of-type(4).on) .mv4, .pw:has(> button.dot:nth-of-type(5).on) .mv5 { opacity: 1; }
+/* the atoms */
+eq-atoms { display: block; }
+eq-atoms .at2 { display: grid; gap: 6px 16px; align-items: center; }
+@media (min-width: 900px) { eq-atoms .at2 { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); } }
+eq-atoms svg { display: block; width: 100%; height: auto; border: 2px solid var(--line); border-radius: 10px; background: #fff; }
+eq-atoms g.a { transition: transform 1.3s ease-in-out; }
+eq-atoms .bd, eq-atoms .lab, eq-atoms .net { transition: opacity .4s; }
+eq-atoms .eqline { margin: 6px 0 2px !important; font-size: 1.25rem; font-weight: 700; }
+eq-atoms .eqline span { white-space: nowrap; }
+eq-atoms .key { display: flex; flex-wrap: wrap; gap: 2px 16px; margin: 4px 0 !important; }
+eq-atoms .key svg { display: inline-block; width: 22px; height: 22px; border: 0; vertical-align: middle; }
+@media (prefers-reduced-motion: reduce) { eq-atoms g.a, eq-atoms .bd, eq-atoms .lab, eq-atoms .net { transition: none; } }

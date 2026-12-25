@@ -96,12 +96,12 @@ function extract(id) {
 }
 function solvent(id) {
   return function (box, saved, b) {
-    var v = typeof obj(saved).cm === 'number' ? saved.cm : 2;
+    var v = Math.min(.9, typeof obj(saved).cm === 'number' ? saved.cm : .1);   // the slider ends below the origin (1 cm)
     function pic() { return chamber({ jar: 1, line: 1, dots: 10, solvent: v }); }
-    box.innerHTML = two(pic(), slider(id + '_r', 'Solvent in the chamber', v.toFixed(1), 0.1, 3, 0.1, 'cm deep') + '<p>The origin is 1 cm from the end of the strip.</p>');
-    bindSlider(box, function () { return v; }, function (x) { v = x; keep(b, id, { cm: v }); }, .1, 3, .1, pic);
+    box.innerHTML = two(pic(), slider(id + '_r', 'Solvent in the chamber', v.toFixed(1), 0.1, 0.9, 0.1, 'cm deep') + '<p>The origin is 1 cm from the end of the strip. The solvent is never above the origin.</p>');
+    bindSlider(box, function () { return v; }, function (x) { v = x; keep(b, id, { cm: v }); }, .1, .9, .1, pic);
     return { data: function () { return { cm: v }; }, check: function () {
-      if (v >= .9) return { ok: false, say: 'The solvent touches the extract. The pigments would wash off into the chamber. Keep the solvent below the origin.' };
+      if (v >= .9) return { ok: false, say: 'That is too close to the origin. If the solvent touches the extract, the pigments wash off into the chamber. Go a little lower.' };
       if (v < .3) return { ok: false, say: 'That is too little. The end of the paper must stand in the solvent.' };
       return { ok: true, say: 'The paper stands in the solvent, and the origin stays above it.' };
     } };
