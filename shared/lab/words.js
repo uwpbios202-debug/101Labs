@@ -120,6 +120,7 @@ function init(cfg) {
   document.querySelector('main').innerHTML = '<div class="top"><h1>' + rich(cfg.title || 'Words to Know') + '</h1><p class="kick">Listen, deconstruct, synthesize, speak. Click any word.</p><details id="stepsMenu"><summary>All words</summary><div id="stepsList"></div></details></div>' +
     '<div class="prog"><div class="lab"><span id="stepName"></span><span id="stepNum"></span></div><div class="bar"><i id="barFill"></i></div></div><div id="stage"></div><div class="nextrow"><button id="back" type="button">Back</button><button id="next" type="button" class="go">Next</button></div>';
   L.init(c);
+  if (c.steps.length < 2) document.getElementById('stepsMenu').style.display = 'none';   // only All words: no list of single words either (Stephen, 12/25/2026)
   document.getElementById('next').addEventListener('click', hush); document.getElementById('back').addEventListener('click', hush);
 }
 window.LabWords = { init: init };
