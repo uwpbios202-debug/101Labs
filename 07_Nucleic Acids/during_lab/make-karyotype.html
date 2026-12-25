@@ -7,6 +7,7 @@
 <script src="/101Labs/shared/bios101-sync.js" data-work="lab7.makeKaryotype.v1"></script>
 <link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
 <link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
+<link rel="stylesheet" href="/101Labs/03_Carbohydrates/during_lab/lab3-draw.css?v=3">
 <link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=13">
 <link rel="stylesheet" href="../karyotype/karyo.css?v=2">
 </head>
@@ -14,14 +15,15 @@
 <main></main>
 <script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
 <script src="/101Labs/shared/lab/approved.js?v=10"></script>
+<script src="/101Labs/01_Science_of_Biology/during_lab/sketch-pad.js?v=2"></script>
 <script src="/101Labs/shared/lab/bench.js?v=23"></script>
-<script src="../manual7.js?v=1"></script>
+<script src="../manual7.js?v=3"></script>
 <script src="../karyotype/karyo-data.js?v=1"></script>
 <script src="../karyotype/karyo.js?v=4"></script>
 <script>
 (function () {
 'use strict';
-var M = M7, K = window.Karyo;   // My Sheet and Study read this page without the drawings
+var M = M7, quote = Mastery.quote, card = M7.card, SRC = 'Campbell 12th ed., Ch. 13 (256-258)', K = window.Karyo;   // My Sheet and Study read this page without the drawings
 // one homolog of every pair is already in place; its partner comes in one of six rounds ('?' = the second sex chromosome, X or Y)
 var ROUNDS = [
  { name: 'Round 1: size', say: 'Clue 1: <b>size</b>. Which are long, which are short?', n: ['16', '1', '21', '3'] },
@@ -55,7 +57,7 @@ function firstTry(S) {
  var ok = 0, all = 0, no = []; ROUNDS.forEach(function (R, r) { R.n.forEach(function (n, i) { var f = S.first[key(r, i)]; if (!S.v[key(r, i)]) return; all++; if (f) ok++; else no.push(n === '?' ? S.v.sex : n); }); });
  return { ok: ok, all: all, no: no };
 }
-LabBench.init({ lab: 7, key: 'lab7.makeKaryotype.v1', next: 'patients.html', title: 'Make a Karyotype', pages: '7-8, 7-9',
+LabBench.init({ lab: 7, key: 'lab7.makeKaryotype.v1', next: 'patients.html', title: 'Make a Karyotype', pages: '7-8, 7-9, 7-11',
  look: { label: 'Which chromosomes were hardest to tell apart? What helped you?', ph: 'Numbers … and … I looked at…' },
  steps: ROUNDS.map(function (R, r) { return round(r); }).concat([
  { name: 'Count and read', side: '<section class="card kcard"><h2>The finished karyotype</h2><div id="kfull"></div></section>',
@@ -71,6 +73,21 @@ LabBench.init({ lab: 7, key: 'lab7.makeKaryotype.v1', next: 'patients.html', tit
   clear: function (S) { for (var i = 0, l = []; i < 46; i++) l.push('f_' + i); gone(S, l); },
   finished: function (S) { for (var i = 0; i < 46; i++) if (!S.v['f_' + i]) return false; return true; },
   mount: function (stage, api, b) { K.board(document.getElementById('kb'), { set: {}, ghost: true, deal: 4, loose: deck(b), done: function (k) { return !!b.S().v[k]; }, put: put(b), miss: miss(b), end: 'All 46 are in place. You sorted a whole cell.' }); } },
+ // questions 1 to 8 of p. 7-8 and review question 1 of p. 7-11, from the former page karyotypes.html
+ { name: 'Questions 1 to 4', side: card('How a karyotype is made', [M.drug, M.arrest], '<p>Textbook p. 256, Figure 13.3</p>'), seq: [
+  { id: 'q1', type: 'text', lead: 'Question 1', pic: M.pic.karyoLab, label: 'What is a karyotype?', ph: 'A karyotype is…', hints: ['Look at the picture. What is shown, and is it in any order?'], key: '<p>A karyotype is an ordered display of the chromosomes of a cell.</p>', draft: true, src: SRC },
+  { id: 'q2', type: 'text', lead: 'Question 2', label: 'What can a karyotype be used to screen for?', ph: 'It can show…', hints: [M.aneu], draft: true, src: SRC, key: '<p>Abnormal numbers of chromosomes, or defective chromosomes, for example in Down syndrome.</p>' },
+  { id: 'q3', type: 'ask', lead: 'Question 3', q: 'What type of cells are often used to prepare a karyotype?', opts: ['white blood cells (lymphocytes)', 'red blood cells', 'skin cells that are dead'], a: 0, hints: ['Human red blood cells have no nucleus.'], x: 'They have a nucleus, and they can be made to divide.', draft: true, src: SRC },
+  { id: 'q4', type: 'ask', lead: 'Question 4', q: 'What phase are they arrested in?', opts: ['metaphase', 'interphase', 'telophase'], a: 0, hints: ['When are they fully condensed and still in one group?', 'Page 7-9 has a name for the chromosomes in your cup.'], x: 'The manual calls them a “metaphase spread” (p. 7-9).' }] },
+ { name: 'Questions 5 to 8', side: card('Read this again', [M.condense, M.xy]), seq: [
+  { id: 'q5', type: 'pick', lead: 'Question 5', q: 'How are the chromosomes organized in the final karyotype display?', opts: ['in homologous pairs, starting with the longest', 'from left to right as they lay in the cell', 'by color'], a: 0, quote: M.fortysix, hint: 'Number 1 is the longest.' },
+  { id: 'q6', type: 'text', lead: 'Question 6', label: 'What are homologous chromosomes?', ph: 'Two chromosomes that…', hints: ['What is the same? What is different?'], key: quote(M.homolog) },
+  { id: 'l1', sheet: false, type: 'label', wide: true, lead: 'Find them', q: 'Red: from the mother. Blue: from the father.', pic: M.pic.chrom, after: M.pic.chromL, spots: [{ id: 's', name: 'two sister chromatids', x: 30, y: 46 }, { id: 'c', name: 'centromere', x: 84, y: 28 }, { id: 'h', name: 'pair of homologous chromosomes', x: 64, y: 84 }], extra: ['X and Y'], hints: ['Homologous: the same length, one red and one blue.', 'The centromere is the narrow place.'], x: 'Sister chromatids are copies. Homologs come from two parents.', draft: true, src: 'Campbell Biology, Figure 13.4' },
+  { id: 'q7', type: 'draw', lead: 'Question 7: sketch human chromosomes', lens: '1000X', quote: M.scope, more: quote(M.sketchc), list: [['k1', 'chromatid'], ['k2', 'centromere'], ['k3', 'human chromosomes 1000X']] },
+  { id: 'q8', type: 'ask', lead: 'Question 8', q: 'All of the 22 other chromosome pairs besides the pair of sex chromosomes are called…', opts: ['autosomes', 'homologs', 'gametes'], a: 0, hints: ['The manual uses the word on p. 7-9 and in question 3 for each karyotype.'], x: '22 pairs of autosomes and 1 pair of sex chromosomes.' }] },
+ { name: 'Review question 1', side: card('What you see in a karyotype', [M.fortysix, M.lookat]), seq: [
+  { id: 'v1', type: 'ask', lead: 'Review question 1', q: 'Can karyotyping be used to screen an embryo for sickle-cell disease?', opts: ['No', 'Yes'], a: 0, keep: true, hints: ['Does a karyotype display the DNA base pair sequence?'], x: 'A karyotype shows whole chromosomes, not single bases.', draft: true, src: SRC },
+  { id: 'v2', type: 'text', lead: 'Explain why or why not', label: 'Explain why or why not (hint: does a karyotype display the DNA base pair sequence of an individual?)', ph: 'Because…', hints: ['How many bases are different in sickle-cell disease?'], draft: true, src: SRC, key: '<p>No. Sickle-cell disease is one changed base pair. The chromosome keeps its size, shape, bands and number.</p><p>A karyotype shows number and form of the chromosomes, not the order of the bases. For that you need a DNA test.</p>' }] },
  { name: 'Look back', back: true, end: function (b) {
   var f = firstTry(b.S()); return !f.all ? '' : '<p class="q">Partners found on the first try: ' + f.ok + ' of ' + f.all + '</p>' + (f.no.length ? '<p>Look at these once more: <b>' + f.no.join(', ') + '</b></p>' : '');
  } }]) });
