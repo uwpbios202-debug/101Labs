@@ -21,7 +21,8 @@ function light(g, w, h) {   // how bright is the paper at each place? Everything
   pass(function (l) { return l.sort(function (a, b) { return b - a; })[Math.min(2, l.length - 1)]; }); pass(function (l) { return l.reduce(function (a, b) { return a + b; }) / l.length; });
   var o = new Uint8Array(w * h), k = new Uint32Array(256); for (y = 0; y < h; y++) for (x = 0; x < w; x++) { var q = g[y * w + x] * 235 / Math.max(12, at(m, cw, ch, x / B - .5, y / B - .5, true)); q = q > 255 ? 255 : q; o[y * w + x] = q; k[q | 0]++; }
   // the ink becomes black, the paper white
-  var need = w * h * .012, s = 0, lo = 0; while (lo < 200 && (s += k[lo]) < need) lo++; lo = Math.min(lo, 170); var f = 255 / (225 - lo); for (i = 0; i < o.length; i++) { var z = (o[i] - lo) * f; o[i] = z < 0 ? 0 : z > 255 ? 255 : z; } return o;
+  var need = 0; for (i = 0; i < 185; i++) need += k[i]; need = Math.min(w * h * .012, need * .35); var   // a page with few lines has little ink: its paper must not become ink
+    s = 0, lo = 0; while (lo < 200 && (s += k[lo]) < need) lo++; lo = Math.min(lo, 170); var f = 255 / (225 - lo); for (i = 0; i < o.length; i++) { var z = (o[i] - lo) * f; o[i] = z < 0 ? 0 : z > 255 ? 255 : z; } return o;
 }
 function turn(g, w, h, a) {   // by a small angle, around the middle; new corners are white
   var c = Math.cos(a), s = Math.sin(a), W = Math.ceil(w * Math.abs(c) + h * Math.abs(s)), H = Math.ceil(h * Math.abs(c) + w * Math.abs(s)), o = new Uint8Array(W * H); for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) { var u = x - W / 2, v = y - H / 2; o[y * W + x] = at(g, w, h, c * u - s * v + w / 2, s * u + c * v + h / 2); } return { g: o, w: W, h: H };

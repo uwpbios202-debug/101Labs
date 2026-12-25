@@ -6,7 +6,7 @@
  */
 (function (root) {
 'use strict';
-var HERE = document.currentScript ? document.currentScript.src : location.href, LONG = 2400, SLOW = 120000, eng = null, img = null, run = 0, V = '?v=1', hot = null;
+var HERE = document.currentScript ? document.currentScript.src : location.href, LONG = 2400, SLOW = 120000, eng = null, img = null, run = 0, V = '?v=2', hot = null;
 function url(f) { return new URL(f, HERE).href; }
 function fail(code) { var e = new Error(code); e.code = code; return e; }
 
@@ -51,6 +51,7 @@ function short(w) { var l = ['jan', 'feb', 'mar', 'apr', 'may'], t = w.toLowerCa
 function mend(s) {
   s = s.replace(/^((?:mon|tues?|wed|thur?s?|fri|sat|sun)[,.])([a-z]{3})\.?(\d{1,2})$/i, function (m, d, w, n) { return d + ' ' + short(w) + ' ' + n; });
   s = s.replace(/^((?:jan|feb|mar|apr|may|jun|aug|sep|sept|oct|nov|dec)[a-z]{0,6})\.?(\d{1,2})(?=$|[^\d])/i, '$1 $2');
+  s = s.replace(/^([A-Za-z]*[a-z]{3})(Due)$/, '$1 $2');
   if (/^[(\[]?[\dOoIl|]{1,2}[\/\-][\dOoIl|]{1,2}(?:[\/\-]\d{2,4})?[).,;:\]]*$/.test(s) && /\d/.test(s)) return s.replace(/[Oo]/g, '0').replace(/[Il|]/g, '1'); var w = s.toLowerCase().replace(/[^a-z0-9]/g, ''); if (w.length < 4 || MONTHS.indexOf(w) > -1) return s;
   var m = MONTHS.filter(function (M) { if (M.length !== w.length || M.length < 5) return false; for (var i = 0, d = 0; i < w.length; i++) if (w[i] !== M[i]) d++; return d === 1; })[0]; return m ? s.replace(/[a-z0-9]+/i, m.charAt(0).toUpperCase() + m.slice(1)) : s;
 }
@@ -93,10 +94,10 @@ function key2(s) { return s.split(/\s+/).map(key).filter(function (t) { return t
 function key(s) { return s.toLowerCase().replace(/[^a-z0-9]/g, ''); }
 function result(res) {
   var U = 612, text = [], L = []; res.forEach(function (r, pg) {
-    var k = U / r.P.w, H = r.P.h, use = r.w.filter(function (w) { return !(w.c < 25 && !/\d|[a-z]{2}/i.test(w.s)) && !/^[|_~=.,:;'"`\u2018\u2019\u201c\u201d\u00a6\[\]{}()]+$/.test(w.s); }).filter(function (w, i, a) { return !/^[\-\u2013\u2014]+$/.test(w.s) || a.some(function (z) { return z !== w && Math.abs(z.y - w.y) < .5 * w.h && w.x0 >= z.x1 - 2 && w.x0 - z.x1 < w.h; }); }); r.lines = [];
+    var k = U / r.P.w, H = r.P.h, use = r.w.filter(function (w) { return !(w.c < 25 && !/\d|[a-z]{2}/i.test(w.s)) && !/^[|_~=.,:;'"`\u2018\u2019\u201c\u201d\u00a6\[\]{}()]+$/.test(w.s); }).filter(function (w, i, a) { return !/^[\-\u2013\u2014]+$/.test(w.s) || a.some(function (z) { return z !== w && Math.abs(z.y - w.y) < .5 * w.h && w.x0 >= z.x1 - 2 && w.x0 - z.x1 < w.h; }); }); use = use.filter(function (w) { return w.c >= 45 || /\d/.test(w.s) || w.s.length > 3 || use.some(function (z) { return z !== w && Math.abs(z.y - w.y) < .5 * w.h && Math.max(z.x0 - w.x1, w.x0 - z.x1) < 1.2 * w.h; }); }); r.lines = [];   // a spot far from every word is no word
     var it = use.map(function (w) { return { s: mend(w.s).replace(/^[\u2018\u2019'"\u201c\u201d`](?=\w)/, '').replace(/^[|\u00a6\[]+(?=\w)|(?:\w)?[|\u00a6]+$/g, function (m) { return m.replace(/[|\u00a6\[]/g, ''); }), x: w.x0 * k, y: (H - w.y) * k, w: (w.x1 - w.x0) * k, h: Math.max(5, w.h * k), o: w }; }).filter(function (w) { return w.s; }).map(function (w) { if (/^[\u00ab\u00bb+*\u00a2\u00b0]$/.test(w.s)) w.s = '\u2022'; return w; });
     var seg = r.P.seg.filter(function (s) { var z = s[0] ? r.P.w : H; return s[1] > .012 * z && s[1] < .988 * z; }).map(function (s) { s = [s[0], s[1], s[2] - 20, s[3] + 20]; return s[0] ? [1, s[1] * k, (H - s[3]) * k, (H - s[2]) * k] : [0, (H - s[1]) * k, s[2] * k, s[3] * k]; }); slash(it); seg = sides(seg); it = it.filter(function (w) { return !(/^[Iil1!|\]\[]$/.test(w.s) && seg.some(function (s) { return s[0] && Math.abs(s[1] - w.x - w.w / 2) < 5 && s[2] < w.y + 6 && s[3] > w.y; })); });   // a rest of a border is no letter
-    r.seg = seg; r.runs = runs(it, seg); if (r.ok) text.push(root.SyllabusRead.page(r.runs, seg, U)); r.it = it;
+    r.seg = seg; r.runs = runs(it, seg); if (r.ok) text.push(root.SyllabusRead.page(r.runs, seg, U, true)); r.it = it;
     it.slice().sort(function (a, b) { return b.y - a.y; }).forEach(function (w) { var p = r.lines[r.lines.length - 1]; if (p && Math.abs(p.y - w.y) < .5 * w.h) p.w.push(w); else r.lines.push({ y: w.y, w: [w], pg: pg }); }); r.lines.forEach(function (l) { l.w.sort(function (a, b) { return a.x - b.x; }); L.push(l); });
   });
   function pic(pg, ws, y0, y1, m) {   // a piece of the clean page, as wide as its words

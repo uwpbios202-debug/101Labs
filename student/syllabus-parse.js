@@ -44,7 +44,7 @@ function all(re, s) { var out = [], m, r = new RegExp(re.source, re.flags.replac
 // ---- the text, written one way ----
 function tidy(t) {
   return String(t || '').replace(/\r\n?/g, '\n').replace(/\f/g, '\n').replace(/[\u2010-\u2015\u2212]/g, '-').replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/[\u00a0\u2000-\u200a\u202f]/g, ' ').replace(/[\u200b\ufeff\u00ad]/g, '')
-    .replace(/ ?(?:\. ?){3,}/g, ' : ').replace(/ ?\u2026 ?/g, ' : ').replace(/(\w\)?) ?[\u2022\u00b7] ?(?=due\b)/gi, '$1 : ').replace(/_{4,}/g, ' ').replace(/(\t[^\t\n]*\d),? (?:at|@|from) (?=\d{1,2}(?::\d\d)?(?:\s*[ap]\.?m\b|\s*(?:-|\u2013|to)))/gi, '$1, ').replace(/\b(quiz|exam|test|hw|homework|p-?sets?|ps|essay|paper|project|midterm|assignment|rr|practical)(\d{1,2})\b(?![\/:])/gi, '$1 $2').replace(/[\u2022\u25cf\u25aa\u25e6\uf0b7]/g, '\u2022');
+    .replace(/ ?(?:\. ?){3,}/g, ' : ').replace(/ ?\u2026 ?/g, ' : ').replace(/(\w\)?) ?[\u2022\u00b7] ?(?=due\b)/gi, '$1 : ').replace(/^( *(?:not )?(?:available|opens?|closes?)\b[^\n|:]*?\d[^\n|]*?[^\n|\s\-]) +(?=Due:? +\w)/gmi, '$1 | ').replace(/_{4,}/g, ' ').replace(/(\t[^\t\n]*\d),? (?:at|@|from) (?=\d{1,2}(?::\d\d)?(?:\s*[ap]\.?m\b|\s*(?:-|\u2013|to)))/gi, '$1, ').replace(/\b(quiz|exam|test|hw|homework|p-?sets?|ps|essay|paper|project|midterm|assignment|rr|practical)(\d{1,2})\b(?![\/:])/gi, '$1 $2').replace(/[\u2022\u25cf\u25aa\u25e6\uf0b7]/g, '\u2022');
 }
 function spoken(t) {   // "quiz one is february fifth"
   return t.replace(/\btwenty[ -](first|second|third|fourth|fifth|sixth|seventh|eighth|ninth)\b/gi, function (m, w) { return 21 + ORDW.indexOf(w.toLowerCase()); }).replace(/\bthirty[ -]first\b/gi, '31').replace(/\bthirtieth\b/gi, '30')
@@ -234,7 +234,7 @@ function units(t) {
       // a new date starts a new line, unless the line before has no date yet and stops in the middle of a sentence
       var torn = new RegExp('(?:\\b' + WL + '\\s*,?|\\b' + MON + ')$', 'i').test(end) && !dates(end.slice(-14)).length && new RegExp('^\\s*(?:\\d{1,2}\\b|' + MON + '\\s*\\d)', 'i').test(l) && (/[ ,]/.test(end)) && !(p.first && ind <= p.ind);   // "is due on Wednesday," and then "April 14."
       if (more && /\b(?:quiz|exam|test|homework|hw|set|report|essay|assignment|#)$/i.test(end) && /^\s*#?\d{1,2}\b(?!\/)/.test(l) || /[ ,(](?:quiz|exam|test|homework|hw|set|report|essay|paper|assignment|lab)$/i.test(end) && size >= 40 && /^\s*#?\d{1,2}\s+(?:on|is|due|will|opens?|closes?)\b/.test(l) || more && /^\s*[a-z]/.test(l) && !/[.!?:]$/.test(end)) torn = true;
-      if (torn || (dl ? !p.first && !dates(end).length && ind >= p.ind && hang && !/,$/.test(end) : hang || long)) { if (p.first && !dl && dates(l).length && !hang && !torn && !(ind > p.ind)) { /* its own line */ } else { p.txt = end + ' ' + l.trim(); p.wrap = true; p.last = l.length; p.cont = ind; if (p.first && dates(l).length) p.loose = false; return; } }
+      if (torn || (dl ? !p.first && !dates(end.replace(/^.*[a-z\d)][.!?]\s+(?=[A-Z])/, '')).length && ind >= p.ind && hang && !/,$/.test(end) : hang || long)) { if (p.first && !dl && dates(l).length && !hang && !torn && !(ind > p.ind)) { /* its own line */ } else { p.txt = end + ' ' + l.trim(); p.wrap = true; p.last = l.length; p.cont = ind; if (p.first && dates(l).length) p.loose = false; return; } }
       if (dl && p.first && /\b(?:on|by|until|is|are)$/i.test(end)) p.open = open = true;
     }
     out.push({ txt: tab ? l : l.trim(), tab: tab, gap: gap, ind: ind, first: dl, last: l.length, mon: mon }); gap = false;
