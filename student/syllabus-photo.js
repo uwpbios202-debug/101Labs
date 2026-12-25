@@ -49,7 +49,9 @@ function okay(q) { return q.good >= 12 && q.good >= .55 * q.n && q.conf >= 60; }
 // letters that look like numbers, and months with one wrong letter
 var MONTHS = 'january february march april june july august september october november december'.split(' ');
 function short(w) { var l = ['jan', 'feb', 'mar', 'apr', 'may'], t = w.toLowerCase(); if (l.indexOf(t) > -1) return w; l = l.filter(function (m) { var d = 0; for (var i = 0; i < 3; i++) if (m[i] !== t[i]) d++; return d === 1; }); return l.length === 1 ? l[0].charAt(0).toUpperCase() + l[0].slice(1) : w; }   // Fcb is Feb
+function alike(t) { return t.toLowerCase().replace(/ri|ii/g, 'n').replace(/rn/g, 'm'); }   // letters that run together: Apnl is April
 function mend(s) {
+  s = s.replace(/^([A-Za-z]{4,9})\.?(\d{1,2})?(?=$|[^\dA-Za-z])/, function (m, a, d) { var M = MONTHS.filter(function (x) { return x.length > 3 && alike(x) === alike(a); })[0]; return !M || M === a.toLowerCase() && !d ? m : M.charAt(0).toUpperCase() + M.slice(1) + (d ? ' ' + d : ''); });
   s = s.replace(/^((?:mon|tues?|wed|thur?s?|fri|sat|sun)[,.])([a-z]{3})\.?(\d{1,2})$/i, function (m, d, w, n) { return d + ' ' + short(w) + ' ' + n; });
   s = s.replace(/^((?:jan|feb|mar|apr|may|jun|aug|sep|sept|oct|nov|dec)[a-z]{0,6})\.?(\d{1,2})(?=$|[^\d])/i, '$1 $2');
   s = s.replace(/^((?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)\.?)[lI|!\]](\d)(?=\D?$)/, '$1 1$2');   // Febl2 is Feb 12. The row asks anyway
@@ -113,6 +115,7 @@ function result(res) {
     ws.forEach(function (o) { var c = cells[cells.length - 1], p = c && c[c.length - 1]; if (p && o.x0 - p.x1 < 1.6 * h) c.push(o); else cells.push([o]); }); function hit(o) { return !only || parts(o).some(function (t) { return only[t]; }); } var mine = cells.filter(function (c) { return c.some(hit); }), best = good ? mine.filter(function (c) { return c.some(good); }) : mine;
     (best.length ? best : mine).forEach(function (c) { var g = []; c.forEach(function (o) { if (g.length && o.x1 - g[0].x0 > 440) { out.push({ w: g }); g = []; } g.push(o); }); out.push({ w: g, far: true }); }); return out.map(function (p) { p.pg = l.pg; p.y0 = y0; p.y1 = y1; return p; });
   }
+  function dim(ws) { return ws.some(function (w, i) { var z = ws[i + 1], t = w.o.s; return w.o.c < 70 && (/^[a-z]{3,9}\.?\d{1,2}[.,;:)]?$/i.test(t) || /^[a-z]{3,9}[.,]?$/i.test(t) && z && /^\d{1,2}[.,;:)]?$/.test(z.o.s)); }); }   // an unclear word beside a number may be a day: "Apnl 7"
   function parts(o) { return o.k || (o.k = [key(o.s)].concat(key2(mend(o.s))).concat(mend(o.s).split(/\s+/).map(key))); }
   function shoot(p) { return pic(p.pg, p.w, p.y0, p.y1, p.far ? 9 : 5); }
   function find(src) {   // the lines whose words are in this text
@@ -129,7 +132,7 @@ function result(res) {
     },
     hard: function (src) { return find(src).some(function (f) { return f.l.some(function (l) { return l.w.some(function (w) { return parts(w.o).some(function (t) { return f.set[t]; }) && /\d/.test(w.s) && w.o.c < 70; }); }); }); },
     poor: function (used) {   // lines the reader was not sure of, and that are in no date
-      var all = key(used.join(' ')); return L.filter(function (l) { if (!res[l.pg].ok) return false; var t = l.w.filter(function (w) { return /[a-z\d]/i.test(w.s); }), s = 0; t.forEach(function (w) { s += w.o.c; }); return t.length && key(t.map(function (w) { return w.s; }).join('')).length > 5 && s / t.length < 62 && all.indexOf(key(l.w.map(function (w) { return w.s; }).join(''))) < 0; }).slice(0, 12).map(function (l) { return pieces(l).map(shoot).filter(Boolean); }).filter(function (c) { return c.length; });
+      var all = key(used.join(' ')); return L.filter(function (l) { if (!res[l.pg].ok) return false; var t = l.w.filter(function (w) { return /[a-z\d]/i.test(w.s); }), s = 0; t.forEach(function (w) { s += w.o.c; }); return t.length && key(t.map(function (w) { return w.s; }).join('')).length > 5 && (s / t.length < 62 || dim(l.w)) && all.indexOf(key(l.w.map(function (w) { return w.s; }).join(''))) < 0; }).slice(0, 12).map(function (l) { return pieces(l).map(shoot).filter(Boolean); }).filter(function (c) { return c.length; });
     }
   };
 }

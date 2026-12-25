@@ -13,7 +13,7 @@ Version 6, 12/24/2026. **It is the only plan.** Everything written before is mer
 - **Status 12/24/2026:** Stephen said "go". 0.1 and 0.2 are done. Building goes on.
 - **One main session and two agents.** See Part A.
 - **Approvals are already granted.** See "Approved in advance" in Part A. Do not stop to ask.
-- **Next task:** agent 1: the rest of 5.4 (recall.js), 5.5, 5.7, and the student part of 5.8. Agent 2: step 1.6 and 1.8 with photos, then 5.6. After that 5.9, starting with Lab 5. The newest state is in `docs/agent-1.md` and `docs/agent-2.md`, and at the top of `../101Labs-preview/HANDOFF.md`.
+- **Next task:** agent 1: 6.1, the full check. Agent 2: 5.6. After that 5.9, starting with Lab 5, and the Lab 4 Study page. The newest state is in `docs/agent-1.md` and `docs/agent-2.md`, and at the top of `../101Labs-preview/HANDOFF.md`.
 - **Uncommitted in the main folder:** `shared/bios-nav.js`, `01_Science_of_Biology/new.html` and `shared/lab-path.js` belong to the Lab 1 sample: do not stage them.
 
 The main session keeps this block up to date. Agents write in their own notes.
@@ -340,7 +340,8 @@ For the class: course number, instructor name, first and last day.
 - **Needs:** 1.4.
 - **Done when:** G's PDF and Word file get in on a phone, and a test proves that no request carries the file or its text.
 
-### [ ] 1.6 Scans and photos, read on the device
+### [x] 1.6 Scans and photos, read on the device
+- **State 12/24/2026:** built. No date of a photo is ever sure: each one is asked, with its piece of the photo. Not tested with a real phone or real paper.
 - **Why:** some syllabi are scans, and some exist only on paper.
 - **Do:** take a photo or choose a scan. Our page reads the letters on the device, then uses 1.1.
 - **How:** a free, open-source text reader (Tesseract.js is the first to try). Its program, worker and English data are all kept in this repo, so nothing is downloaded from another site. Check its license and size before adding it. Load it only when a photo or scan is chosen, and show the progress.
@@ -385,7 +386,8 @@ For the class: course number, instructor name, first and last day.
 - **Needs:** 0.3, 1.2.
 - **Done when:** no exam date shows before someone gives it, and a made-up set of dates shows both groups correctly in all views.
 
-### [ ] 1.8 How good is the reader? Measure it
+### [x] 1.8 How good is the reader? Measure it
+- **State 12/24/2026:** files with text and photos are measured. Six new syllabi of the reviewer, photographed crooked and in bad light: 71 of 74 dates on the first try, no exam lost. After one repair (Apnl is April): 72 as questions, 2 listed. All photos are made by a program.
 - **Files with text, 12/24/2026.** First tries of the reviewer on syllabi nobody had shown the reader: six syllabi, 15 of 47 dates lost or without a day, 2 wrong and sure (sent back). After the repair, six NEW ones: 44 dates, 36 found, 8 only listed for the student, 0 lost silently, 0 wrong and sure. All made up, except the Spring 2025 BIOS 101 lab syllabus. Open: real syllabi, photos (after 1.6).
 - **Do:** at least 12 test syllabi, each with an answer list of **every** date, made by hand before the reader sees it. Start the answer lists in 1.1.
 - **Different layouts:** tables with joined cells, dates apart from their names, date ranges, repeating events, an old semester, two versions that disagree, "3/4", crooked or pale scans, two columns.
@@ -572,8 +574,8 @@ For the class: course number, instructor name, first and last day.
 - **Stop here if** the delayed test shows no gain over the Study page. To compare fairly, ask the same student about osmosis (all four steps) and about another Lab 5 idea studied only on the Study page.
 - **While waiting, do not stand still:** build 5.4 to 5.7 so that they work for any idea, and fill them with osmosis only. The other ideas are filled in after the result is written here.
 
-### [~] 5.4 It comes back
-- **State 12/24/2026:** the visits are in the plan and published. Open: a Study page question that is finished gets a later visit (agent 1, round 5).
+### [x] 5.4 It comes back
+- **State 12/24/2026:** done, also for finished questions of the Study pages of Labs 1, 3 and 5 (back after 21, 42, 84, at most 168 days). Lab 4 has its own code: `04_Proteins/postlab/study.js`, open, for 5.9. Lab 2: no Study page, its ideas are on the map.
 - **Do:** the planner places the next visit by itself, as normal rounds: about 1, 3 and 7 weeks after the first one, and once at the end of the semester. These numbers are a design choice, not a law.
 - **Do:** each visit goes one step up the ladder or uses a new situation. It is never the same question again.
 - **How the next date is picked,** a fixed rule in the code:
@@ -589,7 +591,7 @@ For the class: course number, instructor name, first and last day.
 - **Needs:** 2.1, 5.1, 5.3.
 - **Done when:** a made-up student meets osmosis at least 4 times in the semester, each time in a different way, and D's exam week has none of these rounds.
 
-### [ ] 5.5 My Biology Map
+### [x] 5.5 My Biology Map
 - **Do:** one picture that grows. An idea appears after its lab. A link lights up only after the student has explained **why** the two ideas belong together, from memory.
 - **Do:** tap an idea: my explanation, my drawing, my lab results, what to do next.
 - **On a phone:** a list of ideas with their links under them. The picture is for bigger screens. Nobody has to drag or zoom.
@@ -609,7 +611,8 @@ For the class: course number, instructor name, first and last day.
 - **Name the AAMC topic** each one fits, read from the official outline on the day it is built. Exercises that fit none carry no MCAT label.
 - **Done when:** all ten labs have one, with its sources and an answer to compare. Labs 1 to 5 come first and can be published alone. Then this step is `[~]`.
 
-### [ ] 5.7 Take my biology with me
+### [x] 5.7 Take my biology with me
+- **State 12/24/2026:** built. Opened in Chrome without internet, with and without a password. A real phone is in 6.2.
 - **Why:** the site's sign-ins end on June 13, 2027, and the labs need a sign-in. Without this step a student loses everything years before the MCAT.
 - **Do:** one button that saves one file to the student's own device. It opens in any browser, without internet, sign-in or cost.
 - **Inside:** the map, their explanations and drawings, the approved answers, the "Use it" questions, and a list of visits for the next years: what to rebuild, and in which later course it comes back.
@@ -622,7 +625,8 @@ For the class: course number, instructor name, first and last day.
 - **Password:** optional. "If you forget it, nobody can open the file, not even us." Without a password is the normal way.
 - **Done when:** the file opens on a phone and a computer with the internet off. Drawings, explanations and links are the same after saving and bringing back. One old file of every version is kept as a test and still opens.
 
-### [ ] 5.8 Did it work?
+### [~] 5.8 Did it work?
+- **State 12/24/2026:** the student sees then and now, on the map and in the file. Open: the written result of the osmosis trial, late March 2027 or later.
 Two different questions. Never mix them.
 - **Is it usable?** Can students use it, understand it, and come back after a bad week? See 6.2.
 - **Did they learn?** Can they rebuild, explain and use an idea weeks or months later, in a new case, without hints?
@@ -754,6 +758,11 @@ Both agents report here through their notes: date, step, what was decided, where
 - 5.4: an exam week is the calendar week of the exam, and the week before when the exam is on Monday or Tuesday. No osmosis rounds then.
 - 5.1: later courses are named from the plan, not from the UWP catalog.
 - 6.3: the card for a new semester comes for a plan made more than 60 days before its first day. A class stays only when the student ticks it.
+- 1.6: the letter reader adds 10.7 MB to the site. A student loads about 7 MB, only after choosing a photo.
+- 5.4: a finished Study page question comes back after 3 weeks, then 6, 12 and at most 24. In the plan: at most one lab a week, in place of a study round.
+- 5.5: a link of the map comes back after 42 days. "My lab results" opens the lab, it does not copy the results.
+- 5.7: dates in the file: after 4 months, then 1, 2 and 3 years. Drawings on paper are not in the file, only the day.
+- The navbar loads its letters (a font) from Google on every page. It was like that before. Decide in 6.2 if the font should come from our own site.
 
 ## Where the steps of version 2 went
 0 is 0.2. 1 is 1.1. 2 is 1.3, 1.5 and 1.6. 3 is 1.4. 4 is 2.5. 5 is 2.3. 6 is 2.4. 7 is 1.2, 2.1 and 4.3. 8 is 3.2. 9 is 2.6. 10 is 3.3. "The plan learns" is 4.1 and 3.4. 12 is 4.4. 13 is 4.2. 14 is 0.3 and 6.3. 15 is 6.1.

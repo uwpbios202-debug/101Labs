@@ -1,10 +1,10 @@
 /* Five questions at a time, from memory, one on the screen (12/23/2026). Used by the Lab 1 Mastery Hub and Study pages. After read-number.js. Raise ?v= in the pages when this changes.
- * Right from memory = not asked again that day; right on two different days = finished. Missed = the answer and the reason show, it comes back a few questions later, and the next round starts with it.
+ * Right from memory = not asked again that day; right on two different days = finished. A finished one comes back after 3 weeks, and right again: after 6, 12 and at most 24 weeks (step 5.4 of the study plan; the planner counts the same way). Missed = the answer and the reason show, it comes back a few questions later, and the next round starts with it.
  * Recall({ key, title, note, by: 'five' or 'topic' (one whole topic at a time), topics: [{ name, link, story, qs }], start, more })
  * Question: { id, text, why, type }  mc: options, correct (number) · mc-multi: correct [..] · matching: pairs [{prompt, target}], options · tf-justify: boolCorrect, justifyOptions, justifyCorrect
  *   taps: parts [{q, o: choices, a: [right ones], many, yes: line kept on the screen}] (the Lab 3 questions)
  *   numeric: correct, tolerance, unit, paper (level of the train tracks on paper), formula (then it has three steps), divides (the steps have a fraction) · text, cloze: correct, variations, preText, postText
- * Saved under _p {id: {n: 0 missed, 1 right on one day, 2 right on two days; d: day of the last right answer; m: misses; t: day a missed one came back (by topic)}} and _run (the round that is open).
+ * Saved under _p {id: {n: 0 missed, 1 right on one day, 2 right on two days; d: day of the last right answer; m: misses; t: day a missed one came back (by topic); w: days until a finished one comes back, 21 when it is not there}} and _run (the round that is open).
  * Any other name in the record is an answer from the earlier page: read for credit and for "My earlier answers", never changed. */
 window.Recall = function (cfg) {
 'use strict';
@@ -24,6 +24,7 @@ function known(q) { return rec(q).n > 0; }
 function missed(q) { return rec(q).n === 0; }
 function fresh(q) { return rec(q).n === undefined; }
 function older(q) { return rec(q).n === 1 && rec(q).d !== day(); }
+function later(q) { var r = rec(q), m = r.n === 2 && /^(\d{4})-(\d\d)-(\d\d)$/.exec(r.d || ''); if (!m) return false; var t = new Date(); return Math.round((new Date(t.getFullYear(), t.getMonth(), t.getDate()) - new Date(+m[1], m[2] - 1, +m[3])) / 864e5) >= (r.w > 0 ? r.w : 21); }      // finished weeks ago: did it stay?
 function due(q) { return (missed(q) && (BY5 || rec(q).t !== day())) || fresh(q) || older(q); }      // by topic: a missed one that came back rests until another day
 function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
 function mix(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
@@ -80,17 +81,17 @@ function progress() {
   return '<p class="prog5"><b>Topics finished: ' + n + ' of ' + T.length + '</b> <span class="dots" aria-hidden="true">' + T.map(function (t, i) { return '<i class="' + (finished(i) ? 'd' : t.qs.some(function (q) { return !fresh(q); }) ? 'h' : '') + '"></i>'; }).join('') + '</span></p>' + (cfg.ready && two ? '<p>' + two + ' of ' + ALL.length + ' are exam ready: right on 2 different days.</p>' : '');
 }
 function round(topic) {
-  var i = topic, pool; if (i === undefined && !BY5) { for (i = 0; i < T.length && !T[i].qs.some(due); i++); if (i === T.length) i = undefined; }
+  var i = topic, pool; if (i === undefined && !BY5) { for (i = 0; i < T.length && !T[i].qs.some(due); i++); if (i === T.length) for (i = 0; i < T.length && !T[i].qs.some(later); i++); if (i === T.length) i = undefined; }
   pool = i === undefined ? ALL : T[i].qs;
-  var l = pool.filter(function (q) { return missed(q) && due(q); }).concat(pool.filter(fresh), pool.filter(older)); if (!l.length) l = pool.filter(missed); if (!l.length) l = mix(pool.slice());
+  var l = pool.filter(function (q) { return missed(q) && due(q); }).concat(pool.filter(fresh), pool.filter(older)); if (!l.length) { l = pool.filter(later); l = topic === undefined ? l.slice(0, 5) : l.length ? l.concat(mix(pool.filter(function (q) { return !later(q); }))) : l; } if (!l.length) l = pool.filter(missed); if (!l.length) l = mix(pool.slice());
   if (BY5 || i === undefined) l = l.slice(0, 5);
   S._run = { l: l.map(function (q) { return { id: q.id }; }), at: 0, t: topic === undefined ? null : topic }; save(); ask();
 }
 function home(focus, open) {
   now = null; load(); S._p = S._p || {};
-  var weak = ALL.filter(missed).length, run = S._run, left = run ? run.l.length - run.at : 0, d = ALL.filter(due).length, any = Object.keys(S._p).length, all = ALL.every(function (q) { return rec(q).n === 2; });
-  var label = left ? 'Keep going: ' + left + (left === 1 ? ' question' : ' questions') : d ? cfg.start(any, d) : weak ? 'Go again: ' + weak + ' you missed' : 'Practice 5 more', had = ALL.filter(function (q) { return said(q); });
-  put('<div class="head"><h1 tabindex="-1">' + cfg.title + '</h1></div>' + (!left && !d ? '<p class="lead">' + (all ? 'You know all of it: right on 2 different days.' : weak ? 'You went through all of it today.' : 'Done for today. You know every one. Come back another day: each one is asked one more time, so it stays.') + '</p>' : '') +
+  var weak = ALL.filter(missed).length, run = S._run, left = run ? run.l.length - run.at : 0, d = ALL.filter(due).length, back = ALL.filter(later).length, any = Object.keys(S._p).length, all = ALL.every(function (q) { return rec(q).n === 2; });
+  var label = left ? 'Keep going: ' + left + (left === 1 ? ' question' : ' questions') : d ? cfg.start(any, d) : weak ? 'Go again: ' + weak + ' you missed' : back ? 'Did it stay? ' + Math.min(back, 5) + (back === 1 ? ' question' : ' questions') : 'Practice 5 more', had = ALL.filter(function (q) { return said(q); });
+  put('<div class="head"><h1 tabindex="-1">' + cfg.title + '</h1></div>' + (!left && !d ? '<p class="lead">' + (back && !weak ? 'You knew ' + (back === 1 ? 'this one' : 'these') + ' weeks ago. Try again from memory.' : all ? 'You know all of it: right on 2 different days.' : weak ? 'You went through all of it today.' : 'Done for today. You know every one. Come back another day: each one is asked one more time, so it stays.') + '</p>' : '') +
     '<button type="button" class="go big" id="go">' + label + '</button>' + progress() + (cfg.note || '') +
     '<div class="foot"><button type="button" class="soft" id="pick" aria-expanded="' + !!open + '">Choose a topic</button>' + (had.length ? '<button type="button" class="soft" id="old">My earlier answers</button>' : '') + '</div>' +
     '<div class="sets" id="topics"' + (open ? '' : ' hidden') + '>' + T.map(function (t, i) { var n = t.qs.filter(known).length; return '<button type="button" data-t="' + i + '" class="' + (finished(i) ? 'all' : '') + '"><span class="no">' + (finished(i) ? '✓' : i + 1) + '</span><span><b>' + t.name + '</b>You know ' + n + ' of ' + t.qs.length + '</span></button>'; }).join('') + '</div>');
@@ -154,8 +155,8 @@ function result(yes) {
   if (now.over) return; now.over = true;
   var q = now.q, run = S._run, item = now.item, r = S._p[q.id] || {}, spot = -1, s = el('say');
   if (!item.back) {
-    if (yes) { r.n = r.n === 1 && r.d !== day() ? 2 : Math.max(r.n || 0, 1); r.d = day(); }
-    else { r.n = 0; r.m = (r.m || 0) + 1; spot = Math.min(run.at + 4, run.l.length); if (spot > run.at + 1 || !BY5) run.l.splice(spot, 0, { id: q.id, back: 1 }); else spot = -1; }
+    if (yes) { if (later(q)) r.w = Math.min((r.w > 0 ? r.w : 21) * 2, 168); r.n = r.n === 1 && r.d !== day() ? 2 : Math.max(r.n || 0, 1); r.d = day(); }
+    else { r.n = 0; delete r.w; r.m = (r.m || 0) + 1; spot = Math.min(run.at + 4, run.l.length); if (spot > run.at + 1 || !BY5) run.l.splice(spot, 0, { id: q.id, back: 1 }); else spot = -1; }
     S._p[q.id] = r;
   } else if (!BY5) r.t = day();
   run.at++; save([q]);
@@ -167,9 +168,9 @@ function result(yes) {
 function see(b) { var y = b.getBoundingClientRect().bottom; if (y > innerHeight - 8) window.scrollBy(0, y - innerHeight + 8); }
 function finish() {
   var topic = S._run && S._run.t, done = S._run ? S._run.l.filter(function (x) { return !x.back; }) : [], back = done.map(function (x) { return by(x.id); }).filter(function (q) { return q && missed(q); }).length, d = ALL.filter(due).length, next; S._run = null; save(); now = null;
-  for (next = 0; next < T.length && !T[next].qs.some(due); next++);
+  for (next = 0; next < T.length && !T[next].qs.some(due); next++); var stay = d ? 0 : ALL.filter(later).length;
   put('<section class="q"><h1 tabindex="-1">Done.</h1><p class="lead">' + (BY5 ? 'Stop here or do 5 more.' : 'This is a good place to stop.') + '</p>' + (back ? '<p>' + (back === 1 ? 'The one you missed comes' : 'The ' + back + ' you missed come') + ' back first next time.</p>' : '<p>You knew all of them. They are not asked again today.</p>') + progress() +
-    '<div class="foot"><button type="button" class="soft" id="stop">Stop here</button>' + (d ? '<button type="button" class="go" id="more">' + (BY5 ? 'Do 5 more' : 'Next: ' + T[next].name) + '</button>' : '') + '</div></section>', 'h1');
+    '<div class="foot"><button type="button" class="soft" id="stop">Stop here</button>' + (d ? '<button type="button" class="go" id="more">' + (BY5 ? 'Do 5 more' : 'Next: ' + T[next].name) + '</button>' : stay && !back ? '<button type="button" class="go" id="more">' + (stay === 1 ? '1 more' : Math.min(stay, 5) + ' more') + '</button>' : '') + '</div></section>', 'h1');
   on('#stop', function () { home(true); }); on('#more', function () { round(typeof topic === 'number' && BY5 && T[topic].qs.some(due) ? topic : undefined); });
 }
 // ---- a calculation in three outlined steps: word formula, numbers plugged in, answer ----

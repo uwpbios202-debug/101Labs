@@ -48,8 +48,14 @@ So no id holds a course, a lab or a semester. The labs of an idea stand in a lis
 - `kinds(about, proofs)` `{recognized, remembered, rebuilt, explained, used, newCase}`: the first day of each, or "". Never add them up. For the map (5.5): show what `rebuilt` and `explained` say.
 - `mixed(about, proofs)` the mix-ups shown twice, until a new case is solved without a hint.
 
+**The map: `shared/biology.js`** (`Biology`, no screen code; needs `Ladder`). The page is `student/map.html`.
+- `build({list, words, chains, over, today, all}, proofs, explanations, reviews)` `{ideas, links, chains, ends}`: only what belongs on this student's map. `over(labs, day)` = the day each lab is over. `all` true = after the course.
+- A link is lit when the last `explain` proof about its id is right and without a hint. Reading the answer sets its `review` to the next day, so the next try is from memory. A good one comes back after 42 days.
+- An idea is `old` ("Time to rebuild this one") when nothing about it was done for 42 days and no visit is planned.
+- `thenNow(about, explanations)` `{then, now, same}`: the first and the newest one of another day; the same question first.
+
 **explanation**: the student's own words or drawing.
-- id by itself · `about` (id of an idea or a link) · `text` · `sketch` (`paper` when it was drawn on paper) · `checked` `{cause, how, result}`, true or false, by the student
+- id by itself · `about` (id of an idea or a link) · `text` · `sketch` (`paper` when it was drawn on paper) · `checked` `{cause, how, result}`, true or false, by the student. For a link only `{how, cause}`
 - `prompt` (id of the exercise) · `ask` (the question as it was shown) · `said` true: said out loud · `test` true: from the delayed test · `draft` true: still typing, never show it as finished
 
 **proof**: one time the student showed something. Never changed later: the next time is a new record.
@@ -58,8 +64,10 @@ So no id holds a course, a lab or a semester. The labs of an idea stand in a lis
 - "use" only counts when `right` and `reason` are both true
 
 **review**: the next visit to an idea.
-- id `review.osmosis`, one for each idea · `about` · `due` "2027-03-08" · `wait` (days) · `step` (the step it asks for) · `last` (id of the newest proof)
+- id `review.osmosis`, one for each idea, and for each link of the map that was tried (`student/map.js` writes those, the planner does not use them) · `about` · `due` "2027-03-08" · `wait` (days) · `step` (the step it asks for) · `last` (id of the newest proof)
 - `student/planner.js` reads `about`, `due` and `step` (`bigIdeas()`). Only `student/idea.js` writes it.
+
+**Then and now** (step 5.8): nothing new is saved. The map and the file show the first and the newest `explanation` of the same thing. `student/idea.html?i=osmosis&again=1` asks the first question once more. The plan has one optional field for its card in the last week: `bye` (the name of the semester).
 
 ## Where they are saved
 Private: only the student gets them (step 0.1). Each name holds `{"v": 1, "list": [records]}`.
@@ -67,6 +75,18 @@ Private: only the student gets them (step 0.1). Each name holds `{"v": 1, "list"
 - They are on the list of names in `shared/bios101-sync.js`. A page that writes one names it in `data-work`.
 - Two devices with different records: both lists are joined by `id`, the one with the newest `changed` wins. The student is not asked, and no record is lost. So never delete a record: it would come back from the other device.
 - Ideas and links are not saved for a student. A student's record only holds their ids.
+
+## The take-home file (step 5.7)
+Made and read by `shared/keepfile.js` (`KeepFile`, no screen code). The page is `student/keep.html`. The file is `my-biology-2027-05-10.html`.
+- An HTML page without a program, and with a rule inside that nothing may run or be loaded. It opens without internet.
+- The work stands before the page as plain JSON, in `<script type="application/json" id="my-biology">`, one thing on each line:
+  - first line `{"format": "my-biology", "v": 1, "made", "count", "sum" (SHA-256 of the lines), "list": [`
+  - then the records (`explanation`, `proof`, `review`), and what they are about: `idea`, `link`, `word`, `exercise` (the questions and answers), `visit` (`{date, ideas}`, the dates of the next years)
+  - the exercises hold the delayed test only when the student has done it.
+- **With a password:** the lines are parts of `{salt, turns, parts}` with AES-GCM (key: PBKDF2, SHA-256, 600,000 turns, Web Crypto). Each part is `iv.data` in base64; its first letter says what it is: `k` check, `d` data lines, `h` the page.
+- **Reading:** line by line. A cut or damaged line is lost, the others are rescued. `clean()` lets only known kinds, shapes and plain text through. Nothing of a file is ever put in a page as HTML. Only ids that are not on the device yet are added, with `from.by` = `file`.
+- **A new version:** raise `V`, keep reading the old ones, and add one made-up file of it to `.claude-tools/keepfiles/`. `test-keepfile.mjs` opens every file there.
+- Paper stays paper: a drawing on paper is not in the file, only the day it was made.
 
 ## How to use the code
 ```html
@@ -76,6 +96,7 @@ Private: only the student gets them (step 0.1). Each name holds `{"v": 1, "list"
 - `Records.open(record)` gives it in today's shape. Gives `null` for something that is not a record.
 - `Records.load('nu.proof.v1')` the list. `Records.save('nu.proof.v1', record)` adds one, or replaces the one with the same id. False = not saved.
 - `Records.byId(list, id)`
+- `Records.add('nu.proof.v1', records)` adds records of a take-home file exactly as they are, only new ids
 
 ## Rules for a new version
 1. A field is only added or given a new name. Its meaning never changes.
