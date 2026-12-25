@@ -60,7 +60,9 @@ function lay(g, w, h, C) {   // the sheet as if seen from straight above
   var A = b[0] - a[0] + G * b[0], B = e[0] - a[0] + K * e[0], E = b[1] - a[1] + G * b[1], F = e[1] - a[1] + K * e[1]; for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) { var u = x / W, v = y / H, z = G * u + K * v + 1; o[y * W + x] = at(g, w, h, (A * u + B * v + a[0]) / z, (E * u + F * v + a[1]) / z, true); } return { g: o, w: W, h: H };
 }
 function rub(g, w, h, l) {   // the borders of a table go away: they cut letters into pieces
-  l.forEach(function (s) { var v = s[0]; for (var a = s[2]; a < s[3]; a++) { var i = Math.min(s[4].length - 1, (a - s[2]) / 24 | 0), m = s[4][i]; for (var b = Math.round(m[0]) - 2; b <= Math.round(m[1]) + 2; b++) if (b >= 0 && b < (v ? w : h) && a < (v ? h : w)) g[v ? a * w + b : b * w + a] = 255; } });
+  function ends(s, d) { var v = s[0], m = s[4][d < 0 ? 0 : s[4].length - 1], a = d < 0 ? s[2] - 1 : s[3], n = 0, N = v ? h : w; for (; n < 100 && a >= 0 && a < N; n++, a += d) { var on = false; for (var b = Math.round(m[0]) - 1; b <= Math.round(m[1]) + 1; b++) if (b >= 0 && b < (v ? w : h) && g[v ? a * w + b : b * w + a] < 170) { on = true; break; } if (!on) break; } return n; }
+  var E = l.map(function (s) { return [ends(s, -1), ends(s, 1)]; });   // the line goes on a little: its corners look like quotes and dashes
+  l.forEach(function (s, q) { var v = s[0]; for (var a = s[2] - E[q][0]; a < s[3] + E[q][1]; a++) { var i = Math.max(0, Math.min(s[4].length - 1, (a - s[2]) / 24 | 0)), m = s[4][i]; for (var b = Math.round(m[0]) - 2; b <= Math.round(m[1]) + 2; b++) if (b >= 0 && b < (v ? w : h) && a < (v ? h : w)) g[v ? a * w + b : b * w + a] = 255; } });
 }
 function clean(p, w, h, side) {
   var S = { g: gray(p, w, h), w: w, h: h }, C = paper(S.g, w, h); if (!C) { var Q = plain(p, w, h); C = paper(Q.g, Q.w, Q.h); if (C) C = C.map(function (a) { return [a[0] * w / Q.w, a[1] * h / Q.h]; }); } if (C) S = lay(S.g, w, h, C); S.g = light(S.g, S.w, S.h); var k = skew(S.g, S.w, S.h, side); if (k.side) { S = quarter(S.g, S.w, S.h); k = Object.assign(skew(S.g, S.w, S.h, false), { side: true }); }
