@@ -65,6 +65,7 @@ So no id holds a course, a lab or a semester. The labs of an idea stand in a lis
 Private: only the student gets them (step 0.1). Each name holds `{"v": 1, "list": [records]}`.
 - `nu.explain.v1`: explanations. `nu.proof.v1`: proofs. `nu.review.v1`: reviews.
 - They are on the list of names in `shared/bios101-sync.js`. A page that writes one names it in `data-work`.
+- Two devices with different records: both lists are joined by `id`, the one with the newest `changed` wins. The student is not asked, and no record is lost. So never delete a record: it would come back from the other device.
 - Ideas and links are not saved for a student. A student's record only holds their ids.
 
 ## How to use the code
