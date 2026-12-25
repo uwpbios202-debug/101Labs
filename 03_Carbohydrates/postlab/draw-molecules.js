@@ -139,17 +139,25 @@ function state(m, n, early) {   // early: the lines of beat n are not drawn yet 
   var has = m.atoms.map(function (a, i) { return Object.keys(bonds).reduce(function (s, k) { return s + (k.split('-').indexOf(String(i)) > -1 ? bonds[k] : 0); }, 0); });
   return { on: on, bonds: bonds, fresh: fresh, has: has, look: (m.beats[n] && m.beats[n][2].f) || [] };
 }
+// the angle between the two pegs of an oxygen. d = 1: they lean to the right, -1: to the left
+function arc(x, y, d, r, w) { return '<path class="angle" style="stroke-width:' + w + '" d="M' + (x + d * .616 * r) + ' ' + (y - .788 * r) + ' A' + r + ' ' + r + ' 0 0 ' + (d > 0 ? 1 : 0) + ' ' + (x + d * .616 * r) + ' ' + (y + .788 * r) + '"/>'; }
 // nums: how many of the numbers beside the carbons are written already (left out = all); a number = what that carbon still needs, and it goes when the carbon is full
 function picture(m, n, asked, early, nums) {
   var s = state(m, n, early), h = '', no = {}, say = [];
   Object.keys(s.bonds).forEach(function (k) {
     var p = k.split('-'), a = m.atoms[p[0]], b = m.atoms[p[1]], c = s.bonds[k], dx = b[1] - a[1], dy = b[2] - a[2], l = Math.hypot(dx, dy), i;
+    if (b[0] === 'O') {   // the bond leaves the oxygen along its peg, at the angle, and curves into the carbon: first the upper peg, then the lower one (Stephen, 12/24)
+      var t = b[1] < 0 ? 1 : -1;
+      for (i = 0; i < c; i++) { var u = i ? 1 : -1; h += '<path class="curve' + (s.fresh.b[k] && i === c - 1 ? ' new' : '') + '" d="M' + (b[1] + t * .3) + ' ' + u * .38 + ' C' + (b[1] + t * .66) + ' ' + u * .86 + ' ' + (a[1] - t * .66) + ' ' + u * .86 + ' ' + (a[1] - t * .3) + ' ' + u * .38 + '"/>'; }
+      return;
+    }
     for (i = 0; i < c; i++) { var o = (i - (c - 1) / 2) * .27, x = -dy / l * o, y = dx / l * o; h += '<line class="' + (s.fresh.b[k] && i === c - 1 ? 'new' : '') + '" x1="' + (a[1] + x) + '" y1="' + (a[2] + y) + '" x2="' + (b[1] + x) + '" y2="' + (b[2] + y) + '"/>'; }
   });
   var wrote = -1; m.beats.forEach(function (b, i) { if (/Write the numbers/.test(b[1])) wrote = i; });
   m.atoms.forEach(function (a, i) {      // oxygen: the pegs that are still free lean toward the carbon
     if (a[0] !== 'O' || !s.on[i]) return; var d = a[1] < 0 ? 1 : -1;
     [-1, 1].slice(s.has[i]).forEach(function (y) { h += '<line class="peg" style="stroke:#1f6fdb;stroke-width:.2" x1="' + (a[1] + d * .3) + '" y1="' + y * .38 + '" x2="' + (a[1] + d * .57) + '" y2="' + y * .73 + '"/>'; });
+    h += arc(a[1], 0, d, .74, .06);
   });
   if (wrote > -1 && n >= wrote && !asked) m.atoms.forEach(function (a, i) {
     var left = NEED.C - s.has[i]; if (a[0] !== 'C' || !left || (n === wrote && nums !== undefined && i >= nums)) return;
@@ -179,7 +187,7 @@ function rule(r, on, fresh, gone) {
   var s = RULES[r][1], all = ['H', 'O', 'N', 'C'];
   if (!s) return '<div class="dm-big">' + all.map(function (x) { return '<span><svg class="dm-svg" viewBox="-2.3 -2.3 4.6 4.6" role="img" aria-label="' + x + '">' + bigBall(x, r ? NEED[x] : 0) + '</svg>' + (r ? '<b>' + NEED[x] + (NEED[x] > 1 ? ' bonds' : ' bond') + '</b>' : '') + '</span>'; }).join('') + '</div>';
   var n = fresh === Infinity ? NEED[s] : on;
-  return '<svg class="dm-svg dm-rulepic" viewBox="-4.6 -2.3 9.2 4.6" role="img" aria-label="' + n + ' of ' + NEED[s] + ' bonds on the ball">' + (gone ? bigBall(gone, NEED[gone], 'out', 'goes') : '') + bigBall(s, n, fresh, gone ? 'in later' : fresh === Infinity || !on ? 'in' : '') + '</svg><p class="dm-tray"><b>' + (fresh === Infinity ? NEED[s] + (NEED[s] > 1 ? ' bonds' : ' bond') : on + ' of ' + NEED[s] + (NEED[s] > 1 ? ' bonds' : ' bond') + (on === NEED[s] ? ' ✓' : '')) + '</b></p>';
+  return '<svg class="dm-svg dm-rulepic" viewBox="-4.6 -2.3 9.2 4.6" role="img" aria-label="' + n + ' of ' + NEED[s] + ' bonds on the ball">' + (gone ? bigBall(gone, NEED[gone], 'out', 'goes') : '') + bigBall(s, n, fresh, gone ? 'in later' : fresh === Infinity || !on ? 'in' : '') + (s === 'O' && n === 2 ? '<g class="ang' + (fresh === Infinity ? ' wait' : '') + '">' + arc(0, 0, 1, 1.62, .12) + '<text x="2.75" y="0" font-size=".62">angle</text></g>' : '') + '</svg><p class="dm-tray"><b>' + (fresh === Infinity ? NEED[s] + (NEED[s] > 1 ? ' bonds' : ' bond') : on + ' of ' + NEED[s] + (NEED[s] > 1 ? ' bonds' : ' bond') + (on === NEED[s] ? ' ✓' : '')) + '</b></p>';
 }
 function ball(s) { return '<i class="ball" style="background:' + INK[s][0] + ';color:' + INK[s][1] + '">' + s + '</i>'; }
 function tray(m, n) { var s = state(m, n), left = m.atoms.filter(function (a, i) { return !s.on[i]; }); return '<p class="dm-tray"><b>' + (left.length ? 'Still to place:' : 'All atoms are placed.') + '</b> ' + left.map(function (a) { return ball(a[0]); }).join('') + '</p>'; }
