@@ -28,7 +28,7 @@ function s(k, o) { o.x = L[k][0]; o.y = L[k][1]; o.draft = o.draft !== false; o.
 LabProcess.journeys({ lab: 6, key: 'lab6.journeys.v1', title: 'Journeys', pages: '6-14 to 6-16', next: '../during_lab/chromatography.html',
  journeys: [
   { id: 'light', name: 'Light', start: 'I am sunlight. I land on a leaf.', pic: D6.leaf, stops: [
-   s('upper', { id: 'top', name: 'Upper epidermis', where: 'at the top of the leaf', what: 'I pass through. These cells hold almost no pigment.', become: 'still light', why: 'The epidermis protects the leaf and lets me in.', src: 'Campbell 12th ed., Ch. 35',
+   s('upper', { id: 'top', name: 'Upper epidermis', where: 'at the top of the leaf', what: 'I pass through. These cells hold almost no pigment.', become: 'still light', why: 'The epidermis protects the leaf and lets me in.', quote: M.sandwich, src: 'Campbell 12th ed., Ch. 35',
      next: { q: 'Where do I go next?', opts: ['Palisade mesophyll', 'Xylem', 'Phloem'], a: 0, hint: 'It is right under the epidermis, and full of chloroplasts.' } }),
    s('chloroplast', { id: 'chlp', name: 'Chloroplast', where: 'in a palisade mesophyll cell', what: 'Chlorophyll absorbs my violet, blue and red light. Most of my green light is reflected.', become: 'captured energy', why: 'That is why a leaf looks green.', quote: M.green,
      change: { q: 'Which of my colors does chlorophyll mostly reflect?', opts: ['green', 'blue', 'red'], a: 0, hint: 'What color is the leaf?' },
@@ -37,8 +37,8 @@ LabProcess.journeys({ lab: 6, key: 'lab6.journeys.v1', title: 'Journeys', pages:
   { id: 'water', name: 'Water', start: 'I am a water molecule in the soil.', pic: D6.leaf, stops: [
    { id: 'root', name: 'Root', where: 'in a root, below the ground', what: 'The root absorbs me.', become: 'still water', why: 'Leaves cannot reach the water in the soil.', quote: M.water, x: 97, y: 97,
      next: { q: 'Which tissue takes me up to the leaf?', opts: ['Xylem', 'Phloem', 'Cuticle'], a: 0, hint: 'Phloem carries sugar.' }, draft: true, src: C36 },
-   s('xylem', { id: 'xylem', name: 'Xylem', where: 'in a vein of the leaf', what: 'I ride up in the xylem.', become: 'still water', why: 'The veins bring water close to every mesophyll cell.', src: C36, cross: { journey: 'glucose', stop: 'phloem', say: 'The phloem beside me carries glucose the other way.' } }),
-   s('chloroplast', { id: 'split', name: 'Chloroplast', where: 'in a mesophyll cell', what: 'The energy of light splits me.', become: 'electrons, hydrogen ions and oxygen', why: 'Chlorophyll needs my electrons.',
+   s('xylem', { id: 'xylem', name: 'Xylem', where: 'in a vein of the leaf', what: 'I ride up in the xylem.', become: 'still water', why: 'The veins bring water close to every mesophyll cell.', quote: M.water, src: C36, cross: { journey: 'glucose', stop: 'phloem', say: 'The phloem beside me carries glucose the other way.' } }),
+   s('chloroplast', { id: 'split', name: 'Chloroplast', where: 'in a mesophyll cell', what: 'The energy of light splits me.', become: 'electrons, hydrogen ions and oxygen', why: 'Chlorophyll needs my electrons.', quote: M.capture,
      change: { q: 'What happens to me in the chloroplast?', opts: ['I am split', 'I become starch', 'Nothing'], a: 0, hint: 'Light brings the energy to do it.' }, cross: { journey: 'oxygen', stop: 'born', say: 'My oxygen starts its own journey here.' } }),
    s('pore', { id: 'lost', name: 'Stoma', where: 'at a pore of the leaf', what: 'Many of my neighbors never get split. They evaporate out through the pore.', become: 'water vapor', why: 'The pores must open for carbon dioxide, so water gets out too.', src: C36, quote: M.dehydr })] },
   { id: 'co2', name: 'Carbon dioxide', start: 'I am carbon dioxide in the air.', pic: D6.leaf, stops: [
@@ -54,7 +54,7 @@ LabProcess.journeys({ lab: 6, key: 'lab6.journeys.v1', title: 'Journeys', pages:
    { id: 'root', name: 'Root', where: 'in a root cell', what: 'I am used as an energy source, or stored as starch.', become: 'usable energy, or starch', why: 'Root cells get no light.', quote: M.fuel, x: 97, y: 97, draft: true, src: C36,
      change: { q: 'What happens to me in the root?', opts: ['I am used, or stored as starch', 'I become light', 'I turn into chlorophyll'], a: 0, hint: 'Think of a potato: it stores something.' } }] },
   { id: 'oxygen', name: 'Oxygen', start: 'I was one atom of a water molecule.', pic: D6.leaf, stops: [
-   s('chloroplast', { id: 'born', name: 'Chloroplast', where: 'where water is split', what: 'I join another oxygen atom.', become: 'oxygen gas, O<sub>2</sub>', why: 'The leaf keeps the electrons of water, not me.', cross: { journey: 'water', stop: 'split', say: 'Water was split here.' },
+   s('chloroplast', { id: 'born', name: 'Chloroplast', where: 'where water is split', what: 'I join another oxygen atom.', become: 'oxygen gas, O<sub>2</sub>', why: 'The leaf keeps the electrons of water, not me.', quote: M.site, cross: { journey: 'water', stop: 'split', say: 'Water was split here.' },
      next: { q: 'Where do I go next?', opts: ['Air spaces', 'Phloem', 'Root'], a: 0, hint: 'I am a gas now.' } }),
    s('air', { id: 'air', name: 'Air spaces', where: 'between the spongy mesophyll cells', what: 'I move toward the outside, where there is less of me.', become: 'still oxygen gas', why: 'Gases diffuse from more to less.', quote: M.airspace }),
    s('pore', { id: 'out', name: 'Stoma', where: 'at a pore of the leaf', what: 'I leave the leaf.', become: 'oxygen in the air', why: 'Animals and plants use me in cellular respiration.', src: C36, quote: M.reverse,

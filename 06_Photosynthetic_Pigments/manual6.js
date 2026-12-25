@@ -164,7 +164,7 @@ function leaf() {
   return '<svg viewBox="0 0 600 420" role="img" aria-label="Drawing of a slice through a leaf">' + h + '</svg>';
 }
 // The lower or upper surface of a lily leaf. open: 0 (closed) to 1 (wide open)
-var LILY = { pore: [25, 40.5], guard: [79, 60], nucleus: [60.2, 20], epidermal: [51, 72] };
+var LILY = { pore: [38.5, 63], guard: [80.5, 60], nucleus: [60.2, 20], epidermal: [51, 72] };
 function stoma(cx, cy, open, k) {
   k = k || 1; var a = 4 + 14 * open, H = 56, w = 30 + 6 * open;
   function g(s) { return 'M' + (cx) + ' ' + (cy - H * k) + ' Q' + (cx + s * (w + a) * 1.5 * k) + ' ' + cy + ' ' + cx + ' ' + (cy + H * k) + ' Q' + (cx + s * a * 1.7 * k) + ' ' + cy + ' ' + cx + ' ' + (cy - H * k) + 'Z'; }
@@ -180,7 +180,7 @@ function lily(open) {
   var h = '<rect width="600" height="400" fill="#f3f7e6"/>', x, i, y, o = open === undefined ? .8 : open;
   for (x = 0, i = 0; x < 600; x += 75, i++) { h += '<path d="M' + x + ' 0 Q' + (x + 8) + ' 100 ' + x + ' 200 T' + x + ' 400" fill="none" stroke="#7f9a55" stroke-width="3"/>'; for (y = (i % 2 ? 60 : 262); y < 400; y += 262) if (i !== 1 && i !== 5) h += '<path d="M' + x + ' ' + y + ' L' + (x + 75) + ' ' + (y + 14) + '" stroke="#7f9a55" stroke-width="3"/>'; }
   [[187, 60], [187, 350], [337, 262], [487, 130], [40, 200], [562, 330]].forEach(function (p) { h += el(p[0], p[1], 9, 12, '#b79ad0', '#6a4a90'); });
-  h += '<g>' + stoma(150, 162, o) + stoma(450, 270, o) + stoma(337, 80, o) + '</g>';
+  h += '<g>' + stoma(150, 162, o) + stoma(450, 270, o) + stoma(337, 80, o) + '</g><path d="M150 162L231 252" stroke="#fff" stroke-width="8"/><path d="M150 162L231 252" stroke="#000" stroke-width="3"/><circle cx="150" cy="162" r="5" fill="#fff" stroke="#000" stroke-width="2.5"/>';
   return '<svg viewBox="0 0 600 400" role="img" aria-label="Drawing of a lily leaf surface with three stomata">' + h + '</svg>';
 }
 // What goes into a leaf and what comes out (6-15)
@@ -221,15 +221,15 @@ function chlorophyll(b) {
   s.filter(function (e) { return d.indexOf(e) < 0; }).forEach(function (e) { e = e.split('-'); p += line(A[e[0]], A[e[1]]); });
   d.forEach(function (e) { e = e.split('-'); p += line(A[e[0]], A[e[1]], 1); });
   p += line(A.C3, [206, 116]) + line([206, 116], [234, 98], 1) + line(A.C2, [152, 176]) + line(A.C7, [314, 114]) + line(A.C8, [364, 170]) + line([364, 170], [386, 198]) + line(A.C18, [154, 296]) + line(A.C12, [364, 296]);
-  p += line(A.K, [322, 380], 1) + line(A.V, [244, 384]) + line([244, 384], [208, 384], 1) + line([244, 384], [264, 418]) + line([264, 418], [240, 446]);
-  p += line(A.C17, [206, 352]) + line([206, 352], [176, 368]) + line([176, 368], [172, 402]) + line([172, 402], [204, 430], 1) + line([172, 402], [138, 424]);
-  var t = [[138, 424], [106, 408], [78, 424], [48, 408], [48, 372], [76, 354], [76, 318], [104, 300], [104, 264], [76, 246], [76, 210], [48, 192], [48, 156], [76, 138], [76, 102], [104, 84], [104, 48]];
+  p += line(A.K, [322, 380], 1) + line(A.V, [244, 384]) + line([244, 384], [208, 384], 1) + line([244, 384], [264, 418]) + line([264, 418], [292, 442]);
+  p += line(A.C17, [206, 352]) + line([206, 352], [176, 372]) + line([176, 372], [174, 416]) + line([174, 416], [212, 446], 1) + line([174, 416], [138, 440]);
+  var t = [[138, 440], [106, 422], [78, 438], [48, 420], [48, 376], [76, 354], [76, 318], [104, 300], [104, 264], [76, 246], [76, 210], [48, 192], [48, 156], [76, 138], [76, 102], [104, 84], [104, 48]];
   for (var i = 1; i < t.length; i++) p += line(t[i - 1], t[i], i === 3);
-  p += line(t[3], [22, 424]) + line(t[7], [130, 288]) + line(t[11], [22, 206]) + line(t[15], [132, 100]);
+  p += line(t[3], [22, 436]) + line(t[7], [130, 288]) + line(t[11], [22, 206]) + line(t[15], [132, 100]);
   p += ['N1', 'N2', 'N3', 'N4'].map(function (n) { return line(A[n], [256, 234]); }).join('');
-  var o = [[322, 380], [208, 384], [264, 418], [204, 430], [138, 424]], n = [['N', A.N1], ['N', A.N2], ['N', A.N3], ['N', A.N4], ['Mg', [256, 234]]];
+  var o = [[322, 380], [208, 384], [264, 418], [212, 446], [138, 440]], n = [['N', A.N1], ['N', A.N2], ['N', A.N3], ['N', A.N4], ['Mg', [256, 234]]];
   if (b) { o.push([344, 90]); p += line([314, 114], [344, 90], 1); }
-  return { box: [0, 30, 400, 430], path: p, n: n, o: o, name: 'Chlorophyll ' + (b ? 'b' : 'a'), t: 'O', s: 22 };
+  return { hit: 30, box: [0, 30, 400, 446], path: p, n: n, o: o, name: 'Chlorophyll ' + (b ? 'b' : 'a'), t: 'O', s: 22 };
 }
 function carotenoid(oh) {
   var p = '', x0 = 128, dx = 32, c = [], i, y;
@@ -240,10 +240,14 @@ function carotenoid(oh) {
     var j = s > 0 ? c[0] : c[17], u = s > 0 ? 1 : -1, C6 = [j[0] - 32 * s, j[1] + 22 * u], cy = C6[1], r = 38, cx = C6[0] - r * s, a = [0, 60, 120, 180, 240, 300].map(function (g) { g = g * Math.PI / 180; return [cx + s * r * Math.cos(g), cy - u * r * Math.sin(g)]; }), q = line(j, a[0]);
     for (var k = 0; k < 6; k++) q += line(a[k], a[(k + 1) % 6], k === 5);
     q += line(a[1], [a[1][0] - 12 * s, a[1][1] - 28 * u]) + line(a[1], [a[1][0] + 18 * s, a[1][1] - 26 * u]) + line(a[5], [a[5][0] + 12 * s, a[5][1] + 28 * u]);
-    var h = [a[3][0] - 30 * s, a[3][1]]; if (oh) { q += line(a[3], h); O.push(h); } return q;
+    var h = [a[3][0] - 46 * s, a[3][1], s > 0 ? 'HO' : 'OH']; if (oh) { q += line(a[3], h); O.push(h); } return q;
   }
   var O = []; p += ring(1) + ring(-1);
-  return { box: [-50, 55, 900, 175], path: p, n: [], o: O, name: oh ? 'Xanthophyll' : 'Carotene', t: 'OH', s: 34 };
+  return { hit: 60, box: [-75, 55, 950, 175], path: p, n: [], o: O, name: oh ? 'Xanthophyll' : 'Carotene', t: 'OH', s: 34 };
+}
+// the same long molecule standing up, for phones: larger letters and larger places to tap
+function upright(m) {
+  return { hit: 42, box: [-215, -60, 130, 920], path: m.path.replace(/([ML])(-?[\d.]+) (-?[\d.]+)/g, function (a, c, x, y) { return c + (-y).toFixed(1) + ' ' + x; }), n: [], o: m.o.map(function (o) { return [-o[1] + 10, o[0], 'OH']; }), name: m.name, t: 'OH', s: 32 };
 }
 // Absorption graph, 400 to 700 nm (Figure 6-1). EX = example curves drawn from the usual shapes of these pigments. They are not a result.
 function hump(x, m, w, h) { return h * Math.exp(-Math.pow((x - m) / w, 2)); }
@@ -257,20 +261,20 @@ CURVE.chloro = function (x) { return .88 * CURVE.chla(x) + .28 * CURVE.chlb(x); 
 var WL = [], EX = {}; for (var wl = 400; wl <= 700; wl += 5) WL.push(wl);
 Object.keys(CURVE).forEach(function (k) { EX[k] = WL.map(function (x) { return Math.round(CURVE[k](x) * 1000) / 1000; }); });
 var LINE = { chloro: ['Chlorophyll', '#016836', ''], carot: ['Carotene', '#D96B00', '12 6'], antho: ['Anthocyanin', '#8E1B7E', '3 6'], chla: ['Chlorophyll a', '#016836', ''], chlb: ['Chlorophyll b', '#1F6FDB', '12 6'] };
-var COLORS = [['Violet', 400, 450, '#7d3fc4', '#fff'], ['Blue', 450, 500, '#1f5fd0', '#fff'], ['Green', 500, 570, '#2d9a3a', '#fff'], ['Yel', 570, 590, '#f4dd1c', '#000'], ['Org', 590, 620, '#f08a00', '#000'], ['Red', 620, 700, '#cf2020', '#fff']];
+var COLORS = [['Violet', 400, 450, '#7d3fc4', '#fff'], ['Blue', 450, 500, '#1f5fd0', '#fff'], ['Green', 500, 570, '#1f7a2c', '#fff'], ['Yel', 570, 590, '#f4dd1c', '#000'], ['Org', 590, 620, '#f08a00', '#000'], ['Red', 620, 700, '#cf2020', '#fff']];
 var CH = { x0: 62, x1: 640, y0: 24, y1: 300, w: 660, h: 400 };
-var CHS = { x0: 40, x1: 312, y0: 34, y1: 232, w: 330, h: 312 };   // for phones: the same chart with larger words
+var CHS = { x0: 40, x1: 312, y0: 34, y1: 232, w: 330, h: 342 };   // for phones: the same chart with larger words
 function chX(x, g) { g = g || CH; return g.x0 + (x - 400) / 300 * (g.x1 - g.x0); }
 // series: [[key, values], …]; a line has its own color AND its own dashes, so color is never alone
 function chart(series, o) {
-  o = o || {}; var g = o.small ? CHS : CH, sm = !!o.small, f = sm ? 16 : 17, top = 2, h = '<rect width="' + g.w + '" height="' + g.h + '" fill="#fff"/>', i, v;
+  o = o || {}; var g = o.small ? CHS : CH, sm = !!o.small, up = sm ? 30 : 0, f = sm ? 16 : 17, top = 2, h = '<rect width="' + g.w + '" height="' + g.h + '" fill="#fff"/>', i, v;
   series.forEach(function (s) { s[1].forEach(function (y) { if (y !== null && y > top) top = Math.ceil(y * 2) / 2; }); });
   function X(x) { return chX(x, g); }
   function Y(y) { return g.y1 - Math.max(0, y) / top * (g.y1 - g.y0); }
   for (i = 0; i <= 4; i++) { v = top * i / 4; h += '<path d="M' + g.x0 + ' ' + Y(v) + 'H' + g.x1 + '" stroke="' + (i ? '#dcdcdc' : '#000') + '"/>' + txt(g.x0 - 6, Y(v) + 6, v % 1 ? (v * 10 % 1 ? v.toFixed(2) : v.toFixed(1)) : v + '.0', { a: 'end', s: v * 10 % 1 && sm ? 14 : f, w: 400 }); }
-  COLORS.forEach(function (c) { var a = X(c[1]), b = X(c[2]); h += '<rect x="' + a + '" y="' + (g.y1 + 4) + '" width="' + (b - a) + '" height="26" fill="' + c[3] + '"/>' + (c[0] === 'Yel' || sm && c[0] === 'Org' ? '' : txt((a + b) / 2, g.y1 + 23, c[0], { s: sm ? 15 : 16, c: c[4] })); });
-  for (i = 400; i <= 700; i += sm ? 100 : 50) h += '<path d="M' + X(i) + ' ' + (g.y1 + 30) + 'v6" stroke="#000"/>' + txt(X(i), g.y1 + 52, i, { s: f, w: 400 });
-  h += sm ? txt(176, g.y1 + 74, 'Wavelength (nm)', { s: 16 }) + txt(2, 15, 'Absorbance', { a: 'start', s: 16 }) : txt(351, 382, 'Wavelength (nm)', { s: 18 }) + '<g transform="translate(16 162) rotate(-90)">' + txt(0, 0, 'Absorbance', { s: 18 }) + '</g>';
+  COLORS.forEach(function (c) { var a = X(c[1]), b = X(c[2]); var thin = c[0] === 'Yel' || c[0] === 'Org', m = (a + b) / 2; h += '<rect x="' + a + '" y="' + (g.y1 + 4) + '" width="' + (b - a) + '" height="' + (sm ? 56 : 26) + '" fill="' + c[3] + '"/>' + (sm && thin ? '<g transform="translate(' + (m + 5) + ' ' + (g.y1 + 32) + ') rotate(-90)">' + txt(0, 0, c[0] === 'Yel' ? 'Yellow' : 'Orange', { s: 15, c: c[4] }) + '</g>' : txt(m, g.y1 + (sm ? 38 : 23), c[0], { s: sm ? 15 : 16, c: c[4] })); });
+  for (i = 400; i <= 700; i += sm ? 100 : 50) h += '<path d="M' + X(i) + ' ' + (g.y1 + 30 + up) + 'v6" stroke="#000"/>' + txt(X(i), g.y1 + 52 + up, i, { s: f, w: 400 });
+  h += sm ? txt(176, g.y1 + 74 + up, 'Wavelength (nm)', { s: 16 }) + txt(2, 15, 'Absorbance', { a: 'start', s: 16 }) : txt(351, 382, 'Wavelength (nm)', { s: 18 }) + '<g transform="translate(16 162) rotate(-90)">' + txt(0, 0, 'Absorbance', { s: 18 }) + '</g>';
   series.forEach(function (s) {
     var L = LINE[s[0]], d = '', up = 0, n = 0;
     s[1].forEach(function (y, k) { if (y === null || y === undefined || isNaN(y)) { up = 0; return; } d += (up ? 'L' : 'M') + X(WL[k]).toFixed(1) + ' ' + Y(y).toFixed(1); up = 1; n++; });
@@ -286,23 +290,24 @@ function key(ks) { return '<p class="l6-key">' + ks.map(function (k) { var L = L
 // Light through a cuvette (6-6)
 function beam() {
   var h = '<rect width="600" height="150" fill="#fff"/><circle cx="50" cy="62" r="26" fill="#ffd21f" stroke="#b36b00" stroke-width="3"/><path d="M78 62H250" stroke="#cf2020" stroke-width="16"/><path d="M330 62H470" stroke="#cf2020" stroke-width="5"/><rect x="250" y="14" width="80" height="98" rx="4" fill="#bfe3ae" stroke="#2b5f1c" stroke-width="3" opacity=".9"/><rect x="470" y="34" width="84" height="56" rx="8" fill="#2f4152"/>' + txt(512, 69, '0.42', { c: '#fff', s: 22 });
-  return '<svg viewBox="0 0 600 150" role="img" aria-label="Drawing: light goes through a cuvette. Less light comes out.">' + h + txt(56, 136, 'light', { s: 18 }) + txt(168, 40, 'one wavelength', { s: 18 }) + txt(290, 136, 'cuvette', { s: 18 }) + txt(400, 40, 'less light', { s: 18 }) + txt(512, 136, 'reading', { s: 18 }) + '</svg>';
+  var sm = '<rect width="330" height="144" fill="#fff"/><circle cx="26" cy="68" r="20" fill="#ffd21f" stroke="#b36b00" stroke-width="3"/><path d="M48 68H130" stroke="#cf2020" stroke-width="14"/><path d="M186 68H254" stroke="#cf2020" stroke-width="5"/><rect x="130" y="30" width="56" height="78" rx="4" fill="#bfe3ae" stroke="#2b5f1c" stroke-width="3" opacity=".9"/><rect x="254" y="44" width="70" height="48" rx="8" fill="#2f4152"/>' + txt(289, 75, '0.42', { c: '#fff', s: 20 }) + txt(26, 130, 'light', { s: 16 }) + txt(60, 20, 'one wavelength', { s: 16 }) + txt(158, 130, 'cuvette', { s: 16 }) + txt(224, 20, 'less light', { s: 16 }) + txt(289, 130, 'reading', { s: 16 });
+  return '<svg class="sm" viewBox="0 0 330 144" role="img" aria-label="Drawing: light goes through a cuvette. Less light comes out.">' + sm + '</svg><svg class="bg" viewBox="0 0 600 150" role="img" aria-label="Drawing: light goes through a cuvette. Less light comes out.">' + h + txt(56, 136, 'light', { s: 18 }) + txt(168, 40, 'one wavelength', { s: 18 }) + txt(290, 136, 'cuvette', { s: 18 }) + txt(400, 40, 'less light', { s: 18 }) + txt(512, 136, 'reading', { s: 18 }) + '</svg>';
 }
 // Leaf colors in the year (6-5, 6-12)
 function fall() {
   function lf(c, sp) { var h = '<path d="M100 14 Q176 66 150 132 Q130 164 100 172 Q70 164 50 132 Q24 66 100 14Z" fill="' + c + '" stroke="#4a3a10" stroke-width="3"/><path d="M100 30V196M100 80l32-20M100 80l-32-20M100 118l34-20M100 118l-34-20" stroke="#4a3a10" stroke-width="3" fill="none"/>'; if (sp) h += '<path d="M100 14 Q176 66 150 132 L100 100Z" fill="#b8242c" opacity=".85"/>'; return '<svg viewBox="0 0 200 200" aria-hidden="true">' + h + '</svg>'; }
   return '<div class="l6-fall"><div>' + lf('#3f9a3a') + '<p>Summer</p></div><div>' + lf('#efc22e') + '<p>Early autumn</p></div><div>' + lf('#efa52e', 1) + '<p>Late autumn</p></div></div><p class="l6-cap">Drawing</p>';
 }
-window.D6 = {
+window.D6 = { upright: upright,
   // models live in lab6.js; My Sheet and Study read a page without it, so they are looked up only when a page draws them
   m: function (name, a, b) { return function (box, saved, h) { return window.Lab6[name](a, b)(box, saved, h); }; },
   near: function (k, lo, hi) { return function (v) { return window.Lab6 ? window.Lab6.checkPeak(k, lo, hi)(v) : ''; }; },
-  beam: '<div class="l6-beam">' + beam() + '</div><p class="l6-cap">Drawing. The number is an example.</p>', fall: fall(),
+  beam: '<div class="l6-beam l6-both">' + beam() + '</div><p class="l6-cap">Drawing. The number is an example.</p>', fall: fall(),
   WL: WL, EX: EX, LINE: LINE, COLORS: COLORS, CH: CH, CHS: CHS, chX: chX, chart: chart, key: key,
   abc: { svg: both([['antho', EX.antho], ['chloro', EX.chloro], ['carot', EX.carot]], { tag: 'Example, not a result', title: 'Example graph with three lines, A, B and C', marks: [['A', 545, 128], ['B', 676, 130], ['C', 492, 118]] }), alt: 'Example graph with three lines, A, B and C', credit: 'Drawing. Example, not a result.' },
   two: { svg: both([['chla', EX.chla], ['chlb', EX.chlb]], { tag: 'Example, not a result', title: 'Example graph of chlorophyll a and chlorophyll b' }), alt: 'Example graph of chlorophyll a and chlorophyll b', credit: 'Drawing. Example, not a result.' },
   // the student's own graph on My Sheet
-  graph: function (v) { v = v && typeof v === 'object' ? v : {}; var k = ['chloro', 'carot', 'antho'].filter(function (x) { return Array.isArray(v[x]) && v[x].some(function (n) { return typeof n === 'number'; }); }); return k.length ? '<div style="max-width:560px">' + chart(k.map(function (x) { return [x, v[x]]; }), { tag: 'My readings', title: 'My absorption graph' }) + key(k) + '</div>' : ''; },
+  graph: function (v) { v = v && typeof v === 'object' ? v : {}; var k = ['chloro', 'carot', 'antho'].filter(function (x) { return Array.isArray(v[x]) && v[x].some(function (n) { return typeof n === 'number'; }); }); return k.length ? '<div style="max-width:560px">' + both(k.map(function (x) { return [x, v[x]]; }), { tag: 'My readings', title: 'My absorption graph' }) + key(k) + '</div>' : ''; },
   LEAF: LEAF, LILY: LILY, FLOW: FLOW, STRIP: STRIP, BANDS: BANDS, stoma: stoma, bandY: bandY,
   mol: { chla: chlorophyll(0), chlb: chlorophyll(1), carotene: carotenoid(0), xanthophyll: carotenoid(1) },
   leaf: { svg: leaf(), alt: 'A slice through a leaf', credit: 'Drawing' },
