@@ -1,7 +1,7 @@
 # Agent 1: the planner
 
-**Doing now:** the full run of all tests for round 4.
-**Exact next action:** report to the main session.
+**Doing now:** nothing: round 4 (5.1 to 5.4 and 6.3) is ready for review.
+**Exact next action:** wait for the review of the main session.
 
 ## Finished (branch agent-1, not published)
 - 0.3 da3f451: the dates of the semester are in `shared/semester.json`.
@@ -30,6 +30,7 @@
 - 5.2, 5.3 `student/idea.html` + `idea.js` + `student/ladder/osmosis.json`, rules in `shared/ladder.js`. The delayed test comes by itself 21 days after the first visit. Tests: test-ladder, test-ladder-rules.
 - 5.4 Visits in the plan: first one after Lab 5, then the date in nu.review.v1; two a week at most, none in an exam week, the break or finals. Read from the account too. Test: test-comes-back. test-first-things changed on purpose (osmosis shows now).
 - 6.3 New semester: `oldPlan()`, `newSemester()`, `moveOn()`, `pastSheet()` in `student/planner.js`. New optional fields of the plan: `sem` and `past` ([{sem, on, plan}], the whole old plan). Test: test-new-semester. The comparison with the Spring 2027 manual waits for the manual.
+- Records of two devices are joined by `shared/bios101-sync.js` (`joinRecords`). Test: test-ladder-sync.
 
 ## Tests (in 101Labs/.claude-tools, outside git)
 New: plan-students (the students A to H), test-semester 51/0, test-records 43/0, test-dates 67/0, test-exams 33/0, test-rounds 155/0, test-classes 23/0, test-next 181/0 (all 10 screen sizes).
