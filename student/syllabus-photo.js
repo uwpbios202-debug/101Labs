@@ -52,6 +52,7 @@ function short(w) { var l = ['jan', 'feb', 'mar', 'apr', 'may'], t = w.toLowerCa
 function mend(s) {
   s = s.replace(/^((?:mon|tues?|wed|thur?s?|fri|sat|sun)[,.])([a-z]{3})\.?(\d{1,2})$/i, function (m, d, w, n) { return d + ' ' + short(w) + ' ' + n; });
   s = s.replace(/^((?:jan|feb|mar|apr|may|jun|aug|sep|sept|oct|nov|dec)[a-z]{0,6})\.?(\d{1,2})(?=$|[^\d])/i, '$1 $2');
+  s = s.replace(/^((?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)\.?)[lI|!\]](\d)(?=\D?$)/, '$1 1$2');   // Febl2 is Feb 12. The row asks anyway
   s = s.replace(/^([A-Za-z]*[a-z]{3})(Due)$/, '$1 $2');
   if (/^[(\[]?[\dOoIl|]{1,2}[\/\-][\dOoIl|]{1,2}(?:[\/\-]\d{2,4})?[).,;:\]]*$/.test(s) && /\d/.test(s)) return s.replace(/[Oo]/g, '0').replace(/[Il|]/g, '1'); var w = s.toLowerCase().replace(/[^a-z0-9]/g, ''); if (w.length < 4 || MONTHS.indexOf(w) > -1) return s;
   var m = MONTHS.filter(function (M) { if (M.length !== w.length || M.length < 5) return false; for (var i = 0, d = 0; i < w.length; i++) if (w[i] !== M[i]) d++; return d === 1; })[0]; return m ? s.replace(/[a-z0-9]+/i, m.charAt(0).toUpperCase() + m.slice(1)) : s;
