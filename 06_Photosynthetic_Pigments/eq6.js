@@ -135,50 +135,89 @@ if (window.customElements && !customElements.get('eq-atoms')) customElements.def
 });
 
 // ---- the equation on top of the page ----
-function tile(k) { var p = P[k]; return '<button type="button" data-eq="' + k + '" style="--c:' + p.c + ';--s:' + p.s + '" aria-label="' + (p.n ? p.n + ' ' : '') + (k === 'light' ? 'light energy' : p.name) + '"><span class="f">' + (p.n ? p.n + ' ' : '') + p.f + '</span>' + mol(k) + '<span class="nm">' + p.name + '</span></button>'; }
+function tile(k) { var p = P[k]; return '<button type="button" data-eq="' + k + '" style="--c:' + p.c + ';--s:' + p.s + '" aria-label="' + (k === 'light' ? 'light energy' : p.name) + '"><span class="f">' + p.f + '</span>' + mol(k) + '<span class="nm">' + p.name + '</span></button>'; }
 // the arrow: light energy above, chlorophyll in chloroplasts below
 function arrow(up, down) { return '<span class="eqto"><span class="up">' + up + '</span><svg class="arr" viewBox="0 0 200 20" preserveAspectRatio="none" role="img" aria-label="becomes"><path d="M0 10H186" stroke="#000" stroke-width="4"/><path d="M182 1L200 10L182 19Z"/></svg><span class="down">' + down + '</span></span>'; }
 function row(one, up, down) { var plus = '<span class="eqop" aria-hidden="true">+</span>'; return '<div class="eqrow"><div class="eqside">' + one('co2') + plus + one('water') + '</div>' + arrow(up, down) + '<div class="eqside">' + one('glucose') + plus + one('oxygen') + '</div></div>'; }
 var plain = '<div class="eqplain">' + row(function (k) { return '<span class="f">' + (P[k].n ? P[k].n + ' ' : '') + P[k].f + '</span>'; }, 'light energy', 'chlorophyll, in chloroplasts') + '</div>';
-// ---- identify the parts: the student writes first, says how sure, then compares ----
-var ID = [
-  ['co2', 'Carbon dioxide', 'The big 6 counts molecules: six of them. Each has 1 carbon and 2 oxygens.', 'It is a gas in the air. It goes in.'],
-  ['water', 'Water', 'Six molecules. Each has 2 hydrogens and 1 oxygen.', 'It goes in.'],
-  ['light', 'Light energy', 'Light is not a molecule. It has no atoms, so it stands above the arrow.', 'It is the energy for the change.'],
-  ['chl', 'Chlorophyll', 'A green pigment in the chloroplasts. It absorbs light. It is not used up, so it stands under the arrow.', 'Other pigments help it.'],
-  ['glucose', 'Glucose, a sugar', 'No number in front means one molecule. It has 6 carbons, 12 hydrogens and 6 oxygens.', 'It comes out.'],
-  ['oxygen', 'Oxygen gas', 'Six molecules. Each has 2 oxygens.', 'It comes out.']
-], SURE = ['I can explain it', 'I have an idea', 'I do not know yet'], HAD = ['I had it', 'Partly', 'Not yet'];
-function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-function sign(k) { return k === 'light' ? 'light energy' : k === 'chl' ? 'chlorophyll' : (P[k].n ? P[k].n + ' ' : '') + P[k].f; }
-function identify(box, saved, b) {
-  var d = saved && typeof saved === 'object' ? JSON.parse(JSON.stringify(saved)) : {}, at = '';
-  function save() { b.S().v.parts1 = d; b.save(); }   // kept from the first word on
-  function ok(k) { return d[k] && d[k].m !== undefined; }
+// ---- the roads: tap a part, and the leaf shows where it comes from, what it does and where it goes. No questions ----
+// at = the place on the photo (643 x 437), d = the way to it from the stop before, on = the structures that light up (leafmap6.js)
+var ROAD = {
+  co2: { t: 'CO₂', c: '#30343a', name: 'Carbon dioxide', from: [447, 428], s: [
+    ['Comes from', 'the air around the leaf.', '', ''],
+    ['Goes in', 'through the <b>stoma pores</b>, at the top and at the bottom.', 'L447 385', 'pore'],
+    ['Circulates', 'in the <b>air spaces</b> between the loose cells.', 'L458 330L420 285L398 272L425 288L470 312', 'air'],
+    ['Goes to', 'a mesophyll cell, into a <b>chloroplast with chlorophyll</b>.', 'L519 284L548 232', 'chloroplast'],
+    ['What it does', 'Its carbon is built into <b>glucose</b>.', '', 'chloroplast']] },
+  water: { t: 'H₂O', c: '#0b5a9e', name: 'Water', from: [22, 172], s: [
+    ['Comes from', 'the soil. The <b>roots</b> absorb it.', '', ''],
+    ['Goes up', 'in the <b>xylem</b> of the vein.', 'L60 185', 'xylem'],
+    ['Goes to', 'a mesophyll cell, by osmosis, and into a <b>chloroplast with chlorophyll</b>.', 'L118 190L200 150L330 140L421 130', 'chloroplast'],
+    ['What it does', 'Light energy splits it. Its electrons and hydrogen help to build <b>glucose</b>.', '', 'chloroplast'],
+    ['What is left', 'Its oxygen leaves as <b>O<sub>2</sub></b>.', '', 'chloroplast']] },
+  light: { t: 'light', c: '#ffd21f', ink: '#000', name: 'Light energy', from: [470, 14], s: [
+    ['Comes from', 'the sun.', '', ''],
+    ['Goes through', 'the clear <b>cuticle</b> and the <b>upper epidermis</b>.', 'L455 45', 'cuticle upper'],
+    ['Goes to', 'the <b>palisade mesophyll</b>, near the top of the leaf.', 'L421 90', 'palisade'],
+    ['What it does', '<b>Chlorophyll</b> absorbs it. The energy splits water and helps to build glucose.', 'L421 130', 'chloroplast'],
+    ['Ends up', 'as energy stored in <b>glucose</b>.', '', 'chloroplast']] },
+  chl: { t: 'chlorophyll', c: '#0f5f2a', name: 'Chlorophyll', from: [421, 125], s: [
+    ['Where it is', 'in the <b>chloroplasts</b> of the mesophyll cells. The leaf makes it.', '', 'chloroplast'],
+    ['What it does', 'It absorbs the <b>light</b>.', '', 'chloroplast'],
+    ['Goes to', 'nowhere. It stays in the chloroplast. It is not used up, so it stands under the arrow.', '', 'chloroplast']] },
+  glucose: { t: 'glucose', c: '#8a4b00', name: 'Glucose, a sugar', from: [421, 130], s: [
+    ['Comes from', 'the <b>chloroplast</b>. It is built with the carbon of CO<sub>2</sub>.', '', 'chloroplast'],
+    ['Goes to', 'the <b>phloem</b> of the vein. It travels as sucrose.', 'L330 160L200 215L118 262L62 272', 'phloem'],
+    ['Leaves', 'the leaf, to the <b>roots</b> and other plant areas.', 'L62 352', ''],
+    ['What it does', 'Cells use it for energy, or store it as starch.', '', '']] },
+  oxygen: { t: 'O₂', c: '#b3141c', name: 'Oxygen gas', from: [548, 232], s: [
+    ['Comes from', '<b>water</b>, when light energy splits it in the <b>chloroplast</b>.', '', 'chloroplast'],
+    ['Moves', 'into the <b>air spaces</b>.', 'L519 284L470 312', 'air'],
+    ['Goes out', 'through the <b>stoma pores</b>, at the top and at the bottom.', 'L455 335L447 385', 'pore'],
+    ['Goes to', 'the air. Plants and animals use it in cellular respiration.', 'L447 428', '']] }
+}, ROADS = ['co2', 'water', 'light', 'chl', 'glucose', 'oxygen'];
+function sign(k) { return k === 'light' ? 'light energy' : k === 'chl' ? 'chlorophyll' : P[k].f; }
+function roads(box, saved, b) {
+  var d = saved && typeof saved === 'object' ? JSON.parse(JSON.stringify(saved)) : {}, at = 'co2', i = 0, t0 = 0, run = false, frame = 0, gone = 0, GO = 1500, STAY = 2600;
+  function start(k) { var r = ROAD[at], p = r.from, j; for (j = 1; j <= k; j++) { var m = r.s[j][2].match(/([\d.]+) ([\d.]+)$/); if (m) p = [+m[1], +m[2]]; } return p; }
   function draw() {
-    function btn(k) { var i = ID.filter(function (x) { return x[0] === k; })[0]; return '<button type="button" class="idp' + (ok(k) ? ' ok' : '') + '" data-id="' + k + '" aria-pressed="' + (at === k) + '"><span class="f">' + sign(k) + '</span>' + (ok(k) && k !== 'light' && k !== 'chl' ? '<span class="nm">' + i[1].split(',')[0].toLowerCase() + '</span>' : '') + (ok(k) ? '<span class="idk" aria-label="done">✓</span>' : '') + '</button>'; }
-    var h = '<div class="idq">' + row(btn, btn('light'), btn('chl')) + '</div>', n = ID.filter(function (x) { return ok(x[0]); }).length;
-    if (at) {
-      var i = ID.filter(function (x) { return x[0] === at; })[0], v = d[at] || {};
-      h += '<div class="idbox"><h3><span>' + sign(at) + '</span></h3>';
-      if (v.s === undefined) h += '<label for="idt">What is it? What do the numbers tell you? Do not look it up.</label><div class="idin"><input type="text" id="idt" autocomplete="off" value="' + esc(v.t || '') + '"></div><p id="idw">How well do you know it?</p><div class="row">' + SURE.map(function (x, n) { return '<button type="button" data-sr="' + n + '">' + x + '</button>'; }).join('') + '</div>';
-      else h += '<div class="idtwo"><p><b>You wrote:</b> ' + esc(v.t || '(nothing yet)') + '</p><div><p><b>' + i[1] + '.</b> ' + i[2] + ' ' + i[3] + '</p></div></div><p><b>Compare. Did you have it?</b></p><div class="row">' + HAD.map(function (x, n) { return '<button type="button" data-hd="' + n + '" aria-pressed="' + (v.m === n) + '">' + x + '</button>'; }).join('') + '</div>';
-      h += '</div>';
-    }
-    box.innerHTML = h + '<p>' + (n < 6 ? n + ' of 6 identified.' + (at ? '' : ' Tap any part to begin.') : 'All six identified.') + '</p>';
+    var r = ROAD[at], u = small ? 38 : 24, w = (r.t.length * .56 + 1) * u, all = 'M' + r.from.join(' ') + r.s.map(function (x) { return x[2]; }).join('');
+    function btn(k) { return '<button type="button" class="idp' + (d[k] ? ' ok' : '') + '" data-road="' + k + '" aria-pressed="' + (at === k) + '"><span class="f">' + sign(k) + '</span></button>'; }
+    box.innerHTML = '<div class="idq">' + row(btn, btn('light'), btn('chl')) + '</div><div class="road"><div class="roadpic"><svg class="lf" viewBox="0 0 643 437" role="img" aria-label="The leaf model. ' + r.name + ' moves through it.">' + LeafMap.inner() +
+      (all.indexOf('L') > -1 ? '<path class="way" d="' + all + '"/>' : '') + '<g class="tok"><rect x="' + -w / 2 + '" y="' + -u * .75 + '" width="' + w + '" height="' + u * 1.5 + '" rx="' + u * .75 + '" fill="' + r.c + '" stroke="' + (r.ink || '#fff') + '" stroke-width="2.5"/><text y="' + u * .34 + '" ' + T + ' font-size="' + u + '" fill="' + (r.ink || '#fff') + '">' + r.t + '</text></g></svg>' +
+      '<div class="row"><button type="button" data-play></button><button type="button" data-again>↻ Show it again</button></div></div><div class="roadtxt"><h3>' + r.name + '</h3><ol>' + r.s.map(function (x, j) { return '<li><button type="button" data-stop="' + j + '"><b class="n">' + (j + 1) + '</b><span><b>' + x[0] + ':</b> ' + x[1] + '</span></button></li>'; }).join('') + '</ol></div></div>';
+    show();
   }
-  box.oninput = function (e) { if (e.target.id === 'idt') { d[at] = { t: e.target.value }; save(); } };
+  function put(p) {   // the name stays inside the picture, also at its edges
+    var r = ROAD[at], u = small ? 38 : 24, h = (r.t.length * .56 + 1) * u / 2 + 4; box.querySelector('.tok').setAttribute('transform', 'translate(' + Math.max(h, Math.min(643 - h, p[0])) + ' ' + Math.max(u, Math.min(437 - u, p[1])) + ')');
+  }
+  function show() {   // the stop we are at
+    var on = ROAD[at].s[i][3].split(' ').filter(Boolean), svg = box.querySelector('.lf'); if (svg.getAttribute('data-hl') !== on.join(' ')) LeafMap.pick(svg, on);
+    [].forEach.call(box.querySelectorAll('[data-stop]'), function (x, j) { if (j === i) x.setAttribute('aria-current', 'step'); else x.removeAttribute('aria-current'); });
+    var pl = box.querySelector('[data-play]'); pl.textContent = run ? 'Pause' : 'Play'; pl.hidden = still || (!run && i === ROAD[at].s.length - 1);
+    if (!run) put(start(i));
+  }
+  function tick(now) {
+    if (!run) { frame = 0; return; }
+    if (!box.isConnected) { gone = gone || now; if (now - gone > 2000) { run = false; frame = 0; return; } frame = requestAnimationFrame(tick); return; }
+    gone = 0; if (!t0) t0 = now;
+    var seg = ROAD[at].s[i][2], ms = now - t0, move = seg ? GO : 0;
+    if (seg && ms < move) { var p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', 'M' + start(i - 1).join(' ') + seg); var q = p.getPointAtLength(p.getTotalLength() * ms / move); put([q.x, q.y]); }
+    else { put(start(i)); if (ms > move + STAY) { if (i < ROAD[at].s.length - 1) { i++; t0 = now; show(); } else { run = false; d[at] = 1; keep(); show(); } } }
+    frame = requestAnimationFrame(tick);
+  }
+  function keep() { b.S().v.road1 = d; b.save(); var x = box.querySelector('[data-road="' + at + '"]'); if (x) x.classList.add('ok'); }
+  function play(from) { i = from; t0 = 0; gone = 0; run = !still; show(); if (run && !frame) frame = requestAnimationFrame(tick); }
   box.onclick = function (e) {
-    var x = e.target.closest('button'), f; if (!x) return;
-    if (x.dataset.id) { at = x.dataset.id; draw(); f = box.querySelector('#idt'); if (f) f.focus({ preventScroll: true }); return; }
-    if (x.dataset.sr) { var t = box.querySelector('#idt').value.trim(); if (!t && x.dataset.sr !== '2') { box.querySelector('#idw').innerHTML = '<b>Write your idea first.</b> Or choose “I do not know yet”.'; box.querySelector('#idt').focus(); return; } d[at] = { t: t, s: +x.dataset.sr }; }
-    else if (x.dataset.hd) { d[at].m = +x.dataset.hd; } else return;
-    draw(); save();
+    var x = e.target.closest('button'); if (!x) return;
+    if (x.dataset.road) { at = x.dataset.road; run = false; i = 0; draw(); if (still) keep(); play(0); d[at] = 1; keep(); box.querySelector('[data-road="' + at + '"]').focus({ preventScroll: true }); if (small) box.querySelector('.road').scrollIntoView({ block: 'nearest' }); }
+    else if (x.dataset.stop) { run = false; i = +x.dataset.stop; show(); }
+    else if (x.hasAttribute('data-again')) play(0);
+    else if (x.hasAttribute('data-play')) { if (run) { run = false; show(); } else play(i); }
   };
-  draw();
-  return { data: function () { return d; }, check: function () { var l = ID.filter(function (x) { return !ok(x[0]); }); return l.length ? { ok: false, say: 'Still to identify: ' + l.map(function (x) { return sign(x[0]).replace(/<[^>]+>/g, ''); }).join(', ') + '.' } : { ok: true }; } };
+  draw(); if (!still) setTimeout(function () { if (box.isConnected) play(0); }, 300);
+  return { data: function () { return d; }, check: function () { return { ok: true }; } };
 }
-function printParts(d) { return ID.map(function (x) { var v = (d || {})[x[0]] || {}; return '<p><b>' + sign(x[0]) + '</b>: ' + esc(v.t || '(blank)') + '</p>'; }).join(''); }
 function bar() {
   var kind = me.getAttribute('data-bar'), hide = me.getAttribute('data-hide'), m = document.querySelector('main'), pr = m && m.querySelector('.prog'); if (!pr) return;
   var line = { scene: 'Tap a part to see where it moves in the chloroplast.', journeys: 'Tap a part to follow its journey.', light: 'This page is about the light: how pigments absorb it. Tap a part to go to its journey.' }[kind], old = '';
@@ -206,5 +245,5 @@ function bar() {
   if (kind === 'journeys' && P[location.hash.slice(1)]) step(location.hash.slice(1));
 }
 if (me && me.hasAttribute('data-bar')) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bar); else bar(); }
-window.Eq6 = { identify: identify, printParts: printParts, plain: plain, scene: scene, whole: whole, strip: strip, WAY: WAY, TAGS: TAGS, ORDER: ORDER };
+window.Eq6 = { roads: roads, plain: plain, scene: scene, whole: whole, strip: strip, WAY: WAY, TAGS: TAGS, ORDER: ORDER };
 })();

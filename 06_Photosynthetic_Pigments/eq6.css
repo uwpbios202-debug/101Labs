@@ -32,14 +32,35 @@
 .lb main .idq button.idp .f { font-size: 2.2rem; line-height: 1.3; white-space: nowrap; } .lb main .idq .eqto button.idp { min-height: 44px; align-content: center; padding: 3px 14px; } .lb main .idq .eqto button.idp .f { font-size: 1.3rem; }
 .lb main .idq button.idp.ok { border-style: solid; border-color: #0b6b43; background: #ddf3e6; }
 .lb main .idq button.idp[aria-pressed="true"] { background: #FFD100; border-style: solid; border-color: #000; }
-.idq .nm { font-size: 1rem; font-weight: 700; } .lb main .idq button .idk { display: block; box-sizing: border-box; padding: 0; margin: 0; position: absolute; right: -9px; top: -10px; width: 22px; height: 22px; border-radius: 50%; background: #0b6b43; color: #fff; font-size: 1rem; font-weight: 700; line-height: 22px; text-align: center; }
-.idbox { margin: 10px 0; padding: 8px 14px 10px; border: 2px solid #4B2E83; border-radius: 10px; background: #fff; } .lb main .idbox h3 { margin: 0 0 4px; font-size: 1.4rem; }
-.lb main .idin input { padding: 6px 10px; border: 2px solid #4B2E83; border-radius: 8px; background: #fff; color: #000; width: 100%; max-width: 620px; min-height: 44px; font-size: 1.05rem; }
-.idtwo { display: grid; gap: 4px 20px; } @media (min-width: 800px) { .idtwo { grid-template-columns: 1fr 1.4fr; } }
 @media (max-width: 700px) { .lb main .idq button.idp .f { font-size: 1.5rem; } .lb main .idq button.idp { padding: 5px 8px; } .idq .eqop { font-size: 1.5rem; } }
-table.fill .wrote { display: block; font-weight: 400; color: #000; overflow-wrap: anywhere; }
-/* two sides of a leaf: places for the photos */
-.lfpair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 520px; } .lb main .lfpair p { display: grid; place-content: center; min-height: 110px; margin: 0; border: 2px dashed #4B2E83; border-radius: 10px; text-align: center; }
+/* the leaf photo (leafmap6.js): dashed line = the edge of a region. The structure that is picked is shown off: the rest gets dark, a gold line draws itself around it, then it glows */
+.lf { overflow: hidden; } .lf .reg { fill: none; stroke: #fff; stroke-width: 2.5; stroke-dasharray: 7 5; }
+.lf .hl .dark { fill: #000; opacity: .62; } .lf .hl .line { fill: none; stroke: #FFD100; stroke-width: 3.5; stroke-linejoin: round; }
+.lf [data-k="chloroplast"] .line { stroke-width: 1.5; } .lf [data-k="chloroplast"] .glow { stroke-width: 5; } .lf [data-k="pore"] .line { fill: rgba(0, 0, 0, .75); }
+.lf .hl .glow { fill: none; stroke: #FFD100; stroke-width: 10; stroke-linejoin: round; opacity: 0; }
+@media not (prefers-reduced-motion: reduce) {
+  .lf .cam.fly { animation: lf-fly 5s ease-in-out both; }
+  .lf .hl:not(.calm) .dark { animation: lf-dark .7s ease-out both; }
+  .lf .hl:not(.calm) .line { stroke-dasharray: 1; animation: lf-draw 1.8s .5s ease-in-out both; }
+  .lf .hl:not(.calm) .glow { animation: lf-glow .9s 2.2s ease-in-out 3 both; }
+  .lf .cam.fly.two { animation: lf-fly2 7.5s ease-in-out both; }
+  .pw:has(.flying) .dot { animation: lf-pins 5s linear both; } .pw:has(.two) .dot { animation-duration: 7.5s; }
+}
+@keyframes lf-fly { 0%, 100% { transform: none; } 20%, 76% { transform: var(--fly); } }
+@keyframes lf-fly2 { 0%, 100% { transform: none; } 14%, 42% { transform: var(--fly); } 56%, 86% { transform: var(--fly2); } }
+@keyframes lf-dark { from { opacity: 0; } }
+@keyframes lf-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes lf-glow { 0%, 100% { opacity: 0; } 50% { opacity: .55; } }
+@keyframes lf-pins { 0%, 100% { opacity: 1; } 4%, 94% { opacity: 0; } }
+.lf .way { fill: none; stroke: #fff; stroke-width: 3; stroke-dasharray: 3 6; }
+.lf .co { fill: #fff; stroke: #000; stroke-width: 2.5; }
+@media (prefers-reduced-motion: reduce) { .lf .go { display: none; } }
+@media not (prefers-reduced-motion: reduce) { .lf .still { display: none; } }
+/* the road of one part: photo beside its stops */
+.road { display: grid; gap: 10px 20px; margin-top: 10px; align-items: start; } @media (min-width: 900px) { .road { grid-template-columns: minmax(0, 700px) minmax(0, 1fr); } }
+.lb main .road svg { display: block; width: 100%; height: auto; border-radius: 8px; } .lb main .road .row { margin: 6px 0 0; }
+.lb main .road h3 { margin: 0 0 4px; font-size: 1.4rem; } .lb main .road ol { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; } .lb main .road li { margin: 0; }
+.lb main .road li button { display: flex; gap: 8px; width: 100%; margin: 0; padding: 7px 10px; border: 2px solid #cfc6e6; border-radius: 8px; background: #fff; color: #000; font-size: 1.1rem; font-weight: 400; line-height: 1.35; text-align: left; justify-content: flex-start; } .lb main .road li button[aria-current] { border-color: #000; background: #fff6cc; }
 /* moving pictures */
 .eqs { position: relative; }
 .lb main .eqs svg { display: block; width: 100%; height: auto; border-radius: 8px; }

@@ -364,7 +364,7 @@ function seqCard(st) {
   h += '</ol>';
   if (left) h += '<p class="tiny">' + left + ' more after this.</p>';
   if (!c) h += '<p class="msg ok">' + (st.doneMsg || 'This step is done.') + '</p>';
-  if (C.resets) h += '<div class="row rst">' + (c ? '<button type="button" data-reset="one">↻ Reset this question</button>' : '') + '<button type="button" data-reset="step">↻ Reset this step</button></div>';
+  if (C.resets && !st.seq.every(function (it) { return it.show; })) h += '<div class="row rst">' + (c ? '<button type="button" data-reset="one">↻ Reset this question</button>' : '') + '<button type="button" data-reset="step">↻ Reset this step</button></div>';
   return h + '</section>';
 }
 // reset (resets: true on the page): the answers of these items go away, everywhere. S.rs remembers when, so that another open tab does not bring them back
