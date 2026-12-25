@@ -387,13 +387,56 @@ function calm(id) {
   now.querySelectorAll('.cellin.bad').forEach(function (c) { if (c.getAttribute('data-v') === id) { c.classList.remove('bad'); c.removeAttribute('aria-invalid'); } });
 }
 function tried(it, ok) { if (S.first[it.id] === undefined) S.first[it.id] = !!ok; if (ok) { delete S.v[it.id + '_r']; flash[it.id] = 'yes'; } else { flash[it.id] = 'no'; miss[it.id] = (miss[it.id] | 0) + 1; if (it.hints && !S.hint[it.id]) S.hint[it.id] = 1; } }
+// ---- drawings: a stylus gives about 240 points a second. Of every finished line only the points that can be seen are kept ----
+var NEAR = .53;   // how far the edge of a line may move, on the pad of 600 x 360
+function off(p, a, b) { var x = b[0] - a[0], y = b[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * x + (p[1] - a[1]) * y) / (x * x + y * y || 1))); return Math.hypot(p[0] - a[0] - t * x, p[1] - a[1] - t * y); }
+function thin(it) {   // sketch-pad.js draws a stylus line as straight pieces, each as wide as the pressure at its end; every other line as a curve through the middles
+  var q = it.pts, pen = it.type === 'pencil' && q.length > 1 && q[0].length > 2, last = 0, n = q.length, keep = {}, todo = [[0, n - 1]], ids, more, k;
+  q = q.map(function (p) { p = p.slice(0, pen ? 3 : 2).map(function (v, i) { return i < 2 ? Math.round(v) : Math.round(v * 100) / 100; }); if (pen) { if (p.length < 3) p.push(last); last = p[2]; } return p; });
+  keep[0] = keep[n - 1] = 1;
+  function miss(k, i, j) { return off(q[k], q[i], q[j]) + (pen ? 2 * Math.abs(q[k][2] - q[j][2]) : 0); }
+  while (todo.length) {   // first the points that make the form: both ends, corners, turns, harder presses (Ramer-Douglas-Peucker)
+    var a = todo.pop(), far = 3 * NEAR, at = -1, d;
+    for (k = a[0] + 1; k < a[1]; k++) { d = miss(k, a[0], a[1]); if (d > far) { far = d; at = k; } }
+    if (at > -1) { keep[at] = 1; todo.push([a[0], at], [at, a[1]]); }
+  }
+  ids = Object.keys(keep).map(Number).sort(function (x, y) { return x - y; });
+  ids.slice(1).forEach(function (end, n) {   // then between two of them the longest pieces that nobody can tell from the line
+    for (var i = ids[n], j, best, bad; i < end; keep[i = best] = 1) {
+      for (best = j = i + 1, bad = 0; ++j <= end && bad < 9;) { for (k = i + 1; k < j && miss(k, i, j) <= NEAR; k++); if (k < j) bad++; else { best = j; bad = 0; } }
+    }
+  });
+  ids = Object.keys(keep).map(Number).sort(function (x, y) { return x - y; });
+  while (!pen && !more) {   // a curve would round a corner whose neighbors are far away: give it its own neighbors back
+    more = ids.filter(function (id, i) {
+      if (!i || i === ids.length - 1) return false;
+      var p = q[ids[i - 1]], c = q[id], e = q[ids[i + 1]], m = i > 1 ? [(p[0] + c[0]) / 2, (p[1] + c[1]) / 2] : p, w = [(c[0] + e[0]) / 2, (c[1] + e[1]) / 2];
+      return off(c, m, w) / 2 > NEAR / 2 && (!keep[id - 1] || !keep[id + 1]);
+    });
+    more.forEach(function (id) { keep[id - 1] = keep[id + 1] = 1; });
+    if (more.length) { ids = Object.keys(keep).map(Number).sort(function (x, y) { return x - y; }); more = null; }
+  }
+  it.pts = ids.map(function (i) { return q[i]; });
+}
+function thinAll() { var n = 0; Object.keys(S.sk).forEach(function (k) { ((S.sk[k] || {}).items || []).forEach(function (it) { if ((it.type === 'pencil' || it.type === 'crayon') && !it.t && it.pts && it.pts.length) { if (it.pts.length > 2) thin(it); it.t = 1; n++; } }); }); return n; }
+// the account takes up to 600,000 bytes for one page
+function room(slot, saved) {
+  var now = JSON.stringify(S), had; try { had = localStorage.getItem(C.key); } catch (e) { /* no storage */ }
+  var n = new Blob([now]).size, p = slot.querySelector('.sk-room'), t = saved && had !== now ? 'This browser has no room left, so your newest lines are not saved: print this page now.' :
+    n > 600000 ? 'This page is too big for your account and is saved only in this browser: erase some lines, or print My Sheet now.' : n > 500000 ? 'This page is almost full: finish this sketch with few lines, or draw the rest on paper.' : '';
+  if (!t) { if (p) p.remove(); return; }
+  if (!p) { p = document.createElement('p'); p.className = 'msg bad sk-room'; p.setAttribute('role', 'status'); slot.appendChild(p); }
+  if (p.textContent !== t) p.textContent = t;
+}
 function drawOn(k, slot) {
   if (!window.SketchPad || !slot) return;
   if (!pads[k]) {
     var d = document.createElement('div'); slot.appendChild(d);
-    var pad = window.SketchPad(d, { onChange: function () { S.sk[k] = pad.data(); A.save(); } });
+    var pad = window.SketchPad(d, { onChange: function () { S.sk[k] = pad.data(); thinAll(); A.save(); if (d.parentNode) room(d.parentNode, true); } });
     pad.load(S.sk[k]); pads[k] = d;
   } else slot.appendChild(pads[k]);
+  if (thinAll()) A.save();   // drawings saved before 12/26 hold every point
+  room(slot);
 }
 // ---- questions about the student's own data: which other answers does an item read? ----
 function mark1(k) { return seed(String(JSON.stringify(S.v[k]))); }
@@ -677,5 +720,5 @@ function read(lab, path) {
     cfg.lab = cfg.lab || lab; return prep(cfg);
   });
 }
-window.LabBench = { init: init, read: read, items: items, cells: cells, checked: checked, score: score, live: function (it, lab) { return live(it, lab); }, approved: approved, shown: shown, local: LOCAL, groups: groups, either: either, inPlace: inPlace, rich: rich, plain: plain, esc: esc, att: att, quote: quote, pic: picHtml, root: root, num: toNum, FOLDER: FOLDER };
+window.LabBench = { thin: thin, init: init, read: read, items: items, cells: cells, checked: checked, score: score, live: function (it, lab) { return live(it, lab); }, approved: approved, shown: shown, local: LOCAL, groups: groups, either: either, inPlace: inPlace, rich: rich, plain: plain, esc: esc, att: att, quote: quote, pic: picHtml, root: root, num: toNum, FOLDER: FOLDER };
 })();
