@@ -138,6 +138,7 @@ function primary() {   // 14 amino acids in a row that turns once, so it fits
   function bend(p) { var s = p[0] - x0, h = p[1], a; if (s < L) return [s, R + h, p[2]]; if (s < L + Math.PI * R) { a = (s - L) / R; return [L + (R + h) * Math.sin(a), (R + h) * Math.cos(a), p[2]]; } return [L - (s - L - Math.PI * R), -R - h, p[2]]; }
   for (var i = 0; i < 14; i++) { residue(m, LET[i], moved(LINE[i], bend), !i, i === 13); if (i) link(m, i - 1); m.tags.push({ t: SEQ[i], p: add(m.atoms[LET[i] + 'R'].p, [0, 0, .9]), s: 1, w: i }); }
   m.walk = SEQ;   // read one at a time, from the amino end
+  m.tags.push({ t: 'H₂O', p: [0, 0, 0], g: 'water' }, { t: 'Peptide bond', p: [0, 0, 0], g: 'bond', n: 1, c: '#0a5c66' });
   return centre(m);
 }
 function helix() {   // and every shape on the way from the straight chain to the coil: only the two twists of the backbone change, no bond gets longer
@@ -260,7 +261,7 @@ function hemo(ox) {   // seen down the hole in the middle, as in the textbook
     m.atoms[p + 'Fe'] = { t: 'B', c: 0x1c1c1c, r: 1.55, p: fe }; m.groups.iron.push(p + 'Fe');
     var N = h.n.map(function (q) { return tilt(q).map(function (v) { return v / 10; }); }), z = unit(cross(sub(N[0], N[2]), sub(N[1], N[3]))), out = dot(z, sub(fe, mean(m.ribs[k].p))) > 0 ? 1 : -1, mid = mean(N); if (dot(sub(fe, mid), z) * out > 0) out = -out;   // oxygen sits on the open side of the iron
     if (ox) { m.atoms[p + 'o1'] = { t: 'B', c: 0x1f6fdb, r: 1.5, p: add(fe, z, out * 2.3) }; m.atoms[p + 'o2'] = { t: 'B', c: 0x1f6fdb, r: 1.5, p: add(add(fe, z, out * 3.9), N[0].map(function (v, i) { return v - mid[i]; }), .6) }; m.bonds.push([p + 'o1', p + 'o2', 2]); m.groups.oxygen.push(p + 'o1', p + 'o2'); }
-    var c = mean(m.ribs[k].p), l = Math.hypot(c[0], c[1]) || 1; m.tags.push({ t: (b ? 'β' : 'α') + ' subunit', p: [c[0] + c[0] / l * 21, c[1] + c[1] / l * 15, 0] });
+    var c = mean(m.ribs[k].p), l = Math.hypot(c[0], c[1]) || 1; m.tags.push({ t: (b ? 'β' : 'α') + ' subunit', edge: b ? '#0f8f83' : '#5468b4', p: [c[0] + c[0] / l * 21, c[1] + c[1] / l * 15, 0] });
   });
   m.turn = [0, 0]; return m;
 }
@@ -352,7 +353,7 @@ function start(name) {
   function spec(a) { return a.t === 'B' ? [a.c, a.r] : a.r ? [KIT[a.t][0], a.r] : KIT[a.t]; }
   function V(i) { return typeof i === 'object' ? i : views[i]; }
   function reach(v) {
-    if (v.reach) return v.reach; var w = 0, h = 0, pts = Object.keys(v.atoms).map(function (i) { return v.atoms[i].p; }); (v.ribs || []).forEach(function (r) { pts = pts.concat(r.p); if (r.body) r.p.forEach(function (p) { pts.push([p[0] + (p[0] > 0 ? 3.5 : -3.5), p[1] + (p[1] > 0 ? 3.5 : -3.5), p[2]]); }); }); (v.tags || []).forEach(function (t) { pts.push(t.p); });
+    if (v.reach) return v.reach; var w = 0, h = 0, pts = Object.keys(v.atoms).map(function (i) { return v.atoms[i].p; }); (v.ribs || []).forEach(function (r) { pts = pts.concat(r.p); if (r.body) r.p.forEach(function (p) { pts.push([p[0] + (p[0] > 0 ? 3.5 : -3.5), p[1] + (p[1] > 0 ? 3.5 : -3.5), p[2]]); }); }); (v.tags || []).forEach(function (t) { if (!t.g) pts.push(t.p); });
     pts.forEach(function (p) { w = Math.max(w, wide ? Math.abs(p[0]) + Math.abs(p[2]) * .3 : Math.hypot(p[0], p[2])); h = Math.max(h, Math.hypot(p[1], p[2] * .5)); }); return [w + .8, h + .8];
   }
   function tall(g) { var narrow = box.clientWidth < 420; return g.s ? (narrow ? 15 : 20) : g.n ? (narrow ? 17 : 21) : narrow ? 20 : 25; }   // height of a word on the screen
@@ -373,7 +374,7 @@ function start(name) {
     if (S.move) shift(s, 1); else v.ribs.forEach(function (r) { o = ribs[r.id]; if (o) { o.from = null; o.to = band(S.rib(s)); skin(o, 1); o.mesh.material.opacity = r.o === 1 ? 1 : r.o * (.35 + .65 * s); } });
     z = holding ? far[1] : zoom(cur); far = [z, z]; sizeTags(); stick(); dots(); tagShow(); stale = true; said();
   }
-  function tagShow() { tags.children.forEach(function (t) { var j = t.userData.tag.j; t.visible = t.userData.tag.w !== undefined ? t.userData.tag.w <= step : j === undefined ? !views[cur].slide || slide > .9 : bondOn(j); }); }
+  function tagShow() { if (toBond) toBond.visible = !!views[cur].walk && !!step && !moving && (!fly || fly.k > BOND); tags.children.forEach(function (t) { var j = t.userData.tag.j; t.visible = t.userData.tag.g ? !!step && (t.userData.tag.g === 'water' ? !!fly && fly.k > .45 && fly.k < .93 : !fly || fly.k > BOND) : t.userData.tag.w !== undefined ? t.userData.tag.w <= step : j === undefined ? !views[cur].slide || slide > .9 : bondOn(j); }); }
   function said() {
     var S = views[cur].slide, n = S.need.filter(function (x, j) { return bondOn(j); }).length; bar.range.value = Math.round(slide * 100); bar.range.setAttribute('aria-valuetext', S.name + ': ' + n + ' of ' + S.need.length);
     bar.n.innerHTML = '<i></i>' + S.name + ': <b>' + n + '</b> of ' + S.need.length; bar.el.classList.toggle('all', n === S.need.length);
@@ -390,7 +391,7 @@ function start(name) {
     d.innerHTML = '<div class="mb-row"><label for="' + id + '" class="mb-a"></label><input type="range" id="' + id + '" min="0" max="100" step="1"><span class="mb-b" aria-hidden="true"></span><span class="mb-n"></span></div><div class="mb-row mb-links"></div><div class="mb-row"><button type="button" class="mb-again">Play again</button><button type="button" class="mb-pull">Pull on it</button><button type="button" class="mb-cut">Break them, then pull</button><p class="mb-say" role="status"></p></div>';
     function q(x) { return d.querySelector(x); } bar = { el: d, a: q('.mb-a'), b: q('.mb-b'), range: q('input'), n: q('.mb-n'), say: q('.mb-say'), links: q('.mb-links'), again: q('.mb-again'), pull: q('.mb-pull'), cut: q('.mb-cut') };
     bar.again.onclick = function () { if (moving) return; seen = -1; focus = -1; bar.say.textContent = views[cur].slide.start; slideTo(0); run({ a: 0, b: 1, ms: views[cur].slide.ms }); };
-    bar.range.addEventListener('input', function () { if (moving) return; play = null; holding = false; cut = false; slideTo(+bar.range.value / 100); bar.say.textContent = views[cur].slide.start; });
+    bar.range.addEventListener('input', function () { if (moving || !views[cur].slide) return; play = null; holding = false; cut = false; slideTo(+bar.range.value / 100); bar.say.textContent = views[cur].slide.start; });
     q('.mb-pull').onclick = function () { if (moving) return; cut = false; holding = true; slideTo(1); bar.say.textContent = ''; run({ hold: 1, a: 1, b: 1, ms: 2200, say: views[cur].slide.holds }); };
     q('.mb-cut').onclick = function () { if (moving) return; holding = false; cut = true; slideTo(1); bar.say.textContent = ''; run({ off: 1, a: 1, b: 0, ms: 3600, k: 0, say: views[cur].slide.opens }); };
     el.appendChild(d);
@@ -400,24 +401,57 @@ function start(name) {
   var walk = null, step = 0, player = 0, pale = null;
   function makeWalk() {
     var d = document.createElement('div'), id = 'molWalk' + name; d.className = 'mol-bar mol-walk'; d.hidden = true;
-    d.innerHTML = '<div class="mb-row"><label for="' + id + '" class="mb-a">Amino end</label><input type="range" id="' + id + '" min="1" step="1"><span class="mb-b" aria-hidden="true">Carboxyl end</span><span class="mb-n"></span></div><div class="mb-row"><button type="button" class="mw-back">Back</button><button type="button" class="mw-next">Next amino acid</button><button type="button" class="mw-play">Play all</button><p class="mb-say" role="status"></p></div>';
-    function q(x) { return d.querySelector(x); } walk = { el: d, range: q('input'), n: q('.mb-n'), say: q('.mb-say'), back: q('.mw-back'), next: q('.mw-next'), play: q('.mw-play') };
-    walk.back.onclick = function () { halt(); walkTo(step - 1); }; walk.next.onclick = function () { halt(); walkTo(step + 1); };
+    d.innerHTML = '<div class="mb-row"><label for="' + id + '" class="mb-a">Amino end</label><input type="range" id="' + id + '" min="1" step="1"><span class="mb-b" aria-hidden="true">Carboxyl end</span><span class="mb-n"></span></div><div class="mb-row"><button type="button" class="mw-back">Back</button><button type="button" class="mw-next">Next amino acid</button><button type="button" class="mw-play">Play all</button><button type="button" class="mw-speed" aria-label="Speed 1 times. Tap to change">Speed 1×</button><p class="mb-say" role="status"></p></div>';
+    function q(x) { return d.querySelector(x); } walk = { el: d, range: q('input'), n: q('.mb-n'), say: q('.mb-say'), back: q('.mw-back'), next: q('.mw-next'), play: q('.mw-play'), speed: q('.mw-speed') };
+    walk.back.onclick = function () { halt(); walkTo(step - 1); }; walk.next.onclick = function () { halt(); grow(); };
+    walk.speed.onclick = function () { var o = speed; speed = speed === 4 ? 1 : speed * 2; walk.speed.textContent = 'Speed ' + speed + '×'; walk.speed.setAttribute('aria-label', 'Speed ' + speed + ' times. Tap to change'); if (fly) { var n = performance.now(); fly.t = n - (n - fly.t) * o / speed; } };
     walk.range.addEventListener('input', function () { halt(); walkTo(walk.range.value - 1); });
-    walk.play.onclick = function () { if (player) return halt(); walkTo(0); walk.play.textContent = 'Stop'; player = setInterval(function () { walkTo(step + 1); if (step === views[cur].walk.length - 1) halt(); }, 1100); };
+    walk.play.onclick = function () { if (player) return halt(); if (!step || step === views[cur].walk.length - 1) walkTo(0); walk.play.textContent = 'Stop'; player = setTimeout(turn, 300); };
     el.appendChild(d);
   }
-  function halt() { clearInterval(player); player = 0; walk.play.textContent = 'Play all'; }
+  function turn() { if (!player || !views[cur].walk) return; if (step === views[cur].walk.length - 1) return halt(); grow(); player = calm ? setTimeout(turn, 1600 / speed) : 1; }   // Play all: one after the other
+  // ---- the chain grows: a whole amino acid comes in, OH and H leave as water, then the peptide bond forms
+  var fly = null, speed = 1, caps = null, BOND = .7;
+  function lerp(a, b, k) { return a.map(function (v, i) { return v + (b[i] - v) * k; }); }
+  function P(id) { return views[cur].atoms[id].p; }
+  function endOH(i) { var p = LET[i], d = unit(sub(P(p + 'C'), P(p + 'CA'))), o = unit(sub(P(p + 'C'), P(p + 'O'))), O = add(P(p + 'C'), unit(add(d, o)), 1.33); return [O, add(O, d, .95)]; }   // the OH at the carboxyl end
+  function capMesh() { caps = {}; [['O1', 'O'], ['H1', 'H'], ['H2', 'H'], ['O3', 'O'], ['H3', 'H']].forEach(function (x) { var q = KIT[x[1]], m = caps[x[0]] = new THREE.Mesh(ball(q[1]), new THREE.MeshPhongMaterial({ color: q[0], shininess: 55, transparent: true })); m.raycast = function () {}; m.visible = false; all.add(m); }); }
+  function at(m, p, o) { m.visible = o !== 0; m.position.set(p[0], p[1], p[2]); m.material.opacity = o === undefined ? 1 : o; }
+  function grow() {
+    if (step === views[cur].walk.length - 1) return; var easy = calm || moving; walkTo(step + 1); if (easy) return;
+    var p = LET[step], q = LET[step - 1], c = mean(['N', 'CA', 'C', 'R'].map(function (x) { return P(p + x); })), u = unit(sub(P(p + 'N'), P(q + 'C'))), w = sub(P(q + 'C'), P(q + 'O')); w = unit(add(unit(add(w, u, -dot(w, u))), [0, 0, 1.1]));
+    fly = { t: performance.now(), k: 0, u: u, w: w, from: c.map(function (v) { return -v * .85; }), gap: u.map(function (v) { return v * 3.6; }) }; said2 = ''; flying(fly.t);
+  }
+  var said2 = '', toBond = null;
+  function flying(now) {
+    var k = fly.k = Math.min(1, (now - fly.t) * speed / 2300), p = LET[step], q = LET[step - 1], off = k < .4 ? lerp(fly.from, fly.gap, soft(k / .4)) : lerp(fly.gap, [0, 0, 0], soft(ramp(k, .5, BOND)));
+    Object.keys(atoms).forEach(function (id) { if (id[0] === p) atoms[id].position.fromArray(add(P(id), off)); });
+    var oh = endOH(step - 1), H = add(add(P(p + 'N'), off), fly.u, -.98), go = soft(ramp(k, .42, .95)), O = add(oh[0], fly.w, 5.5 * go), o = 1 - ramp(k, .84, .97), join = soft(ramp(k, .42, .56));
+    at(caps.O1, O, o); at(caps.H1, lerp(add(oh[1], fly.w, 5.5 * go), add(O, [.75, .6, 0]), join), o); at(caps.H2, lerp(H, add(O, [-.75, .6, 0]), join), o);
+    if (step < views[cur].walk.length - 1) { var e = endOH(step); at(caps.O3, add(e[0], off)); at(caps.H3, add(e[1], off)); } else { caps.O3.visible = caps.H3.visible = false; }
+    tags.children.forEach(function (t) { var g = t.userData.tag; if (g.w === step) t.position.fromArray(add(g.p, off)); if (g.g === 'water') t.position.fromArray(add(O, [0, 2, 1])); });
+    var say = k < .42 ? ' It comes in.' : k < BOND ? ' Water, H₂O, leaves.' : ' The peptide bond formed.'; if (say !== said2) { said2 = say; tell(say); }
+    if (k >= 1) { fly = null; rest(); if (step === views[cur].walk.length - 1) { tell(' The peptide bond formed.'); halt(); } else if (player) player = setTimeout(turn, 250 / speed); }
+    stick(); tagShow(); stale = true;
+  }
+  function rest() {   // the end of the chain keeps its OH until the next one comes
+    if (!caps) capMesh(); Object.keys(caps).forEach(function (x) { caps[x].visible = false; }); if (!views[cur].walk) return;
+    if (!moving && step < views[cur].walk.length - 1) { var e = endOH(step); at(caps.O3, e[0]); at(caps.H3, e[1]); }
+  }
+  function capBonds() { if (!caps) return []; var l = [], C = caps; function b(m, n, ok) { if (ok && m && m.visible && n.visible && n.material.opacity > .5) l.push([m, n.position, 1]); } b(atoms[LET[step] + 'C'], C.O3, 1); b(C.O3, C.H3, 1); b(C.O1, C.H1, 1); if (fly) { b(atoms[LET[step - 1] + 'C'], C.O1, fly.k < .43); b(atoms[LET[step] + 'N'], C.H2, fly.k < .46); b(C.O1, C.H2, fly.k >= .53); } return l; }
+  function tell(x) { var W = views[cur].walk; walk.say.innerHTML = '<b>' + W[step] + '</b> is ' + FULL[W[step]] + '.' + (x || '') + (step === W.length - 1 && !fly ? ' That is the whole order.' : ''); }
+  function halt() { clearTimeout(player); player = 0; walk.play.textContent = 'Play all'; }
   function later(id) { return !!views[cur].walk && LET.indexOf(id[0]) > step; }
   function walkTo(n) {
-    var W = views[cur].walk, z = W.length - 1; step = Math.max(0, Math.min(z, n));
-    Object.keys(atoms).forEach(function (id) { var m = atoms[id].material; m.transparent = later(id); m.opacity = later(id) ? .16 : 1; m.needsUpdate = true; });
+    var W = views[cur].walk, z = W.length - 1; if (fly) { fly = null; Object.keys(atoms).forEach(function (id) { atoms[id].position.fromArray(P(id)); }); } step = Math.max(0, Math.min(z, n)); rest();
+    tags.children.forEach(function (t) { var g = t.userData.tag; if (g.w !== undefined) t.position.fromArray(g.p); if (g.g === 'bond' && step) { var a = P(LET[step - 1] + 'C'), b = P(LET[step] + 'N'), m = lerp(a, b, .5), l = Math.hypot(m[0], m[1]) || 1; var e = [m[0] - m[0] / l * 7, m[1] - m[1] / l * 7, 1]; t.position.fromArray(e); if (!toBond) { toBond = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x0a5c66, depthTest: false, transparent: true })); toBond.renderOrder = 11; toBond.raycast = function () {}; all.add(toBond); } toBond.geometry.setFromPoints([new THREE.Vector3().fromArray(e), new THREE.Vector3().fromArray(m)]); } });
+    Object.keys(atoms).forEach(function (id) { var m = atoms[id].material; m.transparent = later(id); m.opacity = LET.indexOf(id[0]) === step + 1 ? 0 : later(id) ? .1 : 1; m.needsUpdate = true; });
     walk.range.max = z + 1; walk.range.value = step + 1; walk.range.setAttribute('aria-valuetext', step + 1 + ' of ' + (z + 1) + ', ' + FULL[W[step]]); walk.n.innerHTML = '<b>' + (step + 1) + '</b> of ' + (z + 1); walk.el.classList.toggle('all', step === z);
-    walk.say.innerHTML = '<b>' + W[step] + '</b> is ' + FULL[W[step]] + '.' + (step === z ? ' That is the whole order.' : ''); walk.back.setAttribute('aria-disabled', String(!step)); walk.next.setAttribute('aria-disabled', String(step === z));
+    tell(step ? ' The peptide bond formed.' : ''); walk.back.setAttribute('aria-disabled', String(!step)); walk.next.setAttribute('aria-disabled', String(step === z));
     light(''); if (!moving) { stick(); dots(); } tagShow(); sizeTags(); stale = true;
   }
   function show(i, jump) {
-    var first = cur < 0, v = views[i]; cur = i; play = null; holding = cut = false; bar.el.hidden = !v.slide; halt(); walk.el.hidden = !v.walk;
+    var first = cur < 0, v = views[i]; cur = i; play = null; holding = cut = false; bar.el.hidden = !v.slide; halt(); fly = null; if (caps) Object.keys(caps).forEach(function (x) { caps[x].visible = false; }); walk.el.hidden = !v.walk;
     var way = v.slide && !calm; slide = way ? 0 : 1; next = !!way; var spot = v.slide && v.slide.at(slide); seen = -1; focus = -1;
     if (v.slide) { bar.a.textContent = v.slide.ends[0]; bar.b.textContent = v.slide.ends[1]; bar.say.textContent = v.slide.start; var L = v.slide.links; bar.links.hidden = !L; bar.again.hidden = !L && !v.slide.again; bar.pull.hidden = bar.cut.hidden = !bar.again.hidden; bar.links.textContent = '';
       (L || []).forEach(function (l, j) { var b = document.createElement('button'); b.type = 'button'; b.textContent = l[0]; b.style.color = b.style.borderColor = l[1]; b.onclick = function () { focus = j; bar.say.textContent = l[2]; bar.links.querySelectorAll('button').forEach(function (x, i) { x.setAttribute('aria-pressed', String(i === j)); }); if (!play && !moving) { stick(); dots(); } stale = true; }; bar.links.appendChild(b); });
@@ -496,7 +530,7 @@ function start(name) {
   function words(v) {
     while (tags.children.length) { var c = tags.children.pop(); c.material.map.dispose(); c.material.dispose(); }
     (v.tags || []).forEach(function (t) {
-      var c = document.createElement('canvas'), g = c.getContext('2d'), F = 'bold 40px system-ui,sans-serif'; g.font = F; var w = c.width = Math.ceil(g.measureText(t.t).width) + 28; c.height = 56; g = c.getContext('2d'); if (!t.s) { g.fillStyle = '#fff'; g.fillRect(0, 0, w, 56); g.strokeStyle = t.c || '#222'; g.lineWidth = t.c ? 6 : 4; g.strokeRect(2, 2, w - 4, 52); }
+      var c = document.createElement('canvas'), g = c.getContext('2d'), F = 'bold 40px system-ui,sans-serif'; g.font = F; var w = c.width = Math.ceil(g.measureText(t.t).width) + 28; c.height = 56; g = c.getContext('2d'); if (!t.s) { g.fillStyle = '#fff'; g.fillRect(0, 0, w, 56); g.strokeStyle = t.edge || t.c || '#222'; g.lineWidth = t.edge ? 10 : t.c ? 6 : 4; g.strokeRect(g.lineWidth / 2, g.lineWidth / 2, w - g.lineWidth, 56 - g.lineWidth); }
       g.fillStyle = t.c || '#000'; g.font = F; g.textAlign = 'center'; g.textBaseline = 'middle'; if (t.s) { g.lineJoin = 'round'; g.strokeStyle = '#fff'; g.lineWidth = 10; g.strokeText(t.t, w / 2, 30); } g.fillText(t.t, w / 2, 30);
       var s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false })); s.userData = { ratio: w / 56, tag: t }; s.position.set(t.p[0], t.p[1], t.p[2]); s.renderOrder = 12; tags.add(s);
     }); sizeTags();
@@ -508,12 +542,13 @@ function start(name) {
   function stick() {
     while (bonds.children.length) { var c = bonds.children.pop(); if (!c.userData.dot) c.geometry.dispose(); }
     var list = views[cur].bonds.map(function (b) { return [atoms[b[0]], atoms[b[1]] && atoms[b[1]].position, b[2], later(b[0]) || later(b[1])]; });
+    if (views[cur].walk) { list = list.filter(function (x, i) { var b = views[cur].bonds[i], a = LET.indexOf(b[0][0]), c = LET.indexOf(b[1][0]); return a !== step + 1 && c !== step + 1 && !(fly && fly.k < BOND && a !== c && c === step); }); list = list.concat(moving ? [] : capBonds()); }
     (views[cur].open || []).forEach(function (b) { var A = atoms[b[0]]; list.push([A, A.position.clone().lerp(new THREE.Vector3(b[1][0], b[1][1], b[1][2]), .6), b[2]]); });   // an empty bond
     list.forEach(function (b) {
       var A = b[0], B = b[1]; if (!A || !B) return;
       var d = new THREE.Vector3().subVectors(B, A.position), l = d.length(), n = d.clone().normalize(), off = new THREE.Vector3().crossVectors(n, new THREE.Vector3(1, 0, 0)).normalize();
       (b[2] === 2 ? [-.11, .11] : [0]).forEach(function (o) {
-        var c = new THREE.Mesh(new THREE.CylinderGeometry(b[2] === 2 ? .055 : .085, b[2] === 2 ? .055 : .085, l, 10), b[3] ? pale || (pale = new THREE.MeshPhongMaterial({ color: tube.color, transparent: true, opacity: .16 })) : tube);
+        var c = new THREE.Mesh(new THREE.CylinderGeometry(b[2] === 2 ? .055 : .085, b[2] === 2 ? .055 : .085, l, 10), b[3] ? pale || (pale = new THREE.MeshPhongMaterial({ color: tube.color, transparent: true, opacity: .1 })) : tube);
         c.position.copy(A.position).addScaledVector(d, .5).addScaledVector(off, o); c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), n); bonds.add(c);
       });
     });
@@ -532,13 +567,14 @@ function start(name) {
   function loop(now) {
     requestAnimationFrame(loop);
     if (!box.isConnected || cur < 0 || !box.clientWidth) return;
-    if (!moving && !play && !st.v && !turnTo && !drag && !(auto && !held) && !stale) return;   // nothing changed: save the battery
+    if (!moving && !play && !fly && !st.v && !turnTo && !drag && !(auto && !held) && !stale) return;   // nothing changed: save the battery
     stale = false;
     var k = Math.min(1, (now - t0) / D), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
     if (moving) { Object.keys(to).forEach(function (id) { atoms[id].position.lerpVectors(from[id], to[id], e); }); stick(); if (e > .97) dots(); tags.visible = lines.visible = bodies.visible = e > .8; tagShow();
       Object.keys(ribs).forEach(function (i) { var o = ribs[i]; o.mesh.material.opacity = o.op[0] + (o.op[1] - o.op[0]) * e; if (o.from) skin(o, e); }); if (views[cur].slide && views[cur].slide.move) shift(slide, e);
-      if (face0 && !drag) all.rotation.set(face0[0] + (face0[2] - face0[0]) * e, face0[1] + (face0[3] - face0[1]) * e, 0); if (k >= 1) { moving = false; face0 = null; if (next) { next = false; run({ a: 0, b: 1, ms: views[cur].slide.ms || 2600 }); } } }
+      if (face0 && !drag) all.rotation.set(face0[0] + (face0[2] - face0[0]) * e, face0[1] + (face0[3] - face0[1]) * e, 0); if (k >= 1) { moving = false; face0 = null; if (views[cur].walk) { rest(); stick(); } tagShow(); if (next) { next = false; run({ a: 0, b: 1, ms: views[cur].slide.ms || 2600 }); } } }
     else if (play) playing(now);
+    else if (fly) flying(now);
     else if (st.v) stressTick(now);
     var beat = calm ? .45 : .4 + .18 * Math.sin(now / 260); hGlow.opacity = beat; Object.keys(mats).forEach(function (k) { mats[k][1].opacity = beat; });
     cam.position.set(0, 0, far[0] + (far[1] - far[0]) * e);
@@ -614,15 +650,17 @@ function start(name) {
   function setSpin(x) { auto = x; spin.textContent = x ? 'Stop turning' : 'Turn it'; spin.setAttribute('aria-pressed', String(x)); }
   spin.onclick = function () { setSpin(!auto); }; setSpin(auto); makeBar(); makeWalk();
   var cv = ren.domElement, ray = new THREE.Raycaster(); cv.style.touchAction = 'pan-y';
-  cv.addEventListener('pointerdown', function (e) { drag = { x: e.clientX, y: e.clientY, far: 0 }; try { cv.setPointerCapture(e.pointerId); } catch (x) {} });
-  cv.addEventListener('pointermove', function (e) { if (!drag) return; var x = e.clientX - drag.x, y = e.clientY - drag.y; drag.far += Math.abs(x) + Math.abs(y); if (drag.far > 6) { all.rotation.y += x * .01; all.rotation.x = Math.max(-1.4, Math.min(1.4, all.rotation.x + y * .01)); stale = true; } drag.x = e.clientX; drag.y = e.clientY; });
+  cv.addEventListener('pointerdown', function (e) { drag = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, far: 0 }; try { cv.setPointerCapture(e.pointerId); } catch (x) {} });
+  cv.addEventListener('pointermove', function (e) { if (!drag) return; var x = e.clientX - drag.x, y = e.clientY - drag.y; drag.far = Math.max(drag.far, Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0)); if (drag.far > 10) { all.rotation.y += x * .01; all.rotation.x = Math.max(-1.4, Math.min(1.4, all.rotation.x + y * .01)); stale = true; } drag.x = e.clientX; drag.y = e.clientY; });
   cv.addEventListener('pointercancel', function () { drag = null; });
   cv.addEventListener('pointerup', function (e) {
-    var d = drag; drag = null; if (!d || d.far > 6 || !waiting) return;
+    var d = drag; drag = null; if (!d || d.far > 10 || !waiting) return;
     var id = pick(e.clientX, e.clientY); if (!id) return;
-    var w = waiting; w.cb(has(id, w.g), nameOf(id));
+    var w = waiting; if (w.g === 'iron' && (id === '#rib' || has(id, 'heme'))) id = under(e.clientX, e.clientY, views[cur].groups.iron, 26) || id;   // the red heme atoms can hide it
+    w.cb(has(id, w.g), nameOf(id));
   });
   // the atom under the finger, or the nearest one within a fingertip
+  function under(x, y, l, near) { var best = null; l.forEach(function (i) { if (!atoms[i]) return; var q = where(i), d = Math.hypot(q[0] - x, q[1] - y); if (d < near) { near = d; best = i; } }); return best; }
   function pick(x, y) {
     var r = cv.getBoundingClientRect(), p = new THREE.Vector2((x - r.left) / r.width * 2 - 1, -(y - r.top) / r.height * 2 + 1); ray.setFromCamera(p, cam);
     var h = ray.intersectObjects(Object.keys(atoms).map(function (i) { return atoms[i]; }))[0]; if (h) return h.object.userData.id;
@@ -640,8 +678,9 @@ function start(name) {
     });
     if (best) all.rotation.set(best[0], best[1], 0);
   }
-  api.walk = function () { return views[cur].walk ? { at: step, lit: Object.keys(atoms).filter(function (id) { return atoms[id].userData.glow.visible; }).map(function (id) { return id[0]; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).join(''), names: tags.children.filter(function (t) { return t.visible; }).length, pale: Object.keys(atoms).filter(function (id) { return atoms[id].material.opacity < 1; }).length } : null; };
-  api.where = where; api.pick = pick; api.moving = function () { return moving || turnTo || !!play || next || !!st.v; }; api.stress = stress; api.lose = function (s) { st.s = s; lose(performance.now()); }; api.stressed = function () { return { on: st.on, s: st.s, v: st.v }; }; api.ends = function () { return views[cur].ribs.map(function (r) { return ribs[r.id].mid ? ribs[r.id].to.map(function (q, i) { return Array.prototype.slice.call(ribs[r.id].mid, i * 3, i * 3 + 3); }) : ribs[r.id].to.map(function (q) { return q[0]; }); }); };
+  api.walk = function () { return views[cur].walk ? { at: step, lit: Object.keys(atoms).filter(function (id) { return atoms[id].userData.glow.visible; }).map(function (id) { return id[0]; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).join(''), names: tags.children.filter(function (t) { return t.visible && t.userData.tag.w !== undefined; }).length, fly: fly ? fly.k : null, water: !!caps && caps.O1.visible, speed: speed, pale: Object.keys(atoms).filter(function (id) { return atoms[id].material.opacity < 1; }).length } : null; };
+  api.flyAt = function (k) { if (fly) { fly.t = performance.now() - k * 2300 / speed; flying(performance.now()); } };
+  api.where = where; api.pick = pick; api.moving = function () { return moving || turnTo || !!play || !!fly || next || !!st.v; }; api.stress = stress; api.lose = function (s) { st.s = s; lose(performance.now()); }; api.stressed = function () { return { on: st.on, s: st.s, v: st.v }; }; api.ends = function () { return views[cur].ribs.map(function (r) { return ribs[r.id].mid ? ribs[r.id].to.map(function (q, i) { return Array.prototype.slice.call(ribs[r.id].mid, i * 3, i * 3 + 3); }) : ribs[r.id].to.map(function (q) { return q[0]; }); }); };
   api.slide = function (s) { play = null; next = holding = cut = false; slideTo(s); }; api.bonds = function () { return (views[cur].dots || []).filter(function (d, j) { return bondOn(j); }).length; };   // for the tests
   requestAnimationFrame(loop);
   return api;
