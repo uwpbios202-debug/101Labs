@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
 <link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
 <link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=13">
-<link rel="stylesheet" href="../lab6.css?v=3">
+<link rel="stylesheet" href="../lab6.css?v=4">
 <link rel="stylesheet" href="../light6.css?v=2">
 </head>
 <body class="lb lb-in">
@@ -17,8 +17,10 @@
 <script src="/101Labs/shared/lab/approved.js?v=10"></script>
 <script src="/101Labs/shared/lab/bench.js?v=23"></script>
 <script src="../manual6.js?v=2"></script>
-<script src="../lab6.js?v=4"></script>
+<script src="../lab6.js?v=5"></script>
 <script src="../light6.js?v=3"></script>
+<script src="/101Labs/shared/lab/photo.js?v=2"></script>
+<script src="../leafpin6.js?v=2"></script>
 <script>
 (function () {
 'use strict';
@@ -29,7 +31,7 @@ function act(id, lead, q, btn, more) { return { id: id, type: 'act', lead: lead,
 
 LabBench.init({ lab: 6, key: 'lab6.chromatography.v1', next: 'bands.html', title: 'Chromatography', pages: '6-1 to 6-4',
  where: 'Pigments absorb the light. Here you take them out of a leaf and separate them.',
- todo: { do: ['Guess how many pigments are in one green leaf.', 'Practice the strip on the screen.', 'Make the extract and run your real strip.'], go: 'a station that is set up for the chromatography experiment.', bring: 'geranium leaves, scissors, mortar &amp; pestle, sand, acetone, graduated cylinder, small test tube, micropipette, heat lamp, ruler, pencil, forceps, foil. From the instructor’s desk: paper strip and developing chamber.' },
+ todo: { do: ['Guess how many pigments are in one green leaf.', 'Watch the strip on the screen.', 'Make the extract and run your real strip.', 'Take a photo of your strip and label it.'], go: 'a station that is set up for the chromatography experiment.', bring: 'your phone, geranium leaves, scissors, mortar &amp; pestle, sand, acetone, graduated cylinder, small test tube, micropipette, heat lamp, ruler, pencil, forceps, foil. From the instructor’s desk: paper strip and developing chamber.' },
  look: { label: 'What would I do differently with the next strip?', ph: 'Next time I would…' }, steps: [
  { name: 'Guess', side: card('Why a strip of paper?', [M.writing, M.rates]), seq: [
   { id: 'g1', type: 'ask', why: false, lead: 'Guess first', q: 'A geranium leaf looks green. How many different pigments are in it?', opts: ['1', '2', '3', '4 or more'] },
@@ -45,16 +47,15 @@ LabBench.init({ lab: 6, key: 'lab6.chromatography.v1', next: 'bands.html', title
   act('e5', 'Pour it', [M.pour]),
   { id: 'e6', type: 'pick', lead: 'Clean up', q: 'What do you clean the mortar and pestle with?', opts: ['dry paper towels', 'water', 'soap and water'], a: 0, quote: M.clean, hint: 'Water is a polar solvent. Keep it away.' }] },
  { name: 'Practice the strip', intro: '', doneMsg: 'Now you know every move. Do it with the real strip.', seq: [
-  { id: 'p1', type: 'model', lead: 'Draw the origin', q: '', quotes: [M.measure, M.pencil], make: D6.m('originLine', 'p1') },
-  { id: 'p2', type: 'model', lead: 'Put on the extract', quotes: [M.dry], make: D6.m('extract', 'p2') },
-  { id: 'p4', type: 'model', lead: 'Run it', q: 'You put on one green line. Watch what comes out of it.', quotes: [M.watch, M.front], make: D6.m('run', 'p4') }] },
+  { id: 'p1', type: 'model', lead: 'Draw the origin', q: '', btn: 'Go on', quotes: [M.measure, M.pencil], make: D6.m('originLine', 'p1') },
+  { id: 'p2', type: 'model', lead: 'Put on the extract', btn: 'Go on', quotes: [M.lamp, M.dry], make: D6.m('extract', 'p2') },
+  { id: 'p4', type: 'model', lead: 'Run it', btn: 'Go on', q: 'You put on one green line. Watch what comes out of it.', quotes: [M.watch, M.front], make: D6.m('run', 'p4') }] },
  { name: 'Your real strip', side: card('Do not forget', [M.dry, M.still]), doneMsg: 'Keep the strip on its paper towel. You need it on the next page.', seq: [
   act('r1', 'The line', [M.measure, M.pencil, M.origin], 'The line is there'),
-  act('r2', 'The extract', [M.drag, M.lamp], 'First one is dry'),
-  { id: 'r3', type: 'num', lead: 'Count your applications', quotes: [M.ten], label: 'How many did you do?', unit: 'applications', check: function (v) { return v >= 10 ? '' : 'The manual says at least 10. Do a few more.'; } },
+  act('r2', 'The extract, 10 times', [M.drag, M.lamp, M.ten], 'All 10 are dry'),
   act('r4', 'Into the chamber', [M.table, M.forceps, M.tilt], 'It is in, and the lid is on'),
-  { id: 'r5', type: 'text', lead: 'While you wait (about 5 minutes)', quote: M.watch, label: 'Which color do you see first? Where is it?', ph: 'I see…', key: '<p>Every strip is a little different. The color nearest the solvent front is the most nonpolar pigment.</p>' + quote(M.far) },
   act('r6', 'Take it out', [M.stop, M.mark], 'The front is marked'),
+  { id: 'strip', type: 'model', lead: 'My strip: photo and labels', btn: 'Go on', make: function (a, b, c) { return StripPin.make(a, b, c); }, print: function (v) { return StripPin.print(v); } },
   act('r7', 'Give things back', [M.giveback]),
   { id: 'm', type: 'cmp', lead: 'Look back at your guess', text: quote(M.four), about: 'how many pigments are in a green leaf', of: 'g1', opts: true }] },
  { name: 'What is in the leaf', doneMsg: 'Next: name the bands on your own strip.', seq: [

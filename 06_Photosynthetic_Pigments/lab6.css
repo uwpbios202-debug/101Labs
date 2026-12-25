@@ -76,3 +76,17 @@
   .lb main ol.l6-things { columns: 2; } .lb main .l6-lev img { height: 130px; }
 }
 @media not (prefers-reduced-motion: reduce) { .l6-lev span { animation: l6-land .3s ease-out; } } @keyframes l6-land { from { transform: translateY(-14px); opacity: 0; } }
+/* the short films on the strip: pencil, micropipette, heat lamp */
+.l6-film .l6-pic svg { max-width: 440px; }
+.lb main ol.l6-moves { display: grid; gap: 6px; margin: 4px 0 8px; padding: 0; list-style: none; counter-reset: m; } .lb main ol.l6-moves li { counter-increment: m; margin: 0; padding: 6px 10px; border: 2px solid #cfd8d1; border-radius: 8px; color: #000; line-height: 1.3; } .lb main ol.l6-moves li::before { content: counter(m) '. '; font-weight: 700; }
+.lb main ol.l6-moves li.on { border-color: #000; background: #FFD100; }
+.lb main .l6-count { margin: 0 0 4px; font-size: 1.15rem; } .l6-ten { display: flex; gap: 5px; margin-bottom: 8px; } .l6-ten i { width: 24px; height: 12px; border: 2px solid #1b7a3d; border-radius: 6px; } .l6-ten i.on { background: #1b7a3d; }
+@container (min-width: 600px) { .l6-two.l6-film { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+/* the photo of the strip gets the whole width */
+@media (min-width: 900px) { .lb.two main #stage:has(.lp, .lp0) { grid-template-columns: minmax(0, 1fr); gap: 8px; } .lb main .seq:has(.lp, .lp0) { display: flex; flex-wrap: wrap; gap: 0 18px; } .lb main .seq:has(.lp, .lp0) > * { flex: 0 0 100%; box-sizing: border-box; } .lb main .seq:has(.lp, .lp0) > .done { flex: 0 0 auto; } }
+/* Pigment Bands, Label a finished strip: the strip left, the names right, all on one screen */
+@media (min-width: 900px) {
+  .lb.two.l6-bands main #stage:has(.now ol.lbs) { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .l6-bands main .now:has(ol.lbs) .pq { grid-template-columns: auto minmax(0, 1fr); gap: 4px 28px; }
+  .l6-bands main .now:has(ol.lbs) .pic svg { width: auto; height: clamp(300px, calc(100vh - 380px), 520px); }
+}

@@ -68,32 +68,68 @@ function bindSlider(box, get, set, min, max, step, pic) {
   r.oninput = function () { put(+r.value); };
   on(box, '[data-step]', function (e) { put(get() + step * +e.getAttribute('data-step')); });
 }
+// ---- the moves on the strip, shown like a short film: the pencil, the micropipette, the heat lamp (Stephen: show it, no clicking) ----
+var PENCIL = '<g data-pencil><g transform="rotate(38)"><path d="M0 0L-3 -9H3Z" fill="#222"/><path d="M-3 -9L-8 -27H8L3 -9Z" fill="#e6c08a" stroke="#6b4d1e"/><rect x="-8" y="-140" width="16" height="113" fill="#f2b200" stroke="#7a5a00"/><path d="M-3 -140V-27M3 -140V-27" stroke="#c98f00"/><rect x="-8" y="-151" width="16" height="11" fill="#b8bec4" stroke="#666"/><rect x="-8" y="-164" width="16" height="13" rx="4" fill="#e88a8a" stroke="#8a4040"/></g></g>';
+function part(t, a, b) { return Math.max(0, Math.min(1, (t - a) / (b - a))); }
+function soft(k) { return k * k * (3 - 2 * k); }
+function at(e, x, y, r) { e.setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')' + (r ? ' rotate(' + r.toFixed(1) + ')' : '')); }
+function film(box, o) {   // o: svg, side, T seconds, from, frame(t, find), ended()
+  var t = o.from || 0, on1 = false, last = 0, begun = false;
+  box.innerHTML = '<div class="l6-two l6-film"><div class="l6-pic">' + o.svg + '<p class="l6-cap">' + o.cap + '</p></div><div>' + o.side + '<div class="row"><button type="button" data-film></button></div></div></div>';
+  var btn = box.querySelector('[data-film]'), find = function (q) { return box.querySelector(q); };
+  function name() { btn.textContent = on1 ? 'Pause' : t >= o.T ? 'Watch again' : 'Play'; }
+  function loop(now) {
+    if (!on1) return; if (!box.isConnected) { on1 = false; name(); return; }
+    t = Math.min(o.T, t + (last ? Math.min(.1, (now - last) / 1000) : 0)); last = now; o.frame(t, find);
+    if (t >= o.T) { on1 = false; name(); o.ended(); return; } requestAnimationFrame(loop);
+  }
+  function play() { begun = true; last = 0; on1 = true; name(); requestAnimationFrame(loop); }
+  btn.onclick = function () { begun = true; if (on1) { on1 = false; name(); return; } if (t >= o.T) t = 0; play(); };
+  if (still) t = o.T;   // no moving pictures wanted: the end of the film, and the button plays it
+  o.frame(t, find); name(); if (t >= o.T) { if (still) o.ended(); return; }
+  if (window.IntersectionObserver) { var io = new IntersectionObserver(function (e) { if (e[e.length - 1].isIntersecting) { io.disconnect(); if (!begun) play(); } }, { threshold: .5 }); io.observe(box.querySelector('svg')); } else play();
+}
+function light(find, n) { [1, 2, 3].forEach(function (i) { var e = find('[data-s="' + i + '"]'); if (e) e.classList.toggle('on', i === n); }); }
 function originLine(id) {
   return function (box, saved, b) {
-    var v = typeof obj(saved).cm === 'number' ? saved.cm : 4;
-    function pic() { return chamber({ ruler: 1, line: v }); }
-    box.innerHTML = two(pic(), slider(id + '_r', 'Your pencil line', v.toFixed(1), 0.5, 9, 0.5, 'cm'));
-    bindSlider(box, function () { return v; }, function (x) { v = x; keep(b, id, { cm: v }); }, .5, 9, .5, pic);
-    return { data: function () { return { cm: v }; }, check: function () { return v === 1 ? { ok: true, say: 'The line is 1 cm from the end. It is called the origin.' } : { ok: false, say: 'Read the ruler. The manual says 1 cm from one end.' }; } };
+    var seen = !!obj(saved).cm;
+    var svg = chamber({ ruler: 1 }).replace('</svg>', '<g data-one><path d="M97 420V380M91 420H103M91 380H103" stroke="#c62828" stroke-width="4" fill="none"/><text x="200" y="408" font-size="21" font-weight="700" fill="#c62828" font-family="Segoe UI,Arial">1 cm</text></g><path data-line d="" stroke="#333" stroke-width="3" fill="none"/><text data-name x="200" y="376" font-size="21" font-weight="700" font-family="Segoe UI,Arial">origin</text>' + PENCIL + '</svg>').replace('Drawing of the paper strip', 'A pencil draws a line across the paper strip, 1 cm from the end');
+    film(box, { svg: svg, cap: 'Drawing', T: 5, from: seen ? 5 : 0,
+      side: '<ol class="l6-moves"><li data-s="1">Measure 1 cm from the end.</li><li data-s="2">Draw a light line with the pencil.</li><li data-s="3">This line is the <b>origin</b>.</li></ol>',
+      frame: function (t, find) {
+        var k = soft(part(t, 2, 3.8)), go = soft(part(t, 1.3, 2)), off = soft(part(t, 3.9, 4.6));
+        find('[data-one]').style.opacity = part(t, .1, .6); find('[data-line]').setAttribute('d', k ? 'M110 380H' + (110 + 80 * k).toFixed(1) : '');
+        find('[data-pencil]').style.opacity = go; at(find('[data-pencil]'), 110 + 80 * k - 30 * (1 - go) + 6 * off, 380 - 60 * (1 - go) - 70 * off); find('[data-name]').style.opacity = part(t, 4.2, 4.7); light(find, t < 1.5 ? 1 : t < 4.1 ? 2 : 3);
+      }, ended: function () { seen = true; keep(b, id, { cm: 1 }); } });
+    return { data: function () { return seen ? { cm: 1 } : {}; }, check: function () { return { ok: true }; } };
   };
 }
+// ten rounds: dip, drag, heat. The first two are slow, then it goes faster
+var ROUND = [4.6, 3.4, 2, 2, 2, 2, 2, 2, 2, 2], TEN = ROUND.reduce(function (a, x) { return a + x; }, 0);
 function extract(id) {
   return function (box, saved, b) {
-    var d = obj(saved), n = +d.n || 0, wet = !!d.wet, say = '';
-    function data() { return { n: n, wet: wet }; }
-    function draw(f) {
-      box.innerHTML = two(chamber({ line: 1, dots: n, wet: wet }), '<p>Dried applications: <b>' + (n - (wet ? 1 : 0)) + ' of 10</b></p><p>The extract is <b>' + (wet ? 'wet' : n ? 'dry' : 'not on the paper yet') + '</b>.</p><div class="row"><button type="button" data-do="put">Drag the micropipette across the line</button><button type="button" data-do="dry">Hold it near the heat lamp</button>' + (n - (wet ? 1 : 0) >= 3 && n < 10 ? '<button type="button" data-do="rest">Do the other ' + (10 - n) + ' the same way</button>' : '') + '</div><p role="status">' + say + '</p>');
-      on(box, '[data-do]', function (e) {
-        var k = e.getAttribute('data-do'); say = '';
-        if (k === 'put') { if (wet) say = 'Wait. The last extract is still wet. Dry it first.'; else if (n >= 10) say = 'You have 10 applications. That is enough.'; else { n++; wet = true; } }
-        if (k === 'dry') { if (wet) { wet = false; say = '5-6 seconds. Dry.'; } else say = 'There is nothing wet to dry.'; }
-        if (k === 'rest') { n = 10; wet = false; say = 'Extract, dry, extract, dry… until 10.'; }
-        keep(b, id, data()); draw(k);
-      });
-      if (f) { var g = box.querySelector('[data-do="' + f + '"]') || box.querySelector('[data-do]'); g.focus({ preventScroll: true }); }
-    }
-    draw();
-    return { data: data, check: function () { return n < 10 ? { ok: false, say: 'The manual says at least 10 applications. You have ' + n + '.' } : wet ? { ok: false, say: 'The last one is still wet.' } : { ok: true, say: '10 applications, each one dried. Now the pigments are thick enough to see.' }; } };
+    var n = Math.max(0, Math.min(10, (+obj(saved).n || 0) - (obj(saved).wet ? 1 : 0))), from = ROUND.slice(0, n).reduce(function (a, x) { return a + x; }, 0), F = ' font-size="19" font-weight="700" font-family="Segoe UI,Arial"';
+    function data() { return { n: n, wet: false }; }
+    var wave = function (x) { return '<path d="M' + x + ' 366q-7 -9 0 -18t0 -18t0 -18" fill="none" stroke="#5b7fa6" stroke-width="3" stroke-linecap="round"/>'; };
+    var svg = '<svg viewBox="0 0 440 450" role="img" aria-label="A micropipette drags green extract across the origin. Then the strip is held near the heat lamp until it is dry. This is repeated 10 times."><rect width="440" height="450" fill="#fff"/>' +
+      '<g data-strip><rect x="110" y="20" width="80" height="400" rx="2" fill="#fbfaf4" stroke="#555" stroke-width="2"/><path d="M110 380H190" stroke="#333" stroke-width="2.5"/><rect data-old x="118" y="374" width="64" height="12" rx="6" fill="#3f8f3a"/><rect data-new x="118" y="373" width="0" height="14" rx="6" fill="#2f7d33"/><rect data-wet x="115" y="370" width="70" height="20" rx="10" fill="#6fb37a" stroke="#2f5fa8" stroke-width="2"/><g data-vapor>' + wave(132) + wave(150) + wave(168) + '</g></g>' +
+      '<g data-rays stroke="#f08c00" stroke-width="4" stroke-linecap="round"><path d="M268 352L240 346M264 380H236M268 408L240 414"/></g><image href="../images/heat-lamp.webp" x="272" y="322" width="166" height="108"/><text x="355" y="312" text-anchor="middle"' + F + '>heat lamp</text>' +
+      '<path d="M34 302V404a16 16 0 0 0 32 0V302" fill="#f4f8fa" stroke="#555" stroke-width="2.5"/><path d="M36 346V404a14 14 0 0 0 28 0V346Z" fill="#3f8f3a" opacity=".85"/><text x="50" y="443" text-anchor="middle"' + F + '>extract</text>' +
+      '<g data-pip><path d="M0 0L-4 -16V-150H4V-16Z" fill="#fff" stroke="#444" stroke-width="2"/><rect data-in x="-3" y="-64" width="6" height="52" fill="#2f7d33"/></g></svg>';
+    film(box, { svg: svg, cap: 'Drawing, with a photo of the heat lamp', T: TEN, from: from,
+      side: '<ol class="l6-moves"><li data-s="1"><b>Drag</b> the micropipette across the line. Quickly and lightly.</li><li data-s="2"><b>Heat</b> it near the lamp for 5-6 seconds. The solvent evaporates. The extract is dry.</li></ol><p class="l6-count">Application <b data-n></b> of 10</p><div class="l6-ten" aria-hidden="true">' + ROUND.map(function () { return '<i></i>'; }).join('') + '</div>',
+      frame: function (t, find) {
+        var r = 0, a = 0; while (r < 9 && t >= a + ROUND[r]) a += ROUND[r++];
+        var k = Math.min(1, (t - a) / ROUND[r]), dip = part(k, 0, .1) - part(k, .1, .2), over = soft(part(k, .2, .3)), drag = part(k, .3, .46), back = soft(part(k, .48, .6)), near = soft(part(k, .5, .62)) - soft(part(k, .9, 1)), dry = part(k, .64, .88), hot = part(k, .58, .66) - part(k, .88, .94), g = over - back, up = Math.sin(Math.PI * (over < 1 ? over : back)) * 26, end = k >= 1;
+        at(find('[data-pip]'), 50 + 68 * g + 64 * drag * (1 - back), 290 + 72 * dip + 88 * g - up, 24 * g);
+        var fill = (k < .1 ? 0 : 1) * (1 - drag), q = find('[data-in]'); q.setAttribute('height', (52 * fill).toFixed(1)); q.setAttribute('y', (-12 - 52 * fill).toFixed(1));
+        find('[data-old]').style.opacity = r ? Math.min(1, .12 + r * .088) : 0; q = find('[data-new]'); q.setAttribute('width', (64 * drag).toFixed(1)); q.style.opacity = Math.min(1, .12 + (r + 1) * .088);
+        q = find('[data-wet]'); q.setAttribute('width', (70 * drag).toFixed(1)); q.style.opacity = drag ? .6 * (1 - dry) : 0;
+        at(find('[data-strip]'), 42 * near, 0); find('[data-rays]').style.opacity = Math.max(0, hot); q = find('[data-vapor]'); q.style.opacity = Math.max(0, hot) * (1 - dry * .5); at(q, 0, -22 * dry);
+        find('[data-n]').textContent = r + 1; var done = r + (dry >= 1 || end ? 1 : 0); [].forEach.call(box.querySelectorAll('.l6-ten i'), function (e, i) { e.className = i < done ? 'on' : ''; }); light(find, k < .5 ? 1 : 2);
+        if (done > n && !still) { n = done; keep(b, id, data()); }
+      }, ended: function () { n = 10; keep(b, id, data()); } });
+    return { data: data, check: function () { return n < 10 ? { ok: false, say: 'Watch all 10 applications. You have seen ' + n + '.' } : { ok: true }; } };
   };
 }
 function run(id) {
@@ -104,7 +140,6 @@ function run(id) {
       var h = '<p>Solvent front: <b><span data-front>' + Math.max(f, .6).toFixed(1) + '</span> cm</b> of 10 cm</p><div class="row">';
       if (st === 'wait') h += '<button type="button" class="go" data-do="start">' + (f ? 'Go on' : 'Put the strip in') + '</button>';
       if (st === 'run') h += (still ? '<button type="button" data-do="step">Wait a little</button>' : '') + '<button type="button" class="go" data-do="out">Take the strip out</button>';
-      if (st === 'out') h += '<button type="button" class="go" data-do="mark">Mark the solvent front with the pencil</button>';
       if (st === 'out' || st === 'marked') h += '<button type="button" data-do="again">Run it again</button>';
       return h + '</div><p role="status">' + say + '</p>';
     }
@@ -121,13 +156,23 @@ function run(id) {
       var k = e.getAttribute('data-do'); say = '';
       if (k === 'start') { st = 'run'; f = f || .6; last = 0; draw(1); if (!still) requestAnimationFrame(tick); return; }
       if (k === 'step') { move(f + 1.3); if (f >= 9.95) over(); return; }
-      if (k === 'out') { if (f < 8) { st = 'wait'; say = 'Not yet. The front is ' + (10 - f).toFixed(1) + ' cm from the top. Wait until it is within 2 cm.'; } else { st = 'out'; say = 'Now quickly, before it dries…'; } }
-      if (k === 'mark') { st = 'marked'; say = '<b>One green extract. Four pigments.</b> The leaf looks only green, but the strip shows what is in it.'; }
+      if (k === 'out') { if (f < 8) { st = 'wait'; say = 'Not yet. The front is ' + (10 - f).toFixed(1) + ' cm from the top. Wait until it is within 2 cm.'; } else { st = 'out'; say = 'Quickly, before it dries: mark the solvent front with the pencil.'; } }
       if (k === 'again') { st = 'wait'; f = 0; }
-      keep(b, id, data()); draw(1);
+      keep(b, id, data()); draw(1); if (k === 'out' && st === 'out') mark();
     }
-    draw();
-    return { data: data, check: function () { return st === 'marked' ? { ok: true, say: 'Four colors, one leaf. The front is marked.' } : { ok: false, say: st === 'out' ? 'Mark the solvent front first.' : 'Run the strip until the front is within 2 cm of the top. Then take it out and mark the front.' }; } };
+    function mark() {   // the pencil marks the front by itself
+      var svg = box.querySelector('.l6-pic svg'), t0 = 0, y = Y(f);
+      function end() { if (st !== 'out') return; st = 'marked'; say = '<b>One green extract. Four pigments.</b> The leaf looks only green, but the strip shows what is in it.'; keep(b, id, data()); if (box.isConnected) draw(); }
+      if (still || !svg) { end(); return; }
+      svg.insertAdjacentHTML('beforeend', '<path data-line d="" stroke="#000" stroke-width="4"/>' + PENCIL.replace('rotate(38)', 'rotate(76)'));
+      requestAnimationFrame(function go(now) {
+        if (st !== 'out' || !svg.isConnected) { end(); return; } t0 = t0 || now; var t = (now - t0) / 1000, k = soft(part(t, .4, 1.6));
+        svg.querySelector('[data-line]').setAttribute('d', k ? 'M104 ' + y + 'H' + (104 + 92 * k).toFixed(1) : ''); at(svg.querySelector('[data-pencil]'), 104 + 92 * k, y - 40 * (1 - soft(part(t, 0, .4))) - 50 * soft(part(t, 1.7, 2.1)));
+        if (t >= 2.1) end(); else requestAnimationFrame(go);
+      });
+    }
+    draw(); if (st === 'out') mark();
+    return { data: data, check: function () { return st === 'marked' || st === 'out' ? { ok: true } : { ok: false, say: 'Run the strip until the front is within 2 cm of the top. Then take it out.' }; } };
   };
 }
 
