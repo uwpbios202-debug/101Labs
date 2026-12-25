@@ -8,15 +8,17 @@
 <link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
 <link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
 <link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=10">
-<link rel="stylesheet" href="../lab6.css?v=1">
+<link rel="stylesheet" href="../lab6.css?v=2">
+<link rel="stylesheet" href="../light6.css?v=1">
 </head>
 <body class="lb lb-in">
 <main></main>
 <script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
 <script src="/101Labs/shared/lab/approved.js?v=10"></script>
 <script src="/101Labs/shared/lab/bench.js?v=10"></script>
-<script src="../manual6.js?v=1"></script>
-<script src="../lab6.js?v=2"></script>
+<script src="../manual6.js?v=2"></script>
+<script src="../lab6.js?v=3"></script>
+<script src="../light6.js?v=1"></script>
 <script>
 (function () {
 'use strict';
@@ -28,16 +30,13 @@ function ul(l) { return '<ul>' + l.map(function (x) { return '<li>' + x + '</li>
 function yt(id, n) { return '<a href="https://www.youtube.com/watch?v=' + id + '" target="_blank" rel="noopener">Video ' + n + '</a>'; }
 LabBench.init({ lab: 6, key: 'lab6.spectrophotometer.v1', next: 'absorption.html', title: 'Spectrophotometer', pages: '6-6 to 6-9',
  where: 'Which light do the pigments absorb? This instrument measures it.',
- todo: { do: ['See how the instrument works.', 'Practice the keys on the screen.', 'Run the chlorophyll and the carotene.', 'Take your data home on the USB drive.'], go: 'a spectrophotometer, when your group is ready. The instructor will meet you there.', bring: 'USB drive, KimWipes, three cuvettes with caps: chlorophyll (light green), carotene (light orange), acetone (clear).' },
+ todo: { do: ['See how the instrument works.', 'Run the chlorophyll and the carotene.', 'Put your numbers in the data table.'], go: 'a spectrophotometer, when your group is ready. The instructor will meet you there.', bring: 'USB drive, KimWipes, three cuvettes with caps: chlorophyll (light green), carotene (light orange), acetone (clear).' },
  look: { label: 'Which step was easy to get wrong?', ph: 'Watch out for…' }, steps: [
- { name: 'How it works', side: '<section class="card"><h2>One reading</h2>' + D6.beam + quote(M.beam) + '<div class="links">' + yt('pxC6F7bK8CU', 1) + yt('C-M7EtSuD40', 2) + yt('wmkKVQhjpec', 3) + '</div></section>', seq: [
-  { id: 'h1', type: 'pick', lead: 'What does it measure?', q: 'The spectrophotometer measures how much light…', opts: ['the pigment absorbs or lets through', 'the pigment makes', 'the room has'], a: 0, quote: M.measures, hint: 'Look at the light before and after the cuvette.' },
+ { name: 'How it works', doneMsg: 'Used = absorbed. Discarded = it gets through or is reflected.', seq: [
+  { id: 'sp1', type: 'model', show: true, sheet: false, lead: 'Which light does chlorophyll use?', q: 'Follow the light through the instrument.', quotes: [M.measures], make: Light6.meter }] },
+ { name: 'The cuvettes', side: '<section class="card"><h2>One reading</h2>' + D6.beam + quote(M.beam) + '<div class="links">' + yt('pxC6F7bK8CU', 1) + yt('C-M7EtSuD40', 2) + yt('wmkKVQhjpec', 3) + '</div></section>', seq: [
   { id: 'h2', type: 'pick', lead: 'The blank', q: 'Which cuvette is the blank?', opts: ['acetone (clear)', 'chlorophyll', 'carotene'], a: 0, quote: M.blank, hint: 'It has no pigment.' },
-  { id: 'h3', type: 'pick', lead: 'Your fingers', q: 'Which sides of the cuvette may you NOT touch?', opts: ['the clear sides', 'the cap'], a: 0, quote: M.fingers, quote2: M.beamside, hint: 'The light has to go through there.' },
-  { id: 'h4', type: 'ask', lead: 'Read the needles', html: LabBench.pic({ src: '../images/spectro-unlabeled.jpg', alt: 'Two tests of the same green solution. On top green light goes in, below blue light. The needle on top points far to the right, the needle below to the left.', w: 800, h: 596, max: 480, credit: 'Campbell Biology, Figure 10.9. Needle to the right: more light gets through.' }), q: 'Which light does this chlorophyll solution absorb the most?', opts: ['blue light (below)', 'green light (on top)'], a: 0, hints: ['More light through means less light absorbed.'], x: 'Little blue light gets through, so most of it is absorbed.', draft: true, src: 'Campbell Biology, Figure 10.9' }] },
- { name: 'Practice the keys', intro: '', doneMsg: 'You know the keys. Now go to the real one.', seq: [
-  { id: 'k1', type: 'model', lead: 'Set up the scan', make: D6.m('keypad', 'scan', 'k1') },
-  { id: 'k2', type: 'model', lead: 'Save the data', make: D6.m('keypad', 'save', 'k2') }] },
+  { id: 'h3', type: 'pick', lead: 'Your fingers', q: 'Which sides of the cuvette may you NOT touch?', opts: ['the clear sides', 'the cap'], a: 0, quote: M.fingers, quote2: M.beamside, hint: 'The light has to go through there.' }] },
  { name: 'Run chlorophyll', side: card('Positions', [M.cells, M.alignq]), seq: [
   act('r0', 'Watch first', [M.demo], 'I saw it'),
   act('r1', 'Get ready', [M.usb, M.fill, M.wipes]),
@@ -49,11 +48,12 @@ LabBench.init({ lab: 6, key: 'lab6.spectrophotometer.v1', next: 'absorption.html
   act('c1', 'Change the cuvette', [M.keepB, M.out1, M.carot1, M.close], 'The lid is closed'),
   act('c2', 'Measure and save', [], 'Saved as Carot', ul(['Measure sample. <b>WAIT!</b>', 'Save it the same way. The test name is <b>Carot</b>.', 'If a “Test has changed” notice appears, follow the screen to save it.'])),
   act('c3', 'Check the USB drive', [M.usbok], 'Both files are there', '<p>Press the Utility key, then Enter. Then press Esc a few times until you hear a beep.</p>')] },
- { name: 'Your data', side: card('Before you leave', [M.wipeusb, M.eject]), doneMsg: 'Your columns are ready for the next page.', seq: [
+ { name: 'Your files', doneMsg: 'Next: the data table.', seq: [
   act('d1', 'Copy the files', [], 'They are on my device', ul(['Put the USB drive in your device. Open the <b>Thermo</b> folder.', 'Drag the chlorophyll file and the carotene file (.csv) to a folder on your device.'])),
-  act('d2', 'Empty the USB drive', [M.wipeusb, M.eject], 'Emptied and returned'),
-  act('d3', 'One Excel file', [M.canvas], 'I have three columns', ul(['Open the chlorophyll file in Excel. File, Save As, <b>Excel Workbook (*.xlsx)</b>, on your device. Name it <b>Photometry</b> with your class term and both initials.', 'Row 19: change Abs to <b>Chlorophyll</b>.', 'Carotene file: copy cells B20 to B80. Paste into cell C20. Name the column <b>Carotene</b>.', 'Anthocyanin data from Canvas: paste into column D, starting at D20. Name the column <b>Anthocyanin</b>.'])),
-  { id: 'd4', type: 'num', lead: 'Check the count', label: 'From 400 to 700 nm in steps of 5 nm: how many readings are in one column?', unit: 'readings', a: 61, tol: 0, hint: 'Count the rows from B20 to B80, with both ends.', x: 'Row 20 to row 80 is 61 rows: 400 and 700 both count.' }] },
+  act('d2', 'Empty the USB drive', [M.wipeusb, M.eject], 'Emptied and returned')] },
+ { name: 'Data table', doneMsg: 'Your three pigments are ready for the graph.', seq: [
+  { id: 'data', type: 'model', lead: 'Three pigments, one table', q: 'Fill in <b>your</b> chlorophyll and carotene. The anthocyanin readings are given.', make: D6.m('dataTable', 'data') },
+  act('d3', 'One Excel file', [M.canvas], 'I have three columns', ul(['Open the chlorophyll file in Excel. File, Save As, <b>Excel Workbook (*.xlsx)</b>, on your device. Name it <b>Photometry</b> with your class term and both initials.', 'Row 19: change Abs to <b>Chlorophyll</b>.', 'Carotene file: copy cells B20 to B80. Paste into cell C20. Name the column <b>Carotene</b>.', 'Anthocyanin data (from Canvas, the same numbers as in the table): paste into column D, starting at D20. Name the column <b>Anthocyanin</b>.']))] },
  { name: 'Look back', back: true }
 ] });
 })();

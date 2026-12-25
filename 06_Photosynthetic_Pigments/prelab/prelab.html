@@ -8,21 +8,23 @@
 <link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
 <link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
 <link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=10">
-<link rel="stylesheet" href="../lab6.css?v=1">
-<link rel="stylesheet" href="../eq6.css?v=6">
+<link rel="stylesheet" href="../lab6.css?v=2">
+<link rel="stylesheet" href="../light6.css?v=1">
+<link rel="stylesheet" href="../eq6.css?v=14">
 </head>
 <body class="lb lb-pre">
 <main></main>
 <script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
 <script src="/101Labs/shared/lab/approved.js?v=10"></script>
-<script src="/101Labs/shared/lab/bench.js?v=10"></script>
-<script src="../manual6.js?v=1"></script>
-<script src="../eq6.js?v=8" data-bar="light"></script>
-<script src="../lab6.js?v=2"></script>
+<script src="/101Labs/shared/lab/bench.js?v=16"></script>
+<script src="../manual6.js?v=2"></script>
+<script src="../eq6.js?v=9" data-bar="light"></script>
+<script src="../lab6.js?v=3"></script>
+<script src="../light6.js?v=1"></script>
 <script>
 (function () {
 'use strict';
-var I = Mastery.I, quote = Mastery.quote, M = M6;
+var I = Mastery.I, quote = Mastery.quote, M = M6, C10 = 'Campbell 12th ed., Ch. 10';
 function card(t, qs, p) { return '<section class="card"><h2>' + t + '</h2>' + qs.map(quote).join('') + (p || '') + '</section>'; }
 function did(b, id) { var a = b.S().ans[id]; return !!(a && a.done); }
 // the picture beside the questions shows more after the answer, never before
@@ -31,13 +33,30 @@ var GREEN = LabBench.pic(Eq6.scene('green', 'Light shines on a chloroplast', { g
 var GREEN2 = LabBench.pic(Eq6.scene('green', 'Light shines on a chloroplast. Green light comes back out.', { go: [{ k: 'light', d: 'M360 120L500 540', s: 3 }, { k: 'light', c: '#1b7a3d', t: 'green', d: 'M510 520L850 170', s: 3 }, { k: 'light', c: '#1b7a3d', t: 'green', d: 'M530 640L630 930', s: 3 }] }));
 
 function mol(id, k, name) { return { id: id, type: 'model', lead: name, make: D6.m('oxygens', k, id) }; }
-LabBench.init({ lab: 6, key: 'lab6.readFirst.v1', next: '../during_lab/chromatography.html', title: 'Pigments', pages: '6-1, 6-2, 6-6, 6-14',
+LabBench.init({ lab: 6, key: 'lab6.readFirst.v1', next: '../during_lab/chromatography.html', title: 'Pigments', near: true, resets: true, pages: '6-1, 6-2, 6-6, 6-13',
  look: { label: 'What do I want to look at again before lab?', ph: 'I will go back to…' }, steps: [
- { name: 'Pigments', intro: 'Guess first. Nothing is graded. Say how sure you are.', side: function (b) { return card('Pigments', [M.reflect], did(b, 'p2') ? GREEN2 : GREEN); }, items: [
+ { name: 'Light', doneMsg: 'Next: what a pigment does with this light.', seq: [
+  { id: 'lt1', type: 'model', show: true, sheet: false, lead: 'What is light?', q: 'Tap each one.', make: Light6.em },
+  { id: 'lt1q', type: 'pick', lead: 'Energy', q: 'Which light has more energy in each photon?', opts: ['blue light', 'red light'], a: 0, quote: M.inverse, hint: 'Inversely related: the shorter the wavelength, the higher the energy.' }] },
+ { name: 'Absorb or reflect', doneMsg: 'The color you see is the light the pigment did not absorb.', seq: [
+  { id: 'lt2', type: 'model', show: true, sheet: false, lead: 'What does a pigment do with light?', q: 'Follow the light.', make: Light6.green }] },
+ { name: 'Absorption spectrum', doneMsg: 'Next: why does a leaf need more than one pigment?', seq: [
+  { id: 'lt3', type: 'model', show: true, sheet: false, lead: 'Which pigment absorbs which light?', q: 'High line = absorbs a lot. Low line = absorbs little.', make: Light6.absorb }] },
+ { name: 'Accessory pigments', doneMsg: 'Next: does the plant really use this light?', seq: [
+  { id: 'lt6', type: 'model', show: true, sheet: false, lead: 'Why more than one pigment?', q: 'Add them one at a time. Strong color = light the leaf uses.', make: Light6.more },
+  { id: 'lt7', type: 'model', show: true, sheet: false, lead: 'How do they help chlorophyll a?', q: 'They pass on the energy. Follow it.', make: Light6.pass },
+  { id: 'lt3q', type: 'ask', lead: 'Accessory pigments', q: 'What do the accessory (auxiliary) pigments do for photosynthesis?', opts: ['They absorb other colors and pass the energy to chlorophyll a', 'They reflect all the light', 'They make water'], a: 0, x: 'So the plant can use more of the light.', hints: ['Look at the light that chlorophyll a absorbs poorly.'], draft: true, src: C10 }] },
+ { name: 'Action spectrum', doneMsg: 'Absorption spectrum: one pigment. Action spectrum: the whole process.', seq: [
+  { id: 'lt4', type: 'model', show: true, sheet: false, lead: 'Which light drives photosynthesis?', q: 'Top: what the pigments absorb. Bottom: the <b>action spectrum</b>, how fast photosynthesis goes.', make: Light6.action },
+  { id: 'lt5', type: 'html', lead: 'Living proof', pic: { src: '../images/light-engelmann.webp', alt: 'A thread of alga lies in a spectrum of light. Bacteria crowd around it in the violet-blue and in the red light, and only a few are in the green.', w: 1123, h: 418, max: 760, credit: 'Campbell Biology, Figure 10.10' }, text: '<p>Engelmann, 1883: he shone the colors on one thread of an alga.</p><p>These bacteria need oxygen. They crowd where the alga makes the most oxygen: in <b>violet-blue</b> and in <b>red</b> light.</p><p>Compare: it has the same shape as the action spectrum.</p>', draft: true, src: C10 },
+  { id: 'lt4q', type: 'ask', lead: 'Not the same', q: 'At 480 nm chlorophyll a absorbs little light. Why is photosynthesis still fast?', opts: ['Accessory pigments absorb this light and pass on the energy', 'Chlorophyll a reflects it back into the leaf', 'Photosynthesis needs no light there'], a: 0, x: 'That is why the action spectrum is not identical to the absorption spectrum of chlorophyll a.', hints: ['Which two lines are high at 480 nm?'], draft: true, src: C10 }] },
+ { name: 'Check yourself', intro: 'From memory. Nothing is graded. Say how sure you are.', side: function (b) { return card('Pigments', [M.reflect], did(b, 'p2') ? GREEN2 : GREEN); }, items: [
   I('p1', 'A pigment is a substance that…', ['absorbs light', 'makes light', 'stores water'], 0, M.pigment, 'Think about what happens to the light that you do not see.'),
   I('p2', 'A yellow pigment looks yellow because it … yellow light.', ['reflects', 'absorbs', 'makes'], 0, M.yellow, 'The light that comes back to your eye is the light you see.'),
   I('p3', 'Where are chlorophyll a and chlorophyll b?', ['in the chloroplasts', 'in the cell vacuoles', 'in the nucleus'], 0, M.green, 'They are in green organelles.'),
-  I('p4', 'Where are the anthocyanins (blue, purple, dark red)?', ['in the cell vacuoles', 'in the chloroplasts', 'in the nucleus'], 0, M.antho, 'They are water-soluble. Which structure of a plant cell holds a lot of water?')] },
+  I('p4', 'Where are the anthocyanins (blue, purple, dark red)?', ['in the cell vacuoles', 'in the chloroplasts', 'in the nucleus'], 0, M.antho, 'They are water-soluble. Which structure of a plant cell holds a lot of water?'),
+  I('l1', 'Which instrument measures how much light a pigment absorbs?', ['a spectrophotometer', 'a microscope', 'a thermometer'], 0, M.instrument, 'Spectro- is about the colors of light. Photo- is light.'),
+  I('l2', 'An absorption spectrum shows…', ['how much a pigment absorbs at each wavelength', 'how fast a plant grows', 'how many leaves a plant has'], 0, M.spectrum, 'It is a pattern across the wavelengths.')] },
  { name: 'Color writing', side: function (b) { return card('Paper chromatography', [M.overview], strip(b)); }, items: [
   I('c1', 'Chromatography is Greek for…', ['color writing', 'green leaf', 'paper strip'], 0, M.writing, 'Chroma- is color.'),
   I('c2', 'The solvent moves up the strip. The pigments…', ['also move up', 'stay in one place', 'move down'], 0, M.climb, 'The solvent carries them.'),
@@ -46,11 +65,6 @@ LabBench.init({ lab: 6, key: 'lab6.readFirst.v1', next: '../during_lab/chromatog
  { name: 'Count the oxygens', doneMsg: 'These are the four blanks on p. 6-2. Copy them into your manual.', side: function (b) { var v = b.S().v, d = b.S().done; return card('The rule', [M.count, M.fewer]).replace('</section>', '<p class="q">Oxygens you counted</p><ul>' + [['o1', 'Chlorophyll a'], ['o2', 'Chlorophyll b'], ['o3', 'Carotene'], ['o4', 'Xanthophyll']].map(function (k) { return '<li>' + k[1] + ': <b>' + (d[k[0]] && v[k[0]] ? b.esc(v[k[0]].n) : '…') + '</b></li>'; }).join('') + '</ul></section>'); }, seq: [
   mol('o1', 'chla', 'Chlorophyll a'), mol('o2', 'chlb', 'Chlorophyll b'), mol('o3', 'carotene', 'Carotene'), mol('o4', 'xanthophyll', 'Xanthophyll'),
   { id: 'o5', type: 'order', lead: 'Rank them', q: 'Put the most nonpolar pigment first.', list: ['Carotene', 'Xanthophyll', 'Chlorophyll a', 'Chlorophyll b'], hints: [M.fewer, 'You counted 0, 2, 5 and 6.'], x: '0, 2, 5, 6 oxygens. You will see if your strip agrees.' }] },
- { name: 'Light and the leaf', side: card('A leaf and its job', [M.linked]), items: [
-  I('l1', 'Which instrument measures how much light a pigment absorbs?', ['a spectrophotometer', 'a microscope', 'a thermometer'], 0, M.instrument, 'Spectro- is about the colors of light. Photo- is light.'),
-  I('l2', 'An absorption spectrum shows…', ['how much a pigment absorbs at each wavelength', 'how fast a plant grows', 'how many leaves a plant has'], 0, M.spectrum, 'It is a pattern across the wavelengths.'),
-  I('l3', 'Which organelle is the site of photosynthesis?', ['the chloroplast', 'the vacuole', 'the nucleus'], 0, M.site, 'The green pigments are there.'),
-  I('l4', 'A plant can do photosynthesis. It is…', ['an autotroph', 'a heterotroph'], 0, M.auto, 'Auto- means self.')] },
  { name: 'Look back', back: true, end: '<p class="q">Textbook pages in your manual</p><ul><li><b>Leaf color:</b> pp. 853-854</li><li><b>Absorption spectra:</b> pp. 192-195</li><li><b>Leaf structure:</b> pp. 187-190, 621, 629-630, 761-763, 770-771, 784-785, 794-798</li></ul>' }
 ] });
 })();

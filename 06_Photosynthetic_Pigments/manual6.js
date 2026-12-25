@@ -197,9 +197,9 @@ function flow(ask) {
   h += n(200, 58, 'light', '#6b3f00') + (ask ? n(70, 164, '?', '#000') : n(66, 124, 'carbon', '#000') + n(66, 156, 'dioxide', '#000')) + n(530, 72, 'oxygen', '#7a1024') + n(178, 336, 'water', '#17407c') + n(520, 320, 'glucose', '#6b2c00');
   return '<svg viewBox="0 0 600 400" role="img" aria-label="Drawing of a leaf on a plant with five arrows">' + h + '</svg>';
 }
-// A finished strip. names: show the names. The order is the manual's (6-4); the exact places on your own strip differ.
-var BANDS = [['carotene', 'Carotene', 'orange or dark yellow', '#e08a00', .94], ['xanthophyll', 'Xanthophyll', 'light yellow', '#ead94a', .7], ['chla', 'Chlorophyll a', 'bluish-green', '#1f7f6b', .5], ['chlb', 'Chlorophyll b', 'yellow-green', '#8fb51e', .32]];
-var STRIP = { front: [66, 14.7], carotene: [48.4, 19], xanthophyll: [48.4, 36], chla: [48.4, 50.2], chlb: [48.4, 63], origin: [48.4, 85.7] };
+// A finished strip. names: show the names. The order is the manual's (6-4); the places are measured on two real strips (share of the way from the origin to the solvent front). Your own strip differs a little.
+var BANDS = [['carotene', 'Carotene', 'orange or dark yellow', '#e08a00', .95], ['xanthophyll', 'Xanthophyll', 'light yellow', '#ead94a', .36], ['chla', 'Chlorophyll a', 'bluish-green', '#1f7f6b', .2], ['chlb', 'Chlorophyll b', 'yellow-green', '#8fb51e', .12]];
+var STRIP = { front: [66, 14.7], carotene: [44, 18.2], xanthophyll: [57, 60.1], chla: [40, 71.5], chlb: [57, 77.2], origin: [40, 85.7] };
 function bandY(f) { return 420 - f * 348; }
 function strip(o) {
   o = o || {}; var h = '<rect width="300" height="510" fill="#fff"/><rect x="105" y="10" width="90" height="470" rx="3" fill="#fbfaf4" stroke="#555" stroke-width="2"/>';

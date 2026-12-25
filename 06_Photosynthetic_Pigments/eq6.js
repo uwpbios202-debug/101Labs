@@ -63,7 +63,7 @@ function whole(name, alt, keys, tags) { return scene(name, alt, { tags: tags ===
 // The strip in its chamber (6-3, 6-4). 1 cm = 40. The solvent in the chamber (0.6 cm) stays below the origin (1 cm); only the front climbs in the paper.
 function Y(cm) { return 420 - cm * 40; }
 function strip(run) {
-  var end = 8.4, K = '0;.04;.75;1', b = [['#e08a00', .94], ['#ead94a', .7], ['#1f7f6b', .5], ['#8fb51e', .32]];
+  var end = 8.4, K = '0;.04;.75;1', b = [['#e08a00', .95], ['#ead94a', .36], ['#1f7f6b', .2], ['#8fb51e', .12]];
   function an(a, l) { return still ? '' : '<animate attributeName="' + a + '" dur="9s" repeatCount="indefinite" keyTimes="' + K + '" values="' + l.join(';') + '"/>'; }
   function lab(y, t, c) { return '<text x="250" y="' + (y + 6) + '" font-family="Segoe UI,Arial,sans-serif" font-weight="700" font-size="18" fill="' + (c || '#000') + '">' + t + '</text><path d="M246 ' + y + 'H194" stroke="#000" stroke-width="2"/>'; }
   var h = '<rect width="400" height="450" fill="#fff"/><rect x="62" y="6" width="176" height="438" rx="14" fill="#f4f8fa" stroke="#555" stroke-width="3"/><rect x="56" y="2" width="188" height="16" rx="5" fill="#30343a"/><rect x="110" y="24" width="80" height="396" rx="2" fill="#fbfaf4" stroke="#555" stroke-width="2"/>';

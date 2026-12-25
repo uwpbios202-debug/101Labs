@@ -52,11 +52,13 @@ function chamber(o) {
   if (o.ruler) for (i = 0; i <= 10; i++) h += '<path d="M' + (i % 5 ? 88 : 80) + ' ' + Y(i) + 'H106" stroke="#000" stroke-width="2"/><text x="74" y="' + (Y(i) + 6) + '" text-anchor="end" font-size="17" font-family="Segoe UI,Arial">' + (i === 10 ? '10 cm' : i) + '</text>';
   if (o.line !== undefined) h += '<path d="M110 ' + Y(o.line) + 'H190" stroke="#333" stroke-width="2.5"/>';
   if (o.dots) h += '<rect x="118" y="' + (Y(o.line) - 6) + '" width="64" height="12" rx="6" fill="#3f8f3a" opacity="' + Math.min(1, .12 + o.dots * .088) + '"/>' + (o.wet ? '<rect x="112" y="' + (Y(o.line) - 12) + '" width="76" height="24" rx="12" fill="none" stroke="#2f5fa8" stroke-width="3" stroke-dasharray="5 4"/>' : '');
-  if (o.front > 0) D6.BANDS.forEach(function (x) { var y = Y(1 + (Math.max(1, o.front) - 1) * x[4]), t = 5 + (o.front - 1) * .8; h += '<rect x="117" y="' + (y - t) + '" width="66" height="' + 2 * t + '" rx="6" fill="' + x[3] + '" opacity=".92"/>'; });
+  if (o.front > 0) D6.BANDS.forEach(function (x) { var y = Y(1 + (Math.max(1, o.front) - 1) * x[4]), t = 5 + Math.max(0, o.front - 1) * .6; h += '<rect x="117" y="' + (y - t) + '" width="66" height="' + 2 * t + '" rx="6" fill="' + x[3] + '" opacity=".92"/>'; });
   if (o.front > 0) h += '<path d="M110 ' + Y(o.front) + 'H190" stroke="#2f5fa8" stroke-width="3" stroke-dasharray="7 5"/>';
   if (o.solvent) h += '<rect x="65" y="' + Y(o.solvent) + '" width="170" height="' + (o.solvent * 40 + 18) + '" fill="#8fc4e8" opacity=".5"/><path d="M65 ' + Y(o.solvent) + 'H235" stroke="#2f5fa8" stroke-width="3"/>';
   if (o.marked) w += '<path d="M104 ' + Y(o.front) + 'H196" stroke="#000" stroke-width="4"/>';
-  return '<svg viewBox="0 0 300 450" role="img" aria-label="Drawing of the paper strip">' + h + w + '</svg>';
+  if (o.names) w += [['origin', Y(o.line), 0], ['solvent front', Y(o.front), 1]].map(function (n) { return n[2] && !(o.front > 1.7) ? '' : '<path d="M192 ' + n[1] + 'H252" stroke="#000" stroke-width="2"/><text x="257" y="' + (n[1] + (n[2] ? -1 : 7)) + '" font-size="21" font-weight="700" font-family="Segoe UI,Arial">' + n[0] + '</text>'; }).join('');
+  if (o.marked && o.names) D6.BANDS.forEach(function (x) { var y = Y(1 + (o.front - 1) * x[4]) + (x[0] === 'carotene' ? 10 : 0); w += '<text x="200" y="' + (y + 7) + '" font-size="21" font-family="Segoe UI,Arial">' + x[1].toLowerCase() + '</text>'; });
+  return '<svg viewBox="' + (o.names ? '30 0 362 450' : '0 0 300 450') + '" role="img" aria-label="Drawing of the paper strip">' + h + w + '</svg>';
 }
 function two(pic, side) { return '<div class="l6-two"><div class="l6-pic">' + pic + '<p class="l6-cap">Drawing</p></div><div>' + side + '</div></div>'; }
 function slider(id, label, v, min, max, step, unit) { return '<label class="t" for="' + id + '">' + label + ': <b><span data-out>' + v + '</span> ' + unit + '</b></label><div class="l6-range"><button type="button" data-step="-1" aria-label="Lower">−</button><input type="range" id="' + id + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + v + '"><button type="button" data-step="1" aria-label="Higher">+</button></div>'; }
@@ -94,19 +96,6 @@ function extract(id) {
     return { data: data, check: function () { return n < 10 ? { ok: false, say: 'The manual says at least 10 applications. You have ' + n + '.' } : wet ? { ok: false, say: 'The last one is still wet.' } : { ok: true, say: '10 applications, each one dried. Now the pigments are thick enough to see.' }; } };
   };
 }
-function solvent(id) {
-  return function (box, saved, b) {
-    var v = Math.min(.9, typeof obj(saved).cm === 'number' ? saved.cm : .1);   // the slider ends below the origin (1 cm)
-    function pic() { return chamber({ jar: 1, line: 1, dots: 10, solvent: v }); }
-    box.innerHTML = two(pic(), slider(id + '_r', 'Solvent in the chamber', v.toFixed(1), 0.1, 0.9, 0.1, 'cm deep') + '<p>The origin is 1 cm from the end of the strip. The solvent is never above the origin.</p>');
-    bindSlider(box, function () { return v; }, function (x) { v = x; keep(b, id, { cm: v }); }, .1, .9, .1, pic);
-    return { data: function () { return { cm: v }; }, check: function () {
-      if (v >= .9) return { ok: false, say: 'That is too close to the origin. If the solvent touches the extract, the pigments wash off into the chamber. Go a little lower.' };
-      if (v < .3) return { ok: false, say: 'That is too little. The end of the paper must stand in the solvent.' };
-      return { ok: true, say: 'The paper stands in the solvent, and the origin stays above it.' };
-    } };
-  };
-}
 function run(id) {
   return function (box, saved, b) {
     var d = obj(saved), f = +d.f || 0, st = d.st || 'wait', say = '', t = 0, last = 0;   // wait, run, out, marked
@@ -119,7 +108,7 @@ function run(id) {
       if (st === 'out' || st === 'marked') h += '<button type="button" data-do="again">Run it again</button>';
       return h + '</div><p role="status">' + say + '</p>';
     }
-    function pic() { var inn = st === 'wait' || st === 'run'; return chamber({ ruler: !inn, jar: inn, solvent: inn ? .6 : 0, line: 1, dots: f > 1.2 ? 0 : 10, front: f, marked: st === 'marked' }); }
+    function pic() { var inn = st === 'wait' || st === 'run'; return chamber({ ruler: !inn, jar: inn, solvent: inn ? .6 : 0, line: 1, dots: f > 1.2 ? 0 : 10, front: f, marked: st === 'marked', names: 1 }); }
     function draw(focus) { box.innerHTML = two(pic(), side()); on(box, '[data-do]', act); if (focus) { var g = box.querySelector('[data-do]'); if (g) g.focus({ preventScroll: true }); } }
     function move(to) { f = Math.min(10, to); var s = box.querySelector('.l6-pic svg'); if (s) s.outerHTML = pic(); var o = box.querySelector('[data-front]'); if (o) o.textContent = f.toFixed(1); }
     function tick(now) {
@@ -133,80 +122,12 @@ function run(id) {
       if (k === 'start') { st = 'run'; f = f || .6; last = 0; draw(1); if (!still) requestAnimationFrame(tick); return; }
       if (k === 'step') { move(f + 1.3); if (f >= 9.95) over(); return; }
       if (k === 'out') { if (f < 8) { st = 'wait'; say = 'Not yet. The front is ' + (10 - f).toFixed(1) + ' cm from the top. Wait until it is within 2 cm.'; } else { st = 'out'; say = 'Now quickly, before it dries…'; } }
-      if (k === 'mark') { st = 'marked'; say = 'Marked.'; }
+      if (k === 'mark') { st = 'marked'; say = '<b>One green extract. Four pigments.</b> The leaf looks only green, but the strip shows what is in it.'; }
       if (k === 'again') { st = 'wait'; f = 0; }
       keep(b, id, data()); draw(1);
     }
     draw();
     return { data: data, check: function () { return st === 'marked' ? { ok: true, say: 'Four colors, one leaf. The front is marked.' } : { ok: false, say: st === 'out' ? 'Mark the solvent front first.' : 'Run the strip until the front is within 2 cm of the top. Then take it out and mark the front.' }; } };
-  };
-}
-
-// ---- the keys of the spectrophotometer (6-7 to 6-9) ----
-var PAR = ['Measurement Mode', 'Start Wavelength', 'Stop Wavelength', 'Interval', 'Auto Save Data'], TESTS = ['Absorbance Ratio', 'Kinetics', 'Scanning', 'Standard Curve'];
-var RUNS = {
-  scan: [
-    { say: 'Go back to the home screen.', key: 'Esc', scr: 'Measuring…' },
-    { say: 'Open the list of tests.', key: 'Test', scr: 'Home screen' },
-    { say: 'Go to Scanning with ▲ or ▼. Then press Enter.', menu: TESTS, want: 2 },
-    { say: 'Measurement Mode says Absorbance. Good. Go to Start Wavelength. Press Enter.', menu: PAR, want: 1 },
-    { say: 'Our start wavelength is 400 nm. Press 4 0 0, then Enter.', num: '400', name: 'Start Wavelength' },
-    { say: 'Go to Stop Wavelength. Press Enter.', menu: PAR, want: 2 },
-    { say: 'Our stop wavelength is 700 nm. Press the numbers, then Enter.', num: '700', name: 'Stop Wavelength' },
-    { say: 'Go to Interval. Press Enter.', menu: PAR, want: 3 },
-    { say: 'Choose the interval we use: 5.0 nm. Press Enter.', menu: ['1.0 nm', '2.0 nm', '5.0 nm', '10.0 nm'], want: 2, name: 'Interval' },
-    { say: 'Auto Save Data is On. Run the test: press the key under Run Test.', soft: ['', 'Save Test', 'Stored Tests', 'Run Test'], want: 3, par: 1 },
-    { say: 'Measure the blank first. Press the key under Collect Baseline.', soft: ['', 'Collect Baseline', 'Measure Sample', ''], want: 1, scr: 'Scanning 400 to 700 nm' },
-    { say: 'WAIT until the beep. Then press the key under Measure Sample.', soft: ['', 'Collect Baseline', 'Measure Sample', ''], want: 2, scr: 'Baseline done. Beep!' }
-  ],
-  save: [
-    { say: 'The last reading is complete. Press the key under Edit Graph.', soft: ['Edit Graph', '', 'Measure Sample', ''], want: 0, graph: 1 },
-    { say: 'Press the key under Save Data.', soft: ['', 'Save Data', '', ''], want: 1, graph: 1 },
-    { say: 'Take the old name away. Press the key under Delete Character.', soft: ['Add Character', 'Delete Character', 'Accept Name', ''], want: 1, scr: 'Test Name = X' },
-    { say: 'Go to the letter C with ▲ or ▼. Then press the key under Add Character.', menu: ['A', 'B', 'C', 'D'], want: 2, soft: ['Add Character', 'Delete Character', 'Accept Name', ''], softWant: 0, name: 'Test Name =' },
-    { say: 'You add the other letters the same way. The name is Chloro. Press the key under Accept Name.', soft: ['Add Character', 'Delete Character', 'Accept Name', ''], want: 2, scr: 'Test Name = Chloro' },
-    { say: 'Go back to the screen with the graph.', key: 'Esc', scr: 'Saved: Chloro' }
-  ]
-};
-function keypad(name, id) {
-  var L = RUNS[name];
-  return function (box, saved, b) {
-    var d = obj(saved), at = Math.min(+d.at || 0, L.length), cur = 0, typed = '', say = '', bad = false;
-    function data() { return { at: at }; }
-    function screen(s) {
-      if (!s) return '<p>' + (name === 'scan' ? 'Scanning the sample… WAIT!' : 'Graph: Chloro') + '</p>';
-      if (s.num) return '<p>' + s.name + '</p><p class="on">' + (typed || '_') + ' nm</p>';
-      var h = s.graph ? '<svg viewBox="0 0 200 60" aria-hidden="true"><path d="M4 40Q14 4 24 20T44 52Q100 56 140 50T170 14T196 54" fill="none" stroke="#000" stroke-width="2"/></svg>' : '';
-      if (s.scr) h += '<p>' + s.scr + '</p>';
-      if (s.name) h += '<p>' + s.name + '</p>';
-      if (s.menu) h += s.menu.map(function (m, i) { return '<p' + (i === cur ? ' class="on"' : '') + '>' + (i === cur ? '▸ ' : '') + m + val(m) + '</p>'; }).join('');
-      if (s.par) h += PAR.map(function (m) { return '<p>' + m + val(m) + '</p>'; }).join('');
-      return h;
-    }
-    function val(m) { return m === 'Measurement Mode' ? ': Absorbance' : m === 'Auto Save Data' ? ': On' : m === 'Start Wavelength' ? ': ' + (at > 4 ? '400' : '190') + ' nm' : m === 'Stop Wavelength' ? ': ' + (at > 6 ? '700' : '1100') + ' nm' : m === 'Interval' ? ': ' + (at > 8 ? '5.0' : '1.0') + ' nm' : ''; }
-    function draw(f) {
-      var s = L[at], sf = s && s.soft || ['', '', '', ''];
-      box.innerHTML = '<p class="q" aria-live="polite">' + (s ? (at + 1) + ' of ' + L.length + '. ' + s.say : 'All keys pressed.') + '</p><div class="l6-spec"><div class="l6-lcd" role="img" aria-label="Screen">' + screen(s) + '</div><div class="l6-soft">' + sf.map(function (t, i) { return '<button type="button" data-k="F' + i + '" aria-label="Key under ' + (t || 'an empty place') + '"><span>' + (t || '&nbsp;') + '</span><b aria-hidden="true">▲</b></button>'; }).join('') + '</div><div class="l6-keys">' + ['Esc', '1', '2', '3', 'Clear', '▲', '4', '5', '6', 'Enter', '▼', '7', '8', '9', 'Print', 'Utility', '.', '0', '−', 'Test'].map(function (k) { return '<button type="button" data-k="' + k + '"' + (/^[\d.−]$/.test(k) ? ' class="num"' : '') + (k === '▲' ? ' aria-label="Up"' : k === '▼' ? ' aria-label="Down"' : '') + '>' + k + '</button>'; }).join('') + '</div></div><p class="l6-cap">Drawing. Your screen may look different.</p><p role="status" class="' + (say ? 'msg' + (bad ? ' bad' : ' ok') : '') + '">' + say + '</p>';
-      on(box, '[data-k]', function (e) { press(e.getAttribute('data-k')); });
-      if (f) { var g = [].filter.call(box.querySelectorAll('[data-k]'), function (x) { return x.getAttribute('data-k') === f; })[0]; if (g) g.focus({ preventScroll: true }); }
-    }
-    function next(k) { at++; cur = 0; typed = ''; keep(b, id, data()); draw(k); }
-    function no(k, t) { say = t; bad = true; draw(k); }
-    function press(k) {
-      var s = L[at]; say = ''; bad = false; if (!s) return;
-      if (s.menu && (k === '▲' || k === '▼')) { cur = Math.max(0, Math.min(s.menu.length - 1, cur + (k === '▼' ? 1 : -1))); return draw(k); }
-      if (s.num) {
-        if (/^\d$/.test(k)) { if (typed.length < 4) typed += k; return draw(k); }
-        if (k === 'Clear') { typed = ''; return draw(k); }
-        if (k === 'Enter') { if (typed === s.num) return next(k); typed = ''; return no(k, 'Read the line above again. Which number do you need?'); }
-        return no(k, 'Type the number first. Then press Enter.');
-      }
-      if (s.menu) { var go = s.softWant === undefined ? 'Enter' : 'F' + s.softWant; if (k !== go) return no(k, 'Use ▲ or ▼ to move. Then press ' + (go === 'Enter' ? 'Enter' : 'the key under Add Character') + '.'); return cur === s.want ? next(k) : no(k, 'The mark ▸ is not on the right line yet.'); }
-      if (s.soft) return k === 'F' + s.want ? next(k) : no(k, 'Look at the words on the bottom of the screen. Press the dark key right under them.');
-      return k === s.key ? next(k) : no(k, 'Not that key. ' + (s.key === 'Esc' ? 'Which key means “escape”, so you leave this screen?' : 'Which key says what you want to open?'));
-    }
-    draw();
-    return { data: data, check: function () { return at >= L.length ? { ok: true, say: 'Every key, in the right order.' } : { ok: false, say: 'Go on with the keys: ' + at + ' of ' + L.length + ' done.' }; } };
   };
 }
 
@@ -222,7 +143,7 @@ function parse(t, k, D) {
   function put(key, i, v) { if (i < 0 || i > 60 || i % 1 || isNaN(v) || v < -1 || v > 10) { skip++; return; } D[key][i] = Math.round(v * 1000) / 1000; n++; }
   if (wide.length) { wide.forEach(function (r) { max = Math.max(max, r.filter(function (x) { return !isNaN(x); }).length - 1); }); wide.forEach(function (r) { var i = (r[0] - 400) / 5; if (max > 1) KS.forEach(function (key, j) { if (r[j + 1] !== undefined && !isNaN(r[j + 1])) put(key, i, r[j + 1]); }); else put(k, i, r[1]); }); }
   else { var c = []; rows.forEach(function (r) { r.forEach(function (x) { if (!isNaN(x)) c.push(x); }); }); c.forEach(function (v, i) { put(k, i, v); }); }
-  return { n: n, skip: skip, cols: max > 1 ? Math.min(max, 3) : 1 };
+  return { n: n, skip: skip, wide: !!wide.length, cols: max > 1 ? Math.min(max, 3) : 1 };
 }
 function show(slot, D, keys, tag) {   // the graph with a reader line; keyboard: the slider under it
   var at = 0, sm = (slot.clientWidth || innerWidth) < 480, g = sm ? D6.CHS : D6.CH;
@@ -235,11 +156,44 @@ function show(slot, D, keys, tag) {   // the graph with a reader line; keyboard:
   c.onpointermove = c.onpointerdown = function (e) { var q = c.getBoundingClientRect(), x = (e.clientX - q.left) / q.width * g.w; set(Math.round((x - g.x0) / (g.x1 - g.x0) * 60)); };
   set(0);
 }
+// the anthocyanin readings the instructor gives to every group, 400 to 700 nm in steps of 5
+var GIVEN = [0.12, 0.19, 0.3, 0.5, 0.9, 1.2, 1.7, 1.9, 2.1, 2.4, 2.5, 2.6, 2.7, 2.8, 2.9, 3, 3.1, 3.2, 3.3, 3.4, 3.5, 3.7, 3.8, 3.85, 3.92, 3.96, 3.94, 3.9, 3.85, 3.8, 3.75, 3.7, 3.65, 3.6, 3.55, 3.5, 3.4, 3.3, 3.2, 3.1, 3, 2.9, 2.8, 2.7, 2.6, 2.5, 2.44, 2.4, 2.3, 2.1, 2, 1.8, 1.6, 1.4, 1.2, 1, 0.9, 0.8, 0.7, 0.4, 0.19];
+function store(key, id) { try { return obj(obj(JSON.parse(localStorage.getItem(key))).v)[id]; } catch (e) { return null; } }
+// the graph starts with what is in the data table of the page Spectrophotometer; what a student put in the graph itself wins
+function start(d) { var o = clean(d), t = clean(store('lab6.spectrophotometer.v1', 'data')); KS.forEach(function (k) { if (!count(o[k])) o[k] = count(t[k]) ? t[k] : k === 'antho' ? GIVEN.slice() : o[k]; }); return o; }
+// the data table (6-9): chlorophyll and carotene are the student's, anthocyanin is given
+function dataTable(id) {
+  return function (box, saved, b) {
+    var D = clean(saved), MY = ['chloro', 'carot'], say = ''; D.antho = GIVEN.slice();
+    box.innerHTML = '<div class="l6-table"><div class="l6-sheet" tabindex="0" role="group" aria-label="Data table, 400 to 700 nm"><table><thead><tr><th>Wave&shy;length<br>(nm)</th><th>Chlorophyll</th><th>Carotene</th><th>Antho&shy;cyanin<br>(given)</th></tr></thead><tbody>' + D6.WL.map(function (w, i) { return '<tr><th scope="row">' + w + '</th>' + MY.map(function (k) { return '<td><input data-c="' + k + '" data-r="' + i + '" inputmode="decimal" autocomplete="off" aria-label="' + D6.LINE[k][0] + ' at ' + w + ' nm" value="' + (D[k][i] === null ? '' : D[k][i]) + '"></td>'; }).join('') + '<td class="giv">' + GIVEN[i] + '</td></tr>'; }).join('') + '</tbody></table></div><div><p><b>From your file:</b> copy the whole column. Tap the first empty box. Paste. The column fills itself.</p><div class="row"><span data-count></span>' + MY.map(function (k) { return '<button type="button" data-clear="' + k + '">Clear ' + D6.LINE[k][0].toLowerCase() + '</button>'; }).join('') + '</div><div data-graph></div><p role="status"></p></div></div>';
+    function tell(t) { box.querySelector('[role=status]').textContent = t; }
+    function paint() { box.querySelector('[data-count]').innerHTML = MY.map(function (k) { return D6.LINE[k][0] + ': <b>' + count(D[k]) + ' of 61</b>'; }).join(' &nbsp; '); show(box.querySelector('[data-graph]'), D, KS, 'My readings'); }
+    function cell(k, i) { return box.querySelector('[data-c="' + k + '"][data-r="' + i + '"]'); }
+    function fill(k) { D[k].forEach(function (v, i) { var e = cell(k, i); e.value = v === null ? '' : v; e.classList.remove('no'); }); }
+    on(box, '[data-c]', function (e) {
+      var k = e.getAttribute('data-c'), i = +e.getAttribute('data-r'), t = e.value.trim().replace(',', '.').replace('−', '-'), v = parseFloat(t), bad = !!t && (!/^[-+]?(\d+\.?\d*|\.\d+)$/.test(t) || v < -1 || v > 10);
+      e.classList.toggle('no', bad); D[k][i] = t && !bad ? v : null; if (t && !bad) e.value = v; tell(bad ? 'Type the absorbance as a number, for example 0.352.' : ''); keep(b, id, D); paint();
+    }, 'change');
+    on(box, '[data-c]', function (e, x) { var i = +e.getAttribute('data-r') + (x.key === 'Enter' || x.key === 'ArrowDown' ? 1 : x.key === 'ArrowUp' ? -1 : 0), n; if (i === +e.getAttribute('data-r')) return; x.preventDefault(); n = cell(e.getAttribute('data-c'), i); if (n) { n.focus(); n.select(); } }, 'keydown');
+    on(box, '[data-c]', function (e, x) {
+      var t = (x.clipboardData || window.clipboardData).getData('text'), k = e.getAttribute('data-c'), from = +e.getAttribute('data-r'), rows = t.trim().split(/\r?\n/), T, r;
+      if (rows.length < 2 && !/[\t ]/.test(t.trim())) return;   // one number: a normal paste
+      x.preventDefault(); T = clean(D); r = parse(rows.length < 2 ? t.trim().split(/[\t ]+/).join('\n') : t, k, T);
+      if (!r.n) { tell('No numbers found. Copy the numbers from the column and paste them here.'); return; }
+      if (r.wide || !from) { D.chloro = T.chloro; D.carot = T.carot; } else { T = clean({}); r = parse(t, k, T); T[k].forEach(function (v, j) { if (v !== null && from + j < 61) D[k][from + j] = v; }); }
+      MY.forEach(fill); keep(b, id, D); paint(); tell(r.n + ' readings are in the table.' + (r.skip ? ' ' + r.skip + ' did not fit (400 to 700 nm in steps of 5).' : ''));
+    }, 'paste');
+    var arm = '';
+    on(box, '[data-clear]', function (e) { var k = e.getAttribute('data-clear'); if (arm !== k) { arm = k; e.textContent = 'Tap again to clear'; return; } arm = ''; e.textContent = 'Clear ' + D6.LINE[k][0].toLowerCase(); D[k] = D[k].map(function () { return null; }); fill(k); keep(b, id, D); paint(); tell('Cleared.'); });
+    paint();
+    return { data: function () { return D; }, check: function () { var m = MY.filter(function (k) { return count(D[k]) < 20; }); return m.length ? { ok: false, say: 'Still missing: ' + m.map(function (k) { return D6.LINE[k][0].toLowerCase(); }).join(' and ') + '. No data yet? Leave it for now and come back.' } : { ok: true, say: 'Three pigments, one table. Your graph on the next page uses these numbers.' }; } };
+  };
+}
 var mineNow = null;
-function mine(k) { if (mineNow) return mineNow[k]; try { return clean(obj(JSON.parse(localStorage.getItem('lab6.absorption.v1'))).v.graph)[k]; } catch (e) { return clean({})[k]; } }
+function mine(k) { if (mineNow) return mineNow[k]; try { return start(store('lab6.absorption.v1', 'graph'))[k]; } catch (e) { return clean({})[k]; } }
 function graph(id) {
   return function (box, saved, b) {
-    var D = clean(saved), k = 'chloro', way = 'paste', at = 0, ex = false, say = '', armed = 0; mineNow = D;
+    var D = start(saved), k = 'chloro', way = 'paste', at = 0, ex = false, say = '', armed = 0; mineNow = D;
     function data() { return D; }
     function draw(f) {
       var h = '<div class="row" role="group" aria-label="Pigment">' + KS.map(function (x) { return '<button type="button" data-p="' + x + '" aria-pressed="' + (x === k) + '">' + D6.LINE[x][0] + ': ' + count(D[x]) + ' of 61</button>'; }).join('') + '</div><div class="l6-data"><div>';
@@ -269,7 +223,7 @@ function graph(id) {
       D[k][at] = t ? v : null; ex = false; keep(b, id, D); at = Math.max(0, Math.min(60, at + n)); if (n > 0 && at === 60 && D[k][60] !== null) say = 'That was the last one, 700 nm.'; draw('#l6t');
     }
     draw();
-    return { data: data, check: function () { var n = KS.map(function (x) { return count(D[x]); }), m = Math.max.apply(null, n); return m >= 20 ? { ok: true, say: 'Your graph is saved. ' + n.filter(function (x) { return x >= 20; }).length + ' of 3 pigments are in it. You can open this step again and add more.' } : { ok: false, say: 'Put in at least 20 readings of one pigment. You have ' + m + '. No data yet? Leave it for now and come back.' }; } };
+    return { data: data, check: function () { var n = KS.map(function (x) { return count(D[x]); }), m = Math.max(n[0], n[1]); return m >= 20 ? { ok: true, say: 'Your graph is saved. ' + n.filter(function (x) { return x >= 20; }).length + ' of 3 pigments are in it. You can open this step again and add more.' } : { ok: false, say: 'Put in at least 20 readings of chlorophyll or carotene. You have ' + m + '. No data yet? Leave it for now and come back.' }; } };
   };
 }
 // practice: read the highest place of the example curve
@@ -298,5 +252,5 @@ function guard(id) {
     return { data: data, check: function () { return seen.full && seen.limp ? { ok: true, say: 'You saw both. Now say what the pore did.' } : { ok: false, say: 'Try both buttons and watch the pore.' }; } };
   };
 }
-window.Lab6 = { readExample: readExample, oxygens: oxygens, originLine: originLine, extract: extract, solvent: solvent, run: run, keypad: keypad, graph: graph, checkPeak: checkPeak, guard: guard, show: show, parse: parse, clean: clean, peak: peak };
+window.Lab6 = { readExample: readExample, oxygens: oxygens, originLine: originLine, extract: extract, run: run, dataTable: dataTable, graph: graph, checkPeak: checkPeak, guard: guard, show: show, parse: parse, clean: clean, peak: peak };
 })();

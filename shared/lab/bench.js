@@ -387,6 +387,15 @@ function beside(stage) {
   var box = document.createElement('div'); box.className = 'by'; stage.querySelectorAll('.bench > .tiny,.bench > .rst').forEach(function (e) { box.appendChild(e); });
   box.appendChild(nav); col.appendChild(box);
 }
+// near: true on the page: the answer opens under its question, not over the bottom of the screen where it hides the picture
+var yWas = null, asked = false;
+function near() {
+  var sh = el('sheet'), inn = sh && !sh.hidden && sh.querySelector('.in'), q = el('qcard2') || el('qcard'), y = yWas; yWas = null; if (!inn || !q) { asked = true; return; }
+  var box = document.createElement('div'); box.className = 'ans'; box.tabIndex = -1; box.appendChild(inn); (q.closest('.card') || q).appendChild(box); sh.hidden = true; document.body.style.paddingBottom = '';
+  if (y !== null) window.scrollTo(0, y);
+  var over = box.getBoundingClientRect().bottom + 12 - window.innerHeight; if (over > 0) window.scrollBy(0, over);
+  if (asked) box.focus({ preventScroll: true }); asked = true;
+}
 function home() { var nav = document.querySelector('#stage .nextrow'); if (nav) el('stage').insertAdjacentElement('afterend', nav); }
 function finish(id) { S.done[id] = 1; if (S.at === id) S.at = ''; delete flash[id]; delete picked[id]; delete miss[id]; wantFocus = true; A.save(); A.render(); }
 // draws again and puts the keyboard back where it was
@@ -695,13 +704,13 @@ function shell(cfg) {
     '<div class="prog"><div class="lab"><span id="stepName"></span><span id="stepNum"></span></div><div class="bar"><i id="barFill"></i></div></div><div id="stage"></div><div class="nextrow"><button id="back" type="button">Back</button><button id="next" type="button" class="go">Next</button></div>';
 }
 function init(cfg) {
-  document.body.classList.toggle('drafts-off', !shown(cfg.lab)); C = prep(cfg); shell(cfg); cfg.look = cfg.look || { label: 'One thing I want to look at again', ph: '' };
+  document.body.classList.toggle('drafts-off', !shown(cfg.lab)); document.body.classList.toggle('near', !!cfg.near); C = prep(cfg); shell(cfg); cfg.look = cfg.look || { label: 'One thing I want to look at again', ph: '' };
   if (cfg.steps.length < 2) cfg.steps.push({ name: 'Look back', back: true });
   cfg.steps.forEach(function (st) {
     if (st.seq) st.ready = function () { return stepDone(st); };
     var own = st.custom;
     st.custom = function (s) {
-      S = s; A = A || { STEPS: cfg.steps }; if (cfg.resets) home();
+      S = s; A = A || { STEPS: cfg.steps }; if (cfg.resets) home(); if (cfg.near) yWas = window.scrollY;
       if (S.prac) return '';
       settle(st);
       return (st.seq ? seqCard(st) : '') + (st.items ? '' : sideOn(st) ? '<div class="aside">' + sideOf(st) + '</div>' : '') +
@@ -715,6 +724,7 @@ function init(cfg) {
     if (st.items && sideOn(st)) el('stage').insertAdjacentHTML('beforeend', '<div class="aside">' + sideOf(st) + '</div>');
     after(s, api); if (cfg.resets && st.seq && !s.prac) beside(el('stage'));
     if (st.mount && !s.prac) st.mount(el('stage'), api, b5);
+    if (cfg.near) near();
   };
   Mastery.init(cfg);
   window.addEventListener('storage', function (e) { if (e.key !== C.key) return; if (e.newValue === null) { forget(); A.reset(); } else join(); });

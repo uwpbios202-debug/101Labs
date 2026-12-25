@@ -22,20 +22,9 @@
 .l6-both svg.sm { display: none !important; }
 @container (max-width: 479px) { .l6-both svg.bg { display: none !important; } .l6-both svg.sm { display: block !important; } }
 .l6-chart i { position: absolute; width: 0; border-left: 2px dashed #000; pointer-events: none; }
-.l6-data [data-graph] input[type=range] { display: block; width: 100%; height: 44px; accent-color: var(--g); }
+:is(.l6-data, .l6-table) [data-graph] input[type=range] { display: block; width: 100%; height: 44px; accent-color: var(--g); }
 .l6-key { display: flex; flex-wrap: wrap; gap: 2px 18px; margin: 4px 0 !important; font-weight: 700; }
 .l6-key svg { display: inline-block; width: 44px !important; vertical-align: middle; }
-.l6-spec { max-width: 420px; padding: 10px; border: 3px solid #5a6b7b; border-radius: 16px; background: #dfe5ea; }
-.l6-lcd { min-height: 158px; padding: 6px 10px; border: 3px solid #333; border-radius: 6px 6px 0 0; background: #fff; font: 600 1rem/1.45 Consolas, monospace; }
-.l6-lcd p { margin: 0; padding: 0 4px; }
-.l6-lcd p.on { background: #000; color: #fff; }
-.l6-lcd svg { display: block; width: 200px; }
-.l6-soft { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: 8px; }
-.lb .l6-soft button { display: grid; gap: 2px; align-content: space-between; min-height: 78px; padding: 2px; border: 2px solid #333; border-radius: 0 0 8px 8px; background: #fff; color: #000; font-size: 1rem; line-height: 1.1; letter-spacing: -.5px; overflow-wrap: normal; }
-.l6-soft b { justify-self: center; width: 34px; border-radius: 12px; background: #2f4152; color: #fff; }
-.l6-keys { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-.lb .l6-keys button { padding: 0; border: 2px solid #2f4152; border-radius: 22px; background: #fff; color: #000; letter-spacing: -.4px; }
-.lb .l6-keys button.num { background: #24508f; color: #fff; }
 .l6-fall { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; max-width: 640px; }
 .l6-fall svg { display: block; width: 100%; height: auto; }
 .l6-fall p { margin: 0; text-align: center; font-weight: 700; }
@@ -46,3 +35,22 @@
   .l6-mol:not(.wide) { grid-template-columns: minmax(0, 430px) minmax(0, 1fr); }
 }
 @container (min-width: 860px) { .l6-data { grid-template-columns: minmax(280px, 1fr) minmax(0, 1.5fr); } }
+/* the strip jobs: picture left, everything else beside it, all on one screen */
+@media (min-width: 900px) {
+  .lb main .now:has(.l6-two) { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: repeat(12, auto) 1fr; column-gap: 24px; align-items: start; }
+  .lb main .now:has(.l6-two) > .mdl, .lb main .now .mdl > :has(.l6-two), .lb main .now .l6-two { display: contents; }
+  .lb main .now:has(.l6-two) > *, .lb main .now .l6-two > div { grid-column: 2; min-width: 0; }
+  .lb main .now:has(.l6-two) > #nowLead { grid-column: 1 / -1; }
+  .lb main .now .l6-two > .l6-pic { grid-column: 1; grid-row: 2 / span 12; } .lb main .now .l6-two .l6-cap { margin: 0 !important; }
+  .lb main .now .l6-two svg { width: auto; max-width: none; height: clamp(260px, calc(100vh - 370px), 450px); max-height: none; }
+  .lb main .seq:has(.l6-two) { display: flex; flex-wrap: wrap; gap: 0 18px; } .lb main .seq:has(.l6-two) > .now { flex: 0 0 100%; box-sizing: border-box; } .lb main .seq:has(.l6-two) > .done { flex: 0 0 auto; }
+}
+/* the data table and its graph: 61 rows that scroll inside, the graph beside them */
+.l6-table { display: grid; gap: 8px 20px; align-items: start; } .l6-table > * { min-width: 0; }
+.l6-sheet { max-height: clamp(260px, calc(100vh - 360px), 620px); overflow: auto; border: 2px solid var(--g); border-radius: 8px; }
+.lb .l6-sheet table { width: 100%; margin: 0; border-collapse: collapse; } .lb .l6-sheet thead th { position: sticky; top: 0; z-index: 1; padding: 4px; background: #003300; color: #FFCC33; font-size: 1rem; line-height: 1.2; text-align: center; }
+.lb .l6-sheet td, .lb .l6-sheet tbody th { padding: 0; border: 1px solid #b8c4bb; background: #fff; color: #000; text-align: center; } .lb .l6-sheet tbody th { background: #eef4ef; } .lb .l6-sheet .giv { background: #f3e6f1; }
+.lb .l6-sheet input { width: 100%; min-width: 0; height: 44px; margin: 0; padding: 0 4px; border: 0; border-radius: 0; background: #fffdf2; color: #000; font-size: 1.05rem; text-align: center; } .lb .l6-sheet input:focus { outline: 3px solid #1a5fb4; outline-offset: -3px; } .lb .l6-sheet input.no { background: #ffd9d6; }
+@media (min-width: 900px) { .l6-table { grid-template-columns: minmax(440px, 1fr) minmax(0, 1.3fr); } .l6-table .l6-chart { max-width: min(700px, calc((100vh - 535px) * 1.65)); min-width: 296px; } }
+@media (min-width: 900px) and (pointer: fine) { .lb .l6-sheet input { height: 32px; } }
+@media (max-width: 420px) { .lb .l6-sheet thead th { padding: 4px 1px; letter-spacing: -.3px; } }
