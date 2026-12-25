@@ -119,13 +119,22 @@ function page(it, seg, width) {
   var g = gutter(rest, width); if (!g) parts = parts.concat(flow(rest)); else { var cut = lines(g.over).map(function (r) { return r.y; }).concat([-1e9]), up = 1e9; cut.forEach(function (y) { [g.a, g.b].forEach(function (side, k) { var f = flow(side.filter(function (w) { return w.y < up && w.y > y; })); if (f.length) parts.push({ y: up - .01 - k * .01, t: [].concat.apply([''], f.map(function (p) { return p.t; })) }); }); if (y > -1e9) parts = parts.concat(flow(g.over.filter(function (w) { return Math.abs(w.y - y) < 2; }))); up = y; }); }
   return parts.sort(function (a, b) { return b.y - a.y; }).map(function (p) { return p.t.join('\n'); }).join('\n');
 }
-function flow(it) {   // text without drawn lines: a wide gap is a new cell
-  var L = lines(it), out = [], cols = null, last = null;
-  L.forEach(function (r) {
+function flow(it) {   // text without drawn lines: a wide gap is a new cell, and an empty cell keeps its place
+  var out = [], last = null, was = false, L = lines(it).map(function (r) {
     var c = [], xs = []; r.i.forEach(function (w, k) { var p = r.i[k - 1], g = p ? w.x - (p.x + p.w) : 0; if (!p) { c.push(w.s); xs.push(w.x); } else if (g > Math.max(9, w.h * 1.05) && !/^[\u2022\u25cf\u25aa\u25e6\uf0b7o*-]$|^\d{1,2}[.)]$/.test(c[c.length - 1])) { c.push(w.s); xs.push(w.x); } else c[c.length - 1] += (g > .12 * w.h ? ' ' : '') + w.s; });
-    var gap = last ? last.y - r.y : 0; if (c.length === 1 && /^(?:page\s*)?\d{1,3}(?:\s*(?:of|\/)\s*\d{1,3})?$/i.test(c[0])) return;
-    if (cols && last && gap < 1.45 * r.h && xs.every(function (x) { return cols.some(function (z, i) { return i && Math.abs(z - x) < 4; }); })) { var pr = out[out.length - 1], cell = pr.t[pr.t.length - 1].split('\t'); xs.forEach(function (x, i) { cols.forEach(function (z, j) { if (j && Math.abs(z - x) < 4) cell[j] = (cell[j] ? cell[j] + '\v' : '') + c[i]; }); }); pr.t[pr.t.length - 1] = cell.join('\t'); last = r; return; }
-    out.push({ y: r.y, t: (gap > 1.75 * r.h ? [''] : []).concat([c.join('\t')]) }); cols = c.length > 1 ? xs : null; last = r;
+    return { y: r.y, h: r.h, c: c, xs: xs };
+  }).filter(function (r) { return !(r.c.length === 1 && /^(?:page\s*)?\d{1,3}(?:\s*(?:of|\/)\s*\d{1,3})?$/i.test(r.c[0])); });
+  // lines that stand close together share their columns
+  var run = []; function end() { var X = [], many = run.filter(function (r) { return r.c.length > 1; }); many.forEach(function (r) { r.xs.forEach(function (x) { var h = X.filter(function (z) { return Math.abs(z.x - x) < 5; })[0]; if (h) h.n++; else X.push({ x: x, n: 1 }); }); });
+    X = X.filter(function (z) { return z.n > 1; }).map(function (z) { return z.x; }).sort(function (a, b) { return a - b; }); if (many.length > 2 && X.length > 1) run.forEach(function (r) { var at = r.xs.map(function (x) { return X.findIndex(function (z) { return Math.abs(z - x) < 5; }); }); if (at.indexOf(-1) < 0 && (r.c.length > 1 || at[0] > 0)) { r.col = at; r.n = X.length; } }); run = []; }
+  L.forEach(function (r, i) { if (i && L[i - 1].y - r.y > 3.4 * r.h) end(); run.push(r); }); end();
+  L.forEach(function (r) {
+    var gap = last ? last.y - r.y : 0, pr = out[out.length - 1], cell = r.c, xs = r.xs; if (r.col) { cell = []; for (var k = 0; k < r.n; k++) cell.push(''); r.col.forEach(function (k, i) { cell[k] = r.c[i]; }); }
+    if (was && last && gap < 1.45 * r.h) {   // the second line of a cell. A new date is a new row
+      var P0 = pr.t[pr.t.length - 1].split('\t'), to = xs.map(function (x) { return was.findIndex(function (z, i) { return i && Math.abs(z - x) < 4; }); });
+      if (to.indexOf(-1) < 0) { if (last.col) to = to.map(function (k) { return last.col[k]; }); if (!r.c.some(function (x, i) { return P.dates(x).length && P.dates(P0[to[i]] || '').length; })) { r.c.forEach(function (x, i) { P0[to[i]] = (P0[to[i]] ? P0[to[i]] + '\v' : '') + x; }); pr.t[pr.t.length - 1] = P0.join('\t'); last = { y: r.y, h: r.h, col: last.col }; return; } }
+    }
+    out.push({ y: r.y, t: (gap > 1.75 * r.h && !(r.col && last && last.col) ? [''] : []).concat([cell.join('\t')]) }); was = r.c.length > 1 ? xs : null; last = r;
   }); return out;
 }
 
