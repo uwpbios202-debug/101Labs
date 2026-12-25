@@ -538,7 +538,17 @@ function start(name) {
     (v.tags || []).forEach(function (t) { if (!t.to) return; var g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3().fromArray(t.p), new THREE.Vector3().fromArray(t.to)]), l = new THREE.Line(g, new THREE.LineBasicMaterial({ color: 0x111111, depthTest: false, transparent: true })); l.renderOrder = 11; lines.add(l); });
   }
   function sizeTags() { if (!tags || cur < 0) return; var k = 2 * far[1] * Math.tan(cam.fov * Math.PI / 360) / Math.max(1, box.clientHeight); tags.children.forEach(function (s) { var h = k * tall(s.userData.tag) * (views[cur].walk && s.userData.tag.w === step ? 1.4 : 1); s.scale.set(h * s.userData.ratio, h, 1); }); }
-  function light(g) { stale = true; if (!g && cur > -1 && views[cur].walk) return Object.keys(atoms).forEach(function (id) { atoms[id].userData.glow.visible = id[0] === LET[step]; }); Object.keys(atoms).forEach(function (id) { atoms[id].userData.glow.visible = !!g && g.split(' ').some(function (x) { return has(id, x); }); }); }
+  // the iron sits inside the heme: when it is lit, it and its gold light are drawn in front of everything
+  var halo = [], haloMap = null;
+  function shine(on) {
+    halo.forEach(function (h) { all.remove(h); h.material.dispose(); }); halo = []; if (cur < 0) return;
+    (views[cur].groups.iron || []).forEach(function (id) {
+      var m = atoms[id]; if (!m) return; m.material.depthTest = !on; m.material.transparent = on; m.material.needsUpdate = true; m.renderOrder = on ? 9 : 0; if (!on) return;
+      if (!haloMap) { var c = document.createElement('canvas'), x = c.getContext('2d'), q = x.createRadialGradient(64, 64, 8, 64, 64, 64); c.width = c.height = 128; q.addColorStop(0, 'rgba(255,214,0,1)'); q.addColorStop(.45, 'rgba(255,205,0,.95)'); q.addColorStop(.62, 'rgba(255,200,0,.5)'); q.addColorStop(1, 'rgba(255,200,0,0)'); x.fillStyle = q; x.fillRect(0, 0, 128, 128); haloMap = new THREE.CanvasTexture(c); }
+      var h = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloMap, depthTest: false, transparent: true })); h.renderOrder = 8; h.raycast = function () {}; h.userData = { of: m, r: m.geometry.parameters.radius }; h.position.copy(m.position); all.add(h); halo.push(h);
+    });
+  }
+  function light(g) { stale = true; shine(!!g && g.split(' ').indexOf('iron') > -1); if (!g && cur > -1 && views[cur].walk) return Object.keys(atoms).forEach(function (id) { atoms[id].userData.glow.visible = id[0] === LET[step]; }); Object.keys(atoms).forEach(function (id) { atoms[id].userData.glow.visible = !!g && g.split(' ').some(function (x) { return has(id, x); }); }); }
   function stick() {
     while (bonds.children.length) { var c = bonds.children.pop(); if (!c.userData.dot) c.geometry.dispose(); }
     var list = views[cur].bonds.map(function (b) { return [atoms[b[0]], atoms[b[1]] && atoms[b[1]].position, b[2], later(b[0]) || later(b[1])]; });
@@ -567,7 +577,7 @@ function start(name) {
   function loop(now) {
     requestAnimationFrame(loop);
     if (!box.isConnected || cur < 0 || !box.clientWidth) return;
-    if (!moving && !play && !fly && !st.v && !turnTo && !drag && !(auto && !held) && !stale) return;   // nothing changed: save the battery
+    if (!moving && !play && !fly && !st.v && !turnTo && !drag && !(auto && !held) && !stale && !(halo.length && !calm)) return;   // nothing changed: save the battery
     stale = false;
     var k = Math.min(1, (now - t0) / D), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
     if (moving) { Object.keys(to).forEach(function (id) { atoms[id].position.lerpVectors(from[id], to[id], e); }); stick(); if (e > .97) dots(); tags.visible = lines.visible = bodies.visible = e > .8; tagShow();
@@ -576,6 +586,7 @@ function start(name) {
     else if (play) playing(now);
     else if (fly) flying(now);
     else if (st.v) stressTick(now);
+    halo.forEach(function (h) { var z = h.userData.r * (calm ? 6.4 : 6.4 + 1.6 * Math.sin(now / 300)); h.position.copy(h.userData.of.position); h.scale.set(z, z, 1); });
     var beat = calm ? .45 : .4 + .18 * Math.sin(now / 260); hGlow.opacity = beat; Object.keys(mats).forEach(function (k) { mats[k][1].opacity = beat; });
     cam.position.set(0, 0, far[0] + (far[1] - far[0]) * e);
     if (turnTo && !moving) { turnTo = false; face(waiting.g, waiting.front); }
@@ -680,6 +691,7 @@ function start(name) {
   }
   api.walk = function () { return views[cur].walk ? { at: step, lit: Object.keys(atoms).filter(function (id) { return atoms[id].userData.glow.visible; }).map(function (id) { return id[0]; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).join(''), names: tags.children.filter(function (t) { return t.visible && t.userData.tag.w !== undefined; }).length, fly: fly ? fly.k : null, water: !!caps && caps.O1.visible, speed: speed, pale: Object.keys(atoms).filter(function (id) { return atoms[id].material.opacity < 1; }).length } : null; };
   api.flyAt = function (k) { if (fly) { fly.t = performance.now() - k * 2300 / speed; flying(performance.now()); } };
+  api.shining = function () { return halo.length; };
   api.where = where; api.pick = pick; api.moving = function () { return moving || turnTo || !!play || !!fly || next || !!st.v; }; api.stress = stress; api.lose = function (s) { st.s = s; lose(performance.now()); }; api.stressed = function () { return { on: st.on, s: st.s, v: st.v }; }; api.ends = function () { return views[cur].ribs.map(function (r) { return ribs[r.id].mid ? ribs[r.id].to.map(function (q, i) { return Array.prototype.slice.call(ribs[r.id].mid, i * 3, i * 3 + 3); }) : ribs[r.id].to.map(function (q) { return q[0]; }); }); };
   api.slide = function (s) { play = null; next = holding = cut = false; slideTo(s); }; api.bonds = function () { return (views[cur].dots || []).filter(function (d, j) { return bondOn(j); }).length; };   // for the tests
   requestAnimationFrame(loop);

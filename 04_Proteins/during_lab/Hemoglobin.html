@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
 <link rel="stylesheet" href="/101Labs/03_Carbohydrates/during_lab/lab3-draw.css?v=3">
 <link rel="stylesheet" href="/101Labs/05_Lipids/bench5.css?v=2">
-<link rel="stylesheet" href="/101Labs/04_Proteins/bench4.css?v=13">
+<link rel="stylesheet" href="/101Labs/04_Proteins/bench4.css?v=14">
 </head>
 <body class="b5 b4 b5-in">
 <main>
@@ -27,9 +27,9 @@
 <script src="/101Labs/04_Proteins/manual4.js?v=2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="/101Labs/04_Proteins/protein-shapes.js?v=1"></script>
-<script src="/101Labs/04_Proteins/protein-models.js?v=10"></script>
+<script src="/101Labs/04_Proteins/protein-models.js?v=11"></script>
 <script src="/101Labs/01_Science_of_Biology/during_lab/sketch-pad.js?v=2"></script>
-<script src="/101Labs/04_Proteins/bench4.js?v=14"></script>
+<script src="/101Labs/04_Proteins/bench4.js?v=15"></script>
 <script>
 (function () {
 'use strict';
@@ -38,7 +38,21 @@ function card(t, qs) { return '<section class="card"><h2>' + t + '</h2>' + qs.ma
 var T = { mol: 'hemoglobin', molTitle: 'Hemoglobin', views: ['Red blood cells', 'Inside them: hemoglobin', 'Hemoglobin with oxygen (blue)'], note: 'Each ribbon is one polypeptide chain. <b>Red</b> = heme group. <b>Black</b> = the atom in the middle of the heme.' };
 var DNA = '<section class="card"><h2>DNA to amino acid</h2>' + quote(M.triplet) + quote(M.agt) + '<p>DNA triplet → mRNA codon → amino acid</p></section>';
 var SMEAR = '<section class="card photo"><h2>Blood smear, sickle-cell disease</h2><img src="../images/sickle-blood-smear.jpg" width="754" height="418" alt="Blood smear under the microscope: many round pink erythrocytes, some narrow pointed sickled erythrocytes, and one leukocyte with a dark purple nucleus at the upper left."></section>';
-Bench4.init({ key: 'lab4.hemoglobin.v1', next: '../postlab/postlab.html', look: { label: 'What do I still want to understand about sickle-cell disease?', ph: 'I want to know…' }, steps: [
+// the cells of the photo that are clear: [kind, x, y, half length, half width, angle] in photo pixels. n = normal, s = sickled, w = leukocyte. Overlapping cells are left out on purpose
+var CELLS = [["n",200,22,16,16,0],["n",155,35,21,21,0],["n",208,84,20,20,0],["n",196,153,20,20,0],["n",189,217,21,21,0],["n",53,176,19,19,0],["n",202,319,18,18,0],["n",264,379,18,18,0],["n",316,338,17,17,0],["n",23,306,16,16,0],["n",262,74,17,17,0],["n",288,48,17,17,0],["n",70,43,17,17,0],["n",77,95,15,15,0],["n",37,77,16,16,0],["n",349,80,17,17,0],["n",506,157,18,18,0],["n",515,209,19,19,0],["n",452,230,17,17,0],["n",456,20,16,16,0],["n",441,53,18,18,0],["n",573,197,19,19,0],["n",671,198,17,17,0],["n",671,234,19,19,0],["n",638,217,17,17,0],["n",614,271,19,19,0],["n",602,324,18,18,0],["n",524,330,17,17,0],["n",402,344,17,17,0],["n",404,381,17,17,0],["n",416,200,16,16,0],["n",473,104,16,16,0],["n",421,259,18,18,0],["n",586,101,18,18,0],["n",436,350,15,15,0],["n",710,172,19,19,0],["n",530,300,15,15,0],["s",192,120,23,9,0],["s",247,114,32,9,-42],["s",239,62,23,11,80],["s",79,161,28,11,95],["s",60,226,24,13,100],["s",159,271,23,12,100],["s",137,295,21,11,25],["s",292,309,27,13,-35],["s",247,268,25,13,5],["s",343,402,21,10,5],["s",238,247,26,9,-8],["s",376,136,27,10,20],["s",436,183,22,11,40],["s",656,158,27,13,58],["s",618,373,29,10,65],["s",652,251,24,11,15],["w",146,108,29,21,75]],
+ KIND = { n: ['normal erythrocyte', 'That is a normal erythrocyte, round', '#1a6b2f', 3, 1], s: ['sickled erythrocyte', 'That is a sickled erythrocyte, narrow with pointed ends', '#b3123f', 37, 2], w: ['leukocyte', 'That is the leukocyte, with a purple nucleus', '#5b1a9a', 53, 3] }, FIND = [['n1', 'n'], ['n2', 's'], ['b1', 'w']];
+function away(c, x, y) { var a = -c[5] * Math.PI / 180, dx = x - c[1], dy = y - c[2], u = dx * Math.cos(a) - dy * Math.sin(a), v = dx * Math.sin(a) + dy * Math.cos(a), k = Math.hypot(u / c[3], v / c[4]); return k <= 1 ? 0 : Math.hypot(u, v) * (1 - 1 / k); }   // how far outside the cell, in photo pixels
+function hit(kind) { return function (fx, fy, px) {
+ var x = fx * 754, y = fy * 418, best = null, near = 8 * px * 754; CELLS.forEach(function (c, i) { var d = away(c, x, y), mine = c[0] === kind, k = d === 0 ? (mine ? 0 : 1) : mine && d < near ? 2 + d : d < 3 ? 1.5 : 1e9; if (k < 1e9 && (!best || k < best.k)) best = { i: i, k: k }; });   // inside a cell counts first, then the right kind a fingertip away
+ return !best ? { said: 'It is hard to tell there' } : CELLS[best.i][0] === kind ? { ok: 1, v: String(best.i) } : { said: KIND[CELLS[best.i][0]][1] };
+}; }
+function smearFind(a) {
+ var S = a.S(), on = FIND.filter(function (f) { return S.v[f[0]] !== undefined; }).map(function (f) { var c = CELLS[S.v[f[0]]] || CELLS[KIND[f[1]][3]]; return [c, KIND[c[0]]]; });
+ return SMEAR.replace('<img', '<div class="spot" data-spot><img').replace('</section>', '<svg viewBox="0 0 754 418" aria-hidden="true">' + on.map(function (o) { var c = o[0]; return '<ellipse cx="' + c[1] + '" cy="' + c[2] + '" rx="' + (c[3] + 5) + '" ry="' + (c[4] + 5) + '" transform="rotate(' + c[5] + ' ' + c[1] + ' ' + c[2] + ')" stroke="' + o[1][2] + '"/>'; }).join('') + '</svg>' +
+  on.map(function (o, i) { var c = o[0], up = c[2] > 60; return '<b style="background:' + o[1][2] + ';left:' + (c[1] / 7.54) + '%;top:' + ((c[2] + (up ? -1 : 1) * ((Math.abs(c[5]) > 45 ? c[3] : c[4]) + 6)) / 4.18) + '%;transform:translate(-50%,' + (up ? '-100%' : '0') + ')">' + o[1][4] + '</b>'; }).join('') + '</div>' + (on.length ? '<p class="spotkey">' + on.map(function (o) { return '<span><b style="background:' + o[1][2] + '">' + o[1][4] + '</b> ' + o[1][0] + '</span>'; }).join('') + '</p>' : '') + '</section>');
+}
+Bench4.init({ fix: function (S) { if (S.done.b1 && !S.done.n1 && S.v.b1 === undefined) S.done.n1 = S.done.n2 = 1; },   // finished before the cells could be tapped (12/24/2026)
+ key: 'lab4.hemoglobin.v1', next: '../postlab/postlab.html', look: { label: 'What do I still want to understand about sickle-cell disease?', ph: 'I want to know…' }, steps: [
  { name: 'Warm up', mol: T.mol, molTitle: T.molTitle, molNote: T.note, views: T.views, view: 1, intro: 'Two quick guesses. Nothing is graded. Say how sure you are first.', items: [
   I('c1', 'Where is hemoglobin?', ['in red blood cells', 'in muscle cells', 'in hair'], 0, M.rbc, 'It makes them red.'),
   I('c2', 'Sickle-cell hemoglobin is different by how many amino acids?', ['one', 'one hundred', 'all of them'], 0, M.onediff, 'A very small change.')] },
@@ -65,8 +79,10 @@ Bench4.init({ key: 'lab4.hemoglobin.v1', next: '../postlab/postlab.html', look: 
  { name: 'Question 12: the advantage', side: card('Read this', [M.hetero]), doneMsg: 'Saved on <a href="/101Labs/04_Proteins/postlab/sheet.html">My Lab 4 Sheet</a> (lab manual p. 4-13).', seq: [
   { id: 'q12a', type: 'text', lead: 'The advantage', label: 'Discuss what this advantage is for people who live in Africa.', ph: 'One copy helps protect against…', hints: ['A mosquito carries this disease.', 'Textbook pp. 286-287.'] },
   { id: 'q12b', type: 'text', lead: 'The parasite', label: 'How does having even some heterozygous amounts of sickle-cell hemoglobin affect the life cycle of the parasite?', ph: 'The parasite lives in… so…', hints: ['Which cells does the parasite live in?'] }] },
- { name: 'Question 13: blood smear', side: SMEAR, doneMsg: 'Saved on <a href="/101Labs/04_Proteins/postlab/sheet.html">My Lab 4 Sheet</a> (lab manual p. 4-14).', seq: [
-  { id: 'b1', type: 'act', lead: 'Find all three in the photo', quotes: [M.wbc, M.lack], btn: 'I found all three' },
+ { name: 'Question 13: blood smear', side: smearFind, doneMsg: 'Saved on <a href="/101Labs/04_Proteins/postlab/sheet.html">My Lab 4 Sheet</a> (lab manual p. 4-14).', seq: [
+  { id: 'n1', type: 'spot', lead: 'Find all three: 1 of 3', name: 'normal erythrocyte', ask: 'Tap a <b>normal erythrocyte</b> (red blood cell).', hint: 'Look for a small, round pink disc that stands alone.', why: 'A normal erythrocyte is round and has no nucleus.', quote: M.lack, hit: hit('n') },
+  { id: 'n2', type: 'spot', lead: 'Find all three: 2 of 3', name: 'sickled erythrocyte', ask: 'Tap a <b>sickled erythrocyte</b>.', hint: 'Look for a narrow cell with pointed ends.', why: 'A sickled erythrocyte is narrow with pointed ends.', hit: hit('s') },
+  { id: 'b1', type: 'spot', lead: 'Find all three: 3 of 3', name: 'leukocyte', here: 'Here it is.', ask: 'Tap the <b>leukocyte</b> (white blood cell). There is only one.', hint: 'It is larger, and its nucleus is dark purple.', why: 'The leukocyte is larger and has a stained nucleus.', quote: M.wbc, hit: hit('w') },
   { id: 's13', type: 'draw', lens: '100X', lead: 'Sketch the smear at the demonstration microscope', quote: M.smear, list: [['t1', 'normal erythrocytes (RBCs)'], ['t2', 'sickled erythrocytes'], ['t3', 'normal leukocyte (WBC)']] }] },
  { name: 'Say it from memory', kind: 'retrieve', intro: 'No looking back. Misses come around once more.', items: [
   I('r1', 'Hemoglobin is a … protein.', ['transport', 'contractile', 'storage'], 0, M.kinds, 'It carries something.'),

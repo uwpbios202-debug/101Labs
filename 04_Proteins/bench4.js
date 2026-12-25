@@ -57,6 +57,7 @@ function readAt(it) { return Math.min(it.parts.length, +S.v[it.id] || 0); }
 function brief(it) {
   if (it.type === 'text' || it.type === 'cmp') return val(it.id) || '(left blank)';
   if (it.type === 'num') return val(it.id) + ' ' + it.unit;
+  if (it.type === 'spot') return S.v[it.id] === 'shown' ? 'shown to me' : it.name;
   if (it.type === 'pick' || it.type === 'ask') return it.opts[+S.v[it.id]] || '';
   if (it.type === 'make') return (PLAN.length - missed(it).length) + ' of ' + PLAN.length + ' right on the first try';
   if (it.type === 'read') return it.parts.map(function (p) { return p[1]; }).join(' – ');
@@ -75,10 +76,10 @@ function open(it) {
   var h = '<p class="q" id="nowLead" tabindex="-1">' + esc(it.lead) + '</p>', f = flash[it.id] || '';
   if (it.type === 'act' || it.type === 'timer') {
     h += (it.quotes || []).map(quote).join('') + (it.more ? '<p>' + it.more + '</p>' : '') + go(it.btn || 'Done');
-  } else if (it.type === 'find') {
+  } else if (it.type === 'find' || it.type === 'spot') {   // spot: tap a place in a photo. The page gives it.hit(x, y, near), 0 to 1 across the photo
     h += '<p>' + it.ask + '</p>';
-    if (f === 'yes' || (S.done[it.id] && f !== 'no')) h += '<p class="msg ok">' + (S.v[it.id] === 'shown' ? 'There it is, glowing.' : 'Yes. That is it.') + '</p>' + (it.quote ? quote(it.quote) : '') + go();
-    else h += (f === 'no' ? '<p class="msg bad" role="alert">That is ' + esc(said[it.id]) + '. ' + esc(it.hint) + '</p>' : '<p class="msg">' + esc(it.hint) + '</p>') + '<div class="row"><button type="button" data-showme>Show me</button></div>';
+    if (f === 'yes' || (S.done[it.id] && f !== 'no')) h += '<p class="msg ok">' + (it.type === 'spot' ? (S.v[it.id] === 'shown' ? (it.here || 'Here is one.') + ' ' : 'Yes. ') + esc(it.why) : S.v[it.id] === 'shown' ? 'There it is, glowing.' : 'Yes. That is it.') + '</p>' + (it.quote ? quote(it.quote) : '') + go();
+    else h += (f === 'no' ? '<p class="msg bad" role="alert">' + (it.type === 'spot' ? '' : 'That is ') + esc(said[it.id]) + '. ' + esc(it.hint) + '</p>' : '<p class="msg">' + esc(it.hint) + '</p>') + '<div class="row"><button type="button" data-showme>Show me</button></div>';
   } else if (it.type === 'make') {
     var at = Math.min(PLAN.length, +S.v[it.id] || 0), wait = S.v[it.id + '_c'], full = at >= PLAN.length && !wait, k = full ? null : ask4(it, at);
     if (!at) h += (it.quotes || []).map(quote).join('') + '<p>' + it.more + '</p>';
@@ -294,6 +295,11 @@ function after(s, api) {
   if (!it) { focusNow(); return; }
   if (it.type === 'draw') drawOn(it.id, stage.querySelector('.sk-pad'));
   on('[data-ok4]', function () { if (it.set) it.set(S); finish(it.id); });
+  if (it.type === 'spot') { var spot = stage.querySelector('[data-spot]'); if (spot && flash[it.id] !== 'yes') { spot.classList.add('aim'); spot.onclick = function (e) {
+    var b = spot.getBoundingClientRect(), k = it.hit((e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height, 1 / b.width);
+    if (k.ok) { S.v[it.id] = k.v; flash[it.id] = 'yes'; } else { flash[it.id] = 'no'; said[it.id] = k.said; }
+    wantFocus = true; A.save(); redraw();
+  }; } }
   on('[data-showme]', function () { S.v[it.id] = 'shown'; flash[it.id] = 'yes'; wantFocus = true; A.save(); redraw(); });
   on('[data-add]', function (b) {
     var n = +S.v[it.id] || 0;
@@ -346,7 +352,7 @@ function review() {
     var v = S.v[it.id];
     if (it.type === 'draw') it.list.forEach(function (k) { if (!S.ticks[k[0]]) miss.push([k, it]); });
     if (S.v[it.id + '_r'] === 'Not yet') notyet.push([it, i]);
-    if (it.type === 'find' && v === 'shown') shown.push([it, i]);
+    if ((it.type === 'find' || it.type === 'spot') && v === 'shown') shown.push([it, i]);
     if (it.type === 'cmp' && (v === 'Partly' || v === 'It surprised me')) sur.push(it);
     if (it.type === 'ask' && v !== undefined) { if (it.most && +v !== it.a) differ.push(it); else if (it.a === undefined && it.why !== false) asks.push(it); }
   }); });
