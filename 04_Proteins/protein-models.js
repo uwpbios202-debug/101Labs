@@ -114,6 +114,7 @@ function residue(m, p, r, first, last, ball) {   // one amino acid of a chain
   m.bonds.push([p + 'N', p + 'H1', 1], [p + 'N', p + 'CA', 1], [p + 'CA', p + 'HA', 1], [p + 'CA', p + 'R', 1], [p + 'CA', p + 'C', 1], [p + 'C', p + 'O', 2]);
   if (last) { var d = unit(sub(r.C, r.CA)), o = unit(sub(r.C, r.O)), x = unit(add(d, o)); set(m, p + 'OX', 'O', add(r.C, x, 1.33), 'carboxyl'); set(m, p + 'HX', 'H', add(add(r.C, x, 1.33), d, .95), 'carboxyl'); m.bonds.push([p + 'C', p + 'OX', 1], [p + 'OX', p + 'HX', 1]); }
 }
+var FULL = { Gly: 'glycine', Pro: 'proline', Thr: 'threonine', Glu: 'glutamic acid', Ser: 'serine', Lys: 'lysine', Cys: 'cysteine', Leu: 'leucine', Met: 'methionine', Val: 'valine' };
 function link(m, i) { m.bonds.push([LET[i] + 'C', LET[i + 1] + 'N', 1]); (m.groups.link = m.groups.link || []).push(LET[i] + 'C', LET[i + 1] + 'N'); }
 function moved(r, f) { var o = {}; Object.keys(r).forEach(function (k) { o[k] = f(r[k]); }); return o; }
 function four(on) {   // four amino acids, apart or joined; three waters
@@ -135,7 +136,8 @@ function centre(m) { var ids = Object.keys(m.atoms), lo = [9e9, 9e9, 9e9], hi = 
 function primary() {   // 14 amino acids in a row that turns once, so it fits
   var m = spread(), R = 5.4, L = 18.4, x0 = LINE[0].N[0];
   function bend(p) { var s = p[0] - x0, h = p[1], a; if (s < L) return [s, R + h, p[2]]; if (s < L + Math.PI * R) { a = (s - L) / R; return [L + (R + h) * Math.sin(a), (R + h) * Math.cos(a), p[2]]; } return [L - (s - L - Math.PI * R), -R - h, p[2]]; }
-  for (var i = 0; i < 14; i++) { residue(m, LET[i], moved(LINE[i], bend), !i, i === 13); if (i) link(m, i - 1); m.tags.push({ t: SEQ[i], p: add(m.atoms[LET[i] + 'R'].p, [0, 0, .9]), s: 1 }); }
+  for (var i = 0; i < 14; i++) { residue(m, LET[i], moved(LINE[i], bend), !i, i === 13); if (i) link(m, i - 1); m.tags.push({ t: SEQ[i], p: add(m.atoms[LET[i] + 'R'].p, [0, 0, .9]), s: 1, w: i }); }
+  m.walk = SEQ;   // read one at a time, from the amino end
   return centre(m);
 }
 function helix() {   // and every shape on the way from the straight chain to the coil: only the two twists of the backbone change, no bond gets longer
@@ -371,7 +373,7 @@ function start(name) {
     if (S.move) shift(s, 1); else v.ribs.forEach(function (r) { o = ribs[r.id]; if (o) { o.from = null; o.to = band(S.rib(s)); skin(o, 1); o.mesh.material.opacity = r.o === 1 ? 1 : r.o * (.35 + .65 * s); } });
     z = holding ? far[1] : zoom(cur); far = [z, z]; sizeTags(); stick(); dots(); tagShow(); stale = true; said();
   }
-  function tagShow() { tags.children.forEach(function (t) { var j = t.userData.tag.j; t.visible = j === undefined ? !views[cur].slide || slide > .9 : bondOn(j); }); }
+  function tagShow() { tags.children.forEach(function (t) { var j = t.userData.tag.j; t.visible = t.userData.tag.w !== undefined ? t.userData.tag.w <= step : j === undefined ? !views[cur].slide || slide > .9 : bondOn(j); }); }
   function said() {
     var S = views[cur].slide, n = S.need.filter(function (x, j) { return bondOn(j); }).length; bar.range.value = Math.round(slide * 100); bar.range.setAttribute('aria-valuetext', S.name + ': ' + n + ' of ' + S.need.length);
     bar.n.innerHTML = '<i></i>' + S.name + ': <b>' + n + '</b> of ' + S.need.length; bar.el.classList.toggle('all', n === S.need.length);
@@ -392,10 +394,30 @@ function start(name) {
     q('.mb-pull').onclick = function () { if (moving) return; cut = false; holding = true; slideTo(1); bar.say.textContent = ''; run({ hold: 1, a: 1, b: 1, ms: 2200, say: views[cur].slide.holds }); };
     q('.mb-cut').onclick = function () { if (moving) return; holding = false; cut = true; slideTo(1); bar.say.textContent = ''; run({ off: 1, a: 1, b: 0, ms: 3600, k: 0, say: views[cur].slide.opens }); };
     el.appendChild(d);
-    if (!document.getElementById('molBarCss')) { var c = document.createElement('style'); c.id = 'molBarCss'; c.textContent = '.mol-in{display:grid;grid-template-columns:minmax(0,1fr)}.mol-in>.mol-view{grid-area:1/1}.mol-in>.mol-spin.mol-spin{grid-area:1/1;position:relative;align-self:end;justify-self:end;z-index:1}.mol-bar{grid-area:2/1;margin-top:6px}.mol-bar[hidden],.mol-bar [hidden]{display:none!important}.mol-bar,.mol-bar *{font-size:max(16px,1em)}.mb-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}.mb-row+.mb-row{margin-top:4px}.mb-links button{background:#fff;font-weight:700}.mb-links button[aria-pressed=true]{box-shadow:0 0 0 2px currentColor}.mb-links button:disabled{opacity:1;color:#444!important;border:2px dashed #777!important}.mb-a,.mb-b{font-weight:700}@media(max-width:520px){.mol-bar:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}.mb-row{display:contents}.mol-bar input{flex-basis:calc(100% - 190px)}}.mol-bar input{flex:1 1 120px;min-width:0;height:44px;margin:0;accent-color:#0a8f3c;cursor:pointer}.mb-n{padding:3px 10px;border:2px solid #0a8f3c;border-radius:8px;background:#fff;color:#000}.mol-bar.all .mb-n{background:#c9f2d6}.mb-n i{display:inline-block;width:18px;height:7px;border-radius:4px;margin-right:6px;vertical-align:2px;background:#0a8f3c}.mol-bar .mb-say{flex:1 1 220px;margin:0!important;min-height:1.5em;font-weight:600;color:#000}'; document.head.appendChild(c); }
+    if (!document.getElementById('molBarCss')) { var c = document.createElement('style'); c.id = 'molBarCss'; c.textContent = '.mol-in{display:grid;grid-template-columns:minmax(0,1fr)}.mol-in>.mol-view{grid-area:1/1}.mol-in>.mol-spin.mol-spin{grid-area:1/1;position:relative;align-self:end;justify-self:end;z-index:1}.mol-bar{grid-area:2/1;margin-top:6px}.mol-bar[hidden],.mol-bar [hidden]{display:none!important}.mol-bar,.mol-bar *{font-size:max(16px,1em)}.mb-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}.mb-row+.mb-row{margin-top:4px}.mb-links button{background:#fff;font-weight:700}.mb-links button[aria-pressed=true]{box-shadow:0 0 0 2px currentColor}.mb-links button:disabled{opacity:1;color:#444!important;border:2px dashed #777!important}.mb-a,.mb-b{font-weight:700}@media(max-width:520px){.mol-bar:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}.mb-row{display:contents}.mol-bar input{flex-basis:calc(100% - 190px)}}.mol-bar input{flex:1 1 120px;min-width:0;height:44px;margin:0;accent-color:#0a8f3c;cursor:pointer}.mol-walk button[aria-disabled=true]{opacity:.45}.mb-n{padding:3px 10px;border:2px solid #0a8f3c;border-radius:8px;background:#fff;color:#000}.mol-bar.all .mb-n{background:#c9f2d6}.mb-n i{display:inline-block;width:18px;height:7px;border-radius:4px;margin-right:6px;vertical-align:2px;background:#0a8f3c}.mol-bar .mb-say{flex:1 1 220px;margin:0!important;min-height:1.5em;font-weight:600;color:#000}'; document.head.appendChild(c); }
+  }
+  // ---- the walk along the chain: one amino acid lights up at a time, the ones to come are faint
+  var walk = null, step = 0, player = 0, pale = null;
+  function makeWalk() {
+    var d = document.createElement('div'), id = 'molWalk' + name; d.className = 'mol-bar mol-walk'; d.hidden = true;
+    d.innerHTML = '<div class="mb-row"><label for="' + id + '" class="mb-a">Amino end</label><input type="range" id="' + id + '" min="1" step="1"><span class="mb-b" aria-hidden="true">Carboxyl end</span><span class="mb-n"></span></div><div class="mb-row"><button type="button" class="mw-back">Back</button><button type="button" class="mw-next">Next amino acid</button><button type="button" class="mw-play">Play all</button><p class="mb-say" role="status"></p></div>';
+    function q(x) { return d.querySelector(x); } walk = { el: d, range: q('input'), n: q('.mb-n'), say: q('.mb-say'), back: q('.mw-back'), next: q('.mw-next'), play: q('.mw-play') };
+    walk.back.onclick = function () { halt(); walkTo(step - 1); }; walk.next.onclick = function () { halt(); walkTo(step + 1); };
+    walk.range.addEventListener('input', function () { halt(); walkTo(walk.range.value - 1); });
+    walk.play.onclick = function () { if (player) return halt(); walkTo(0); walk.play.textContent = 'Stop'; player = setInterval(function () { walkTo(step + 1); if (step === views[cur].walk.length - 1) halt(); }, 1100); };
+    el.appendChild(d);
+  }
+  function halt() { clearInterval(player); player = 0; walk.play.textContent = 'Play all'; }
+  function later(id) { return !!views[cur].walk && LET.indexOf(id[0]) > step; }
+  function walkTo(n) {
+    var W = views[cur].walk, z = W.length - 1; step = Math.max(0, Math.min(z, n));
+    Object.keys(atoms).forEach(function (id) { var m = atoms[id].material; m.transparent = later(id); m.opacity = later(id) ? .16 : 1; m.needsUpdate = true; });
+    walk.range.max = z + 1; walk.range.value = step + 1; walk.range.setAttribute('aria-valuetext', step + 1 + ' of ' + (z + 1) + ', ' + FULL[W[step]]); walk.n.innerHTML = '<b>' + (step + 1) + '</b> of ' + (z + 1); walk.el.classList.toggle('all', step === z);
+    walk.say.innerHTML = '<b>' + W[step] + '</b> is ' + FULL[W[step]] + '.' + (step === z ? ' That is the whole order.' : ''); walk.back.setAttribute('aria-disabled', String(!step)); walk.next.setAttribute('aria-disabled', String(step === z));
+    light(''); if (!moving) { stick(); dots(); } tagShow(); sizeTags(); stale = true;
   }
   function show(i, jump) {
-    var first = cur < 0, v = views[i]; cur = i; play = null; holding = cut = false; bar.el.hidden = !v.slide;
+    var first = cur < 0, v = views[i]; cur = i; play = null; holding = cut = false; bar.el.hidden = !v.slide; halt(); walk.el.hidden = !v.walk;
     var way = v.slide && !calm; slide = way ? 0 : 1; next = !!way; var spot = v.slide && v.slide.at(slide); seen = -1; focus = -1;
     if (v.slide) { bar.a.textContent = v.slide.ends[0]; bar.b.textContent = v.slide.ends[1]; bar.say.textContent = v.slide.start; var L = v.slide.links; bar.links.hidden = !L; bar.again.hidden = !L && !v.slide.again; bar.pull.hidden = bar.cut.hidden = !bar.again.hidden; bar.links.textContent = '';
       (L || []).forEach(function (l, j) { var b = document.createElement('button'); b.type = 'button'; b.textContent = l[0]; b.style.color = b.style.borderColor = l[1]; b.onclick = function () { focus = j; bar.say.textContent = l[2]; bar.links.querySelectorAll('button').forEach(function (x, i) { x.setAttribute('aria-pressed', String(i === j)); }); if (!play && !moving) { stick(); dots(); } stale = true; }; bar.links.appendChild(b); });
@@ -411,6 +433,7 @@ function start(name) {
     });
     if (((first || jump) && !v.enter) || calm) Object.keys(to).forEach(function (id) { atoms[id].position.copy(to[id]); from[id] = to[id].clone(); });
     far = [first || jump ? zoom(i) : far[1], zoom(i)]; t0 = performance.now(); moving = true; light(''); ribbons(way && v.slide.rib ? { ribs: [v.slide.rib(0)] } : v, first || jump || calm); if (v.slide && v.slide.move) shift(slide, way ? 0 : 1); words(v);
+    if (v.walk) walkTo(0); else Object.keys(atoms).forEach(function (id) { var m = atoms[id].material; if (m.transparent) { m.transparent = false; m.opacity = 1; m.needsUpdate = true; } });
     Object.keys(extras).forEach(function (k) { extras[k].visible = +k === i; }); if (v.extra && !extras[i]) all.add(extras[i] = v.extra());
     face0 = v.turn ? [all.rotation.x, all.rotation.y, v.turn[0], v.turn[1]] : null; if (face0 && (first || jump || calm)) { all.rotation.set(v.turn[0], v.turn[1], 0); face0 = null; } swing = 0;
   }
@@ -480,17 +503,17 @@ function start(name) {
     while (lines.children.length) { var q = lines.children.pop(); q.geometry.dispose(); q.material.dispose(); }
     (v.tags || []).forEach(function (t) { if (!t.to) return; var g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3().fromArray(t.p), new THREE.Vector3().fromArray(t.to)]), l = new THREE.Line(g, new THREE.LineBasicMaterial({ color: 0x111111, depthTest: false, transparent: true })); l.renderOrder = 11; lines.add(l); });
   }
-  function sizeTags() { if (!tags || cur < 0) return; var k = 2 * far[1] * Math.tan(cam.fov * Math.PI / 360) / Math.max(1, box.clientHeight); tags.children.forEach(function (s) { var h = k * tall(s.userData.tag); s.scale.set(h * s.userData.ratio, h, 1); }); }
-  function light(g) { stale = true; Object.keys(atoms).forEach(function (id) { atoms[id].userData.glow.visible = !!g && g.split(' ').some(function (x) { return has(id, x); }); }); }
+  function sizeTags() { if (!tags || cur < 0) return; var k = 2 * far[1] * Math.tan(cam.fov * Math.PI / 360) / Math.max(1, box.clientHeight); tags.children.forEach(function (s) { var h = k * tall(s.userData.tag) * (views[cur].walk && s.userData.tag.w === step ? 1.4 : 1); s.scale.set(h * s.userData.ratio, h, 1); }); }
+  function light(g) { stale = true; if (!g && cur > -1 && views[cur].walk) return Object.keys(atoms).forEach(function (id) { atoms[id].userData.glow.visible = id[0] === LET[step]; }); Object.keys(atoms).forEach(function (id) { atoms[id].userData.glow.visible = !!g && g.split(' ').some(function (x) { return has(id, x); }); }); }
   function stick() {
     while (bonds.children.length) { var c = bonds.children.pop(); if (!c.userData.dot) c.geometry.dispose(); }
-    var list = views[cur].bonds.map(function (b) { return [atoms[b[0]], atoms[b[1]] && atoms[b[1]].position, b[2]]; });
+    var list = views[cur].bonds.map(function (b) { return [atoms[b[0]], atoms[b[1]] && atoms[b[1]].position, b[2], later(b[0]) || later(b[1])]; });
     (views[cur].open || []).forEach(function (b) { var A = atoms[b[0]]; list.push([A, A.position.clone().lerp(new THREE.Vector3(b[1][0], b[1][1], b[1][2]), .6), b[2]]); });   // an empty bond
     list.forEach(function (b) {
       var A = b[0], B = b[1]; if (!A || !B) return;
       var d = new THREE.Vector3().subVectors(B, A.position), l = d.length(), n = d.clone().normalize(), off = new THREE.Vector3().crossVectors(n, new THREE.Vector3(1, 0, 0)).normalize();
       (b[2] === 2 ? [-.11, .11] : [0]).forEach(function (o) {
-        var c = new THREE.Mesh(new THREE.CylinderGeometry(b[2] === 2 ? .055 : .085, b[2] === 2 ? .055 : .085, l, 10), tube);
+        var c = new THREE.Mesh(new THREE.CylinderGeometry(b[2] === 2 ? .055 : .085, b[2] === 2 ? .055 : .085, l, 10), b[3] ? pale || (pale = new THREE.MeshPhongMaterial({ color: tube.color, transparent: true, opacity: .16 })) : tube);
         c.position.copy(A.position).addScaledVector(d, .5).addScaledVector(off, o); c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), n); bonds.add(c);
       });
     });
@@ -589,7 +612,7 @@ function start(name) {
   }
   function stress(kind) { if (kind === st.want && (st.on || !kind)) return; st.want = kind; if (st.on) { st.v = -1; st.t = performance.now(); stale = true; } else if (kind) begin(kind); }
   function setSpin(x) { auto = x; spin.textContent = x ? 'Stop turning' : 'Turn it'; spin.setAttribute('aria-pressed', String(x)); }
-  spin.onclick = function () { setSpin(!auto); }; setSpin(auto); makeBar();
+  spin.onclick = function () { setSpin(!auto); }; setSpin(auto); makeBar(); makeWalk();
   var cv = ren.domElement, ray = new THREE.Raycaster(); cv.style.touchAction = 'pan-y';
   cv.addEventListener('pointerdown', function (e) { drag = { x: e.clientX, y: e.clientY, far: 0 }; try { cv.setPointerCapture(e.pointerId); } catch (x) {} });
   cv.addEventListener('pointermove', function (e) { if (!drag) return; var x = e.clientX - drag.x, y = e.clientY - drag.y; drag.far += Math.abs(x) + Math.abs(y); if (drag.far > 6) { all.rotation.y += x * .01; all.rotation.x = Math.max(-1.4, Math.min(1.4, all.rotation.x + y * .01)); stale = true; } drag.x = e.clientX; drag.y = e.clientY; });
@@ -617,6 +640,7 @@ function start(name) {
     });
     if (best) all.rotation.set(best[0], best[1], 0);
   }
+  api.walk = function () { return views[cur].walk ? { at: step, lit: Object.keys(atoms).filter(function (id) { return atoms[id].userData.glow.visible; }).map(function (id) { return id[0]; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).join(''), names: tags.children.filter(function (t) { return t.visible; }).length, pale: Object.keys(atoms).filter(function (id) { return atoms[id].material.opacity < 1; }).length } : null; };
   api.where = where; api.pick = pick; api.moving = function () { return moving || turnTo || !!play || next || !!st.v; }; api.stress = stress; api.lose = function (s) { st.s = s; lose(performance.now()); }; api.stressed = function () { return { on: st.on, s: st.s, v: st.v }; }; api.ends = function () { return views[cur].ribs.map(function (r) { return ribs[r.id].mid ? ribs[r.id].to.map(function (q, i) { return Array.prototype.slice.call(ribs[r.id].mid, i * 3, i * 3 + 3); }) : ribs[r.id].to.map(function (q) { return q[0]; }); }); };
   api.slide = function (s) { play = null; next = holding = cut = false; slideTo(s); }; api.bonds = function () { return (views[cur].dots || []).filter(function (d, j) { return bondOn(j); }).length; };   // for the tests
   requestAnimationFrame(loop);
