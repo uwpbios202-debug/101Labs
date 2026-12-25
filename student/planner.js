@@ -212,7 +212,7 @@ function tasks() {
       if (all - rv.length - rc > 0) put({ id: 'st.' + c.id + '.' + wk, kind: 'study', course: c.id, name: c.name, need: all - rv.length - rc, from: from, due: due, w: .15 });
     }
   });
-  weakSpots(out, put); comeBack(out, by, put); bigIdeas(put);
+  weakSpots(out, put); comeBack(out, by, put); bigIdeas(out, put);
   return out;
 }
 // ---- what was shaky comes back, and the week does not get longer (step 2.7) ----
@@ -261,17 +261,18 @@ function lastDay(a, d) {   // the end of the semester is full of exams: the last
   var ps = records('nu.proof.v1').map(function (p) { return p.made ? +new Date(p.made) : 0; }), l = plus(midnight(new Date(Math.max.apply(null, [0].concat(ps)))), 7); if (l < a) l = a;
   for (var m = monday(d), i = 0; i < 6; i++, m = plus(m, -7)) { var x = m < l ? l : m; if (monday(x) > m) return null; if (m < monday(at(SEM.finals1 || SEM.last)) && !examWeek(m) && !resting(iso(x))) return x; } return null;
 }
-function bigIdeas(put) {
+function bigIdeas(out, put) {
   if (!ideas.length || demo) return; var knows = {}, had = {}, week = {}, days = {}, today = midnight(new Date()), seenIt = {}, reviews = records('nu.review.v1');
   records('nu.proof.v1').forEach(function (p) { if (p.right && /^(rebuild|explain|use)$/.test(p.step)) knows[p.about] = 1; seenIt[p.about] = 1; var d = p.made ? new Date(p.made) : null; if (d && !isNaN(d) && !p.test) days[iso(d)] = d; });
   Object.keys(days).forEach(function (k) { var w = iso(monday(days[k])); week[w] = (week[w] || 0) + 1; });
+  var did_ = {}; Object.keys(days).concat(Object.keys(S.done).filter(function (k) { return k.indexOf('idea.') === 0; }).map(function (k) { return iso(new Date(S.done[k])); })).forEach(function (k) { if (k >= iso(monday(today)) && !did_[k]) { did_[k] = 1; inPlace({ from: at(k), due: plus(monday(today), 7) }, out, []); } });   // done this week: it still stands for one round of the weekly study
   function one(id) { return ideas.filter(function (x) { return x.id === id; })[0]; }
   function before(id, l, seen) { arr((one(id) || {}).first).forEach(function (f) { if (seen[f] || knows[f] || !one(f)) return; seen[f] = 1; before(f, l, seen); l.push(f); }); return l; }
   function lab(n) { return labs.filter(function (l) { return l.n === String(n); })[0]; }
   function add_(id, key, t) {   // one round, in a week that still has room
     var from = ideaDay(t.from) || lastDay(today, t.from); while (from && (week[iso(monday(from))] || 0) >= 2) from = ideaDay(plus(monday(from), 7)); if (!from) return null; week[iso(monday(from))] = (week[iso(monday(from))] || 0) + 1;
-    var x = one(id), due = plus(from, t.room || 3); if (due > plus(monday(from), 7)) due = plus(monday(from), 7);
-    put({ id: key, kind: 'idea', idea: id, needs: before(id, [], {}), step: t.step, lab: String(x.start || arr(x.labs)[0] || ''), name: x.name, href: x.ladder ? 'student/idea.html?i=' + x.ladder : '', from: from, due: due, w: .5, why: t.why }); had[id] = due; return due;
+    var x = one(id), due = plus(from, t.room || 3), n = out.length; if (due > plus(monday(from), 7)) due = plus(monday(from), 7);
+    put({ id: key, kind: 'idea', idea: id, needs: before(id, [], {}), step: t.step, lab: String(x.start || arr(x.labs)[0] || ''), name: x.name, href: x.ladder ? 'student/idea.html?i=' + x.ladder : '', from: from, due: due, w: .5, why: t.why }); if (out.length > n) inPlace(out[n], out, []); had[id] = due; return due;
   }
   function again(key, from) {   // ticked off here, but the step itself was not finished on its page: it comes once more, a week later
     for (var i = 0; S.done[key] && i < 30; i++) { put({ id: key, kind: 'idea', idea: key.split('.').slice(0, 2).join('.'), step: '', lab: '', name: one(key.split('.').slice(0, 2).join('.')).name, from: midnight(new Date(S.done[key])), due: plus(midnight(new Date(S.done[key])), 1), w: .5, why: '' }); from = new Date(Math.max(from, plus(midnight(new Date(S.done[key])), 7))); key += '+'; } return [key, from];
@@ -933,7 +934,7 @@ function rang(when) {   // a round that rang counts: one X
 }
 function finish(id, sure) {
   var t = find(id), again = id.indexOf('again.') === 0, base = again ? id.slice(6) : id; load(); arr(t && t.also).forEach(function (x) { delete S.again[x]; });
-  if (again) { delete S.again[base]; } else S.done[id] = Date.now(); if (t && t.swap) S.r[t.swap] = (S.r[t.swap] || 0) + 1;   // it took the place of that round
+  if (again) { delete S.again[base]; } else S.done[id] = Date.now(); if (t && t.swap && t.kind !== 'idea') S.r[t.swap] = (S.r[t.swap] || 0) + 1;   // it took the place of that round
   if (!sure && !(t && t.kind === 'idea') && base.indexOf('idea.') !== 0) S.again[base] = iso(plus(new Date(), 2));
   save();
 }
