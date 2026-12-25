@@ -74,6 +74,18 @@ Private: only the student gets them (step 0.1). Each name holds `{"v": 1, "list"
 - Two devices with different records: both lists are joined by `id`, the one with the newest `changed` wins. The student is not asked, and no record is lost. So never delete a record: it would come back from the other device.
 - Ideas and links are not saved for a student. A student's record only holds their ids.
 
+## The take-home file (step 5.7)
+Made and read by `shared/keepfile.js` (`KeepFile`, no screen code). The page is `student/keep.html`. The file is `my-biology-2027-05-10.html`.
+- An HTML page without a program, and with a rule inside that nothing may run or be loaded. It opens without internet.
+- The work stands before the page as plain JSON, in `<script type="application/json" id="my-biology">`, one thing on each line:
+  - first line `{"format": "my-biology", "v": 1, "made", "count", "sum" (SHA-256 of the lines), "list": [`
+  - then the records (`explanation`, `proof`, `review`), and what they are about: `idea`, `link`, `word`, `exercise` (the questions and answers), `visit` (`{date, ideas}`, the dates of the next years)
+  - the exercises hold the delayed test only when the student has done it.
+- **With a password:** the lines are parts of `{salt, turns, parts}` with AES-GCM (key: PBKDF2, SHA-256, 600,000 turns, Web Crypto). Each part is `iv.data` in base64; its first letter says what it is: `k` check, `d` data lines, `h` the page.
+- **Reading:** line by line. A cut or damaged line is lost, the others are rescued. `clean()` lets only known kinds, shapes and plain text through. Nothing of a file is ever put in a page as HTML. Only ids that are not on the device yet are added, with `from.by` = `file`.
+- **A new version:** raise `V`, keep reading the old ones, and add one made-up file of it to `.claude-tools/keepfiles/`. `test-keepfile.mjs` opens every file there.
+- Paper stays paper: a drawing on paper is not in the file, only the day it was made.
+
 ## How to use the code
 ```html
 <script src="/101Labs/shared/records.js?v=1"></script>
@@ -82,6 +94,7 @@ Private: only the student gets them (step 0.1). Each name holds `{"v": 1, "list"
 - `Records.open(record)` gives it in today's shape. Gives `null` for something that is not a record.
 - `Records.load('nu.proof.v1')` the list. `Records.save('nu.proof.v1', record)` adds one, or replaces the one with the same id. False = not saved.
 - `Records.byId(list, id)`
+- `Records.add('nu.proof.v1', records)` adds records of a take-home file exactly as they are, only new ids
 
 ## Rules for a new version
 1. A field is only added or given a new name. Its meaning never changes.
