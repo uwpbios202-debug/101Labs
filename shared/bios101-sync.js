@@ -245,11 +245,11 @@
     'bios101.words.lab3': 'CarboLingo words',
     'bios101.words.lab4': 'ProteinLingo words',
     'bios101.words.lab5': 'LipiLingo words',
-    'bios101.words.lab6': 'LeafLingo words'
+    'bios101.words.lab6': 'LeafLingo words',
     'bios101.words.lab7': 'NucleoLingo words',
     'bios101.words.lab8': 'MitoLingo words',
     'bios101.words.lab9': 'MeioLingo words',
-    'bios101.words.lab10': 'GeneLingo words',
+    'bios101.words.lab10': 'GeneLingo words'
   };
   var HISTORY = /^bios101\.mastery\.[A-Za-z0-9_.-]{1,60}$/;     // shared/bios101-mastery.js: the last 60 checks of one tool and level
   var RECORDS = /^nu\.(explain|proof|review)\.v1$/;              // shared/records.js: lists of records with an id. Both lists are joined
