@@ -13,7 +13,7 @@ Version 6, 12/24/2026. **It is the only plan.** Everything written before is mer
 - **Status 12/24/2026:** Stephen said "go". 0.1 and 0.2 are done. Building goes on.
 - **One main session and two agents.** See Part A.
 - **Approvals are already granted.** See "Approved in advance" in Part A. Do not stop to ask.
-- **Next task:** agent 1: step 2.4. Agent 2: dates written in blocks under a heading, then step 1.6. The newest state is in `docs/agent-1.md` and `docs/agent-2.md`, and at the top of `../101Labs-preview/HANDOFF.md`.
+- **Next task:** agent 1: step 2.7. Agent 2: dates written in blocks under a heading, then step 1.6. The newest state is in `docs/agent-1.md` and `docs/agent-2.md`, and at the top of `../101Labs-preview/HANDOFF.md`.
 - **Uncommitted in the main folder:** `shared/bios-nav.js`, `01_Science_of_Biology/new.html` and `shared/lab-path.js` belong to the Lab 1 sample: do not stage them.
 
 The main session keeps this block up to date. Agents write in their own notes.
@@ -311,7 +311,7 @@ For the class: course number, instructor name, first and last day.
 - **Done when:** H loses nothing, and a CHEM 102 lecture exam and a CHEM 102 lab practical show as two different things.
 
 ### [x] 1.3 Add my syllabi: paste, type, read aloud
-- **Done 12/24/2026.** Tests: test-syllabus 166 at eight widths. Still open: on-device speech (agent 1, speak.js). Not tried on a real phone.
+- **Done 12/24/2026.** Tests: test-syllabus 166 at eight widths. On-device speech: 77d8a5a, test-speak-device 24, with a made-up speech object only. Not tried on a real phone.
 - **New:** `student/syllabus.js`, `student/syllabus.css`. One button in the green band: **Add my syllabi**.
 - **Screen:** one card for each class: "Added", "Not yet", or "I have no syllabus".
 - **Reuse:** the microphone screen in `speak.js`, one class at a time.
@@ -426,15 +426,18 @@ For the class: course number, instructor name, first and last day.
 - **Needs:** 1.2, 2.1, 2.2.
 - **Done when:** Start shows without scrolling at 320 x 568 and 667 x 375, and the reason matches the rule for all test students.
 
-### [ ] 2.4 Fits my life
+### [x] 2.4 Fits my life
+- **Done 12/24/2026,** commit d51338f. Tests: test-life 31 at 320, 390, 1366. Not tried on a real phone or signed in.
 - **Do:** hours that never get study, travel time, 12-minute rounds in short gaps. Online classes need no times. A class can have 0 study hours.
 - **Done when:** A, B and C get no block they cannot do.
 
-### [ ] 2.5 A plan in two minutes
+### [x] 2.5 A plan in two minutes
+- **Done 12/24/2026,** commit 2ed530c, 17b567d. Tests: test-first-visit 37 at 320, 390, 1366; test-syllabi-offer 14. Not tried on a real phone or signed in.
 - **Do:** ask the lab day and time first, then show a usable plan. Syllabi, work and meals can come later, one card at a time. Leaving halfway keeps what was said.
 - **Done when:** F has a plan in under 2 minutes at 320 x 568.
 
-### [ ] 2.6 A bad week
+### [x] 2.6 A bad week
+- **Done 12/24/2026,** commit 5bd2b2d. Tests: test-bad-week 33 at 320, 390, 1366. Not tried on a real phone or signed in.
 - **Do:** a button, "I fell behind". It shows what matters most, what can wait, and what can go. The student decides. No blame.
 - **Do:** when work cannot fit, say it early and offer: a longer day, fewer rounds, or let something go.
 - **Reuse:** `plan.miss`, `plan.shelf`, "Let it go".
@@ -451,18 +454,21 @@ For the class: course number, instructor name, first and last day.
 
 ## Phase 3. Rounds with a purpose
 
-### [ ] 3.1 Each round knows its goal
+### [x] 3.1 Each round knows its goal
+- **Done 12/24/2026,** commit 981c3e1. Tests: test-goal 33 at 320, 390, 1366. Not tried on a real phone or signed in.
 - **Do:** before Start, one line: "In this round I will ...". Filled in from the task, and the student can change it.
 - **Do:** the round opens the right page: the lab step, the Study page, the reading.
 - **Do:** after it, the student sees what it was for: "2 of 5 rounds for the Lab 4 quiz".
 - **Do:** once in a while, one short question about their own thinking: "What am I not sure about?", "What supports my answer?", "What will I do differently?" It can be skipped.
 - **Done when:** every round belongs to a class and a task, and that is saved in `log`.
 
-### [ ] 3.2 Finished lab work ticks itself off
+### [x] 3.2 Finished lab work ticks itself off
+- **Done 12/24/2026,** commit 7be4748. Tests: test-lab-done 28 at 320, 390, 1366. Not tried on a real phone or signed in.
 - **Do:** read `lab1.stepsDone` to `lab5.stepsDone`. Never change them. First check how each lab writes its record.
 - **Done when:** a finished step frees its time, a step taken back returns, signed in and signed out.
 
-### [ ] 3.3 A timer that stays
+### [x] 3.3 A timer that stays
+- **Done 12/24/2026,** commit d1820b5. Tests: test-round-bar: time 29, cover 107 on 105 screens. Not tried: a phone that really sleeps, real sound. Not tried on a real phone or signed in.
 - **Do:** a slim bar on the lab pages with the minutes left. It never covers a button or the menu.
 - **Careful:** this may need `shared/bios-nav.js`, which holds uncommitted Lab 1 sample lines. Commit only the new lines.
 - **Do:** a stopped round still does not count. One tap says why, then the page offers a 12-minute round.
@@ -727,6 +733,9 @@ Both agents report here through their notes: date, step, what was decided, where
 - 2.2: a student who wants an A and does not feel sure also gets one more look before an exam.
 - 2.3: "I have 15 minutes" starts a 12-minute round. Two of them count as one round of 25.
 - 1.7: an exam with only a start time holds one hour in the plan.
+- 2.4: travel time starts at 10 minutes for each class; the student can change it.
+- 2.6: "Fewer rounds" lowers that class by one hour a week for the rest of the semester.
+- 3.3: a round counts by itself only when a page of the site was open at the end. After a phone sleeps, the plan asks "Did you study until then?"
 
 ## Where the steps of version 2 went
 0 is 0.2. 1 is 1.1. 2 is 1.3, 1.5 and 1.6. 3 is 1.4. 4 is 2.5. 5 is 2.3. 6 is 2.4. 7 is 1.2, 2.1 and 4.3. 8 is 3.2. 9 is 2.6. 10 is 3.3. "The plan learns" is 4.1 and 3.4. 12 is 4.4. 13 is 4.2. 14 is 0.3 and 6.3. 15 is 6.1.
@@ -747,6 +756,7 @@ New in version 3: 0.1, 1.7, 2.2, 3.1, 6.2, and photos in 1.6. Added later the sa
 - Cadaret and Yates, 2018 (first practice after 5 days or after 1 day): **not checked.** The page did not open. Do not build a rule on it before someone has read it.
 
 ## Bugs and gaps found
+- 12/24/2026: test-nav-signin (51 or 52), test-work-sync (17) and p8-e2e (16) fail, before this build too. At least the navbar and end-to-end ones expect labs to open without a sign-in, which the site no longer does. Correct the tests in 6.1, and look at the 17 one by one.
 - 12/24/2026: the new Today card moved this week's lab to the end of the navbar (both used the class name `now`). Found in review, fixed. `test-planner-navbar.mjs` watches it.
 - 12/24/2026: Study page questions stop for good after two right days. Fixed by 5.4. Open.
 - 12/24/2026: Lab 2 has no Study page. Decide in 5.4 if it needs one.
