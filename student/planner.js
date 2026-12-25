@@ -261,7 +261,7 @@ function stuck(t) { var ids = t.also || [t.id]; for (var i = S.log.length - 1; i
 // shared/ideas.json: only the ideas with a ladder (exercises: student/idea.html). The first visit comes after the lab of the idea; every next one is the date in nu.review.v1, which student/idea.html writes. Here it is only read, on the device or newer in the account
 // At most two in a week, never in the week of an exam (or the days right before one), never in a break or finals week. An idea comes after the ideas it needs
 var IDEAS_OPEN = true, ideas = [], DOES = { know: 'tell it apart from ideas like it', rebuild: 'put it together from memory', explain: 'explain why it happens, in my own words', use: 'use it in a new case' };
-function records(n) { var x = null; try { x = JSON.parse(n in acct ? acct[n] : localStorage.getItem(n)); } catch (e) { /* none */ } return arr(obj(x).list).filter(function (y) { return y && y.about; }); }
+function records(n) { var x = null; try { x = JSON.parse(n in acct ? acct[n] : localStorage.getItem(n)); } catch (e) { /* none */ } return arr(obj(x).list).filter(function (y) { return y && /^idea\./.test(y.about); }); }   // not the links of the map: student/map.js
 function examWeek(m) {   // m = a Monday. An exam on the Monday or Tuesday after it is studied for in this week
   var z = iso(plus(m, 9)), a = iso(m); return every().some(function (o) { return !o.practice && SP.kind(o).exam && o.due >= a && o.due < z; }) || Object.keys(EXAM).some(function (k) { var d = labExam(k); return d && d >= a && d < z; });
 }

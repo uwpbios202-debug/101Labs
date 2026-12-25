@@ -48,8 +48,14 @@ So no id holds a course, a lab or a semester. The labs of an idea stand in a lis
 - `kinds(about, proofs)` `{recognized, remembered, rebuilt, explained, used, newCase}`: the first day of each, or "". Never add them up. For the map (5.5): show what `rebuilt` and `explained` say.
 - `mixed(about, proofs)` the mix-ups shown twice, until a new case is solved without a hint.
 
+**The map: `shared/biology.js`** (`Biology`, no screen code; needs `Ladder`). The page is `student/map.html`.
+- `build({list, words, chains, over, today, all}, proofs, explanations, reviews)` `{ideas, links, chains, ends}`: only what belongs on this student's map. `over(labs, day)` = the day each lab is over. `all` true = after the course.
+- A link is lit when the last `explain` proof about its id is right and without a hint. Reading the answer sets its `review` to the next day, so the next try is from memory. A good one comes back after 42 days.
+- An idea is `old` ("Time to rebuild this one") when nothing about it was done for 42 days and no visit is planned.
+- `thenNow(about, explanations)` `{then, now, same}`: the first and the newest one of another day; the same question first.
+
 **explanation**: the student's own words or drawing.
-- id by itself · `about` (id of an idea or a link) · `text` · `sketch` (`paper` when it was drawn on paper) · `checked` `{cause, how, result}`, true or false, by the student
+- id by itself · `about` (id of an idea or a link) · `text` · `sketch` (`paper` when it was drawn on paper) · `checked` `{cause, how, result}`, true or false, by the student. For a link only `{how, cause}`
 - `prompt` (id of the exercise) · `ask` (the question as it was shown) · `said` true: said out loud · `test` true: from the delayed test · `draft` true: still typing, never show it as finished
 
 **proof**: one time the student showed something. Never changed later: the next time is a new record.
@@ -58,7 +64,7 @@ So no id holds a course, a lab or a semester. The labs of an idea stand in a lis
 - "use" only counts when `right` and `reason` are both true
 
 **review**: the next visit to an idea.
-- id `review.osmosis`, one for each idea · `about` · `due` "2027-03-08" · `wait` (days) · `step` (the step it asks for) · `last` (id of the newest proof)
+- id `review.osmosis`, one for each idea, and for each link of the map that was tried (`student/map.js` writes those, the planner does not use them) · `about` · `due` "2027-03-08" · `wait` (days) · `step` (the step it asks for) · `last` (id of the newest proof)
 - `student/planner.js` reads `about`, `due` and `step` (`bigIdeas()`). Only `student/idea.js` writes it.
 
 ## Where they are saved

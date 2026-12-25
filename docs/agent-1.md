@@ -1,7 +1,7 @@
 # Agent 1: the planner
 
-**Doing now:** round 5, step 2: My Biology Map (5.5).
-**Exact next action:** student/map.html, map.js, map.css; test-map.mjs. Then 5.7 (student/keep.*) and 5.8.
+**Doing now:** round 5, step 3: Take my biology with me (5.7).
+**Exact next action:** shared/keepfile.js (make, read, rescue, password), student/keep.html, keep.js; test-keepfile.mjs, test-keep.mjs. Then 5.8.
 
 ## Finished (branch agent-1, not published)
 - 0.3 da3f451: the dates of the semester are in `shared/semester.json`.
@@ -32,6 +32,7 @@
 - 6.3 New semester: `oldPlan()`, `newSemester()`, `moveOn()`, `pastSheet()` in `student/planner.js`. New optional fields of the plan: `sem` and `past` ([{sem, on, plan}], the whole old plan). Test: test-new-semester. The comparison with the Spring 2027 manual waits for the manual.
 - Records of two devices are joined by `shared/bios101-sync.js` (`joinRecords`). Test: test-ladder-sync.
 - Rest of 5.4: a finished Study question comes back after 21, 42, 84, 168 days (`later()` in `shared/recall.js`, `stayed()` in `student/planner.js`). Test: test-stay.
+- 5.5: `student/map.*`, `shared/biology.js`. Tests: test-biology, test-map. The planner has a button to it.
 
 ## Tests (in 101Labs/.claude-tools, outside git)
 New: plan-students (the students A to H), test-semester 51/0, test-records 43/0, test-dates 67/0, test-exams 33/0, test-rounds 155/0, test-classes 23/0, test-next 181/0 (all 10 screen sizes).
