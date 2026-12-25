@@ -23,7 +23,7 @@ function full(p) { return p.get ? p.get() : load(p.file).then(function (i) { var
 function engine(tell) {
   if (eng) return eng; eng = (root.Tesseract ? Promise.resolve() : new Promise(function (ok, no) { var s = document.createElement('script'); s.src = url('lib/tesseract/tesseract.min.js'); s.onload = ok; s.onerror = no; document.head.appendChild(s); })).then(function () {
     var simd = WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11]));   // faster on newer devices
-    return root.Tesseract.createWorker('eng', 1, { workerPath: url('lib/tesseract/worker.min.js'), corePath: url('lib/tesseract/tesseract-core-' + (simd ? 'simd-' : '') + 'lstm.wasm.js'), langPath: url('lib/tesseract'), workerBlobURL: false, cacheMethod: 'none', gzip: true, logger: function (m) { if (hot) hot(m); }, errorHandler: function () {} });
+    return new Promise(function (ok, no) { root.Tesseract.createWorker('eng', 1, { workerPath: url('lib/tesseract/worker.min.js'), corePath: url('lib/tesseract/tesseract-core-' + (simd ? 'simd-' : '') + 'lstm.wasm.js'), langPath: url('lib/tesseract'), workerBlobURL: false, cacheMethod: 'none', gzip: true, logger: function (m) { if (hot) hot(m); }, errorHandler: no }).then(ok, no); });   // cut off in the middle: Tesseract only tells its errorHandler, the promise would wait for ever
   }).catch(function () { eng = null; throw fail('noreader'); }); return eng;
 }
 function clean(c, side) {
