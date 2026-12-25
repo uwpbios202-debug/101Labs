@@ -207,7 +207,7 @@ function cellHtml(c, bad) {
   if (c.calc) return '<span data-calc="' + (calcs.push(c.calc) - 1) + '">' + esc(c.calc(b5)) + '</span>';
   var name = 'aria-label="' + att(plain((c.row || '') + ', ' + (c.col || ''))) + '"' + (bad && bad[c.id] ? ' class="cellin bad" aria-invalid="true"' : ' class="cellin"'), v = val(c.id);
   if (c.opts) return '<select data-v="' + c.id + '" ' + name + '><option value=""></option>' + c.opts.map(function (x, i) { return '<option value="' + i + '"' + (v === String(i) ? ' selected' : '') + '>' + esc(plain(x)) + '</option>'; }).join('') + '</select>';
-  return '<input type="text" autocomplete="off" data-v="' + c.id + '" ' + name + (typeof c.a === 'number' ? ' inputmode="decimal"' : '') + ' placeholder="' + att(c.ph || '') + '" value="' + att(v) + '">' + (c.unit ? ' ' + rich(c.unit) : '');
+  return '<input type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-v="' + c.id + '" ' + name + (typeof c.a === 'number' ? ' inputmode="decimal"' : '') + ' placeholder="' + att(c.ph || '') + '" value="' + att(v) + '">' + (c.unit ? ' ' + rich(c.unit) : '');
 }
 var calcs = [];
 function cellBad(c) {   // '' or what to do
@@ -248,7 +248,7 @@ function body(it, f) {
   } else if (it.type === 'text') {
     if (it.quote) h += quote(it.quote);
     h += '<label class="t" for="b_' + it.id + '">' + rich(it.label) + '</label>' + (it.line
-      ? '<input class="line" type="text" autocomplete="off" id="b_' + it.id + '" data-v="' + it.id + '" placeholder="' + att(it.ph || '') + '" value="' + att(val(it.id)) + '">'
+      ? '<input class="line" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" id="b_' + it.id + '" data-v="' + it.id + '" placeholder="' + att(it.ph || '') + '" value="' + att(val(it.id)) + '">'
       : '<textarea id="b_' + it.id + '" data-v="' + it.id + '" placeholder="' + att(it.ph || '') + '">' + esc(val(it.id)) + '</textarea>');
     if (f && f.say) h += '<p class="msg bad" role="alert">Not yet. ' + f.say + '</p>';
     h += hintsHtml(it);

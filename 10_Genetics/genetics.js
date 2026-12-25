@@ -101,13 +101,13 @@ function square(c) {
         h += '<div class="row">' + (a ? '<button type="button" data-undo>Undo</button>' : '') + (N > 2 && a >= N && on ? '<button type="button" class="go" data-rest>I see the pattern: fill the rest</button>' : '') + '</div>';
       } else if (st === 'phen' || st === 'geno') {
         h += '<p class="q" tabindex="-1">4. Count your boxes: ' + (st === 'phen' ? 'phenotypes' : 'genotypes') + '</p><p>' + (st === 'phen' ? 'How does each one look?' : 'Which alleles does each one have?') + ' All together: ' + N * N + '.</p>';
-        count.filter(function (x) { return x.kind === st; }).forEach(function (x) { h += '<div class="gx-n"><label for="gx_' + c.id + x.id + '">' + x.html + '</label><input type="text" inputmode="numeric" autocomplete="off" id="gx_' + c.id + x.id + '" data-c="' + x.id + '" value="' + esc(S.c[x.id] === undefined ? '' : S.c[x.id]) + '"></div>'; });
+        count.filter(function (x) { return x.kind === st; }).forEach(function (x) { h += '<div class="gx-n"><label for="gx_' + c.id + x.id + '">' + x.html + '</label><input type="text" inputmode="numeric" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" id="gx_' + c.id + x.id + '" data-c="' + x.id + '" value="' + esc(S.c[x.id] === undefined ? '' : S.c[x.id]) + '"></div>'; });
         h += '<div class="row"><button type="button" class="go" data-count>Check my count</button></div>';
       } else if (st.charAt(0) === 'q') {
         var i = +st.slice(1), q = c.ask[i];
         h += '<p class="q" tabindex="-1">' + esc(q.q) + '</p>' + (q.of ? '<p>' + esc(q.of) + '</p>' : '');
         if (q.opts) h += '<div class="row">' + q.opts.map(function (o) { return '<button type="button" class="opt" data-qo="' + esc(o) + '">' + esc(o) + '</button>'; }).join('') + '</div>';
-        else h += '<div class="gx-n"><input type="text" inputmode="decimal" autocomplete="off" aria-label="' + esc(q.q) + '" data-qv value="' + esc(S.q[i] === undefined ? '' : S.q[i]) + '"><span>' + (q.unit || '') + '</span><button type="button" class="go" data-qc>Check</button></div>';
+        else h += '<div class="gx-n"><input type="text" inputmode="decimal" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="' + esc(q.q) + '" data-qv value="' + esc(S.q[i] === undefined ? '' : S.q[i]) + '"><span>' + (q.unit || '') + '</span><button type="button" class="go" data-qc>Check</button></div>';
       }
       if (msg) h += '<p class="msg bad" role="alert">' + msg + '</p>';
       box.innerHTML = h + '</div></div>';
