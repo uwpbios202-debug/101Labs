@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Pigment Bands</title>
-<script src="/101Labs/shared/bios101-sync.js" data-work="lab6.bands.v1"></script>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab6.bands.v1 lab6.chromatography.v1"></script>
 <link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
 <link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
 <link rel="stylesheet" href="/101Labs/03_Carbohydrates/during_lab/lab3-draw.css?v=3">
 <link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=13">
-<link rel="stylesheet" href="../lab6.css?v=4">
+<link rel="stylesheet" href="../lab6.css?v=5">
 </head>
 <body class="lb lb-in l6-bands">
 <main></main>
@@ -19,6 +19,7 @@
 <script src="/101Labs/shared/lab/photo.js?v=2"></script>
 <script src="/101Labs/shared/lab/bench.js?v=23"></script>
 <script src="../manual6.js?v=2"></script>
+<script src="../leafpin6.js?v=3"></script>
 <script>
 (function () {
 'use strict';
@@ -28,7 +29,7 @@ function act(id, lead, q, btn, more) { return { id: id, type: 'act', lead: lead,
 
 LabBench.init({ lab: 6, key: 'lab6.bands.v1', next: 'leaf-color.html', title: 'Pigment Bands', pages: '6-2, 6-4, 6-5',
  where: 'These four pigments absorb the light that starts photosynthesis.',
- todo: { do: ['Predict the order of the bands.', 'Name each band.', 'Sketch your strip and explain it.'], bring: 'your dry strip, pencil, lab manual p. 6-4.' },
+ todo: { do: ['Predict the order of the bands.', 'Name each band.', 'Label the photo of your strip and explain it.'], bring: 'your dry strip, your phone, pencil, lab manual p. 6-4.' },
  look: { label: 'What was different on your strip?', ph: 'On my strip…' }, steps: [
  { name: 'Predict', side: card('The rule', [M.count, M.fewer]), seq: [
   { id: 'q1', type: 'pick', lead: 'Question 1', q: 'Will the most nonpolar pigment…', opts: ['move farthest from the origin', 'remain closest to the origin'], a: 0, quote: M.far, hint: 'The solvent is nonpolar and it moves up.' },
@@ -39,8 +40,8 @@ LabBench.init({ lab: 6, key: 'lab6.bands.v1', next: 'leaf-color.html', title: 'P
   { id: 'n2', type: 'label', lead: 'Label a finished strip', q: 'Use the colors and the order you predicted.', pic: D6.strip, after: D6.stripNamed, spots: [['front', 'solvent front'], ['carotene', 'carotene'], ['xanthophyll', 'xanthophyll'], ['chla', 'chlorophyll a'], ['chlb', 'chlorophyll b'], ['origin', 'origin']].map(function (k) { return { id: k[0], name: k[1], x: { front: 69, carotene: 31, xanthophyll: 69, chla: 31, chlb: 69, origin: 31 }[k[0]], y: D6.STRIP[k[0]][1] }; }), hints: ['Start with the two lines. The extract began at the bottom one.', M.four] },
   { id: 'n3', type: 'pick', lead: 'A grey band?', q: 'Some strips have a grey band below the carotene band. What is it?', opts: ['pheophytin', 'anthocyanin', 'dirt'], a: 0, quote: M.grey, quote2: M.pheo, hint: 'It has a job in the light reaction.' },
   { id: 'n4', type: 'ask', why: false, lead: 'Your own strip', quotes: [M.four], q: 'How many bands can you see?', opts: ['1 or 2', '3', '4', '5 or more'] }] },
- { name: 'Sketch your strip', doneMsg: 'Sketch done and checked.', seq: [
-  { id: 's1', type: 'draw', lens: 'paper strip', lead: 'Sketch: your paper strip', photo: 'my strip', quote: M.sketch, list: [['t1', 'solvent front'], ['t2', 'origin'], ['t3', 'chlorophyll b'], ['t4', 'chlorophyll a'], ['t5', 'xanthophyll'], ['t6', 'carotene']] },
+ { name: 'Label my strip', doneMsg: 'Your strip is labeled and checked.', seq: [
+  { id: 'strip', type: 'model', lead: 'My strip: put the names on', quotes: [M.sketch], btn: 'Go on', make: function (a, b, c) { return StripPin.mine(a, b, c); }, print: function (v) { return StripPin.print(v); } },
   act('s2', 'Show it', [M.checked], 'The instructor checked it')] },
  { name: 'Explain it', side: card('Help from p. 6-2', [M.near, M.besides]), doneMsg: 'Saved on <a href="../postlab/sheet.html">My Sheet</a>.', seq: [
   { id: 'q3a', type: 'ask', why: false, lead: 'Question 3', q: 'Based on your results, were your predictions correct?', opts: ['yes', 'partly', 'no'] },
