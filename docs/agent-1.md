@@ -1,7 +1,7 @@
 # Agent 1: the planner
 
-**Doing now:** the full run of all tests for round 5.
-**Exact next action:** report to the main session.
+**Doing now:** nothing: round 5 (rest of 5.4, 5.5, 5.7, 5.8) is ready for review.
+**Exact next action:** wait for the review of the main session.
 
 ## Finished (branch agent-1, not published)
 - 0.3 da3f451: the dates of the semester are in `shared/semester.json`.
@@ -35,6 +35,7 @@
 - 5.5: `student/map.*`, `shared/biology.js`. Tests: test-biology, test-map. The planner has a button to it.
 - 5.7: `shared/keepfile.js`, `student/keep.*`. Tests: test-keepfile, test-keep. Old files that must always open: `.claude-tools/keepfiles/`.
 - 5.8: Then and now on the map, on the idea page (`?again=1`) and in the file; the card of the last week (`byeCard()`, `S.bye`). Test: test-then-now. The written result of the osmosis trial waits for real students.
+- Round 5: the full run is done, results in the report.
 
 ## Tests (in 101Labs/.claude-tools, outside git)
 New: plan-students (the students A to H), test-semester 51/0, test-records 43/0, test-dates 67/0, test-exams 33/0, test-rounds 155/0, test-classes 23/0, test-next 181/0 (all 10 screen sizes).
