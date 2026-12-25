@@ -130,7 +130,7 @@ function still(el, set, o) {
 }
 
 /* o = { set: {slot: [names already there]}, loose: [{key, n}], done(key), put(key, firstTry), say, one: true = one unknown at a time, picked by itself,
- *       story: text that stays beside the karyotype, deal: how many lie loose at once, ghost: the key is shown pale in empty places, end: text when all are placed } */
+ *       story: text that stays beside the karyotype, deal: how many lie loose at once, quiet: a third one is not announced, ghost: the key is shown pale in empty places, end: text when all are placed } */
 function board(el, o) {
   var pick = null, cmp = null, msg = '', bad = false, missed = {}, now = '', isNew = '', at = '1', drag = null, noClick = 0;
   el.className = 'kb' + (o.one ? ' kb-one' : '');
@@ -191,7 +191,7 @@ function board(el, o) {
     if (t === slotOf(x.n)) {
       var other = inIt[0]; o.put(x.key, !missed[x.key]); isNew = t; pick = null; bad = false;
       cmp = { a: other || x.n, b: x.n, t: t };
-      msg = '<b>Yes.</b> ' + (inIt.length > 1 ? 'A third one: ' + (t === 'sex' ? inIt.concat(x.n).sort().join(', ') : 'number ' + t) + '.' : t === 'sex' && inIt.length && inIt[0] !== x.n ? 'X and Y are not alike, but they belong together: the sex chromosomes.' : !inIt.length ? called(x.n) + '. The same size, centromere and bands as the key.' : (t === 'sex' ? 'Two X chromosomes' : 'Pair number ' + t) + ': same size, same centromere, same bands.');
+      msg = '<b>Yes.</b> ' + (inIt.length > 1 && o.quiet ? (t === 'sex' ? 'It is a sex chromosome.' : 'It is a number ' + t + '.') : inIt.length > 1 ? 'A third one: ' + (t === 'sex' ? inIt.concat(x.n).sort().join(', ') : 'number ' + t) + '.' : t === 'sex' && o.quiet ? 'It is a sex chromosome.' : t === 'sex' && inIt.length && inIt[0] !== x.n ? 'X and Y are not alike, but they belong together: the sex chromosomes.' : !inIt.length ? called(x.n) + '. The same size, centromere and bands as the key.' : (t === 'sex' ? 'Two X chromosomes' : 'Pair number ' + t) + ': same size, same centromere, same bands.');
       var more = left().length; if (!more) msg += ' ' + (o.end || '');
       paint(key ? (more && !o.one ? 'loose' : 'slot') : ''); if (o.after) o.after(more, key); return;
     }

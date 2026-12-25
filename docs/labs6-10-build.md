@@ -27,7 +27,7 @@ Stephen approved the plan on 12/24/2026 and said: go, no stopping until complete
 ## Facts
 - Facts come from the manual page. Something the manual asks but does not answer: write the answer from standard general biology, mark the item `draft: true` with `src: 'Campbell 12th ed., Ch. N'` (chapter from "read" in labs.json; give a page only when the manual names it). The kit hides draft answers from students until Stephen approves them, and shows them with a mark in the local preview. List every draft answer in `docs/answers-lab-N.md` (question, manual page, our answer, source).
 - Never invent data, photos or results. Example data is labeled "Example". Lab results that differ by group are never marked wrong.
-- Karyotype cups A, B, C: never say or hint which is which. Do not print the answer of the hospital baby activity either, if the handout is needed for it.
+- Karyotype cups A, B, C (changed by Stephen 12/25/2026): A = trisomy 21, B = XXY, C = X0. Pre-Lab Patients builds these three; the In-Lab page still reads only the board of the student. Do not print the answer of the hospital baby activity, if the handout is needed for it.
 - Mistakes in the manual: do not copy them silently and do not correct the manual on the page. List them in your report. Known: 6-1/6-13 anthocyanin is in vacuoles, not a chloroplast pigment; 7-6 calls ethanol non-polar; 7-7 calls 24,901 miles Earth's diameter (it is the circumference).
 
 ## Pictures

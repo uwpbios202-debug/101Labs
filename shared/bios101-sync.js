@@ -152,7 +152,6 @@
     'lab7.journeys.v1': 'Lab 7 Journeys',
     'lab7.makeKaryotype.v1': 'Lab 7 Make a Karyotype',
     'lab7.patients.v1': 'Lab 7 Patients',
-    'lab7.morePatients.v1': 'Lab 7 More Patients',
     'lab7.buildDna.v1': 'Lab 7 Build DNA',
     'lab7.replication.v1': 'Lab 7 Copy DNA',
     'lab7.protein.v1': 'Lab 7 Make a Protein',
