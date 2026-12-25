@@ -134,6 +134,7 @@ function brief(it) {
   if (it.type === 'pick' || it.type === 'ask') return v === undefined ? '' : (it.pre || '') + plain(it.opts[+v] || '');
   if (it.type === 'draw') return ticked(it) + ' of ' + it.list.length + ' labels';
   if (it.type === 'grid') return it.boxes.filter(function (b) { return val(b[0]).trim(); }).length + ' of ' + it.boxes.length + ' written';
+  if (it.brief) return it.brief(b5);
   if (it.type === 'table') { var c = cells(it); return c.filter(function (x) { return val(x.id).trim(); }).length + ' of ' + c.length + ' boxes'; }
   if (S.v[it.id + '_r'] === 'Not yet') return 'left for now';
   if (it.type === 'match') return Object.keys(o(v)).length + ' of ' + it.pairs.length + ' pairs';
@@ -369,7 +370,7 @@ function seqCard(st) {
 }
 // reset (resets: true on the page): the answers of these items go away, everywhere. S.rs remembers when, so that another open tab does not bring them back
 function wipe(t, it) {
-  var ids = [it.id, it.id + '_r'].concat((it.spots || []).map(function (p) { return p.ask && p.ask.id; }).filter(Boolean));
+  var ids = [it.id, it.id + '_r'].concat((it.spots || []).map(function (p) { return p.ask && p.ask.id; }).filter(Boolean), it.type === 'table' ? cells(it).map(function (c) { return c.id; }) : []);
   MAPS.forEach(function (m) { ids.forEach(function (k) { if (o(t[m])[k] !== undefined) delete t[m][k]; }); });
 }
 function reset(list) {
@@ -380,6 +381,13 @@ function resetsOf(theirs) {   // before two tabs join
   var a = S.rs = o(S.rs), b = o(theirs.rs);
   C.steps.forEach(function (st) { (st.seq || []).forEach(function (it) { var x = a[it.id] || 0, y = b[it.id] || 0; if (y > x) { wipe(S, it); a[it.id] = y; } else if (x > y) wipe(theirs, it); }); });
 }
+// pages with resets: "n more", the resets, Back and Next step stand in the free space beside the picture. home() takes Back and Next out again before the stage is drawn anew
+function beside(stage) {
+  var nav = document.querySelector('main .nextrow'), col = stage.querySelector('.now > .pq > div:last-child'); if (!nav || !col) return;
+  var box = document.createElement('div'); box.className = 'by'; stage.querySelectorAll('.bench > .tiny,.bench > .rst').forEach(function (e) { box.appendChild(e); });
+  box.appendChild(nav); col.appendChild(box);
+}
+function home() { var nav = document.querySelector('#stage .nextrow'); if (nav) el('stage').insertAdjacentElement('afterend', nav); }
 function finish(id) { S.done[id] = 1; if (S.at === id) S.at = ''; delete flash[id]; delete picked[id]; delete miss[id]; wantFocus = true; A.save(); A.render(); }
 // draws again and puts the keyboard back where it was
 function redraw(to) {
@@ -529,7 +537,7 @@ function after(s, api) {
   function reopen(b) { S.at = b.getAttribute('data-re'); delete flash[S.at]; wantFocus = true; A.save(); A.render(); }
   on('[data-re]', reopen);
   on('[data-reset]', function (b) {
-    var one = b.getAttribute('data-reset') === 'one', c = cur(st), list = one ? [c] : st.seq, typed = list.some(function (x) { return x.type === 'text' && val(x.id).trim(); });
+    var one = b.getAttribute('data-reset') === 'one', c = cur(st), list = one ? [c] : st.seq, typed = list.some(function (x) { return x.type === 'text' ? val(x.id).trim() : x.type === 'table' && cells(x).some(function (c) { return !c.opts && val(c.id).trim(); }); });
     if ((!one || typed) && !b.hasAttribute('data-armed')) { var was = b.textContent; b.setAttribute('data-armed', ''); b.textContent = one ? 'Tap again to erase it' : 'Tap again to erase this step'; setTimeout(function () { if (b.isConnected) { b.removeAttribute('data-armed'); b.textContent = was; } }, 5000); return; }
     reset(list);
   });
@@ -693,7 +701,7 @@ function init(cfg) {
     if (st.seq) st.ready = function () { return stepDone(st); };
     var own = st.custom;
     st.custom = function (s) {
-      S = s; A = A || { STEPS: cfg.steps };
+      S = s; A = A || { STEPS: cfg.steps }; if (cfg.resets) home();
       if (S.prac) return '';
       settle(st);
       return (st.seq ? seqCard(st) : '') + (st.items ? '' : sideOn(st) ? '<div class="aside">' + sideOf(st) + '</div>' : '') +
@@ -705,7 +713,7 @@ function init(cfg) {
   cfg.after = function (s, api) {
     S = s; A = api; var st = api.STEPS[s.step];
     if (st.items && sideOn(st)) el('stage').insertAdjacentHTML('beforeend', '<div class="aside">' + sideOf(st) + '</div>');
-    after(s, api);
+    after(s, api); if (cfg.resets && st.seq && !s.prac) beside(el('stage'));
     if (st.mount && !s.prac) st.mount(el('stage'), api, b5);
   };
   Mastery.init(cfg);

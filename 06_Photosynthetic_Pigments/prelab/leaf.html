@@ -10,13 +10,13 @@
 <link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=10">
 <link rel="stylesheet" href="/101Labs/shared/lab/process.css?v=10">
 <link rel="stylesheet" href="../lab6.css?v=1">
-<link rel="stylesheet" href="../eq6.css?v=10">
+<link rel="stylesheet" href="../eq6.css?v=12">
 </head>
 <body class="lb lb-pre">
 <main></main>
 <script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
 <script src="/101Labs/shared/lab/approved.js?v=10"></script>
-<script src="/101Labs/shared/lab/bench.js?v=13"></script>
+<script src="/101Labs/shared/lab/bench.js?v=15"></script>
 <script src="/101Labs/shared/lab/process.js?v=10"></script>
 <script src="../manual6.js?v=1"></script>
 <script src="../leafmap6.js?v=4"></script>
@@ -35,20 +35,25 @@ function leaf(co) {
   });
   return { svg: h + '</svg>', alt: 'Photo of the leaf model, cut open from top to bottom.' + (co ? ' White dots move in through the pores and between the loose cells.' : ''), w: 643, max: 640, credit: co ? 'White dots = ' + CO2 + '. The air spaces are joined, also behind the cells.' : 'The leaf model in our lab.' };
 }
-var MODEL = leaf(), GAS = leaf(1), PLAIN = { src: '../images/leaf-model.jpg', alt: 'Photo of the leaf model, cut open from top to bottom', w: 643, h: 437, max: 640, credit: 'The leaf model in our lab' };
+var MODEL = leaf(), GAS = leaf(1);
 // place on the photo in percent. This list goes from the top of the leaf to the bottom: its order IS the number of each structure, the same on every step
 var AT = { cuticle: ['cuticle layer', 85, 5.5], upper: ['upper epidermis', 68.5, 11], palisade: ['palisade mesophyll', 89, 28], chloroplast: ['chloroplasts with chlorophyll', 65.8, 32], vein: ['vascular bundle (vein)', 20, 33.5], xylem: ['xylem cells', 7.5, 45], phloem: ['phloem cells', 8, 65], spongy: ['spongy mesophyll', 36, 66], air: ['air spaces', 71, 75], lower: ['lower epidermis', 36.7, 88], guard: ['guard cell', 60.2, 88.3], pore: ['stoma pore', 71.8, 97.5] };
 var JOB = { cuticle: 'keeps water in', upper: 'lets light through to the cells below', palisade: 'absorbs most of the light', chloroplast: 'are the site of photosynthesis', vein: 'holds both transport tissues', xylem: 'brings water from the roots', phloem: 'takes sugar away', spongy: 'is loose, so there is room for air', air: 'let gases circulate inside the leaf', lower: 'covers the bottom of the leaf', guard: 'opens and closes the gap', pore: 'lets gases in and out' };
 var DOWN = Object.keys(AT), N = DOWN.length;
 function pins(keys, text) { return keys.map(function (k) { return { id: k, n: DOWN.indexOf(k) + 1, name: text(k), x: AT[k][1], y: AT[k][2] }; }); }
+function named(b) { return DOWN.filter(function (k) { return b.val('s_' + k).trim(); }).length; }
+// the first table again, beside the real names and jobs
+function firstTable(b) {
+  return '<div class="tbl"><table><tr><th>First I wrote</th><th>Structure</th><th>Function</th></tr>' + DOWN.map(function (k, i) { return '<tr><td>' + b.esc([b.val('s_' + k).trim(), b.val('f_' + k).trim()].filter(Boolean).join(': ')) + '</td><td><b>' + (i + 1) + '</b> ' + AT[k][0] + '</td><td>' + JOB[k] + '</td></tr>'; }).join('') + '</table></div>';
+}
 function big(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 function sp(k, q, opts, hint, html) { return { id: k, n: DOWN.indexOf(k) + 1, name: big(AT[k][0]), x: AT[k][1], y: AT[k][2], html: html, ask: { id: 'b_' + k, q: q, opts: opts, a: 0, hint: hint } }; }
 LabBench.init({ lab: 6, key: 'lab6.leaf.v1', title: 'The Leaf', pages: '6-14 to 6-16', next: 'focal.html', measure: true, resets: true, steps: [
  { name: 'Meet the leaf', doneMsg: 'Now look closer at the cells inside.', seq: [
   { id: 'look0', type: 'model', show: true, sheet: false, lead: 'Look at a leaf', q: 'Take a moment. There is nothing to answer here.', make: LeafMap.two }] },
- { name: 'Read the shapes', doneMsg: 'You read the shapes before the names. Now find out what each part does.', seq: [
-  { id: 'sh1', type: 'text', lead: 'The leaf, cut open', html: function (b) { return b.pic(PLAIN); }, label: 'No names yet. Find two parts with different shapes. What could each shape be good for?', ph: 'The tall cells could… The loose cells could…' },
-  { id: 'bef1', type: 'num', any: true, lead: 'What do you know now?', label: 'The model has ' + N + ' structures to learn. How many can you name today?', unit: 'of ' + N }] },
+ { name: 'What do you know already?', doneMsg: 'Good. Now see how much you will add to it.', seq: [
+  { id: 'know1', type: 'table', lead: 'Name as many as you can', html: '<p class="ask">No pressure. Leave the rest empty. Nothing is marked.</p>', pic: MODEL, over: DOWN.map(function (k, i) { return '<button type="button" class="dot" style="left:' + AT[k][1] + '%;top:' + AT[k][2] + '%" data-row="' + k + '" aria-label="Go to row ' + (i + 1) + '"><span aria-hidden="true">' + (i + 1) + '</span></button>'; }).join(''),
+    cols: ['No.', 'Structure', 'Function'], rows: DOWN.map(function (k, i) { return [String(i + 1), { id: 's_' + k }, { id: 'f_' + k }]; }), brief: function (b) { return 'you named ' + named(b); } }] },
  { name: 'Top to bottom', doneMsg: 'You went from the top to the bottom. Now go back up.', seq: [
   { id: 'd1', type: 'explore', lead: 'Go down: 1 to 4', q: 'Start at the top and go down. Decide first, then read.', pic: MODEL, need: 'all', spots: [
    sp('cuticle', 'It is a thin layer on the very outside. What is it for?', ['it keeps water in', 'it makes sugar', 'it lets gases in'], 'Land plants can dry out.', quote(M.dehydr)),
@@ -65,7 +70,7 @@ LabBench.init({ lab: 6, key: 'lab6.leaf.v1', title: 'The Leaf', pages: '6-14 to 
    sp('lower', 'This is the same kind of layer, on the other side. What does it do?', ['it covers the bottom of the leaf', 'it carries water', 'it absorbs most of the light'], 'Which side of the leaf is it on?', '<p>The bottom layer of cells.</p>'),
    sp('guard', 'These cells come in pairs, side by side, with a gap between them. What do they do?', ['open and close the gap', 'carry sugar', 'hold up the leaf'], 'What could two cells do to the gap between them?', '<p>Find them twice on this model: at the top and at the bottom.</p>' + quote(M.guard)),
    sp('pore', 'This is the gap. What goes through it?', ['gases', 'light only', 'sugar'], 'What does a leaf take from the air?', '<p>The opening between two guard cells. One is a stoma, many are stomata.</p><p>This model has one at the top and one at the bottom.</p>' + quote(M.surface))] },
-  { id: 'fit1', type: 'text', lead: 'Shape and job', label: 'Look back at your idea about the shapes. Explain now: how does the shape of the palisade cells and of the spongy cells fit their jobs?', ph: 'Palisade cells are… so… Spongy cells are… so…', key: '<p>Palisade cells are tall and packed near the top, so they absorb much light.</p><p>Spongy cells are loose, so gases can move between them to the cells.</p>' }] },
+  { id: 'fit1', type: 'text', lead: 'Shape and job', label: 'How does the shape of the palisade cells and of the spongy cells fit their jobs?', ph: 'Palisade cells are… so… Spongy cells are… so…', key: '<p>Palisade cells are tall and packed near the top, so they absorb much light.</p><p>Spongy cells are loose, so gases can move between them to the cells.</p>' }] },
  { name: 'Bottom to top', doneMsg: 'You know the way down and the way up. Next: all the names from memory.', seq: [
   { id: 'up1', type: 'label', lead: 'Go up: ' + N + ' to 1', q: 'Start at the bottom. Say the name of each structure to yourself. Then tap its job.', what: 'What is the job of number #?', pickme: 'pick its job', pic: MODEL, spots: pins(DOWN.slice().reverse(), function (k) { return JOB[k]; }), hints: ['Begin with the opening at the bottom, then the cell beside it.', 'Look at the shape and the place. What could it be good for?'] },
   { id: 'gas1', type: 'order', lead: 'The way of ' + CO2, q: 'A molecule of ' + CO2 + ' is under the leaf. Which way does it go?', pic: MODEL, list: ['through the stoma pore', 'into the air spaces', 'into a mesophyll cell', 'into a chloroplast with chlorophyll'], hints: ['It starts at number 12.', 'The chloroplasts with chlorophyll are inside the cells.'] },
@@ -74,7 +79,7 @@ LabBench.init({ lab: 6, key: 'lab6.leaf.v1', title: 'The Leaf', pages: '6-14 to 
  { name: 'From memory', doneMsg: 'Knowing how well you know it is part of learning it.', seq: [
   { id: 'pre1', type: 'num', any: true, lead: 'Predict yourself', label: 'Next you name all ' + N + ' structures without help. How many will you get right the first time?', unit: 'of ' + N },
   { id: 'lab2', type: 'label', lead: 'Name all ' + N, q: 'Go from the top to the bottom. Tap a number, then its name.', pic: MODEL, spots: pins(DOWN, function (k) { return AT[k][0]; }), hints: ['1 is at the top, 12 is at the bottom.', 'Xylem is in the upper half of the vein, phloem in the lower half.'] },
-  { id: 'cal1', type: 'text', lead: 'Prediction and result', html: function (b) { return '<p>At the start you could name <b>' + b.esc(b.val('bef1') || '…') + '</b>. Your prediction was <b>' + b.esc(b.val('pre1') || '…') + '</b>.</p>'; }, label: 'How many did you really get the first time? Which structure will you study again, and how?', ph: 'I got… I mixed up… I will…' }] },
+  { id: 'cal1', type: 'text', lead: 'Prediction and result', html: function (b) { return '<p>At the start you named <b>' + named(b) + '</b> of ' + N + '. Your prediction was <b>' + b.esc(b.val('pre1') || '…') + '</b>.</p>' + firstTable(b); }, label: 'How many names did you get right on the first tap just now? Which structure will you study again, and how?', ph: 'I got… I mixed up… I will…' }] },
  { name: 'Why it is built so', doneMsg: 'Now you know the leaf. Next: the equation that happens inside it.', seq: [
   { id: 'top2', type: 'act', lead: 'Top or bottom?', html: function (b) { return b.pic({ src: '../images/leaf-cutaway-labeled.jpg', alt: 'Textbook drawing of a cut leaf with names. Two stomata are drawn on the bottom and one on the top', w: 1100, h: 728, max: 620, credit: 'Campbell Biology, Figure 35.18' }); }, text: '<p>In most leaves, more of the stomata are on the <b>bottom</b>. Some leaves have them on both sides, like our model.</p>', btn: 'Go on' },
   { id: 'why2', type: 'text', lead: 'Two sides, two jobs', label: 'Why is it useful that the top and the bottom are different?', ph: 'The top… The bottom…', key: '<p>The top gets the most light, so the palisade cells are there.</p><p>The bottom is shaded and cooler. With more stomata there, gases can pass and less water is lost.</p>' }] },
@@ -85,7 +90,7 @@ var last = '', TWIN = { guard: [30.5, 11], pore: [42, 3.5] };   // the model has
 function light() {
   document.querySelectorAll('#stage .pw').forEach(function (w) {
     Object.keys(TWIN).forEach(function (k) {
-      var a = w.querySelector('.dot[data-see="' + k + '"], .dot[data-left="' + k + '"]'), t; if (!a) return;
+      var a = w.querySelector('.dot[data-see="' + k + '"], .dot[data-left="' + k + '"], .dot[data-row="' + k + '"]'), t; if (!a) return;
       t = a.cloneNode(true); t.classList.add('twin'); t.style.left = TWIN[k][0] + '%'; t.style.top = TWIN[k][1] + '%'; t.tabIndex = -1; t.setAttribute('aria-hidden', 'true'); t.onclick = function () { a.click(); }; a.after(t);
     });
     var svg = w.querySelector('.lf'), d = w.querySelector('.dot.on'), see = d && d.getAttribute('data-see'), k = d && (see || d.getAttribute('data-left')); if (!svg) return;
@@ -94,6 +99,15 @@ function light() {
 }
 var stage = document.getElementById('stage');   // not there when My Sheet reads this page
 if (stage) { stage.addEventListener('click', function (e) { if (e.target.closest('[data-see]')) last = ''; }, true);   // tap it again: see it again
+  // the first table: a number on the picture opens its row, and the row lights its structure
+  function row(k) {
+    var svg = stage.querySelector('.now .lf'), on = stage.querySelector('.dot.on[data-row]'); if (!svg || on && on.getAttribute('data-row') === k) return;
+    stage.querySelectorAll('.dot[data-row]').forEach(function (d) { d.classList.toggle('on', d.getAttribute('data-row') === k); }); LeafMap.pick(svg, [k], {});
+  }
+  stage.addEventListener('click', function (e) { var d = e.target.closest('.dot[data-row]'), k = d && d.getAttribute('data-row'); if (!k) return; row(k); stage.querySelector('[data-v="s_' + k + '"]').focus(); });
+  stage.addEventListener('focusin', function (e) {
+    var m = /^[sf]_(.+)$/.exec(e.target.getAttribute('data-v') || ''); if (m && stage.querySelector('.dot[data-row]')) row(m[1]);
+  });
   new MutationObserver(light).observe(stage, { childList: true }); light(); }
 })();
 </script>

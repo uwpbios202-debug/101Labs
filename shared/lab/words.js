@@ -100,6 +100,7 @@ function init(cfg) {
   var steps = [
     { name: 'All words', custom: function () { return W[S.open] ? wordCard(W[S.open]) : listCard(); }, mount: mount, ticked: function () { return W.every(done); } },
     { name: 'From memory', custom: memCard, mount: mount, ticked: function () { return !S.mem.q.length; } }];
+  if (cfg.memory === false) steps.pop();   // a page may leave out "From memory"
   if (cfg.mine) steps.push({ name: 'In my words', custom: myCard, mount: mount, ticked: function () { return cfg.mine.terms.every(function (f) { return String(S.v[f[0]] || '').trim(); }); } });
   var c = {}, k; for (k in cfg) c[k] = cfg[k]; c.steps = steps.concat(cfg.steps || []);
   c.fix = function (s) {
