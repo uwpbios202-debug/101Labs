@@ -1,7 +1,7 @@
 # Agent 1: the planner
 
-**Doing now:** round 2, step 3.3 (a timer that stays).
-**Exact next action:** write `test-round-bar.mjs`, then `shared/round-bar.js` and 3 lines in `shared/bios-nav.js`.
+**Doing now:** round 2 extra: merge main, then offer "Add my syllabi" once after the first week is saved, then speech on the device (rest of 1.3).
+**Exact next action:** merge main into agent-1, then `test-syllabi-offer.mjs`.
 
 ## Finished (branch agent-1, not published)
 - 0.3 da3f451: the dates of the semester are in `shared/semester.json`.
@@ -16,13 +16,14 @@
 - 2.6: "I fell behind" (`triage()`, `S.slow`), "Make it fit" (`fitSheet()`). Test: test-bad-week.
 - 3.1: a goal line, what a round was for, a question once in 4 rounds; `log` holds `cls`, `for`, `goal`, `think`. Test: test-goal.
 - 3.2: `labN.stepsDone` is read (`ticked()`), signed in through `BIOS101Sync.peek()`; never written. Test: test-lab-done.
+- 3.3: the round stays on every page: `shared/round-bar.js`, loaded by `shared/bios-nav.js`. `bios101.studyPlan.run` and `bios101.studyPlan.seen` are on the device only, never sent, and cleared when the student changes or signs out. Only the planner writes `log`. A round nobody saw end is asked about, never counted. Reasons for stopping: `S.stops`. Test: test-round-bar (time, cover).
 
 ## Tests (in 101Labs/.claude-tools, outside git)
 New: plan-students (the students A to H), test-semester 51/0, test-records 43/0, test-dates 67/0, test-exams 33/0, test-rounds 155/0, test-classes 23/0, test-next 181/0 (all 10 screen sizes).
 The older planner tests pass unchanged: test-planner, -sync, -read, -drag, test-speak, test-speak-parse, test-two-tabs, test-space.
 Student F is left out of the comparison in test-semester since 2.3: F sees the example, and the example has more dates now.
 
-**Not tested:** a real phone, a real voice, a signed-in account, a real calendar app, text at 200%, test-plan-private with the new `nu.` names (it reads the main folder).
+**Not tested:** a real phone, a real voice, a signed-in account, a real calendar app, text at 200%.
 
 ## Open
 - A syllabus cannot change the lab weeks. There is no row kind for that.

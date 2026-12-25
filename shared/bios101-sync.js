@@ -228,6 +228,8 @@
     });
     return put;
   }
+  // The study round that is running (planner.js, round-bar.js) stays on the device and has no owner: it ends when the student changes
+  function dropRound() { set('bios101.studyPlan.run', null); set('bios101.studyPlan.seen', null); }
   function bringBack() {
     keptNames().forEach(function (n) {
       var k = keptKey(who, n), list = json(get(k)) || [], here = get(n);
@@ -243,7 +245,7 @@
     var owner = get(OWNER), put = false;
     try {
       if (owner && owner !== who) {
-        put = putAway(owner, deviceNames());
+        put = putAway(owner, deviceNames()); dropRound();
         set(OWNER, null);
       }
       release();
@@ -509,7 +511,7 @@
           if (paused[n]) throw new Error('First choose which ' + NAMES[n] + ' to keep. Then sign out again.');
           if (keptOf(n).length || (changed(n, meta(n)) && !blank(n, get(n)))) throw new Error('Your work changed while it was being saved. Sign out again.');
         });
-        names.forEach(function (n) { set(n, null); set(META + n, null); });
+        names.forEach(function (n) { set(n, null); set(META + n, null); }); dropRound();
         putAway(who, keysLike(function (k) { return OLD.test(k); }));
         // the owner's mark stays, so anything an open page still writes is put away and never shown to the next person
       });
