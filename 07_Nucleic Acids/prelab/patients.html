@@ -7,7 +7,7 @@
 <script src="/101Labs/shared/bios101-sync.js" data-work="lab7.patients.v1"></script>
 <link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
 <link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
-<link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=12">
+<link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=13">
 <link rel="stylesheet" href="../karyotype/karyo.css?v=2">
 <style>
 /* the finished karyotype gets two thirds of the width: two long rows, as on the layout board */
@@ -18,7 +18,7 @@
 <main></main>
 <script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
 <script src="/101Labs/shared/lab/approved.js?v=10"></script>
-<script src="/101Labs/shared/lab/bench.js?v=22"></script>
+<script src="/101Labs/shared/lab/bench.js?v=23"></script>
 <script src="../manual7.js?v=1"></script>
 <script src="../karyotype/karyo-data.js?v=1"></script>
 <script src="../karyotype/karyo.js?v=4"></script>
@@ -51,7 +51,7 @@ function deck(p) {   // every loose chromosome of this person, mixed, always in 
 }
 function build(p) {
  var d = deck(p); function all(S) { return d.every(function (x) { return S.v[x.key]; }); }
- return { name: 'Karyotype ' + p.k + ': complete it', deck: d, ready: all, finished: all,
+ return { name: 'Karyotype ' + p.k + ': complete it', deck: d, clear: function (S) { d.forEach(function (x) { delete S.v[x.key]; delete S.first[x.key]; }); }, ready: all, finished: all,
   custom: function () { return '<section class="card kcard"><div id="kb"></div></section>'; },
   mount: function (stage, api, b) {
    K.board(document.getElementById('kb'), { set: base(), deal: 4, quiet: true, loose: d, story: '<b>Karyotype ' + p.k + '.</b> ' + p.story + ' (Practice case, not a real person.) You can stop any time. Your work is saved.',

@@ -371,8 +371,9 @@ function seqCard(st) {
 }
 // reset (resets: true on the page): the answers of these items go away, everywhere. S.rs remembers when, so that another open tab does not bring them back
 function wipe(t, it) {
-  var ids = [it.id, it.id + '_r'].concat((it.spots || []).map(function (p) { return p.ask && p.ask.id; }).filter(Boolean), it.type === 'table' ? cells(it).map(function (c) { return c.id; }) : [], (it.boxes || []).map(function (g) { return g[0]; }), it.type === 'draw' ? it.list.map(function (k) { return k[0]; }) : [], it.type === 'beads' && it.group || []);
-  MAPS.forEach(function (m) { ids.forEach(function (k) { if (o(t[m])[k] !== undefined) delete t[m][k]; }); });
+  var ids = [it.id, it.id + '_r'].concat((it.spots || []).map(function (p) { return p.ask && p.ask.id; }).filter(Boolean), it.type === 'table' ? cells(it).map(function (c) { return c.id; }) : [], (it.boxes || []).map(function (g) { return g[0]; }), it.type === 'beads' && it.group || []);
+  // the ticks belong to the names on a sketch: a question may have the same short name (karyotypes: k1)
+  MAPS.forEach(function (m) { (m === 'ticks' ? it.type === 'draw' ? it.list.map(function (k) { return k[0]; }) : [] : ids).forEach(function (k) { if (o(t[m])[k] !== undefined) delete t[m][k]; }); });
 }
 function reset(list) {
   S.rs = o(S.rs); list.forEach(function (it) { wipe(S, it); S.rs[it.id] = Date.now(); [flash, miss, picked, opened, pads, models].forEach(function (m) { delete m[it.id]; }); (it.spots || []).forEach(function (p) { if (p.ask) delete flash[p.ask.id]; }); });
@@ -383,19 +384,21 @@ function resetsOf(theirs) {   // before two tabs join
   C.steps.forEach(function (st) { (st.seq || []).forEach(function (it) { var x = a[it.id] || 0, y = b[it.id] || 0; if (y > x) { wipe(S, it); a[it.id] = y; } else if (x > y) wipe(theirs, it); });
     var n = 'step ' + st.name, x = a[n] || 0, y = b[n] || 0; if (y > x) { wipeRest(S, st); a[n] = y; } else if (x > y) wipeRest(theirs, st); });
 }
-// clears: true on the page: "Clear this step" and "Clear all N steps" in the title row, as on the Lab 4 pages. Two taps, then Undo until the student leaves the page
+// "Undo", "Clear this step" and "Clear all N steps" stand in the title row of EVERY step page, as on the Lab 4 pages (Stephen, 12/25/2026). Two taps, then Undo works until the student leaves the page.
+// A step that keeps answers outside its seq (custom, mount) must bring clear(S)
 // what a step holds apart from its seq: questions of mastery.js, what was opened, and the step's own clear(S)
 function wipeRest(t, st) {
   var i = C.steps.indexOf(st); ['seen', 'ord'].forEach(function (m) { if (o(t[m])[i] !== undefined) delete t[m][i]; });
   (st.items || []).forEach(function (x) { [x.id, x.id + '*', 'P:' + x.id].concat(x.follow ? [x.follow.id, 'P:' + x.follow.id] : []).forEach(function (k) { delete o(t.ans)[k]; delete o(t.last)[k]; }); });
+  if (st.back && o(t.txt).look !== undefined) delete t.txt.look;
   if (st.clear) st.clear(t);
 }
 function stamp(list) { S.rs = o(S.rs); list.forEach(function (st) { S.rs['step ' + st.name] = Date.now(); (st.seq || []).forEach(function (it) { S.rs[it.id] = Date.now(); }); }); }
 var undo = null;   // only in memory: the next student on this computer must not find it
 function cleared(list, say) {
-  undo.list = list; var b = el('undoClear'); b.hidden = false; el('clearedSay').textContent = say + ' Undo brings it back.';
+  undo.list = list; var b = el('undoClear'); b.disabled = false; el('clearedSay').textContent = say + ' Undo brings it back.';
   el('undoClear').onclick = function () {
-    var x = JSON.parse(undo.snap), l = undo.list, rs = o(S.rs); undo = null; b.hidden = true; el('clearedSay').textContent = 'Your work is back.'; forget();
+    var x = JSON.parse(undo.snap), l = undo.list, rs = o(S.rs); undo = null; b.disabled = true; el('clearedSay').textContent = 'Your work is back.'; forget();
     Object.keys(x).forEach(function (k) { if (MAPS.indexOf(k) < 0) { S[k] = x[k]; return; } S[k] = o(S[k]); Object.keys(o(x[k])).forEach(function (n) { S[k][n] = x[k][n]; }); });   // work done after the clearing stays
     S.rs = Object.assign(o(x.rs), rs); stamp(l); wantFocus = true; A.save(); A.render(); window.scrollTo(0, 0);
   };
@@ -411,7 +414,7 @@ function clearAll() {
 // another tab cleared all: this tab empties itself and takes what is saved now. It never removes the saved work: this message can come late, after Undo in the other tab
 function emptied() {
   forget(); MAPS.forEach(function (m) { S[m] = {}; }); C.steps.forEach(function (st) { if (st.clear) st.clear(S); });
-  S.rs = {}; S.step = S.sub = 0; S.at = ''; S.retry = S.prac = null; undo = null; if (el('undoClear')) el('undoClear').hidden = true; A.render(); join();
+  S.rs = {}; S.step = S.sub = 0; S.at = ''; S.retry = S.prac = null; undo = null; if (el('undoClear')) el('undoClear').disabled = true; A.render(); join();
 }
 function twice(b, name, sure, fn) {
   clearTimeout(b.wait); b.wait = 0; b.textContent = name;
@@ -419,9 +422,9 @@ function twice(b, name, sure, fn) {
 }
 function clearRow(st) {
   if (!el('clearStep')) {
-    el('stepsMenu').insertAdjacentHTML('beforebegin', '<button type="button" id="undoClear" title="Bring the cleared work back" hidden>↶ Undo</button><button type="button" id="clearStep"></button><button type="button" id="clearAll"></button><span id="clearedSay" role="status"></span>');
+    el('stepsMenu').insertAdjacentHTML('beforebegin', '<button type="button" id="undoClear" title="Bring the cleared work back" disabled>↶ Undo</button><button type="button" id="clearStep"></button><button type="button" id="clearAll"></button><span id="clearedSay" role="status"></span>');
   }
-  var one = el('clearStep'), all = el('clearAll'), n = C.steps.length; one.hidden = !!(S.prac || st.back); all.hidden = !!S.prac;
+  var one = el('clearStep'), all = el('clearAll'), n = C.steps.length; one.hidden = !!S.prac; all.hidden = !!S.prac;
   twice(one, 'Clear this step', 'Tap again to clear', function () { clearStep(st); }); twice(all, 'Clear all ' + n + ' steps', 'Tap again to clear all ' + n, clearAll);
 }
 // pages with resets: "n more", the resets, Back and Next step stand in the free space beside the picture. home() takes Back and Next out again before the stage is drawn anew
@@ -747,7 +750,7 @@ function shell(cfg) {
     '<div class="prog"><div class="lab"><span id="stepName"></span><span id="stepNum"></span></div><div class="bar"><i id="barFill"></i></div></div><div id="stage"></div><div class="nextrow"><button id="back" type="button">Back</button><button id="next" type="button" class="go">Next</button></div>';
 }
 function init(cfg) {
-  document.body.classList.toggle('drafts-off', !shown(cfg.lab)); document.body.classList.toggle('near', !!cfg.near); C = prep(cfg); shell(cfg); cfg.look = cfg.look || { label: 'One thing I want to look at again', ph: '' };
+  document.body.classList.toggle('drafts-off', !shown(cfg.lab)); document.body.classList.toggle('near', !!cfg.near); C = prep(cfg); shell(cfg); cfg.clears = true; cfg.look = cfg.look || { label: 'One thing I want to look at again', ph: '' };
   if (cfg.steps.length < 2) cfg.steps.push({ name: 'Look back', back: true });
   cfg.steps.forEach(function (st) {
     if (st.seq) st.ready = function () { return stepDone(st); };

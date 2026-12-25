@@ -7,14 +7,14 @@
 <script src="/101Labs/shared/bios101-sync.js" data-work="lab7.makeKaryotype.v1"></script>
 <link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
 <link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
-<link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=10">
+<link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=13">
 <link rel="stylesheet" href="../karyotype/karyo.css?v=2">
 </head>
 <body class="lb lb-pre">
 <main></main>
 <script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
 <script src="/101Labs/shared/lab/approved.js?v=10"></script>
-<script src="/101Labs/shared/lab/bench.js?v=10"></script>
+<script src="/101Labs/shared/lab/bench.js?v=23"></script>
 <script src="../manual7.js?v=1"></script>
 <script src="../karyotype/karyo-data.js?v=1"></script>
 <script src="../karyotype/karyo.js?v=4"></script>
@@ -33,6 +33,7 @@ var ROUNDS = [
 function sex(b) { var v = b.S().v; if (v.sex !== 'X' && v.sex !== 'Y') { v.sex = Math.random() < 0.5 ? 'X' : 'Y'; b.save(); } return v.sex; }
 function base() { var s = {}; K.SLOTS.forEach(function (t) { s[t] = [t === 'sex' ? 'X' : t]; }); return s; }
 function key(r, i) { return 'r' + (r + 1) + '_' + (i + 1); }
+function gone(S, keys) { keys.forEach(function (k) { delete S.v[k]; delete S.first[k]; }); }   // Clear this step
 function filled(S, r) { return ROUNDS[r].n.every(function (n, i) { return S.v[key(r, i)]; }); }
 function whole(b) { var s = base(); K.SLOTS.forEach(function (t) { s[t].push(t === 'sex' ? sex(b) : t); }); return s; }
 function deck(b) { var l = []; K.SLOTS.forEach(function (t) { l.push(t === 'sex' ? 'X' : t, t === 'sex' ? sex(b) : t); }); return l.map(function (n, i) { return [((i + 5) * 7919) % 1013, i, n]; }).sort(function (p, q) { return p[0] - q[0]; }).map(function (x) { return { key: 'f_' + x[1], n: x[2] }; }); }
@@ -40,6 +41,7 @@ function put(b) { return function (k, ok) { var S = b.S(); if (S.first[k] === un
 function miss(b) { return function (k) { var S = b.S(); if (S.first[k] === undefined) { S.first[k] = false; b.save(); } }; }
 function round(r) {
  return { name: ROUNDS[r].name, custom: function () { return '<section class="card kcard"><div id="kb"></div></section>'; },
+  clear: function (S) { gone(S, ROUNDS[r].n.map(function (n, i) { return key(r, i); })); },
   ready: function (S) { return filled(S, r); }, finished: function (S) { return filled(S, r); },
   mount: function (stage, api, b) {
    var S = b.S(), set = base(), q;
@@ -66,6 +68,7 @@ LabBench.init({ lab: 7, key: 'lab7.makeKaryotype.v1', next: 'patients.html', tit
    [{ text: 'Is this person female or male?' }, { id: 'sexp', opts: ['female', 'male'], check: function (v, b) { return (+v === 1) === (b.S().v.sex === 'Y') ? '' : 'Is there a Y chromosome?'; } }]] },
   { id: 'typ', type: 'pick', lead: 'What it shows', q: 'This karyotype is…', opts: ['typical: 46 chromosomes, all in pairs', 'one chromosome too many', 'one chromosome too few'], a: 0, quote: M.fortysix, hint: 'Look for a place with one or three chromosomes.' }] },
  { name: 'Extra: all 46', custom: function () { return '<section class="card kcard"><p>By choice. Sort a whole cell. The pale chromosomes are your <b>key</b>. Skip it with “Next step”.</p><div id="kb"></div></section>'; },
+  clear: function (S) { for (var i = 0, l = []; i < 46; i++) l.push('f_' + i); gone(S, l); },
   finished: function (S) { for (var i = 0; i < 46; i++) if (!S.v['f_' + i]) return false; return true; },
   mount: function (stage, api, b) { K.board(document.getElementById('kb'), { set: {}, ghost: true, deal: 4, loose: deck(b), done: function (k) { return !!b.S().v[k]; }, put: put(b), miss: miss(b), end: 'All 46 are in place. You sorted a whole cell.' }); } },
  { name: 'Look back', back: true, end: function (b) {
