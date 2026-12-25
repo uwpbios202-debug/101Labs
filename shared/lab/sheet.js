@@ -9,7 +9,9 @@ function read(k) { try { return o(JSON.parse(localStorage.getItem(k))); } catch 
 function answer(t, html) { total++; if (String(t === undefined || t === null ? '' : t).trim()) { done++; return '<p class="sh-a">' + (html ? t : esc(t)) + '</p>'; } return '<p class="sh-a sh-no">Not answered yet</p>'; }
 function head(it, q) { return '<p><b>' + rich(it.lead || '') + (/[?.:!]$/.test(it.lead || '') || !it.lead ? '' : '.') + '</b> ' + rich(q || '') + '</p>'; }
 function box(h, wide) { return '<div class="sh-q' + (wide ? ' sh-wide' : '') + '">' + h + '</div>'; }
-function sketch(d) { if (!d || !(d.items && d.items.length || d.base) || !window.SketchPad) return ''; try { var p = SketchPad(document.createElement('div')); p.load(d); return p.picture(); } catch (e) { return ''; } }
+var late = [], BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAAAAA==';   // a sketch on a photo: the photo needs a moment
+function photos() { document.querySelectorAll('.sh-draw img[src*="#"]').forEach(function (g) { var p = late[+g.getAttribute('src').split('#')[1]]; if (p) p.ready().then(function () { g.src = p.picture(2); }); }); }
+function sketch(d) { if (!d || !(d.items && d.items.length || d.base) || !window.SketchPad) return ''; try { var p = SketchPad(document.createElement('div')); p.load(d); if (!d.base) return p.picture(); late.push(p); return BLANK + '#' + (late.length - 1); } catch (e) { return ''; } }
 function item(it, S, b) {
   var v = S.v[it.id], q;
   if (it.sheet === false || it.guess || (it.why === false && it.type === 'ask')) return '';   // a guess made before looking is not an answer
@@ -50,9 +52,9 @@ function init(c) {
   el('who').textContent = s.name || ''; el('when').textContent = new Date().toLocaleDateString(); el('print').onclick = function () { window.print(); };
   return Promise.all(c.pages.map(function (p) { return L.read(c.lab, p[2]).catch(function (e) { if (window.console) console.warn('My Sheet: ' + p[2] + ': ' + e.message); return null; }); })).then(function (list) {
     function show() {
-      total = done = 0;
+      total = done = 0; late = [];
       el('labSheet').innerHTML = c.pages.map(function (p, i) { return list[i] ? section(p, list[i], root) : '<section class="card"><h2>' + rich(p[0]) + '</h2><p class="msg bad">This part did not load. Reload the page.</p></section>'; }).join('');
-      el('count').textContent = done + ' of ' + total + ' answers saved';
+      el('count').textContent = done + ' of ' + total + ' answers saved'; photos();
     }
     show(); window.__labSheet = true;
     window.addEventListener('pageshow', function (e) { if (e.persisted) show(); }); window.addEventListener('storage', show);

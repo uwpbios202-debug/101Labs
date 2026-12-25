@@ -295,9 +295,18 @@ html.sp-open{overflow:hidden}
             },
             labels: () => items.filter(i => i.type === 'label').map(i => i.text),
             has: type => items.some(i => i.type === type),
-            picture() {
+            // a photo as the background (null takes it away). same: the photo already there, only turned or bigger, so Undo skips it
+            photo(src, same) {
+                if (!same) { keep(); if (src) tool = 'arrow'; }
+                base = src;
+                if (base) baseImg.src = base;
+                changed();
+            },
+            ready: () => base ? baseImg.decode().catch(() => {}) : Promise.resolve(),   // before picture(), when there is a background
+            picture(k = 1) {
                 const c = document.createElement('canvas');
-                c.width = W; c.height = H;
+                c.width = W * k; c.height = H * k;
+                c.getContext('2d').scale(k, k);
                 render(c.getContext('2d'));
                 return c.toDataURL();
             }

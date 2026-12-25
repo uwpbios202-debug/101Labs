@@ -320,7 +320,7 @@ function body(it, f) {
   } else if (it.type === 'draw') {
     h += '<div class="sk"><div>' + (it.quote ? quote(it.quote) : '') + (it.more ? '<p>' + it.more + '</p>' : '') + '</div><div class="sk-pad"></div><div><p class="q">Tick each label once it is on your sketch:</p>' +
       it.list.map(function (k) { return '<label class="tick"><input type="checkbox" data-bk="' + k[0] + '"' + (S.ticks[k[0]] ? ' checked' : '') + '><span>' + rich(k[1]) + '</span></label>'; }).join('') +
-      '<p class="tiny">Draw here or on paper. Leave a box empty if you cannot find it: it comes back on the last step.</p><div class="row"><button type="button" class="go" data-ok5>My sketch is done</button></div></div></div>';
+      '<p class="tiny">Draw here or on paper' + (it.photo ? ', or add a photo and label it' : '') + '. Leave a box empty if you cannot find it: it comes back on the last step.</p><div class="row"><button type="button" class="go" data-ok5>My sketch is done</button></div></div></div>';
   } else if (it.type === 'grid') {
     h += (it.more ? '<p>' + it.more + '</p>' : '') + '<div class="defs">' + it.boxes.map(function (b) {
       return '<div class="def"><label class="t" for="b_' + b[0] + '">' + rich(b[1]) + '</label><textarea id="b_' + b[0] + '" data-v="' + b[0] + '" placeholder="' + att(it.ph || '') + '">' + esc(val(b[0])) + '</textarea>' +
@@ -503,12 +503,12 @@ function room(slot, saved) {
   if (!p) { p = document.createElement('p'); p.className = 'msg bad sk-room'; p.setAttribute('role', 'status'); slot.appendChild(p); }
   if (p.textContent !== t) p.textContent = t;
 }
-function drawOn(k, slot) {
+function drawOn(k, slot, it) {
   if (!window.SketchPad || !slot) return;
   if (!pads[k]) {
     var d = document.createElement('div'); slot.appendChild(d);
-    var pad = window.SketchPad(d, { onChange: function () { S.sk[k] = pad.data(); thinAll(); A.save(); if (d.parentNode) room(d.parentNode, true); } });
-    pad.load(S.sk[k]); pads[k] = d;
+    var pad = window.SketchPad(d, { onChange: function () { S.sk[k] = pad.data(); thinAll(); A.save(); if (d.parentNode) room(d.parentNode, true); if (d.photo) d.photo(); } });
+    pad.load(S.sk[k]); pads[k] = d; if (it && it.photo && window.LabPhoto) d.photo = window.LabPhoto(d, pad, it.photo);   // photo.js
   } else slot.appendChild(pads[k]);
   if (thinAll()) A.save();   // drawings saved before 12/26 hold every point
   room(slot);
@@ -594,7 +594,7 @@ function after(s, api) {
     reset(list);
   });
   var it = cur(st); if (!it) { focusNow(); return; }
-  if (it.type === 'draw') drawOn(it.id, stage.querySelector('.sk-pad'));
+  if (it.type === 'draw') drawOn(it.id, stage.querySelector('.sk-pad'), it);
   var M = it.type === 'beads' || it.type === 'model' ? modelOn(it, stage.querySelector('.mdl')) : null;
   on('[data-ok5]', function () { finish(it.id); });
   on('[data-surely]', function (b) { S.sure[it.id] = b.getAttribute('data-surely'); A.save(); redraw('.now .opt,.now .chips button'); });

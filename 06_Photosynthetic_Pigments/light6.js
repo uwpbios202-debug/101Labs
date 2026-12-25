@@ -37,8 +37,15 @@ function look(c) {
 var WAVE = [[90, '#555', ''], [90, '#2f9e5f', 'green'], [52, '#6d3fa8', 'violet'], [140, '#d8322f', 'red']];
 function wave(root, i) {
   var w = WAVE[i], p = w[0], d = 'M0 62', x; for (x = 0; x < 420; x += p / 2) d += 'q' + p / 4 + ' ' + (Math.round(x / (p / 2)) % 2 ? 56 : -56) + ' ' + p / 2 + ' 0';
-  var c1 = p / 4 + p * Math.floor(120 / p), y = 26;
-  root.querySelector('.wv').innerHTML = '<svg viewBox="0 0 420 100" role="img" aria-label="A ' + w[2] + ' wave. The wavelength is the distance from one crest to the next."><path d="' + d + '" fill="none" stroke="' + w[1] + '" stroke-width="6"/><path d="M' + c1 + ' ' + y + 'V8M' + (c1 + p) + ' ' + y + 'V8M' + c1 + ' 14H' + (c1 + p) + '" stroke="#000" stroke-width="3" fill="none"/></svg><p><b>Wavelength</b> = the distance from one crest to the next.</p>';
+  // the distance grows from one crest to the next: a ball rides the wave, the bar above it keeps pace, then it rests and starts again
+  var c1 = p / 4 + p * Math.floor(120 / p), n = 24, X = [], Y = [], B = [], k, t, still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  for (k = 0; k <= n; k++) { x = k / n * p; t = (p / 4 + x) % (p / 2) / (p / 2); X.push((c1 + x).toFixed(1)); B.push(x.toFixed(1)); Y.push((62 + (x < p / 4 || x >= 3 * p / 4 ? -1 : 1) * 112 * t * (1 - t)).toFixed(1)); }
+  function an(a, l) { return still ? '' : '<animate attributeName="' + a + '" dur="4s" repeatCount="indefinite" values="' + l.concat(Array(17).fill(l[n])).join(';') + '"/>'; }
+  function fx(l) { return l.map(function (v) { return 'M' + c1 + ' 14H' + v; }); }
+  root.querySelector('.wv').innerHTML = '<svg viewBox="0 -22 420 118" role="img" aria-label="A ' + w[2] + ' wave. The wavelength is the distance from one crest to the next."><defs><clipPath id="wvc"><rect x="' + c1 + '" y="-22" width="' + p + '" height="118">' + an('width', B) + '</rect></clipPath></defs>' +
+    '<path d="' + d + '" fill="none" stroke="#FFD100" stroke-width="16" clip-path="url(#wvc)"/><path d="' + d + '" fill="none" stroke="' + w[1] + '" stroke-width="6"/><path d="M' + c1 + ' 28V0" stroke="#000" stroke-width="3"/>' +
+    '<path d="' + fx([X[n]])[0] + '" stroke="#000" stroke-width="4" fill="none">' + an('d', fx(X)) + '</path><path d="M' + X[n] + ' 28V0" stroke="#000" stroke-width="3">' + an('d', X.map(function (v) { return 'M' + v + ' 28V0'; })) + '</path>' +
+    '<circle r="8" cx="' + X[n] + '" cy="' + Y[n] + '" fill="#fff" stroke="#000" stroke-width="3">' + an('cx', X) + an('cy', Y) + '</circle><text x="' + (c1 + p / 2) + '" y="-6" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-weight="700" font-size="17">wavelength</text></svg><p><b>Wavelength</b> = the distance from one crest to the next.</p>';
 }
 var em = look({ w: 1402, h: 1003, alt: 'The electromagnetic spectrum, from gamma rays to radio waves. Visible light is the small range from 380 to 750 nanometers.', credit: 'Campbell Biology, Figure 10.7', pics: [['light-spectrum', 0, 0, 1402, 1003]], more: '<div class="wv"></div>', on: wave, stops: [
   { t: 'Light is energy', x: 'It travels in waves. Some waves are very short, some are very long.', hole: box4(30, 10, 1345, 278), line: box4(116, 125, 1248, 160) },

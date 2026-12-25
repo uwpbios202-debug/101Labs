@@ -1,0 +1,58 @@
+/* A photo under the sketch pad: { type: 'draw', photo: 'my strip' } in bench.js. The photo is made small here, on the device, and becomes the background of the drawing: 1200 x 720 at most, a JPEG of at most 200,000 characters
+ * (the account takes 600,000 for one page). Place and date inside the original file are not kept. LabPhoto(slot, pad, name) returns a function that shows the right buttons again.
+ * iPhone: Safari hands over a JPEG when a page asks for JPEG, so HEIC is no problem there. A computer often cannot open HEIC: then the student is told what to do. */
+(function () {
+'use strict';
+var W = 1200, H = 720, MOST = 200000, BIG = 40e6;
+var apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+var phone = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
+document.head.insertAdjacentHTML('beforeend', '<style>.lb main .ph-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 6px}.lb main .ph-bar button{min-height:44px;margin:0;padding:4px 10px;border:2px solid var(--g,#00502f);border-radius:8px;background:#fff;color:#000;font:inherit;font-weight:600;cursor:pointer}.lb main .ph-bar button.main{background:#FFD100;border-color:#000}.lb main .ph-bar p{flex:1 1 100%;margin:0;color:#000}.ph-bar [hidden]{display:none!important}@media print{.ph-bar{display:none!important}}</style>');
+function fit(img, turn, zoom) {   // the whole photo stands in the middle, with white room for the labels
+  var w = img.naturalWidth, h = img.naturalHeight, side = turn % 2, c = document.createElement('canvas'), x, q = .85, k, s;
+  for (k = 1; k > .3; k *= .8) {
+    c.width = Math.round(W * k); c.height = Math.round(H * k); x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = 'high';
+    var z = Math.min(c.width / (side ? h : w), c.height / (side ? w : h)) * zoom;
+    x.translate(c.width / 2, c.height / 2); x.rotate(turn * Math.PI / 2); x.drawImage(img, -w * z / 2, -h * z / 2, w * z, h * z);
+    for (q = .85; q > .5; q -= .1) { s = c.toDataURL('image/jpeg', q); if (s.length <= MOST) return s; }
+  }
+  return s;
+}
+window.LabPhoto = function (slot, pad, name) {
+  var img = null, turn = 0, zoom = 1, bar = document.createElement('div'); bar.className = 'ph-bar';
+  bar.innerHTML = (phone ? '<button type="button" class="main" data-ph="take">📷 Take a photo</button>' : '') + '<button type="button" class="' + (phone ? '' : 'main') + '" data-ph="pick">🖼 Choose a photo of ' + name + '</button>' +
+    '<button type="button" data-ph="turn">↻ Turn</button><button type="button" data-ph="in">＋ Bigger</button><button type="button" data-ph="out">－ Smaller</button><button type="button" data-ph="off">Remove photo</button>' +
+    '<input type="file" hidden data-in="take" capture="environment" aria-label="Take a photo"><input type="file" hidden data-in="pick" aria-label="Choose a photo"><p role="status"></p>';
+  slot.insertBefore(bar, slot.firstChild);
+  function b(k) { return bar.querySelector('[data-ph="' + k + '"]'); }
+  function say(t) { bar.querySelector('p').textContent = t; }
+  function show() {
+    var on = !!pad.data().base; if (!on) img = null;
+    ['turn', 'in', 'out'].forEach(function (k) { b(k).hidden = !(on && img); }); b('off').hidden = !on; b('in').disabled = zoom > 3; b('out').disabled = zoom <= 1;
+  }
+  function put(first) { pad.photo(fit(img, turn, zoom), !first); show(); }
+  function take(f) {
+    if (!f) return;
+    var heic = /hei[cf]/i.test(f.type + ' ' + f.name);
+    if (!heic && f.type && !/^image\//.test(f.type)) return say('That file is not a photo. Choose a photo.');
+    if (f.size > BIG) return say('This photo is too big. Take a screenshot of it, and choose the screenshot.');
+    say('Opening the photo…');
+    var u = URL.createObjectURL(f), i = new Image();
+    i.onload = function () {
+      if (Math.min(i.naturalWidth, i.naturalHeight) < 200) { URL.revokeObjectURL(u); return say('This photo is too small to see the bands. Choose a larger one.'); }
+      img = i; turn = 0; zoom = 1; put(true); URL.revokeObjectURL(u); say('Your photo is in. Now drag an arrow from each band and type its name.');
+    };
+    i.onerror = function () { URL.revokeObjectURL(u); say(heic ? 'This computer cannot open an iPhone HEIC photo. Open this page on your iPhone and add it there. Or take a screenshot of the photo, and send yourself the screenshot.' : 'This photo did not open. Try another one, or a screenshot of it.'); };
+    i.src = u;
+  }
+  bar.querySelectorAll('input').forEach(function (n) { n.accept = apple ? 'image/jpeg,image/png' : n.getAttribute('data-in') === 'take' ? 'image/*' : 'image/*,.heic,.heif'; n.onchange = function (e) { e.stopPropagation(); var f = n.files[0]; take(f); n.value = ''; }; });
+  bar.onclick = function (e) {
+    var k = e.target.closest('[data-ph]'); if (!k) return; k = k.getAttribute('data-ph');
+    if (k === 'take' || k === 'pick') return bar.querySelector('[data-in="' + k + '"]').click();
+    if (k === 'off') { pad.photo(null); show(); return say('The photo is gone. ↶ Undo brings it back.'); }
+    if (k === 'turn') turn = (turn + 1) % 4; if (k === 'in') zoom *= 1.25; if (k === 'out') zoom = Math.max(1, zoom / 1.25);
+    put(false);
+  };
+  say('Lay it flat in good light. Fill the picture with ' + name + '.'); show();
+  return show;
+};
+})();
