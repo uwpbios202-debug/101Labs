@@ -1,7 +1,7 @@
 # Agent 1: the planner
 
-**Doing now:** round 2 extra 2: speech on the device (rest of 1.3) in `student/speak.js`.
-**Exact next action:** `test-speak-device.mjs`, then `speak.js` ?v=7 in planner.html and syllabus.html.
+**Doing now:** nothing. Round 2 (2.4 to 3.3) and the two additions are built, main (f571ea0) is merged in, handed to the main session.
+**Exact next action:** wait for the review of round 2.
 
 ## Finished (branch agent-1, not published)
 - 0.3 da3f451: the dates of the semester are in `shared/semester.json`.
@@ -18,6 +18,7 @@
 - 3.2: `labN.stepsDone` is read (`ticked()`), signed in through `BIOS101Sync.peek()`; never written. Test: test-lab-done.
 - 3.3: the round stays on every page: `shared/round-bar.js`, loaded by `shared/bios-nav.js`. `bios101.studyPlan.run` and `bios101.studyPlan.seen` are on the device only, never sent, and cleared when the student changes or signs out. Only the planner writes `log`. A round nobody saw end is asked about, never counted. Reasons for stopping: `S.stops`. Test: test-round-bar (time, cover).
 - Extra: "Next: add my syllabi" / "Later", once, after the first week is saved (`S.todo.syl`). Test: test-syllabi-offer. test-first-visit changed on purpose: this card comes first now.
+- Rest of 1.3: speech on the device where the browser offers it (`place()`, `priv()` in `student/speak.js`), never from device to service without a tap. speak.js?v=7 in planner.html and syllabus.html. Test: test-speak-device.
 
 ## Tests (in 101Labs/.claude-tools, outside git)
 New: plan-students (the students A to H), test-semester 51/0, test-records 43/0, test-dates 67/0, test-exams 33/0, test-rounds 155/0, test-classes 23/0, test-next 181/0 (all 10 screen sizes).
