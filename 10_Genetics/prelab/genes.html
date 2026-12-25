@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Genes and Crosses</title>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab10.genes.v1"></script>
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
+<link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=12">
+<link rel="stylesheet" href="../genetics.css?v=1">
+<link rel="stylesheet" href="/101Labs/shared/lab/know.css?v=1">
+</head>
+<body class="lb lb-pre">
+<main></main>
+<script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
+<script src="/101Labs/shared/lab/approved.js?v=10"></script>
+<script src="/101Labs/shared/lab/bench.js?v=22"></script>
+<script src="/101Labs/shared/lab/know.js?v=1"></script>
+<script>
+(function () {
+'use strict';
+var K = LabKnow;
+function t(x, y, s, size, more) { return '<text x="' + x + '" y="' + y + '" font-size="' + (size || 24) + '" font-weight="700" text-anchor="middle" fill="#000"' + (more || '') + '>' + s + '</text>'; }
+function draw(w, h, inner, alt, credit, max) { return { svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + w + ' ' + h + '" font-family="Open Sans, Segoe UI, sans-serif"><rect width="' + w + '" height="' + h + '" fill="#fff"/>' + inner + '</svg>', alt: alt, credit: credit || 'Drawing', max: max || 680 }; }
+// two homologous chromosomes with three loci
+var CX = [110, 215, 320], BAR = [['#8fb7e8', 90, ['G', 'T', 'r'], 74], ['#f0a6b8', 160, ['g', 'T', 'r'], 218]].map(function (b) { return '<rect x="30" y="' + b[1] + '" width="360" height="30" rx="15" fill="' + b[0] + '" stroke="#000" stroke-width="2"/>' + CX.map(function (x, i) { return '<rect x="' + (x - 9) + '" y="' + b[1] + '" width="18" height="30" fill="#FFD100" stroke="#000" stroke-width="1.5"/>' + t(x, b[3], b[2][i], 28); }).join(''); }).join('');
+var LOCI = draw(420, 270, BAR + t(62, 24, 'Mother', 17) + t(62, 262, 'Father', 17), 'Two chromosomes, one blue, one pink. Each has three yellow bands. Letters at the bands: G and g, T and T, r and r');
+// a Punnett square: Tt x Tt
+function plant(x, y, tall) { var h = tall ? 46 : 20; return '<path d="M' + x + ' ' + y + ' v-' + h + '" stroke="#2f7a2f" stroke-width="5" stroke-linecap="round"/>' + (tall ? [12, 28] : [8]).map(function (q) { return '<ellipse cx="' + (x - 9) + '" cy="' + (y - q) + '" rx="9" ry="4.5" fill="#4d9e3d"/><ellipse cx="' + (x + 9) + '" cy="' + (y - q - 6) + '" rx="9" ry="4.5" fill="#4d9e3d"/>'; }).join('') + '<circle cx="' + x + '" cy="' + (y - h) + '" r="6" fill="#4d9e3d"/>'; }
+var SQ = draw(440, 340, t(230, 24, 'Tt × Tt', 22) + [['T', 175], ['t', 285]].map(function (g) { return '<circle cx="' + g[1] + '" cy="62" r="19" fill="#f7f5fb" stroke="#4B2E83" stroke-width="2.5"/>' + t(g[1], 70, g[0], 24); }).join('') + [['T', 145], ['t', 245]].map(function (g) { return '<circle cx="86" cy="' + g[1] + '" r="19" fill="#f7f5fb" stroke="#4B2E83" stroke-width="2.5"/>' + t(86, g[1] + 8, g[0], 24); }).join('') +
+  [[120, 95, 'TT', 1], [230, 95, 'Tt', 1], [120, 195, 'Tt', 1], [230, 195, 'tt', 0]].map(function (q) { return '<rect x="' + q[0] + '" y="' + q[1] + '" width="110" height="100" fill="#fffbe8" stroke="#000" stroke-width="2.5"/>' + t(q[0] + 32, q[1] + 60, q[2], 26) + plant(q[0] + 80, q[1] + 78, q[3]); }).join('') + t(175, 326, '1 TT : 2 Tt : 1 tt', 19) + t(358, 326, '3 tall : 1 short', 19), 'A square with four boxes. Letters T and t stand on top and on the left. In the boxes: TT, Tt, Tt and tt, with tall and short plants');
+// degrees of dominance: a row for each
+function flower(x, y, c) { var h = ''; for (var i = 0; i < 5; i++) h += '<ellipse cx="' + x + '" cy="' + (y - 13) + '" rx="9" ry="13" fill="' + c + '" stroke="#000" stroke-width="1.3" transform="rotate(' + i * 72 + ' ' + x + ' ' + y + ')"/>'; return h + '<circle cx="' + x + '" cy="' + y + '" r="6" fill="#FFD100" stroke="#000"/>'; }
+function blood(x, y, a, b) { var h = '<circle cx="' + x + '" cy="' + y + '" r="20" fill="#d8232a" stroke="#000" stroke-width="1.5"/><circle cx="' + x + '" cy="' + y + '" r="10" fill="#a8161c"/>'; for (var i = 0; i < 6; i++) { var g = i * Math.PI / 3, px = x + Math.sin(g) * 25, py = y - Math.cos(g) * 25, tri = a && (!b || i % 2 === 0); if (tri) h += '<path d="M0 -7 L6 5 L-6 5Z" transform="translate(' + px.toFixed(1) + ' ' + py.toFixed(1) + ') rotate(' + i * 60 + ')" fill="#FFD100" stroke="#000"/>'; else if (b) h += '<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="5.5" fill="#fff" stroke="#000" stroke-width="1.3"/>'; } return h; }
+function row(y, a, b, c, la, lb, lc) { return a + b + c + t(112, y + 8, '×', 28) + '<path d="M226 ' + y + ' h34 m-10 -8 l10 8 l-10 8" fill="none" stroke="#000" stroke-width="3.5"/>' + t(66, y + 46, la, 17) + t(160, y + 46, lb, 17) + t(312, y + 46, lc, 17); }
+var DOM = draw(440, 390, row(38, flower(66, 38, '#8a3fb0'), flower(160, 38, '#fff'), flower(312, 38, '#8a3fb0'), 'PP', 'pp', 'Pp') + row(136, flower(66, 136, '#d8232a'), flower(160, 136, '#fff'), flower(312, 136, '#f59bb5'), 'R<tspan dy="-6" font-size="12">1</tspan><tspan dy="6">R</tspan><tspan dy="-6" font-size="12">1</tspan>', 'R<tspan dy="-6" font-size="12">2</tspan><tspan dy="6">R</tspan><tspan dy="-6" font-size="12">2</tspan>', 'R<tspan dy="-6" font-size="12">1</tspan><tspan dy="6">R</tspan><tspan dy="-6" font-size="12">2</tspan>') + row(234, blood(66, 234, 1, 0), blood(160, 234, 0, 1), blood(312, 234, 1, 1), 'type A', 'type B', 'type AB') +
+  [['I<tspan dy="-7" font-size="15">A</tspan>', 90], ['I<tspan dy="-7" font-size="15">B</tspan>', 190], ['i<tspan dy="-7" font-size="15">o</tspan>', 290]].map(function (q) { return '<rect x="' + (q[1] - 34) + '" y="324" width="68" height="44" rx="10" fill="#f7f5fb" stroke="#4B2E83" stroke-width="2.5"/>' + t(q[1], 355, q[0], 25); }).join(''), 'Four rows. 1: purple and white flowers give a purple one. 2: red and white give pink. 3: a blood cell with triangles and one with circles give one with both. 4: three alleles');
+// the family of p. 10-8: two carriers, a daughter with the disease, a son without the allele
+var F = ' stroke="#000" stroke-width="3"', FAM = draw(420, 300, '<path d="M133 70 H277 M205 70 V150 M120 150 H290 M120 150 V196 M290 150 V196" fill="none"' + F + '/><circle cx="108" cy="70" r="27" fill="#fff"' + F + '/><circle cx="108" cy="70" r="8"/><rect x="277" y="44" width="52" height="52" fill="#fff"' + F + '/><rect x="296" y="63" width="14" height="14"/><circle cx="120" cy="222" r="27" fill="#000"' + F + '/><rect x="264" y="196" width="52" height="52" fill="#fff"' + F + '/>', 'A family chart. Top: a circle and a square, each with a small dark mark, joined by a line. Below: a dark circle and a white square', 'Drawing of the family on p. 10-8');
+LabBench.init({ lab: 10, key: 'lab10.genes.v1', clears: true, resets: true, title: 'Genes and Crosses', pages: '10-1, 10-2, 10-5, 10-6, 10-8', next: 'prelab.html', steps: [
+ K.step({ id: 'loci', name: 'Alleles on chromosomes', doneMsg: 'Next: how the alleles get to the offspring.', vb: [0, 0, 420, 270], pic: LOCI, note: 'Genotype of this plant: Gg TT rr. A space stands between two loci.',
+  groups: [['', ['dominant', 'homologs', 'locus', 'recessive', 'hetero', 'homo']]], items: {
+   dominant: { name: 'Dominant allele', job: 'Shows even when there is only one. Upper-case letter', at: [72, 62], see: [['e', 110, 64, 17, 18], ['r', 99, 88, 22, 34]], ok: /^dom/ },
+   homologs: { name: 'Homologous chromosomes', job: 'Have the same loci: one from each parent', at: [55, 140], see: [['r', 28, 88, 364, 34], ['r', 28, 158, 364, 34]], ok: /homolog/ },
+   locus: { name: 'Locus', job: 'Is the place of a gene on a chromosome', at: [320, 140], see: [['r', 308, 88, 24, 34], ['r', 308, 158, 24, 34]], ok: /^loc/ },
+   recessive: { name: 'Recessive allele', job: 'Shows only when there are two. Lower-case letter', at: [72, 212], see: [['e', 110, 210, 17, 19], ['r', 99, 158, 22, 34]], ok: /^rec/ },
+   hetero: { name: 'Heterozygous (Gg)', job: 'Has two different alleles at a locus', at: [110, 250], see: [['r', 88, 44, 44, 186]], ok: /hetero/ },
+   homo: { name: 'Homozygous (TT or rr)', job: 'Has two of the same allele at a locus', at: [268, 250], see: [['r', 193, 44, 44, 186], ['r', 298, 44, 44, 186]], ok: /homoz/ } } }),
+ K.step({ id: 'cross', name: 'From parents to offspring', cols: ['Word', 'What it means'], study: 'Study each word', what: 'words', doneMsg: 'Next: the same thing in a square.', vb: [0, 0, 360, 432], pic: K.crop('../images/alleles-to-offspring.svg', 360, 456, [0, 0, 360, 432], 'Two parents, each with G and g. Four small cells with one letter each. Two of them join: g and g. The seed is green', 'Drawing'),
+  groups: [['', ['p', 'seg', 'gametes', 'fert', 'geno', 'pheno']]], items: {
+   p: { name: 'P generation (parents)', job: 'Are the two organisms you cross. Each has two alleles for each locus', at: [180, 72], see: [['e', 90, 72, 66, 46], ['e', 270, 72, 66, 46]], ok: /parent|^p\b/ },
+   seg: { name: 'Law of Segregation', job: 'The two alleles go into separate gametes', at: [90, 138], see: [['l', 18, 70, 118, 46, 156], ['l', 18, 110, 118, 134, 156], ['l', 18, 250, 118, 226, 156], ['l', 18, 290, 118, 314, 156]], ok: /segreg/ },
+   gametes: { name: 'Gametes', job: 'Have one allele for each locus', at: [180, 184], see: [['e', 46, 192, 37, 35], ['e', 134, 192, 37, 35], ['e', 226, 192, 37, 35], ['e', 314, 192, 37, 35]], ok: /gamet|sperm|egg/ },
+   fert: { name: 'Fertilization', job: 'Joins two gametes. Which two meet is chance', at: [180, 238], see: [['l', 18, 142, 230, 166, 266], ['l', 18, 218, 230, 194, 266]], ok: /fertili/ },
+   geno: { name: 'Genotype', job: 'Is the pair of alleles, here gg', at: [262, 308], see: [['e', 180, 308, 60, 42]], ok: /geno/ },
+   pheno: { name: 'Phenotype', job: 'Is what you see, here green', at: [228, 404], see: [['e', 180, 404, 25, 25]], ok: /pheno/ } } }),
+ K.step({ id: 'square', name: 'The Punnett square', cols: ['What you see', 'What it tells you'], study: 'Study the square', what: 'answers', doneMsg: 'Next: not every allele is dominant or recessive.', vb: [0, 0, 440, 340], pic: SQ, note: 'T = tall (dominant), t = short (recessive).',
+  groups: [['', ['one', 'two', 'box', 'gr', 'pr']]], items: {
+   one: { name: 'Gametes of one parent', job: 'Stand across the top. Each has one allele', at: [230, 62], see: [['e', 175, 62, 23, 23], ['e', 285, 62, 23, 23]], ok: /gamet/ },
+   two: { name: 'Gametes of the other parent', job: 'Stand along the left side', at: [86, 195], see: [['e', 86, 145, 23, 23], ['e', 86, 245, 23, 23]], ok: /gamet/ },
+   box: { name: 'A possible zygote', job: 'Has one allele from the top and one from the left', at: [366, 145], see: [['r', 230, 95, 110, 100]], ok: /zygot|offspring/ },
+   gr: { name: 'Genotypic ratio', job: 'Counts the pairs of alleles: 1 : 2 : 1', at: [72, 318], see: [['r', 94, 303, 162, 32]], ok: /genot/ },
+   pr: { name: 'Phenotypic ratio', job: 'Counts what you see: 3 : 1', at: [366, 278], see: [['r', 282, 303, 152, 32]], ok: /phenot/ } } }),
+ K.step({ id: 'dom', name: 'Degrees of dominance', cols: ['Kind', 'What you see'], study: 'Study the four kinds', doneMsg: 'Next: read a family.', vb: [0, 0, 440, 390], pic: DOM,
+  groups: [['', ['complete', 'incomplete', 'codom', 'multiple']]], items: {
+   complete: { name: 'Complete dominance', job: 'The heterozygote looks like the dominant homozygote', at: [410, 38], see: [['r', 34, 4, 330, 90]], ok: /^(complete|full)/ },
+   incomplete: { name: 'Incomplete dominance', job: 'The heterozygote is in between: red and white give pink', at: [410, 136], see: [['r', 34, 102, 330, 90]], ok: /incomplete/ },
+   codom: { name: 'Codominance', job: 'Both alleles show: type AB has the A and the B molecules', at: [410, 234], see: [['r', 34, 200, 330, 90]], ok: /co-? ?dom/ },
+   multiple: { name: 'Multiple alleles', job: 'There are 3 or more alleles in a population. One person still has only two', at: [410, 346], see: [['r', 46, 316, 290, 60]], ok: /multip/ } } }),
+ K.step({ id: 'family', name: 'Read a pedigree', cols: ['Sign', 'What it means'], study: 'Study the signs', what: 'answers', doneMsg: 'You can read a pedigree now.', vb: [0, 0, 420, 300], pic: FAM, note: 'This family is on p. 10-8. The disease is recessive.',
+  groups: [['', ['female', 'mating', 'male', 'offspring', 'affected', 'none']]], items: {
+   female: { name: 'Female carrier', job: 'Circle = female. The small dark circle = she carries one recessive allele', at: [62, 34], see: [['e', 108, 70, 30, 30]], ok: /^(?!male|.*(affect|sick)).*(female|carrier|woman|mother)/ },
+   mating: { name: 'Mating', job: 'Is a horizontal line between two people', at: [205, 36], see: [['l', 16, 142, 70, 270, 70]], ok: /mat(ing|e)|parents|marri|cross/ },
+   male: { name: 'Male carrier', job: 'Square = male. The small dark square = he carries one recessive allele', at: [362, 44], see: [['r', 274, 41, 58, 58]], ok: /^(?!.*(female|woman|mother|without|unaffect|not )).*(male|carrier|man|father)/ },
+   offspring: { name: 'Offspring line', job: 'Leads down to the children, oldest on the left', at: [240, 118], see: [['l', 14, 205, 84, 205, 150], ['l', 14, 120, 190, 120, 150, 290, 150, 290, 190]], ok: /offspring|child|progeny|sibling/ },
+   affected: { name: 'Affected female', job: 'Is all dark: she has the condition', at: [66, 222], see: [['e', 120, 222, 30, 30]], ok: /affect|disease|condition|sick|daughter/ },
+   none: { name: 'Male without the allele', job: 'Is all white: he does not have the allele', at: [352, 222], see: [['r', 261, 193, 58, 58]], ok: /without|no allele|unaffected|normal|son|not (a )?carr|healthy/ } } }),
+ { name: 'Look back', back: true }
+], look: { label: 'Which two words do you still mix up?', ph: 'I mix up…' } });
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>

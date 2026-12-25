@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meiosis</title>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab9.meiosis.v1"></script>
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
+<link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=12">
+<link rel="stylesheet" href="/101Labs/shared/lab/know.css?v=1">
+</head>
+<body class="lb lb-pre">
+<main></main>
+<script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
+<script src="/101Labs/shared/lab/approved.js?v=10"></script>
+<script src="/101Labs/shared/lab/bench.js?v=22"></script>
+<script src="/101Labs/shared/lab/know.js?v=1"></script>
+<script src="../manual9.js?v=4"></script>
+<script>
+(function () {
+'use strict';
+var K = LabKnow;
+var PAIR = { svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 204"><rect width="300" height="204" fill="#fff"/><g fill="none" stroke-linecap="round" stroke-width="16"><path d="M60 20 V180" stroke="#7a3fa0"/><path d="M240 20 V180" stroke="#1d7a80"/><path d="M92 20 V110 C92 150 170 140 208 180" stroke="#7a3fa0"/><path d="M208 20 V110 C208 150 130 140 92 180" stroke="#1d7a80"/></g><ellipse cx="76" cy="100" rx="26" ry="11" fill="#ffd21f" stroke="#000"/><ellipse cx="224" cy="100" rx="26" ry="11" fill="#2f6fe0" stroke="#000"/></svg>', alt: 'Two replicated chromosomes side by side, one purple, one green. Two inner strands cross at one place', credit: 'Drawing. Purple: from the father. Green: from the mother', max: 640 };
+function stage(i) { return ['e', (i % 4) * 250 + 120, i < 4 ? 184 : 468, 108, 98]; }
+function top(i) { return [(i % 4) * 250 + 120, i < 4 ? 42 : 326]; }
+LabBench.init({ lab: 9, key: 'lab9.meiosis.v1', clears: true, resets: true, title: 'Meiosis', pages: '9-1 to 9-4', next: 'prelab.html', steps: [
+ K.step({ id: 'pair', name: 'A pair of chromosomes', doneMsg: 'Next: what happens to these pairs.', vb: [0, 0, 300, 204], pic: PAIR,
+  groups: [['', ['pair', 'sisters', 'nonsisters', 'centromere', 'chiasma']]], items: {
+   pair: { name: 'Homologous pair (tetrad)', job: 'Is one chromosome from each parent, side by side: four chromatids', at: [276, 24], see: [['r', 44, 6, 212, 188]], ok: /homolog|tetrad/ },
+   sisters: { name: 'Sister chromatids', job: 'Are two copies of one chromosome, made in the S phase', at: [28, 40], see: [['l', 22, 60, 20, 60, 180], ['l', 22, 92, 20, 92, 112]], ok: /^(two )?sister/ },
+   nonsisters: { name: 'Non-sister chromatids', job: 'Come from two parents. They trade matching pieces: crossing over', at: [150, 60], see: [['l', 22, 92, 20, 92, 112], ['l', 22, 208, 20, 208, 112]], ok: /non/ },
+   centromere: { name: 'Centromere', job: 'Holds the two sister chromatids together', at: [28, 100], see: [['e', 76, 100, 30, 14], ['e', 224, 100, 30, 14]], ok: /centromer/ },
+   chiasma: { name: 'Chiasma', job: 'Is the place where two non-sister chromatids cross', at: [150, 184], see: [['e', 150, 146, 26, 16]], ok: /ch?ia[sz]/ } } }),
+ K.step({ id: 'stages', name: 'The stages in order', cols: ['Stage', 'What happens'], study: 'Study the stages', doneMsg: 'Next: where meiosis fits in the life of an animal.', vb: [0, 0, 990, 568], pic: { svg: D9.cycle(), alt: 'One cell goes through eight stages and becomes four cells. Read it from left to right, two rows', credit: 'Drawing. Purple: from the father. Green: from the mother', max: 760 },
+  note: 'One copying, two divisions: one diploid cell becomes four haploid cells. Prophase II comes before number 6. It is not drawn.',
+  groups: [['', ['inter']], ['Meiosis I', ['pro1', 'meta1', 'ana1', 'telo1']], ['Meiosis II', ['meta2', 'ana2', 'telo2']]], items: {
+   inter: { name: 'Interphase', job: 'The DNA is copied once', at: top(0), see: [stage(0)], ok: /inter/ },
+   pro1: { name: 'Prophase I', job: 'Homologous chromosomes pair up and cross over', at: top(1), see: [stage(1)], ok: /pro ?ph.*( i| ?1| one)$/ },
+   meta1: { name: 'Metaphase I', job: 'The pairs line up. Each pair turns either way, by chance', at: top(2), see: [stage(2)], ok: /meta.*( i| ?1| one)$/ },
+   ana1: { name: 'Anaphase I', job: 'The pairs separate. The sisters stay together', at: top(3), see: [stage(3)], ok: /ana.*( i| ?1| one)$/ },
+   telo1: { name: 'Telophase I', job: 'Two haploid cells form', at: top(4), see: [stage(4)], ok: /telo.*( i| ?1| one)$/ },
+   meta2: { name: 'Metaphase II', job: 'The chromosomes line up one by one', at: top(5), see: [stage(5)], ok: /meta.*( ii| ?2| two)$/ },
+   ana2: { name: 'Anaphase II', job: 'The sister chromatids separate, as in mitosis', at: top(6), see: [stage(6)], ok: /ana.*( ii| ?2| two)$/ },
+   telo2: { name: 'Telophase II', job: 'Four haploid cells form, all different', at: top(7), see: [stage(7)], ok: /telo.*( ii| ?2| two)$/ } } }),
+ K.step({ id: 'animal', name: 'Life cycle: animals', cols: ['Cell or step', 'What it does'], study: 'Study the life cycle', doneMsg: 'Next: plants do it with one stage more.', vb: [130, 0, 623, 655], pic: K.crop('../images/cycle_animal.jpg', 753, 760, [130, 0, 623, 655], 'A circle of arrows with two empty boxes, five round cells and a mouse', 'Campbell Biology, Figure 13.6'), note: 'Green arrows: haploid (n). Pink arrows: diploid (2n).',
+  groups: [['', ['meiosis', 'gametes', 'fertilization', 'zygote', 'mitosis', 'adult']]], items: {
+   meiosis: { name: 'Meiosis', job: 'Turns one diploid cell into haploid cells', at: [241, 231], see: [['r', 134, 196, 214, 70]], ok: /meio/ },
+   gametes: { name: 'Gametes (sperm and egg)', job: 'Are the only haploid cells (n) of an animal', at: [300, 40], see: [['e', 202, 33, 32, 32], ['e', 404, 122, 32, 32], ['e', 574, 33, 32, 32]], ok: /gamet|sperm|egg/ },
+   fertilization: { name: 'Fertilization', job: 'Joins a sperm and an egg', at: [585, 231], see: [['r', 422, 196, 326, 70]], ok: /fertili/ },
+   zygote: { name: 'Zygote', job: 'Is the fertilized egg. It is diploid (2n)', at: [650, 460], see: [['e', 567, 447, 48, 48]], ok: /zygot/ },
+   mitosis: { name: 'Mitosis', job: 'Makes many cells out of one', at: [450, 590], see: [['l', 48, 525, 498, 459, 526, 377, 530, 300, 498]], ok: /mitos/ },
+   adult: { name: 'Diploid organism', job: 'Has many cells (2n). Some of them do meiosis', at: [190, 560], see: [['e', 226, 447, 70, 70], ['e', 302, 590, 58, 60]], ok: /organism|adult|animal|mouse|diploid/ } } }),
+ K.step({ id: 'plant', name: 'Life cycle: plants', cols: ['Cell or step', 'What it does'], study: 'Study the life cycle', doneMsg: 'You know both life cycles now.', vb: [40, 110, 662, 640], pic: K.crop('../images/cycle_plant.jpg', 748, 820, [40, 110, 662, 640], 'A circle of arrows with two empty boxes, round cells, a low leafy plant at the top and a plant with stalks at the bottom', 'Campbell Biology, Figure 13.6', '<rect x="470" y="728" width="140" height="40" fill="#fff"/>'), note: 'Alternation of generations: a haploid plant and a diploid plant take turns.',
+  groups: [['', ['meiosis', 'spores', 'gametophyte', 'gametes', 'fertilization', 'zygote', 'mitosis', 'sporophyte']]], items: {
+   meiosis: { name: 'Meiosis', job: 'Makes haploid spores', at: [158, 436], see: [['r', 58, 403, 202, 68]], ok: /meio/ },
+   spores: { name: 'Spores', job: 'Are haploid cells. They divide, they do not join', at: [160, 300], see: [['e', 103, 271, 30, 24], ['e', 215, 287, 30, 24]], ok: /^spores?$/ },
+   gametophyte: { name: 'Gametophyte', job: 'Is the haploid plant (n). It makes the gametes', at: [348, 142], see: [['e', 348, 224, 57, 57], ['e', 450, 160, 52, 34]], ok: /gametoph/ },
+   gametes: { name: 'Gametes', job: 'Are haploid cells. Two of them join', at: [570, 215], see: [['e', 491, 283, 30, 30], ['e', 646, 264, 30, 30]], ok: /^gametes?$|sperm|egg/ },
+   fertilization: { name: 'Fertilization', job: 'Joins two gametes', at: [541, 436], see: [['r', 399, 403, 285, 68]], ok: /fertili/ },
+   zygote: { name: 'Zygote', job: 'Is the first diploid cell (2n)', at: [530, 590], see: [['e', 452, 577, 43, 43]], ok: /zygot/ },
+   mitosis: { name: 'Mitosis', job: 'Makes the spore, the gametophyte cells and the zygote divide', at: [375, 655], see: [['l', 44, 400, 612, 345, 616, 300, 600], ['l', 36, 236, 262, 282, 236], ['l', 36, 412, 232, 460, 262]], ok: /mitos/ },
+   sporophyte: { name: 'Sporophyte', job: 'Is the diploid plant (2n). It makes the spores', at: [215, 675], see: [['e', 230, 554, 65, 65], ['e', 306, 682, 52, 58]], ok: /sporoph/ } } }),
+ { name: 'Look back', back: true }
+], look: { label: 'Which two words do you still mix up?', ph: 'I mix up…' } });
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>

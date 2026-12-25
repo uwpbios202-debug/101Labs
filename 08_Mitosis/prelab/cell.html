@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Dividing Cell</title>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab8.cell.v1"></script>
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
+<link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=12">
+<link rel="stylesheet" href="/101Labs/shared/lab/know.css?v=1">
+</head>
+<body class="lb lb-pre">
+<main></main>
+<script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
+<script src="/101Labs/shared/lab/approved.js?v=10"></script>
+<script src="/101Labs/shared/lab/bench.js?v=22"></script>
+<script src="/101Labs/shared/lab/know.js?v=1"></script>
+<script src="../manual8.js?v=3"></script>
+<script>
+(function () {
+'use strict';
+var K = LabKnow;
+var REST = { svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="24 10 192 180">' + D8.cell('animal', 'interphase') + '</svg>', alt: 'An animal cell with a large round nucleus. Next to the nucleus is a small star with two small tubes', credit: 'Drawing', max: 640 };
+var DIV = { svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 444"><rect width="720" height="444" fill="#fff"/><image href="../images/animal_metaphase.jpg" width="460" height="444"/><g transform="translate(494 130)">' + D8.pair(100, 100, 160, 0, '#7a3fa0', 24, '#ffd21f', -.12) + '</g></svg>', alt: 'Left: a cell with a star at the top and at the bottom, thin fibers between them, and six chromosomes in one line. Right: one chromosome, large', credit: 'Campbell Biology, Figure 12.7. Right: drawing', max: 720 };
+var SPLIT = { svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 376"><rect width="1000" height="376" fill="#fff"/><image href="../images/cleavage_furrow.jpg" width="440" height="370"/><image href="../images/cell_plate.jpg" x="440" width="560" height="376"/></svg>', alt: 'Left: an animal cell with a deep groove. Right: a plant cell with a row of small bubbles in the middle and a dark nucleus on each side', credit: 'Campbell Biology, Figure 12.10. Left: animal cell. Right: plant cell', max: 720 };
+function stage(i) { return ['e', (i % 4) * 250 + 120, i < 4 ? 184 : 480, 98, 98]; }
+function top(i) { return [(i % 4) * 250 + 120, i < 4 ? 42 : 338]; }
+LabBench.init({ lab: 8, key: 'lab8.cell.v1', clears: true, resets: true, title: 'The Dividing Cell', pages: '8-1 to 8-3', next: 'prelab.html', steps: [
+ K.step({ id: 'rest', name: 'Before it divides', doneMsg: 'Next: the same cell while it divides.', vb: [24, 10, 192, 180], pic: REST, note: 'This cell is in interphase: the time between two divisions.',
+  groups: [['', ['centrosome', 'envelope', 'chromatin', 'nucleolus', 'plasma']]], items: {
+   centrosome: { name: 'Centrosome (with two centrioles)', job: 'Will grow the fibers of the spindle', at: [142, 40], see: [['e', 120, 48, 13, 13]], ok: /centros|centriol/ },
+   envelope: { name: 'Nuclear membrane', job: 'Surrounds the DNA. It disappears in prophase', at: [172, 95], see: [['o', 120, 112, 42, 42, 7]], ok: /nuclear (mem|env)/ },
+   chromatin: { name: 'Uncondensed chromatin', job: 'Is DNA with its proteins, loose and thin', at: [133, 112], see: [['e', 120, 112, 38, 38]], ok: /chromatin/ },
+   nucleolus: { name: 'Nucleolus', job: 'Makes the ribosome subunits. It disappears in prophase', at: [89, 134], see: [['e', 107.4, 120.4, 11, 11]], ok: /nucleol/ },
+   plasma: { name: 'Plasma membrane', job: 'Is the outer edge of the cell', at: [180, 160], see: [['o', 120, 100, 84, 84, 8]], ok: /(plasma|cell) mem/ } } }),
+ K.step({ id: 'divide', name: 'While it divides', doneMsg: 'Next: the stages, in order.', vb: [0, 0, 720, 444], pic: DIV,
+  groups: [['', ['centrosome', 'spindle', 'plate', 'chromosome', 'centromere', 'chromatid', 'kinetochore']]], items: {
+   centrosome: { name: 'Centrosome', job: 'Grows the microtubules of the spindle', at: [282, 26], see: [['e', 218, 38, 44, 36], ['e', 252, 345, 46, 38]], ok: /centros/ },
+   spindle: { name: 'Spindle fibers (microtubules)', job: 'Move the chromosomes', at: [128, 104], see: [['l', 14, 206, 46, 140, 118, 124, 208, 160, 290, 236, 342], ['l', 14, 232, 46, 316, 110, 350, 190, 322, 280, 262, 342], ['l', 12, 214, 60, 196, 130, 190, 210, 214, 300, 246, 340]], ok: /spindle|microtub|fib/ },
+   plate: { name: 'Metaphase plate', job: 'Is an imaginary plane in the middle. The chromosomes line up on it', at: [440, 142], see: [['l', 24, 6, 228, 454, 173]], ok: /plate/ },
+   chromosome: { name: 'Replicated chromosome', job: 'Is one chromosome after copying: two sister chromatids', at: [594, 118], see: [['r', 560, 142, 68, 176]], ok: /chromosom/ },
+   centromere: { name: 'Centromere', job: 'Is the place where the two sisters are held together', at: [662, 211], see: [['e', 594, 211, 25, 25]], ok: /centromer/ },
+   chromatid: { name: 'Sister chromatid', job: 'Is one of the two identical copies', at: [530, 270], see: [['l', 32, 573, 154, 584, 211, 573, 306]], ok: /chromatid|sister/ },
+   kinetochore: { name: 'Kinetochore', job: 'Is where a spindle fiber holds a chromatid', at: [147, 254], see: [['e', 147, 199, 15, 10], ['e', 147, 212, 15, 10]], ok: /kin[ei]t/ } } }),
+ K.step({ id: 'stages', name: 'The stages in order', cols: ['Stage', 'What happens'], study: 'Study the stages', doneMsg: 'Next: how the cell itself splits.', vb: [0, 0, 990, 584], pic: { svg: D8.cycle(false), alt: 'One cell goes through seven stages and becomes two cells. Read it from left to right, two rows', credit: 'Drawing. Purple: from the father. Green: from the mother', max: 760 },
+  note: 'Interphase takes about 90% of the cell cycle.',
+  groups: [['Interphase', ['g1', 's', 'g2']], ['M phase', ['pro', 'meta', 'ana', 'telo']]], items: {
+   g1: { name: 'G1', job: 'The cell grows and does its job. Chromosomes are single', at: top(0), see: [stage(0)], ok: /^g ?-?1\b/ },
+   s: { name: 'S', job: 'The DNA is copied. Each chromosome now has two sister chromatids', at: top(1), see: [stage(1)], ok: /^(s|s[- ]?(sub)?phase|synthesis)\b/ },
+   g2: { name: 'G2', job: 'The cell gets ready to divide', at: top(2), see: [stage(2)], ok: /^g ?-?2\b/ },
+   pro: { name: 'Prophase', job: 'The chromosomes condense. The nuclear membrane disappears', at: top(3), see: [stage(3)], ok: /^pro ?ph/ },
+   meta: { name: 'Metaphase', job: 'The chromosomes line up in the middle', at: top(4), see: [stage(4)], ok: /^meta/ },
+   ana: { name: 'Anaphase', job: 'The sister chromatids separate and move to opposite poles', at: top(5), see: [stage(5)], ok: /^ana/ },
+   telo: { name: 'Telophase and cytokinesis', job: 'Two nuclei form. The cytoplasm divides: two cells', at: top(6), see: [stage(6), stage(7)], ok: /^telo|cytokin/ } } }),
+ K.step({ id: 'split', name: 'Animal cell, plant cell', doneMsg: 'Now answer the pre-lab questions.', vb: [0, 0, 1000, 376], pic: SPLIT, note: 'Both are cytokinesis: the division of the cytoplasm.',
+  groups: [['', ['furrow', 'plate', 'nuclei']]], items: {
+   furrow: { name: 'Cleavage furrow', job: 'Pinches an animal cell in two, from the outside in', at: [235, 60], see: [['l', 44, 186, 30, 180, 130, 188, 220, 208, 290, 232, 350]], ok: /furrow|cleav/ },
+   plate: { name: 'Cell plate', job: 'Becomes the new cell wall between two plant cells', at: [770, 90], see: [['l', 46, 692, 80, 702, 180, 708, 260, 694, 335]], ok: /plate/ },
+   nuclei: { name: 'Two nuclei', job: 'Go one into each new cell', at: [620, 210], see: [['e', 492, 205, 72, 74], ['e', 942, 150, 70, 100]], ok: /nucle(i|us)/ } } }),
+ { name: 'Look back', back: true }
+], look: { label: 'Which two words do you still mix up?', ph: 'I mix up…' } });
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>
