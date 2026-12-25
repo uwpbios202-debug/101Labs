@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
 <link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
 <link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=13">
-<link rel="stylesheet" href="../lab6.css?v=2">
+<link rel="stylesheet" href="../lab6.css?v=3">
 <link rel="stylesheet" href="../light6.css?v=2">
 </head>
 <body class="lb lb-in">
@@ -17,13 +17,14 @@
 <script src="/101Labs/shared/lab/approved.js?v=10"></script>
 <script src="/101Labs/shared/lab/bench.js?v=23"></script>
 <script src="../manual6.js?v=2"></script>
-<script src="../lab6.js?v=3"></script>
+<script src="../lab6.js?v=4"></script>
 <script src="../light6.js?v=3"></script>
 <script>
 (function () {
 'use strict';
 var I = Mastery.I, quote = Mastery.quote, M = M6;
 function card(t, qs) { return '<section class="card"><h2>' + t + '</h2>' + qs.map(quote).join('') + '</section>'; }
+var SETUP = { src: '../images/chroma-setup.webp', w: 967, h: 725, max: 560, alt: 'The set-up on the bench: developing chamber, mortar and pestle, graduated cylinder, geranium leaves in a glass dish, heat lamp, and a bottle of solvent.' };
 function act(id, lead, q, btn, more) { return { id: id, type: 'act', lead: lead, quotes: q, btn: btn || 'Done', more: more }; }
 
 LabBench.init({ lab: 6, key: 'lab6.chromatography.v1', next: 'bands.html', title: 'Chromatography', pages: '6-1 to 6-4',
@@ -32,11 +33,14 @@ LabBench.init({ lab: 6, key: 'lab6.chromatography.v1', next: 'bands.html', title
  look: { label: 'What would I do differently with the next strip?', ph: 'Next time I would…' }, steps: [
  { name: 'Guess', side: card('Why a strip of paper?', [M.writing, M.rates]), seq: [
   { id: 'g1', type: 'ask', why: false, lead: 'Guess first', q: 'A geranium leaf looks green. How many different pigments are in it?', opts: ['1', '2', '3', '4 or more'] },
-  { id: 'g2', type: 'text', lead: 'Your reason', label: 'Why do you think so?', ph: 'I think so because…' }] },
+  { id: 'g3', type: 'pick', lead: 'Now test your guess', html: function (b) { var n = ['1 pigment', '2 pigments', '3 pigments', '4 or more pigments'][+b.val('g1')]; return b.val('g1') && n ? '<p>Your guess: <b>' + n + '</b>.</p>' : ''; }, q: 'A strip of paper separates the pigments. How will the strip show you how many there are?', opts: ['Each pigment makes its own band: count the bands', 'All the pigments stay together in one band', 'The leaf color tells me: green means one pigment'], a: 0, x: 'So you can count the bands on your own strip and check your guess.', quote: M.rates, hint: 'Read “Why a strip of paper?” Do all the pigments move at the same rate?' }] },
  { name: 'Make the extract', side: card('Careful', [M.edges, M.clear]), doneMsg: 'You have a clear green extract.', seq: [
-  act('e1', 'Get your things', [M.station, M.obtain], 'I have them'),
+  { id: 'e1', type: 'act', lead: 'Get your equipment and materials', quotes: [M.station, M.obtain], btn: 'I have them', pic: SETUP, over: [[16, 77], [36, 77], [42.5, 31], [61, 77], [74, 34], [81, 75]].map(function (p, i) { return '<span class="l6-no" aria-hidden="true" style="left:' + p[0] + '%;top:' + p[1] + '%">' + (i + 1) + '</span>'; }).join(''),
+   text: '<ol class="l6-things"><li>Developing chamber</li><li>Mortar and pestle</li><li>Graduated cylinder</li><li>Geranium leaves</li><li>Heat lamp</li><li>Solvent</li></ol><p><b>Also get:</b> paper strip, scissors, sand, small test tube, micropipette, ruler, pencil, forceps, foil.</p>' },
   act('e2', 'Cut the leaves', [M.cut], 'They are in the mortar'),
-  { id: 'e3', type: 'pick', lead: 'Why grind?', q: 'What does the grinding do?', opts: ['It breaks the membranes, so the pigments can get out', 'It makes the leaves greener', 'It cleans the leaves'], a: 0, quote: M.rupture, hint: 'The pigments are inside chloroplasts, inside cells.' },
+  // opts and a: the short form of this question, for the Study page
+  { id: 'gr1', type: 'model', lead: 'Why grind?', q: 'The pigments are deep inside the leaf cells. What does grinding do? <b>Choose all that apply.</b>', btn: 'Check', make: D6.m('grind', 'gr1'), x: 'From the outside in: cell wall, cell membrane, chloroplast membranes. Then the pigments can get out.',
+   print: function (v) { var p = v && v.p || []; return [['Cell', [[2, 'breaks the cellulose cell wall'], [5, 'breaks the cell membrane']]], ['Organelle', [[0, 'breaks the chloroplast membranes']]], ['Molecules', [[3, 'releases the pigments'], [1, 'breaks the pigment molecules apart'], [4, 'makes new green pigment']]]].map(function (l) { var t = l[1].filter(function (x) { return p.indexOf(x[0]) > -1; }).map(function (x) { return x[1]; }); return t.length ? '<p class="sh-a">' + l[0] + ': ' + t.join(', ') + '</p>' : ''; }).join(''); }, opts: ['It breaks the membranes, so the pigments can get out', 'It makes the leaves greener', 'It cleans the leaves'], a: 0, quote: M.rupture, hint: 'The pigments are inside chloroplasts, inside cells.' },
   act('e4', 'Grind, then add the solvent', [M.grind, M.again]),
   act('e5', 'Pour it', [M.pour]),
   { id: 'e6', type: 'pick', lead: 'Clean up', q: 'What do you clean the mortar and pestle with?', opts: ['dry paper towels', 'water', 'soap and water'], a: 0, quote: M.clean, hint: 'Water is a polar solvent. Keep it away.' }] },

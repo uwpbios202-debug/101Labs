@@ -252,5 +252,37 @@ function guard(id) {
     return { data: data, check: function () { return seen.full && seen.limp ? { ok: true, say: 'You saw both. Now say what the pore did.' } : { ok: false, say: 'Try both buttons and watch the pore.' }; } };
   };
 }
-window.Lab6 = { readExample: readExample, oxygens: oxygens, originLine: originLine, extract: extract, run: run, dataTable: dataTable, graph: graph, checkPeak: checkPeak, guard: guard, show: show, parse: parse, clean: clean, peak: peak };
+// ---- what grinding does: tap all that apply, each one lands at its level: cell, organelle, molecules ----
+var LEVELS = [['Cell', 'a leaf cell', 'level-cell', 500, 420, 'Leaf cells, cut open: a thick wall, the cell membrane under it, and green chloroplasts inside'], ['Organelle', 'a chloroplast in the cell', 'level-chloroplast', 572, 344, 'A chloroplast, cut open: two membranes around green stacks'], ['Molecules', 'the pigments in the chloroplast', 'level-pigment', 515, 545, 'The structure of a chlorophyll molecule']];
+var GRIND = [   // [level, choice, why it is wrong]
+  [1, 'Breaks the chloroplast membranes'],
+  [2, 'Breaks the pigment molecules apart', 'Grinding breaks what is around the pigments. The pigment molecules stay whole.'],
+  [0, 'Breaks the cellulose cell wall'],
+  [2, 'Releases the pigments'],
+  [2, 'Makes new green pigment', 'The pigments are already in the leaf. Grinding makes no new ones.'],
+  [0, 'Breaks the cell membrane']];
+var INWARD = [2, 5, 0, 3, 1, 4];   // outside first
+function grind(id) {
+  return function (box, saved, b) {
+    var p = obj(saved).p; p = Array.isArray(p) ? p.filter(function (i) { return GRIND[i]; }) : [];
+    function draw() {
+      box.innerHTML = '<div class="row l6-all" role="group" aria-label="Choose all that apply">' + GRIND.map(function (g, i) { var y = p.indexOf(i) > -1; return '<button type="button" class="opt" data-g="' + i + '" aria-pressed="' + y + '"><span aria-hidden="true">' + (y ? '☑' : '☐') + '</span> ' + g[1] + '</button>'; }).join('') + '</div><ol class="l6-lev">' +
+        LEVELS.map(function (l, n) { return '<li><p><b>' + (n + 1) + '. ' + l[0] + '</b><br>' + l[1] + '</p><img src="../images/' + l[2] + '.webp" width="' + l[3] + '" height="' + l[4] + '" alt="' + l[5] + '"><div>' + INWARD.filter(function (i) { return GRIND[i][0] === n && p.indexOf(i) > -1; }).map(function (i) { return '<span>' + GRIND[i][1] + '</span>'; }).join('') + '</div></li>'; }).join('') + '</ol><p class="l6-cap">Campbell Biology, Figures 6.27, 10.4 and 10.11</p>';
+      on(box, '[data-g]', function (e) {
+        var i = +e.getAttribute('data-g'), k = p.indexOf(i); if (k > -1) p.splice(k, 1); else p.push(i);
+        keep(b, id, data()); draw(); box.querySelector('[data-g="' + i + '"]').focus({ preventScroll: true }); box.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+    }
+    function data() { return { p: p.slice() }; }
+    draw();
+    return { data: data, check: function () {
+      if (!p.length) return { ok: false, say: 'Tap every choice that is true.' };
+      var no = p.filter(function (i) { return GRIND[i][2]; })[0], left = GRIND.filter(function (g, i) { return !g[2] && p.indexOf(i) < 0; });
+      if (no !== undefined) return { ok: false, say: '“' + GRIND[no][1] + '” is not true. ' + GRIND[no][2] };
+      if (left.length) return { ok: false, say: 'What you chose is right. ' + left.length + ' more: ' + (left.every(function (g) { return g[0] === 2; }) ? 'look at the molecules. What happens to them at the end?' : 'the pigments are deep inside. What else is in their way?') };
+      return { ok: true };
+    } };
+  };
+}
+window.Lab6 = { grind: grind, readExample: readExample, oxygens: oxygens, originLine: originLine, extract: extract, run: run, dataTable: dataTable, graph: graph, checkPeak: checkPeak, guard: guard, show: show, parse: parse, clean: clean, peak: peak };
 })();
