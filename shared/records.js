@@ -29,7 +29,12 @@ function save(name, r) {
   var x = raw(name), i = x.list.map(function (y) { return y && y.id; }).indexOf(r && r.id); if (!open(r)) return false; r = copy(r);
   if (!(r.v > NOW[r.kind])) r.changed = now(); if (i < 0) x.list.push(r); else x.list[i] = r; var s = JSON.stringify(x); try { root.localStorage.setItem(name, s); return root.localStorage.getItem(name) === s; } catch (e) { return false; }
 }
+// records from a take-home file (shared/keepfile.js looked at each one): added exactly as they are, only ids that are not here yet
+function add(name, l) {
+  var x = raw(name), ids = Object.create(null); x.list.forEach(function (y) { if (y && y.id) ids[y.id] = 1; }); l.forEach(function (r) { if (open(r) && !ids[r.id]) { ids[r.id] = 1; x.list.push(copy(r)); } });
+  var s = JSON.stringify(x); try { root.localStorage.setItem(name, s); return root.localStorage.getItem(name) === s; } catch (e) { return false; }
+}
 function byId(list, id) { return list.filter(function (r) { return r.id === id; })[0] || null; }
-var api = { make: make, open: open, load: load, save: save, byId: byId, NOW: NOW, STEPS: STEPS, HOW: HOW, LADDER: LADDER };
+var api = { make: make, open: open, load: load, save: save, add: add, byId: byId, NOW: NOW, STEPS: STEPS, HOW: HOW, LADDER: LADDER };
 if (typeof module !== 'undefined' && module.exports) { module.exports = api; api.use = function (r) { root = r; }; } else root.Records = api;
 })(typeof window === 'undefined' ? this : window);

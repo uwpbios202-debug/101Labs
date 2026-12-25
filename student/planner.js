@@ -30,8 +30,8 @@ function mineFor(x) { return S.own.filter(function (o) { return SP.kind(o).group
 function every() { return S.own.concat(shared().filter(function (x) { return !mineFor(x); })); }
 var DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], MON = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
 var CAT = { class: ['Class', '#014a27'], study: ['Study', '#2563eb'], srs: ['From memory', '#0f8f83'], practice: ['Exam practice', '#d62f2f'], brk: ['Long break', '#10a06f'], meal: ['Meal', '#d98200'], well: ['Well-being', '#8b5cf6'], fun: ['Fun', '#d6397f'], work: ['Work', '#7a4a12'], sleep: ['Sleep', '#6b7280'], other: ['Other', '#50606b'] };
-var KIND = { read: ['Reading', 'study'], pre: ['Pre-Lab', 'study'], post: ['Post-Lab', 'study'], quiz: ['Quiz study', 'srs'], exam: ['Exam study', 'practice'], again: ['One more look', 'srs'], own: ['My task', 'study'], test: ['Exam study', 'practice'], study: ['Study', 'study'], review: ['After class', 'srs'], recall: ['Last week', 'srs'], idea: ['Big idea', 'srs'], weak: ['What you missed', 'srs'] };
-var RANK = { exam: 0, test: 0, quiz: 1, own: 2, review: 3, weak: 3.5, again: 4, idea: 4, read: 4.5, pre: 5, post: 6, recall: 7, study: 8 }, WEEKLY = { study: 1, review: 1, recall: 1 };
+var KIND = { read: ['Reading', 'study'], pre: ['Pre-Lab', 'study'], post: ['Post-Lab', 'study'], quiz: ['Quiz study', 'srs'], exam: ['Exam study', 'practice'], again: ['One more look', 'srs'], own: ['My task', 'study'], test: ['Exam study', 'practice'], study: ['Study', 'study'], review: ['After class', 'srs'], recall: ['Last week', 'srs'], idea: ['Big idea', 'srs'], weak: ['What you missed', 'srs'], stay: ['From weeks ago', 'srs'] };
+var RANK = { exam: 0, test: 0, quiz: 1, own: 2, review: 3, weak: 3.5, again: 4, idea: 4, stay: 4, read: 4.5, pre: 5, post: 6, recall: 7, study: 8 }, WEEKLY = { study: 1, review: 1, recall: 1 };
 var FIRM = { class: 1, work: 1, other: 1 }, LONGBREAK = 20;
 var LEN = { 25: [5, 3, '25 minutes', 'The real Pomodoro: 25, then a 5 minute break.'], 12: [3, 4, '12 minutes', 'A warm-up. Move to 25 when 12 feels easy.'], 50: [10, 2, '50 minutes', 'Long focus, for when 25 feels short. Then a 10 minute break.'] };   // break, most in a row for one task
 var MENU = {
@@ -212,7 +212,7 @@ function tasks() {
       if (all - rv.length - rc > 0) put({ id: 'st.' + c.id + '.' + wk, kind: 'study', course: c.id, name: c.name, need: all - rv.length - rc, from: from, due: due, w: .15 });
     }
   });
-  weakSpots(out, put); comeBack(out, by, put); bigIdeas(out, put);
+  weakSpots(out, put); comeBack(out, by, put); bigIdeas(out, put); stayed(out, put);
   return out;
 }
 // ---- what was shaky comes back, and the week does not get longer (step 2.7) ----
@@ -244,13 +244,24 @@ function weakSpots(out, put) {
     put(t); if (!isDone(t)) inPlace(t, out, []);
   });
 }
+// ---- questions of the Study pages that were finished weeks ago (step 5.4). shared/recall.js counts the same way: n 2 = finished, d = that day, w = days to wait, 21 when it is not there ----
+// One lab in a week. A quiz or exam round on that lab within two weeks takes them along. Else they take the place of one round of the weekly study. No such round left: nothing is added
+function stayOf(n) { var r = obj(obj(ticks['w' + n])._p), t = midnight(new Date()); return Object.keys(r).filter(function (id) { var q = obj(r[id]); return q.n === 2 && SP.real(q.d) && Math.round((t - at(q.d)) / DAY) >= (q.w > 0 ? q.w : 21); }).length; }
+function stayed(out, put) {
+  if (demo) return; var now = new Date(), t = midnight(now), m = monday(t), wk = iso(m), z = plus(m, 7), did = Object.keys(S.done).some(function (k) { return k.slice(-11) === '.' + wk && k.indexOf('stay.') === 0; });
+  if (did) { inPlace({ from: t, due: z, cls: 'BIOS 101' }, out, []); return; }   // done this week: it still stands for one round
+  var l = labs.map(function (x) { return { l: x, n: stayOf(x.n) }; }).filter(function (x) { return x.n; }).sort(function (a, b) { return b.n - a.n; });
+  l = l.filter(function (x) { var to = out.filter(function (y) { return (y.kind === 'quiz' || y.kind === 'exam') && y.lab === x.l.n && !isDone(y) && !S.let[y.id] && y.due > now && y.due <= plus(t, 14); }).sort(function (a, b) { return a.due - b.due; })[0]; if (to) to.why += ' Some questions you knew weeks ago are back on the Study page.'; return !to; });
+  if (!l.length || examWeek(m) || resting(iso(t)) || z > at(SEM.finals1 || SEM.last)) return; var x = l[0], a = { id: 'stay.' + x.l.n + '.' + wk, kind: 'stay', lab: x.l.n, cls: 'BIOS 101', name: 'Lab ' + x.l.n + ': did it stay?', href: recallPage(x.l), from: t, due: z, w: .5, why: many(x.n, 'question') + (x.n === 1 ? ' is' : ' are') + ' back on the Study page. You knew ' + (x.n === 1 ? 'it' : 'them') + ' weeks ago.' };
+  inPlace(a, out, []); if (a.swap) put(a);
+}
 function and(l) { return l.length < 3 ? l.join(' and ') : l.slice(0, 2).join(', ') + ' and ' + (l.length - 2) + ' more'; }
 function stuck(t) { var ids = t.also || [t.id]; for (var i = S.log.length - 1; i >= 0; i--) if (ids.indexOf(S.log[i].id.replace(/^again\./, '')) > -1) return S.log[i].stuck || ''; return ''; }   // what the student said got in the way, the last time
 // ---- the big ideas come back (steps 2.7 and 5.4) ----
 // shared/ideas.json: only the ideas with a ladder (exercises: student/idea.html). The first visit comes after the lab of the idea; every next one is the date in nu.review.v1, which student/idea.html writes. Here it is only read, on the device or newer in the account
 // At most two in a week, never in the week of an exam (or the days right before one), never in a break or finals week. An idea comes after the ideas it needs
 var IDEAS_OPEN = true, ideas = [], DOES = { know: 'tell it apart from ideas like it', rebuild: 'put it together from memory', explain: 'explain why it happens, in my own words', use: 'use it in a new case' };
-function records(n) { var x = null; try { x = JSON.parse(n in acct ? acct[n] : localStorage.getItem(n)); } catch (e) { /* none */ } return arr(obj(x).list).filter(function (y) { return y && y.about; }); }
+function records(n) { var x = null; try { x = JSON.parse(n in acct ? acct[n] : localStorage.getItem(n)); } catch (e) { /* none */ } return arr(obj(x).list).filter(function (y) { return y && /^idea\./.test(y.about); }); }   // not the links of the map: student/map.js
 function examWeek(m) {   // m = a Monday. An exam on the Monday or Tuesday after it is studied for in this week
   var z = iso(plus(m, 9)), a = iso(m); return every().some(function (o) { return !o.practice && SP.kind(o).exam && o.due >= a && o.due < z; }) || Object.keys(EXAM).some(function (k) { var d = labExam(k); return d && d >= a && d < z; });
 }
@@ -523,7 +534,7 @@ function moveOn() {
 }
 function pastSheet(i) {   // the old record: to read, never changed
   var l = arr(S.past), n = i === undefined ? l.length - 1 : i, x = l[n]; if (!x) return; var p = obj(x.plan), log = arr(p.log), c = {}, own = arr(p.own).slice().sort(function (a, b) { return a.due < b.due ? -1 : 1; }), cl = arr(p.items).filter(function (it) { return it.cat === 'class'; });
-  log.forEach(function (r) { var k = r.cls || (/^(L\d|quiz|exam\d|weak|idea)/.test(r.id) ? 'BIOS 101' : 'Other'); (c[k] = c[k] || []).push(r); }); var name = x.sem || 'Until ' + short(at(x.on)) + ', ' + x.on.slice(0, 4);
+  log.forEach(function (r) { var k = r.cls || (/^(L\d|quiz|exam\d|weak|stay|idea)/.test(r.id) ? 'BIOS 101' : 'Other'); (c[k] = c[k] || []).push(r); }); var name = x.sem || 'Until ' + short(at(x.on)) + ', ' + x.on.slice(0, 4);
   sheet(esc(name), '<div id="cp">' + (l.length > 1 ? '<div class="row">' + l.map(function (y, j) { return '<button type="button" class="b" data-past="' + j + '" aria-pressed="' + (j === n) + '">' + esc(y.sem || short(at(y.on))) + '</button>'; }).join('') + '</div>' : '') + (obj(p.me).goal ? '<p>My goal: <b>' + esc(p.me.goal) + '</b></p>' : '') + '<h2>What I did</h2>' + (log.length ? '<ul class="list">' + Object.keys(c).sort().map(function (k) { return '<li><span class="grow"><b>' + esc(k) + '</b> ' + long(sum(c[k])) + ', ' + many(c[k].length, 'round') + '</span></li>'; }).join('') + '</ul>' : '<p>No rounds were written down.</p>') +
     '<h2>Classes</h2><ul class="list">' + cl.map(function (it) { var has = S.items.some(function (y) { return y.id === it.id; }); return '<li><span class="grow"><b>' + esc(it.name) + '</b>' + (obj(obj(p.cls)[SP.key(it.name)]).teacher ? '<br>' + esc(p.cls[SP.key(it.name)].teacher) : '') + '</span>' + (has ? '' : '<button type="button" class="b" data-back="' + esc(it.id) + '">Add to ' + esc(SEM.name) + '</button>') + '</li>'; }).join('') + '</ul>' + '<h2>Dates</h2>' + (own.length ? '<ul class="list">' + own.map(function (o) { return '<li><b>' + short(at(o.due)) + '</b><span class="grow">' + esc(SP.label(o)) + '</span></li>'; }).join('') + '</ul>' : '<p>No dates.</p>') + (arr(p.log).length ? '<details><summary>Every round</summary><ul class="list">' + log.map(function (r) { return '<li><b>' + short(new Date(r.at)) + '</b><span class="grow">' + esc(r.name) + '</span></li>'; }).join('') + '</ul></details>' : '') + '<div class="row"><button type="button" class="b" id="cpBack">All my classes</button></div></div>');
   dlg.querySelectorAll('[data-past]').forEach(function (b) { b.onclick = function () { pastSheet(+b.dataset.past); }; }); dlg.querySelectorAll('[data-back]').forEach(function (b) { b.onclick = function () { var it = cl.filter(function (y) { return y.id === b.dataset.back; })[0]; load(); S.items.push(JSON.parse(JSON.stringify(it))); var k = SP.key(it.name), o = obj(p.cls)[k]; if (o) { S.cls = obj(S.cls); S.cls[k] = Object.assign({}, o); delete S.cls[k].syllabus; } save(); pastSheet(n); dlg.dataset.again = 1; }; }); el('cpBack').onclick = classSheet; el('shut').focus();
@@ -561,7 +572,7 @@ function nextUp() {
   return (plan.blocks[0] || {}).t || null;
 }
 // something new and hard starts with 12 minutes. Also when the student said that it was not clear how it works
-function fresh1(t) { if (/^(again|review|recall|idea|weak)$/.test(t.kind) || S.r[t.id]) return false; var key = goal1(t).key; return !S.log.some(function (l) { if (WEEKLY[t.kind]) return l.id.split('.')[1] === t.course; var x = find(l.id); return x && goal1(x).key === key; }); }
+function fresh1(t) { if (/^(again|review|recall|idea|weak|stay)$/.test(t.kind) || S.r[t.id]) return false; var key = goal1(t).key; return !S.log.some(function (l) { if (WEEKLY[t.kind]) return l.id.split('.')[1] === t.course; var x = find(l.id); return x && goal1(x).key === key; }); }
 function small(t) { return S.set.len > 12 && ((hard(t) && fresh1(t)) || stuck(t) === 'how'); }
 function inDays(d) { var n = Math.round((midnight(d) - midnight(clockNow())) / DAY); return n <= 0 ? 'today' : n === 1 ? 'tomorrow' : 'in ' + n + ' days'; }
 function reason(t) {
@@ -570,7 +581,7 @@ function reason(t) {
   else if (t.kind === 'own') s = (o.kind ? k.name + ' for ' + (SP.courseOf(o) || 'you') + '. ' : '') + 'Due ' + inDays(at(o.due)) + '.';
   else if (t.kind === 'exam') s = 'Lab Exam ' + t.id.charAt(4) + ' ' + inDays(t.due) + '.'; else if (t.kind === 'quiz') s = 'Lab ' + t.id.split('.')[1] + ' is ' + inDays(t.due) + '. It can start with a quiz on Lab ' + t.lab + '.';
   else if (t.kind === 'pre' || t.kind === 'read') s = 'Lab ' + t.lab + ' is ' + inDays(labTime(l).start) + '.'; else if (t.kind === 'post') s = 'Lab ' + t.lab + ' is still fresh. Finish it ' + (Math.round((midnight(t.due) - midnight(clockNow())) / DAY) < 2 ? inDays(t.due) : 'before ' + date(t.due)) + '.';
-  else if (t.kind === 'review') s = 'You had this class ' + (iso(t.from) === iso(clockNow()) ? 'today' : 'yesterday') + '. Now it sticks best.'; else if (t.kind === 'recall') s = 'What do you still know from last week?'; else if (t.kind === 'again') s = 'It was shaky last time. One more look.'; else if (t.kind === 'idea') s = t.why; else if (t.kind === 'weak') s = 'You missed ' + many(t.topics[0].n, 'question') + ' on ' + t.topics[0].name + (t.topics.length > 1 ? ', and ' + many(t.topics.length - 1, 'more topic') : '') + '.'; else s = many(left(t), 'round') + ' for this class left this week.';
+  else if (t.kind === 'review') s = 'You had this class ' + (iso(t.from) === iso(clockNow()) ? 'today' : 'yesterday') + '. Now it sticks best.'; else if (t.kind === 'recall') s = 'What do you still know from last week?'; else if (t.kind === 'again') s = 'It was shaky last time. One more look.'; else if (t.kind === 'idea' || t.kind === 'stay') s = t.why; else if (t.kind === 'weak') s = 'You missed ' + many(t.topics[0].n, 'question') + ' on ' + t.topics[0].name + (t.topics.length > 1 ? ', and ' + many(t.topics.length - 1, 'more topic') : '') + '.'; else s = many(left(t), 'round') + ' for this class left this week.';
   return first(s) + (small(t) ? hard(t) && fresh1(t) ? ' New and hard: start small.' : ' Small steps this time.' : hard(t) ? ' You marked it hard.' : '') + (/^(own|pre|post)$/.test(t.kind) && weigh(t, clockNow())[0] === 0 && !/today|tomorrow/.test(s) ? ' Little time is left.' : '');
 }
 function first12(t) { return small(t) ? 12 : fits(); }
@@ -583,6 +594,8 @@ function nowCard() {
   return h + '</div></div>' + (started() ? '<div class="note ex"><p><b>You started already.</b> Kept: ' + kept(started()) + '.</p><button type="button" class="b go big" id="goOn">Go on</button><button type="button" class="b" id="anew">Start again</button></div>' : demo ? '<div class="note ex"><p><b>This is an example.</b> Try it. Then say your own week, and the calendar fills itself in.</p><button type="button" class="b go big" id="talk">🎤 Say my week</button><button type="button" class="b" id="mine">Fill it in by hand</button></div>' : '') + '<div class="then" id="week7">' + week7(now) + '<p>Today: ' + x + ' of ' + many(x + todo, 'round') + ' done.</p></div>';
 }
 function kept(d) { var l = []; if (d.set.day) l.push('lab ' + LONG[d.set.day] + (d.set.start ? ', ' + clock(at('2027-01-01', d.set.start)) : '')); if (arr(d.items).length) l = l.concat(arr(d.items).slice(0, 3).map(function (x) { return esc(x.name); })); if (arr(d.own).length) l.push(many(d.own.length, 'date')); return l.join(', '); }
+// the last week of the semester and the finals: then and now, and the file to take along (steps 5.7 and 5.8). Once; S.bye = the semester that was said good-bye to
+function byeCard() { var t = iso(new Date()); if (S.bye === SEM.name || t < iso(plus(at(SEM.last), -7)) || t > iso(plus(at(SEM.finals2 || SEM.last), 60)) || !(/"about"/.test('nu.proof.v1' in acct ? acct['nu.proof.v1'] : localStorage.getItem('nu.proof.v1')))) return ''; return '<div class="note" id="bye"><p><b>See how far you came.</b> Your first words and your words now. Take them with you in one file.</p><a class="b" href="map.html">My biology map</a><button type="button" class="b" id="noBye">Not now</button></div>'; }
 // what can come later, one card at a time (S.todo: what was not said yet)
 var LATER = {
   syl: ['Exams and due dates.', 'I find them in your syllabi.', 'Next: add my syllabi', 'Later'],   // once, right after the first week is saved
@@ -619,6 +632,7 @@ function notes() {
   put(lookCard());
   if (plan.shelf.length) h += '<div class="note"><p><b>' + many(plan.shelf.length, 'step') + ' from before.</b> Pick one, or let them go.</p><button type="button" class="b" id="shelf">Look at them</button></div>'; put(h); h = '';
   if (!S.later && !later() && !myClasses().some(said)) h += '<div class="note"><p><b>3 quick questions for each class.</b> Then a hard class gets your best time.</p><button type="button" class="b" id="askCls">Answer them</button><button type="button" class="b" id="noCls">Not now</button></div>'; put(h); h = '';
+  put(byeCard());
   if (S.pad.length) h += '<div class="note"><p><b>' + many(S.pad.length, 'thing') + ' you wrote down</b> while you studied.</p><button type="button" class="b" id="pad">Look at them</button></div>'; put(h); h = '';
   if (out) h += '<div class="note"><p>Your plan is saved on this device only. ' + SAFE + '</p><a class="b" href="' + BASE + 'account/index.html">Sign in to keep it everywhere</a></div>'; put(h); h = out ? '' : '<p class="safe">Your plan is saved in your account. ' + SAFE + '</p>';
   return [l.slice(0, 3).join(''), l.slice(3).join('') + h];   // never more than three cards above the calendar. The others are under it
@@ -680,7 +694,7 @@ function flip(k) { change(function () { S.off[k] = isOff(k) ? 0 : 1; if (S.off[k
 function wire() {
   function on(id, f) { if (el(id)) el(id).onclick = f; } function each(s, f) { [app, el('today')].forEach(function (z) { z.querySelectorAll(s).forEach(function (b) { b.onclick = function () { f(b.dataset, b); }; }); }); }
   var T = nextUp(), n = T && plan.blocks.filter(function (b) { return b.t === T; })[0];
-  on('mine', mine); on('goOn', goOn); on('anew', function () { demo = null; load(); delete S.draft; if (S.own.length || S.cls || S.me) save(); else try { localStorage.removeItem(KEY); } catch (e) { /* storage is off */ } draw(); }); wireLater(); on('talk', speak); on('start', function () { start(T, first12(T)); }); on('full', function () { start(T, fits()); }); if (el('goal')) el('goal').oninput = function () { var v = el('goal').value.trim(); if (v) goals[T.id] = v; else delete goals[T.id]; }; on('quick', function () { start(T, 12); }); on('other', function () { passed.push(T.id); draw(); tell('Now: ' + title(nextUp())); if (el('other')) el('other').focus({ preventScroll: true }); }); on('mv', function () { move(n); }); on('notToday', function () { flip(iso(new Date())); }); on('fit', fitSheet); on('look', lookBack); on('lookNo', function () { change(function () { S.look = { w: iso(lookWeek()) }; }); }); on('slowOff', function () { change(function () { delete S.slow; }); }); on('shelf', shelf); on('pad', pad); on('askCls', function () { askClass(myClasses()[0].course, true); }); on('noCls', function () { change(function () { S.later = 1; }); }); on('ics', calendar); on('print', function () { window.print(); });
+  on('mine', mine); on('goOn', goOn); on('noBye', function () { change(function () { S.bye = SEM.name; }); }); on('anew', function () { demo = null; load(); delete S.draft; if (S.own.length || S.cls || S.me) save(); else try { localStorage.removeItem(KEY); } catch (e) { /* storage is off */ } draw(); }); wireLater(); on('talk', speak); on('start', function () { start(T, first12(T)); }); on('full', function () { start(T, fits()); }); if (el('goal')) el('goal').oninput = function () { var v = el('goal').value.trim(); if (v) goals[T.id] = v; else delete goals[T.id]; }; on('quick', function () { start(T, 12); }); on('other', function () { passed.push(T.id); draw(); tell('Now: ' + title(nextUp())); if (el('other')) el('other').focus({ preventScroll: true }); }); on('mv', function () { move(n); }); on('notToday', function () { flip(iso(new Date())); }); on('fit', fitSheet); on('look', lookBack); on('lookNo', function () { change(function () { S.look = { w: iso(lookWeek()) }; }); }); on('slowOff', function () { change(function () { delete S.slow; }); }); on('shelf', shelf); on('pad', pad); on('askCls', function () { askClass(myClasses()[0].course, true); }); on('noCls', function () { change(function () { S.later = 1; }); }); on('ics', calendar); on('print', function () { window.print(); });
   each('[data-v]', function (x) { view = x.v; draw(); }); each('[data-go]', function (x) { dayAt = x.go; draw(); var b = app.querySelector('[data-go="' + x.go + '"]'); if (b) b.focus({ preventScroll: true }); }); each('[data-day]', function (x) { dayAt = x.day; view = 'day'; draw(); }); each('[data-week]', function (x) { dayAt = x.week; view = 'week'; draw(); }); each('[data-off]', function (x) { flip(x.off); }); each('[data-lab]', function (x) { labSheet(x.lab); });
   each('[data-un]', function (x) { change(function () { if (S.x[x.un]) delete S.x[x.un].skip; }); }); each('[data-e]', function (x) { evSheet(evOf(x.k, x.e)); }); each('[data-own]', function (x) { dateSheet(x.own); }); each('[data-labexam]', exams);
   var held = null, grab = 0;   // a mouse can drag a block to another time
@@ -858,7 +872,7 @@ function classSheet() {
   el('ab').onclick = aboutSheet; dlg.querySelectorAll('[data-page]').forEach(function (b) { b.onclick = function () { classPage(b.dataset.page); }; }); dlg.querySelectorAll('[data-cls]').forEach(function (b) { b.onclick = function () { askClass(b.dataset.cls, false); }; });
 }
 // everything about one class (step 4.3): the next date, what is left, the time planned and done, the instructor, every date
-function clsOf(l) { if (l.cls) return l.cls; var t = find(l.id); return t && t.cls || (/^(L\d|quiz|exam\d|weak)/.test(l.id) ? 'BIOS 101' : 'No class'); }   // rounds from before step 3.3 do not say their class
+function clsOf(l) { if (l.cls) return l.cls; var t = find(l.id); return t && t.cls || (/^(L\d|quiz|exam\d|weak|stay)/.test(l.id) ? 'BIOS 101' : 'No class'); }   // rounds from before step 3.3 do not say their class
 function doneIn(c) { return S.log.filter(function (l) { var x = clsOf(l); return x === c || SP.same(x, c); }); }
 function sum(l) { return l.reduce(function (n, x) { return n + (x.len || 25); }, 0); }
 function datesOf(c) {
@@ -896,7 +910,7 @@ function setClass(c, k, v) { S.cls = obj(S.cls); var o = S.cls[c] = obj(S.cls[c]
 // ---- what a round is for (step 3.1) ----
 var goals = {};   // the student's own words for the goal of a task, until the round starts
 function goalOf(t) {
-  if (goals[t.id]) return goals[t.id]; var tp = about(t).topic, k = t.kind, z = stuck(t); if (z === 'earlier') return 'go back to the idea before it: explain that first'; if (z === 'how') return 'draw it, and number the small steps'; if (k === 'idea') return DOES[t.step]; if (k === 'weak') return 'say ' + t.topics[0].name + ' from memory, then check'; if (t.also && k !== 'again') return 'start with what was shaky';
+  if (goals[t.id]) return goals[t.id]; var tp = about(t).topic, k = t.kind, z = stuck(t); if (z === 'earlier') return 'go back to the idea before it: explain that first'; if (z === 'how') return 'draw it, and number the small steps'; if (k === 'idea') return DOES[t.step]; if (k === 'stay') return 'answer from memory first, then check'; if (k === 'weak') return 'say ' + t.topics[0].name + ' from memory, then check'; if (t.also && k !== 'again') return 'start with what was shaky';
   return k === 'pre' || k === 'post' ? 'work through ' + t.name : k === 'read' ? 'read, and write down 3 main ideas' : k === 'quiz' || k === 'exam' ? /^exam.*more$/.test(t.id) ? 'write what I know about it' : 'write what I know about Lab ' + t.lab : k === 'test' ? tp ? 'practice ' + tp : 'write what I know, then check it' : k === 'own' ? t.part === 0 ? 'make a plan with 3 small steps' : t.part === 1 ? 'write the first draft' : t.part === 2 ? 'finish it and check it' : 'do ' + t.name : k === 'review' ? 'write down the class from memory' : k === 'recall' ? 'write what I know from last week' : k === 'again' ? 'get ' + t.name + ' right' : tp ? 'work on ' + tp : 'start with the hardest part';
 }
 function purpose(t) {   // all rounds for the same thing: how many are done
@@ -912,7 +926,7 @@ var HOW = {
   compare: ['Compare', 'Write two ideas side by side. How are they different?', 'Two ideas you mix up.', 'Open the book. Check both sides.', 'How are the two different?'],
   use: ['Use it', 'Solve one new problem, without notes.', 'A problem you have not done yet.', 'Check it. Say why each step works.', 'Say how you solved it.'],
   read: ['Read', 'Read to answer your question. Write 3 main ideas.', 'The book, paper and a pen.', 'Close the book. Say the 3 ideas.', 'What did you find out?']
-}, TURNS = { test: ['explain', 'use', 'compare', 'data'], study: ['explain', 'use', 'rebuild'], quiz: ['rebuild', 'explain'], exam: ['rebuild', 'use'], recall: ['rebuild'], review: ['explain'], weak: ['explain'], again: ['explain'] };
+}, TURNS = { test: ['explain', 'use', 'compare', 'data'], study: ['explain', 'use', 'rebuild'], quiz: ['rebuild', 'explain'], exam: ['rebuild', 'use'], recall: ['rebuild'], review: ['explain'], weak: ['explain'], stay: ['rebuild'], again: ['explain'] };
 // two ideas that are easy to mix up, only after the lab with both. The words are the lab manual's, Spring 2025
 var PAIRS = [
   { lab: 3, a: 'Starch', b: 'Cellulose', p: '3-3 and 3-5', A: '“Sugars and starches are generally used as energy sources.” Starch is “made from all alpha glucose molecules.”', B: '“The primary structural component of plant cell walls.” It is “made from all beta glucose molecules.”' },

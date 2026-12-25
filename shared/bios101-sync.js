@@ -501,7 +501,7 @@
   }
   // Records of a student (docs/records.md): every record of both copies stays. The same id in both: the one changed last
   function joinRecords(values) {
-    var at = {}, out = null;
+    var at = Object.create(null), out = null;
     values.map(json).forEach(function (c) {
       if (!c || !Array.isArray(c.list)) return;
       if (!out) out = Object.assign({}, c, { list: [] });

@@ -1,6 +1,6 @@
 # Agent 1: the planner
 
-**Doing now:** nothing: round 4 (5.1 to 5.4 and 6.3) is ready for review.
+**Doing now:** nothing: round 5 (rest of 5.4, 5.5, 5.7, 5.8) is ready for review.
 **Exact next action:** wait for the review of the main session.
 
 ## Finished (branch agent-1, not published)
@@ -31,6 +31,11 @@
 - 5.4 Visits in the plan: first one after Lab 5, then the date in nu.review.v1; two a week at most, none in an exam week, the break or finals. Read from the account too. Test: test-comes-back. test-first-things changed on purpose (osmosis shows now).
 - 6.3 New semester: `oldPlan()`, `newSemester()`, `moveOn()`, `pastSheet()` in `student/planner.js`. New optional fields of the plan: `sem` and `past` ([{sem, on, plan}], the whole old plan). Test: test-new-semester. The comparison with the Spring 2027 manual waits for the manual.
 - Records of two devices are joined by `shared/bios101-sync.js` (`joinRecords`). Test: test-ladder-sync.
+- Rest of 5.4: a finished Study question comes back after 21, 42, 84, 168 days (`later()` in `shared/recall.js`, `stayed()` in `student/planner.js`). Test: test-stay.
+- 5.5: `student/map.*`, `shared/biology.js`. Tests: test-biology, test-map. The planner has a button to it.
+- 5.7: `shared/keepfile.js`, `student/keep.*`. Tests: test-keepfile, test-keep. Old files that must always open: `.claude-tools/keepfiles/`.
+- 5.8: Then and now on the map, on the idea page (`?again=1`) and in the file; the card of the last week (`byeCard()`, `S.bye`). Test: test-then-now. The written result of the osmosis trial waits for real students.
+- Round 5: the full run is done, results in the report.
 
 ## Tests (in 101Labs/.claude-tools, outside git)
 New: plan-students (the students A to H), test-semester 51/0, test-records 43/0, test-dates 67/0, test-exams 33/0, test-rounds 155/0, test-classes 23/0, test-next 181/0 (all 10 screen sizes).
