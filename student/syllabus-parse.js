@@ -234,6 +234,7 @@ function units(t) {
       // a new date starts a new line, unless the line before has no date yet and stops in the middle of a sentence
       var torn = new RegExp('(?:\\b' + WL + '\\s*,?|\\b' + MON + ')$', 'i').test(end) && !dates(end.slice(-14)).length && new RegExp('^\\s*(?:\\d{1,2}\\b|' + MON + '\\s*\\d)', 'i').test(l) && (/[ ,]/.test(end)) && !(p.first && ind <= p.ind);   // "is due on Wednesday," and then "April 14."
       if (more && /\b(?:quiz|exam|test|homework|hw|set|report|essay|assignment|#)$/i.test(end) && /^\s*#?\d{1,2}\b(?!\/)/.test(l) || /[ ,(](?:quiz|exam|test|homework|hw|set|report|essay|paper|assignment|lab)$/i.test(end) && size >= 40 && /^\s*#?\d{1,2}\s+(?:on|is|due|will|opens?|closes?)\b/.test(l) || more && /^\s*[a-z]/.test(l) && !/[.!?:]$/.test(end)) torn = true;
+      if (dl && size >= 50 && !p.first && (/\([^()]*$/.test(end) || /(?:,|,? and|,? &)$/i.test(end)) && dates(end.slice(-16)).some(function (d) { return d.end >= Math.min(16, end.length) - 6; })) torn = true;   // "due Feb 9," and then "Mar 4, Apr 13": one list of days
       if (torn || (dl ? !p.first && !dates(end.replace(/^.*[a-z\d)][.!?]\s+(?=[A-Z])/, '')).length && ind >= p.ind && hang && !/,$/.test(end) : hang || long)) { if (p.first && !dl && dates(l).length && !hang && !torn && !(ind > p.ind)) { /* its own line */ } else { p.txt = end + ' ' + l.trim(); p.wrap = true; p.last = l.length; p.cont = ind; if (p.first && dates(l).length) p.loose = false; return; } }
       if (dl && p.first && /\b(?:on|by|until|is|are)$/i.test(end)) p.open = open = true;
     }
