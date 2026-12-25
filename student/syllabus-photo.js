@@ -27,7 +27,7 @@ function engine(tell) {
   }).catch(function () { eng = null; throw fail('noreader'); }); return eng;
 }
 function clean(c, side) {
-  return new Promise(function (ok, no) { if (!img) { img = new Worker(url('syllabus-image.js') + V); } var d = c.getContext('2d').getImageData(0, 0, c.width, c.height), w = c.width, h = c.height; c.width = c.height = 1; img.onmessage = function (e) { if (e.data.error) no(fail('photobroken')); else ok(e.data); }; img.onerror = function () { no(fail('noreader')); }; img.postMessage({ p: d.data.buffer, w: w, h: h, side: side }, [d.data.buffer]); });
+  return new Promise(function (ok, no) { if (!img) { img = new Worker(url('syllabus-image.js') + V); } var d = c.getContext('2d').getImageData(0, 0, c.width, c.height), w = c.width, h = c.height; c.width = c.height = 1; img.onmessage = function (e) { img.terminate(); img = null; if (e.data.error) no(fail('photobroken')); else ok(e.data); }; img.onerror = function () { no(fail('noreader')); }; img.postMessage({ p: d.data.buffer, w: w, h: h, side: side }, [d.data.buffer]); });
 }
 function bmp(P, half) {   // the clean picture as a file for the reader, one number for each dot. half: upside down
   var w = P.w, h = P.h, pad = (w + 3) & ~3, n = 1078 + pad * h, b = new Uint8Array(n), v = new DataView(b.buffer), i, y; b[0] = 66; b[1] = 77; v.setUint32(2, n, true); v.setUint32(10, 1078, true); v.setUint32(14, 40, true); v.setInt32(18, w, true); v.setInt32(22, h, true); v.setUint16(26, 1, true); v.setUint16(28, 8, true); v.setUint32(34, pad * h, true); v.setUint32(38, 7874, true); v.setUint32(42, 7874, true); v.setUint32(46, 256, true);
