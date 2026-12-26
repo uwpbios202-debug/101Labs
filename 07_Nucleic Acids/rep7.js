@@ -1,6 +1,6 @@
 /* Lab 7 Pre-Lab, How DNA Is Copied. Tools on the textbook pictures, with labels that move (Stephen, 12/25/2026: without them the pictures are not useful) (Stephen's plan, 12/25/2026). Raise ?v= in prelab/copy-dna.html when this changes.
  * Rep7.film(id, frames) = one picture at a time: { src, w, h, vb, alt, more: svg on top, say }.
- * Rep7.team(id) = one problem at a time, then the protein that solves it lights up on Figure 16.17 and stays lit.
+ * Rep7.film(id, frames, { moves, known }) = the same, with the moves and the players over the picture. Rep7.FORK, Rep7.SEE = Figure 16.17 and its spots.
  * Load after bench.js and know.js, before the page's own script. */
 (function () {
 'use strict';
@@ -17,10 +17,18 @@ function tag(s, x, y, px, py, wait, kind, z) {
 function pop(s, x, y, wait, col, z) { return '<text class="tw" style="animation-delay:' + (wait || 0) + 's" x="' + x + '" y="' + y + '" font-size="' + (z || 28) + '" text-anchor="middle" fill="' + (col || '#fff') + '">' + s + '</text>'; }
 function still(f) { return '<div class="r7"><div class="tall">' + img(f) + '</div></div>'; }
 document.head.insertAdjacentHTML('beforeend', '<style>.r7 .tl{stroke-dasharray:1}@media not (prefers-reduced-motion:reduce){.r7 .tl{animation:r7-line .5s ease-out both}.r7 .tw{animation:r7-pop .45s ease-out both}.r7 .tp{transform-box:fill-box;transform-origin:center;animation:r7-pulse 1.1s ease-in-out infinite alternate both}.r7 .slide{animation:r7-slide 1.1s ease-in-out both}.r7 .glow{animation:r7-glow .8s ease-in-out infinite alternate}.r7 .run{stroke-dasharray:22 22;animation:r7-run 1s linear infinite}}@keyframes r7-line{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes r7-pop{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}@keyframes r7-pulse{from{opacity:.55;transform:scale(.7)}to{opacity:1;transform:scale(1.35)}}@keyframes r7-slide{from{opacity:var(--o,1);transform:translateX(var(--x))}to{opacity:1;transform:none}}@keyframes r7-glow{from{opacity:.25}to{opacity:1}}@keyframes r7-run{to{stroke-dashoffset:-44}}</style>');
-function film(id, F) { return function (box, saved, b) {
+// moves: the steps of the dance, the current one is dark. cast: the players that are on the picture so far; a frame has mv (which move) and who (its players)
+var CAST = { helicase: ['helicase', '#4caf50'], ssb: ['binding proteins', '#9a9a9a'], primase: ['primase', '#e6399b'], pol: ['DNA polymerase III', '#f0644b'], poli: ['DNA polymerase I', '#f5b942'], ligase: ['DNA ligase', '#2aa79b'] };
+function strips(F, i, o) {
+  var known = (o.known || []).slice(), now = F[i].who || [], all;
+  F.slice(0, i + 1).forEach(function (f) { (f.who || []).forEach(function (k) { if (known.indexOf(k) < 0) known.push(k); }); }); all = known.length;
+  return '<p class="mv7"><b>Moves:</b> ' + o.moves.map(function (m, k) { return '<span' + (k === F[i].mv ? ' class="on"' : k < F[i].mv ? ' class="was"' : '') + '>' + m + '</span>'; }).join('<i>→</i>') + '</p><p class="mv7"><b>Players: ' + all + '</b> ' + known.map(function (k) { return '<span class="pl' + (now.indexOf(k) > -1 ? ' on' : '') + '"><i style="background:' + CAST[k][1] + '"></i><em>' + CAST[k][0] + '</em>' + ((o.known || []).length && o.known.indexOf(k) < 0 ? ' <u>new</u>' : '') + '</span>'; }).join('') + '</p>';
+}
+document.head.insertAdjacentHTML('beforeend', '<style>.lb main .r7 .mv7{margin:0;display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;color:#000}.strip7{display:flex;flex-wrap:wrap;gap:4px 24px}.mv7 span{border:2px solid #4b2a86;border-radius:9px;padding:0 9px;color:#000;background:#fff}.mv7 .was{background:#e4dcf3}.mv7 .on{background:#4b2a86;color:#fff;font-weight:700}.mv7 .pl{display:inline-flex;gap:6px;align-items:center;border-color:#777}.mv7 .pl.on{background:#FFD100;color:#000;border-color:#000}.mv7 .pl i{width:15px;height:15px;border-radius:50%;border:1px solid #000}.mv7 em{font-style:normal}@media(max-width:600px){.lb main .r7 .mv7{gap:3px 4px;font-size:.9rem}.mv7 i{font-style:normal}.strip7 p:first-child i{display:none}.mv7 span{padding:0 6px}.mv7 .pl:not(.on) em,.mv7 .pl:not(.on) u{display:none}}.mv7 u{text-decoration:none;font-weight:700;border-left:2px solid #000;padding-left:6px}</style>');
+function film(id, F, o) { return function (box, saved, b) {
   var i = Math.max(0, Math.min(F.length - 1, +obj(saved).i || 0)), far = Math.max(i, Math.min(F.length - 1, +obj(saved).far || 0));
   function draw() {
-    box.innerHTML = '<div class="r7"><p class="say msg" role="status"><b>' + (i + 1) + ' of ' + F.length + '.</b> ' + F[i].say + '</p><div class="row"><button type="button" data-r="-1"' + (i ? '' : ' disabled') + '>← One back</button><button type="button" data-r="1"' + (i < F.length - 1 ? '' : ' disabled') + '>Next picture →</button><button type="button" data-r="0">↻ Play again</button></div><div class="new7 tall">' + img(F[i].pv && (box.clientWidth || 999) < 600 ? Object.assign({}, F[i], { vb: F[i].pv }) : F[i]) + '</div></div>';
+    box.innerHTML = '<div class="r7"><p class="say msg" role="status"><b>' + (i + 1) + ' of ' + F.length + '.</b> ' + F[i].say + '</p><div class="row"><button type="button" data-r="-1"' + (i ? '' : ' disabled') + '>← One back</button><button type="button" data-r="1"' + (i < F.length - 1 ? '' : ' disabled') + '>Next picture →</button><button type="button" data-r="0">↻ Play again</button></div>' + (o ? '<div class="strip7">' + strips(F, i, o) + '</div>' : '') + '<div class="new7 tall">' + img(F[i].pv && (box.clientWidth || 999) < 600 ? Object.assign({}, F[i], { vb: F[i].pv }) : F[i]) + '</div></div>';
   }
   box.addEventListener('click', function (e) { var g = e.target.closest('[data-r]'); if (!g) return; var k = +g.getAttribute('data-r'); i = Math.max(0, Math.min(F.length - 1, i + k)); far = Math.max(far, i); draw(); keep(b, id, { i: i, far: far }); var n = box.querySelector('[data-r="' + k + '"]'); (n.disabled ? box.querySelector('[data-r="' + -k + '"]') : n).focus({ preventScroll: true }); });
   draw(); return { data: function () { return { i: i, far: far }; }, check: function () { return far === F.length - 1 ? { ok: true } : { ok: false, say: 'Look at all ' + F.length + ' pictures first.' }; } };
@@ -36,38 +44,7 @@ var SEE = {
   primer: [['l', 30, 358, 478, 386, 492], ['l', 32, 532, 554, 622, 578], ['l', 32, 742, 596, 836, 611]],
   lead: [['l', 24, 357, 372, 429, 322, 500, 282, 607, 247, 714, 230, 821, 229]], lag: [['l', 30, 632, 580, 690, 590], ['l', 32, 842, 611, 968, 620, 1164, 624, 1393, 624]]
 };
-var TEAM = [
-  ['helicase', 'Helicase', '#4caf50', 'The two old strands are held together by hydrogen bonds.', 'It <b>unzips</b> the DNA at the fork. <b>Helic</b>- = helix.'],
-  ['ssb', 'Single-strand binding proteins', '#9a9a9a', 'The open strands could close again.', 'They <b>hold</b> the single strands open.', 1],
-  ['primase', 'Primase', '#e6399b', 'DNA polymerase cannot start on a bare strand. It needs a 3′ end.', 'It makes the RNA <b>primer</b>: a short start with a 3′ end.'],
-  ['pol', 'DNA polymerase III', '#f0644b', 'There is a start. Now the new strand must be built.', 'It <b>adds nucleotides</b> at the 3′ end. A <b>polymer</b> is a long chain.'],
-  ['poli', 'DNA polymerase I', '#f5b942', 'The primers are RNA. RNA does not belong in DNA.', 'It <b>replaces</b> the RNA with DNA.', 1],
-  ['ligase', 'DNA ligase', '#2aa79b', 'The pieces lie side by side, but they are not joined.', 'It <b>joins</b> the pieces. <b>Lig</b>- = tie.']];
-var NAME = { helicase: ['helicase', 130, 560, 225, 465], ssb: ['binding proteins', 135, 530, 290, 485], primase: ['primase', 480, 425, 405, 495], pol: ['DNA polymerase III', 690, 470, 660, 565], poli: ['DNA polymerase I', 1000, 520, 1006, 605], ligase: ['DNA ligase', 1210, 520, 1210, 610] };   // words, their place, the spot
-function shape(s, g, col) {
-  if (s[0] === 'e') return '<ellipse cx="' + s[1] + '" cy="' + s[2] + '" rx="' + (s[3] + g) + '" ry="' + (s[4] + g) + '" fill="' + col + '"/>';
-  return '<polyline points="' + s.slice(2).join(' ') + '" fill="none" stroke="' + col + '" stroke-linecap="round" stroke-linejoin="round" stroke-width="' + (s[1] + 2 * g) + '"/>';
-}
-function team(id) { return function (box, saved, b) {
-  var n = Math.max(0, Math.min(TEAM.length, +obj(saved).n || 0)), wait = !!obj(saved).wait && n < TEAM.length, uid = 'tm' + Math.random().toString(36).slice(2);   // n = solved; wait = the last one is on the screen
-  function ring(k, g, col) { return SEE[k].map(function (s) { return shape(s, g, col); }).join(''); }
-  function draw() {
-    var t = TEAM[n], done = TEAM.slice(0, n), last = done[n - 1], v = FORK.vb, r = ' x="' + v[0] + '" y="' + v[1] + '" width="' + v[2] + '" height="' + v[3] + '"';
-    var over = '<mask id="' + uid + '" maskUnits="userSpaceOnUse"' + r + '><rect' + r + ' fill="#fff"/>' + done.map(function (d) { return ring(d[0], 0, '#000'); }).join('') + '<rect x="890" y="195" width="300" height="120" fill="#000"/></mask><g mask="url(#' + uid + ')"><rect' + r + ' fill="#fff" opacity=".62"/>' + (last ? '<g class="new7">' + ring(last[0], 8, '#FFD100') + '</g>' : '') + '</g>';
-    var f = FORK, s = last && SEE[last[0]][last[0] === 'pol' ? 1 : 0]; if (s && (box.clientWidth || 999) < 600) { f = Object.assign({}, FORK); f.vb = [Math.max(0, Math.min(882, s[1] - 260)), Math.max(185, Math.min(375, s[2] - 150)), 520, 300]; }   // on a phone: close to the protein
-    box.innerHTML = '<div class="r7">' +
-      (wait || n === TEAM.length ? '<p class="say msg ok" role="status"><b>' + last[1] + '.</b> ' + last[4] + '</p>' : '<p class="say msg" role="status"><b>Problem ' + (n + 1) + ' of ' + TEAM.length + '.</b> ' + t[3] + '</p>') +
-      '<div class="row">' + (n === TEAM.length ? '' : wait ? '<button type="button" class="go" data-t7="next">Next problem</button>' : '<button type="button" class="go" data-t7="show">Who solves it?</button>') + (n ? '<button type="button" data-t7="again">Start again</button>' : '') + '</div><div class="tall">' + img(f, over + (last ? tag.apply(null, NAME[last[0]].concat([.4, '', 28])) : '')) + '</div>' +
-      (n ? '<ol>' + done.map(function (d) { return '<li><i style="background:' + d[2] + '"></i><span><b>' + d[1] + '</b>' + (d[5] ? ' <span class="x7">extra</span>' : '') + '<br>' + d[4].split('. <b>')[0].replace(/\.$/, '') + '.</span></li>'; }).join('') + '</ol>' : '') + '</div>';
-  }
-  box.addEventListener('click', function (e) {
-    var g = e.target.closest('[data-t7]'), k = g && g.getAttribute('data-t7'); if (!k) return;
-    if (k === 'show') { n++; wait = n < TEAM.length; } else if (k === 'next') wait = false; else { n = 0; wait = false; }
-    draw(); keep(b, id, { n: n, wait: wait }); var f = box.querySelector('.go') || box.querySelector('[data-t7]'); if (f) f.focus({ preventScroll: true });
-  });
-  draw(); return { data: function () { return { n: n, wait: wait }; }, check: function () { return n === TEAM.length ? { ok: true } : { ok: false, say: 'Solve all ' + TEAM.length + ' problems first.' }; } };
-}; }
-window.Rep7 = { film: film, tag: tag, pop: pop, still: still, team: team, FORK: FORK, SEE: SEE };
+window.Rep7 = { film: film, tag: tag, pop: pop, still: still, FORK: FORK, SEE: SEE };
 // a link from another page may open one step: copy-dna.html#s5
 window.addEventListener('load', function () { var m = /^#s(\d+)$/.exec(location.hash), M = window.__mastery; if (m && M && M.STEPS[m[1] - 1]) { history.replaceState(null, '', location.pathname + location.search); M.go(m[1] - 1); } });
 })();
