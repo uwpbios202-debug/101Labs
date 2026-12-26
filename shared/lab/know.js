@@ -1,6 +1,6 @@
 /* Teach first, then ask: "1 Study" (picture + table of names and functions) and "2 Name as many as you can" on one page.
  * The look and the way it works come from Lab 6, The Leaf, step 2. Used on the first Pre-Lab page of Labs 7 to 10.
- * LabKnow.step({ id, name, doneMsg, pic, vb: [x, y, w, h], groups: [['Top', ['a', 'b']]], items: { a: { name, job, at: [x, y], see: [shapes], ok: /regex/ } },
+ * LabKnow.step({ id, name, doneMsg, pic, vb: [x, y, w, h], groups: [['Top', ['a', 'b']]], items: { a: { name, job, at: [x, y], see: [shapes], flow: [[x1, y1, x2, y2]] = dashes that move from a small structure to its large picture, ok: /regex/ } },
  *   cols: ['Structure', 'Function'], study: 'Study structure and function', what: 'names', note })
  * Places are in the units of vb. Shapes: ['e', x, y, rx, ry, turn] ellipse, ['r', x, y, w, h] box, ['l', width, x1, y1, x2, y2, ...] thick line, ['o', x, y, rx, ry, width] ring, ['p', x1, y1, x2, y2, ...] filled area.
  * Saved: S.v['n_' + id + '_' + key] the name, S.v['f_' + id + '_' + key] the function in the student's words. Load after bench.js. */
@@ -18,7 +18,7 @@ function shape(s, grow, col) {
 function light(pw, c, k) {   // everything else gets dark, a gold line goes around the structure
   var old = pw.querySelector('.kl'); if (old) old.remove(); pw.setAttribute('data-hl', k || ''); if (!k) return;
   var v = c.vb, all = function (g, col) { return c.items[k].see.map(function (s) { return shape(s, g, col); }).join(''); }, id = 'kl' + (++count), box = ' x="' + v[0] + '" y="' + v[1] + '" width="' + v[2] + '" height="' + v[3] + '"', u = v[2] / 640;
-  pw.querySelector('.ps,img').insertAdjacentHTML('afterend', '<svg class="kl" viewBox="' + v.join(' ') + '" aria-hidden="true"><mask id="' + id + '" maskUnits="userSpaceOnUse"' + box + '><rect' + box + ' fill="#fff"/>' + all(0, '#000') + '</mask><g mask="url(#' + id + ')"><rect' + box + ' fill="#000" opacity=".5"/><g class="gold">' + all(5 * u, '#FFD100') + '</g></g></svg>');
+  pw.querySelector('.ps,img').insertAdjacentHTML('afterend', '<svg class="kl" viewBox="' + v.join(' ') + '" aria-hidden="true"><mask id="' + id + '" maskUnits="userSpaceOnUse"' + box + '><rect' + box + ' fill="#fff"/>' + all(0, '#000') + '</mask><g mask="url(#' + id + ')"><rect' + box + ' fill="#000" opacity=".5"/><g class="gold">' + all(5 * u, '#FFD100') + '</g></g>' + (c.items[k].flow || []).map(function (l) { return '<path class="flow" d="M' + l[0] + ' ' + l[1] + 'L' + l[2] + ' ' + l[3] + '" fill="none" stroke="#FFD100" stroke-width="' + 5 * u + '" stroke-dasharray="' + 14 * u + ' ' + 10 * u + '">' + (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches ? '' : '<animate attributeName="stroke-dashoffset" from="' + 24 * u + '" to="0" dur=".9s" repeatCount="indefinite"/>') + '</path>'; }).join('') + '</svg>');
 }
 // a part of a textbook picture: vb = the part, w and h = the whole picture
 function crop(src, w, h, vb, alt, credit, more) {
