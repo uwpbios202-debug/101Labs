@@ -22,7 +22,7 @@
 <script src="../manual7.js?v=4"></script>
 <script src="../models7.js?v=7"></script>
 <script src="../dna7.js?v=4"></script>
-<script src="../rep7.js?v=5"></script>
+<script src="../rep7.js?v=6"></script>
 <script>
 (function () {
 'use strict';
@@ -103,10 +103,14 @@ var OTHER = [
   ['DNA polymerase can only add to a 3′ end. There is none yet.', ['Add DNA at once', 'Make a short RNA primer first', 'Join the two old strands'], 1],
   ['Now there is a primer with a 3′ end.', ['Add DNA nucleotides at the 3′ end', 'Add DNA nucleotides at the 5′ end', 'Take the primer out'], 0]]
   .forEach(function (x, i) { LEAD[i].ask = { q: x[0], opts: x[1], a: x[2] }; });
+// after the action, the protein (Stephen, 12/26/2026: the protein is what matters)
+var TOPOI = 'Topoisomerase', HELI = 'Helicase', SSB = 'Single-strand binding proteins', PRIM = 'Primase', P3 = 'DNA polymerase III', P1 = 'DNA polymerase I', LIG = 'DNA ligase';
+[[[HELI, TOPOI, LIG], 1], [[TOPOI, SSB, HELI], 2], [[SSB, HELI, PRIM], 0], [[P3, PRIM, LIG], 1], [[P3, PRIM, P1], 0]].forEach(function (x, i) { LEAD[i].ask.who = { opts: x[0], a: x[1] }; });
 [[3, 'The fork opened more. The 3′ end of piece 1 points away from it. The DNA next to the fork is empty.', ['Piece 1 grows toward the fork', 'The fork closes', 'A new primer starts a new piece next to the fork'], 2],
   [4, 'The pieces begin with RNA. The finished strand must be all DNA.', ['Keep the RNA', 'Replace the RNA with DNA', 'Add a second primer'], 1],
   [5, 'Two DNA pieces lie end to end, but they are not connected.', ['Join them', 'Unzip them', 'Copy them again'], 0]]
   .forEach(function (x) { LAG[x[0]].ask = { q: x[1], opts: x[2], a: x[3] }; });
+[[3, [P3, LIG, PRIM], 2], [4, [P3, P1, PRIM], 1], [5, [LIG, P1, HELI], 0]].forEach(function (x) { LAG[x[0]].ask.who = { opts: x[1], a: x[2] }; });
 var BOLD = '<g font-family="Segoe UI,Arial,sans-serif" font-weight="700">';
 LAG.forEach(function (f, i) { f.mv = [1, 2, 2, 3, 4, 5][i]; f.who = [['primase'], ['pol'], ['pol'], ['primase', 'pol'], ['poli'], ['ligase']][i]; });
 [].concat(STEPS3, LAG, LEAD, OTHER).forEach(function (f) { f.more = BOLD + f.more + '</g>'; });
@@ -169,7 +173,7 @@ LabBench.init({ lab: 7, key: 'lab7.copyDna.v1', clears: true, resets: true, titl
   { id: 'tell1', type: 'text', lead: 'Tell it back', label: 'How does one DNA molecule become two? Use: open, pair, old, new.', ph: 'First…', key: '<p>The hydrogen bonds open. Each old (parental) strand is a template. New nucleotides pair with its bases: A with T, G with C. Each new molecule has one old and one new (daughter) strand.</p>', src: C16 }] },
  { name: 'Part 2: The leading strand', doneMsg: 'The leading strand: open, prime once, build. That is all.', seq: [
   { id: 'bubble', type: 'act', lead: 'First, the whole bubble', pic: Object.assign(K.crop('../images/bubble.webp', 1402, 380, [130, -36, 1140, 470], 'DNA opened in the middle like a bubble, with a fork at each end. A box marks the left fork', FIG + '16.15', BOLD + '<rect x="150" y="22" width="520" height="356" rx="14" fill="none" stroke="#4b2a86" stroke-width="7" stroke-dasharray="20 12"/>' + T('origin', 693, -5, 693, 48, .3, '', 40) + T('fork', 215, 60, 285, 180, .8, '', 40) + T('fork', 1185, 60, 1110, 180, .8, '', 40) + '</g>'), { w: 1140 }), text: '<ul><li>DNA opens first at the <b>origin of replication</b>.</li><li>It opens <b>both ways</b>: a <b>bubble</b> with <b>two forks</b>.</li><li>Next we zoom in on the <b>left fork</b> (in the box).</li></ul>', btn: 'Zoom in' },
-  { id: 'lead1', type: 'model', sheet: false, lead: 'The easy strand first', q: 'Only the <b>top</b> old strand. The lower one waits. Before each move, say what has to happen.', make: Rep7.film('lead1', LEAD, { moves: ['Open', 'Prime', 'Build'] }), btn: 'I saw all seven', play: Rep7.play(LEAD), x: 'Three moves, five players.' },
+  { id: 'lead1', type: 'model', sheet: false, lead: 'The easy strand first', q: 'Only the <b>top</b> old strand. The lower one waits. Before each move, say what has to happen and which protein does it.', make: Rep7.film('lead1', LEAD, { moves: ['Open', 'Prime', 'Build'] }), btn: 'I saw all seven', play: Rep7.play(LEAD), x: 'Three moves, five players.' },
   { id: 'lq0', type: 'ask', sure: true, lead: 'Check the leading strand', q: 'The fork opens 1,000 more base pairs. What does the leading strand need?', opts: ['nothing new: it keeps growing at its 3′ end', 'a new primer', 'a new piece next to the fork'], a: 0, hints: ['Where does its 3′ end point?'], x: 'It follows the fork without a stop.', draft: true, src: C16 }] },
  { name: 'Part 2: The other strand', doneMsg: 'You solved the hard step of this lesson.', seq: [
   { id: 'p1', type: 'ask', why: false, lead: 'Predict', q: 'The leading strand follows the fork. Now the <b>lower</b> old strand. It is antiparallel to the top one. Can its new strand follow the fork too?', opts: ['Yes, it can follow the fork', 'No, it must grow the other way'] },

@@ -25,32 +25,36 @@ function strips(F, i, o) {
   return '<p class="mv7"><b>Moves:</b> ' + o.moves.map(function (m, k) { return '<span' + (k === F[i].mv ? ' class="on"' : k < F[i].mv ? ' class="was"' : '') + '>' + m + '</span>'; }).join('<i>→</i>') + '</p><p class="mv7"><b>Players: ' + all + '</b> ' + known.map(function (k) { return '<span class="pl' + (now.indexOf(k) > -1 ? ' on' : '') + '"><i style="background:' + CAST[k][1] + '"></i><em>' + CAST[k][0] + '</em>' + ((o.known || []).length && o.known.indexOf(k) < 0 ? ' <u>new</u>' : '') + '</span>'; }).join('') + '</p>';
 }
 document.head.insertAdjacentHTML('beforeend', '<style>.lb main .r7 .mv7{margin:0;display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;color:#000}.strip7{display:flex;flex-wrap:wrap;gap:4px 24px}.mv7 span{border:2px solid #4b2a86;border-radius:9px;padding:0 9px;color:#000;background:#fff}.mv7 .was{background:#e4dcf3}.mv7 .on{background:#4b2a86;color:#fff;font-weight:700}.mv7 .pl{display:inline-flex;gap:6px;align-items:center;border-color:#777}.mv7 .pl.on{background:#FFD100;color:#000;border-color:#000}.mv7 .pl i{width:15px;height:15px;border-radius:50%;border:1px solid #000}.mv7 em{font-style:normal}@media(max-width:600px){.lb main .r7 .mv7{gap:3px 4px;font-size:.9rem}.mv7 i{font-style:normal}.strip7 p:first-child i{display:none}.mv7 span{padding:0 6px}}.mv7 u{text-decoration:none;font-weight:700;border-left:2px solid #000;padding-left:6px}</style>');
-// a frame with ask = { q, opts, a } is shown only after the student says what has to happen (Stephen, 12/26/2026)
+// a frame with ask = { q, opts, a, who: { opts, a } } is shown only after the student says what has to happen and then which protein does it (Stephen, 12/26/2026)
 function film(id, F, o) { return function (box, saved, b) {
   var i = Math.max(0, Math.min(F.length - 1, +obj(saved).i || 0)), far = Math.max(i, Math.min(F.length - 1, +obj(saved).far || 0));
-  var got = [].concat(obj(saved).got || []), ask = -1, note = '';
+  var got = [].concat(obj(saved).got || []), ask = -1, note = '', who = 0;
   if (F[0].ask && !far && got.indexOf(0) < 0) ask = 0;
   function mem() { return { i: i, far: far, got: got }; }
   function draw() {
     var q = ask > -1 && F[ask].ask, f = ask === 0 ? Object.assign({}, F[0], { more: '' }) : F[i];
-    var top = q ? '<p class="say msg" role="status"><b>What has to happen?</b> ' + q.q + '</p><div class="row">' + q.opts.map(function (t, k) { return '<button type="button" class="opt" data-pa="' + k + '">' + t + '</button>'; }).join('') + '</div>' + (note ? '<p class="msg bad" role="status">' + note + '</p>' : '') :
+    var top = q ? '<p class="say msg" role="status">' + (who ? '<b>✓ ' + q.opts[q.a] + '.</b><br>' + q.q + '<br><b>Which protein does it?</b>' : '<b>What has to happen?</b> ' + q.q) + '</p><div class="row">' + (who ? q.who : q).opts.map(function (t, k) { return '<button type="button" class="opt" data-' + (who ? 'pw' : 'pa') + '="' + k + '">' + t + '</button>'; }).join('') + '</div>' + (note ? '<p class="msg bad" role="status">' + note + '</p>' : '') :
       '<p class="say msg" role="status"><b>' + (i + 1) + ' of ' + F.length + '.</b> ' + F[i].say + '</p>';
     box.innerHTML = '<div class="r7">' + top + '<div class="row"><button type="button" data-r="-1"' + (i ? '' : ' disabled') + '>← One back</button><button type="button" data-r="1"' + (!q && i < F.length - 1 ? '' : ' disabled') + '>Next picture →</button><button type="button" data-r="0">↻ Play again</button></div>' + (o && ask !== 0 ? '<div class="strip7">' + strips(F, i, o) + '</div>' : '') + '<div class="new7 tall">' + img(f.pv && (box.clientWidth || 999) < 600 ? Object.assign({}, f, { vb: f.pv }) : f) + '</div></div>';
   }
   box.addEventListener('click', function (e) {
-    var p = e.target.closest('[data-pa]');
+    var p = e.target.closest('[data-pa],[data-pw]');
     if (p) {
-      if (+p.getAttribute('data-pa') !== F[ask].ask.a) { note = 'Not yet. Read the problem again.'; return draw(); }
+      var A = F[ask].ask;
+      if (who ? +p.getAttribute('data-pw') !== A.who.a : +p.getAttribute('data-pa') !== A.a) { note = who ? 'Not yet. Which protein has that job?' : 'Not yet. Read the problem again.'; draw(); return box.querySelector(who ? '[data-pw]' : '[data-pa]').focus({ preventScroll: true }); }
+      if (!who && A.who) { who = 1; note = ''; draw(); return box.querySelector('[data-pw]').focus({ preventScroll: true }); }
+      who = 0;
       got.push(ask); i = ask; far = Math.max(far, i); ask = -1; note = ''; draw(); keep(b, id, mem()); var m = box.querySelector('[data-r="1"]:not([disabled])') || box.querySelector('[data-r="0"]'); return m.focus({ preventScroll: true });
     }
-    var g = e.target.closest('[data-r]'); if (!g) return; var k = +g.getAttribute('data-r'), to = Math.max(0, Math.min(F.length - 1, i + k)); note = '';
+    var g = e.target.closest('[data-r]'); if (!g) return; var k = +g.getAttribute('data-r'), to = Math.max(0, Math.min(F.length - 1, i + k)); note = ''; who = 0;
+    if (!k && ask > -1) return draw();   // Play again must not skip the question
     if (k > 0 && to > far && F[to].ask && got.indexOf(to) < 0) ask = to; else { ask = -1; i = to; far = Math.max(far, i); }
-    draw(); keep(b, id, mem()); var n = ask > -1 ? box.querySelector('[data-pa]') : box.querySelector('[data-r="' + k + '"]'); if (n.disabled) n = box.querySelector('[data-r="' + -k + '"]'); n.focus({ preventScroll: true });
+    draw(); keep(b, id, mem()); var n = ask > -1 ? box.querySelector('[data-pa],[data-pw]') : box.querySelector('[data-r="' + k + '"]'); if (n.disabled) n = box.querySelector('[data-r="' + -k + '"]'); n.focus({ preventScroll: true });
   });
   draw(); return { data: mem, check: function () { return far === F.length - 1 ? { ok: true } : { ok: false, say: 'Look at all ' + F.length + ' pictures first.' }; } };
 }; }
 // goes through a film the way a student does (used by the page's play)
-function playFilm(F) { return function (d) { for (var n = 0, x; n < 40; n++) { var p = d.querySelector('[data-pa]'); if (p) { var cur = d.querySelector('.say').textContent; x = F.filter(function (f) { return f.ask && cur.indexOf(f.ask.q.replace(/<[^>]+>/g, '')) > -1; })[0]; p = d.querySelector('[data-pa="' + x.ask.a + '"]'); } else p = d.querySelector('[data-r="1"]:not([disabled])'); if (!p) break; p.click(); } }; }
+function playFilm(F) { return function (d) { for (var n = 0, x; n < 40; n++) { var p = d.querySelector('[data-pa],[data-pw]'); if (p) { var cur = d.querySelector('.say').textContent; x = F.filter(function (f) { return f.ask && cur.indexOf(f.ask.q.replace(/<[^>]+>/g, '')) > -1; })[0]; p = d.querySelector(p.hasAttribute('data-pw') ? '[data-pw="' + x.ask.who.a + '"]' : '[data-pa="' + x.ask.a + '"]'); } else p = d.querySelector('[data-r="1"]:not([disabled])'); if (!p) break; p.click(); } }; }
 // Figure 16.17 without the small overview; the numbers of the pieces are the ones in the book
 var NUM = [[453, 512, 5], [652, 567, 4], [928, 605, 3], [1072, 608, 2], [1243, 609, 1]].map(function (n) { return '<text x="' + n[0] + '" y="' + (n[1] + 7) + '" font-size="20" text-anchor="middle">' + n[2] + '</text>'; }).join('');
 var KEY = '<g font-size="25"><rect x="822" y="80" width="580" height="272" fill="#fff"/><rect x="900" y="205" width="34" height="22" fill="#0b6d96"/><text x="946" y="226">old strand</text><rect x="900" y="243" width="34" height="22" fill="#8fb4d3"/><text x="946" y="264">new strand</text><rect x="900" y="281" width="34" height="22" fill="#e2512c"/><text x="946" y="302">RNA primer</text></g>';
