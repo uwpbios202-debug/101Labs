@@ -100,7 +100,7 @@ K.ladder = function (box, saved, keep) {
   return { data: function () { return m.s; }, check: function () { var s = m.s; return s.r.length < 8 ? { ok: false, say: 'Finish both strands first: 8 rungs.' } : s.twist || s.seen ? { ok: true, say: 'Eight rungs, antiparallel strands, twisted into a helix.' } : { ok: false, say: 'Twist the ladder first.' }; } };
 };
 
-document.head.insertAdjacentHTML('beforeend', '<style>@media not (prefers-reduced-motion:reduce){.nt-in{animation:nt-in .6s ease-out both}}@keyframes nt-in{from{opacity:0;transform:translateY(var(--y,26px))}}</style>');
+document.head.insertAdjacentHTML('beforeend', '<style>@media not (prefers-reduced-motion:reduce){.nt-in{animation:nt-in .6s ease-out both}.nt-3{transform-box:fill-box;transform-origin:center;animation:nt-3 .8s ease-in-out infinite alternate}}@keyframes nt-3{from{transform:scale(.85)}to{transform:scale(1.2)}}@keyframes nt-in{from{opacity:0;transform:translateY(var(--y,26px))}}</style>');
 /* 2. Copy DNA: open the fork, leading strand toward the fork, lagging strand away from it */
 var OLD1 = 'TACGGACT'.split(''), OLD2 = OLD1.map(function (x) { return PAIR[x]; });      // top 3′ to 5′, bottom 5′ to 3′
 function fork(s) {
@@ -110,7 +110,8 @@ function fork(s) {
   function sq(x, y, b, nw, now) { return (now ? '<g class="nt-in">' : '<g>') + '<rect x="' + (x - 15) + '" y="' + y + '" width="30" height="30" rx="5" fill="' + (b ? COL[b] : '#fff') + '" stroke="' + (nw ? '#4B2E83' : '#111') + '" stroke-width="' + (nw ? 3 : 1.5) + '"' + (b ? '' : ' stroke-dasharray="4 3"') + '/>' + t(x, y + 22, b || '?', { s: 18 }) + '</g>'; }
   h += rail(34, 1) + rail(326, -1);
   for (i = 0; i < 8; i++) { x = X(i); h += sq(x, 38 + up(i), OLD1[i]) + sq(x, 292 - up(i), OLD2[i]); if (i >= open) h += dots(x, 130, 0) + line(x, 113, x, 247, '#111', 2, '3 4'); }
-  // new strands
+  // new strands. tip = the 3′ end, pink, and it pulses on the strand that grows now
+  function tip(x, y, now) { return '<g class="' + (now ? 'nt-3' : '') + '"><circle cx="' + x + '" cy="' + y + '" r="13" fill="#c4007a"/>' + t(x, y + 6, '3′', { s: 17, f: '#fff' }) + '</g>'; }
   var lead = s.lead, lag = s.lag, order = [3, 2, 1, 0, 7, 6, 5, 4];
   for (i = 0; i < open; i++) {
     x = X(i);
@@ -118,8 +119,8 @@ function fork(s) {
     var k = order.indexOf(i);
     if (k < lag.length || (s.on === 'lag' && k === lag.length)) h += sq(x, 252, lag[k], 1, s.on === 'lag' && k === lag.length - 1);
   }
-  if (lead.length) h += line(X(0) - 18, 114, X(lead.length - 1) + 14, 114, '#4B2E83', 6) + '<path d="M' + (X(lead.length - 1) + 12) + ' 105 l14 9 l-14 9z" fill="#4B2E83"/>' + t(X(0) - 12, 136, '5′', { s: 16, f: '#4B2E83' }) + t(X(lead.length - 1) + 14, 136, '3′', { s: 16, f: '#4B2E83' });
-  function piece(a, z) { return line(X(a) + 18, 246, X(z) - 12, 246, '#4B2E83', 6) + '<path d="M' + (X(z) - 10) + ' 237 l-14 9 l14 9z" fill="#4B2E83"/>' + t(X(a) + 12, 237, '5′', { s: 16, f: '#4B2E83' }) + t(X(z) - 14, 237, '3′', { s: 16, f: '#4B2E83' }); }
+  if (lead.length) h += line(X(0) - 18, 114, X(lead.length - 1) + 14, 114, '#4B2E83', 6) + '<path d="M' + (X(lead.length - 1) + 12) + ' 105 l14 9 l-14 9z" fill="#4B2E83"/>' + t(X(0) - 12, 136, '5′', { s: 16, f: '#4B2E83' }) + tip(X(lead.length - 1) + 16, 130, s.on === 'lead');
+  function piece(a, z) { return line(X(a) + 18, 246, X(z) - 12, 246, '#4B2E83', 6) + '<path d="M' + (X(z) - 10) + ' 237 l-14 9 l14 9z" fill="#4B2E83"/>' + t(X(a) + 1, 237, '5′', { s: 16, f: '#4B2E83' }) + tip(X(z) - 16, 231, s.on === 'lag' && (a === 7) === (lag.length > 4)); }
   if (lag.length) h += piece(3, 4 - Math.min(4, lag.length)); if (lag.length > 4) h += piece(7, 8 - (lag.length - 4));
   h += t(16, 40, '3′') + t(W - 15, 40 + up(7), '5′') + t(16, 332, '5′') + t(W - 15, 332 - up(7), '3′');   // right beside the ends of the old strands (Stephen, 12/25/2026)
   if (lead.length) h += t(open < 8 ? 96 : 200, 162, 'Leading strand', { s: 17, f: '#3a2170' }); if (lag.length) h += t(open < 8 ? 96 : 200, 212, 'Lagging strand', { s: 17, f: '#3a2170' });
@@ -142,13 +143,13 @@ K.fork = function (box, saved, keep) {
     var s = m.s, c, pick = null;
     if (s.open < 4) c = '<p class="q">Unzip the first four pairs</p><p>Break the hydrogen bonds, one pair at a time.</p><div class="row"><button type="button" class="go" data-f="open" data-open>Unzip one pair</button></div>';
     else if (!s.q1) c = '<p class="q">New nucleotides join only at the 3′ end.</p><p>Look at the top old strand: 3′ is on the left. Which way does its new strand grow?</p><div class="row"><button type="button" class="opt" data-q1="1">To the right, toward the fork</button><button type="button" class="opt" data-q1="0">To the left, away from the fork</button></div>';
-    else if (s.lead.length < 4) { pick = OLD1[s.lead.length]; c = '<p class="q">Leading strand: what pairs with ' + pick + '?</p>'; }
+    else if (s.lead.length < 4) { pick = OLD1[s.lead.length]; c = '<p class="q">Leading strand: what pairs with ' + pick + '?</p><p>It joins at the <b>3′ end</b> (pink).</p>'; }
     else if (!s.q2) c = '<p class="q">Now the bottom old strand: 5′ is on the left.</p><p>Which way does its new strand grow?</p><div class="row"><button type="button" class="opt" data-q2="0">To the right, toward the fork</button><button type="button" class="opt" data-q2="1">To the left, away from the fork</button></div>';
-    else if (s.lag.length < 4) { pick = OLD2[order[s.lag.length]]; c = '<p class="q">Lagging strand: what pairs with ' + pick + '?</p><p>It grows from right to left.</p>'; }
+    else if (s.lag.length < 4) { pick = OLD2[order[s.lag.length]]; c = '<p class="q">Lagging strand: what pairs with ' + pick + '?</p><p>It joins at the <b>3′ end</b> (pink). So this strand grows from right to left.</p>'; }
     else if (s.open < 8) c = '<p class="q">Unzip the last four pairs</p><div class="row"><button type="button" class="go" data-f="open" data-open>Unzip one pair</button></div>';
-    else if (s.lead.length < 8) c = '<p class="q">The leading strand just goes on.</p><p>Its 3′ end points at the fork. What pairs with ' + (pick = OLD1[s.lead.length]) + '?</p>';
+    else if (s.lead.length < 8) c = '<p class="q">The leading strand just goes on.</p><p>Its <b>3′ end</b> (pink) points at the fork. What pairs with ' + (pick = OLD1[s.lead.length]) + '?</p>';
     else if (!s.q3) c = '<p class="q">Can the lagging strand just go on too?</p><div class="row"><button type="button" class="opt" data-q3="0">Yes, it goes on to the right</button><button type="button" class="opt" data-q3="1">No, it starts a new piece near the fork</button></div>';
-    else if (s.lag.length < 8) c = '<p class="q">Second piece of the lagging strand: what pairs with ' + (pick = OLD2[order[s.lag.length]]) + '?</p><p>It starts near the fork and grows from right to left.</p>';
+    else if (s.lag.length < 8) c = '<p class="q">Second piece of the lagging strand: what pairs with ' + (pick = OLD2[order[s.lag.length]]) + '?</p><p>It starts near the fork. Each nucleotide joins at the <b>3′ end</b> (pink), from right to left.</p>';
     else if (!s.end) c = '<p class="q">Both new strands are complete.</p><p>The pieces of the lagging strand are joined.</p><div class="row"><button type="button" class="go" data-f="end" data-end>Show the two molecules</button></div>';
     else c = '<p class="q">Two molecules, the same order of bases.</p><p>Each one kept one old strand. That is why it is called <b>semiconservative</b>.</p>';
     // every new nucleotide is added one at a time, in both halves (Stephen, 12/25/2026: the second half must not just appear)

@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=13">
 <link rel="stylesheet" href="../lab7.css?v=2">
 <link rel="stylesheet" href="/101Labs/shared/lab/know.css?v=1">
-<style>@media (max-width: 600px) { .lb main .know button.dot { width: 23px; height: 23px; font-size: 14px; } }</style>
+<style>.lb main .o7, .lb main .n7 { padding: 0 8px; border-radius: 7px; border: 1px solid #000; } .lb main .o7 { background: #0b5c80; color: #fff; } .lb main .n7 { background: #d3e3f1; color: #000; } @media (max-width: 600px) { .lb main .know button.dot { width: 23px; height: 23px; font-size: 14px; } }</style>
 </head>
 <body class="lb lb-pre">
 <main></main>
@@ -19,8 +19,8 @@
 <script src="/101Labs/shared/lab/bench.js?v=23"></script>
 <script src="/101Labs/shared/lab/know.js?v=4"></script>
 <script src="../manual7.js?v=4"></script>
-<script src="../models7.js?v=5"></script>
-<script src="../dna7.js?v=3"></script>
+<script src="../models7.js?v=6"></script>
+<script src="../dna7.js?v=4"></script>
 <script src="../rep7.js?v=2"></script>
 <script>
 (function () {
@@ -41,13 +41,15 @@ function copyPic(n) { var A = 845, B = 1116;
   if (n === 1) return cutout('M60 0H245V370H60Z') + strand(0, 0, .3) + strand(0, 1, .3) + T('old strand', -48, 30, 78, 60, 1.2, 'old') + T('old strand', 350, 30, 226, 60, 1.2, 'old') + bonds(0) + T('hydrogen bonds', 358, 345, 176, 296, 2);
   if (n === 2) return cutout(whole(359, 0), strand(359, 0, 0), 'slide', '--x:69px') + cutout(whole(496, 1), strand(496, 1, 0), 'slide', '--x:-68px') + T('old strand', 330, 30, 437, 60, 1.2, 'old') + T('old strand', 829, 30, 722, 60, 1.2, 'old') + T('template', 330, 340, 460, 300, 2) + T('template', 829, 340, 700, 300, 2);
   if (n === 3) return cutout(whole(A, 0), strand(A, 0, 0)) + cutout(whole(B, 1), strand(B, 1, 0)) + [0, 1, 2, 3, 4].map(function (i) { var d = 'animation-delay:' + (.6 + i * 1.1) + 's;--o:0;'; return cutout(side(i, A, 1), P(ROWS[i][1], ROWS[i][3] + A, YS[i] + 10, 0, '#000'), 'slide', d + '--x:60px') + cutout(side(i, B, 0), P(ROWS[i][0], ROWS[i][2] + B, YS[i] + 10, 0, '#000'), 'slide', d + '--x:-60px'); }).join('') + ends(A, B, 6);
-  return cutout('M905 0H1360V370H905Z') + strand(A, 0, 0) + strand(A, 1, 0, '#000') + strand(B, 0, 0, '#000') + strand(B, 1, 0) + ends(A, B, 0) + rail(A + 69) + rail(B + 210) + T('1 old + 1 new', A + 152, 392, A + 152, 392, .8) + T('1 old + 1 new', B + 152, 392, B + 152, 392, 1.4);
+  return cutout('M905 0H1360V370H905Z') + strand(A, 0, 0) + strand(A, 1, 0, '#000') + strand(B, 0, 0, '#000') + strand(B, 1, 0) + ends(A, B, 0) + rail(A + 69) + rail(B + 210) + sum(A, 1, .8) + sum(B, 0, 1.4);
 }
+// under each molecule, in the order of its strands from left to right and in their colors (Stephen, 12/25/2026)
+function sum(x, oldFirst, w) { var L = x + 94, Q = x + 210; return T(oldFirst ? '1 old' : '1 new', L, 392, L, 392, w, oldFirst ? 'old' : 'new') + P('+', x + 152, 401, w + .3, '#000') + T(oldFirst ? '1 new' : '1 old', Q, 392, Q, 392, w + .6, oldFirst ? 'new' : 'old'); }
 function ends(A, B, w) { return T('old', A + 74, -30, A + 82, 26, w ? .2 : 0, 'old') + T('new', A + 228, -30, A + 222, 26, w, 'new') + T('new', B + 76, -30, B + 82, 26, w, 'new') + T('old', B + 230, -30, B + 222, 26, w ? .2 : 0, 'old'); }
-var STEPS3 = [['One DNA molecule. Its bases pair A with T, and G with C', [-160, -10, 630, 390], 'This is one DNA molecule. Both strands are <b>old</b>. <b>Hydrogen bonds</b> hold the bases together.'],
-  ['The two old strands slide apart', [240, -10, 680, 390], 'The hydrogen bonds open. Each old strand is now a <b>template</b>: a pattern to copy.'],
-  ['New nucleotides join each old strand, one after the other', [870, -60, 545, 480], 'New nucleotides come in, one by one. <b>A</b> pairs with <b>T</b>. <b>G</b> pairs with <b>C</b>.'],
-  ['Two DNA molecules. The old strand of each one is marked', [870, -60, 545, 480], 'Now there are <b>two molecules</b>. Each has one <b>old</b> strand and one <b>new</b> strand.']]
+var STEPS3 = [['One DNA molecule. Its bases pair A with T, and G with C', [-160, -10, 630, 390], 'This is one DNA molecule. Both strands are <b class="o7">old</b>. <b>Hydrogen bonds</b> hold the bases together.'],
+  ['The two old strands slide apart', [240, -10, 680, 390], 'The hydrogen bonds open. Each <b class="o7">old</b> strand is now a <b>template</b>: a pattern to copy.'],
+  ['New nucleotides join each old strand, one after the other', [870, -60, 545, 480], '<b class="n7">New</b> nucleotides come in, one by one. <b>A</b> pairs with <b>T</b>. <b>G</b> pairs with <b>C</b>.'],
+  ['Two DNA molecules. The old strand of each one is marked', [870, -60, 545, 480], 'Now there are <b>two molecules</b>. Each has one <b class="o7">old</b> strand and one <b class="n7">new</b> strand.']]
   .map(function (f, i) { return { src: CP, w: 0, h: 0, vb: f[1], alt: f[0], say: f[2], more: copyPic(i + 1) }; });
 // Figure 16.16: six pictures of the lagging strand
 function lag(part, dy, vy, vh, alt, say, more, pv) {
@@ -100,12 +102,12 @@ LabBench.init({ lab: 7, key: 'lab7.copyDna.v1', clears: true, resets: true, titl
   { id: 'wq', type: 'ask', lead: 'Find it', pic: WHICH, q: 'Now the strands lie on their side. Which picture shows <b>antiparallel</b> strands?', opts: ['Picture B', 'Picture A'], a: 0, hints: ['Follow each arrow from 5′ to 3′.', 'Anti- = opposite.'], x: 'One goes to the right, the other goes to the left.', draft: true, src: C16 },
   { id: 'aq', type: 'ask', sure: true, lead: 'Check rule 1', q: 'DNA strands are antiparallel. One strand has its 5′ end at the top. Where is the 5′ end of the other strand?', opts: ['at the bottom', 'at the top'], a: 0, hints: ['Antiparallel = in opposite directions.'], x: 'One goes down, the other goes up.', draft: true, src: C16 }] },
  { name: 'Part 1: Rule 2', doneMsg: '<b>Rule 1:</b> the two strands are antiparallel. They run in opposite directions.<br><b>Rule 2:</b> a new strand grows only at its 3′ end.', seq: [
-  { id: 'grow', type: 'model', show: true, sheet: false, play: function () {}, lead: 'Where does a new strand grow?', q: 'Watch the yellow highlight. At which end does each new nucleotide join?', make: Dna7.grow, btn: 'I saw where it joins' },
+  { id: 'grow', type: 'model', show: true, sheet: false, play: function () {}, lead: 'Where does a new strand grow?', q: 'Keep your eyes on the <b>3′ end</b> (pink). Every new nucleotide joins there.', make: Dna7.grow, btn: 'I saw where it joins' },
   { id: 'why3', type: 'act', lead: 'Why only at the 3′ end?', text: '<ol><li>A new nucleotide brings a <b>phosphate group</b>.</li><li>The phosphate group can bond only to a <b>free OH</b>.</li><li>The free OH is at the <b>3′ end</b>. The 5′ end has none.</li></ol><p>So the strand grows only at its 3′ end.</p>', btn: 'That makes sense' },
   { id: 'rq', type: 'ask', sure: true, lead: 'Check rule 2', q: 'A new strand grows at…', opts: ['its 3′ end', 'its 5′ end', 'both ends'], a: 0, hints: ['The end with the free OH.'], x: 'So a new strand always grows from 5′ to 3′.' }] },
  { name: 'Part 1: One becomes two', doneMsg: 'Part 1 is done. You can stop here and come back later.', seq: [
   { id: 'g1', type: 'ask', why: false, lead: 'Your guess', q: 'One DNA molecule becomes two. Where are the two old strands afterwards?', opts: WHERE },
-  { id: 'film1', type: 'model', sheet: false, lead: 'See what happens', q: 'Watch the old strands and the new strands.', make: Rep7.film('film1', STEPS3), btn: 'I saw all four', play: function (d) { d.querySelector('[data-r="1"]').click(); d.querySelector('[data-r="1"]').click(); d.querySelector('[data-r="1"]').click(); }, x: 'Count the old strands in each new molecule: one.' },
+  { id: 'film1', type: 'model', sheet: false, lead: 'See what happens', q: 'Watch the <b>old</b> strands and the <b>new</b> strands.', make: Rep7.film('film1', STEPS3), btn: 'I saw all four', play: function (d) { d.querySelector('[data-r="1"]').click(); d.querySelector('[data-r="1"]').click(); d.querySelector('[data-r="1"]').click(); }, x: 'Each molecule has one <b>old</b> strand and one <b>new</b> strand.' },
   { id: 'c1', type: 'cmp', of: 'g1', lead: 'Did your guess match?', about: 'Where the two old strands go', opts: WHERE },
   { id: 'semi', type: 'act', lead: 'The word for it', text: '<p class="q">Semiconservative</p><ul><li><b>Semi-</b> = half</li><li><b>conserv-</b> = keep</li><li>Each new molecule <b>keeps one old strand</b>.</li></ul>', btn: 'Go on' },
   { id: 'tell1', type: 'text', lead: 'Tell it back', label: 'How does one DNA molecule become two? Use: open, pair, old, new.', ph: 'First…', key: '<p>The hydrogen bonds open. Each old strand is a template. New nucleotides pair with its bases: A with T, G with C. Each new molecule has one old and one new strand.</p>', src: C16 }] },
