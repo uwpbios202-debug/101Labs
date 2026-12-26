@@ -40,7 +40,7 @@
   .riddle { display: block; margin-top: 12px; font-style: italic; line-height: 1.7; color: #b9f0c9; }
   .riddle b { font-style: normal; color: #ffd66b; }
   .answer { font-size: 1.2rem; line-height: 1.6; color: #b9f0c9; margin: 18px 0 0; }
-  .go { display: flex; justify-content: center; align-items: center; gap: 8px; margin: 6px 0; font-size: 1.1rem; }
+  .go { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin: 6px 0; font-size: 1.1rem; }
   .go button { flex: none; margin: 0; padding: 12px 16px; }
   .q { font-size: 1.2rem; margin: 22px 0 8px; }
   .tabs button { min-height: 36px; margin: 3px; padding: 5px 14px; font-size: .92rem; border-color: #8a827a; }
@@ -64,7 +64,7 @@
   <!-- data-film: seconds into the film. The question first, then its answer when the film shows it: the breath is out at 3.5, the bowl fills the picture at 7.6, the light lies on the table at the end. -->
   <p class="have" aria-live="polite"><span><span class="h" data-film="3.2"><b class="f">CO<sub>2</sub></b>?</span> <span data-film="4.2">You just breathed it out.</span></span> <span><span class="h" data-film="6.5"><b class="f">H<sub>2</sub>O</b>?</span> <span data-film="7.7">Right in front of you.</span></span> <span><span class="h" data-film="9.2"><b>Sunlight</b>?</span> <span data-film="10.1">Pouring in.</span></span></p>
   <button type="button" id="play">Play</button>
-  <div id="ask" class="go" hidden><b data-t="1.4">Go ahead, make glucose.</b> <button type="button" class="dare" data-t="1.6">I double-dare you!</button></div>
+  <div id="ask" class="go" hidden><b data-t="1.4">Go ahead, make glucose.</b> <button type="button" class="dare" data-t="1.6">I double-dare you! <u>Click here</u></button></div>
 
   <section id="no" hidden aria-live="polite">
     <p class="big" tabindex="-1" id="nope"><span data-t="0.5">Nope.</span> <span data-t="1.1">Zero <b class="f">C<sub>6</sub>H<sub>12</sub>O<sub>6</sub></b>.</span><br><span data-t="1.5">Not one molecule.</span></p>
@@ -80,19 +80,19 @@
       <p data-t="0.1"><button type="button" id="keep" class="main">Lock in my answer</button></p>
     </div>
     <div data-p="line" hidden>
-      <p class="line">Four suspects. Only one hides in a leaf cell and not in yours. <b>Tap the culprit.</b></p>
-      <p><button type="button" data-say="You have thousands of these. Not guilty.">Mitochondrion</button>
-      <button type="button" data-say="Yours has one too. It keeps your DNA. Not guilty.">Nucleus</button>
-      <button type="button" data-right>Chloroplast</button>
-      <button type="button" data-say="You build proteins with these all day. Not guilty.">Ribosome</button></p>
+      <p class="line"><span data-t="0.4">Four suspects.</span> <span data-t="1.3">Only one hides in a leaf cell and not in yours.</span> <b data-t="2.8">Tap the culprit.</b></p>
+      <p><button type="button" data-say="You have thousands of these. Not guilty." data-t="1.6">Mitochondrion</button>
+      <button type="button" data-say="Yours has one too. It keeps your DNA. Not guilty." data-t="0.8">Nucleus</button>
+      <button type="button" data-right data-t="0.8">Chloroplast</button>
+      <button type="button" data-say="You build proteins with these all day. Not guilty." data-t="0.8">Ribosome</button></p>
       <p class="say" aria-live="polite"></p>
     </div>
     <div data-p="vs" hidden>
-      <p class="line">A leaf cell has all of these. <b>Which one catches the light?</b></p>
-      <p><button type="button" data-say="You have DNA too.">DNA</button>
-      <button type="button" data-say="True, you have no cell wall. But a wall catches no light.">Cell wall</button>
-      <button type="button" data-right>Chlorophyll</button>
-      <button type="button" data-say="Every one of your cells has one.">Cell membrane</button></p>
+      <p class="line"><span data-t="0.4">A leaf cell has all of these.</span> <b data-t="2.2">Which one catches the light?</b></p>
+      <p><button type="button" data-say="You have DNA too." data-t="1.8">DNA</button>
+      <button type="button" data-say="True, you have no cell wall. But a wall catches no light." data-t="0.8">Cell wall</button>
+      <button type="button" data-right data-t="0.8">Chlorophyll</button>
+      <button type="button" data-say="Every one of your cells has one." data-t="0.8">Cell membrane</button></p>
       <p class="say" aria-live="polite"></p>
     </div>
   </section>
@@ -156,14 +156,18 @@ film.querySelector('source').addEventListener('error', function () { play.hidden
 play.onclick = start;
 again.onclick = start;
 function reveal(id, focus) { stage($(id)); $(focus).focus({ preventScroll: true }); $(id).scrollIntoView({ block: 'start' }); }
-ask.onclick = function () { finish(); ask.hidden = true; reveal('no', 'nope'); };
+ask.onclick = function () { finish(); ask.hidden = true; seen[document.querySelector('[data-d][aria-pressed="true"]').getAttribute('data-d')] = 1; reveal('no', 'nope'); };
 why.oninput = function () { save(); };
 function tab(d) {
   document.querySelectorAll('[data-d]').forEach(function (x) { x.setAttribute('aria-pressed', x.getAttribute('data-d') === d); });
   document.querySelectorAll('[data-p]').forEach(function (x) { x.hidden = x.getAttribute('data-p') !== d; });
 }
+var seen = {};
 function solved() { $('keep').hidden = true; if ($('can').hidden) reveal('can', 'yes'); }
-document.querySelectorAll('[data-d]').forEach(function (x) { x.onclick = function () { tab(x.getAttribute('data-d')); }; });
+document.querySelectorAll('[data-d]').forEach(function (x) { x.onclick = function () {
+  var d = x.getAttribute('data-d'), box = document.querySelector('[data-p="' + d + '"]'), first = !seen[d];
+  tab(d); seen[d] = 1; if (first && $('can').hidden) stage(box);   // the first look comes in turns, like the riddle
+}; });
 document.querySelectorAll('[data-p="line"] button, [data-p="vs"] button').forEach(function (x) {
   x.onclick = function () {
     var box = x.closest('[data-p]'), right = x.hasAttribute('data-right');
