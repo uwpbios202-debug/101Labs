@@ -10,10 +10,12 @@
   main { max-width: 960px; margin: 0 auto; padding: 16px 16px 56px; text-align: center; }
   h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 10px; background: #000; }
-  .have { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 28px; min-height: 2em; margin: 18px 0; font-size: clamp(1.15rem, 3.6vw, 1.7rem); }
-  .have span { opacity: 0; transition: opacity 1.2s; }
-  .have span.on { opacity: 1; }
+  .have { display: flex; justify-content: space-between; gap: 12px; margin: 10px 0; white-space: nowrap; font-size: clamp(1rem, 2.4vw, 1.45rem); }
+  .have > span { opacity: 0; transition: opacity 1.2s; }
+  .have > span.on { opacity: 1; }
+  @media (max-width: 720px) { .have { white-space: normal; line-height: 1.3; } .have > span { flex: 1; } .have .h { display: block; } }
   .big { font-size: clamp(1.6rem, 6vw, 2.8rem); font-weight: 700; line-height: 1.2; margin: 26px 0 14px; }
+  .can { font-size: clamp(1.25rem, 4vw, 1.7rem); margin: 14px 0 10px; }
   .line { font-size: 1.15rem; line-height: 1.5; margin: 10px 0; }
   button, .next { display: inline-block; box-sizing: border-box; min-height: 48px; margin: 6px; padding: 12px 24px; border: 2px solid #fff; border-radius: 999px; background: transparent; color: #fff; font-family: inherit; font-size: 1.05rem; font-weight: 600; line-height: 1.3; text-decoration: none; cursor: pointer; }
   .main { background: #ffd66b; border-color: #ffd66b; color: #1c1503; }
@@ -46,7 +48,7 @@
   [data-p] button.no { opacity: .5; text-decoration: line-through; }
   .say { min-height: 1.5em; color: #ffd66b; font-size: 1.1rem; }
   [hidden] { display: none !important; }
-  @media (prefers-reduced-motion: reduce) { .have span { transition: none; } .beat, .f, .dare, .go, #again { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .have > span { transition: none; } .beat, .f, .dare, .go, #again { animation: none; } }
 </style>
 </head>
 <body>
@@ -55,7 +57,7 @@
   <video id="film" muted playsinline preload="auto" poster="../images/sugar-opening.jpg" aria-label="A student sits at a sunlit window with a glass bowl of water and breathes out. Then a second student does the same.">
     <source src="../images/sugar-opening.mp4" type="video/mp4">
   </video>
-  <p class="have" aria-live="polite"><span><b class="f">CO<sub>2</sub></b>? You just breathed it out.</span> <span><b class="f">H<sub>2</sub>O</b>? Right in front of you.</span> <span>Sunlight? Pouring in.</span></p>
+  <p class="have" aria-live="polite"><span><span class="h"><b class="f">CO<sub>2</sub></b>?</span> You just breathed it out.</span> <span><span class="h"><b class="f">H<sub>2</sub>O</b>?</span> Right in front of you.</span> <span><span class="h"><b>Sunlight</b>?</span> Pouring in.</span></p>
   <button type="button" id="play">Play</button>
   <div id="ask" class="go" hidden><b>Go ahead, make glucose.</b> <button type="button" class="dare">I double-dare you!</button></div>
 
@@ -92,7 +94,7 @@
 
   <section id="can" hidden aria-live="polite">
     <p class="answer beat">The answer: a <b>chloroplast</b>, packed with <b>chlorophyll</b>, the green pigment that catches light.</p>
-    <p class="big beat" tabindex="-1" id="yes">You can’t.<br>A leaf can. All day long.</p>
+    <p class="big can beat" tabindex="-1" id="yes">You can’t - but a leaf can.</p>
     <p class="eq beat how"><b class="f">CO<sub>2</sub></b> + <b class="f">H<sub>2</sub>O</b> + light → <b class="f">C<sub>6</sub>H<sub>12</sub>O<sub>6</sub></b></p>
     <p class="big beat how">But HOW?!</p>
     <div class="beat">
@@ -112,7 +114,7 @@
 (function () {
 'use strict';
 var KEY = 'lab6.opening.v1', $ = function (id) { return document.getElementById(id); };
-var film = $('film'), play = $('play'), ask = $('ask'), why = $('why'), have = document.querySelectorAll('.have span');
+var film = $('film'), play = $('play'), ask = $('ask'), why = $('why'), have = document.querySelectorAll('.have > span');
 var AT = [1.2, 2.8, 4.4], DARE = 6.8;   // seconds into the film: each thing you have is named; the dare waits until the sunlight line has been read
 function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
 function save(kept) { var s = load(); s.why = why.value; if (kept) s.kept = 1; try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
