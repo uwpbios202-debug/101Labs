@@ -26,11 +26,11 @@ window.lab3Steps = function (cfg) {
   var list = document.getElementById('stepsList');
   var at = Math.max(0, steps.map(function (s) { return s.id; }).indexOf(saved.at));
   var pads = {};   // made once, moved back in when its step is shown again
-  function drawOn(k, slot) {
+  function drawOn(k, slot, colors) {
     saved.sk = saved.sk || {};
     if (!pads[k]) {
       var el = document.createElement('div'); slot.appendChild(el);
-      var pad = window.SketchPad(el, { onChange: function () { saved.sk[k] = pad.data(); persist(); } });
+      var pad = window.SketchPad(el, { colors: colors, onChange: function () { saved.sk[k] = pad.data(); persist(); } });
       pad.load(saved.sk[k]); pads[k] = el;
     } else slot.appendChild(pads[k]);
   }
@@ -51,7 +51,7 @@ window.lab3Steps = function (cfg) {
     back.disabled = at === 0;
     next.hidden = at === steps.length - 1;
     menu();
-    if (s.draw && window.SketchPad) drawOn(s.draw, stage.querySelector('.sk-pad'));
+    if (s.draw && window.SketchPad) drawOn(s.draw, stage.querySelector('.sk-pad'), s.colors);
     if (s.after) s.after(stage);
     if (focus) { var h = document.getElementById('nowLead'); if (h) h.focus({ preventScroll: true }); window.scrollTo(0, 0); }
   }

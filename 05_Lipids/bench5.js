@@ -130,12 +130,12 @@ function seqCard(st) {
 }
 function finish(id) { S.done[id] = 1; if (S.at === id) S.at = ''; delete flash[id]; wantFocus = true; A.save(); A.render(); }
 function redraw() { var y = window.scrollY; A.render(); window.scrollTo(0, y); }
-function drawOn(k, slot) {
+function drawOn(k, slot, colors) {
   S.sk = o(S.sk);
   if (!window.SketchPad) return;
   if (!pads[k]) {
     var d = document.createElement('div'); slot.appendChild(d);
-    var pad = window.SketchPad(d, { onChange: function () { S.sk = o(S.sk); S.sk[k] = pad.data(); A.save(); } });
+    var pad = window.SketchPad(d, { colors: colors, onChange: function () { S.sk = o(S.sk); S.sk[k] = pad.data(); A.save(); } });
     pad.load(S.sk[k]); pads[k] = d;
   } else slot.appendChild(pads[k]);
 }
@@ -181,7 +181,7 @@ function after(s, api) {
   }
   if (!st.seq || S.prac) return;
   var it = cur(st); if (!it) { on('[data-re]', reopen); focusNow(); return; }
-  if (it.type === 'draw') drawOn(it.id, stage.querySelector('.sk-pad'));
+  if (it.type === 'draw') drawOn(it.id, stage.querySelector('.sk-pad'), it.colors);
   function reopen(b) { S.at = b.getAttribute('data-re'); delete flash[S.at]; wantFocus = true; A.save(); A.render(); }
   on('[data-ok5]', function () { if (it.type === 'hour') S.tm = Date.now() + 36e5; finish(it.id); });
   on('[data-re]', reopen);

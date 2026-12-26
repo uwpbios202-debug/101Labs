@@ -217,11 +217,11 @@ function clearStep(st) {
   if (st.full) Object.keys(S.v).forEach(function (k) { if (/^c\d/.test(k)) S.v[k] = ''; });
   S.ord[S.step] = 0; delete S.seen[S.step]; S.retry = null; S.sub = 0; S.at = ''; molAt = ''; A.save(); redraw();
 }
-function drawOn(k, slot) {
+function drawOn(k, slot, colors) {
   S.sk = o(S.sk); if (!window.SketchPad) return;
   if (!pads[k]) {
     var d = document.createElement('div'); slot.appendChild(d);
-    var pad = window.SketchPad(d, { onChange: function () { S.sk = o(S.sk); S.sk[k] = pad.data(); A.save(); } });
+    var pad = window.SketchPad(d, { colors: colors, onChange: function () { S.sk = o(S.sk); S.sk[k] = pad.data(); A.save(); } });
     pad.load(S.sk[k]); pads[k] = d;
   } else slot.appendChild(pads[k]);
 }
@@ -293,7 +293,7 @@ function after(s, api) {
   on('[data-nextnow]', function () { el('next').click(); });
   var it = cur(st); on('[data-re]', function (b) { S.at = b.getAttribute('data-re'); again(S.at); delete flash[S.at]; wantFocus = true; A.save(); A.render(); });
   if (!it) { focusNow(); return; }
-  if (it.type === 'draw') drawOn(it.id, stage.querySelector('.sk-pad'));
+  if (it.type === 'draw') drawOn(it.id, stage.querySelector('.sk-pad'), it.colors);
   on('[data-ok4]', function () { if (it.set) it.set(S); finish(it.id); });
   if (it.type === 'spot') { var spot = stage.querySelector('[data-spot]'); if (spot && flash[it.id] !== 'yes') { spot.classList.add('aim'); spot.onclick = function (e) {
     var b = spot.getBoundingClientRect(), k = it.hit((e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height, 1 / b.width);

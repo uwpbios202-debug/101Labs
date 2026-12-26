@@ -6,7 +6,39 @@
 //      pad.data() to save, pad.load(data, oldPicture) to bring back, pad.labels() and pad.has('bracket') to check.
 (function () {
     const W = 600, H = 360;
-    const GREENS = [['#016836', 'Green'], ['#000000', 'Black'], ['#105877', 'Blue'], ['#B07800', 'Gold'], ['#A4243B', 'Red']];
+    // The colors of each drawing, taken from the slide photo on its page or from the lab manual. Use: SketchPad(box, { colors: 'tongue' }).
+    // Black is always first: outlines and names. In bench.js, bench4.js and bench5.js a drawing step says colors: 'tongue'.
+    const SETS = {
+        plain: [['#000000', 'Black'], ['#016836', 'Green'], ['#1F6FD1', 'Blue'], ['#6B4C9A', 'Purple'], ['#A4243B', 'Red'], ['#B07800', 'Gold'], ['#7A5230', 'Brown']],
+        anabaena: [['#000000', 'Black'], ['#1F5A3D', 'Dark green'], ['#3E8E5A', 'Green'], ['#8CC49A', 'Light green'], ['#C9A15A', 'Tan'], ['#7A5A2E', 'Brown']],
+        cheek: [['#000000', 'Black'], ['#3F2A85', 'Dark purple'], ['#725BA7', 'Purple'], ['#BFA3D6', 'Light purple'], ['#1F6FD1', 'Blue'], ['#8FBCEB', 'Light blue']],
+        potato: [['#000000', 'Black'], ['#1B2A5E', 'Dark blue'], ['#5B1A8B', 'Purple'], ['#B190D0', 'Light purple'], ['#B87410', 'Amber'], ['#8A8A8A', 'Gray']],
+        sunflower: [['#000000', 'Black'], ['#7D1226', 'Dark red'], ['#CF3B45', 'Red'], ['#2F6B47', 'Dark green'], ['#5DA67C', 'Green'], ['#A9D3B5', 'Light green']],
+        pear: [['#000000', 'Black'], ['#6B3A2A', 'Dark brown'], ['#B5583F', 'Red brown'], ['#DEA486', 'Tan'], ['#828880', 'Gray']],
+        tongue: [['#000000', 'Black'], ['#3D2270', 'Dark purple'], ['#7350B5', 'Purple'], ['#B79BE3', 'Light purple'], ['#8B5A3C', 'Brown'], ['#E3A0BE', 'Pink']],
+        blood: [['#000000', 'Black'], ['#4B2A8A', 'Dark purple'], ['#8A6BB8', 'Purple'], ['#C05A7E', 'Dark pink'], ['#E8A9BD', 'Pink']],
+        amino: [['#000000', 'Black'], ['#1F6FD1', 'Blue'], ['#C8202F', 'Red'], ['#8A8A8A', 'Gray'], ['#F2C200', 'Yellow']],
+        adipose: [['#000000', 'Black'], ['#5A3E6B', 'Dark purple'], ['#B5628A', 'Dark pink'], ['#DFA3BF', 'Pink'], ['#E8CF6A', 'Pale yellow']],
+        membrane: [['#000000', 'Black'], ['#8A8F98', 'Gray'], ['#D9942B', 'Gold'], ['#6B4C9A', 'Purple'], ['#016836', 'Green'], ['#1F6FD1', 'Blue'], ['#A4243B', 'Red']],
+        redonion: [['#000000', 'Black'], ['#7E1533', 'Dark red'], ['#B8264F', 'Red'], ['#E79AB2', 'Pink'], ['#8A8A8A', 'Gray']],
+        lily: [['#000000', 'Black'], ['#1B8273', 'Dark blue green'], ['#4FB8A6', 'Blue green'], ['#A8DCD3', 'Light blue green'], ['#7D4B86', 'Purple'], ['#343F4B', 'Dark gray']],
+        hbond: [['#000000', 'Black'], ['#1F6FD1', 'Blue'], ['#C8202F', 'Red'], ['#8A8A8A', 'Gray']],
+        fork: [['#000000', 'Black'], ['#1A7199', 'Dark blue'], ['#8FB4D6', 'Light blue'], ['#E2502E', 'Orange red'], ['#E0A83A', 'Gold']],
+        tube: [['#000000', 'Black'], ['#1F5A2A', 'Dark green'], ['#4E9A3F', 'Green'], ['#A9D08E', 'Light green'], ['#9CC8E8', 'Light blue'], ['#9A9A9A', 'Gray']],
+        chromosome: [['#000000', 'Black'], ['#3D2270', 'Dark purple'], ['#7350B5', 'Purple'], ['#B79BE3', 'Light purple'], ['#C8202F', 'Red'], ['#1F6FD1', 'Blue']],
+        oniontip: [['#000000', 'Black'], ['#2B2F55', 'Dark blue'], ['#6A5A9E', 'Purple'], ['#B46A35', 'Orange brown'], ['#D9AE90', 'Tan'], ['#DDB4C4', 'Pink']],
+        squash: [['#000000', 'Black'], ['#1D2F6F', 'Dark blue'], ['#3D68B8', 'Blue'], ['#A3C0E8', 'Light blue'], ['#6A4FA0', 'Purple'], ['#8A8A8A', 'Gray']],
+        whitefish: [['#000000', 'Black'], ['#3A2460', 'Dark purple'], ['#8E6BB5', 'Purple'], ['#A5524C', 'Red brown'], ['#E09A6A', 'Orange'], ['#F0D27A', 'Yellow']],
+        ascaris: [['#000000', 'Black'], ['#3D2256', 'Dark purple'], ['#7A5590', 'Purple'], ['#A05F80', 'Red purple'], ['#E4BFD2', 'Pink'], ['#8CCBDD', 'Light blue']],
+        hydra: [['#000000', 'Black'], ['#1F3A1D', 'Dark green'], ['#5E7F45', 'Green'], ['#A2BE55', 'Light green'], ['#C8102E', 'Red'], ['#F3A6C8', 'Light pink']],
+        anther: [['#000000', 'Black'], ['#22656B', 'Dark blue green'], ['#3F9AA0', 'Blue green'], ['#A5D0D0', 'Light blue green'], ['#7D3F5E', 'Red purple'], ['#E0B8BC', 'Pink']],
+        testis: [['#000000', 'Black'], ['#4E3E2C', 'Dark brown'], ['#8A7355', 'Brown'], ['#C4AE8D', 'Tan'], ['#53508B', 'Dark purple'], ['#A99AC8', 'Light purple']],
+        cycle: [['#000000', 'Black'], ['#35A9A4', 'Blue green'], ['#D98C7A', 'Pink'], ['#F2C230', 'Yellow'], ['#3E8E5A', 'Green'], ['#7A5230', 'Brown']],
+        beads: [['#000000', 'Black'], ['#3F7FD6', 'Blue'], ['#F2C200', 'Yellow'], ['#D62F2F', 'Red'], ['#7568B5', 'Purple'], ['#F0A763', 'Orange']],
+        punnett: [['#000000', 'Black'], ['#3F7FD6', 'Blue'], ['#D62F2F', 'Red'], ['#7350B5', 'Purple'], ['#8A8A8A', 'Gray']]
+    };
+    // a name in a pale color cannot be read on white: it is written in black
+    const readable = hex => { const v = [1, 3, 5].map(i => parseInt(hex.substr(i, 2), 16) / 255).map(x => x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4); return 1.05 / (.2126 * v[0] + .7152 * v[1] + .0722 * v[2] + .05) >= 4.5 ? hex : '#000000'; };
     const TOOLS = [['pencil', '✏️ Pencil'], ['crayon', '🖍️ Crayon'], ['oval', '⬭ Oval'], ['arrow', '➔ Arrow'], ['bracket', '⎴ Bracket'], ['label', 'Aa Label'], ['move', '✥ Move'], ['eraser', '⌫ Eraser']];
     const HINTS = {
         pencil: 'Draw what you see. Use clean, single lines.',
@@ -38,7 +70,7 @@ html.sp-open{overflow:hidden}
 
     window.SketchPad = function (box, opts) {
         const onChange = (opts && opts.onChange) || function () {};
-        const COLORS = (opts && opts.colors) || GREENS;
+        const want = opts && opts.colors, COLORS = Array.isArray(want) ? want : SETS[want] || SETS.plain;
         let items = [], base = null, past = [], future = [], tool = 'pencil', color = COLORS[0][0];
         let live = null, typing = null, drag = null, pointer = null, penSeen = false;
 
@@ -47,7 +79,7 @@ html.sp-open{overflow:hidden}
         const button = t => `<button type="button" data-tool="${t[0]}">${t[1]}</button>`;
         box.innerHTML = '<div class="sp-bar" role="group" aria-label="Drawing tools">' + TOOLS.map(button).join('') + '</div>' +
             '<div class="sp-bar" role="group" aria-label="Colors and actions">' +
-            COLORS.map(c => `<button type="button" class="sp-color color-btn" data-color="${c[0]}" style="background-color:${c[0]}" aria-label="${c[1]}"></button>`).join('') +
+            COLORS.map(c => `<button type="button" class="sp-color color-btn" data-color="${c[0]}" style="background-color:${c[0]}" aria-label="${c[1]}" title="${c[1]}"></button>`).join('') +
             '<span class="sp-gap"></span><button type="button" data-act="undo">↶ Undo</button><button type="button" data-act="redo">↷ Redo</button>' +
             '<button type="button" data-act="clear" id="clearCanvas">Clear</button><button type="button" data-act="big">⛶ Full screen</button></div>' +
             '<p class="sp-hint" role="status"></p>' +
@@ -87,7 +119,7 @@ html.sp-open{overflow:hidden}
                     for (let i = 1; i < it.pts.length; i++) { c.lineWidth = 1 + 4 * it.pts[i][2]; line(c, [it.pts[i - 1], it.pts[i]]); }
                 } else curve(c, it.pts, 0, 0);
             } else if (it.type === 'crayon') {   // a few faint strokes side by side look waxy
-                c.globalAlpha = .28; c.lineWidth = 6;
+                c.globalAlpha = .42; c.lineWidth = 6;
                 [[0, 0], [3, 2], [-3, 1], [1, -3], [-1, 3]].forEach(o => curve(c, it.pts, o[0], o[1]));
                 c.globalAlpha = 1;
             } else if (it.type === 'label') {
@@ -128,7 +160,7 @@ html.sp-open{overflow:hidden}
             box.querySelectorAll('[data-color]').forEach(b => { b.setAttribute('aria-pressed', b.dataset.color === color); b.classList.toggle('active', b.dataset.color === color); });
             box.querySelector('[data-act="undo"]').disabled = !past.length;
             box.querySelector('[data-act="redo"]').disabled = !future.length;
-            box.querySelector('.sp-hint').textContent = HINTS[tool];
+            box.querySelector('.sp-hint').textContent = HINTS[tool] + (tool === 'move' || tool === 'eraser' ? '' : ' Color: ' + COLORS.find(c => c[0] === color)[1] + '.');
         }
         const snap = () => ({ items: JSON.parse(JSON.stringify(items)), base });
         const keep = before => { past.push(before || snap()); if (past.length > 60) past.shift(); future = []; };
@@ -181,7 +213,7 @@ html.sp-open{overflow:hidden}
             const k = canvas.clientWidth / W;
             el.style.left = Math.max(0, Math.min(p[0] * k, canvas.clientWidth - el.offsetWidth)) + 'px';
             el.style.top = Math.max(0, Math.min(p[1] * k - el.offsetHeight / 2, canvas.clientHeight - el.offsetHeight)) + 'px';
-            typing = { el, p, old, ink: color };
+            typing = { el, p, old, ink: readable(color) };
             el.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); closeInput(true); } if (e.key === 'Escape') { e.stopPropagation(); closeInput(false); } });
             el.addEventListener('blur', () => closeInput(true));
             el.addEventListener('input', e => e.stopPropagation());
@@ -312,4 +344,5 @@ html.sp-open{overflow:hidden}
             }
         };
     };
+    window.SketchPad.SETS = SETS;
 })();

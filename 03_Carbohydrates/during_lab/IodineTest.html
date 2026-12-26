@@ -52,7 +52,7 @@ body main,body:not(.two) main,body.wide main{max-width:1400px}
 <div id="stage"></div>
 <div class="nextrow"><button id="back" type="button">Back</button><button id="next" type="button" class="go">Next</button></div>
 </main>
-<script src="/101Labs/01_Science_of_Biology/during_lab/sketch-pad.js?v=2"></script>
+<script src="/101Labs/01_Science_of_Biology/during_lab/sketch-pad.js?v=5"></script>
 <script>
 (function () {
 'use strict';
@@ -93,12 +93,12 @@ function ticks(items) {
     return items.map(function (i) { return '<label class="tick"><input type="checkbox" data-tick="' + i[0] + '"' + (saved.t[i[0]] ? ' checked' : '') + '><span>' + i[1] + '</span></label>'; }).join('');
 }
 // the drawing pad of the Sunflower and Pear pages, with purple for the iodine color. Made once, moved back in when its step is shown again
-var pads = {}, INK = [['#000000', 'Black'], ['#5b1a8b', 'Purple'], ['#105877', 'Blue'], ['#B07800', 'Gold'], ['#016836', 'Green']];
+var pads = {};
 function drawOn(k, slot) {
     saved.sk = saved.sk || {};
     if (pads[k]) { slot.appendChild(pads[k]); return; }
     var el = document.createElement('div'); slot.appendChild(el);
-    var pad = window.SketchPad(el, { colors: INK, onChange: function () { saved.sk[k] = pad.data(); persist(); } });
+    var pad = window.SketchPad(el, { colors: 'potato', onChange: function () { saved.sk[k] = pad.data(); persist(); } });
     pad.load(saved.sk[k]); pads[k] = el;
 }
 

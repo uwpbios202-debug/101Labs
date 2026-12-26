@@ -555,7 +555,7 @@ Use your textbook (pp. 74-75, 98, 126-129) to understand:
         </div>
     </div>
     
-<script src="/101Labs/01_Science_of_Biology/during_lab/sketch-pad.js?v=2"></script>
+<script src="/101Labs/01_Science_of_Biology/during_lab/sketch-pad.js?v=5"></script>
     <script>
         // Saved on the device and (signed in) to the account: lab5.ditki.v1 = phase shown, typed notes (t), checkboxes (c), the two drawings (sk).
         let ditki = {};
@@ -568,9 +568,9 @@ Use your textbook (pp. 74-75, 98, 126-129) to understand:
             if (ditki.phase > 1 && ditki.phase <= 5) { document.querySelectorAll('.phase-card').forEach(function (p) { p.classList.remove('active'); }); document.getElementById('phase' + ditki.phase).classList.add('active'); if (ditki.phase === 3) document.getElementById('snapMine').src = pads[1].picture(); }
         });
         // The sketch pads: pencil, crayon, and an arrow or bracket that asks for its name (the same pad as the lab sketches)
-        const INK = [['#000000', 'Black'], ['#016836', 'Green'], ['#B07800', 'Gold'], ['#A4243B', 'Red'], ['#1F6FD1', 'Blue'], ['#6B4C9A', 'Purple']], pads = {};
+        const pads = {};
         [1, 2].forEach(function (n) {
-            pads[n] = SketchPad(document.getElementById('pad' + n), { colors: INK, onChange: function () { ditki.sk[n] = pads[n].data(); ditkiSave(); } });
+            pads[n] = SketchPad(document.getElementById('pad' + n), { colors: 'membrane', onChange: function () { ditki.sk[n] = pads[n].data(); ditkiSave(); } });
             if (ditki.sk[n]) pads[n].load(ditki.sk[n]);
         });
         let startTime;

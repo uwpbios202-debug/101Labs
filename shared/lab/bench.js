@@ -510,7 +510,7 @@ function drawOn(k, slot, it) {
   if (!window.SketchPad || !slot) return;
   if (!pads[k]) {
     var d = document.createElement('div'); slot.appendChild(d);
-    var pad = window.SketchPad(d, { onChange: function () { S.sk[k] = pad.data(); thinAll(); A.save(); if (d.parentNode) room(d.parentNode, true); if (d.photo) d.photo(); } });
+    var pad = window.SketchPad(d, { colors: it && it.colors, onChange: function () { S.sk[k] = pad.data(); thinAll(); A.save(); if (d.parentNode) room(d.parentNode, true); if (d.photo) d.photo(); } });
     pad.load(S.sk[k]); pads[k] = d; if (it && it.photo && window.LabPhoto) d.photo = window.LabPhoto(d, pad, it.photo);   // photo.js
   } else slot.appendChild(pads[k]);
   if (thinAll()) A.save();   // drawings saved before 12/26 hold every point

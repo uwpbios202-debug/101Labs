@@ -181,7 +181,7 @@ function sketches(cfg) {
   return STAGES.map(function (st, i) {
     var n = NAME[st], id = st.slice(0, 2);
     return { name: n.split(' ')[0], doneMsg: 'Your ' + n.toLowerCase() + ' sketch is done.', seq: [
-      { id: id + '_s', type: 'draw', lens: cfg.lens || '40X', lead: 'Sketch: ' + n.toUpperCase(), quote: cfg.quote[i % cfg.quote.length], more: (cfg.tip && cfg.tip[st] ? cfg.tip[st] + ' ' : '') + 'Labels to choose from: ' + cfg.labels.join(', ') + '.', list: [[id + '_a', 'I drew one cell, large'], [id + '_b', 'I added the labels that belong']] },
+      { id: id + '_s', type: 'draw', colors: cfg.colors, lens: cfg.lens || '40X', lead: 'Sketch: ' + n.toUpperCase(), quote: cfg.quote[i % cfg.quote.length], more: (cfg.tip && cfg.tip[st] ? cfg.tip[st] + ' ' : '') + 'Labels to choose from: ' + cfg.labels.join(', ') + '.', list: [[id + '_a', 'I drew one cell, large'], [id + '_b', 'I added the labels that belong']] },
       { id: id + '_l', type: 'model', lead: n + ': which labels belong?', q: 'Tap every label that belongs on this sketch.', right: cfg.right[st], make: choose(cfg.labels, cfg.right[st], (cfg.maybe || {})[st]), play: tapper(cfg.labels, cfg.right[st]), hints: [cfg.hint[st]], draft: true, src: 'Campbell 12th ed., Ch. 12' },
       { id: id + '_c', type: 'act', lead: 'Compare your sketch with this one', html: show(pic(cfg.kind, st)), more: cfg.look[st], btn: 'I compared them' }] };
   });
