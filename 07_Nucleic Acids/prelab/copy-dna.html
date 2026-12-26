@@ -21,7 +21,7 @@
 <script src="../manual7.js?v=4"></script>
 <script src="../models7.js?v=6"></script>
 <script src="../dna7.js?v=4"></script>
-<script src="../rep7.js?v=2"></script>
+<script src="../rep7.js?v=3"></script>
 <script>
 (function () {
 'use strict';
@@ -39,17 +39,20 @@ function bonds(dx) { return SEAM.map(function (s) { return '<polyline class="glo
 function rail(x) { return '<rect class="glow" x="' + x + '" y="18" width="26" height="334" rx="6" fill="none" stroke="#FFD100" stroke-width="7"/>'; }
 function copyPic(n) { var A = 845, B = 1116;
   if (n === 1) return cutout('M60 0H245V370H60Z') + strand(0, 0, .3) + strand(0, 1, .3) + T('old strand', -48, 30, 78, 60, 1.2, 'old') + T('old strand', 350, 30, 226, 60, 1.2, 'old') + bonds(0) + T('hydrogen bonds', 358, 345, 176, 296, 2);
-  if (n === 2) return cutout(whole(359, 0), strand(359, 0, 0), 'slide', '--x:69px') + cutout(whole(496, 1), strand(496, 1, 0), 'slide', '--x:-68px') + T('old strand', 330, 30, 437, 60, 1.2, 'old') + T('old strand', 829, 30, 722, 60, 1.2, 'old') + T('template', 330, 340, 460, 300, 2) + T('template', 829, 340, 700, 300, 2);
-  if (n === 3) return cutout(whole(A, 0), strand(A, 0, 0)) + cutout(whole(B, 1), strand(B, 1, 0)) + [0, 1, 2, 3, 4].map(function (i) { var d = 'animation-delay:' + (.6 + i * 1.1) + 's;--o:0;'; return cutout(side(i, A, 1), P(ROWS[i][1], ROWS[i][3] + A, YS[i] + 10, 0, '#000'), 'slide', d + '--x:60px') + cutout(side(i, B, 0), P(ROWS[i][0], ROWS[i][2] + B, YS[i] + 10, 0, '#000'), 'slide', d + '--x:-60px'); }).join('') + ends(A, B, 6);
+  if (n === 2) return cutout(whole(359, 0), strand(359, 0, 0), 'slide', '--x:69px') + cutout(whole(496, 1), strand(496, 1, 0), 'slide', '--x:-68px') + two('old strand|= parental strand|= template', 580, -48, 438, 30, 722, 30, 1.2, 'old');
+  if (n === 3) return cutout(whole(A, 0), strand(A, 0, 0)) + cutout(whole(B, 1), strand(B, 1, 0)) + [0, 1, 2, 3, 4].map(function (i) { var d = 'animation-delay:' + (.6 + i * 1.1) + 's;--o:0;'; return cutout(side(i, A, 1), P(ROWS[i][1], ROWS[i][3] + A, YS[i] + 10, 0, '#000'), 'slide', d + '--x:60px') + cutout(side(i, B, 0), P(ROWS[i][0], ROWS[i][2] + B, YS[i] + 10, 0, '#000'), 'slide', d + '--x:-60px'); }).join('') + ends(A, B, 6, 1);
   return cutout('M905 0H1360V370H905Z') + strand(A, 0, 0) + strand(A, 1, 0, '#000') + strand(B, 0, 0, '#000') + strand(B, 1, 0) + ends(A, B, 0) + rail(A + 69) + rail(B + 210) + sum(A, 1, .8) + sum(B, 0, 1.4);
 }
 // under each molecule, in the order of its strands from left to right and in their colors (Stephen, 12/25/2026)
 function sum(x, oldFirst, w) { var L = x + 94, Q = x + 210; return T(oldFirst ? '1 old' : '1 new', L, 392, L, 392, w, oldFirst ? 'old' : 'new') + P('+', x + 152, 401, w + .3, '#000') + T(oldFirst ? '1 new' : '1 old', Q, 392, Q, 392, w + .6, oldFirst ? 'new' : 'old'); }
-function ends(A, B, w) { return T('old', A + 74, -30, A + 82, 26, w ? .2 : 0, 'old') + T('new', A + 228, -30, A + 222, 26, w, 'new') + T('new', B + 76, -30, B + 82, 26, w, 'new') + T('old', B + 230, -30, B + 222, 26, w ? .2 : 0, 'old'); }
-var STEPS3 = [['One DNA molecule. Its bases pair A with T, and G with C', [-160, -10, 630, 390], 'This is one DNA molecule. Both strands are <b class="o7">old</b>. <b>Hydrogen bonds</b> hold the bases together.'],
-  ['The two old strands slide apart', [240, -10, 680, 390], 'The hydrogen bonds open. Each <b class="o7">old</b> strand is now a <b>template</b>: a pattern to copy.'],
-  ['New nucleotides join each old strand, one after the other', [870, -60, 545, 480], '<b class="n7">New</b> nucleotides come in, one by one. <b>A</b> pairs with <b>T</b>. <b>G</b> pairs with <b>C</b>.'],
-  ['Two DNA molecules. The old strand of each one is marked', [870, -60, 545, 480], 'Now there are <b>two molecules</b>. Each has one <b class="o7">old</b> strand and one <b class="n7">new</b> strand.']]
+// one box, two lines: the same names for two strands (Stephen, 12/25/2026)
+function two(words, x, y, px, py, qx, qy, w, kind) { var d = ' style="animation-delay:' + w + 's"'; return '<path class="tl"' + d + ' pathLength="1" d="M' + x + ' ' + y + 'L' + px + ' ' + py + '" stroke="#000" stroke-width="3" fill="none"/><circle class="tp"' + d + ' cx="' + px + '" cy="' + py + '" r="8" fill="#FFD100" stroke="#000" stroke-width="2"/>' + T(words, x, y, qx, qy, w, kind); }
+// both: one box for the two new strands, with both names (Figure 16.12: daughter (new) strand)
+function ends(A, B, w, both) { return T('old', A + 74, -30, A + 82, 26, w ? .2 : 0, 'old') + (both ? two('new strand|= daughter strand', (A + B) / 2 + 152, -34, A + 222, 26, B + 82, 26, w, 'new') : T('new', A + 228, -30, A + 222, 26, w, 'new') + T('new', B + 76, -30, B + 82, 26, w, 'new')) + T('old', B + 230, -30, B + 222, 26, w ? .2 : 0, 'old'); }
+var STEPS3 = [['One DNA molecule. Its bases pair A with T, and G with C', [-160, -10, 630, 390], 'This is one DNA molecule. Both strands are <b class="o7">old</b>: they are the <b>parental strands</b>. <b>Hydrogen bonds</b> hold the bases together.'],
+  ['The two old strands slide apart', [385, -100, 390, 470], 'The hydrogen bonds open. Each <b class="o7">old</b> strand, also called the <b>parental strand</b>, is now a <b>template</b>: a pattern to copy.'],
+  ['New nucleotides join each old strand, one after the other', [870, -74, 545, 460], '<b class="n7">New</b> nucleotides come in, one by one. <b>A</b> pairs with <b>T</b>. <b>G</b> pairs with <b>C</b>. They make the <b class="n7">new</b> strand, also called the <b>daughter strand</b>.'],
+  ['Two DNA molecules. The old strand of each one is marked', [870, -60, 545, 480], 'Now there are <b>two molecules</b>. Each has one <b class="o7">old</b> (parental) strand and one <b class="n7">new</b> (daughter) strand.']]
   .map(function (f, i) { return { src: CP, w: 0, h: 0, vb: f[1], alt: f[0], say: f[2], more: copyPic(i + 1) }; });
 // Figure 16.16: six pictures of the lagging strand
 function lag(part, dy, vy, vh, alt, say, more, pv) {
@@ -125,7 +128,7 @@ LabBench.init({ lab: 7, key: 'lab7.copyDna.v1', clears: true, resets: true, titl
   { id: 'film1', type: 'model', sheet: false, lead: 'See what happens', q: 'Watch the <b>old</b> strands and the <b>new</b> strands.', make: Rep7.film('film1', STEPS3), btn: 'I saw all four', play: function (d) { d.querySelector('[data-r="1"]').click(); d.querySelector('[data-r="1"]').click(); d.querySelector('[data-r="1"]').click(); }, x: 'Each molecule has one <b>old</b> strand and one <b>new</b> strand.' },
   { id: 'c1', type: 'cmp', of: 'g1', lead: 'Did your guess match?', about: 'Where the two old strands go', opts: WHERE },
   { id: 'semi', type: 'act', lead: 'The word for it', text: '<p class="q">Semiconservative</p><ul><li><b>Semi-</b> = half</li><li><b>conserv-</b> = keep</li><li>Each new molecule <b>keeps one old strand</b>.</li></ul>', btn: 'Go on' },
-  { id: 'tell1', type: 'text', lead: 'Tell it back', label: 'How does one DNA molecule become two? Use: open, pair, old, new.', ph: 'First…', key: '<p>The hydrogen bonds open. Each old strand is a template. New nucleotides pair with its bases: A with T, G with C. Each new molecule has one old and one new strand.</p>', src: C16 }] },
+  { id: 'tell1', type: 'text', lead: 'Tell it back', label: 'How does one DNA molecule become two? Use: open, pair, old, new.', ph: 'First…', key: '<p>The hydrogen bonds open. Each old (parental) strand is a template. New nucleotides pair with its bases: A with T, G with C. Each new molecule has one old and one new (daughter) strand.</p>', src: C16 }] },
  { name: 'Part 2: The problem', doneMsg: 'You solved the hard step of this lesson.', seq: [
   { id: 'p1', type: 'ask', why: false, lead: 'Predict', q: 'The DNA opens like a zipper, from one side. Can both new strands follow the opening?', opts: ['Yes, both can', 'No, only one can', 'No, none of them can'] },
   M.model('fork', 'm1', 'Try it: copy eight base pairs', { q: '<b>Rule 1:</b> the strands are antiparallel (opposite directions). <b>Rule 2:</b> a new strand grows only at its 3′ end.', play: function (d) { for (var i = 0, q, b; i < 40; i++) { q = /pairs with ([ATGC])/.exec(d.textContent); b = q && d.querySelector('[data-base="' + { A: 'T', T: 'A', G: 'C', C: 'G' }[q[1]] + '"]') || d.querySelector('[data-open],[data-q1="1"],[data-q2="1"],[data-q3="1"],[data-end]'); if (!b) break; b.click(); } }, x: 'One strand followed the fork. The other was made in pieces.' }),
@@ -139,7 +142,7 @@ LabBench.init({ lab: 7, key: 'lab7.copyDna.v1', clears: true, resets: true, titl
    groups: [['Where', ['origin', 'fork', 'old']], ['New strands', ['lead', 'lag', 'okazaki']]], items: {
     origin: { name: 'Origin of replication', job: 'Is where the DNA opens first', at: [693, 4], see: [['e', 693, 48, 24, 24], ['e', 693, 354, 24, 24]], ok: /origin/ },
     fork: { name: 'Replication fork', job: 'Is where the DNA is opening now. There are two', at: [250, 95], see: [['e', 290, 200, 78, 62], ['e', 1100, 200, 78, 62]], ok: /fork/ },
-    old: { name: 'Old strands (templates)', job: 'Are the patterns that are copied', at: [165, 262], see: [ln(24, top1), ln(24, bot1)], ok: /old|parent|templat/ },
+    old: { name: 'Old (parental) strands: the templates', job: 'Are the patterns that are copied', at: [165, 262], see: [ln(24, top1), ln(24, bot1)], ok: /old|parent|templat/ },
     lead: { name: 'Leading strand', job: 'Is one long piece. It grows toward the fork', draw: way([[[686, 89], [600, 94], [520, 106], [420, 141], [350, 178]], [[706, 316], [800, 310], [900, 288], [1000, 250], [1046, 222]]], 'toward the fork', 370, 14, 460, 127), at: [490, 170], see: [ln(34, [[350, 178], [420, 141], [520, 106], [600, 94], [686, 89]]), ln(34, [[706, 316], [800, 310], [900, 288], [1000, 250], [1046, 222]])], ok: /lead/ },
     lag: { name: 'Lagging strand', job: 'Is made in pieces. It grows away from the fork', draw: way([[[335, 215], [430, 265], [550, 300], [655, 315]], [[1050, 186], [950, 137], [830, 101], [735, 90]]], 'away from the fork', 330, 380, 450, 272), at: [880, 180], see: [ln(34, [[335, 215], [430, 265], [550, 300], [655, 315]]), ln(34, [[735, 90], [830, 101], [950, 137], [1050, 186]])], ok: /lag/ },
     okazaki: { name: 'Okazaki fragments', job: 'Are the short pieces of the lagging strand. Fragment 1 is made first, fragment 3 last', draw: FRAG, at: [590, 245], see: [ln(32, [[338, 214], [412, 252]]), ln(32, [[450, 271], [532, 297]]), ln(32, [[570, 303], [655, 314]]), ln(32, [[735, 89], [824, 101]]), ln(32, [[856, 109], [942, 135]]), ln(32, [[974, 147], [1052, 187]])], ok: /okaz|fragment/ } } });
