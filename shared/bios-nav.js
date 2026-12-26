@@ -34,10 +34,10 @@
   // shared/labs.json arrives. build() then sets the final answer from the lab's step lists.
   function guessStage(path) {
     if (isMetric(path)) return 'pre';   // Metric Conversion is a Lab 1 Pre-Lab step
-    if (/^\/101Labs\/(\d\d_[^/]+\/\w+Lingo\.html|04_Proteins\/fold\/)/.test(path)) return 'pre';   // Pre-Lab pages outside the prelab/ folder
+    if (/^\/101Labs\/(\d\d_[^/]+\/\w+Lingo\.html|04_Proteins\/fold\/|03_Carbohydrates\/valence\.html|07_Nucleic Acids\/DNA_names\.html)/.test(path)) return 'pre';   // Pre-Lab pages outside the prelab/ folder
     var m = /^\/101Labs\/(\d\d_[^/]+)\/([^/]+)\//.exec(path);
     if (!m) return null;
-    return { prelab: 'pre', microscpy: 'pre', during_lab: 'in', 'during-lab': 'in', postlab: 'post' }[m[2]] || null;
+    return { prelab: 'pre', microscpy: 'pre', during_lab: 'in', 'during-lab': 'in', postlab: 'post', advanced: 'post' }[m[2]] || null;
   }
   function paintStage(k) {
     var nav = document.querySelector('nav.bios-nav'); if (!nav) return;
@@ -306,7 +306,7 @@
       var nav3 = document.querySelector('nav.bios-nav'); if (nav3) nav3.classList.add('bios-weeks', 'bios-inlab');
       if (home) { home.innerHTML = '<span>← <span class="long">BIOS</span>101</span>'; home.setAttribute('aria-label', 'Back to the BIOS101 home page (all labs)'); }
       var F = here.folder + '/', onLanding = path === BASE + F + 'index.html' || path === BASE + F;
-      var STAGE = [['pre', 'Pre-Lab', 'prelab/prelab.html', ['prelab/', 'microscpy/']], ['in', 'In-Lab', 'during_lab/in-lab.html', ['during_lab/']], ['post', 'Post-Lab', 'postlab/postlab.html', ['postlab/']]];
+      var STAGE = [['pre', 'Pre-Lab', 'prelab/prelab.html', ['prelab/', 'microscpy/']], ['in', 'In-Lab', 'during_lab/in-lab.html', ['during_lab/']], ['post', 'Post-Lab', 'postlab/postlab.html', ['postlab/', 'advanced/']]];
       (here.links || []).forEach(function (k) {   // a lab whose hub is at its own address (Lab 2 In-Lab)
         if (typeof k !== 'string' && /^in-lab$/i.test(k.label) && k.href.indexOf(F) === 0) { STAGE[1][2] = k.href.slice(F.length); STAGE[1][3] = [k.href.slice(F.length).split('/')[0] + '/']; }
       });
