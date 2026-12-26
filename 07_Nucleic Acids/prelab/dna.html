@@ -16,7 +16,7 @@
 <script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
 <script src="/101Labs/shared/lab/approved.js?v=10"></script>
 <script src="/101Labs/shared/lab/bench.js?v=23"></script>
-<script src="/101Labs/shared/lab/know.js?v=3"></script>
+<script src="/101Labs/shared/lab/know.js?v=4"></script>
 <script src="../dna7.js?v=2"></script>
 <script>
 (function () {
@@ -106,14 +106,35 @@ LabBench.init({ lab: 7, key: 'lab7.dna.v1', clears: true, resets: true, title: '
    loops: { name: 'Loops (300-nm fiber)', job: 'Are the 30-nm fiber folded into loops', at: [690, 510], see: [['l', 84, 580, 575, 680, 588], ['l', 46, 680, 590, 770, 535]], ok: /loop|300/ },
    chromosome: { name: 'Replicated chromosome', job: 'Is fully packed. You see it when a cell divides', at: [775, 400], see: [['l', 58, 896, 342, 812, 560], ['l', 58, 942, 362, 858, 578]], ok: /chromosom/ },
    chromatid: { name: 'Chromatid', job: 'Is one of the two identical copies', at: [965, 470], see: [['l', 56, 942, 362, 858, 578]], ok: /chromatid/ } } }),
- K.step({ id: 'chrom', name: 'The chromosomes of a cell', doneMsg: 'You know the words for the karyotypes now.', vb: [290, 180, 440, 412], pic: K.crop('../images/chromosomes-u.jpg', 1000, 626, [290, 180, 440, 412], 'A cell with three red and three blue chromosomes. Each one is double', 'Campbell Biology, Figure 13.4'),
-  note: 'This cell has 6 chromosomes: 2n = 6. A human body cell has 46: 2n = 46.',
-  groups: [['', ['maternal', 'centromere', 'sisters', 'paternal', 'pair']]], items: {
-   maternal: { name: 'Maternal chromosomes', job: 'Came from the mother: one set (n)', at: [528, 232], see: [['l', 48, 455, 290, 482, 272], ['l', 50, 587, 258, 612, 372], ['l', 46, 474, 428, 526, 484]], ok: /matern|mother/ },
-   centromere: { name: 'Centromere', job: 'Holds the two sister chromatids together', at: [655, 312], see: [['e', 598, 312, 30, 20]], ok: /centromer/ },
-   sisters: { name: 'Sister chromatids', job: 'Are two identical copies of one chromosome', at: [320, 372], see: [['r', 341, 297, 52, 150]], ok: /sister|chromatid/ },
-   paternal: { name: 'Paternal chromosomes', job: 'Came from the father: one set (n)', at: [672, 455], see: [['r', 341, 297, 52, 150], ['l', 50, 607, 440, 627, 465], ['l', 50, 430, 500, 505, 524]], ok: /patern|father/ },
-   pair: { name: 'Homologous pair', job: 'Has the same size, centromere position and bands: one from each parent', at: [555, 530], see: [['l', 50, 474, 428, 526, 484], ['l', 52, 430, 500, 505, 524]], ok: /homolog/ } } }),
+ (function () {
+  // the two chromatids of each chromosome: x1, y1, x2, y2 = the middle of each end; c = the centromere (x, y, turn). Three pairs: A long, B medium, C short
+  var CH = {
+   Am: { s: [[580, 257, 599, 375], [598, 254, 619, 371]], c: [599, 315, -9] }, Ap: { s: [[357, 317, 357, 436], [377, 317, 377, 436]], c: [367, 377, 0] },
+   Bm: { s: [[469, 431, 513, 486], [484, 420, 528, 475]], c: [491, 444, -37] }, Bp: { s: [[434, 497, 499, 525], [427, 514, 492, 541]], c: [452, 514, 112] },
+   Cm: { s: [[480, 264, 448, 286], [491, 280, 458, 303]], c: [476, 281, 57] }, Cp: { s: [[617, 435, 599, 469], [634, 444, 617, 479]], c: [619, 451, 28] } };
+  var ALL = Object.keys(CH), still = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  function see(ks) { return [].concat.apply([], ks.map(function (k) { return CH[k].s.map(function (s) { return ['l', 21].concat(s); }); })); }
+  function capsule(s, wide, attr, more) {   // a rounded outline around one line
+    var x = (s[0] + s[2]) / 2, y = (s[1] + s[3]) / 2, dx = s[2] - s[0], dy = s[3] - s[1], L = Math.sqrt(dx * dx + dy * dy) + wide;
+    return '<rect x="' + (x - L / 2) + '" y="' + (y - wide / 2) + '" width="' + L + '" height="' + wide + '" rx="' + wide / 2 + '" transform="rotate(' + Math.atan2(dy, dx) * 180 / Math.PI + ' ' + x + ' ' + y + ')" ' + attr + '>' + (more || '') + '</rect>';
+  }
+  // sister chromatids: one gold, one white. They light up in turns
+  var sisters = ALL.map(function (k) { return CH[k].s.map(function (s, i) {
+    var col = i ? '#fff' : '#FFD100'; return capsule(s, 19, 'fill="' + col + '" fill-opacity="' + (still ? 0 : .1) + '" stroke="' + col + '" stroke-width="4"', still ? '' : '<animate attributeName="fill-opacity" values="' + (i ? '0;0;.75;0' : '.75;0;0;.75') + '" keyTimes="0;.4;.6;1" dur="2.4s" repeatCount="indefinite"/>'); }).join(''); }).join('');
+  // the three homologous pairs, one after the other: the same letter and the same color
+  function tag(x, y, l, col) { return '<circle cx="' + x + '" cy="' + y + '" r="15" fill="' + col + '" stroke="#000" stroke-width="2"/><text x="' + x + '" y="' + (y + 7) + '" font-size="20" font-weight="700" text-anchor="middle" fill="#000">' + l + '</text>'; }
+  var pairs = [['A', '#FFD100', [588, 214], [367, 282], 'M394 372L582 322'], ['B', '#7CF29A', [548, 440], [402, 540], 'M487 474L476 493'], ['C', '#FF9BE3', [428, 262], [656, 416], 'M496 300L596 434']].map(function (p, i) {
+    return '<g font-family="Open Sans, Segoe UI, sans-serif">' + (still ? '' : '<animate attributeName="opacity" values="0;0;1" keyTimes="0;' + (i / (i + 1)).toFixed(3) + ';1" dur="' + (i + 1) + 's"/>') + '<path d="' + p[4] + '" stroke="' + p[1] + '" stroke-width="5" stroke-dasharray="11 8" fill="none"/>' + ['m', 'p'].map(function (q, n) {
+      var s = CH[p[0] + q].s, mid = [0, 1, 2, 3].map(function (z) { return (s[0][z] + s[1][z]) / 2; }); return capsule(mid, 52, 'fill="none" stroke="' + p[1] + '" stroke-width="6"') + tag(p[2 + n][0], p[2 + n][1], p[0], p[1]); }).join('') + '</g>'; }).join('');
+  return K.step({ id: 'chrom', name: 'The chromosomes of a cell', doneMsg: 'You know the words for the karyotypes now.', vb: [290, 180, 440, 412], pic: K.crop('../images/chromosomes-clean.webp', 1000, 626, [290, 180, 440, 412], 'A cell with three red and three blue chromosomes. Each one is double', 'Campbell Biology, Figure 13.4'),
+   note: 'This cell has 6 chromosomes: 2n = 6. A human body cell has 46: 2n = 46.',
+   groups: [['', ['maternal', 'paternal', 'centromere', 'sisters', 'pair']]], items: {
+    maternal: { name: 'Maternal chromosomes', job: 'Came from the mother: one set (n)', at: [532, 236], see: see(['Am', 'Bm', 'Cm']), ok: /matern|mother/ },
+    paternal: { name: 'Paternal chromosomes', job: 'Came from the father: one set (n)', at: [676, 470], see: see(['Ap', 'Bp', 'Cp']), ok: /patern|father/ },
+    centromere: { name: 'Centromeres', job: 'Hold the two sister chromatids together. Each chromosome has one', at: [655, 312], see: ALL.map(function (k) { var c = CH[k].c; return ['e', c[0], c[1], 21, 9, c[2]]; }), ok: /centromer/ },
+    sisters: { name: 'Sister chromatids', job: 'Are the two identical copies in one chromosome: one gold, one white', at: [320, 372], see: see(ALL), draw: sisters, ok: /sister|chromatid/ },
+    pair: { name: 'Homologous pairs', job: 'Have the same size, centromere position and bands: one from each parent. Here: A and A, B and B, C and C', at: [560, 545], see: see(ALL), draw: pairs, ok: /homolog/ } } });
+ })(),
  { name: 'Look back', back: true }
 ], look: { label: 'Which two words do you still mix up?', ph: 'I mix up…' } });
 })();
