@@ -9,6 +9,20 @@
 <link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
 <link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=13">
 <link rel="stylesheet" href="/101Labs/shared/lab/know.css?v=1">
+<style>
+/* Life cycle: animals, Fertilization: a sperm swims to the egg. Plays twice, then the zygote stays. While the student names (no .studying) the words are hidden */
+.fz-z, .fz-m, .fz-b { opacity: 0; } .fz-m, .fz-f, .fz-z, .fz-w { transform-box: fill-box; transform-origin: center; } .know.studying .fz-n, .know:not(.studying) .fz-t { display: none; }
+@media not (prefers-reduced-motion: reduce) {
+.fz-s, .fz-m, .fz-f, .fz-z, .fz-a, .fz-b { animation: 8s linear .3s 2 both; } .fz-s { animation-name: fz-s; } .fz-m { animation-name: fz-m; } .fz-f { animation-name: fz-f; } .fz-z { animation-name: fz-z; } .fz-a { animation-name: fz-a; } .fz-b { animation-name: fz-b; }
+.fz-w { transform-origin: 95% 10%; animation: fz-w .28s ease-in-out infinite alternate; } }
+@keyframes fz-w { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+@keyframes fz-s { 0% { transform: translate(-195px, 107px); } 40% { transform: none; opacity: 1; } 50%, 100% { transform: translate(9px, -6px); opacity: 0; } }
+@keyframes fz-m { 0%, 40% { opacity: 0; transform: none; } 50% { opacity: 1; transform: none; } 68% { opacity: 1; transform: translate(46px, -45px) scale(1.7); } 74%, 100% { opacity: 0; transform: translate(60px, -47px) scale(1.7); } }
+@keyframes fz-f { 0%, 50% { transform: none; } 68% { opacity: 1; transform: translate(4px, 14px); } 74%, 100% { opacity: 0; transform: translate(-14px, 14px); } }
+@keyframes fz-z { 0%, 67% { opacity: 0; } 75%, 100% { opacity: 1; } }
+@keyframes fz-a { 0%, 68% { opacity: 1; } 73%, 100% { opacity: 0; } }
+@keyframes fz-b { 0%, 73% { opacity: 0; } 79%, 100% { opacity: 1; } }
+</style>
 </head>
 <body class="lb lb-pre">
 <main></main>
@@ -147,6 +161,12 @@ var PATH = ['Half', 'One pair', 'A trade', 'Two pairs', 'The whole cell', 'A lif
  [4, 'you know what separates.', 'the whole cell, with three pairs. Meiosis I has four stages.'], [4, 'the pairs are apart.', 'the sisters separate. The same four stages again.'],
  [5, 'one cell became four.', 'where this happens in the life of an animal.'], [5, 'the life of an animal.', 'plants do it with one stage more.'], [5, 'you know both life cycles.', 'what do you still mix up?']];
 var PAIR = { svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 410"><rect width="960" height="410" fill="#fff"/><svg width="418" height="410" viewBox="425 258 580 570"><image href="../images/chromosomes-cell.jpg" width="1402" height="877"/></svg><image href="../images/chiasmata.jpg" x="436" y="128" width="520" height="153"/></svg>', alt: 'Left: a cell with three red and three blue chromosomes. Each one is double. Right: one blue and one red chromosome, large. They touch in two places', credit: 'Campbell Biology, Figures 13.4 and 13.9', max: 760 };
+// Figure 46.11: sperm, egg and nucleus, cut out. The place: the free middle of the circle, at box 3
+function nuc(cls, x, y, d) { return '<image class="' + cls + '" href="' + IM + 'fert-nucleus.webp" x="' + (x - d / 2) + '" y="' + (y - d / 2) + '" width="' + d + '" height="' + d + '"/>'; }
+function say2(word, n, x, y, kind) { return '<g class="fz-t">' + T(word + ': ' + n, x, y, null, 0, 0, kind, 27) + '</g><g class="fz-n">' + T(n, x, y, null, 0, 0, kind, 27) + '</g>'; }
+var JOIN = '<g class="gold"><rect x="417" y="191" width="336" height="80" rx="9" fill="none" stroke="#FFD100" stroke-width="7"/></g><g transform="translate(245 285)" font-family="Segoe UI, Arial, sans-serif" font-weight="700"><clipPath id="fzbox"><rect width="380" height="280" rx="16"/></clipPath><rect width="380" height="280" rx="16" fill="#fff" stroke="#FFD100" stroke-width="7"/><g clip-path="url(#fzbox)">' +
+ '<image href="' + IM + 'fert-egg.webp" x="169" y="14" width="187" height="204"/>' + nuc('fz-f', 288, 104, 72) + '<g class="fz-s"><image class="fz-w" href="' + IM + 'fert-sperm.webp" x="18" y="158" width="177" height="84"/></g>' + nuc('fz-m', 192, 165, 36) + nuc('fz-z', 262, 118, 96) +
+ '<g class="fz-a">' + say2('sperm', 'n', 82, 34, 'father') + say2('egg', 'n', 285, 246, 'mother') + '</g><g class="fz-b">' + say2('zygote', '2n', 275, 246, '') + '</g></g></g>';
 var CLOSE = K.step({ id: 'pair', name: 'A trade, up close', doneMsg: 'You know the names now. Next: what the trade does to the four cells.', vb: [0, 0, 960, 410], pic: PAIR, note: 'Blue: from the father. Red: from the mother.',
   groups: [['', ['sisters', 'centromere', 'nonsisters', 'pair', 'chiasma']]], items: {
    sisters: { name: 'Sister chromatids', job: 'Are two copies of one chromosome, made in the S phase', at: [64, 84], see: [['r', 38, 116, 53, 153]], ok: /^(two )?sister/ },
@@ -170,11 +190,11 @@ LabBench.init({ lab: 9, key: 'lab9.meiosis.v1', clears: true, resets: true, titl
    meta2: { name: 'Metaphase II', job: 'The chromosomes line up one by one', at: [495, 57], see: [['e', 508, 289, 126, 126], ['e', 508, 771, 126, 126]], ok: /meta.*( ii| ?2| two)$/ },
    ana2: { name: 'Anaphase II', job: 'The sister chromatids separate, as in mitosis', at: [825, 57], see: [['e', 866, 323, 126, 126], ['e', 865, 803, 126, 126]], ok: /ana.*( ii| ?2| two)$/ },
    telo2: { name: 'Telophase II', job: 'Four haploid cells form, all different', at: [1192, 57], see: [['e', 1226, 365, 130, 114], ['e', 1226, 811, 130, 114]], ok: /telo.*( ii| ?2| two)$/ } } }),
- K.step({ id: 'animal', name: 'Life cycle: animals', cols: ['Cell or step', 'What it does'], study: 'Study the life cycle', doneMsg: 'Next: plants do it with one stage more.', vb: [130, 0, 623, 655], pic: K.crop('../images/cycle_animal.jpg', 753, 760, [130, 0, 623, 655], 'A circle of arrows with two empty boxes, five round cells and a mouse', 'Campbell Biology, Figure 13.6'), note: 'Green arrows: haploid (n). Pink arrows: diploid (2n).',
+ K.step({ id: 'animal', name: 'Life cycle: animals', cols: ['Cell or step', 'What it does'], study: 'Study the life cycle', doneMsg: 'Next: plants do it with one stage more.', vb: [130, 0, 623, 655], pic: K.crop('../images/cycle_animal.jpg', 753, 760, [130, 0, 623, 655], 'A circle of arrows with two empty boxes, five round cells and a mouse', 'Campbell Biology, Figures 13.6 and 46.11'), note: 'Green arrows: haploid (n). Pink arrows: diploid (2n).',
   groups: [['', ['meiosis', 'gametes', 'fertilization', 'zygote', 'mitosis', 'adult']]], items: {
    meiosis: { name: 'Meiosis', job: 'Turns one diploid cell into haploid cells', at: [241, 231], see: [['r', 134, 196, 214, 70]], ok: /meio/ },
    gametes: { name: 'Gametes (sperm and egg)', job: 'Are the only haploid cells (n) of an animal', at: [300, 40], see: [['e', 202, 33, 32, 32], ['e', 404, 122, 32, 32], ['e', 574, 33, 32, 32]], ok: /gamet|sperm|egg/ },
-   fertilization: { name: 'Fertilization', job: 'Joins a sperm and an egg', at: [585, 231], see: [['r', 422, 196, 326, 70]], ok: /fertili/ },
+   fertilization: { name: 'Fertilization', job: 'Joins a sperm and an egg: n + n = 2n', at: [585, 231], see: [['r', 422, 196, 326, 70]], draw: JOIN, ok: /fertili/ },
    zygote: { name: 'Zygote', job: 'Is the fertilized egg. It is diploid (2n)', at: [650, 460], see: [['e', 567, 447, 48, 48]], ok: /zygot/ },
    mitosis: { name: 'Mitosis', job: 'Makes many cells out of one', at: [450, 590], see: [['l', 48, 525, 498, 459, 526, 377, 530, 300, 498]], ok: /mitos/ },
    adult: { name: 'Diploid organism', job: 'Has many cells (2n). Some of them do meiosis', at: [190, 560], see: [['e', 226, 447, 70, 70], ['e', 302, 590, 58, 60]], ok: /organism|adult|animal|mouse|diploid/ } } }),
