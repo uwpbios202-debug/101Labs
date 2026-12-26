@@ -37,8 +37,16 @@
   .riddle { display: block; margin-top: 12px; font-style: italic; line-height: 1.7; color: #b9f0c9; }
   .riddle b { font-style: normal; color: #ffd66b; }
   .answer { font-size: 1.2rem; line-height: 1.6; color: #b9f0c9; margin: 18px 0 0; }
+  .go { display: flex; justify-content: center; align-items: center; gap: 8px; margin: 6px 0; font-size: 1.1rem; animation: rise .7s both; }
+  .go button { flex: none; margin: 0; padding: 12px 16px; }
+  .q { font-size: 1.2rem; margin: 22px 0 8px; }
+  .tabs button { min-height: 36px; margin: 3px; padding: 5px 14px; font-size: .92rem; border-color: #8a827a; }
+  .tabs button[aria-pressed="true"] { background: #fff; border-color: #fff; color: #14110f; }
+  [data-p] button[data-right].on { background: #1f7a43; border-color: #5fd68f; }
+  [data-p] button.no { opacity: .5; text-decoration: line-through; }
+  .say { min-height: 1.5em; color: #ffd66b; font-size: 1.1rem; }
   [hidden] { display: none !important; }
-  @media (prefers-reduced-motion: reduce) { .have span { transition: none; } .beat, .f, .dare, #again { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .have span { transition: none; } .beat, .f, .dare, .go, #again { animation: none; } }
 </style>
 </head>
 <body>
@@ -49,17 +57,41 @@
   </video>
   <p class="have" aria-live="polite"><span><b class="f">CO<sub>2</sub></b>? You just breathed it out.</span> <span><b class="f">H<sub>2</sub>O</b>? Right in front of you.</span> <span>Sunlight? Pouring in.</span></p>
   <button type="button" id="play">Play</button>
-  <button type="button" id="ask" class="dare" hidden>I double-dare you: make glucose!</button>
+  <div id="ask" class="go" hidden><b>Go ahead, make glucose.</b> <button type="button" class="dare">I double-dare you!</button></div>
 
   <section id="no" hidden aria-live="polite">
     <p class="big" tabindex="-1" id="nope">Nope. Zero <b class="f">C<sub>6</sub>H<sub>12</sub>O<sub>6</sub></b>.<br>Not one molecule.</p>
-    <label for="why">So what has a plant got that you haven’t?<span class="riddle">Riddle me this:<br>I am green, and too small for your eye to see.<br>I live inside a leaf and sunbathe all day.<br>You have not got a single one of me.<br><b>What am I?</b></span></label>
-    <textarea id="why" placeholder="My guess: you are a…"></textarea>
-    <p><button type="button" id="keep" class="main">Lock in my answer</button></p>
+    <p class="q">So what has a plant got that you haven’t?</p>
+    <div class="tabs" role="group" aria-label="Pick how to solve it">
+      <button type="button" data-d="riddle" aria-pressed="true">Riddle</button>
+      <button type="button" data-d="line" aria-pressed="false">Line-up</button>
+      <button type="button" data-d="vs" aria-pressed="false">You vs. leaf</button>
+    </div>
+    <div data-p="riddle">
+      <label for="why"><span class="riddle">Riddle me this:<br>I am green, and too small for your eye to see.<br>I live inside a leaf and sunbathe all day.<br>You have not got a single one of me.<br><b>What am I?</b></span></label>
+      <textarea id="why" placeholder="My guess: you are a…"></textarea>
+      <p><button type="button" id="keep" class="main">Lock in my answer</button></p>
+    </div>
+    <div data-p="line" hidden>
+      <p class="line">Four suspects. Only one hides in a leaf cell and not in yours. <b>Tap the culprit.</b></p>
+      <p><button type="button" data-say="You have thousands of these. Not guilty.">Mitochondrion</button>
+      <button type="button" data-say="Yours has one too. It keeps your DNA. Not guilty.">Nucleus</button>
+      <button type="button" data-right>Chloroplast</button>
+      <button type="button" data-say="You build proteins with these all day. Not guilty.">Ribosome</button></p>
+      <p class="say" aria-live="polite"></p>
+    </div>
+    <div data-p="vs" hidden>
+      <p class="line">A leaf cell has all of these. <b>Which one catches the light?</b></p>
+      <p><button type="button" data-say="You have DNA too.">DNA</button>
+      <button type="button" data-say="True, you have no cell wall. But a wall catches no light.">Cell wall</button>
+      <button type="button" data-right>Chlorophyll</button>
+      <button type="button" data-say="Every one of your cells has one.">Cell membrane</button></p>
+      <p class="say" aria-live="polite"></p>
+    </div>
   </section>
 
   <section id="can" hidden aria-live="polite">
-    <p class="answer beat">The riddle’s answer: a <b>chloroplast</b>, packed with <b>chlorophyll</b>, the green pigment that catches light.</p>
+    <p class="answer beat">The answer: a <b>chloroplast</b>, packed with <b>chlorophyll</b>, the green pigment that catches light.</p>
     <p class="big beat" tabindex="-1" id="yes">You can’t.<br>A leaf can. All day long.</p>
     <p class="eq beat how"><b class="f">CO<sub>2</sub></b> + <b class="f">H<sub>2</sub>O</b> + light → <b class="f">C<sub>6</sub>H<sub>12</sub>O<sub>6</sub></b></p>
     <p class="big beat how">But HOW?!</p>
@@ -99,13 +131,30 @@ $('again').onclick = function () { film.scrollIntoView({ block: 'nearest' }); st
 function reveal(id, focus) { $(id).hidden = false; $(focus).focus({ preventScroll: true }); $(id).scrollIntoView({ block: 'nearest' }); }
 ask.onclick = function () { ask.hidden = true; reveal('no', 'nope'); };
 why.oninput = function () { save(); };
+function tab(d) {
+  document.querySelectorAll('[data-d]').forEach(function (x) { x.setAttribute('aria-pressed', x.getAttribute('data-d') === d); });
+  document.querySelectorAll('[data-p]').forEach(function (x) { x.hidden = x.getAttribute('data-p') !== d; });
+}
+function solved() { $('keep').hidden = true; if ($('can').hidden) reveal('can', 'yes'); }
+document.querySelectorAll('[data-d]').forEach(function (x) { x.onclick = function () { tab(x.getAttribute('data-d')); }; });
+document.querySelectorAll('[data-p="line"] button, [data-p="vs"] button').forEach(function (x) {
+  x.onclick = function () {
+    var box = x.closest('[data-p]'), right = x.hasAttribute('data-right');
+    x.classList.add(right ? 'on' : 'no');
+    box.querySelector('.say').textContent = right ? 'Got it. Case cracked.' : x.getAttribute('data-say');
+    if (!right) return;
+    var s = load(); s.kept = 1; s.tab = box.getAttribute('data-p'); try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
+    solved();
+  };
+});
 $('keep').onclick = function () {
   if (!why.value.trim()) { why.focus(); why.placeholder = 'Take a shot first. A wrong guess is welcome.'; return; }
-  save(true); this.hidden = true; reveal('can', 'yes');
+  save(true); solved();
 };
 var old = load();
 why.value = old.why || '';
-if (old.kept) { all(); ask.hidden = true; $('no').hidden = $('can').hidden = false; $('keep').hidden = true; play.hidden = true; }
+if (old.kept) { all(); ask.hidden = true; $('no').hidden = $('can').hidden = false; $('keep').hidden = true; play.hidden = true;
+  if (old.tab) { tab(old.tab); document.querySelector('[data-p="' + old.tab + '"] [data-right]').classList.add('on'); } }
 else if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) all();
 else start();
 })();
