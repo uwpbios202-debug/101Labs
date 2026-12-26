@@ -232,7 +232,7 @@ var ROAD = {
     ['Goes through', 'the clear <b>cuticle</b> and the <b>upper epidermis</b>.', 'L455 45', 'cuticle upper'],
     ['Reaches', '<b>every green cell</b>, from the top of the leaf to the bottom.', 'L440 80', 'upper palisade spongy lower guard', 0, 0, { b: ['upper', 'palisade', 'spongy', 'lower', 'guard'], soft: 1 }],
     ['Most of it', 'is absorbed in the <b>palisade mesophyll</b>. Its cells are tall, stand close together and are full of chloroplasts.', 'L421 110', 'palisade', 0, 0, { b: ['palisade'] }],
-    ['Scatters', 'in the <b>spongy mesophyll</b>. The rest of the light bounces between the loose cells, and their chloroplasts absorb it.', 'L440 215', 'spongy', ['M440 215L385 250 345 222 300 270 250 238 195 292', 'M440 215L478 272 430 300 372 330 322 288 268 336', 'M440 215L502 246 540 292 592 258 612 318 560 338'], 0, { b: ['spongy'] }],
+    ['Scatters', 'in the <b>spongy mesophyll</b>. The rest of the light bounces between the loose cells, and the chlorophyll in their chloroplasts absorbs it.', 'L440 215', 'spongy', ['M440 215L385 250 345 222 300 270 250 238 195 292', 'M440 215L478 272 430 300 372 330 322 288 268 336', 'M440 215L502 246 540 292 592 258 612 318 560 338'], 0, { b: ['spongy'] }],
     ['What it does', '<b>Chlorophyll</b> absorbs it. The energy splits water and helps to build glucose.', 'L548 232', 'palisade spongy guard', 0, 0, { b: ['palisade', 'spongy', 'guard'], m: ['palisade', 'spongy', 'guard'], soft: 1 }],
     ['Ends up', 'as energy stored in <b>glucose</b>.', '', 'chloroplast']] },
   chl: { t: 'chlorophyll', c: '#0f5f2a', name: 'Chlorophyll', from: [110, 345], s: [
