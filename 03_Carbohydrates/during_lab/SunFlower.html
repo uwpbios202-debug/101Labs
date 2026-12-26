@@ -55,6 +55,8 @@ var PARTS = [
   ['pith', 'Parenchyma cells of the pith', 'There are also parenchyma cells (containing starch) located in the pith region (internal to the ring of vascular bundles).', '3-11']
 ];
 // Places on the picture (1310 x 1901): outer edge, the yellow ring, and ovals [x, y, rx, ry]
+// How to know each one on the slide (page 3-11): place, stain, walls. For the 10X and 40X sketch.
+var LOOK = { epidermis: 'a single cell layer, the outer edge', collenchyma: 'several rows just inside the epidermis. Change to 40X to see the thickened corners', cortex: 'large and thin-walled, below the collenchyma and between the vascular bundles', sclerenchyma: 'a patch of small thick-walled cells next to the phloem, stained red', phloem: 'next to the xylem toward the outside, stained greenish', xylem: 'large cells on the inside, next to the pith, stained dark red', pith: 'inside the ring of vascular bundles' };
 var EDGE = [[1235,74],[1137,56],[1039,48],[944,37],[850,41],[756,46],[662,55],[570,78],[483,116],[406,171],[338,235],[278,305],[225,377],[172,448],[127,523],[88,600],[54,681],[3,760],[16,852],[13,939],[5,1028],[12,1117],[31,1206],[64,1289],[109,1367],[163,1439],[214,1512],[268,1585],[332,1651],[407,1706],[484,1760],[567,1809],[657,1844],[752,1870],[849,1857],[947,1867],[1038,1829],[1122,1778],[1209,1746]];
 var BODY = EDGE.concat([[1285,1640],[1250,1500],[1080,1250],[900,1000],[870,900],[950,700],[1090,430]]);
 var RING = [[1143,381],[950,357],[833,351],[714,357],[619,411],[512,500],[440,595],[381,738],[321,857],[298,960],[279,1107],[310,1250],[357,1297],[440,1381],[548,1417],[667,1511],[774,1559],[952,1577],[1095,1565],[1239,1500]];
@@ -181,8 +183,8 @@ lab3Steps({ key: 'lab3.sunflower.v1', steps: function (L) {
     { id: 'sketch10', name: '10X and 40X sketch', wide: true, draw: 'x10', done: function () { return PARTS.every(function (x) { return S.t['s10-' + x[0]]; }); }, html: function () {
       return L.card('Detailed pie-wedge sketch: 10X and 40X',
         L.sketch(L.quote('On the next page, make a large (detailed) pie-wedge sketch of the stem with the wide part on the outside (epidermal layer) and the narrow part on the inside (parenchyma cells of the pith region).', '3-11'),
-        '<p class="q">Tick each label on your sketch:</p>' +
-        L.ticks(PARTS.map(function (x) { return ['s10-' + x[0], x[1]]; })) +
+        '<p class="q">Use 10X to find each one. Use 40X to add cellular detail. Tick each label on your sketch, from the outside in:</p>' +
+        L.ticks(PARTS.map(function (x) { return ['s10-' + x[0], '<b>' + x[1] + ':</b> ' + LOOK[x[0]]]; })) +
         '<p class="tiny">Have the instructor initial both of your sunflower stem sketches when you have finished adding all of the labels.</p>'));
     } },
     { id: 'model', name: 'Stem model', done: function () { return !!S.n.model; }, html: function () {

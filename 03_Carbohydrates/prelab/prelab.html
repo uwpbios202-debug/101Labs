@@ -343,25 +343,21 @@
         
         const readingText = `Carbohydrates are molecules made of carbon, hydrogen, and oxygen that plants and animals use for energy and structure. The smallest carbohydrate units are monosaccharides—single sugars like glucose and fructose. Although they share the same atoms, their shapes differ, and that small change affects what they can do. When two monosaccharides join, they form disaccharides: sucrose (glucose + fructose) is the main sugar plants transport through their tissues, and maltose (glucose + glucose) is the repeating building block of starch. Linking many glucose units makes polysaccharides: starch (built from α-glucose) is a compact storage form of energy in plants, while cellulose (built from β-glucose) forms tough cell walls that give plants their shape and strength. Inside plant cells, starch is packed into special storage organelles called amyloplasts, whereas cellulose forms the rigid wall that surrounds every plant cell. Groups of cells with similar roles form tissues: parenchyma cells store starch (found in the cortex and pith of stems), collenchyma cells provide flexible support with thickened cellulose corners, and sclerenchyma cells (including fibers and sclereids) provide rigid support with very thick, lignified walls (the gritty texture in pear comes from sclereids). These tissues assemble into organs like the sunflower stem, where phloem moves sucrose from leaves to growing parts, xylem carries water upward, parenchyma stores carbohydrates, and collenchyma/sclerenchyma keep the stem upright. In short: tiny glucose molecules become big carbohydrates, those carbohydrates become cell structures, those structures define cell types, cell types form tissues, and tissues build whole organs—powering and shaping the entire plant.`;
         
-        // Web Audio API text-to-speech function
-        function speakText(text) {
-            if ('speechSynthesis' in window) {
-                const utterance = new SpeechSynthesisUtterance(text);
-                utterance.rate = 0.9;
-                utterance.pitch = 1.1;
-                utterance.volume = 1.0;
-                
-                utterance.onend = () => {
-                    isPlaying = false;
-                    updateAudioButton();
-                };
-                
-                window.speechSynthesis.speak(utterance);
-                return utterance;
-            }
-            return null;
+        // One sentence at a time: Chrome stops a long text after a few seconds, and Pause can go on from the same sentence
+        let audioAt = 0, audioTurn = 0;
+        function speakFrom(parts) {
+            const me = ++audioTurn;
+            (function next() {
+                if (me !== audioTurn || !isPlaying) return;
+                if (audioAt >= parts.length) { audioAt = 0; isPlaying = false; updateAudioButton(); return; }
+                const u = window.sayingNow = new SpeechSynthesisUtterance(parts[audioAt]);
+                u.rate = 0.9; u.pitch = 1.1;
+                u.onend = () => { if (me === audioTurn && isPlaying) { audioAt++; next(); } };
+                u.onerror = () => { if (me === audioTurn && isPlaying) { isPlaying = false; updateAudioButton(); } };
+                window.speechSynthesis.speak(u);
+            })();
         }
-        
+
         function toggleAudio() {
             if (isPlaying) {
                 window.speechSynthesis.cancel();
@@ -384,11 +380,12 @@
             } else {
                 btn.classList.remove('playing');
                 icon.textContent = '▶️';
-                text.textContent = 'Start Audio Guide';
+                text.textContent = audioAt ? 'Continue Audio Guide' : 'Start Audio Guide';
             }
         }
         
         function playAudioGuide() {
+            if (!('speechSynthesis' in window)) { pageMsg('This browser cannot read aloud. Read the boxes from top to bottom.'); return; }
             isPlaying = true;
             updateAudioButton();
             
@@ -402,7 +399,7 @@
             
             Next, click POLYSACCHARIDES! These are long chains - starch for energy storage and cellulose for strength. Did you know the POLYSACCHARIDES in your muscles are called Glycogen? Yep Yep - Keep going!
             
-            Click ORGANELLES - I like this word - little orgnas - heh! See how these molecules become real cell structures? Amyloplasts the little organ that store starch, and cell walls are made of cellulose. You're connecting the dots beautifully!
+            Click ORGANELLES - I like this word - little organs - heh! See how these molecules become real cell structures? Amyloplasts the little organ that store starch, and cell walls are made of cellulose. You're connecting the dots beautifully!
             
             Now click on CELLS! Parenchyma, collenchyma, and sclerenchyma (go ahead, try saying these words - did you pronounce them correctly? Parenchyma - you say the next one (nice job!) - let me help you with the last one (sclerenchyma). This is so much fun, isn't it?
             
@@ -412,9 +409,9 @@
             
             Finally, click WHOLE PLANT FUNCTION! This is it - energy and structure coming together to power life itself!
             
-            You did it! Do you see how everything connects? Each level builds on the last one. You just traced the path from a single molecule all the way to a living, breathing plant! How cool is that? Take a moment to think about what you just learned. What surprised you? What connections did you make? Let's dive deeper into reading about carbohydrates, carbs for short - now click continue to deep reading!`;
+            You did it! Do you see how everything connects? Each level builds on the last one. You just traced the path from a single molecule all the way to a living, breathing plant! How cool is that? Take a moment to think about what you just learned. What surprised you? What connections did you make? Let's dive deeper into reading about carbohydrates, carbs for short - now tap Next: Read!`;
             
-            speakText(script);
+            speakFrom(script.match(/[^.!?]+[.!?]+[)\s]*/g));
         }
         
         function highlightItem(element, type) {
