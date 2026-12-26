@@ -17,13 +17,14 @@
 <main></main>
 <script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
 <script src="/101Labs/shared/lab/approved.js?v=10"></script>
-<script src="/101Labs/shared/lab/bench.js?v=23"></script>
+<script src="/101Labs/shared/lab/bench.js?v=26"></script>
 <script src="/101Labs/shared/lab/know.js?v=4"></script>
 <script src="../manual7.js?v=4"></script>
 <script src="../models7.js?v=7"></script>
 <script src="../dna7.js?v=4"></script>
 <script src="../rep7.js?v=6"></script>
 <script src="../names7.js?v=4"></script>
+<script src="../lag7.js?v=1"></script>
 <script>
 (function () {
 'use strict';
@@ -91,13 +92,6 @@ var LEAD = [
   pic15([440, 135, 680, 340], 'A red protein adds light blue nucleotides at the 3 prime end of the primer', '<b>Problem:</b> the new strand must be built. <b>DNA polymerase III</b> adds nucleotides at the <b>3′ end</b> (pink).', pale('M694 350H860V525H694Z') + T('DNA polymerase III', 602, 160, 800, 175, .3, '', 28) + T('RNA primer', 1010, 295, 970, 230, 1, '', 28) + T('new DNA', 960, 370, 880, 250, 1.7, 'new', 28) + dot3(734, 300), 2, ['pol']),
   pic15([40, 560, 1140, 485], 'The fork has opened more. The new strand grows behind it without a stop', 'The fork opens more. The 3′ end points <b>to the fork</b>. So DNA polymerase III just keeps going. <b>It never stops. It never starts again.</b>', B15 + GROW + goes(OPENS, [415, 838], '#c4007a', '3′', 1) + T('the same primer', 970, 740, 1030, 640, .3, '', 40), 2, ['pol']),
   pic15([40, 560, 1140, 485], 'The whole new strand is marked: one long piece from the primer to the fork', 'This is the <b>leading strand</b>. It <b>leads</b>: it follows the fork. One primer, one long piece.', B15 + '<path class="glow" d="' + OPENS + '" fill="none" stroke="#FFD100" stroke-width="14" stroke-linejoin="round"/>' + T('leading strand|= one long piece', 850, 830, 700, 700, .3, 'new', 42), 2, [])];
-// the same picture, the light goes to the lower strand
-var W1 = 'M930 388L1060 432L1205 458', W2 = 'M795 318L860 345L915 378';
-function piece(d, end, n, x, y) { return '<path d="' + d + '" fill="none" stroke="#8fb4d3" stroke-width="16" stroke-linejoin="round"/>' + dot3(end[0], end[1]) + (n ? T('piece ' + n, x, y, x, y, .2, 'new', 28) : ''); }
-var OTHER = [
-  pic13([600, 200, 660, 330], 'The lower old strand is lit. A ball walks away from the fork, to the right', 'The same fork. Now look at the <b>lower</b> old strand. It is <b>antiparallel</b> to the top one. So its new strand must grow the other way: <b>away from the fork</b>.', TOP13 + T('old strand', 720, 480, 950, 478, .3, 'old', 28) + T('away from the fork', 1080, 330, 1060, 405, 1, '', 28) + goes(W1, [1205, 458], '#c4007a', '3′')),
-  pic13([600, 200, 660, 330], 'Piece 1 is done on the right. Next to the fork the old strand is still empty', 'Meanwhile the fork opens more. Here the old strand is <b>empty</b>. But the 3′ end is far away, on the other side.', TOP13 + piece(W1, [1205, 458], 1, 1070, 385) + '<path class="glow" d="' + W2 + '" fill="none" stroke="#FFD100" stroke-width="20" stroke-linecap="round"/>' + T('empty', 960, 290, 868, 340, .6, '', 28)),
-  pic13([600, 200, 660, 330], 'Piece 2 starts next to the fork and grows toward piece 1', 'So a <b>new piece</b> must start next to the fork. This happens <b>again and again</b>.', TOP13 + piece(W1, [1205, 458], 1, 1070, 385) + T('piece 2', 960, 290, 868, 340, .3, 'new', 28) + goes(W2, [915, 378], '#c4007a', '3′'))];
 [['The DNA is about to be pulled open. The part ahead will twist tighter and tighter.', ['Something adds new nucleotides', 'Something cuts it, lets it turn, and closes it', 'Something joins short pieces'], 1],
   ['The two old strands are zipped together by hydrogen bonds.', ['Unzip them', 'Make a primer', 'Join them more tightly'], 0],
   ['The two open strands could pair up again.', ['The fork closes', 'A new strand is cut', 'Something holds the strands apart'], 2],
@@ -114,7 +108,7 @@ var TOPOI = 'Topoisomerase', HELI = 'Helicase', SSB = 'Single-strand binding pro
 [[3, [P3, LIG, PRIM], 2], [4, [P3, P1, PRIM], 1], [5, [LIG, P1, HELI], 0]].forEach(function (x) { LAG[x[0]].ask.who = { opts: x[1], a: x[2] }; });
 var BOLD = '<g font-family="Segoe UI,Arial,sans-serif" font-weight="700">';
 LAG.forEach(function (f, i) { f.mv = [1, 2, 2, 3, 4, 5][i]; f.who = [['primase'], ['pol'], ['pol'], ['primase', 'pol'], ['poli'], ['ligase']][i]; });
-[].concat(STEPS3, LAG, LEAD, OTHER).forEach(function (f) { f.more = BOLD + f.more + '</g>'; });
+[].concat(STEPS3, LAG, LEAD).forEach(function (f) { f.more = BOLD + f.more + '</g>'; });
 var WHERE = ['one old strand in each molecule', 'both old strands together, and one molecule all new', 'old and new pieces mixed in every strand'];
 // Figure 16.7: one strand first, its two ends, its direction, then the other strand
 var VEIL = '<path d="M426 0H980V1050H488V678H426V474H488V281H426Z" fill="#fff" fill-opacity=".86"/>', PK = '#c4007a';
@@ -179,7 +173,7 @@ LabBench.init({ lab: 7, key: 'lab7.copyDna.v1', clears: true, resets: true, titl
   { id: 'lq0', type: 'ask', sure: true, lead: 'Check the leading strand', q: 'The fork opens 1,000 more base pairs. What does the leading strand need?', opts: ['nothing new: it keeps growing at its 3′ end', 'a new primer', 'a new piece next to the fork'], a: 0, hints: ['Where does its 3′ end point?'], x: 'It follows the fork without a stop.', draft: true, src: C16 }] },
  { name: 'Part 2: The other strand', doneMsg: 'You solved the hard step of this lesson.', seq: [
   { id: 'p1', type: 'ask', why: false, lead: 'Predict', q: 'The leading strand follows the fork. Now the <b>lower</b> old strand. It is antiparallel to the top one. Can its new strand follow the fork too?', opts: ['Yes, it can follow the fork', 'No, it must grow the other way'] },
-  { id: 'other', type: 'model', sheet: false, lead: 'See what happens', make: Rep7.film('other', OTHER), btn: 'I saw all three', play: function (d) { d.querySelector('[data-r="1"]').click(); d.querySelector('[data-r="1"]').click(); }, x: 'It grows away from the fork, in pieces.' },
+  { id: 'lagfork', type: 'model', sheet: false, lead: 'Watch the fork open', q: 'The <b>lower</b> old strand is antiparallel to the top one. The fork keeps opening. Watch which way its new strand grows.', make: Lag7.make, btn: 'I watched all six', play: Lag7.play, x: 'It grows away from the fork, in pieces.' },
   { id: 'c2', type: 'cmp', of: 'p1', lead: 'Did your prediction match?', about: 'Can the lower new strand follow the fork?', opts: ['Yes, it can follow the fork', 'No, it must grow the other way'] }] },
  { name: 'Part 2: The lagging strand', doneMsg: 'Part 2 is done. You can stop here and come back later.', seq: [
   { id: 'film2', type: 'model', sheet: false, lead: 'Follow one piece, then the next', q: 'The same moves as before: open, prime, build. Then come two <b>new</b> moves and two <b>new</b> players. The fork is on the left.', make: Rep7.film('film2', LAG, { moves: ['Open', 'Prime', 'Build', 'Again', 'Remove + add', 'Join'], known: ['topo', 'helicase', 'ssb', 'primase', 'pol'] }), btn: 'I saw all six', play: Rep7.play(LAG), x: 'Prime, build, remove and add, join.' },
