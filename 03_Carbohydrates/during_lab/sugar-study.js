@@ -16,6 +16,14 @@
     sucrose: { 2: ['The two sugars join. What leaves?', ['Water', 'Oxygen gas'], 0], 4: ['To split sucrose again, what must be added?', ['Water', 'Nothing'], 0] },
     maltose: { 1: ['Two glucose molecules join. What is lost?', ['Water', 'A carbon'], 0], 2: ['Which carbons link in maltose?', ['1 and 2', '1 and 4'], 1] }
   }[model];
+  // the right answer to each quiz question, in the order of the page: shown after Submit (Stephen 12/26). Lab 3 only
+  var DEHYD = 'Dehydration means “loss of water”. One water molecule is released each time two monomers join.', RATIO = '2 to 1 (22 hydrogens, 11 oxygens). It is the same in both.';
+  var RIGHT = L5 ? [] : {
+    glucose: ['chloroplasts'],
+    fructose: ['6 in each', 'C₆H₁₂O₆', '2 to 1 (12 hydrogens, 6 oxygens). Water, H₂O, is the same: 2 to 1.', 'They have the same molecular formula, but the covalent arrangements of their atoms differ.', 'Glucose has a six-sided ring. Fructose has a five-sided ring.', 'hydroxyl group', 'Polar. Oxygen and hydrogen do not share the electrons equally. Oxygen has a partial negative charge. Hydrogen has a partial positive charge.'],
+    sucrose: ['C₁₂H₂₂O₁₁', DEHYD, RATIO, 'sucrose + water → glucose + fructose (the enzyme sucrase is needed)'],
+    maltose: ['C₁₂H₂₂O₁₁', DEHYD, RATIO, 'maltose', 'Starch: alpha (α). Cellulose: beta (β).', 'glucose + glucose → maltose + water']
+  }[model];
   var SURE = ['Not yet', 'Almost', 'Yes'], data;
   try { data = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { data = {}; }
   data.before = data.before || []; data.after = data.after || []; data.guess = data.guess || {};
@@ -99,6 +107,7 @@
       }
       // no blank in the line, or "Explain why" after a choice: a writing box
       if (parts.length === 1 && (!choice || /Explain/.test(text))) { var t = el('textarea'); t.rows = 1; li.appendChild(field(t, i + '.t', n, 'Question ' + n)); }
+      if (RIGHT[i]) { var key = el('p', 'sm-key'); key.appendChild(el('b', null, 'Right answer: ')); key.appendChild(document.createTextNode(RIGHT[i])); li.appendChild(key); }
     });
     var foot = el('div', 'sm-submit'), ask = el('p', null, 'Before you submit: how sure are you of your answers?'), sure = el('div', 'sm-btns');
     var note = el('p', 'sm-note'), done = el('p', 'sm-done'), row = el('div', 'sm-btns');
@@ -131,8 +140,9 @@
       Array.prototype.forEach.call(sure.children, function (b, k) { b.setAttribute('aria-pressed', String(Q.sure === k)); });
       fields.forEach(function (f) { f.lock(!!Q.at); });
       card.classList.toggle('sm-sent', !!Q.at);
+      Array.prototype.forEach.call(card.querySelectorAll('.sm-key'), function (k) { k.hidden = !Q.at; });
       send.hidden = !!Q.at; print.hidden = change.hidden = !Q.at;
-      done.textContent = Q.at ? 'Submitted ' + new Date(Q.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + '.' : '';
+      done.textContent = Q.at ? 'Submitted ' + new Date(Q.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + '.' + (RIGHT.length ? ' Compare your answer with the right one. Different? Tap “Change my answers”.' : '') : '';
     }
     send.addEventListener('click', function () {
       var miss = fields.filter(function (f) { return !f.get(); }).map(function (f) { return f.n; }).filter(function (n, i, all) { return all.indexOf(n) === i; });
@@ -143,7 +153,7 @@
         }); return;
       }
       if (Q.sure == null) { note.textContent = 'Choose how sure you are, then submit.'; return; }
-      Q.at = new Date().toISOString(); note.textContent = ''; save(); paint();
+      Q.at = new Date().toISOString(); note.textContent = ''; save(); paint(); if (RIGHT.length) show(0);
     });
     change.addEventListener('click', function () { delete Q.at; save(); paint(); });
     print.addEventListener('click', function () { document.documentElement.classList.add('sm-print'); card.classList.add('sm-printing'); window.print(); });

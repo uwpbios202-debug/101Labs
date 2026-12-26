@@ -104,13 +104,13 @@ var SETS = [
     'Cellulose: fructose chains that store energy in muscle. Starch: galactose chains that support the cell wall.',
     'Cellulose: unbranched, insoluble β-1,4 chains for support. Starch: α-linked chains, easily broken for energy.'], 4, 'Cellulose is in the cell wall. Starch is in the potato.',
     'The image clearly distinguishes these polymers: cellulose (bottom panel) shows unbranched chains forming microfibrils with extensive H-bonding in cell walls—this rigidity provides structural support. Most animals lack cellulase enzymes to break β-1,4-bonds. Starch (top panel) shows amylose (unbranched helix) and amylopectin (branched) stored in amyloplasts; α-1,4/α-1,6-bonds are readily hydrolyzed by amylases for energy release.'),
-  look('f9', 'The image depicts cellulose microfibrils as \'bundles of about 80 cellulose molecules\' in plant cell walls. What level of structural organization does a microfibril represent, and what forces maintain this organization?', [
-    'Quaternary: many cellulose chains assembled together, held by hydrogen bonds between neighbouring chains.',
-    'Primary: one cellulose molecule on its own, folded up and held in shape by peptide bonds along the chain.',
-    'Secondary: one cellulose chain coiled into an α-helix and held in shape by covalent disulfide bonds.',
-    'Tertiary: one cellulose chain folded into a compact ball and held in shape by hydrophobic interactions.',
-    'Primary: many free glucose monomers bundled together and held in place by glycosidic bonds between them.'], 0, 'Many chains together, held by the dotted lines.',
-    'Structural biology defines protein organization as: primary (sequence), secondary (local folding like α-helices), tertiary (3D fold of one chain), quaternary (multiple chains associating). This terminology extends to polysaccharides: a single cellulose chain is analogous to \'primary\' (glucose sequence + glycosidic bonds), but microfibrils represent ~80 parallel cellulose chains held together by inter-chain hydrogen bonds—analogous to quaternary structure (multi-chain assembly).')] },
+  look('f9', 'The image shows cellulose microfibrils in the plant cell wall. What is a microfibril, and what holds its chains together?', [
+    'A bundle of about 80 cellulose molecules, held together by hydrogen bonds between the chains.',
+    'One long cellulose molecule, held in shape by hydrogen bonds to the water in the cell wall.',
+    'A bundle of about 80 cellulose molecules, held together by glycosidic bonds between the chains.',
+    'A bundle of coiled amylose molecules, held together by hydrogen bonds between the coils.',
+    'Many free glucose monomers, bundled together and held in place by glycosidic bonds between them.'], 0, 'Many chains together, held by the dotted lines.',
+    'The image shows a microfibril as a bundle of about 80 cellulose molecules, side by side. Two kinds of bonds do two jobs. Glycosidic bonds (β-1,4) join the glucose units inside one chain. Hydrogen bonds hold the chains to each other. Many hydrogen bonds together make the microfibril strong.')] },
  { name: 'Carbon', qs: [
   { id: 'a1', src: 'Manual p. 3-2, question 1', parts: [
    pick('How many valence electrons does a carbon atom have?', ['2', '4', '6'], 1, 'Look at the black carbon in the kit. Count its pegs.', 'Valence electrons: <b>4</b>'),
