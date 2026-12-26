@@ -19,15 +19,15 @@ function last(cfg) { return { name: 'Look back', back: true, end: cfg.end }; }
 var steps = {
   focal: function (cfg) {
     var g = cfg.guess || {}, st = cfg.stops, ordered = cfg.inOrder !== false, first = [];
-    if (g.items) first = g.items; else if (ordered) first.push({ id: 'order1', type: 'order', guess: true, lead: 'Your first guess', q: g.q || 'What do you think happens first, next, last? Put it in your order.', list: order(st) });
+    if (g.items) first = g.items; else if (ordered) first.push({ id: 'order1', type: 'order', guess: true, lead: g.lead || 'Your first guess', q: g.q || 'What do you think happens first, next, last? Put it in your order.', list: order(st) });
     first = first.concat([{ id: 'why1', type: 'text', lead: ordered ? 'How does it work?' : 'Your first idea', label: g.why || 'Say in your own words what goes in, what happens and what comes out. A rough idea is fine.', ph: 'I think…' }]);
     var look = { id: 'look1', type: 'explore', lead: 'Look inside', q: cfg.lookQ || 'Tap each number. Read what comes in, what happens and what goes out.', pic: cfg.pic, need: cfg.need || 'all', spots: st.map(function (s) {
       var sp = { id: s.id, draft: s.draft, name: s.name, x: s.x, y: s.y, html: facts(s, [['in', 'What comes in'], ['what', 'What happens'], ['out', 'What goes out'], ['where', 'Where'], ['why', 'Why']], cfg) };
       if (s.ask) { sp.ask = draftOf({}, s.ask); sp.ask.id = s.ask.id || 's_' + s.id; } return sp; }) };
     var say = [{ id: 'say1', type: 'text', lead: 'Say the whole process', label: 'Now tell it again, from start to end, in your own words.', ph: 'First… Then… At the end…', key: cfg.whole ? '<p>' + R(cfg.whole) + '</p>' : '', draft: cfg.wholeDraft, src: cfg.wholeSrc }];
-    if (ordered && !g.items) say.push({ id: 'cmp1', type: 'cmp', of: 'order1', list: st.map(function (s) { return s.name; }), lead: 'Your first guess and what you know now', text: '<p><b>The order on this page:</b> ' + st.map(function (s) { return R(s.name); }).join(' → ') + '</p>' + LabBench.either({ list: st.map(function (s) { return s.name; }), grp: grps(st) }), about: 'Your first guess about the order' });
+    if (ordered && !g.items) say.push({ id: 'cmp1', type: 'cmp', of: 'order1', list: st.map(function (s) { return s.name; }), lead: g.cmpLead || 'Your first guess and what you know now', text: '<p><b>The order on this page:</b> ' + st.map(function (s) { return R(s.name); }).join(' → ') + '</p>' + LabBench.either({ list: st.map(function (s) { return s.name; }), grp: grps(st) }), about: g.about || 'Your first guess about the order' });
     return base(cfg, [
-      { name: 'Your first guess', doneMsg: 'Saved. You will look back at it later.', seq: first, side: cfg.pic && g.pic !== false ? '<section class="card">' + LabBench.pic(cfg.pic) + '<p>Nothing is right or wrong yet.</p></section>' : '' },
+      { name: g.name || 'Your first guess', doneMsg: g.doneMsg || 'Saved. You will look back at it later.', seq: first, side: cfg.pic && g.pic !== false ? '<section class="card">' + LabBench.pic(cfg.pic) + '<p>Nothing is right or wrong yet.</p></section>' : '' },
       { name: 'Look inside', seq: [look] },
       { name: 'Say it', seq: say }].concat(cfg.steps || [], last(cfg)));
   },
