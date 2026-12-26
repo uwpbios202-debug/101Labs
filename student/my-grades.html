@@ -36,16 +36,21 @@
   .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 4px 0 0; }
   .tiles > div { padding: 4px 10px; border-radius: 10px; background: rgba(255,255,255,.09); }
   .tiles b { display: block; font-size: 1.35rem; }
+  .letters { width: 100%; margin: 6px 0 4px; border-collapse: collapse; }
+  .letters th, .letters td { padding: 4px 6px; border-top: 1px solid rgba(255,255,255,.14); text-align: left; }
+  .letters thead th { border-top: 0; color: #cfe6d7; font-size: .92rem; font-weight: 400; }
+  .letters tbody th { color: #FFD100; white-space: nowrap; }
+  .letters tbody th span { color: #cfe6d7; font-weight: 400; font-size: .92rem; }
   .mine { border-left: 4px solid #FFD100; padding: 2px 0 2px 10px; }
   .banner { margin: 0 0 10px; padding: 8px 12px; border-radius: 10px; background: #FFD100; color: #01311a; font-weight: 600; }
   .banner a { color: #01311a; display: inline-flex; align-items: center; min-height: 44px; }
   .goto { display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; }
   input:focus-visible, select:focus-visible { outline: 3px solid #FFD100; outline-offset: 2px; }
-  /* Computer: extra credit sits under the grade, beside "Try it out", so no card is half empty */
+  /* Computer: extra credit sits under the grade, beside "What do I need", so no card is half empty */
   @media (min-width: 900px) {
-    .grid { grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: auto 1fr; }
-    .now { grid-area: 1 / 1 / 2 / 6; } .h3 { grid-area: 2 / 1 / 3 / 6; } .try { grid-area: 1 / 6 / 3 / 13; }
-    .h1 { grid-area: 3 / 1 / 4 / 7; } .h2 { grid-area: 3 / 7 / 4 / 13; }
+    .grid { grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: auto auto 1fr; }
+    .now { grid-area: 1 / 1 / 2 / 6; } .try { grid-area: 2 / 1 / 3 / 6; } .h3 { grid-area: 3 / 1 / 4 / 6; } .need { grid-area: 1 / 6 / 4 / 13; } .done .now { grid-area: 1 / 1 / 2 / 7; } .done .need { grid-area: 1 / 7 / 2 / 13; } .done .h3 { grid-area: 2 / 1 / 4 / 13; }
+    .h1 { grid-area: 4 / 1 / 5 / 7; } .h2 { grid-area: 4 / 7 / 5 / 13; }
   }
 </style>
 </head>
@@ -63,7 +68,7 @@
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var num = function (v) { return String(Math.round(v * 100) / 100); };
   var cents = function (v) { return Math.round(v * 100); };
-  var D = null, VIEW_AS = null, TRY = null, LEFT = [];
+  var D = null, VIEW_AS = null, TRY = null, LEFT = [], USUAL = 85, PICK = '';
 
   /* ---- Arithmetic for the "Try it out" card. Whole cents only, so a score right at a cutoff is exact.
      The real totals come from the database (bios101_grades_totals); these are the same rules. ---- */
@@ -138,12 +143,53 @@
     }).join('');
   }
 
-  /* ---- Try it out: nothing here is a real grade ---- */
-  var KEY = 'bios101.try';
+  /* ---- What do I need, and Try it out: nothing here is a real grade ---- */
+  var KEY = 'bios101.try', PLAN = 'bios101.gradePlan.v1';
   function token() { var s = BIOS101.getSession(); return s ? s.token : null; }
   function whose() { return BIOS101.mark((BIOS101.getSession() || {}).email); }
-  // Kept in this tab only, and only for this person, so the next person on a shared computer never sees it
-  function remember() { if (!VIEW_AS) try { sessionStorage.setItem(KEY, JSON.stringify({ t: whose(), v: TRY })); } catch (e) { /* works without it */ } }
+  // Typed numbers: this tab at once, then the student's account. The name is not on the lab work list (bios101_work_shared),
+  // so the database keeps it in the private table, which no instructor function reads. View as student never loads or saves them.
+  var ACC = { on: false, version: 0, value: null, timer: 0, busy: false, again: false };
+  function tab(dirty) { try { sessionStorage.setItem(KEY, JSON.stringify({ t: whose(), v: TRY, dirty: dirty })); } catch (e) { /* works without it */ } }
+  function saved(ok) {
+    var p = $('kept'); if (!p) return;
+    p.textContent = VIEW_AS ? 'Nothing you type here is saved.' : ok ? 'Your numbers are saved to your account. Only you see them.' : 'Your numbers are kept on this tab. They are not in your account right now.';
+  }
+  function remember() {
+    if (VIEW_AS) return;
+    tab(true);
+    if (!ACC.on) return;
+    clearTimeout(ACC.timer); ACC.timer = setTimeout(push, 800);
+  }
+  function push() {
+    clearTimeout(ACC.timer); ACC.timer = 0;
+    if (VIEW_AS || !ACC.on || !TRY || token() !== mine) return;
+    if (ACC.busy) { ACC.again = true; return; }
+    ACC.busy = true;
+    var text = JSON.stringify(TRY), send = function (tries) {
+      return BIOS101.call('bios101_work_save', { p_name: PLAN, p_value: text, p_base: ACC.version }).then(function (a) {
+        if (!a) throw new Error('signed out');
+        ACC.version = a.version;
+        if (a.saved) return;
+        if (!tries) throw new Error('changed again');
+        return send(tries - 1);   // another tab or device saved first: the number typed last is kept
+      });
+    };
+    send(1).then(function () { if (JSON.stringify(TRY) === text) tab(false); saved(true); }).catch(function () { saved(false); })
+      .then(function () { ACC.busy = false; if (ACC.again) { ACC.again = false; push(); } });
+  }
+  function fetchPlan() {
+    ACC.on = false; ACC.version = 0; ACC.value = null;
+    var ask = BIOS101.call('bios101_work_load', { p_names: [PLAN] }).then(function (rows) {
+      if (!Array.isArray(rows)) return null;
+      return { row: rows.filter(function (r) { return r.name === PLAN; })[0] };
+    }).catch(function () { return null; });
+    return Promise.race([ask, new Promise(function (ok) { setTimeout(ok, 5000, null); })]).then(function (a) {
+      if (!a) return;   // the grades still show; the numbers stay on this tab
+      ACC.on = true;
+      if (a.row) { ACC.version = a.row.version; try { ACC.value = JSON.parse(a.row.value); } catch (e) { /* start blank */ } }
+    });
+  }
   function startTry() {
     var blank = items().filter(function (i) { var s = D.scores[i.key]; return i.kind !== 'extra' && !(s && (s.excused || s.score != null)); });
     LEFT = [];
@@ -151,74 +197,141 @@
       var l = blank.filter(function (i) { return i.kind === g[0]; });
       if (l.length) LEFT.push({ id: g[0], label: g[1] + ' (' + l.length + ')', items: l });
     });
-    blank.forEach(function (i) { if (i.kind === 'exam') LEFT.push({ id: i.key, label: i.label, items: [i] }); });
-    var usual = D.totals.graded > 0 ? Math.max(0, Math.min(100, Math.round(D.totals.earned / D.totals.graded * 100))) : 85, old = null;
-    try { old = JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch (e) { /* start fresh */ }
-    TRY = { lec: '', want: '', pct: {} };
-    if (!VIEW_AS && old && old.t === whose() && old.v) { TRY.lec = String(old.v.lec || ''); TRY.want = String(old.v.want || ''); }
+    blank.forEach(function (i) { if (i.kind === 'exam') LEFT.push({ id: i.key, label: i.label, items: [i], exam: i }); });
+    USUAL = D.totals.graded > 0 ? Math.max(0, Math.min(100, Math.round(D.totals.earned / D.totals.graded * 100))) : 85;
+    var old = null, from = null;
+    if (!VIEW_AS) {
+      try { old = JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch (e) { /* start fresh */ }
+      from = old && old.t === whose() && old.v && (old.dirty || !ACC.on) ? old.v : ACC.value;
+    }
+    from = from && typeof from === 'object' ? from : {};
+    var word = function (v) { return typeof v === 'string' || typeof v === 'number' ? String(v).slice(0, 7) : ''; };
+    // Only sliders the student moved are kept. The others follow the usual percent as new scores come in.
+    TRY = { lec: word(from.lec), want: word(from.want), wantp: word(from.wantp), pct: {}, exam: {} };
     LEFT.forEach(function (g) {
-      var v = !VIEW_AS && old && old.t === whose() && old.v && old.v.pct ? Number(old.v.pct[g.id]) : NaN;
-      TRY.pct[g.id] = v >= 0 && v <= 100 ? Math.round(v) : usual;
+      var v = from.pct && from.exam ? from.pct[g.id] : null;
+      if (typeof v === 'number' && v >= 0 && v <= 100) TRY.pct[g.id] = Math.round(v);
+      if (g.exam && from.exam) TRY.exam[g.id] = word(from.exam[g.id]);
     });
+    if (from === (old && old.v) && old.dirty && ACC.on) remember();
   }
-  function lecture() {   // null = nothing typed, NaN = not usable, otherwise cents of a percent
-    var t = TRY.lec.trim().replace(/\s*%$/, '');
+  function slider(g) { return TRY.pct[g.id] != null ? TRY.pct[g.id] : USUAL; }
+  // null = nothing typed, NaN = not usable, otherwise in cents
+  function typed(text, max) {
+    var t = text.trim().replace(/\s*%$/, '');
     if (!t) return null;
-    return /^(\d{1,3}(\.\d{1,2})?|\.\d{1,2})$/.test(t) && Number(t) <= 110 ? cents(Number(t)) : NaN;
+    return /^(\d{1,4}(\.\d{0,2})?|\.\d{1,2})$/.test(t) && Number(t) <= max ? cents(Number(t)) : NaN;
   }
+  function lecture() { return typed(TRY.lec, 110); }
   function planAt(pctOf) {
     var p = {};
     LEFT.forEach(function (g) { g.items.forEach(function (i) { p[i.key] = Math.round(cents(i.points) * pctOf(g) / 100); }); });
     return p;
   }
-  function tryHTML() {
-    var h = '<section class="card try" aria-labelledby="h-try"><h2 id="h-try">Try it out</h2><p class="soft">Only for planning. Nothing here changes your real grade.</p>' +
+  function exams() { return LEFT.filter(function (g) { return g.exam; }); }
+  function examNow() { return exams().filter(function (g) { return g.id === PICK; })[0] || exams()[0] || null; }
+  // Totals at the end with this many cents of points on the exam and everything else where its slider stands
+  function withExam(g, c) { var p = planAt(slider); p[g.id] = c; return totals(p); }
+  // The fewest points on the exam, in half points, that bring the course grade to min percent. null = not even a perfect score
+  function pointsFor(g, min, lec) {
+    var top = cents(g.exam.points), ok = function (c) { return reaches(course(withExam(g, c), lec), min); };
+    if (ok(0)) return 0;
+    if (!ok(top)) return null;
+    var lo = 0, hi = Math.ceil(top / 50);
+    while (hi - lo > 1) { var m = (lo + hi) >> 1; if (ok(Math.min(top, m * 50))) hi = m; else lo = m; }
+    return Math.min(top, hi * 50);
+  }
+  function upPct(c, g) { return num(Math.ceil(c * 1000 / cents(g.exam.points) - 1e-9) / 10); }   // rounded up, so it is always enough
+  function goal() {
+    if (TRY.wantp.trim()) { var c = typed(TRY.wantp, 110); return c === c ? { min: c / 100, name: num(c / 100) + '%' } : NaN; }
+    var l = D.letters.filter(function (x) { return x.letter === TRY.want; })[0];
+    return l ? { min: l.min, name: l.letter + ' (' + num(l.min) + '%)' } : null;
+  }
+  function tile(name, g) { return '<div><span class="soft">' + name + '</span><b>' + say(g) + '</b></div>'; }
+
+  function needHTML() {
+    var g = examNow(), all = exams(), h = '<section class="card need" id="needcard" aria-labelledby="h-need"><h2 id="h-need">' + (g ? 'What do I need on ' + esc(g.label) + '?' : LEFT.length ? 'What do I need?' : 'My course grade') + '</h2>' +
+      '<p class="soft">Only for planning. Nothing here changes your real grade.</p>' +
       '<div class="field mine"><label for="lec">My lecture percent <span class="soft">(my own number)</span></label><input class="num" id="lec" inputmode="decimal" autocomplete="off" maxlength="7" placeholder="85" aria-describedby="lec-msg" value="' + esc(TRY.lec) + '"><span>%</span></div><p class="soft" id="lec-msg"></p>';
-    if (LEFT.length) {
-      h += '<p><b>What if I score this on the rest?</b></p>' + LEFT.map(function (g) {
-        return '<div class="field slide"><label for="p-' + g.id + '">' + esc(g.label) + '</label><input type="range" id="p-' + g.id + '" data-g="' + g.id + '" min="0" max="100" step="1" value="' + TRY.pct[g.id] + '"><output for="p-' + g.id + '">' + TRY.pct[g.id] + '%</output></div>';
-      }).join('');
+    if (all.length > 1) h += '<div class="field"><label for="ex-pick">Which exam?</label><select id="ex-pick">' + all.map(function (x) { return '<option value="' + x.id + '"' + (x === g ? ' selected' : '') + '>' + esc(x.label) + '</option>'; }).join('') + '</select></div>';
+    h += '<div id="now"></div>';
+    if (g) h += '<div id="exam"></div><p><b>What if I score this on ' + esc(g.label) + '?</b></p><div class="field"><input class="num" id="ex-pts" inputmode="decimal" autocomplete="off" maxlength="7" aria-label="Points on ' + esc(g.label) + '"><span>of ' + num(g.exam.points) + ' points, or</span><input class="num" id="ex-pct" inputmode="decimal" autocomplete="off" maxlength="7" aria-label="Percent on ' + esc(g.label) + '"><span>%</span></div><p id="ex-out" aria-live="polite"></p>';
+    if (LEFT.length) h += '<p><b>What do I need for the grade I want?</b></p><div class="field"><select id="want" aria-label="Letter I want"><option value="">Pick a letter</option>' +
+      D.letters.filter(function (l) { return l.min > 0; }).map(function (l) { return '<option' + (TRY.want === l.letter ? ' selected' : '') + '>' + esc(l.letter) + '</option>'; }).join('') + '</select><span>or</span><input class="num" id="wantp" inputmode="decimal" autocomplete="off" maxlength="7" aria-label="Course percent I want" value="' + esc(TRY.wantp) + '"><span>%</span></div><div id="need" aria-live="polite"></div>';
+    return h + '<p class="soft" id="kept"></p></section>';
+  }
+  function tryHTML() {
+    if (!LEFT.length) return '';
+    return '<section class="card try" aria-labelledby="h-try"><h2 id="h-try">Try it out</h2><p><b>What if I score this on the rest?</b></p>' + LEFT.map(function (g) {
+      return '<div class="field slide"><label for="p-' + g.id + '">' + esc(g.label) + '</label><input type="range" id="p-' + g.id + '" data-g="' + g.id + '" min="0" max="100" step="1" value="' + slider(g) + '"><output for="p-' + g.id + '">' + slider(g) + '%</output></div>';
+    }).join('') + '<div id="out" aria-live="polite"></div></section>';
+  }
+
+  function drawExam(lec, has) {
+    var g = examNow(); if (!g) return;
+    var top = cents(g.exam.points), grade = function (c) { var t = withExam(g, c); return has ? course(t, lec) : lab(t); }, what = has ? 'Course' : 'Lab', rest = LEFT.filter(function (x) { return x !== g; });
+    var now = totals(), h = '<div class="tiles">' + (has && now.p ? tile('Course grade now', course(now, lec)) : '') + tile(what + ' grade with 0 on ' + esc(g.label), grade(0)) + tile(what + ' grade with a perfect ' + esc(g.label), grade(top)) + '</div>';
+    if (has) h += '<table class="letters"><thead><tr><th scope="col">Course grade</th><th scope="col">Points on ' + esc(g.label) + '</th><th scope="col">Percent</th></tr></thead><tbody>' + D.letters.filter(function (l) { return l.min > 0; }).map(function (l) {
+      var c = pointsFor(g, l.min, lec);
+      return '<tr><th scope="row">' + esc(l.letter) + ' <span>' + num(l.min) + '%</span></th>' + (c === 0 ? '<td colspan="2">Already secured</td>' : c == null ? '<td colspan="2">Not possible, even with a perfect score</td>' : '<td><b>' + num(c / 100) + '</b> of ' + num(g.exam.points) + '</td><td>' + upPct(c, g) + '%</td>') + '</tr>';
+    }).join('') + '</tbody></table>';
+    h += '<p class="soft">' + (rest.length ? 'This counts your other work at: ' + rest.map(function (x) { return esc(x.label) + ' <b>' + slider(x) + '%</b>'; }).join(', ') + '. You can change these under Try it out.' : 'All your other work is graded.') + '</p>';
+    $('exam').innerHTML = h;
+    var t = TRY.exam[g.id] || '', c = typed(t, g.exam.points), box = $('ex-pts'), pct = $('ex-pct');
+    if (document.activeElement !== box) box.value = t;
+    if (document.activeElement !== pct) pct.value = c != null && c === c ? num(c * 100 / top) : '';
+    var bad = c !== c || (document.activeElement === pct && typed(pct.value, 100) !== typed(pct.value, 100));
+    box.setAttribute('aria-invalid', c !== c); pct.setAttribute('aria-invalid', bad && c === c);
+    var end = c != null && c === c && !bad ? withExam(g, c) : null;
+    $('ex-out').innerHTML = bad ? 'Type points from 0 to ' + num(g.exam.points) + ', or a percent from 0 to 100.' : !end ? '' :
+      '<b>' + num(c / 100) + ' of ' + num(g.exam.points) + '</b> gives a lab grade of <b>' + say(lab(end)) + '</b>' + (has ? ' and a course grade of <b>' + say(course(end, lec)) + '</b>' : '') + '.';
+  }
+  function drawGoal(lec, has) {
+    var w = goal(), g = examNow(), out = $('need'), h = '';
+    $('wantp').setAttribute('aria-invalid', w !== w ? 'true' : 'false');
+    if (w !== w) h = '<p>Type a percent from 0 to 110, such as 85.</p>';
+    else if (w && !has) h = '<p>Type your lecture percent first. The answer depends on it.</p>';
+    else if (w) {
+      var name = '<b>' + esc(w.name) + '</b>';
+      if (g) {
+        var c = pointsFor(g, w.min, lec);
+        h += '<p>' + (c === 0 ? 'For ' + name + ': already secured, whatever you score on ' + esc(g.label) + '.' : c == null ? 'For ' + name + ': not possible with ' + esc(g.label) + ' alone. A perfect score gives <b>' + say(course(withExam(g, cents(g.exam.points)), lec)) + '</b>.' :
+          'For ' + name + ': <b>' + num(c / 100) + ' of ' + num(g.exam.points) + '</b> (' + upPct(c, g) + '%) on ' + esc(g.label) + '.') + '</p>';
+      }
+      if (!g || LEFT.length > 1) {
+        var at = function (x) { return course(totals(planAt(function () { return x; })), lec); }, x = 0;
+        while (x <= 100 && !reaches(at(x), w.min)) x++;
+        h += '<p>' + (g ? 'Or the same score on everything: ' : '') + (x === 0 ? 'you already have it, even with zeros on the rest.' : x > 100 ? 'the work that is left cannot reach ' + name + '. The most it can reach is <b>' + say(at(100)) + '</b>, before any new extra credit.' : 'score <b>' + x + '% or more</b> on everything that is left.') + '</p>';
+      }
     }
-    h += '<div id="out" aria-live="polite"></div>';
-    if (LEFT.length) h += '<div class="field"><label for="want">I want to end with</label><select id="want"><option value="">Pick a letter</option>' +
-      D.letters.filter(function (l) { return l.min > 0; }).map(function (l) { return '<option' + (TRY.want === l.letter ? ' selected' : '') + '>' + esc(l.letter) + '</option>'; }).join('') + '</select></div><p id="need" aria-live="polite"></p>';
-    return h + '</section>';
+    out.innerHTML = h;
   }
   function drawTry() {
-    var lec = lecture(), has = lec != null && lec === lec, now = totals(), t = [], box = $('lec');
-    box.setAttribute('aria-invalid', lec !== lec ? 'true' : 'false');
-    $('lec-msg').textContent = lec !== lec ? 'Type a number from 0 to 110, such as 85.5.' : has ? '' : 'Type it to see a whole course grade.';
-    var tile = function (name, g) { t.push('<div><span class="soft">' + name + '</span><b>' + say(g) + '</b></div>'); };
-    if (has && now.p) tile('Course grade now', course(now, lec));
-    if (LEFT.length) {
-      var end = totals(planAt(function (g) { return TRY.pct[g.id]; }));
-      tile('Lab grade at the end', lab(end));
-      if (has) tile('Course grade at the end', course(end, lec));
-    }
-    $('out').innerHTML = t.length ? '<div class="tiles">' + t.join('') + '</div>' : '';
+    var lec = lecture(), has = lec != null && lec === lec, now = totals();
+    $('lec').setAttribute('aria-invalid', lec !== lec ? 'true' : 'false');
+    $('lec-msg').textContent = lec !== lec ? 'Type a number from 0 to 110, such as 85.5.' : has ? '' : 'Type this first. Your letter is for lab and lecture together. Not sure? Type your best guess.';
+    $('now').innerHTML = has && now.p && !examNow() ? '<div class="tiles">' + tile('Course grade now', course(now, lec)) + '</div>' : '';
     if (!LEFT.length) return;
-    var pickd = D.letters.filter(function (l) { return l.letter === TRY.want; })[0], what = has ? 'course grade' : 'lab grade', msg = '';
-    if (pickd) {
-      var at = function (x) { var v = totals(planAt(function () { return x; })); return has ? course(v, lec) : lab(v); }, x = 0;
-      while (x <= 100 && !reaches(at(x), pickd.min)) x++;
-      if (x === 0) msg = 'You already have it. Even zeros on the rest keep a ' + what + ' of ' + esc(pickd.letter) + '.';
-      else if (x > 100) msg = 'The work that is left cannot reach ' + esc(pickd.letter) + ' for your ' + what + '. The most it can reach is <b>' + say(at(100)) + '</b>, before any new extra credit.';
-      else msg = 'For a ' + what + ' of ' + esc(pickd.letter) + ', score <b>' + x + '% or more</b> on everything that is left.';
-    }
-    $('need').innerHTML = msg;
+    var end = totals(planAt(slider));
+    $('out').innerHTML = '<div class="tiles">' + tile('Lab grade at the end', lab(end)) + (has ? tile('Course grade at the end', course(end, lec)) : '') + '</div>';
+    drawExam(lec, has); drawGoal(lec, has);
   }
 
   function draw() {
     startTry();
     $('app').removeAttribute('aria-live');
-    $('app').innerHTML = '<div class="grid">' + standHTML() + tryHTML() + scoresHTML() + '</div>';
-    drawTry();
+    $('app').innerHTML = '<div class="grid' + (LEFT.length ? '' : ' done') + '">' + standHTML() + needHTML() + tryHTML() + scoresHTML() + '</div>';
+    drawTry(); saved(ACC.on);
   }
   document.addEventListener('input', function (e) {
     var t = e.target;
     if (!D || !TRY) return;
     if (t.id === 'lec') TRY.lec = t.value;
-    else if (t.id === 'want') TRY.want = t.value;
+    else if (t.id === 'want') { TRY.want = t.value; TRY.wantp = ''; $('wantp').value = ''; }
+    else if (t.id === 'wantp') { TRY.wantp = t.value; TRY.want = ''; $('want').value = ''; }
+    else if (t.id === 'ex-pick') { PICK = t.value; $('needcard').outerHTML = needHTML(); drawTry(); saved(ACC.on); $('ex-pick').focus(); return; }
+    else if (t.id === 'ex-pts') TRY.exam[examNow().id] = t.value;
+    else if (t.id === 'ex-pct') { var g = examNow(), c = typed(t.value, 100); TRY.exam[g.id] = c != null && c === c ? num(Math.round(c * g.exam.points / 100) / 100) : ''; }
     else if (t.dataset.g) { TRY.pct[t.dataset.g] = Number(t.value); t.nextElementSibling.textContent = t.value + '%'; }
     else return;
     remember(); drawTry();
@@ -250,7 +363,7 @@
           $('as').hidden = false;
           $('as').innerHTML = 'You are viewing as <b>' + esc(d.name) + '</b>. This is exactly what the student gets. This look was logged. <a href="/101Labs/instructor/grades.html">Back to the gradebook</a>';
         }
-        draw();
+        return (who ? Promise.resolve() : fetchPlan()).then(draw);
       });
     }).catch(function (e) {
       D = null;
@@ -262,6 +375,7 @@
   }
   // Shared computers: never leave one person's grades on the screen after a sign-out or a change of person
   var mine = token();
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && ACC.timer) push(); });
   addEventListener('pageshow', function (e) { if (e.persisted) { $('app').innerHTML = ''; location.reload(); } });
   addEventListener('storage', function (e) { if ((e.key === 'bios101_session' || e.key === null) && token() !== mine) { $('app').innerHTML = ''; location.reload(); } });
   addEventListener('hashchange', function () { location.reload(); });
