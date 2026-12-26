@@ -94,14 +94,22 @@ function dates(course) { return read().own.filter(function (o) { return !course 
 // ---- a class of a syllabus goes in the week (step 7.2). meets = {days, start, end}; no days = online, or no set time. A class that already has its days is left alone
 function addClass(course, meets) {
   var x = read(), k = key(course), m = meets || {}; if (!k) return { saved: false }; x.items = Array.isArray(x.items) ? x.items : [];
-  var old = x.items.filter(function (it) { return it.cat === 'class' && same(it.name, k) && part(it.name) !== 'lab'; })[0], days = (m.days || []).filter(function (n) { return n >= 0 && n <= 6; }), timed = !!(days.length && /^\d\d:\d\d$/.test(m.start || '') && /^\d\d:\d\d$/.test(m.end || '') && m.end > m.start);
+  var old = x.items.filter(function (it) { return it.cat === 'class' && same(it.name, k) && lecture(it.name); })[0], days = (m.days || []).filter(function (n) { return n >= 0 && n <= 6; }), timed = !!(days.length && /^\d\d:\d\d$/.test(m.start || '') && /^\d\d:\d\d$/.test(m.end || '') && m.end > m.start);
   if (old && (old.days.length || !timed)) return { saved: true, undo: null };
   var was = old ? copy(old) : null, it = old || { id: newId(), cat: 'class', name: k === 'BIOS 101' ? 'BIOS 101 lecture' : k, days: [], start: '', end: '', study: 3 };
   if (timed) { it.days = days.slice(); it.start = m.start; it.end = m.end; } if (!old) x.items.push(it);
   return { saved: write(x), undo: { id: it.id, was: was } };
 }
 function undoClass(u) { if (!u) return true; var x = read(); x.items = (x.items || []).map(function (it) { return it.id === u.id ? u.was : it; }).filter(Boolean); return write(x); }
-function meets(course) { return (read().items || []).filter(function (it) { return it.cat === 'class' && same(it.name, course) && part(it.name) !== 'lab'; })[0] || null; }
+function meets(course) { return (read().items || []).filter(function (it) { return it.cat === 'class' && same(it.name, course) && lecture(it.name); })[0] || null; }
+function lecture(name) { var p = part(name); return p !== 'lab' && p !== 'discussion'; }
+// a discussion or lab time of the same class: a second entry, same color, no study hours of its own. One the student already has is left alone
+function addPart(course, kind, m) {
+  var x = read(), k = key(course); if (!k || (kind !== 'lab' && kind !== 'discussion') || !m || !(m.days || []).length || !(m.end > m.start)) return { saved: false }; x.items = Array.isArray(x.items) ? x.items : [];
+  var name = k + ' ' + kind; if (x.items.some(function (it) { return it.cat === 'class' && same(it.name, k) && part(it.name) === kind && String(it.days) === String(m.days) && it.start === m.start; })) return { saved: true, undo: null };
+  var it = { id: newId() + x.items.length, cat: 'class', name: name, days: m.days.slice(), start: m.start, end: m.end, study: 0 }; x.items.push(it);
+  return { saved: write(x), undo: { id: it.id, was: null } };
+}
 
 // ---- one color for each class (step 7.3). BIOS 101 is the green of the site. The others take the next free color and keep it (plan.col). Red and gray are not used: red marks exams, gray the rest of life
 var INK = ['#1a4fbf', '#6b2fa0', '#9a4b00', '#006a75', '#a1185a', '#4d5b00', '#24306b', '#7a3b2e'], GREEN = '#016836', NONE = '#59636b';
@@ -121,6 +129,6 @@ function classes(plan) {   // every class of the student, once
   if (obj(x.set).day) put('BIOS 101'); (x.items || []).forEach(function (it) { if (it.cat === 'class') put(it.name); }); (x.own || []).forEach(function (o) { if (courseOf(o)) put(courseOf(o)); }); Object.keys(obj(x.cls)).forEach(put);
   out.forEach(function (c) { c.dates = (x.own || []).filter(function (o) { return same(courseOf(o), c.course); }).length; }); return out;
 }
-var api = { ink: ink, inks: inks, addClass: addClass, undoClass: undoClass, meets: meets, ACTS: ACTS, act: act, guess: guess, KEY: KEY, KINDS: KINDS, addDates: addDates, undo: undo, remove: remove, dates: dates, classes: classes, setClass: setClass, kind: kind, key: key, same: same, covers: covers, courseOf: courseOf, label: label, labExam: labExam, real: real };
+var api = { ink: ink, inks: inks, addClass: addClass, undoClass: undoClass, addPart: addPart, meets: meets, ACTS: ACTS, act: act, guess: guess, KEY: KEY, KINDS: KINDS, addDates: addDates, undo: undo, remove: remove, dates: dates, classes: classes, setClass: setClass, kind: kind, key: key, same: same, covers: covers, courseOf: courseOf, label: label, labExam: labExam, real: real };
 if (typeof module !== 'undefined' && module.exports) { module.exports = api; api.use = function (r) { root = r; }; } else root.StudyPlan = api;
 })(typeof window === 'undefined' ? this : window);

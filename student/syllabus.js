@@ -140,7 +140,7 @@ function check(text, o) {
   if (d.length && !r.cls.days.length) { q.days = d; r = P.parse(text, q); }
   delete q.photo; delete q.file; var ph = o.photo; if (ph) unsure(r.rows, ph);
   S = { text: text, o: q, r: r, photo: ph, file: o.file, course: c, rows: [], out: [], blank: o.blank || ph && ph.pages.map(function (p, i) { return p.ok ? 0 : i + 1; }).filter(Boolean) || [], lab: lab, final: '', edit: '', chips: {} };
-  var mt = r.cls.meets; S.meet = { days: mt ? mt.days.slice() : [], start: mt ? mt.start : '', end: mt ? mt.end : '', found: !!mt };
+  var mt = r.cls.meets; S.meet = { days: mt ? mt.days.slice() : [], start: mt ? mt.start : '', end: mt ? mt.end : '', found: !!mt, also: (mt && mt.also || []).map(function (x, i, l) { return { kind: x.kind, days: x.days, start: x.start, end: x.end, on: l.filter(function (y) { return y.kind === x.kind; }).length === 1 }; }) };
   S.rows = r.rows.map(function (x) { x.id = 'r' + (++nid); x.st = x.sure ? 'ok' : 'ask'; return x; });
   if (!S.rows.length && !r.unused.length) { none(); return; } if (ph) hazy(ph); draw(true); say('I found ' + n1(S.rows.length, 'date') + '.');
 }
@@ -221,8 +221,9 @@ function who() {
 function asksMeet() { if (!S.course || S.lab || !Plan.on()) return false; var x = Plan.meets(S.course); return !x || !x.days.length; }
 function meetCard() {
   if (!asksMeet()) return ''; var m = S.meet;
-  return '<section class="card" id="meets"><h2>When does ' + esc(S.course) + ' meet?</h2><p>' + (m.found ? 'I read this in your syllabus. Change it if it is wrong.' : 'Tap the days. Online, with no set time? Leave them off.') + '</p><div class="row" role="group" aria-label="Days">' + [1, 2, 3, 4, 5, 6].map(function (n) { return btn('data-md="' + n + '" aria-label="' + LONG[n] + '" aria-pressed="' + (m.days.indexOf(n) > -1) + '"', DAYS[n]); }).join('') + '</div><div class="fields"><label class="f">Starts<input type="time" id="mStart" value="' + m.start + '"></label><label class="f">Ends<input type="time" id="mEnd" value="' + m.end + '"></label></div></section>';
+  return '<section class="card" id="meets"><h2>When does ' + esc(S.course) + ' meet?</h2><p>' + (m.found ? 'I read this in your syllabus. Change it if it is wrong.' : 'Tap the days. Online, with no set time? Leave them off.') + '</p><div class="row" role="group" aria-label="Days">' + [1, 2, 3, 4, 5, 6].map(function (n) { return btn('data-md="' + n + '" aria-label="' + LONG[n] + '" aria-pressed="' + (m.days.indexOf(n) > -1) + '"', DAYS[n]); }).join('') + '</div><div class="fields"><label class="f">Starts<input type="time" id="mStart" value="' + m.start + '"></label><label class="f">Ends<input type="time" id="mEnd" value="' + m.end + '"></label></div>' + (m.also.length ? '<p>It also lists ' + (m.also.length > 1 ? 'these times. Keep yours.' : 'this time. Keep it if it is yours.') + '</p><div class="row" role="group" aria-label="Other class times">' + m.also.map(function (x, i) { return btn('data-also="' + i + '" aria-pressed="' + x.on + '"', (x.on ? '✓ ' : '') + alsoText(x)); }).join('') + '</div>' : '') + '</section>';
 }
+function alsoText(x) { return (x.kind === 'lab' ? 'Lab: ' : 'Discussion: ') + x.days.map(function (n) { return DAYS[n]; }).join(' ') + ', ' + clock(x.start) + ' to ' + clock(x.end); }
 function meetBad() { var m = S.meet; return !asksMeet() || !m.days.length ? '' : !m.start || !m.end ? 'Fill in when ' + S.course + ' starts and ends, or take the days off.' : m.end <= m.start ? 'The class has to end after it starts.' : ''; }
 function warn() {
   var r = S.r, h = ''; if (r.old) {
@@ -257,6 +258,7 @@ function wire() {
   function yes(x, d) { if (d) x.date = d; x.st = 'ok'; x.why = []; delete x.clash; delete x.rep; delete x.from; if (x.kind !== 'no-class') x.to = ''; }
   function out(l) { l.forEach(function (x) { x.was = x.st; x.st = 'out'; }); S.out.push(l); }
   each('[data-md]', function (b) { var n = +b.dataset.md, i = S.meet.days.indexOf(n); if (i < 0) S.meet.days.push(n); else S.meet.days.splice(i, 1); b.setAttribute('aria-pressed', i < 0); });
+  each('[data-also]', function (b) { var x = S.meet.also[+b.dataset.also]; x.on = !x.on; b.setAttribute('aria-pressed', x.on); b.textContent = (x.on ? '✓ ' : '') + alsoText(x); });
   ['mStart', 'mEnd'].forEach(function (id) { if (el(id)) el(id).onchange = function () { S.meet[id === 'mStart' ? 'start' : 'end'] = this.value; }; });
   wireWays(); each('#ask [data-row] [data-yes]', function (b, x) { yes(x); draw(); }); each('#ask [data-row] [data-pick]', function (b, x) { yes(x, b.dataset.pick); draw(); }); each('#ask [data-row] [data-out]', function (b, x) { out([x]); draw(); });
   each('[data-new]', function (b, x) { x.useId = x.moved.id; yes(x); draw(); }); each('[data-old]', function (b, x) { x.keepOld = 1; out([x]); draw(); }); each('#ask [data-row] [data-both]', function (b, x) { x.both = 1; yes(x); draw(); });
@@ -302,10 +304,11 @@ function save(rest) {
   var rows = S.rows.filter(function (x) { return x.st === 'ok' && x.date; }), l = []; rows.forEach(function (x) { l = l.concat(list(x)); }); l.forEach(function (x) { delete x._id; });
   var c = S.course, was = Plan.classes().filter(function (x) { return same(x.course, c); })[0] || {}, a = Plan.add(l, { course: c }); if (!a.saved) { S.error = 'Nothing was saved. Your browser is full, or the plan is open and was changed in another tab. Close the other tab and try again.'; draw(); return; }
   var cl = !S.lab && window.StudyPlan.addClass ? window.StudyPlan.addClass(c, S.meet) : {};
+  var parts = !S.lab && window.StudyPlan.addPart ? S.meet.also.filter(function (x) { return x.on; }).map(function (x) { return window.StudyPlan.addPart(c, x.kind, x).undo; }) : [];
   var f = S.r.cls, facts = { syllabus: 'added' }, back = { syllabus: was.syllabus || '' }; [['teacher', f.instructor], ['first', f.first], ['last', f.last]].forEach(function (x) { if (x[1]) { facts[x[0]] = x[1]; back[x[0]] = was[x[0]] || ''; } }); Plan.set(c, facts);
-  var fresh = rows.filter(function (x) { return !x.known; }), bad = a.bad.length + a.changed.length; undo.push({ u: a.undo, c: c, back: back, cl: cl.undo }); S = null; pick = '';   // the text is gone from here on
+  var fresh = rows.filter(function (x) { return !x.known; }), bad = a.bad.length + a.changed.length; undo.push({ u: a.undo, c: c, back: back, cl: cl.undo, parts: parts }); S = null; pick = '';   // the text is gone from here on
   show('<section class="card" id="done"><h2 data-h>✓ ' + (fresh.length ? n1(fresh.length, 'date is', 'dates are') + ' in your plan' : 'Your plan is up to date') + '</h2><p><b>' + esc(c) + '.</b> ' + esc(counted(fresh)) + '</p>' + (bad ? '<p class="err">' + n1(bad, 'date was', 'dates were') + ' not saved. Look at them in your plan.</p>' : '') + '<p>I kept only the dates and the line beside each. Your syllabus is gone from this page.</p><div class="row">' + btn('id="bNext"', 'Next class', 'go big') + '<a class="b" id="bPlan" href="planner.html">Open my plan</a>' + btn('id="bUndo"', 'Undo') + '</div></section>' + cards(), 'Added.');
-  wireWays(); on('bNext', function () { home(); }); on('bUndo', function () { var z = undo.pop(); if (!z) return; var ok = window.StudyPlan.undo(z.u); if (window.StudyPlan.undoClass) window.StudyPlan.undoClass(z.cl); Plan.set(z.c, z.back); home('<section class="card note" role="status"><p><b>' + (ok ? 'Undone. The dates of ' + esc(z.c) + ' are out of your plan again.' : 'Undo did not work. Your browser blocks saving.') + '</b></p></section>'); });
+  wireWays(); on('bNext', function () { home(); }); on('bUndo', function () { var z = undo.pop(); if (!z) return; var ok = window.StudyPlan.undo(z.u); if (window.StudyPlan.undoClass) { window.StudyPlan.undoClass(z.cl); z.parts.forEach(window.StudyPlan.undoClass); } Plan.set(z.c, z.back); home('<section class="card note" role="status"><p><b>' + (ok ? 'Undone. The dates of ' + esc(z.c) + ' are out of your plan again.' : 'Undo did not work. Your browser blocks saving.') + '</b></p></section>'); });
 }
 
 // a file dropped on the page

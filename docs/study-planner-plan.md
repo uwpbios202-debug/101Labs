@@ -696,6 +696,7 @@ Two different questions. Never mix them.
 - **Done when:** a new student reaches the reader in one tap at 320 wide.
 
 ### [~] 7.2 A syllabus makes a class
+- **12/25/2026,** later: the lecture is the class time even when a discussion or lab is listed first. Each discussion or lab time is offered on the same card, ticked when it is the only one of its kind, and saved in the same color with no study hours of its own. Test: test-syllabus-parts at 320, 390, 1366. Not tried on a real syllabus.
 - **12/25/2026:** built. Class days and times are read, shown on the check screen and added on the same tap. Test: test-syllabus-class 17. A lab syllabus adds no class. Only the first meeting time of a syllabus is taken.
 - **Do:** take class days and times from the syllabus, show them on the check screen, add them on the same tap. Not found: ask there.
 - **Do:** after the last syllabus, ask only what is missing (lab day, waking hours if wanted), then open the calendar with the student's own classes. Never the example again.

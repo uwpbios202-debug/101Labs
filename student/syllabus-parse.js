@@ -203,17 +203,24 @@ function daysIn(t) {
   });
   sets.forEach(function (d) { d.forEach(function (x) { if (got.indexOf(x) < 0) got.push(x); }); }); return got.sort();
 }
-// when the class meets: the first line that gives days with a start and an end. {days, start, end}, or null. The student sees it and can change it
+// when the class meets: {days, start, end} of the lecture, or null. A discussion or lab time is kept apart in .also. The student sees all of it and can change it
 function meetsIn(t) {
-  var L = t.split(/\n|;|\u00b7|\|| {3,}/);
+  var L = t.split(/\n|;|\u00b7|\|| {3,}/), main = null, also = [];
   for (var i = 0; i < L.length; i++) {
     var days = daysIn(L[i]); if (!days.length) continue;
     var m = L[i].match(/\b(\d{1,2})(?::(\d\d))?\s*([ap])?\.?(?:m\b\.?)?\s*(?:-|\u2013|to)\s*(\d{1,2})(?::(\d\d))?\s*(?:([ap])\.?m\b)?/i); if (!m || +m[1] > 23 || +m[4] > 23) continue;
     var ap = function (h, p) { h = +h; if (p) return h % 12 + (/p/i.test(p) ? 12 : 0); return h < 7 ? h + 12 : h; };   // no am or pm: 7 to 12 is the morning, 1 to 6 the afternoon
     var a = ap(m[1], m[3]) * 60 + (+m[2] || 0), b = ap(m[4], m[6]) * 60 + (+m[5] || 0); if (!m[3] && m[6] && /p/i.test(m[6]) && +m[1] % 12 <= +m[4] % 12) a = ap(m[1], 'p') * 60 + (+m[2] || 0);
-    if (b > a && b - a <= 360 && a >= 360) return { days: days, start: two(Math.floor(a / 60)) + ':' + two(a % 60), end: two(Math.floor(b / 60)) + ':' + two(b % 60) };
+    if (!(b > a && b - a <= 360 && a >= 360)) continue;
+    var one = { days: days, start: two(Math.floor(a / 60)) + ':' + two(a % 60), end: two(Math.floor(b / 60)) + ':' + two(b % 60) };
+    var k = /\blecture\b|\bclass (?:meets|time)/i.test(L[i]) ? null : L[i].match(/^\W*(?:[\w.&]+\s+){0,3}?(discussion|recitation|lab(?:oratory)?)\b(?!\s*(?:building|bldg|hall|room|manual))/i);
+    if (!k) { main = main || one; continue; }
+    one.kind = /^lab/i.test(k[1]) ? 'lab' : 'discussion';
+    if (also.length < 6 && !also.some(function (x) { return x.kind === one.kind && x.start === one.start && String(x.days) === String(one.days); })) also.push(one);
   }
-  return null;
+  if (!main && !also.length) return null;
+  if (!main) { main = also.shift(); delete main.kind; }   // only a discussion or lab time: that is when the class meets
+  if (also.length) main.also = also; return main;
 }
 function courseIn(t, list) {
   var subj = {}, title = {}; if (list) { (list.subjects || []).forEach(function (s) { subj[s.code] = 1; }); Object.keys(list.list || {}).forEach(function (k) { subj[k] = 1; list.list[k].forEach(function (c) { title[k + ' ' + c[0]] = c[1]; }); }); }

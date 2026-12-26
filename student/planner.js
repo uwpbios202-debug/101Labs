@@ -75,7 +75,8 @@ function keepDraft(p) { if (demo || S.set) return; S.draft = JSON.parse(JSON.str
 function started() { var d = obj(demo && demo.draft); return d.set && (d.set.day || arr(d.items).length || arr(d.own).length) ? d : null; }
 function ready(d) { return !!(d.set.day && d.set.start && d.set.end); }
 function goOn() { var d = started(); demo = null; load(); if (!ready(d)) { draft = { set: Object.assign(fresh().set, d.set), items: arr(d.items), said: d.own ? d : null }; step = 0; draw(); window.scrollTo(0, 0); el('qh').focus({ preventScroll: true }); return; } first(d); }
-function keptClasses(l, was) { return l.concat(arr(was).filter(function (c) { return c.cat === 'class' && !l.some(function (x) { return x.id === c.id || (x.cat === 'class' && SP.same(x.name, c.name)); }); })); }   // classes from a syllabus stay
+function side(n) { return (/\b(lab|discussion)\b/i.exec(n) || [''])[0].toLowerCase(); }
+function keptClasses(l, was) { return l.concat(arr(was).filter(function (c) { return c.cat === 'class' && !l.some(function (x) { return x.id === c.id || (x.cat === 'class' && SP.same(x.name, c.name) && side(x.name) === side(c.name)); }); })); }   // classes from a syllabus stay
 function first(d) {   // the first plan: with the lab alone it can already be used. The rest comes later, one card at a time
   var have = S.own.map(function (o) { return o.id; }), l = arr(d.items); change(function () { S.set = d.set; l = keptClasses(l, S.items); S.items = l; S.own = S.own.concat(arr(d.own).filter(function (o) { return have.indexOf(o.id) < 0; })); Object.assign(S.ex, obj(d.ex)); delete S.draft; S.made = S.made || Date.now(); todos(l); });
   view = 'week'; dayAt = null; draw(); window.scrollTo(0, 0); tell('Your plan is ready.');
