@@ -138,6 +138,9 @@
     '@media (max-width:420px){' + N + '.bios-inlab .bios-nav-inner{padding:0 6px}' + N + '.bios-inlab .bios-home{margin-right:2px;font-size:14px}' + N + '.bios-inlab .bios-menus{gap:3px}' +
       N + ' .bios-stage{padding:0 9px;font-size:13px}' + N + ' .bios-labname{padding:0 4px;margin-right:0}' + N + ' .bios-labname b{font-size:14px}' + N + ' .bios-steps{margin-left:3px;padding-left:4px}}' +
     '@media (max-width:360px){' + N + '.bios-inlab .bios-home{font-size:13px}' + N + ' .bios-stage{padding:0 7px;font-size:12.5px}}' +
+    // the next lab, after Post-Lab on a lab's own page; a phone drops its date and the unused ‹ so the row still fits
+    N + ' .bios-nextlab{margin-left:4px}' +
+    '@media (max-width:480px){' + N + ' .bios-nextlab{min-width:44px;margin-left:0;padding:0 4px}' + N + ' .bios-nextlab small,' + N + '.bios-hasnext .bios-pager .off{display:none}' + N + ' .bios-nextlab b{font-size:13.5px}' + N + '.bios-hasnext .bios-cur:not(.burger){padding:0 6px}}' + '@media (max-width:359px){' + N + '.bios-hasnext .bios-cur:not(.burger){padding:0 3px;font-size:12.5px}}' +
     // 44 px tap area around the slim stage pills (all variants)
     N + ' .bios-chip{position:relative}' + N + ' .bios-chip::before{content:"";position:absolute;left:-2px;right:-2px;top:-5px;bottom:-5px}' +
     N + ' .bios-stage{position:relative}' + N + ' .bios-stage::before{content:"";position:absolute;left:-2px;right:-2px;top:-5px;bottom:-5px}' +
@@ -322,6 +325,16 @@
           var first = (stages[g[0]] || [])[0];   // a lab with a step list: the button opens step 1 (no in-between hub page)
           return '<a class="bios-stage' + (on ? ' now' : '') + '"' + (hub ? ' aria-current="page"' : '') + ' href="' + BASE + enc(first ? first.href : F + g[2]) + '">' + nm[0] + '<span class="x">-' + nm[1] + '</span></a>';
         }).join('');
+      // On the lab's own page, after Post-Lab: the next lab (Stephen, 12/26). Lab 10 is the last one: no link.
+      var nextLab = onLanding && labs.filter(function (l) { return +l.n === +here.n + 1; })[0], goNext = null;
+      if (nextLab) {
+        var span2 = weekSpan(nextLab.week);
+        goNext = document.createElement('a'); goNext.className = 'bios-wk bios-nextlab';
+        goNext.href = BASE + enc(nextLab.folder) + '/index.html'; goNext.title = 'Lab ' + nextLab.n + ': ' + nextLab.title;
+        goNext.innerHTML = '<b>Lab ' + esc(nextLab.n) + ' →</b>' + (span2 ? '<small>' + esc(span2[2]) + '</small>' : '');
+        goNext.setAttribute('aria-label', 'Next lab: Lab ' + nextLab.n + ', ' + nextLab.title);
+        menus.appendChild(goNext); if (nav3) nav3.classList.add('bios-hasnext');
+      }
       var steps = stageNow && stages[stageNow[0]];
       if (steps && steps.length) {
         var sub = document.createElement('div'); sub.className = 'bios-steps'; sub.setAttribute('aria-label', stageNow[1] + ' steps');
@@ -362,6 +375,7 @@
           kind: 'steps', zero: true, idx: shown.indexOf(stageNow) + 1, count: shown.length, none: 'Pre · In · Post', title: 'Lab ' + here.n + ' · ' + here.title,
           items: [{ href: BASE + enc(F) + 'index.html', label: 'Lab ' + here.n + ' page' }].concat(shown.map(function (g) { var first = (stages[g[0]] || [])[0]; return { href: BASE + enc(first ? first.href : F + g[2]), label: g[1] }; }))
         });
+        if (goNext) menus.appendChild(goNext);   // a phone: after the Pre · In · Post button, before ☰
         if (BURGER) burgerPanel(nav3, menus, labs, here);
       }
       // The page's own "← Back to Dashboard · Week N" (or "· topic | topic") strip repeats this bar: hide it.
