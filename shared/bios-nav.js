@@ -34,6 +34,7 @@
   // shared/labs.json arrives. build() then sets the final answer from the lab's step lists.
   function guessStage(path) {
     if (isMetric(path)) return 'pre';   // Metric Conversion is a Lab 1 Pre-Lab step
+    if (/^\/101Labs\/(\d\d_[^/]+\/\w+Lingo\.html|04_Proteins\/fold\/)/.test(path)) return 'pre';   // Pre-Lab pages outside the prelab/ folder
     var m = /^\/101Labs\/(\d\d_[^/]+)\/([^/]+)\//.exec(path);
     if (!m) return null;
     return { prelab: 'pre', microscpy: 'pre', during_lab: 'in', 'during-lab': 'in', postlab: 'post' }[m[2]] || null;
