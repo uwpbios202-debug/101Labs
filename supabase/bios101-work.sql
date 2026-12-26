@@ -42,7 +42,25 @@ returns boolean language sql immutable set search_path = public as $$
     'lab5.questions.v1', 'lab5.study.v1', 'lab4.peptide.v1', 'lab4.readFirst.v1', 'lab4.amino.v1', 'lab4.fold.v1', 'lab4.enzymes.v1',
     'lab4.models.v1', 'lab4.dipeptide.v1', 'lab4.polypeptide.v1', 'lab4.lipase.v1', 'lab4.tongue.v1', 'lab4.hemoglobin.v1', 'lab4.questions.v1',
     'lab4.build.v1', 'lab4.study.v1', 'photosynthesis_ch6_goals_tracker', 'mitosis_ch8_tracker', 'meiosis_ch9_tracker', 'genetics_ch10_tracker',
-    'lipaseExperimentData', 'bios101.words.lab2', 'bios101.words.lab3', 'bios101.words.lab4', 'bios101.words.lab5', 'bios101.words.lab6'
+    'lipaseExperimentData', 'bios101.words.lab2', 'bios101.words.lab3', 'bios101.words.lab4', 'bios101.words.lab5', 'bios101.words.lab6',
+    'lab6.stepsDone', 'lab6.readFirst.v1', 'lab6.paperStrip.v1', 'lab6.words.v1', 'lab6.leaf.v1', 'lab6.focal.v1',
+    'lab6.journeys.v1', 'lab6.chromatography.v1', 'lab6.bands.v1', 'lab6.leafColor.v1', 'lab6.spectrophotometer.v1', 'lab6.absorption.v1',
+    'lab6.leafModel.v1', 'lab6.lily.v1', 'lab6.rebuild.v1', 'lab6.newCase.v1', 'lab6.questions.v1', 'lab6.study.v1',
+    'lab7.stepsDone', 'lab7.dna.v1', 'lab7.copyDna.v1', 'lab7.readFirst.v1', 'lab7.words.v1', 'lab7.focal.v1',
+    'lab7.journeys.v1', 'lab7.makeKaryotype.v1', 'lab7.patients.v1', 'lab7.buildDna.v1', 'lab7.replication.v1', 'lab7.protein.v1',
+    'lab7.mutation.v1', 'lab7.chromatin.v1', 'lab7.spinach.v1', 'lab7.dnaLength.v1', 'lab7.karyotypes.v1', 'lab7.nondisjunction.v1',
+    'lab7.divide.v1', 'lab7.rebuild.v1', 'lab7.newCase.v1', 'lab7.questions.v1', 'lab7.study.v1', 'lab7.dnaNames.v1',
+    'mitosis_ch8_goals_tracker', 'lab8.stepsDone', 'lab8.cell.v1', 'lab8.readFirst.v1', 'lab8.words.v1', 'lab8.focal.v1',
+    'lab8.journeys.v1', 'lab8.cellCycle.v1', 'lab8.beads.v1', 'lab8.onion.v1', 'lab8.whitefish.v1', 'lab8.ascaris.v1',
+    'lab8.squash.v1', 'lab8.rebuild.v1', 'lab8.newCase.v1', 'lab8.questions.v1', 'lab8.study.v1', 'lab8.cycLingo.v1',
+    'lab9.stepsDone', 'lab9.meiosis.v1', 'lab9.readFirst.v1', 'lab9.words.v1', 'lab9.focal.v1', 'lab9.journeys.v1',
+    'lab9.hydra.v1', 'lab9.lifeCycles.v1', 'lab9.stages.v1', 'lab9.variation.v1', 'lab9.testis.v1', 'lab9.anther.v1',
+    'lab9.beads.v1', 'lab9.nondisjunction.v1', 'lab9.compare.v1', 'lab9.rebuild.v1', 'lab9.newCase.v1', 'lab9.questions.v1',
+    'lab9.study.v1', 'lab10.stepsDone', 'lab10.genes.v1', 'lab10.readFirst.v1', 'lab10.words.v1', 'lab10.focal.v1',
+    'lab10.journeys.v1', 'lab10.symbols.v1', 'lab10.monohybrid.v1', 'lab10.dihybrid.v1', 'lab10.corn.v1', 'lab10.snapdragon.v1',
+    'lab10.bloodTypes.v1', 'lab10.babies.v1', 'lab10.colorBlindness.v1', 'lab10.pedigrees.v1', 'lab10.beadPerson.v1', 'lab10.rebuild.v1',
+    'lab10.newCase.v1', 'lab10.questions.v1', 'lab10.study.v1', 'lab10.optional.v1', 'bios101.words.lab7', 'bios101.words.lab8',
+    'bios101.words.lab9', 'bios101.words.lab10'
   ]), false);
 $$;
 
