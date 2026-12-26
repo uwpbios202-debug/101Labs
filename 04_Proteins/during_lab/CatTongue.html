@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
 <link rel="stylesheet" href="/101Labs/03_Carbohydrates/during_lab/lab3-draw.css?v=3">
 <link rel="stylesheet" href="/101Labs/05_Lipids/bench5.css?v=2">
+<link rel="stylesheet" href="tongue.css?v=1">
 <link rel="stylesheet" href="/101Labs/04_Proteins/bench4.css?v=15">
 </head>
 <body class="b5 b4 b5-in">
@@ -24,7 +25,7 @@
 <div class="nextrow"><button id="back" type="button">Back</button><button id="next" type="button" class="go">Next</button></div>
 </main>
 <script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
-<script src="/101Labs/04_Proteins/manual4.js?v=2"></script>
+<script src="/101Labs/04_Proteins/manual4.js?v=3"></script>
 <script src="/101Labs/01_Science_of_Biology/during_lab/sketch-pad.js?v=2"></script>
 <script src="/101Labs/04_Proteins/bench4.js?v=15"></script>
 <script>
@@ -32,52 +33,115 @@
 'use strict';
 var I = Mastery.I, quote = Mastery.quote, M = M4;
 function card(t, qs) { return '<section class="card"><h2>' + t + '</h2>' + qs.map(function (q) { return typeof q === 'string' ? q : quote(q); }).join('') + '</section>'; }
-// the photo, with a colored bar for each tissue. The names (and the proteins) fill in as the student finds them
-var TISSUE = [['A', 'Epithelial tissue', 'the thin covering', '#6a1b9a', 5, 27, 'a1', [['keratin', 'p1']], 'structural'], ['B', 'Connective tissue', 'the thin brownish layer', '#9a4b12', 33, 9, 'a2', [['collagen', 'p3'], ['elastin', 'p3']], 'structural'], ['C', 'Muscle tissue', 'the thick bulk', '#b3123f', 43, 53, 'a3', [['actin', 'p5'], ['myosin', 'p5']], 'contractile']];
+// The photos: the region we talk about lights up, everything else goes pale. The shapes were traced on the photos (x y in photo pixels).
+var TOP = '136 104 160 100 180 97 192 92 199 82 202 60 207 38 216 24 228 18 245 20 262 24 272 30 278 42 283 58 281 72 279 90 281 98 288 92 297 84 308 80 320 77 332 82 337 91 346 92 356 91 364 82 372 70 380 56 390 46 404 40 420 40 433 43 441 52 445 66 446 84 443 108 446 112 450 90 449 66 450 52 456 43 466 44 478 40 490 43 502 51 511 56 517 70 520 90 524 104 532 111 560 112 590 111 600 104 602 85 601 68 608 60 620 55 632 51 645 52 660 59 670 70 680 85 688 98 700 103 718 106 730 113 742 117 765 116 778 113 782 98 786 85 798 72 815 66 832 70 850 70 861 79 872 90 880 104 890 113 897 118',
+ DARK = '897 141 888 131 878 118 866 103 852 88 838 82 820 81 806 86 797 98 791 113 782 129 765 135 740 138 720 137 704 132 692 120 682 104 674 88 662 74 648 67 632 65 620 68 613 80 610 98 606 116 598 127 575 132 540 135 526 132 518 122 515 100 513 82 506 66 492 57 472 56 458 60 457 80 457 105 452 122 446 133 440 124 438 100 437 80 430 62 418 55 404 54 390 59 377 72 366 88 359 104 354 120 349 110 340 103 322 99 304 98 294 105 286 116 281 126 272 117 262 108 258 99 264 88 270 76 272 60 266 45 252 37 236 33 222 36 214 46 209 66 207 85 205 100 196 108 186 117 165 121 136 122',
+ JOIN = '136 152 165 154 190 150 210 146 220 140 232 147 255 152 290 156 310 157 330 154 345 155 362 151 374 141 380 130 380 108 386 94 398 90 412 97 417 110 416 130 418 146 428 156 445 160 458 157 464 146 468 132 474 118 477 128 480 146 488 158 505 163 535 167 560 161 590 155 615 152 622 142 626 125 630 108 636 98 650 98 659 108 660 130 661 146 668 156 685 162 705 170 722 174 735 167 760 163 785 166 808 164 815 152 812 142 820 135 830 142 836 154 850 160 868 163 882 171 897 173',
+ LOW = '136 203 165 199 200 196 230 196 260 196 290 200 330 200 365 202 400 205 440 204 480 203 510 206 540 208 560 210 590 210 640 209 680 210 705 214 730 218 760 220 800 220 850 220 897 222';
+function back(p) { var n = p.split(' '), o = []; for (var i = n.length - 2; i >= 0; i -= 2) o.push(n[i], n[i + 1]); return o.join(' '); }
+// region: [shape, color class, the letter it belongs to]
+var REGION = { E: [TOP + ' ' + back(JOIN), 'tE', 'A'], K: [TOP + ' ' + DARK, 'tE', 'A'], B: [JOIN + ' ' + back(LOW), 'tB', 'B'], C: [LOW + ' 897 478 136 478', 'tC', 'C'],
+ R: ['305 12 390 12 412 70 440 98 445 165 468 178 476 230 463 246 464 368 474 380 475 433 400 433 385 392 388 360 370 345 358 290 340 230 340 180 350 165 322 130 318 85 305 75', 'tC'], S: ['722 12 836 12 836 322 800 330 748 310 738 210 730 110', 'tC'] };
+var TISSUE = [['A', 'Epithelial tissue', 'E', 'a1', 'structural', ['keratin']], ['B', 'Connective tissue', 'B', 'a2', 'structural', ['collagen', 'elastin']], ['C', 'Muscle tissue', 'C', 'a3', 'contractile', ['actin', 'myosin']]],
+ PROT = { keratin: ['n1', 'f2', 'p1', 'K'], collagen: ['n2', 'f5', 'p3', 'B'], elastin: ['n2', 'f3', 'p3', 'B'], actin: ['n3', 'f4', 'p5', 'C'], myosin: ['n3', 'f1', 'p5', 'C'] },
+ FIND = 3, MATCH = 7, pick = null, shownLit = '', had = null, tour = 0;
+function answered(S, id) { return !!(S.ans && S.ans[id] && S.ans[id].done); }
+// Find and Match are tests: there a name comes back only when it is answered
+function known(S, p) { var k = PROT[p]; return S.step === FIND ? !!(S.done[k[1]] || S.v[k[1]]) : S.step === MATCH ? answered(S, k[2]) : !!(S.done[k[0]] || answered(S, k[2])); }
+function count(S) { return Object.keys(PROT).filter(function (p) { return known(S, p); }).length; }
+function item(S, l) { return S.at && l.indexOf(S.at) > -1 ? S.at : l.filter(function (id) { return !S.done[id]; })[0] || ''; }
+function aim(S) {   // which region the open question is about
+ if (S.step === 2) return { a1: 'E', n1: 'K', a2: 'B', n2: 'B', a3: 'C', n3: 'C' }[item(S, ['g1', 'a1', 'n1', 'a2', 'n2', 'a3', 'n3'])] || '';
+ if (S.step === FIND) { var f = item(S, ['f1', 'f2', 'f3', 'f4', 'f5']); return f && S.v[f] ? { f1: 'C', f2: 'K', f3: 'B', f4: 'C', f5: 'B' }[f] : ''; }
+ if (S.step === 5) return { m1: 'E', m2: 'B', m3: 'R', m4: 'S', m5: 'S' }[item(S, ['m1', 'm2', 'm3', 'm4', 'm5'])] || 'S';
+ return '';
+}
+function light(k, w, h, box) {
+ if (!k) return ''; var d = 'M' + REGION[k][0] + 'Z';
+ return '<svg viewBox="0 0 ' + w + ' ' + h + '" class="' + REGION[k][1] + '" aria-hidden="true"><path class="veil" fill-rule="evenodd" d="' + box + d + '"/><path class="fill" d="' + d + '"/><path class="case" pathLength="1" d="' + d + '"/><path class="line" pathLength="1" d="' + d + '"/></svg>';
+}
+function board(S) {
+ var n = count(S), lit = pick || aim(S);
+ return '<div class="t53">' + TISSUE.map(function (t) { var on = lit && REGION[lit][2] === t[0]; return '<div class="' + REGION[t[2]][1] + (on ? ' on' : '') + '"><button type="button" data-lit="' + t[2] + '" aria-label="Light up ' + (S.done[t[3]] ? t[1] : 'layer ' + t[0]) + '"><i>' + t[0] + '</i><span>' + (S.done[t[3]] ? t[1] : '?') + '</span></button><ul>' + t[5].map(function (p) { return known(S, p) ? '<li class="got" data-p5="' + p + '">' + p + '</li>' : '<li aria-label="a protein to find">?</li>'; }).join('') + '</ul>' + (t[5].every(function (p) { return known(S, p); }) ? '<p>' + t[4] + '</p>' : '') + '</div>'; }).join('') + '</div><p class="t5n"><b>' + n + ' of 5</b> proteins found' + (n === 5 ? ': 1 + 2 + 2 = 5.' : '.') + '</p>';
+}
 function layers(S) {
- var named = function (t) { return !!S.done[t[6]]; }, known = function (p) { return !!(S.ans[p[1]] && S.ans[p[1]].done); }, any = TISSUE.some(named);
- return '<section class="card photo tong"><h2>Cat tongue, cross section' + (any ? ': 3 tissues, 5 proteins' : '') + '</h2><div class="tphoto"><img src="../images/cat-tongue-layers.jpg" width="937" height="497" alt="Cat tongue slide in layers. Arrow A points to the purple top layer. Arrow B points to the thin brownish layer below it. Arrow C points to the thick layer at the bottom.">' +
-  TISSUE.map(function (t) { return '<i style="top:' + t[4] + '%;height:' + t[5] + '%;background:' + t[3] + '"></i>'; }).join('') + '</div>' +
-  (any ? '<table class="tkey"><tr><th>Layer</th><th>Tissue</th><th>Its proteins</th></tr>' + TISSUE.map(function (t) { return '<tr><td><b style="background:' + t[3] + '">' + t[0] + '</b></td><td>' + (named(t) ? '<b>' + t[1] + '</b><br>' + t[2] : '?') + '</td><td>' + t[7].map(function (p) { return known(p) ? '<b>' + p[0] + '</b>' : '?'; }).join(', ') + (t[7].every(known) ? '<br>' + t[8] : '') + '</td></tr>'; }).join('') + '</table>' + (S.step !== 6 && !TISSUE.every(function (t) { return t[7].every(known); }) ? '<div class="row"><button type="button" data-go="6">Name the 5 proteins</button></div>' : '') : '') + '</section>';
+ var k = pick || aim(S), all = S.step !== FIND && S.step !== MATCH && count(S) === 5;
+ return '<section class="card tong"><h2>5 proteins in 3 tissues</h2><div class="tg"' + (S.step === FIND ? ' data-spot' : '') + '><img src="../images/cat-tongue-layers.jpg" width="937" height="497" alt="Cat tongue slide in layers. Arrow A points to the purple top layer. Arrow B points to the thin brownish layer below it. Arrow C points to the thick layer at the bottom.">' + light(k, 937, 497, 'M136 10H897V478H136Z') + '</div>' + (all ? '<div class="tour"><button type="button" data-tour>▶\uFE0E Show me all 5</button><p id="tgsay" role="status"></p></div>' : '') + '</section><section class="card t53c">' + board(S) + '</section>';
 }
 function LAYERS(a) { return layers(a.S()); }
+function muscle(S) {
+ return '<section class="card tong"><h2>Muscle, closer</h2><div class="tg"><img src="../images/cat-tongue-muscle.jpg" width="932" height="443" alt="Cat tongue muscle close up. A: long cells lying side by side. B: somewhat circular cells. C: a long cell with thin stripes across it.">' + light(aim(S), 932, 443, 'M81 12H836V433H81Z') + '</div></section>';
+}
+function near40(a) { var S = a.S(), i = item(S, ['m1', 'm2', 'm3', 'm4', 'm5']); return i === 'm1' || i === 'm2' ? layers(S) : muscle(S); }
+function inside(k, x, y) { var n = REGION[k][0].split(' ').map(Number), c = false; for (var i = 0, j = n.length - 2; i < n.length; j = i, i += 2) if ((n[i + 1] > y) !== (n[j + 1] > y) && x < (n[j] - n[i]) * (y - n[i + 1]) / (n[j + 1] - n[i + 1]) + n[i]) c = !c; return c; }
+// Find: a tap on the photo. The thin middle layer gets a little room for a finger
+function inTissue(want) { return function (fx, fy) {
+ var x = fx * 937, y = fy * 497, room = want === 'B' ? 14 : 0;
+ if (inside(want, x, y) || room && (inside(want, x, y - room) || inside(want, x, y + room))) return { ok: true, v: 'found' };
+ var t = TISSUE.filter(function (t) { return inside(t[2], x, y); })[0]; return { ok: false, said: t ? 'That is ' + t[1].toLowerCase() : 'That is outside the tissue' };
+}; }
+function place(id, n, p, want, why, hint, q) { return { id: id, type: 'spot', lead: n + ' of 5: ' + p, name: p, here: 'It is glowing.', ask: 'Tap the tissue where <b>' + p + '</b> is. Use the photo or the boxes A, B, C.', hint: hint, why: why, quote: q, hit: inTissue(want) }; }
+function lights(S, stage) {   // after every render
+ clearTimeout(tour); tour = 0;
+ var tg = stage.querySelector('.tg'), k = pick || aim(S), key = S.step + k; if (tg && k && key !== shownLit) tg.classList.add('fresh'); shownLit = tg ? key : ''; pick = null;
+ var now = Object.keys(PROT).filter(function (p) { return known(S, p); }); if (had && had.step === S.step) now.forEach(function (p) { var li = stage.querySelector('[data-p5="' + p + '"]'); if (li && had.list.indexOf(p) < 0) li.classList.add('pop'); }); had = { step: S.step, list: now };
+ function show(r) { var old = tg.querySelector('svg'); if (old) old.remove(); tg.classList.remove('fresh'); void tg.offsetWidth; tg.insertAdjacentHTML('beforeend', light(r, 937, 497, 'M136 10H897V478H136Z')); tg.classList.add('fresh'); shownLit = '';
+  stage.querySelectorAll('.t53 > div').forEach(function (d, i) { d.classList.toggle('on', !!r && REGION[r][2] === TISSUE[i][0]); }); }
+ stage.querySelectorAll('[data-lit]').forEach(function (b) { b.onclick = function () {
+  var r = b.getAttribute('data-lit'), f = item(S, ['f1', 'f2', 'f3', 'f4', 'f5']);
+  if (S.step === FIND && f && !S.v[f]) { var q = tg.getBoundingClientRect(), at = { E: [320, 130], B: [320, 180], C: [320, 350] }[r]; tg.onclick({ clientX: q.left + q.width * at[0] / 937, clientY: q.top + q.height * at[1] / 497 }); return; }   // the boxes answer too: the middle layer is thin on a phone
+  stop(); show(r);
+ }; });
+ var t = stage.querySelector('[data-tour]'), say = document.getElementById('tgsay'), LIST = [['K', 'Epithelial tissue: keratin. That is 1.'], ['B', 'Connective tissue: collagen and elastin. That is 3.'], ['C', 'Muscle tissue: actin and myosin. That is all 5.']];
+ function stop() { clearTimeout(tour); tour = 0; if (t) t.textContent = '▶\uFE0E Show me all 5'; if (say) say.textContent = ''; }
+ if (t) t.onclick = function () { if (tour) { stop(); return; } var i = 0; t.textContent = 'Stop'; (function next() { if (!document.contains(tg)) return; if (i === LIST.length) { tour = 0; t.textContent = '▶\uFE0E Show me again'; return; } show(LIST[i][0]); say.textContent = LIST[i][1]; i++; tour = setTimeout(next, 4500); })(); };
+}
 // the seven proteins of this lab in four groups (lab manual p. 4-15)
 var SEVEN = [['keratin', 0, 'the dark top layer; hair and horns'], ['actin', 1, 'thin filaments of muscle'], ['collagen', 0, 'strong fibers in connective tissue'], ['lipase', 3, 'it speeds up a reaction: it breaks lipids'], ['myosin', 1, 'thick filaments of muscle'], ['hemoglobin', 2, 'it carries oxygen in red blood cells'], ['elastin', 0, 'stretchy fibers in connective tissue']],
  GROUP = [['Structural', 'They support.', 3, '#6a1b9a'], ['Contractile', 'They move muscle.', 2, '#b3123f'], ['Transport', 'It carries something.', 1, '#0b5c8a'], ['Enzymatic', 'It speeds up a reaction.', 1, '#8a5a00']], sorry = '';
 function sorted(S, i) { return S.v['c' + i] === '1'; }
 function sort(S) {
  var i = 0; while (i < 7 && sorted(S, i)) i++;
- return '<section class="card bench"><h2>Seven proteins, four groups</h2>' + (i < 7 ? '<p class="q" id="nowLead" tabindex="-1">' + (i + 1) + ' of 7: <mark>' + SEVEN[i][0] + '</mark></p><p>What is its job?</p>' + (sorry ? '<p class="msg bad" role="alert">Not yet. Hint: ' + SEVEN[i][2] + '.</p>' : '') : '<p class="msg ok">All seven are sorted. Say them out loud: 3 structural, 2 contractile, 1 transport, 1 enzymatic.</p>') +
-  '<div class="sort7">' + GROUP.map(function (g, k) { return '<div style="border-color:' + g[3] + '">' + (i < 7 ? '<button type="button" class="opt" data-g7="' + k + '">' + g[0] + '</button>' : '<b>' + g[0] + '</b>') + '<p>' + g[1] + ' (' + g[2] + ')</p><ul>' + SEVEN.map(function (p, n) { return p[1] === k && sorted(S, n) ? '<li><b>' + p[0] + '</b>: ' + p[2] + '</li>' : ''; }).join('') + '</ul></div>'; }).join('') + '</div><p>Five of them are in the tongue layers you sketched. Lipase was in your tubes. Hemoglobin is the next step.</p></section>';
+ return '<section class="card bench"><h2>Seven proteins, four groups</h2><p><b>5 from the tongue + lipase + hemoglobin = 7 proteins in Lab 4.</b></p>' + (i < 7 ? '<p class="q" id="nowLead" tabindex="-1">' + (i + 1) + ' of 7: <mark>' + SEVEN[i][0] + '</mark></p><p>What is its job?</p>' + (sorry ? '<p class="msg bad" role="alert">Not yet. Hint: ' + SEVEN[i][2] + '.</p>' : '') : '<p class="msg ok">All seven are sorted. Say them out loud: 3 structural, 2 contractile, 1 transport, 1 enzymatic.</p>') +
+  '<div class="sort7">' + GROUP.map(function (g, k) { return '<div style="border-color:' + g[3] + '">' + (i < 7 ? '<button type="button" class="opt" data-g7="' + k + '">' + g[0] + '</button>' : '<b>' + g[0] + '</b>') + '<p>' + g[1] + ' (' + g[2] + ')</p><ul>' + SEVEN.map(function (p, n) { return p[1] === k && sorted(S, n) ? '<li><b>' + p[0] + '</b>: ' + p[2] + '</li>' : ''; }).join('') + '</ul></div>'; }).join('') + '</div></section>';
 }
-var MUSCLE = '<section class="card photo"><h2>Muscle, closer</h2><img src="../images/cat-tongue-muscle.jpg" width="932" height="443" alt="Cat tongue muscle close up. A: long cells lying side by side. B: somewhat circular cells. C: a long cell with thin stripes across it."></section>';
 Bench4.init({ pills: 1, key: 'lab4.tongue.v1', next: 'Hemoglobin.html', look: { label: 'At the scope, I will look once more at…', ph: 'the cross-striations…' }, fix: function (S) {   // work from before the guess was added (12/24/2026) stays finished
   if (!S.m2) { S.m2 = 1; if (S.step > 6) S.step++; ['ord', 'seen'].forEach(function (k) { var x = S[k]; if (x && typeof x === 'object' && x[7] !== undefined) { x[8] = x[7]; delete x[7]; } }); }   // the seven proteins were added
+  if (!S.m3) { S.m3 = 1; if (S.step > 2) S.step++; ['ord', 'seen'].forEach(function (k) { var x = S[k]; if (x && typeof x === 'object') for (var i = 9; i > 2; i--) if (x[i] !== undefined) { x[i + 1] = x[i]; delete x[i]; } }); if (S.done.a3) S.done.n1 = S.done.n2 = S.done.n3 = 1; }   // Find the 5 proteins was added (12/26/2026)
   if (S.done.a1 && !S.done.g1) S.done.g1 = 1; if (S.done.s10 && !S.done.m10 && !S.v.g1) S.done.m10 = 1;
  },
- shown: function (S, stage) { (stage || document).querySelectorAll('[data-g7]').forEach(function (b) { b.onclick = function () {
+ shown: function (S, stage) { lights(S, stage || document); (stage || document).querySelectorAll('[data-g7]').forEach(function (b) { b.onclick = function () {
   var i = 0; while (i < 7 && sorted(S, i)) i++; if (SEVEN[i][1] === +b.getAttribute('data-g7')) { S.v['c' + i] = '1'; sorry = ''; } else sorry = 1;
   __mastery.save(); __mastery.render(); var q = document.getElementById('nowLead'); if (q) q.focus({ preventScroll: true });
  }; }); },
  steps: [
- { name: 'Warm up', intro: 'Three quick guesses. Nothing is graded. Say how sure you are first.', side: '<section class="card"><h2>What you will do</h2><ul><li>Find three tissue layers on one slide.</li><li>Make two sketches: 10X and 40X.</li><li>Match each tissue to its proteins.</li><li>Sort the <b>7 proteins</b> of this lab into <b>4 groups</b>.</li></ul><p><b>Bring to your bench:</b> microscope, cat tongue slide (c.s.), lab manual.</p></section>', items: [
+ { name: 'Warm up', intro: 'Three quick guesses. Nothing is graded. Say how sure you are first.', side: '<section class="card"><h2>Your goal: 5 proteins in 3 tissues</h2><p>The tongue has 3 tissues. Together they hold the 5 proteins you study here.</p>' + board({ step: 0, done: {}, v: {}, ans: {} }).replace(/ data-lit="."/g, ' disabled') + '<ul><li>Find the 3 tissues on one slide.</li><li>Find the 5 proteins in them.</li><li>Make two sketches: 10X and 40X.</li></ul><p><b>Bring to your bench:</b> microscope, cat tongue slide (c.s.), lab manual.</p></section>', items: [
   I('c1', 'Which protein is in hair, horns and feathers?', ['keratin', 'actin', 'hemoglobin'], 0, M.keratin, 'It is also the dark top layer of the tongue.'),
   I('c2', 'Which two proteins move muscles?', ['actin and myosin', 'collagen and elastin', 'keratin and casein'], 0, M.contractile, 'You see them as stripes.'),
   I('c3', 'Most of the tongue is…', ['muscle', 'epithelium', 'connective tissue'], 0, M.thin, 'A tongue moves a lot.')] },
  { name: 'Zoom in', build: { title: 'From the whole cat to one protein', prompt: 'Tap from <mark>largest</mark> to smallest.', show: [3, 0, 4, 2, 1],
    tiles: [{ id: 'cat', label: 'cat (organism)' }, { id: 'tongue', label: 'tongue (organ)' }, { id: 'muscle', label: 'muscle (tissue)' }, { id: 'cell', label: 'muscle fiber (cell)' }, { id: 'actin', label: 'actin (protein)' }],
    wrong: 'Not yet. Is something bigger still left?', done: '<ol class="stack"><li>cat (organism)</li><li>tongue (organ)</li><li>muscle (tissue)</li><li>muscle fiber (cell)</li><li>actin (protein)</li></ol>' + quote(M.organ) } },
- { name: 'Name the layers', short: '3 Tissues', side: function (a) { return a.S().done.g1 ? LAYERS(a) : ''; }, doneMsg: 'Now find the same three layers on your own slide.', seq: [
+ { name: 'Name the 3 tissues, meet the 5 proteins', short: '3 Tissues', side: function (a) { return a.S().done.g1 ? LAYERS(a) : ''; }, doneMsg: '3 tissues, 5 proteins: 1 + 2 + 2. Next, find each one from memory.', seq: [
   { id: 'g1', type: 'text', lead: 'Guess before you look', label: 'A tongue is cut from top to bottom. What do you think the top, the middle and the bottom look like?', ph: 'Top… Middle… Bottom…' },
   { id: 'a1', type: 'pick', lead: 'Arrow A', q: 'Which tissue is this?', opts: ['epithelial', 'connective', 'muscle'], a: 0, quote: M.epi10, hint: 'It covers the surface.' },
+  { id: 'n1', type: 'act', lead: 'Epithelial tissue has 1 protein', more: '<b>Keratin.</b> It is the dark layer that glows now.', quotes: [M.dead], btn: 'Keratin. That is 1 of 5' },
   { id: 'a2', type: 'pick', lead: 'Arrow B', q: 'Which tissue is this?', opts: ['muscle', 'epithelial', 'connective'], a: 2, quote: M.con10, hint: 'Thin and brownish, just under the top layer.' },
-  { id: 'a3', type: 'pick', lead: 'Arrow C', q: 'Which tissue is this?', opts: ['connective', 'muscle', 'epithelial'], a: 1, quote: M.mus10, quote2: M.voluntary, hint: 'It forms the bulk of the tongue.' }] },
+  { id: 'n2', type: 'act', lead: 'Connective tissue has 2 proteins', more: '<b>Collagen</b> and <b>elastin</b>.', quotes: [M.matrix, M.same], btn: 'Collagen and elastin. That is 3 of 5' },
+  { id: 'a3', type: 'pick', lead: 'Arrow C', q: 'Which tissue is this?', opts: ['connective', 'muscle', 'epithelial'], a: 1, quote: M.mus10, quote2: M.voluntary, hint: 'It forms the bulk of the tongue.' },
+  { id: 'n3', type: 'act', lead: 'Muscle tissue has 2 proteins', more: '<b>Actin</b> and <b>myosin</b>.', quotes: [M.contract], btn: 'Actin and myosin. That is 5 of 5' }] },
+ { name: 'Find the 5 proteins', short: 'Find 5', side: LAYERS, doneMsg: 'You found all 5. Now find the same three layers on your own slide.', seq: [
+  place('f1', 1, 'myosin', 'C', 'Myosin is in muscle tissue.', 'Its job is movement.', M.contract),
+  place('f2', 2, 'keratin', 'E', 'Keratin is in epithelial tissue: the dark top layer.', 'It covers and protects the surface.', M.dead),
+  place('f3', 3, 'elastin', 'B', 'Elastin is in connective tissue.', 'It lets the tissue stretch.', M.matrix),
+  place('f4', 4, 'actin', 'C', 'Actin is in muscle tissue, with myosin.', 'Its partner is myosin.', M.contract),
+  place('f5', 5, 'collagen', 'B', 'Collagen is in connective tissue, with elastin.', 'Its partner is elastin. It gives strength.', M.matrix)] },
  { name: 'Look with 4X, sketch at 10X', short: '10X', side: LAYERS, help: [['I cannot find the top surface', 'Go back to 4X. Look for the dark purple edge.', M.slow], ['Everything is purple', 'Look at how thick each layer is.', M.thin], ['Too bright or too dark', '', M.bright]], doneMsg: 'Saved on <a href="/101Labs/04_Proteins/postlab/sheet.html">My Lab 4 Sheet</a> (lab manual p. 4-10).', seq: [
   { id: 'l1', type: 'act', lead: 'Start with 4X', quotes: [M.low, M.slow], btn: 'I saw all the layers' },
   { id: 'l2', type: 'act', lead: 'Change to 10X', quotes: [M.top10], btn: 'I see the top surface' },
   { id: 's10', type: 'draw', lens: '10X', lead: 'Sketch the tongue at 10X', quotes: [M.epi10, M.binds], more: 'Bracket the width of each tissue.', list: [['t1', 'epithelial (keratinized stratified squamous) tissue'], ['t2', 'connective (loose) tissue'], ['t3', 'muscle (skeletal) tissue']] },
   { id: 'm10', type: 'cmp', of: 'g1', lead: 'Look back at your guess', about: 'The top, the middle and the bottom of the tongue' }] },
- { name: 'Look with 40X', short: '40X', side: MUSCLE, help: [['I cannot see the stripes', 'Find long cells first. Then turn the fine focus slowly.', M.striated], ['I see only round cells', 'Move to a deeper place in the muscle.', M.deeper], ['Too bright or too dark', '', M.bright]], seq: [
+ { name: 'Look with 40X', short: '40X', side: near40, help: [['I cannot see the stripes', 'Find long cells first. Then turn the fine focus slowly.', M.striated], ['I see only round cells', 'Move to a deeper place in the muscle.', M.deeper], ['Too bright or too dark', '', M.bright]], seq: [
   { id: 'm1', type: 'act', lead: 'Top layer: epithelium', quotes: [M.dead, M.live], btn: 'I see dark, then light with nuclei' },
   { id: 'm2', type: 'act', lead: 'Next: connective tissue', quotes: [M.fibro, M.matrix], btn: 'I see nuclei in a brownish background' },
   { id: 'm3', type: 'pick', lead: 'Muscle: look at arrows B', q: 'In the photo, how were the cells at B cut?', opts: ['longitudinally (long)', 'in cross section (roundish)'], a: 1, quote: M.round, hint: 'What shape are they?' },
@@ -86,13 +150,13 @@ Bench4.init({ pills: 1, key: 'lab4.tongue.v1', next: 'Hemoglobin.html', look: { 
  { name: 'Sketch at 40X', short: 'Sketch', doneMsg: 'Saved on <a href="/101Labs/04_Proteins/postlab/sheet.html">My Lab 4 Sheet</a> (lab manual p. 4-11).', seq: [
   { id: 's40', type: 'draw', lens: '40X', lead: 'Sketch the three tissues at 40X', quotes: [M.skmus, M.addlong], list: [['u1', 'dark purple non-living keratin layer'], ['u2', 'light purple layer of living squamous cells with nuclei'], ['u3', 'nuclei of living fibroblast cells'], ['u4', 'collagen and elastin fibers'], ['u5', 'muscle cells cut in cross section'], ['u6', 'muscle cells cut longitudinally'], ['u7', 'nuclei (on the edges of the long cells)'], ['u8', 'cross-striations (actin and myosin)']] },
   { id: 'k1', type: 'act', lead: 'Show your instructor', quotes: [M.check40], btn: 'They were checked' }] },
- { name: 'Match the proteins', short: '5 Proteins', side: LAYERS, items: [
+ { name: 'What each of the 5 proteins does', short: '5 Jobs', side: LAYERS, items: [
   I('p1', 'Which protein fills the dead cells on the top surface?', ['keratin', 'collagen', 'myosin'], 0, M.dead, 'It waterproofs the surface.'),
   I('p2', 'Which cells make the protein keratin?', ['keratinocytes', 'fibroblasts', 'muscle fibers'], 0, M.keratino, 'The two words start the same way.'),
   I('p3', 'Which cells make collagen and elastin?', ['fibroblasts', 'keratinocytes', 'red blood cells'], 0, M.fibro, 'Fibro- is fiber.'),
   I('p4', 'Which fibers let the tissue stretch?', ['elastin', 'collagen', 'keratin'], 0, M.strength, 'Think of an elastic band.'),
   I('p5', 'Which protein forms the thick filaments of muscle?', ['myosin', 'actin', 'elastin'], 0, M.thick, 'The thin ones are actin.')] },
- { name: 'Seven proteins, four groups', short: '7 Proteins', custom: sort, full: function (S) { return SEVEN.every(function (p, i) { return sorted(S, i); }); }, ready: function (S) { return SEVEN.every(function (p, i) { return sorted(S, i); }); } },
+ { name: 'Seven proteins, four groups', short: 'All 7', custom: sort, full: function (S) { return SEVEN.every(function (p, i) { return sorted(S, i); }); }, ready: function (S) { return SEVEN.every(function (p, i) { return sorted(S, i); }); } },
  { name: 'Say it from memory', short: 'Memory', kind: 'retrieve', intro: 'No looking back. Misses come around once more.', items: [
   I('r1', 'From the top down, the layers are…', ['epithelial, connective, muscle', 'muscle, connective, epithelial', 'connective, epithelial, muscle'], 0, M.thin, 'The covering is first. The bulk is last.'),
   I('r2', 'Collagen, elastin and keratin are … proteins.', ['structural', 'contractile', 'transport'], 0, M.keratin, 'They support.'),

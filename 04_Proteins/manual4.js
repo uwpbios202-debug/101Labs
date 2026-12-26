@@ -100,6 +100,7 @@ window.M4 = {
  skepi: Q('Sketch the epithelial layer in detail on the next page', '4-10'),
  fibro: Q('The living fibroblast cells of this tissue produce structural proteins that form a nonliving matrix around the living cells.', '4-10'),
  matrix: Q('The primary structural proteins of the matrix are collagen and elastin fibers.', '4-10'),
+ same: Q('These two protein fibers can’t be distinguished from each other; together, they make up the pink/brownish background that surrounds the fibroblast cell nuclei.', '4-11'),
  strength: Q('The collagen fibers contribute to the strength of the connective tissue while the elastin fibers provide extensibility and elasticity.', '4-10'),
  skcon: Q('Sketch a layer of this connective tissue directly below the epithelium.', '4-10'),
  bulk: Q('the bulk of the tongue is composed of skeletal muscle tissue.', '4-10'),
