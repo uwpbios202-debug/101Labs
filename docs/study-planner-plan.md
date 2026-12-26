@@ -639,7 +639,8 @@ Two different questions. Never mix them.
 - **Be careful with the answer:** a few volunteers can show a problem. They cannot prove four years.
 - **Done when:** a made-up student sees both explanations, and the osmosis trial has a written result, good or bad.
 
-### [ ] 5.9 Before, during and after each lab
+### [~] 5.9 Before, during and after each lab
+- **12/26/2026:** Stephen said yes. Lab 5 has three optional boxes: what you already know and are not sure about (Pre-Lab, Membranes step), what else could explain it (potato), a link to Lab 1 or 2 (water balance). The prediction and the rebuild were already there. They never reopen a finished step and sync with the page. Test: test-before-after at 320, 390, 1366. Older Lab 5 tests (test-lab5, -lab5b, -lab5-320) have failures that are also there without this change; not looked into. Other labs wait for the osmosis result.
 - **Why:** Pre-Lab, In-Lab and Post-Lab are a good base. Keep them. Add only what is missing in that lab, one small card at a time.
 - **Pre-Lab:** "What do you already know about this?" from an earlier lab. Then what I am not sure about, and my prediction.
 - **In-Lab:** my prediction beside my result. "What else could explain it?"

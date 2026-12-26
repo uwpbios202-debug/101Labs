@@ -244,6 +244,11 @@ function review() {
   if (asks.length) h += '<p class="q">Check these with your instructor. The manual does not print the answers:</p><ul class="back">' + asks.map(function (m) { return '<li>' + esc(m[0].q) + ' <mark>' + esc(m[0].opts[+S.v[m[0].id]]) + '</mark></li>'; }).join('') + '</ul>';
   return '<section class="card"><h2>Before you go on</h2>' + (h || '<p class="msg ok">Nothing left open on this page.</p>');
 }
+// st.extra = {h, after, boxes: [[id, label, ph]]} (study plan 5.9): an optional card. Its text is saved with the page and never counts toward a finished step
+function extra(x) {
+  if (!x || (x.after && !S.done[x.after])) return '';
+  return '<section class="card xtra"><h2>' + esc(x.h) + '</h2><p>Optional. Nothing is graded.</p>' + x.boxes.map(function (b) { return '<label for="x_' + b[0] + '" style="display:block;font-weight:700;margin-top:8px">' + esc(b[1]) + '</label><textarea id="x_' + b[0] + '" data-v="' + b[0] + '" rows="2" placeholder="' + esc(b[2]) + '" style="box-sizing:border-box;width:100%">' + esc(val(b[0])) + '</textarea>'; }).join('') + '</section>';
+}
 var api5 = { val: function (id) { return val(id); }, num: num, S: function () { return S; }, esc: esc, quote: quote };
 function init(cfg) {
   C = cfg;
@@ -255,7 +260,7 @@ function init(cfg) {
       S = s; A = A || { STEPS: cfg.steps };
       if (S.prac) return '';
       return (st.seq ? seqCard(st) : '') + (st.items ? '' : sideOn(st) ? sideOf(st) : '') +
-        (st.back && !cfg.fixList ? review() + ((typeof st.end === 'function' ? st.end(api5) : st.end) || '') + '<div class="row"><button type="button" id="startOver">Start this page over</button></div></section>' : '') + (own ? own(s) : '');
+        (st.back && !cfg.fixList ? review() + ((typeof st.end === 'function' ? st.end(api5) : st.end) || '') + '<div class="row"><button type="button" id="startOver">Start this page over</button></div></section>' : '') + (own ? own(s) : '') + extra(st.extra);
     };
     // a side card next to questions: mastery.js draws the question after custom, so it is placed by after()
   });
