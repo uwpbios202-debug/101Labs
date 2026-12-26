@@ -226,7 +226,7 @@ details > summary { display: flex; align-items: center; min-height: 44px; font-w
     var pages = d.me.allowed_pages || [], errors = d.errors || {}, rows = d.progress || [];
     $('seen-name').textContent = 'You are seeing what ' + d.me.display_name + ' sees';
     $('seen-what').textContent = d.me.email + (pages.length ? ' can open only these pages:' : ' can open every page.');
-    $('seen-pages').hidden = !pages.length; $('seen-pages').innerHTML = pages.map(function (p) { return '<li>' + esc(p.replace('/101Labs/', '')) + '</li>'; }).join('');
+    $('seen-pages').hidden = !pages.length; $('seen-pages').innerHTML = pages.map(function (p) { return '<li>' + esc(p.replace('/101Labs/', '').replace(/\/\*$/, ' (every page)')) + '</li>'; }).join('');
     $('seen-grades').href = '/101Labs/student/my-grades.html#as=' + encodeURIComponent(d.me.email);
     $('progress').innerHTML = rows.map(function (r) {
       var m = (errors.mastery || []).filter(function (x) { return x.activity === r.activity && x.level === r.level; })[0];

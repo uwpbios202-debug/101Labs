@@ -98,10 +98,25 @@
         if (!m) { clearSession(); return null; }
         m.owner = !!m.owner;
         m.allowed_pages = m.allowed_pages && m.allowed_pages.length ? m.allowed_pages : null;
+        var before = s.allowedPages || [], opened = before.length ? (m.allowed_pages || []).filter(function (p) { return /\/\*$/.test(p) && before.indexOf(p) < 0; }) : [];
         s.name = m.display_name; s.instructor = !!m.instructor; s.owner = m.owner; s.allowedPages = m.allowed_pages; s.expiresAt = m.expires_at; setSession(s);
+        if (opened.length) tellOpened(opened[opened.length - 1]);
         return m;
       });
     });
+  }
+
+  // A lab that just opened for a student whose labs open one after the other
+  function tellOpened(p) {
+    var two = p.indexOf('/02_Eukaryotes/') > 0, old = document.getElementById('bios-opened'); if (old) old.remove();
+    var d = document.createElement('div'); d.id = 'bios-opened'; d.setAttribute('role', 'status');
+    d.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:2000;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:8px 12px;background:#FFF6CC;border-top:3px solid #016836;color:#000;font:600 16px/1.4 Inter,"Segoe UI",system-ui,sans-serif';
+    var t = document.createElement('span'), a = document.createElement('a'), b = document.createElement('button');
+    t.textContent = two ? 'The Lab 2 Pre-Lab is now open for you.' : 'Good start! Lab 1 is now open for you.';
+    a.href = SITE_ROOT + (two ? '/02_Eukaryotes/index.html' : '/01_Science_of_Biology/index.html'); a.textContent = two ? 'Go to Lab 2' : 'Go to Lab 1';
+    b.type = 'button'; b.textContent = 'Later'; b.onclick = function () { d.remove(); };
+    [a, b].forEach(function (x, i) { x.style.cssText = 'display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid #016836;border-radius:8px;font:inherit;text-decoration:none;cursor:pointer;' + (i ? 'background:#fff;color:#000' : 'background:#016836;color:#fff'); });
+    d.appendChild(t); d.appendChild(a); d.appendChild(b); document.body.appendChild(d);
   }
 
   function call(fn, args) {
@@ -123,7 +138,8 @@
     var s = getSession(), list = s && s.allowedPages;
     if (!list || !list.length) return true;
     var want = cleanPath(path);
-    return list.some(function (p) { return cleanPath(p) === want; });
+    // an entry that ends in /* is a whole folder
+    return list.some(function (p) { return /\/\*$/.test(p) ? want.indexOf(cleanPath(p).slice(0, -1)) === 0 : cleanPath(p) === want; });
   }
   // The first page after sign-in
   function homePage() {
@@ -180,6 +196,9 @@
       });
     }).then(function (p) {
       document.dispatchEvent(new CustomEvent('bios101:progress', { detail: p }));
+      // the first try can open Lab 1: ask again, until a lab is open
+      var s = getSession(), l = s && s.allowedPages;
+      if (l && l.length && !l.some(function (x) { return /\/\*$/.test(x); })) me().catch(function () { /* the next page asks again */ });
       return p;
     }).catch(function (e) {
       console.warn('BIOS101: progress not saved:', e.message);

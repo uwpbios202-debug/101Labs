@@ -90,7 +90,7 @@ begin
   select jsonb_build_object(
     'me', jsonb_build_object(
       'email', s.email, 'display_name', s.display_name,
-      'allowed_pages', case when cardinality(s.allowed_pages) > 0 then to_jsonb(s.allowed_pages) end,
+      'allowed_pages', to_jsonb(bios101_open_pages(s.email)),
       'expires_at', (select value #>> '{}' from bios101_settings where key = 'sessions_expire_at')),
     'progress', bios101_progress_core(s.email),
     'errors', bios101_my_errors_core(s.email))
