@@ -6,37 +6,44 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Sign in | BIOS101 Labs</title>
 <style>
-:root { --green: #014a27; --green-dd: #01311a; --gold: #FFD100; --ink: #16221b; --soft: #d4eadb; }
+:root { --green: #014a27; --green-dd: #01311a; --gold: #FFD100; --ink: #16221b; --soft: #000; }
 * { box-sizing: border-box; }
-body { margin: 0; min-height: 100vh; font: 400 16px/1.45 Inter, "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; color: #fff;
-  background: radial-gradient(1200px 500px at 80% -10%, #0a7a42 0%, transparent 60%) no-repeat, linear-gradient(160deg, var(--green), var(--green-dd)); }
-main { max-width: 1200px; margin: 0 auto; padding: 10px 12px 16px; }
+html { background: #f7ecd6; }
+body { margin: 0; min-height: 100vh; font: 400 16px/1.45 Inter, "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; color: #000; }
+/* The drawing has an empty middle, 27% to 68% of its width. Phone: a banner with the title in that middle. Computer: the whole page, cards in the middle. */
+main { max-width: 640px; margin: 0 auto; padding: 0 10px 12px; }
+.art { display: flex; align-items: center; justify-content: center; aspect-ratio: 1672 / 941; margin: 0 -10px 8px; padding: 0 4% 0 0; background: url(/101Labs/images/sign-in-small.webp) center / 100% 100% no-repeat; }
+@media (min-width: 900px) {
+  body::before { content: ""; position: fixed; inset: 46px 0 0; z-index: -1; background: url(/101Labs/images/sign-in.webp) center top / cover no-repeat; }
+  main { width: 40vw; max-width: 640px; margin: 0; padding: 0 0 12px; position: relative; left: 47.6vw; transform: translateX(-50%); }
+  .art { display: block; aspect-ratio: auto; margin: 0; padding: max(9vh, 7.6vw) 0 0; background: none; text-align: center; }
+}
 [hidden] { display: none !important; }
 h1, h2, p, ol { margin: 0; }
-h1 { margin-bottom: 8px; font-size: 1.5rem; line-height: 1.2; }
-h2 { font-size: 1.1rem; line-height: 1.3; color: var(--gold); }
+h1 { margin-bottom: 8px; font-size: 1.7rem; line-height: 1.2; color: #014a27; text-align: center; }
+h2 { font-size: 1.1rem; line-height: 1.3; color: #014a27; }
 .grid { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 760px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.card { display: flex; flex-direction: column; gap: 8px; padding: 8px 12px; background: rgba(0, 0, 0, .3); border: 1px solid rgba(255, 255, 255, .18); border-radius: 12px; overflow-wrap: anywhere; }
-.main { border: 2px solid var(--gold); }
+.card { display: flex; flex-direction: column; gap: 8px; padding: 8px 12px; background: rgba(255, 253, 246, .94); border: 1px solid #8a7a55; border-radius: 12px; overflow-wrap: anywhere; }
+.main { border: 2px solid var(--green); }
 form { display: flex; flex-direction: column; gap: 8px; }
 label { font-weight: 600; }
-input { width: 100%; min-height: 48px; padding: 8px 12px; border: 2px solid #fff; border-radius: 10px; background: #fff; color: #000; font: inherit; }
-.btn { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 6px 16px; border: 1px solid rgba(255, 255, 255, .6); border-radius: 10px; background: none; color: #fff; font: inherit; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer; }
-.btn:hover { background: rgba(255, 255, 255, .14); }
+input { width: 100%; min-height: 48px; padding: 8px 12px; border: 2px solid var(--green); border-radius: 10px; background: #fff; color: #000; font: inherit; }
+.btn { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 6px 16px; border: 1px solid var(--green); border-radius: 10px; background: #fff; color: #000; font: inherit; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer; }
+.btn:hover { background: #e3f0e7; }
 .btn.go { background: var(--gold); border-color: var(--gold); color: #000; }
 .btn.go:hover { background: #ffdf4d; }
 .btn:disabled { opacity: .6; cursor: default; }
 ol { padding-left: 22px; }
 li { margin: 2px 0; }
 .soft { color: var(--soft); font-size: .92rem; }
-.err { font-weight: 600; color: #ffd9c9; }
-:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 6px; }
+@media (max-width: 899px) { h1 { font-size: clamp(1.1rem, 5.4vw, 2.4rem); } }
+.err { font-weight: 600; color: #a31500; }
+:focus-visible { outline: 3px solid #b85c00; outline-offset: 2px; border-radius: 6px; }
 </style>
 </head>
 <body>
 <main>
-  <h1>Sign in</h1>
+  <div class="art"><h1>BIOS101 Labs<br>Sign in</h1></div>
   <div class="grid">
     <section class="card main">
       <div class="card" id="wait" role="status" style="border:0;background:none;padding:0">Checking your sign-in…</div>
