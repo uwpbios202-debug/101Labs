@@ -564,12 +564,35 @@ function modelOn(it, slot) {
 function menu() {
   if (!el('stepsList')) return;
   el('stepsList').innerHTML = A.STEPS.map(function (st, i) { return '<button type="button" data-go="' + i + '"' + (i === S.step ? ' aria-current="step"' : '') + '><b>' + (stepDone(st) || (st.ticked && st.ticked()) ? '✓' : i + 1) + '</b> ' + rich(st.name) + '</button>'; }).join('');
-  el('stepsList').querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { el('stepsMenu').open = false; S.at = ''; A.go(+b.getAttribute('data-go')); }; });
+  el('stepsList').querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { el('stepsMenu').open = false; var k = +b.getAttribute('data-go'), to = A.STEPS[k]; S.at = to.seq && to.seq[0] && stepDone(to) ? to.seq[0].id : ''; A.go(k); }; });
   if (C.menu) C.menu(el('stepsList'), A);
+}
+// Back and Next go one screen at a time: the item just before or after, opened. A finished step is never shown folded.
+var wasBack = null, wasNext = null;
+function walk() {
+  var bk = el('back'), nx = el('next'), st = A.STEPS[S.step]; if (!bk || !nx) return;
+  if (bk.onclick && !bk.onclick.walks) wasBack = bk.onclick; if (nx.onclick && !nx.onclick.walks) wasNext = nx.onclick;
+  if (S.prac) { bk.onclick = wasBack; nx.onclick = wasNext; return; }
+  var seq = st.seq || [], c = st.seq && cur(st), i = c ? seq.indexOf(c) : seq.length, then = c && S.done[c.id] ? seq[i + 1] : null;
+  function show(id) { S.at = id; delete flash[id]; wantFocus = true; A.save(); A.render(); window.scrollTo(0, 0); }
+  function go(k, last) { var l = A.STEPS[k].seq || [], it = last ? l[l.length - 1] : stepDone(A.STEPS[k]) && l[0]; S.at = it ? it.id : ''; wantFocus = true; A.go(k); }
+  bk.onclick = function (e) {
+    if (i > 0 && seq.length) return show(seq[i - 1].id);
+    var p = A.STEPS[S.step - 1]; if (p && p.seq && p.seq.length && !(st.items && S.sub > 0)) return go(S.step - 1, true);
+    return wasBack.call(this, e);
+  };
+  nx.onclick = function (e) {
+    if (then) return show(then.id);
+    var n = A.STEPS[S.step + 1]; if (st.seq && n && n.seq) return go(S.step + 1);
+    return wasNext.call(this, e);
+  };
+  bk.onclick.walks = nx.onclick.walks = true;
+  if (i > 0 && seq.length) bk.disabled = false;
+  if (then) { nx.textContent = 'Next'; nx.disabled = false; }
 }
 function after(s, api) {
   S = s; A = api; var st = A.STEPS[S.step], stage = el('stage');
-  document.body.classList.toggle('two', sideOn(st) || (!!st.items && !!st.side && !S.prac)); menu();
+  document.body.classList.toggle('two', sideOn(st) || (!!st.items && !!st.side && !S.prac)); menu(); walk();
   // Mastery shows questions as plain text: genus names get their italics back
   document.querySelectorAll('#stage .q,#stage button.opt,#stage .back li,#stage .msg,#sheet .msg,#sheet .quote,#stepName').forEach(function (e) { if (!e.children.length && /<\/?(i|b|sub|sup|em)>/.test(e.textContent)) e.innerHTML = rich(e.textContent); });
   function on(sel, fn) { stage.querySelectorAll(sel).forEach(function (b) { b.onclick = function () { fn(b); }; }); }
