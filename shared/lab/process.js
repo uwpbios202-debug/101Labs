@@ -73,7 +73,7 @@ var steps = {
     function part(n, l, m) { return l && l.length ? [{ name: n, seq: l, side: side, doneMsg: m }] : []; }
     // a prediction is never called right or wrong
     var guess = (cfg.predict || []).map(function (it) { var c = {}, k; for (k in it) c[k] = it[k]; if (c.type === 'ask' || c.type === 'pick') { c.type = 'ask'; c.why = false; ['a', 'x', 'quote', 'hint', 'hints'].forEach(function (n) { delete c[n]; }); } if (c.type === 'order') c.guess = true; return c; });
-    return base(cfg, part('Predict', guess, 'Your prediction is saved.').concat(part('Explain', cfg.explain, 'Now check it.'), part('Check', cfg.check, 'Checked.'), cfg.steps || [], last(cfg)));
+    return base(cfg, part('Predict', guess, 'Your prediction is saved.').concat(part('Explain', cfg.explain, 'Now check it.').map(function (s) { if (cfg.hand) s.side = function (b) { return side + cfg.hand(b); }; return s; }), part('Check', cfg.check, 'Checked.'), cfg.steps || [], last(cfg)));
   }
 };
 window.LabProcess = { steps: steps };

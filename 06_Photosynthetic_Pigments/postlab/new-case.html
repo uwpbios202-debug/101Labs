@@ -4,20 +4,23 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>New Case</title>
-<script src="/101Labs/shared/bios101-sync.js" data-work="lab6.newCase.v1"></script>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab6.newCase.v1 lab6.absorption.v1 lab6.spectrophotometer.v1"></script>
 <link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
 <link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
 <link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=13">
 <link rel="stylesheet" href="/101Labs/shared/lab/process.css?v=10">
-<link rel="stylesheet" href="../lab6.css?v=5">
+<link rel="stylesheet" href="../lab6.css?v=6">
+<link rel="stylesheet" href="../eq6.css?v=19">
 </head>
 <body class="lb lb-post">
 <main></main>
 <script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
 <script src="/101Labs/shared/lab/approved.js?v=10"></script>
 <script src="/101Labs/shared/lab/bench.js?v=23"></script>
-<script src="/101Labs/shared/lab/process.js?v=10"></script>
+<script src="/101Labs/shared/lab/process.js?v=11"></script>
 <script src="../manual6.js?v=2"></script>
+<script src="../lab6.js?v=6"></script>
+<script src="../eq6.js?v=13"></script>
 <script>
 (function () {
 'use strict';
@@ -25,6 +28,11 @@ var I = Mastery.I, quote = Mastery.quote, M = M6;
 var C10 = 'Campbell 12th ed., Ch. 10', C36 = 'Campbell 12th ed., Ch. 36';
 LabProcess.newCase({ lab: 6, key: 'lab6.newCase.v1', title: 'New Case', pages: '6-12 to 6-16', next: 'postlab.html',
  story: '<p>A grower has two geraniums of the same size.</p><ul><li><b>Plant 1</b> gets only <b>green</b> light.</li><li><b>Plant 2</b> gets only <b>blue and red</b> light.</li></ul><p>The lamps are equally bright. Water, air and temperature are the same.</p>',
+ // on hand while they explain: the student's own graph and the equation
+ hand: function () {
+  var g = Lab6.myGraph();
+  return '<section class="card l6-hand"><h2>The equation</h2>' + Eq6.plain + '</section><section class="card l6-hand"><h2>' + (g ? 'My absorption graph' : 'Absorption graph') + '</h2>' + (g || LabBench.pic({ src: '../images/spectra-labeled.jpg', w: 900, h: 424, max: 520, alt: 'Absorption spectrum of chlorophyll a, chlorophyll b and carotenoids', credit: 'Campbell Biology, Figure 10.10' }) + '<p>Your own graph is not made yet. <a href="../during_lab/absorption.html">Put in my readings</a></p>') + '</section>';
+ },
  predict: [
   { id: 'p1', type: 'ask', why: false, lead: 'Predict', q: 'After one week, which plant made more glucose?', opts: ['Plant 1 (green light)', 'Plant 2 (blue and red light)', 'Both the same'] },
   { id: 'p2', type: 'ask', why: false, lead: 'Predict the gas', q: 'Which plant gave off more oxygen?', opts: ['Plant 1 (green light)', 'Plant 2 (blue and red light)', 'Both the same'] }],
@@ -35,7 +43,7 @@ LabProcess.newCase({ lab: 6, key: 'lab6.newCase.v1', title: 'New Case', pages: '
   { id: 'c1', type: 'ask', sure: true, lead: 'Check 1', q: 'Which plant captures more light energy?', opts: ['Plant 2 (blue and red light)', 'Plant 1 (green light)'], a: 0, hints: [M.hypothesis], x: 'Its light has the colors that chlorophyll absorbs.', draft: true, src: C10 },
   { id: 'c2', type: 'ask', sure: true, lead: 'Check 2', q: 'What is the independent variable in this test?', opts: ['the color of the light', 'the amount of glucose', 'the water'], a: 0, hints: [M.indep], x: 'The grower changed only the color of the light.', draft: true, src: 'Lab manual p. 1-6' },
   { id: 'c3', type: 'ask', sure: true, lead: 'Check 3', q: 'What can the grower measure in the air to compare photosynthesis?', opts: ['oxygen', 'chlorophyll', 'cuticle'], a: 0, hints: ['Which product is a gas?'], x: 'More photosynthesis, more oxygen.', draft: true, src: C10 },
-  { id: 'c4', type: 'ask', sure: true, lead: 'One more change', q: 'Now the grower covers all stomata of Plant 2 with wax. What runs short first?', opts: ['carbon dioxide', 'light', 'chlorophyll'], a: 0, hints: ['What comes in through the stomata?'], x: 'Without open pores, no carbon dioxide gets in. Building sugar stops.', draft: true, src: C36 }],
+  { id: 'c4', type: 'ask', sure: true, lead: 'One more change', q: 'Stomata are the tiny openings in a leaf. The grower covers <b>all the stomata</b> of Plant 2 with clear wax. What can no longer get into the leaf?', opts: ['carbon dioxide', 'light', 'glucose'], a: 0, hints: ['Look at the left side of the equation. Which one comes from the air?'], x: 'Carbon dioxide enters through the stomata. Without it, the plant cannot build glucose. Light still passes through the clear wax. Glucose is made inside the leaf.', draft: true, src: C36 }],
  look: { label: 'Which step of the process did you use to solve it?', ph: 'I started with…' } });
 })();
 </script>

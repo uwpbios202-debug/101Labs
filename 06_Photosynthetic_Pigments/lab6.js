@@ -329,5 +329,10 @@ function grind(id) {
     } };
   };
 }
-window.Lab6 = { grind: grind, readExample: readExample, oxygens: oxygens, originLine: originLine, extract: extract, run: run, dataTable: dataTable, graph: graph, checkPeak: checkPeak, guard: guard, show: show, parse: parse, clean: clean, peak: peak };
+// the student's own readings as a picture, for other pages. '' = fewer than 20 readings
+function myGraph() {
+  var k = ['chloro', 'carot'].filter(function (x) { return count(mine(x)) >= 20; }); if (!k.length) return '';
+  return '<div class="l6-chart">' + D6.chart(k.map(function (x) { return [x, mine(x)]; }), { tag: 'My readings', small: innerWidth < 480 }) + '</div>' + D6.key(k);
+}
+window.Lab6 = { myGraph: myGraph, grind: grind, readExample: readExample, oxygens: oxygens, originLine: originLine, extract: extract, run: run, dataTable: dataTable, graph: graph, checkPeak: checkPeak, guard: guard, show: show, parse: parse, clean: clean, peak: peak };
 })();
