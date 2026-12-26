@@ -17,13 +17,13 @@
 <script src="/101Labs/shared/lab/approved.js?v=10"></script>
 <script src="/101Labs/shared/lab/bench.js?v=23"></script>
 <script src="/101Labs/shared/lab/know.js?v=3"></script>
-<script src="../dna7.js?v=1"></script>
+<script src="../dna7.js?v=2"></script>
 <script>
 (function () {
 'use strict';
 var K = LabKnow;
-var A = 'font-size="30" font-weight="700" fill="#000" text-anchor="middle"';
-var HELIX = '<text x="16" y="42" ' + A + '>5′</text><text x="140" y="42" ' + A + '>3′</text><text x="24" y="728" ' + A + '>3′</text><text x="134" y="728" ' + A + '>5′</text>';
+// the names of the measures, as in the labeled Figure 16.7
+var SIZE = '<g font-size="25" font-weight="700" fill="#000"><text x="514" y="145">0.34 nm</text><text x="514" y="175">apart</text><text x="512" y="440">One turn:</text><text x="512" y="472">10 base</text><text x="512" y="504">pairs</text><text x="330" y="938" text-anchor="middle">2 nm wide</text><text x="931" y="252" text-anchor="middle">T</text><text x="1072" y="252" text-anchor="middle">A</text><text x="984" y="416" text-anchor="middle">G</text><text x="1125" y="416" text-anchor="middle">C</text><text x="931" y="579" text-anchor="middle">C</text><text x="1068" y="579" text-anchor="middle">G</text><text x="984" y="753" text-anchor="middle">A</text><text x="1125" y="753" text-anchor="middle">T</text></g>';
 // both halves of the textbook picture in one: the thin thread on top, the packed chromosome under it
 var PACK = { svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 630"><svg x="0" y="0" width="1000" height="250" viewBox="0 225 1000 250"><image href="../images/pack-a-u.jpg" width="1000" height="555"/></svg><svg x="0" y="250" width="1000" height="380" viewBox="0 190 1000 380"><image href="../images/pack-b-u.jpg" width="1000" height="690"/><rect x="420" y="180" width="384" height="160" fill="#fff"/></svg></svg>', alt: 'Two rows. Top: a DNA double helix, small round proteins, DNA wound around them, a thick fiber. Bottom: the fiber gets loops and becomes an X-shaped chromosome', credit: 'Campbell Biology, Figure 16.23', max: 720 };
 LabBench.init({ lab: 7, key: 'lab7.dna.v1', clears: true, resets: true, title: 'DNA to Chromosome', pages: '7-1, 7-4, 7-5, 7-8', next: 'prelab.html', steps: [
@@ -69,13 +69,24 @@ LabBench.init({ lab: 7, key: 'lab7.dna.v1', clears: true, resets: true, title: '
    { id: 'pq2', type: 'ask', lead: 'Why not A with G?', q: 'Why can A not pair with G on a rung of DNA?', opts: ['two double rings are too wide', 'two single rings are too narrow', 'they have no hydrogen'], a: 0, hints: ['How many rings does A have? And G?'], x: 'Both are purines: 2 + 2 = 4 rings. A rung has room for 3.', draft: true, src: 'Campbell 12th ed., Ch. 16' });
   return st;
  })(),
- K.step({ id: 'dna', name: 'The double helix', doneMsg: 'Next: how a gene becomes a protein.', vb: [0, 0, 600, 750], pic: K.crop('../images/dna-u.jpg', 600, 874, [0, 0, 600, 750], 'A DNA double helix, and a part of it drawn large', 'Campbell Biology, Figure 5.24', HELIX),
-  groups: [['', ['helix', 'backbone', 'hbond', 'pair', 'anti']]], items: {
-   helix: { name: 'Double helix', job: 'Is two chains of nucleotides twisted together', at: [180, 110], see: [['r', 4, 50, 150, 648]], ok: /heli/ },
-   backbone: { name: 'Sugar-phosphate backbones', job: 'Are the side rails of the ladder, on the outside', at: [430, 330], see: [['l', 44, 210, 505, 226, 440, 280, 392, 375, 350, 487, 308, 545, 262], ['l', 44, 204, 660, 222, 612, 280, 566, 375, 526, 487, 482, 545, 428]], ok: /back ?bone/ },
-   hbond: { name: 'Hydrogen bonds', job: 'Hold the two strands together. One is weak, so the strands can unzip', at: [318, 407], see: [['e', 380, 407, 25, 17], ['e', 395, 458, 25, 17], ['e', 255, 509, 25, 17], ['e', 275, 637, 25, 17]], ok: /hydrogen|h[- ]bond/ },
-   pair: { name: 'Base pair', job: 'Is a rung of the ladder: A with T, G with C', at: [482, 634], see: [['r', 180, 610, 274, 48]], ok: /pair/ },
-   anti: { name: 'Antiparallel strands', job: 'Run in opposite directions: one 5′ to 3′, the other 3′ to 5′', at: [79, 718], see: [['e', 16, 32, 20, 18], ['e', 140, 32, 20, 18], ['e', 24, 718, 20, 18], ['e', 134, 718, 20, 18]], ok: /anti ?-?paral/ } } }),
+ (function () {
+  var st = K.step({ id: 'dna', name: 'The double helix', doneMsg: 'Next: how a gene becomes a protein.', vb: [150, 40, 1252, 910], pic: K.crop('../images/helix-ladder.webp', 1402, 945, [150, 40, 1252, 910], 'Left: a model of the DNA double helix. Right: the same DNA laid flat like a ladder, with four base pairs', 'Campbell Biology, Figure 16.7', SIZE),
+   note: 'Left: the real shape. Right: the same DNA, laid flat like a ladder.',
+   groups: [['The ladder', ['helix', 'backbone', 'pair', 'hbond']], ['The ends', ['five', 'three', 'anti']]], items: {
+    helix: { name: 'Double helix', job: 'Is two chains of nucleotides twisted together', at: [575, 330], see: [['r', 162, 92, 326, 792]], ok: /heli/ },
+    backbone: { name: 'Sugar-phosphate backbones', job: 'Are the side rails of the ladder, on the outside', at: [622, 640], see: [['r', 668, 112, 198, 716], ['r', 1190, 192, 204, 722]], ok: /back ?bone/ },
+    pair: { name: 'Base pair', job: 'Is a rung of the ladder: A with T, G with C', at: [920, 498], see: [['r', 872, 366, 312, 80]], ok: /pair/ },
+    hbond: { name: 'Hydrogen bonds', job: 'Hold the two strands together. One is weak. Many together make DNA stable', at: [1128, 492], see: [['r', 966, 204, 74, 54], ['r', 1018, 367, 74, 78], ['r', 966, 531, 74, 78], ['r', 1018, 703, 74, 54]], ok: /hydrogen|h[- ]bond/ },
+    five: { name: '5′ ends', job: 'Have a free phosphate group. Each strand has one', at: [860, 128], see: [['e', 718, 162, 50, 50], ['e', 1341, 865, 50, 50]], ok: /5|five/ },
+    three: { name: '3′ ends', job: 'Have a free OH (hydroxyl group). Each strand has one', at: [1210, 150], see: [['e', 1288, 206, 34, 26], ['e', 783, 811, 34, 26]], ok: /3|three/ },
+    anti: { name: 'Antiparallel strands', job: 'Run in opposite directions: one 5′ to 3′ down, the other 5′ to 3′ up', at: [1000, 868], see: [['r', 668, 112, 198, 716], ['r', 1190, 192, 204, 722]], flow: [[884, 200, 884, 820], [1172, 900, 1172, 205]], ok: /anti ?-?paral/ } } });
+  st.seq.push(
+   { id: 'grow', type: 'model', show: true, sheet: false, lead: 'Watch a new strand grow', q: 'Follow the yellow highlight. Where does each new nucleotide join?', make: Dna7.grow },
+   { id: 'gq1', type: 'ask', lead: 'Where does it grow?', q: 'Where does the next nucleotide join the new strand?', opts: ['at the 3′ end', 'at the 5′ end', 'in the middle'], a: 0, hints: ['Which end moved down each time?'], x: 'The strand grows from 5′ to 3′.', draft: true, src: 'Campbell 12th ed., Ch. 16' },
+   { id: 'gq2', type: 'ask', lead: 'What is there?', q: 'What does the sugar have at the 3′ end, so that the next nucleotide can join?', opts: ['a free OH (hydroxyl group)', 'a free phosphate group', 'a free base'], a: 0, hints: ['Look below the last sugar of the new strand.'], x: 'The phosphate group of the next nucleotide joins there.', draft: true, src: 'Campbell 12th ed., Ch. 16' },
+   { id: 'gq3', type: 'ask', lead: 'Weak or stable?', q: 'One hydrogen bond is weak. Why is DNA stable?', opts: ['it has very many hydrogen bonds', 'it has no hydrogen bonds', 'its bases are covalently bonded to each other'], a: 0, hints: ['Count them in the ladder: 2 + 3 + 3 + 2. Your DNA has billions of base pairs.'], x: 'Many weak bonds together are strong. A few can still open at a time.', draft: true, src: 'Campbell 12th ed., Ch. 5' });
+  return st;
+ })(),
  K.step({ id: 'gene', name: 'From gene to protein', cols: ['Structure or step', 'What it does'], study: 'Study each structure and step', doneMsg: 'Next: how so much DNA fits into a nucleus.', vb: [0, 0, 900, 975], pic: K.crop('../images/gene-to-protein-u.jpg', 900, 1005, [0, 0, 900, 975], 'A nucleus with DNA and a red strand. The strand leaves through a pore. Outside, a large brown structure reads it and a chain of beads comes out', 'Campbell Biology, Figure 5.22'),
   groups: [['Nucleus', ['dna', 'transcription', 'mrna', 'pore']], ['Cytoplasm', ['ribosome', 'translation', 'polypeptide', 'amino']]], items: {
    dna: { name: 'DNA', job: 'Holds the genes: the instructions for proteins', at: [455, 75], see: [['r', 5, 18, 420, 112]], ok: /\bdna\b|gene/ },
@@ -87,7 +98,7 @@ LabBench.init({ lab: 7, key: 'lab7.dna.v1', clears: true, resets: true, title: '
    amino: { name: 'Amino acids', job: 'Are the building blocks of the protein', at: [650, 890], see: [['e', 536, 868, 78, 54]], ok: /amino/ },
    polypeptide: { name: 'Polypeptide', job: 'Is the chain of amino acids. It folds into a protein', at: [245, 820], see: [['l', 34, 264, 868, 330, 852, 400, 830, 490, 785], ['e', 366, 890, 42, 40]], ok: /poly ?pep|protein/ } } }),
  K.step({ id: 'pack', name: 'Packed DNA', doneMsg: 'Next: the chromosomes of one cell.', vb: [0, 0, 1000, 630], pic: PACK, note: 'Chromatin = DNA together with its proteins. In a cell that does not divide, it is loose.',
-  groups: [['', ['helix', 'beads', 'histone', 'fiber', 'chromosome', 'chromatid', 'loops']]], items: {
+  groups: [['', ['helix', 'histone', 'beads', 'fiber', 'loops', 'chromatid', 'chromosome']]], items: {
    helix: { name: 'DNA double helix', job: 'Holds the genes. It is only 2 nm wide', at: [140, 110], see: [['l', 56, 62, 192, 180, 182, 270, 132, 360, 108]], ok: /heli|\bdna\b/ },
    histone: { name: 'Histones', job: 'Are small proteins. DNA winds around them', at: [430, 215], see: [['e', 441, 70, 36, 44], ['e', 531, 103, 26, 24], ['e', 350, 200, 44, 40], ['e', 507, 180, 26, 34]], ok: /histon/ },
    beads: { name: '“Beads on a string”', job: 'Are DNA wound around histones: a fiber of 10 nm', at: [690, 45], see: [['e', 606, 111, 42, 44], ['e', 680, 166, 40, 40], ['e', 761, 127, 40, 44]], ok: /bead|10|nucleosom/ },

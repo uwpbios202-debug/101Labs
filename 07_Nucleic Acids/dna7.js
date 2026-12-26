@@ -59,5 +59,32 @@ function bonds(box, saved, b) {
   });
   draw(); return { data: function () { return { at: got.at.slice(), gc: got.gc.slice() }; }, check: function () { var m = P.filter(function (p) { return got[p.id].length < need(p); }); return m.length ? { ok: false, say: m[0].name + ': one more hydrogen bond is waiting.' } : { ok: true }; } };
 }
-window.Dna7 = { count: count, bonds: bonds };
+// ---- a strand grows: the highlight goes from nucleotide to nucleotide, each new one joins at the 3′ end. No enzyme name here (Stephen, 12/25/2026) ----
+// L = the outline of each nucleotide of the left strand on ladder.webp, y3 = its 3′ corner. The right strand is the old one and is always there
+var L = [
+  { n: 'T', to: 'A', b: 2, y3: 275, d: 'M0 30H426V281H135L0 178Z' }, { n: 'G', to: 'C', b: 3, y3: 468, d: 'M0 178L135 281H488V474H135L0 371Z' },
+  { n: 'C', to: 'G', b: 3, y3: 660, d: 'M0 371L135 474H426V678H135L0 575Z' }, { n: 'A', to: 'T', b: 2, y3: 862, d: 'M0 575L135 678H488V930H0Z' }];
+var ABC = [[322, 488, 236], [384, 549, 430], [326, 490, 622], [383, 549, 827]];   // the letters: x on the new base, x on the old base, y
+var OLD = 'M426 0H890V1050H488V678H426V474H488V281H426Z', PINK = '#c4007a', IMG = '<image href="../images/ladder.webp" width="890" height="1050"/>', uid = 0;
+function grow(box) {
+  var n = 0, run = !still, t = 0, id = 'gr' + (++uid);
+  var SAY = ['This is one old strand. A new strand will grow beside it.'].concat(L.map(function (x, i) { return '<b>' + x.n + ' pairs with ' + x.to + '</b>: ' + x.b + ' hydrogen bonds. ' + (i ? 'Its phosphate group joins the <b>3′ end</b> of ' + L[i - 1].n + '.' : 'Its phosphate group is free. This is the <b>5′ end</b>.'); }));
+  function tx(x, y, s, c, z) { return '<text x="' + x + '" y="' + y + '" font-size="' + (z || 34) + '" fill="' + (c || PINK) + '" text-anchor="middle">' + s + '</text>'; }
+  function draw() {
+    var last = L[n - 1];
+    box.innerHTML = '<div class="d7 ct gr"><svg viewBox="-8 0 900 1076" role="img" aria-label="An old strand on the right. A new strand grows on the left, from its 5 prime end to its 3 prime end. Now it has ' + n + ' nucleotides"><defs>' + L.map(function (x, i) { return '<clipPath id="' + id + i + '"><path d="' + x.d + '"/></clipPath>'; }).join('') + '<clipPath id="' + id + 'o"><path d="' + OLD + '"/></clipPath></defs><g clip-path="url(#' + id + 'o)">' + IMG + '</g>' +
+      L.slice(0, n).map(function (x, i) { var now = i === n - 1; return '<g class="' + (now ? 'new' : '') + '"><g clip-path="url(#' + id + i + ')">' + IMG + '</g>' + (now ? '<path class="hl" d="' + x.d + '" fill="#FFD100" fill-opacity=".1" stroke="#FFD100" stroke-width="12" stroke-linejoin="round"/>' : '') + '</g>'; }).join('') +
+      (n && n < 4 ? '<path d="M138 ' + last.y3 + 'v18" stroke="#000" stroke-width="3"/>' + tx(150, last.y3 + 46, 'OH', '#000', 26) : '') + (n ? tx(72, 26, '5′ end') + tx(265, last.y3 + 48, '← 3′ end') : '') + L.map(function (x, i) { return tx(ABC[i][1], ABC[i][2], x.to, '#000', 32) + (i < n ? tx(ABC[i][0], ABC[i][2], x.n, '#000', 32) : ''); }).join('') + tx(741, 150, '3′ end') + tx(700, 1062, '5′ end') + tx(690, 40, 'old strand', '#000', 28) + (n ? tx(260, 26, 'new strand', '#000', 28) : '') +
+      '</svg><div><p class="say msg" role="status">' + SAY[n] + '</p>' + (n === 4 ? '<p><b>The new strand grew from 5′ to 3′.</b></p><p>New nucleotides join only at the 3′ end, where the sugar has a free <b>OH</b>.</p>' : '') + '<div class="row"><button type="button" data-g="run">' + (n === 4 ? 'Play again' : run ? 'Pause' : 'Play') + '</button><button type="button" data-g="-1"' + (n ? '' : ' disabled') + '>← One back</button><button type="button" data-g="1"' + (n < 4 ? '' : ' disabled') + '>Next one →</button></div></div></div>';
+  }
+  function next() { clearTimeout(t); if (run && n < 4) t = setTimeout(function () { if (!box.isConnected) return; if (document.hidden) { next(); return; } n++; if (n === 4) run = false; draw(); next(); }, n ? 3800 : 2200); }
+  box.addEventListener('click', function (e) {
+    var g = e.target.closest('[data-g]'), k = g && g.getAttribute('data-g'); if (!k) return;
+    if (k === 'run') { if (n === 4) { n = 0; run = true; } else run = !run; } else { run = false; n = Math.max(0, Math.min(4, n + +k)); }
+    draw(); next(); var b = box.querySelector('[data-g="' + k + '"]'); (b.disabled ? box.querySelector('[data-g="run"]') : b).focus({ preventScroll: true });
+  });
+  draw(); next(); return { data: function () { return 1; }, check: function () { return { ok: true }; } };
+}
+document.head.insertAdjacentHTML('beforeend', '<style>.lb main .d7.gr svg{max-width:min(100%,62vh)}.lb main .d7.gr .row{margin:8px 0 0}@media not (prefers-reduced-motion:reduce){.d7 .new{animation:d7-in 1.1s ease-out both}.d7 .hl{animation:d7-hl .7s ease-in-out 1.1s 4 alternate}}@keyframes d7-in{from{opacity:0;transform:translate(-70px,150px)}}@keyframes d7-hl{to{stroke-width:22}}</style>');
+window.Dna7 = { count: count, bonds: bonds, grow: grow };
 })();
