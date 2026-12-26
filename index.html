@@ -46,10 +46,8 @@ a{color:inherit}
 .band h2.sec{color:#fff}
 .band .sec-sub{color:#dff0e5}
 .band .empty{color:#dff0e5}
-.band .chip{background:transparent;border-color:rgba(255,255,255,.55);color:#fff;min-height:44px}
 .band .map{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:2px solid var(--gold);border-radius:99px;color:var(--gold);font-weight:700;font-size:.88rem;text-decoration:none}
 .band .map:hover{background:var(--gold);color:#000}
-.band .chip[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#000}
 .hero-in{position:relative;max-width:1280px;margin:0 auto;padding:22px 20px 24px}
 .hero-top{display:flex;align-items:center;gap:10px 24px;flex-wrap:wrap}
 .hero-top .search{border-color:transparent;min-height:40px}
@@ -78,8 +76,6 @@ h2.sec{font-size:clamp(1.2rem,2vw,1.5rem);margin:2px 0 4px;letter-spacing:-.01em
 .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
 .search{flex:0 1 300px;min-width:0;padding:6px 12px;border-radius:10px;border:2px solid var(--line);font:inherit;font-size:.9rem;background:#fff}
 .search:focus{border-color:var(--green);outline:none}
-.chip{border:2px solid var(--line);background:#fff;border-radius:99px;padding:8px 14px;font:600 .88rem inherit;font-family:inherit;cursor:pointer}
-.chip[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
 .labs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
 .lab{background:var(--card);border-radius:var(--r);overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);display:flex;flex-direction:column;transition:transform .18s,box-shadow .18s}
 .lab:hover{transform:translateY(-4px);box-shadow:0 2px 4px rgba(0,0,0,.08),0 16px 34px rgba(1,49,26,.16)}
@@ -181,8 +177,6 @@ footer a{color:var(--gold)}
 <canvas class="cells" aria-hidden="true"></canvas>
 <section id="labs" aria-label="All labs">
   <div class="bar">
-    <button class="chip" data-f="all" aria-pressed="true">All</button>
-    <button class="chip" data-f="ready" aria-pressed="false">Ready now</button>
     <a class="map" href="/101Labs/site-map.html">🗺️ Site Map: the whole semester</a>
     <a class="map" href="/101Labs/student/planner.html">🍅 My Study Plan</a>
   </div>
@@ -202,7 +196,7 @@ footer a{color:var(--gold)}
 <script>
 (function(){
   var SLOT={prelab:['Pre-Lab','prelab/prelab.html'],during_lab:['In-Lab','during_lab/in-lab.html'],postlab:['Post-Lab','postlab/postlab.html'],advanced:['Optional','advanced/optional.html']};
-  var BASE='/101Labs/', labs=[], filter='all';
+  var BASE='/101Labs/', labs=[];
   var menus=document.getElementById('biosMenus'), grid=document.getElementById('labsGrid');
   var enc=function(f){return f.split('/').map(encodeURIComponent).join('/').replace(/%23/g,'#')};
   var STG={prelab:'pre',during_lab:'in',postlab:'post'};
@@ -237,7 +231,6 @@ footer a{color:var(--gold)}
     var q=document.getElementById('q').value.trim().toLowerCase(), shown=0;
     grid.innerHTML='';
     labs.forEach(function(l){
-      if(filter==='ready'&&l.status!=='ready')return;
       if(q&&(l.title+' '+l.blurb).toLowerCase().indexOf(q)<0)return;
       shown++;
       var url=BASE+enc(l.folder)+'/index.html';
@@ -255,8 +248,6 @@ footer a{color:var(--gold)}
     labs=j.filter(function(l){return l.n!=='0'}); render(); welcome(labs);
   });
   document.getElementById('q').addEventListener('input',render);
-  document.querySelectorAll('.chip').forEach(function(c){c.onclick=function(){
-    filter=c.dataset.f; document.querySelectorAll('.chip').forEach(function(x){x.setAttribute('aria-pressed',x===c)}); render();}});
 
   /* Welcome narration. New: gold Start button + a play button on each card. Intro heard or skipped: the gold
      button turns into two small ones, Intro and Complete process, that stay. Every Lab 1 step ticked: only the questions stay, with the audio behind Replay. Never plays by itself. */
