@@ -39,6 +39,7 @@ var MENU = {
   vegetarian: { b: 'Egg sandwich or tofu scramble, whole-grain bread, milk, fruit', l: 'Lentil and bean salad with quinoa, mixed greens, avocado', d: 'Tempeh or paneer, sweet potato, steamed greens', s: 'Hummus and carrot sticks, a handful of almonds' },
   vegan: { b: 'Tofu scramble, whole-grain bread, almond milk, fruit', l: 'Chickpea salad, brown rice, mixed vegetables', d: 'Lentil stew, quinoa, steamed greens', s: 'Fruit and nut butter, trail mix' },
   'dairy-free': { b: 'Egg sandwich or tofu scramble, whole-grain bread, oat milk, fruit', l: 'Grilled chicken or tempeh bowl, brown rice, vegetables', d: 'Fish or tempeh, sweet potato, greens', s: 'Fruit and nut mix, rice cakes with avocado' } };
+var shownExample = false;   // the student asked to see the example, although classes are already in
 var exampleDay = '', passed = [];   // the day in the example; what the student did not want now ("Not this one")
 var SYLLABUS_OPEN = true;   // true = the button "Add my syllabi" shows and opens student/syllabus.html. The main session switches it on
 var RB = window.BIOS101Round, SP = window.StudyPlan, app = document.getElementById('app'), dlg = document.getElementById('sheet'), labs = [], S, plan, run = null, view = 'day', dayAt = null, step = 0, draft = null, ticker = 0, lock = null, sheetEv = null, demo = null;   // demo = the example a new student sees; it holds the real (still empty) work
@@ -74,8 +75,9 @@ function keepDraft(p) { if (demo || S.set) return; S.draft = JSON.parse(JSON.str
 function started() { var d = obj(demo && demo.draft); return d.set && (d.set.day || arr(d.items).length || arr(d.own).length) ? d : null; }
 function ready(d) { return !!(d.set.day && d.set.start && d.set.end); }
 function goOn() { var d = started(); demo = null; load(); if (!ready(d)) { draft = { set: Object.assign(fresh().set, d.set), items: arr(d.items), said: d.own ? d : null }; step = 0; draw(); window.scrollTo(0, 0); el('qh').focus({ preventScroll: true }); return; } first(d); }
+function keptClasses(l, was) { return l.concat(arr(was).filter(function (c) { return c.cat === 'class' && !l.some(function (x) { return x.id === c.id || (x.cat === 'class' && SP.same(x.name, c.name)); }); })); }   // classes from a syllabus stay
 function first(d) {   // the first plan: with the lab alone it can already be used. The rest comes later, one card at a time
-  var have = S.own.map(function (o) { return o.id; }), l = arr(d.items); change(function () { S.set = d.set; S.items = l; S.own = S.own.concat(arr(d.own).filter(function (o) { return have.indexOf(o.id) < 0; })); Object.assign(S.ex, obj(d.ex)); delete S.draft; S.made = S.made || Date.now(); todos(l); });
+  var have = S.own.map(function (o) { return o.id; }), l = arr(d.items); change(function () { S.set = d.set; l = keptClasses(l, S.items); S.items = l; S.own = S.own.concat(arr(d.own).filter(function (o) { return have.indexOf(o.id) < 0; })); Object.assign(S.ex, obj(d.ex)); delete S.draft; S.made = S.made || Date.now(); todos(l); });
   view = window.innerWidth < 900 ? 'day' : 'week'; dayAt = null; draw(); window.scrollTo(0, 0); tell('Your plan is ready.');
 }
 function todos(l) { function no(f) { return !l.some(f); } S.todo = {}; if (SYLLABUS_OPEN && !Object.keys(obj(S.cls)).some(function (n) { return obj(S.cls[n]).syllabus === 'added'; })) S.todo.syl = 1; if (no(function (x) { return x.cat === 'class'; })) S.todo.cls = 1; if (no(function (x) { return x.cat === 'work' || x.cat === 'other'; })) S.todo.work = 1; S.todo.day = 1; if (!S.own.length) S.todo.date = 1; if (no(function (x) { return x.cat === 'meal'; })) S.todo.meal = 1; }
@@ -109,7 +111,7 @@ function example() {
   S.cls = { 'CHEM 102': { sure: 'hard' } };
   view = window.innerWidth < 900 ? 'day' : 'week';
 }
-function mine() { demo = null; load(); draft = Object.assign(fresh(), { items: fresh().items }); step = 0; dayAt = null; draw(); window.scrollTo(0, 0); el('qh').focus({ preventScroll: true }); }
+function mine() { demo = null; load(); draft = Object.assign(fresh(), { items: keptClasses(fresh().items, S.items) }); step = 0; dayAt = null; draw(); window.scrollTo(0, 0); el('qh').focus({ preventScroll: true }); }
 
 // ---- say it out loud (speak.js shows the screen, speak-parse.js understands the words) ----
 function speak() { if (!demo) load(); var first = !!demo || !S.set; if (demo) { demo = null; load(); } dayAt = first ? null : dayAt; draft = first ? fresh() : JSON.parse(JSON.stringify({ set: S.set, items: S.items })); draft.talk = true; draft.first = first; if (first) draft.items = [];   /* only what the student says */ draw(); window.scrollTo(0, 0); el('qh').focus({ preventScroll: true }); }
@@ -118,7 +120,7 @@ function talk() {
   Speak.open(app, { first: d.first, listen: true, extras: fresh().items, plan: { set: d.set, items: d.items, own: S.own, ex: S.ex }, sem: SEM, cat: CAT, edit: function (it, f) { itemSheet(it, false, f); },
     keep: keepDraft,
     hand: function () { d.talk = false; if (d.first) d.items = fresh().items; step = d.first ? 0 : 1; draw(); window.scrollTo(0, 0); el('qh').focus(); }, back: function () { draft = null; draw(); },
-    done: function (p) { draft = null; if (d.first) { view = window.innerWidth < 900 ? 'day' : 'week'; var w2 = iso(plus(monday(at(SEM.first)), 7)); dayAt = iso(new Date()) < w2 ? w2 : null; } change(function () { Object.keys(p.ex).forEach(function (k) { if (p.ex[k] === S.ex[k]) return; p.own.forEach(function (o) { if (SP.labExam(o) === +k) o.due = p.ex[k]; }); });   /* said now: newer than the syllabus */ S.set = p.set; S.items = p.items; S.own = p.own; S.ex = p.ex; if (!S.made) S.made = Date.now(); if (d.first) { delete S.draft; todos(S.items); } }); window.scrollTo(0, 0); tell(d.first ? 'Your semester is planned.' : 'Your plan is up to date.'); } });
+    done: function (p) { draft = null; if (d.first) { view = window.innerWidth < 900 ? 'day' : 'week'; var w2 = iso(plus(monday(at(SEM.first)), 7)); dayAt = iso(new Date()) < w2 ? w2 : null; } change(function () { Object.keys(p.ex).forEach(function (k) { if (p.ex[k] === S.ex[k]) return; p.own.forEach(function (o) { if (SP.labExam(o) === +k) o.due = p.ex[k]; }); });   /* said now: newer than the syllabus */ S.set = p.set; S.items = d.first ? keptClasses(p.items, S.items) : p.items; S.own = p.own; S.ex = p.ex; if (!S.made) S.made = Date.now(); if (d.first) { delete S.draft; todos(S.items); } }); window.scrollTo(0, 0); tell(d.first ? 'Your semester is planned.' : 'Your plan is up to date.'); } });
 }
 
 // ---- better guesses (step 4.1): what the last ones really took ----
@@ -457,6 +459,8 @@ function rowOf(it) { return '<li style="--c:' + CAT[it.cat][1] + '"><span class=
 function setup() {
   el('tools').hidden = true; el('today').hidden = true; var d = draft.set, quick = !S.set && step === 0, h = '<section class="card ask"><div class="top"><h2 id="qh" tabindex="-1">' + ASK[step] + '</h2><div class="steps">' + ASK.map(function (q, i) { return '<button type="button" data-s="' + i + '" aria-label="Question ' + (i + 1) + ': ' + q + '"' + (i === step ? ' aria-current="step"' : '') + (i > step && !(d.day && d.start && d.end) ? ' disabled' : '') + '>' + (i + 1) + '</button>'; }).join('') + '</div></div>';
   function chips(l, k, v) { return l.map(function (x) { return '<button type="button" class="b" data-' + k + '="' + x[0] + '" aria-pressed="' + (v === x[0]) + '">' + x[1] + '</button>'; }).join(''); }
+  var got = step === 0 && !S.set ? draft.items.filter(function (c) { return c.cat === 'class'; }) : [];
+  if (got.length) h += '<p id="got"><b>' + (got.length === 1 ? 'Your class is' : 'Your ' + got.length + ' classes are') + ' in: ' + esc(got.map(function (c) { return c.name; }).join(', ')) + '.</b> One thing is missing.</p>';
   if (step === 0) h += '<div class="row" role="group" aria-label="Lab day">' + chips([1, 2, 3, 4, 5, 6].map(function (n) { return [n, LONG[n]]; }), 'day', d.day) + '</div><div class="row"><label class="f">Starts<input type="time" id="t1" value="' + esc(d.start) + '"></label><label class="f">Ends<input type="time" id="t2" value="' + esc(d.end) + '"></label></div>';
   if (step === 1 || step === 2) {
     var mine = draft.items.filter(function (it) { return step === 1 ? FIRM[it.cat] : !FIRM[it.cat]; });
@@ -476,12 +480,12 @@ function setup() {
   each('[data-it]', function (b) { if (step === 2) keep(); itemSheet(draft.items.filter(function (x) { return x.id === b.dataset.it; })[0], false); });
   each('[data-new]', function (b) { if (step === 2) keep(); var c = b.dataset.new, base = { id: 'i' + Date.now().toString(36), cat: c, name: '', days: [], start: '', end: '' }; if (c === 'class') base.study = 3; if (c === 'nap') Object.assign(base, { cat: 'well', name: 'Power nap', days: [1, 2, 3, 4, 5], start: '14:30', end: '14:50' }); itemSheet(base, true); });
   if (step === 2) { var hrs = function () { var n = (mins(el('t1').value || '7:00') - mins(el('t2').value || '23:00') + 1440) % 1440; el('hrs').innerHTML = '<b>' + long(n) + ' of sleep.</b>' + (n < 420 ? ' Try for 7 hours or more.' : ''); }; hrs(); el('t1').oninput = el('t2').oninput = hrs; }
-  function done() { var x = draft; draft = null; change(function () { if (S.todo && step === 2) delete S.todo.day; S.set = x.set; S.items = x.items; if (x.said) S.own = S.own.concat(arr(x.said.own)); delete S.draft; if (!S.made) S.made = Date.now(); }); window.scrollTo(0, 0); }
+  function done() { var x = draft; draft = null; change(function () { if (S.todo && step === 2) delete S.todo.day; S.set = x.set; S.items = S.set ? x.items : keptClasses(x.items, S.items); if (x.said) S.own = S.own.concat(arr(x.said.own)); delete S.draft; if (!S.made) S.made = Date.now(); }); window.scrollTo(0, 0); }
   el('next').onclick = function () { if (!keep()) return; if (step < 3) { step++; setup(); el('qh').focus(); window.scrollTo(0, 0); return; } var first = !S.set; if (first) { view = window.innerWidth < 900 ? 'day' : 'week'; dayAt = null; } done(); tell(first ? 'Your semester is planned.' : 'Saved. Your plan is up to date.'); };
   if (!S.set) { keepDraft({ set: d, items: step ? draft.items : arr((draft.said || {}).items), own: (draft.said || {}).own, ex: (draft.said || {}).ex }); ['t1', 't2'].forEach(function (i) { if (el(i) && step === 0) el(i).addEventListener('change', function () { d[i === 't1' ? 'start' : 'end'] = el(i).value; hold(); }); }); }
   if (el('fast')) el('fast').onclick = function () { if (!keep()) return; var o = draft.said || {}; draft = null; first({ set: d, items: o.items, own: o.own, ex: o.ex }); };
   if (el('now')) el('now').onclick = function () { if (keep()) done(); };
-  if (el('back')) el('back').onclick = function () { draft = null; draw(); };
+  if (el('back')) el('back').onclick = function () { draft = null; shownExample = !S.set || shownExample; draw(); };
   if (el('wipe')) el('wipe').onclick = function () { if (!el('wipe').dataset.sure) { el('wipe').dataset.sure = 1; el('wipe').textContent = 'Tap again to erase everything here'; return; } draft = null; run = null; keepRun(); step = 0; try { localStorage.removeItem(KEY); } catch (e) { /* nothing saved */ } load(); draw(); };
 }
 function keep() {
@@ -541,7 +545,9 @@ function pastSheet(i) {   // the old record: to read, never changed
 }
 function draw() {
   if (dlg.open) dlg.close(); clearInterval(ticker);
-  if (draft) return draft.talk ? talk() : setup(); if (!S.set) example();
+  if (draft) return draft.talk ? talk() : setup();
+  if (!S.set && !demo && !shownExample && S.items.some(function (c) { return c.cat === 'class'; })) { var w = obj(obj(S.draft).set); draft = Object.assign(fresh(), { items: keptClasses(fresh().items, S.items) }); Object.assign(draft.set, w); step = 0; return setup(); }
+  if (!S.set) example();
   if (!run && !notNow && oldPlan()) { plan = build(); return newSemester(); }
   plan = build(); if (run) return focus();
   if (!dayAt) { var t0 = iso(new Date()); dayAt = t0 < SEM.first ? SEM.first : t0; }

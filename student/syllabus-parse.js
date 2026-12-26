@@ -203,6 +203,18 @@ function daysIn(t) {
   });
   sets.forEach(function (d) { d.forEach(function (x) { if (got.indexOf(x) < 0) got.push(x); }); }); return got.sort();
 }
+// when the class meets: the first line that gives days with a start and an end. {days, start, end}, or null. The student sees it and can change it
+function meetsIn(t) {
+  var L = t.split(/\n|;|\u00b7|\|| {3,}/);
+  for (var i = 0; i < L.length; i++) {
+    var days = daysIn(L[i]); if (!days.length) continue;
+    var m = L[i].match(/\b(\d{1,2})(?::(\d\d))?\s*([ap])?\.?(?:m\b\.?)?\s*(?:-|\u2013|to)\s*(\d{1,2})(?::(\d\d))?\s*(?:([ap])\.?m\b)?/i); if (!m || +m[1] > 23 || +m[4] > 23) continue;
+    var ap = function (h, p) { h = +h; if (p) return h % 12 + (/p/i.test(p) ? 12 : 0); return h < 7 ? h + 12 : h; };   // no am or pm: 7 to 12 is the morning, 1 to 6 the afternoon
+    var a = ap(m[1], m[3]) * 60 + (+m[2] || 0), b = ap(m[4], m[6]) * 60 + (+m[5] || 0); if (!m[3] && m[6] && /p/i.test(m[6]) && +m[1] % 12 <= +m[4] % 12) a = ap(m[1], 'p') * 60 + (+m[2] || 0);
+    if (b > a && b - a <= 360 && a >= 360) return { days: days, start: two(Math.floor(a / 60)) + ':' + two(a % 60), end: two(Math.floor(b / 60)) + ':' + two(b % 60) };
+  }
+  return null;
+}
 function courseIn(t, list) {
   var subj = {}, title = {}; if (list) { (list.subjects || []).forEach(function (s) { subj[s.code] = 1; }); Object.keys(list.list || {}).forEach(function (k) { subj[k] = 1; list.list[k].forEach(function (c) { title[k + ' ' + c[0]] = c[1]; }); }); }
   var m = all(/\b([A-Z]{2,4})\s?-?\s?(\d{3})(?!\d|-\d)\b/, t.slice(0, 2500)).filter(function (x) { return !/^(?:GRNQ|MOLN|WYLL|CART|RITA|TALL|ROOM|SEC|TEL|FAX|THE|FOR)$/.test(x[1]) && (!list || subj[x[1]]); })[0] || t.slice(0, 200).match(/^\W*([A-Z]{3,4})\s?-?\s?(\d{3})(?!\d|-\d)\b/); if (!m) return { course: '', title: '' }; var c = m[1] + ' ' + m[2]; return { course: c, title: title[c] || '' };
@@ -266,7 +278,7 @@ function role(h) {
 function parse(text, o) {
   o = o || {}; var sem = o.sem || { first: '2027-01-27', last: '2027-05-10', break1: '2027-03-22', break2: '2027-03-28', finals1: '2027-05-11', finals2: '2027-05-14' };
   var t = tidy(text); if (o.spoken) t = spoken(t); t = months(aligned(t)); var U = forms(units(t)); t = t.replace(/\u0005/g, ''); var  semY = +sem.first.slice(0, 4), semS = +sem.first.slice(5, 7) < 5 ? 'spring' : +sem.first.slice(5, 7) < 8 ? 'summer' : 'fall', end = sem.finals2 || sem.last;
-  var cls = courseIn(t, o.courses); cls.instructor = teacherIn(t); cls.first = cls.last = ''; cls.days = o.days && o.days.length ? o.days.slice() : daysIn(t); var course = o.course || cls.course, labCourse = o.lab || /\blab(?:oratory)?\s+syllabus\b/i.test(t.slice(0, 1500));
+  var cls = courseIn(t, o.courses); cls.instructor = teacherIn(t); cls.first = cls.last = ''; cls.days = o.days && o.days.length ? o.days.slice() : daysIn(t); cls.meets = meetsIn(t); var course = o.course || cls.course, labCourse = o.lab || /\blab(?:oratory)?\s+syllabus\b/i.test(t.slice(0, 1500));
   var out = { cls: cls, rows: [], unused: [], topics: [], old: null, askYear: false, order: '', says: {}, noFinal: false, empty: false, named: [] };
 
   // the year and the order
@@ -545,7 +557,7 @@ function parse(text, o) {
       r.from = r.date; if (r.why.indexOf('range') < 0) r.why.push('range'); r.date = ''; if (onlyDay > -1) for (var d = r.from; d <= r.to; d = plus(d, 1)) if (wday(d) === onlyDay) r.date = d; }
     if (inClass.test(r.kind) && !r.open && r.date && !r.why.length && cls.days.length) { if (cls.days.indexOf(wday(r.date)) < 0) bad++; else good++; }
   });
-  if (!out.old && !o.yearOk && bad > 2 && bad > good * 2) out.old = { year: 0, season: '', how: 'classday' };
+  if (!out.old && !o.yearOk && !(term && term.y === semY && term.s === semS) && bad > 2 && bad > good * 2) out.old = { year: 0, season: '', how: 'classday' };
   R.forEach(function (r) {
     function no(w) { if (r.why.indexOf(w) < 0) r.why.push(w); } if (out.old) no('old'); if (out.askYear) no('year'); var k = r.date || r.from;
     if (k && (k < plus(sem.first, -7) || k > end)) no('out'); if (!r.date) return; var w = wday(r.date), said = r.wd > -1;

@@ -91,6 +91,18 @@ function remove(id) { var x = read(), was = x.own.filter(function (o) { return o
 function view(o) { return { id: o.id, course: courseOf(o), kind: o.kind || (o.exam ? 'exam' : ''), name: o.name, date: o.due, time: o.time || '', pts: o.pts || null, src: o.src || '' }; }
 function dates(course) { return read().own.filter(function (o) { return !course || same(courseOf(o), course); }).map(view).sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : a.time < b.time ? -1 : 1; }); }
 
+// ---- a class of a syllabus goes in the week (step 7.2). meets = {days, start, end}; no days = online, or no set time. A class that already has its days is left alone
+function addClass(course, meets) {
+  var x = read(), k = key(course), m = meets || {}; if (!k) return { saved: false }; x.items = Array.isArray(x.items) ? x.items : [];
+  var old = x.items.filter(function (it) { return it.cat === 'class' && same(it.name, k) && part(it.name) !== 'lab'; })[0], days = (m.days || []).filter(function (n) { return n >= 0 && n <= 6; }), timed = !!(days.length && /^\d\d:\d\d$/.test(m.start || '') && /^\d\d:\d\d$/.test(m.end || '') && m.end > m.start);
+  if (old && (old.days.length || !timed)) return { saved: true, undo: null };
+  var was = old ? copy(old) : null, it = old || { id: newId(), cat: 'class', name: k === 'BIOS 101' ? 'BIOS 101 lecture' : k, days: [], start: '', end: '', study: 3 };
+  if (timed) { it.days = days.slice(); it.start = m.start; it.end = m.end; } if (!old) x.items.push(it);
+  return { saved: write(x), undo: { id: it.id, was: was } };
+}
+function undoClass(u) { if (!u) return true; var x = read(); x.items = (x.items || []).map(function (it) { return it.id === u.id ? u.was : it; }).filter(Boolean); return write(x); }
+function meets(course) { return (read().items || []).filter(function (it) { return it.cat === 'class' && same(it.name, course) && part(it.name) !== 'lab'; })[0] || null; }
+
 // ---- the classes ----
 var FACTS = ['name', 'teacher', 'first', 'last', 'syllabus', 'sure', 'grade', 'topic'];   // syllabus: 'added' or 'none' · sure: 'sure', 'okay' or 'hard'
 function setClass(course, facts) {
@@ -102,6 +114,6 @@ function classes(plan) {   // every class of the student, once
   if (obj(x.set).day) put('BIOS 101'); (x.items || []).forEach(function (it) { if (it.cat === 'class') put(it.name); }); (x.own || []).forEach(function (o) { if (courseOf(o)) put(courseOf(o)); }); Object.keys(obj(x.cls)).forEach(put);
   out.forEach(function (c) { c.dates = (x.own || []).filter(function (o) { return same(courseOf(o), c.course); }).length; }); return out;
 }
-var api = { ACTS: ACTS, act: act, guess: guess, KEY: KEY, KINDS: KINDS, addDates: addDates, undo: undo, remove: remove, dates: dates, classes: classes, setClass: setClass, kind: kind, key: key, same: same, covers: covers, courseOf: courseOf, label: label, labExam: labExam, real: real };
+var api = { addClass: addClass, undoClass: undoClass, meets: meets, ACTS: ACTS, act: act, guess: guess, KEY: KEY, KINDS: KINDS, addDates: addDates, undo: undo, remove: remove, dates: dates, classes: classes, setClass: setClass, kind: kind, key: key, same: same, covers: covers, courseOf: courseOf, label: label, labExam: labExam, real: real };
 if (typeof module !== 'undefined' && module.exports) { module.exports = api; api.use = function (r) { root = r; }; } else root.StudyPlan = api;
 })(typeof window === 'undefined' ? this : window);

@@ -10,6 +10,7 @@ Version 6, 12/24/2026. **It is the only plan.** Everything written before is mer
 **The long road:** this planner is the first piece of NOETUNI, a system for a whole life of learning. Phases 0 to 6 build that first piece. Part F holds the rest, and it starts only when its gate is passed.
 
 ## RESUME HERE
+- **12/25/2026:** Stephen approved Phase 7 (the calendar is the base). Order 7.5, 7.2, 7.1, 7.3, 7.4. Publish each.
 - **Status 12/24/2026:** Stephen said "go". 0.1 and 0.2 are done. Building goes on.
 - **One main session and two agents.** See Part A.
 - **Approvals are already granted.** See "Approved in advance" in Part A. Do not stop to ask.
@@ -665,6 +666,53 @@ Two different questions. Never mix them.
 - **When the Spring 2027 manual arrives:** compare its syllabus with `shared/labs.json` and `shared/semester.json`. Change them, and put the differences on the list for Stephen. That list also holds the Lab 2 leaf question.
 - An old plan in a new semester: classes stay only if the student says so. The old record can still be read.
 - **Done when:** a made-up student moves from one semester to the next and loses nothing.
+
+---
+
+## Phase 7. The calendar is the base
+**Added 12/25/2026. Stephen said yes the same day: build, publish, go on to the next.**
+**The gap:** the parts exist (syllabus reader, planner, rounds, four views), but they are not one path. A new student cannot go from "here are my syllabi" to "here is my colored Pomodoro calendar".
+**Target:** open the planner, give the syllabi, see the semester as a calendar of rounds, one color for each class. Everything else comes after.
+
+**Seen on 12/25/2026** (headless Chrome, 390 and 1366 wide, made-up student and syllabi, clock at Jan 27, Supabase blocked; pictures and script in `101Labs-preview/noetuni-gap-2026-12-25/`)
+1. The first screen has no way to give a syllabus. It offers "Say my week" and "Fill it in by hand", on an example. "Add my syllabi" appears only after setup.
+2. After syllabi alone there is no calendar of the student's own. The planner still shows the example (other classes, other dates), with one line: "Now add your week".
+3. The class days and times written in a syllabus are not put in the calendar. CHEM 102 and PSYC 101 never appear as classes. Setup asks only for the BIOS101 lab.
+4. So those two classes got exam and due-date rounds, and no weekly study.
+5. Color shows the kind of block, not the class. All study is one blue, for every class. The key lists 11 kinds, also ones the plan does not hold.
+6. In the month view, class and date colors follow another system (kind of date). The red fill bar looks like exam red.
+7. On a phone, the week view's blocks have no words at all.
+8. A round is not drawn as a round in week view: one box, "2 rounds". No breaks are seen.
+9. The calendar starts about one phone screen down, under the green card, up to nine buttons and two yellow cards.
+10. A CHEM 102 syllabus with "Spring 2027" and right weekdays was refused as "not for Spring 2027", because quiz and exam days were not class days (`syllabus-parse.js`, the `classday` rule). The made-up syllabus was odd, but evening exams on other days are real. One button gets past it, then each date is asked.
+
+### [ ] 7.1 Syllabi are the front door
+- **Do:** the first screen's main button is "Add my syllabi". Speaking and typing stay, second.
+- **Done when:** a new student reaches the reader in one tap at 320 wide.
+
+### [~] 7.2 A syllabus makes a class
+- **12/25/2026:** built. Class days and times are read, shown on the check screen and added on the same tap. Test: test-syllabus-class 17. A lab syllabus adds no class. Only the first meeting time of a syllabus is taken.
+- **Do:** take class days and times from the syllabus, show them on the check screen, add them on the same tap. Not found: ask there.
+- **Do:** after the last syllabus, ask only what is missing (lab day, waking hours if wanted), then open the calendar with the student's own classes. Never the example again.
+- **Done when:** three syllabi give three classes in the calendar, each with weekly study rounds, with nothing typed twice.
+
+### [ ] 7.3 One color for each class
+- **Do:** each class gets a color, the same in the calendar, month, lists and check screen. The kind (class, study, exam) is shown by a word and a border or fill, never by color alone. Meals, sleep and work are quiet and neutral.
+- **Do:** the key lists the student's classes, then three marks.
+- **Done when:** a student can say whose block it is without tapping, also in a black and white print.
+
+### [ ] 7.4 The calendar is the screen
+- **Do:** with a real plan, the week is the first thing under one short "now" line with Start. The other buttons go in one menu.
+- **Do:** draw each 25-minute round and its break. On a phone show three days, with the class name on each block.
+- **Done when:** at 390 wide the first screen shows Start and today's rounds, with names.
+
+### [~] 7.5 A right syllabus is not refused
+- **12/25/2026:** built. Test: test-syllabus-offday 5, parser 162, layouts 4,000 pass.
+- **Do:** when the syllabus names this semester and its weekdays match, days off the class days are questions, not a refusal. One "Yes to all" for them.
+- **Done when:** the case in point 10 is added to the syllabus tests and passes, and the old-syllabus tests still pass.
+
+**Order:** 7.5, 7.2, 7.1, 7.3, 7.4.
+**Not checked:** a real phone, a real syllabus, file or photo upload on this walk, voice, a signed-in student, 320 wide.
 
 ---
 
