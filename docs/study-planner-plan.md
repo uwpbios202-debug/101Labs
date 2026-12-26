@@ -10,6 +10,7 @@ Version 6, 12/24/2026. **It is the only plan.** Everything written before is mer
 **The long road:** this planner is the first piece of NOETUNI, a system for a whole life of learning. Phases 0 to 6 build that first piece. Part F holds the rest, and it starts only when its gate is passed.
 
 ## RESUME HERE
+- **12/25/2026, latest:** Phase 7 is built and published; 6.1 is run (see there). Next: Stephen looks on a real phone (6.2). 5.9 changes lab pages: ask first.
 - **12/25/2026:** Stephen approved Phase 7 (the calendar is the base). Order 7.5, 7.2, 7.1, 7.3, 7.4. Publish each.
 - **Status 12/24/2026:** Stephen said "go". 0.1 and 0.2 are done. Building goes on.
 - **One main session and two agents.** See Part A.
@@ -650,7 +651,10 @@ Two different questions. Never mix them.
 
 ## Phase 6. Ready for real life
 
-### [ ] 6.1 Full check
+### [~] 6.1 Full check
+- **12/25/2026,** after Phase 7: screen sizes 709, text at 200% 162, screen reader names 357, keyboard only 157, no internet, storage, motion and calendar file 64, photo page 175 (the photo page run was before the menu moved). All pass. The opened menu now sits under its button.
+- **Open:** a real phone, a real screen reader, a signed-in account on two devices, a real calendar app, a private window on a real browser.
+- **Needs Stephen's yes (database):** (1) add the Lab 6 to 10 saved names to `bios101_work_shared`, so the instructor sees that work like Labs 1 to 5; (2) run `supabase/bios101-raise-limit-500.sql` if it is still not run (not checked).
 - All test students, all sizes in Part D, a signed-in account on two devices, no connection, private window, keyboard only, screen reader names, reduced motion, text at 200%, the calendar file in a real calendar app.
 - **Done when:** every check has a result written here, and every failure is fixed and tested again.
 
