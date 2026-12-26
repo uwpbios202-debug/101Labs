@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Can You Make Sugar?</title>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab6.opening.v1"></script>
+<style>
+  body { margin: 0; background: #14110f; color: #fff; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 960px; margin: 0 auto; padding: 16px 16px 56px; text-align: center; }
+  h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 10px; background: #000; }
+  .have { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 28px; min-height: 2em; margin: 18px 0; font-size: clamp(1.15rem, 3.6vw, 1.7rem); }
+  .have span { opacity: 0; transition: opacity 1.2s; }
+  .have span.on { opacity: 1; }
+  .big { font-size: clamp(1.6rem, 6vw, 2.8rem); font-weight: 700; line-height: 1.2; margin: 26px 0 14px; }
+  .line { font-size: 1.15rem; line-height: 1.5; margin: 10px 0; }
+  button, .next { display: inline-block; box-sizing: border-box; min-height: 48px; margin: 6px; padding: 12px 24px; border: 2px solid #fff; border-radius: 999px; background: transparent; color: #fff; font-family: inherit; font-size: 1.05rem; font-weight: 600; line-height: 1.3; text-decoration: none; cursor: pointer; }
+  .main { background: #ffd66b; border-color: #ffd66b; color: #1c1503; }
+  button:focus-visible, .next:focus-visible, textarea:focus-visible { outline: 3px solid #8fd3ff; outline-offset: 2px; }
+  label { display: block; font-size: 1.2rem; margin: 22px 0 8px; }
+  textarea { box-sizing: border-box; width: 100%; max-width: 640px; min-height: 96px; padding: 12px; border-radius: 8px; border: 1px solid #888; font-family: inherit; font-size: 1.05rem; line-height: 1.4; }
+  [hidden] { display: none !important; }
+  @media (prefers-reduced-motion: reduce) { .have span { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Can you make sugar?</h1>
+  <video id="film" muted playsinline preload="auto" poster="../images/sugar-opening.jpg" aria-label="A student sits at a sunlit window with a glass bowl of water and breathes out. Then a second student does the same.">
+    <source src="../images/sugar-opening.mp4" type="video/mp4">
+  </video>
+  <p class="have" aria-live="polite"><span>You breathe out CO<sub>2</sub>.</span> <span>You have water.</span> <span>You have sunlight.</span></p>
+  <button type="button" id="play">Play</button>
+  <button type="button" id="ask" class="main" hidden>So, can you make sugar?</button>
+
+  <section id="no" hidden aria-live="polite">
+    <p class="big" tabindex="-1" id="nope">Nope. You cannot make sugar from these.</p>
+    <label for="why">What is missing? What does a plant have that you do not?</label>
+    <textarea id="why" placeholder="I think a plant has…"></textarea>
+    <p><button type="button" id="keep" class="main">Keep my idea</button></p>
+  </section>
+
+  <section id="can" hidden aria-live="polite">
+    <p class="big" tabindex="-1" id="yes">Photosynthetic organisms can.</p>
+    <p class="line">How? That is what this lab is about.</p>
+    <a class="next" href="leaf.html">Look inside a leaf →</a>
+  </section>
+</main>
+<script>
+(function () {
+'use strict';
+var KEY = 'lab6.opening.v1', $ = function (id) { return document.getElementById(id); };
+var film = $('film'), play = $('play'), ask = $('ask'), why = $('why'), have = document.querySelectorAll('.have span');
+var AT = [1.2, 2.8, 4.2];   // seconds into the film when each thing you have is named
+function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
+function save(kept) { var s = load(); s.why = why.value; if (kept) s.kept = 1; try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
+function name(t) { AT.forEach(function (a, i) { if (t >= a) have[i].classList.add('on'); }); if (t >= AT[2]) ask.hidden = false; }
+function all() { name(99); }
+function start() {
+  film.currentTime = 0; play.hidden = true;
+  var p = film.play();
+  if (p && p.catch) p.catch(function () { play.textContent = 'Play'; play.hidden = false; all(); });
+}
+film.addEventListener('timeupdate', function () { name(film.currentTime); });
+film.addEventListener('ended', function () { all(); play.textContent = 'Watch again'; play.hidden = false; });
+film.querySelector('source').addEventListener('error', function () { play.hidden = true; all(); });
+play.onclick = start;
+function reveal(id, focus) { $(id).hidden = false; $(focus).focus({ preventScroll: true }); $(id).scrollIntoView({ block: 'nearest' }); }
+ask.onclick = function () { ask.hidden = true; reveal('no', 'nope'); };
+why.oninput = function () { save(); };
+$('keep').onclick = function () {
+  if (!why.value.trim()) { why.focus(); why.placeholder = 'Write a guess first. A wrong guess is fine.'; return; }
+  save(true); this.hidden = true; reveal('can', 'yes');
+};
+var old = load();
+why.value = old.why || '';
+if (old.kept) { all(); ask.hidden = true; $('no').hidden = $('can').hidden = false; $('keep').hidden = true; play.hidden = false; }
+else if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) all();
+else start();
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>

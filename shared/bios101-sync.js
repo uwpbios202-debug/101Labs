@@ -130,6 +130,7 @@
     'lab6.readFirst.v1': 'Lab 6 Pigments',
     'lab6.paperStrip.v1': 'Lab 6 Pre-Lab Chromatography',
     'lab6.words.v1': 'Lab 6 Words',
+    'lab6.opening.v1': 'Lab 6 Make Sugar?',
     'lab6.leaf.v1': 'Lab 6 The Leaf',
     'lab6.focal.v1': 'Lab 6 The Equation',
     'lab6.journeys.v1': 'Lab 6 Journeys',
