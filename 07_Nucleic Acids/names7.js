@@ -1,0 +1,56 @@
+/* Lab 7, Words: "Read the name". The seven proteins of DNA replication, at the top of the page (Stephen, 12/26/2026: make them special).
+ * The student guesses the job from the name alone, says how sure they are, then sees the clue inside the name. Saved with the Words page (S.v.nm).
+ * LabWords.init({ top: Names7 }). */
+(function () {
+'use strict';
+var JOB = {
+  unzip: 'unzips the two strands', twist: 'takes the twist out ahead of the fork', hold: 'holds the open strands apart', prime: 'makes the RNA primer',
+  build: 'builds the new DNA, adding nucleotides', swap: 'replaces the RNA primer with DNA', join: 'joins the DNA pieces'
+};
+// name, clue in the name, how much the name tells, the right job first, then the order on screen
+var P = [
+  { id: 'helicase', n: 'Helicase', c: [['helic-', 'helix: the twisted DNA'], ['-ase', 'an enzyme, a protein that does a job']], t: 'The name gives you most of it: it works on the helix. Learn that it <b>unzips</b> it.', j: ['unzip', 'join', 'prime'], o: [1, 0, 2] },
+  { id: 'primase', n: 'Primase', c: [['prim-', 'primer, the first piece'], ['-ase', 'an enzyme']], t: 'The name gives it away: primase makes the primer.', j: ['prime', 'swap', 'unzip'], o: [2, 1, 0] },
+  { id: 'ligase', n: 'DNA ligase', c: [['lig-', 'tie, bind (a ligament ties bones)'], ['-ase', 'an enzyme']], t: 'The name gives it away: ligase ties pieces together.', j: ['join', 'unzip', 'build'], o: [0, 2, 1] },
+  { id: 'ssb', n: 'Single-strand binding proteins', c: [['single strand', 'one strand alone'], ['binding', 'holding on']], t: 'The name says it all: they hold on to each single strand, so the two cannot close.', j: ['hold', 'join', 'build'], o: [2, 0, 1] },
+  { id: 'topo', n: 'Topoisomerase', c: [['topo-', 'place, shape'], ['isomer-', 'same parts, another form'], ['-ase', 'an enzyme']], t: 'The name gives only part: it changes the <b>shape</b> of the DNA. Learn that this takes out the <b>twist</b>.', j: ['twist', 'prime', 'join'], o: [1, 2, 0] },
+  { id: 'pol3', n: 'DNA polymerase III', c: [['poly-', 'many'], ['-mer-', 'part'], ['-ase', 'an enzyme']], t: 'The name says it makes a long chain of DNA. The number <b>III</b> says nothing about the job. Learn it: <b>III builds</b>.', j: ['build', 'swap', 'join'], o: [0, 1, 2] },
+  { id: 'pol1', n: 'DNA polymerase I', c: [['poly-', 'many'], ['-mer-', 'part'], ['-ase', 'an enzyme']], t: 'It also makes DNA. The number <b>I</b> says nothing about the job. Learn it: <b>I replaces</b> the primer.', j: ['swap', 'build', 'prime'], o: [1, 0, 2] }];
+document.head.insertAdjacentHTML('beforeend', '<style>main .nm{border:4px solid #f2c230;border-radius:14px;background:#fff;margin:0 0 12px;overflow:hidden}main .nm>header{background:var(--g);color:#fff;padding:10px 14px}main .nm>header h2,main .nm>header p{margin:0;color:#fff}' +
+  'main .nm>div{padding:10px 14px}main .nm .nm-dots{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px;padding:0;list-style:none}main .nm .nm-dots li{width:30px;height:30px;border-radius:50%;border:2px solid var(--g);display:grid;place-items:center;font-weight:700;color:#000;background:#fff}main .nm .nm-dots li.on{background:#f2c230;border-color:#000}main .nm .nm-dots li.was{background:#e4dcf3}' +
+  'main .nm .nm-name{font-size:clamp(1.5rem,6vw,2.2rem);font-weight:700;color:var(--g);margin:0 0 6px;line-height:1.15}main .nm .row{margin:8px 0}main .nm .nm-bits{display:flex;flex-wrap:wrap;gap:6px 8px;margin:8px 0}main .nm .nm-bit{border:2px solid #000;border-radius:10px;background:#fff3c4;padding:4px 12px;color:#000}main .nm .nm-bit b{display:block;font-size:1.25rem}' +
+  'main .nm ul.nm-all{margin:8px 0;padding-left:20px}main .nm ul.nm-all li{margin:0 0 6px}@media print{main .nm button{display:none}}</style>');
+function all(S) { var v = S.v.nm; return v && typeof v === 'object' && !Array.isArray(v) ? v : (S.v.nm = {}); }
+function done(a) { return a && a.k !== undefined && a.s !== undefined; }
+function at(S) { var v = all(S), i = 0; while (i < P.length && done(v[P[i].id]) && v[P[i].id].seen) i++; return i; }
+function html(S) {
+  var v = all(S), i = at(S), h = '<section class="nm" aria-label="The seven proteins"><header><h2>⭐ The 7 proteins: read the name</h2><p>Guess the job from the name alone. Then look inside the name.</p></header><div>';
+  h += '<ol class="nm-dots" aria-label="Protein ' + Math.min(i + 1, P.length) + ' of ' + P.length + '">' + P.map(function (p, k) { return '<li class="' + (k === i ? 'on' : k < i ? 'was' : '') + '">' + (k < i ? '✓' : k + 1) + '</li>'; }).join('') + '</ol>';
+  if (i >= P.length) {
+    var right = P.filter(function (p) { return v[p.id].k === 0; }), trap = P.filter(function (p) { return v[p.id].s === 1 && v[p.id].k !== 0; });
+    return h + '<p class="nm-name" tabindex="-1">' + right.length + ' of 7 from the name</p><p>That was before looking inside.' + (trap.length ? ' You were sure but not right about: <b>' + trap.map(function (p) { return p.n; }).join(', ') + '</b>. Look at those again.' : '') + '</p>' +
+      '<ul class="nm-all">' + P.map(function (p) { return '<li><b>' + p.n + '</b> (' + p.c.map(function (c) { return c[0]; }).join(' + ') + '): ' + JOB[p.j[0]] + '</li>'; }).join('') + '</ul><div class="row"><button type="button" data-nm="again">↻ Guess again</button></div></div></section>';
+  }
+  var p = P[i], a = v[p.id] || {};
+  h += '<p class="nm-name" tabindex="-1">' + p.n + '</p>';
+  if (a.k === undefined) h += '<p>What do you think it does?</p><div class="row">' + p.o.map(function (x) { return '<button type="button" class="opt" data-nm="k' + x + '">' + JOB[p.j[x]] + '</button>'; }).join('') + '</div>';
+  else if (a.s === undefined) h += '<p>You chose: <b>' + JOB[p.j[a.k]] + '</b>. How sure are you?</p><div class="row"><button type="button" class="opt" data-nm="s1">I am sure</button><button type="button" class="opt" data-nm="s0">I am guessing</button></div>';
+  else h += '<p class="msg ' + (a.k === 0 ? 'ok' : 'bad') + '" role="status">' + (a.k === 0 ? (a.s ? '✓ Right, and you knew it.' : '✓ Right. Your guess came from somewhere: look.') : (a.s ? 'Not this one, and you felt sure. Look closely.' : 'Not this one. Look inside the name.')) + ' It ' + JOB[p.j[0]] + '.</p>' +
+    '<div class="nm-bits">' + p.c.map(function (c) { return '<span class="nm-bit"><b>' + c[0] + '</b>' + c[1] + '</span>'; }).join('') + '</div><p>' + p.t + '</p><div class="row"><button type="button" class="go" data-nm="next">' + (i < P.length - 1 ? 'Next protein →' : 'See how you did') + '</button></div>';
+  if (i || a.k !== undefined) h += '<div class="row"><button type="button" data-nm="back">← One back</button></div>';
+  return h + '</div></section>';
+}
+function mount(stage, S, again) {
+  [].forEach.call(stage.querySelectorAll('[data-nm]'), function (b) { b.onclick = function () {
+    var c = b.getAttribute('data-nm'), v = all(S), i = at(S), p = P[i], a = p && (v[p.id] || (v[p.id] = {}));
+    if (c === 'again') S.v.nm = {};
+    else if (c === 'back') { if (a.s !== undefined) delete a.s; else if (a.k !== undefined) delete a.k; else { delete v[P[i - 1].id].seen; } }
+    else if (c === 'next') a.seen = 1;
+    else if (c.charAt(0) === 'k') a.k = +c.slice(1);
+    else a.s = +c.slice(1);
+    again();
+    var f = stage.querySelector('.nm [data-nm]'); if (f) f.focus({ preventScroll: true });
+  }; });
+}
+window.Names7 = { html: html, mount: mount, clear: function (s) { if (s.v) delete s.v.nm; } };
+})();

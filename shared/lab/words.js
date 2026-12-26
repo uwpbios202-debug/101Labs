@@ -1,5 +1,5 @@
 /* Words to Know, for Labs 6 to 10: a copy of 05_Lipids/prelab/words.js as shared code. All words show at once; the student opens the ones they need. After bench.js.
- * LabWords.init({ lab, key, words: [...], lingo, next, mine, steps }). See docs/labs6-10-kit.md, part 9. */
+ * LabWords.init({ lab, key, words: [...], lingo, next, mine, steps, top }). top = { html(S), mount(stage, S, again), clear(s) }: a section of its own above All words. See docs/labs6-10-kit.md, part 9. */
 (function () {
 'use strict';
 var L = LabBench, rich = L.rich, plain = L.plain;
@@ -85,6 +85,7 @@ function init(cfg) {
   function again() { hush(); focusOn = true; api.save(); var y = window.scrollY; api.render(); window.scrollTo(0, y); }
   function mount(st, a) {
     stage = st; api = a; var w = W[S.open];
+    if (cfg.top && !w) cfg.top.mount(stage, S, again);
     function on(sel, f) { stage.querySelectorAll(sel).forEach(function (b) { b.onclick = function () { f(b); }; }); }
     on('[data-open]', function (b) { openWord(+b.getAttribute('data-open')); }); on('#wBack', function () { openWord(-1); }); on('#wBack2', function () { openWord(-1); });
     on('#wSay', function (b) { say(w, false, b); }); on('#wAll', function (b) { say(w, true, b); }); on('#wTell', function (b) { say(w, true, b); }); on('[data-hear]', function (b) { say(W[+b.getAttribute('data-hear')], false, b); }); on('[data-tell]', function (b) { say(W[+b.getAttribute('data-tell')], true, b); }); on('#wStart', function (b) { say(START, true, b); });
@@ -101,7 +102,7 @@ function init(cfg) {
     if (focusOn) { focusOn = false; var q = document.getElementById('nowLead'), nx = document.getElementById('next'); if (q) { q.focus({ preventScroll: true }); var r = (q.closest('.w-box') || q).getBoundingClientRect(); if (r.top < 60 || r.bottom > innerHeight) window.scrollTo(0, Math.max(0, scrollY + r.top - 64)); } else if (!nx.disabled) nx.focus(); }
   }
   var steps = [
-    { name: 'All words', custom: function () { return W[S.open] ? wordCard(W[S.open]) : listCard(); }, mount: mount, ticked: function () { return W.every(done); }, clear: function (s) { s.w = {}; if (s !== S) return; s.open = -1; active = -1; hush(); Object.keys(bad).forEach(function (k) { delete bad[k]; }); } },
+    { name: 'All words', custom: function () { return W[S.open] ? wordCard(W[S.open]) : (cfg.top ? cfg.top.html(S) : '') + listCard(); }, mount: mount, ticked: function () { return W.every(done); }, clear: function (s) { s.w = {}; if (cfg.top) cfg.top.clear(s); if (s !== S) return; s.open = -1; active = -1; hush(); Object.keys(bad).forEach(function (k) { delete bad[k]; }); } },
     { name: 'From memory', custom: memCard, mount: mount, ticked: function () { return !S.mem.q.length; }, clear: function (s) { s.mem = { n: SIGN, r: (o(s.mem).r | 0) + 1, q: mixed(N, 'line'), miss: [] }; } }];
   if (cfg.memory === false) steps.pop();   // a page may leave out "From memory"
   if (cfg.mine) steps.push({ name: 'In my words', custom: myCard, mount: mount, ticked: function () { return cfg.mine.terms.every(function (f) { return String(S.v[f[0]] || '').trim(); }); }, clear: function (s) { cfg.mine.terms.forEach(function (f) { delete o(s.v)[f[0]]; }); } });
