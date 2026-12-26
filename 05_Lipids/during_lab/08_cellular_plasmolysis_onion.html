@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
 <link rel="stylesheet" href="/101Labs/03_Carbohydrates/during_lab/lab3-draw.css?v=3">
 <link rel="stylesheet" href="../bench5.css?v=2">
+<link rel="stylesheet" href="onion.css?v=1">
 </head>
 <body class="b5 b5-in">
 <main>
@@ -30,19 +31,27 @@
 'use strict';
 var I = Mastery.I, quote = Mastery.quote, M = M5;
 function card(t, qs) { return '<section class="card"><h2>' + t + '</h2>' + qs.map(quote).join('') + '</section>'; }
+// Two photos (900 x 900). One cell in each is traced: its cell wall and its plasma membrane light up
+var CELL = { A: ['onion-cells-full', 'Red onion cells side by side. Strong pink color reaches the edge of every cell.', 'M779 176Q801 164 817 181Q834 197 846 219Q859 241 853 256Q847 272 827 289Q806 307 782 326Q757 345 729 363Q702 380 675 404Q647 428 620 452Q592 477 565 502Q537 526 510 551Q482 576 462 599Q441 623 426 649Q411 675 386 684Q362 693 334 707Q307 722 274 742Q241 762 204 783Q166 804 154 787Q142 770 130 757Q118 744 130 720Q142 696 167 669Q192 642 206 622Q221 603 231 584Q241 565 268 546Q296 526 334 499Q373 471 400 450Q428 428 455 402Q482 376 510 352Q537 329 565 304Q592 279 610 262Q627 244 645 243Q664 241 688 230Q713 219 735 204Q757 188 779 176Z', 'M783 193Q799 183 809 195Q819 208 830 226Q841 244 836 252Q832 260 813 276Q794 292 770 311Q746 330 718 348Q691 365 663 389Q635 414 607 438Q580 463 552 488Q525 512 497 537Q469 563 447 587Q426 612 412 636Q399 661 376 668Q354 676 326 691Q298 706 265 726Q232 746 198 766Q165 785 161 772Q157 758 147 751Q137 744 147 726Q157 707 182 680Q206 654 221 633Q237 613 246 595Q254 578 280 560Q307 542 345 514Q384 486 412 464Q440 442 467 416Q495 390 522 366Q550 343 577 318Q605 293 621 277Q636 261 652 260Q669 259 695 247Q722 235 744 220Q767 204 783 193Z', [150, 70, 483, 376], [660, 830, 581, 464]],
+ B: ['onion-cells-shrunk', 'Red onion cells with pale space inside each cell wall. The dark red color is a narrow shape in the middle.', 'M58 155Q46 135 58 114Q69 93 80 74Q90 55 134 71Q178 86 228 121Q279 155 318 183Q356 211 378 219Q399 228 436 269Q473 310 531 370Q589 430 647 492Q706 554 764 620Q822 686 845 714Q868 742 864 770Q859 799 855 827Q851 855 806 842Q760 830 707 814Q655 799 634 762Q612 725 562 673Q512 620 453 562Q395 504 349 481Q304 457 298 436Q293 415 270 384Q248 353 201 304Q155 256 112 215Q69 174 58 155Z', 'M105 154Q86 135 99 116Q112 96 133 107Q155 117 170 136Q186 155 217 175Q248 195 283 219Q318 242 351 261Q384 279 405 310Q426 341 450 368Q473 395 500 418Q527 440 546 467Q566 495 597 519Q628 543 655 578Q682 612 713 638Q744 663 768 692Q791 721 806 744Q822 768 808 776Q795 785 770 777Q744 769 717 742Q690 715 663 699Q636 684 616 661Q597 637 570 609Q543 581 508 553Q473 525 446 503Q418 482 395 463Q372 443 341 411Q310 380 294 349Q279 318 256 294Q232 271 197 240Q162 209 143 190Q124 172 105 154Z', [560, 60, 400, 229], [210, 830, 473, 525]] };
+function tag(w, cls, t) { var W = t.length * 24 + 40; return '<g class="' + cls + '"><path class="ld" d="M' + w[0] + ' ' + w[1] + 'L' + w[2] + ' ' + w[3] + '"/><circle cx="' + w[2] + '" cy="' + w[3] + '" r="11"/><rect x="' + (w[0] - W / 2) + '" y="' + (w[1] - 32) + '" width="' + W + '" height="64" rx="14"/><text x="' + w[0] + '" y="' + (w[1] + 14) + '">' + t + '</text></g>'; }
+function photo(k) { var c = CELL[k];
+ return '<figure class="onfig"><div><img src="images/' + c[0] + '.jpg" width="900" height="900" alt="' + c[1] + '"><svg viewBox="0 0 900 900" aria-hidden="true"><path class="case w" pathLength="1" d="' + c[2] + '"/><path class="line w" pathLength="1" d="' + c[2] + '"/><path class="case m" pathLength="1" d="' + c[3] + '"/><path class="line m" pathLength="1" d="' + c[3] + '"/>' + tag(c[4], 'w', 'cell wall') + tag(c[5], 'm', 'plasma membrane') + '</svg></div><figcaption>Photo ' + k + '</figcaption></figure>'; }
+function photos(first) { return '<section class="card onion' + (first ? ' first' : '') + '"><h2>Red onion cells: two photos</h2><div class="onpair">' + photo('A') + photo('B') + '</div><div class="row"><button type="button" data-again>▶\uFE0E Show me again</button></div></section>'; }
 Bench5.init({ key: 'lab5.onion.v1',
  todo: { do: ['Guess where the red color will be.', 'Make two sketches with the 40X lens.', 'Say which cells show plasmolysis.'], go: 'the demonstration microscopes with red onion cells.', bring: 'pencil, lab manual.' },
-  next: '06_membrane_model_analysis.html', fix: function (s) { [['w1', 'q1'], ['w3', 'q3']].forEach(function (k) { if (s.done[k[1]] && !s.done[k[0]]) s.done[k[0]] = 1; }); }, look: { label: 'What did the microscope show you that the potato could not?', ph: 'I could see…' }, steps: [
+  next: '06_membrane_model_analysis.html', fix: function (s) { [['w1', 'q1'], ['w3', 'q3']].forEach(function (k) { if (s.done[k[1]] && !s.done[k[0]]) s.done[k[0]] = 1; }); if (s.done.m && !s.done.p1) s.done.p1 = 1; }, look: { label: 'What did the microscope show you that the potato could not?', ph: 'I could see…' }, steps: [
  { name: 'Cells in distilled water', side: card('Example E', [M.redonion, M.level]), doneMsg: 'First sketch done. Now the salt solution.', seq: [
   { id: 'g', type: 'text', lead: 'Guess before you look', label: 'Where will the red color be in a cell in distilled water? And in a cell in 10% NaCl?', ph: 'In water: … In salt: …' },
   { id: 's1', type: 'draw', colors: 'redonion', lens: 'distilled water', lead: 'Sketch: onion cells in distilled water, 40X lens', quote: M.redonion, list: [['t1', 'cell wall'], ['t2', 'plasma membrane'], ['t3', 'cytoplasm']] },
   { id: 'w1', type: 'ask', a: 1, x: 'Distilled water has no solute. The cells have about 1%.', lead: 'The side with more solute', q: 'Which side has more solute?', opts: ['outside the cells', 'inside the cells'], hints: ['Distilled water is 0% solute. The cells are about 1%.'] },
   { id: 'q1', type: 'ask', a: 1, x: '0% solute outside, about 1% inside.', lead: 'Question 1', q: 'The distilled water is … when compared to contents within the leaf cells (about 1% solute).', opts: ['hypertonic', 'hypotonic'], hints: ['Think about which side has more solute.', 'Hypertonic: more solute. Hypotonic: less solute. Isotonic: the same amount of solute.'] },
   { id: 'q2', type: 'ask', a: 0, x: 'Water entered and pushes on the wall.', lead: 'Question 2', q: 'These cells … turgor pressure.', opts: ['have', 'don’t have'], hints: ['Compare with the potato slices in distilled water.', 'Turgor pressure: water enters a plant cell and pushes on the cell wall. Textbook pp. 134-135.'] }] },
- { name: 'Cells in 10% NaCl', side: card('Look closely', [M.level]), doneMsg: 'Both sketches are done.', seq: [
+ { name: 'Cells in 10% NaCl', side: function (b) { return b.S().done.s2 ? photos(true) : card('Look closely', [M.level]); }, doneMsg: 'Both sketches are done.', seq: [
   { id: 's2', type: 'draw', colors: 'redonion', lens: '10% NaCl', lead: 'Sketch: onion cells in 10% NaCl solution, 40X lens', quote: M.level, list: [['t4', 'cell wall'], ['t5', 'plasma membrane'], ['t6', 'cytoplasm']] },
+  { id: 'p1', type: 'ask', why: false, a: 1, x: 'The plasma membrane is away from the cell wall.', lead: 'Compare your sketches with the photos', q: 'Which photo looks like your cells in 10% NaCl?', opts: ['Photo A', 'Photo B'], hints: ['Find the blue line in each photo. Is it close to the yellow line?'] },
   { id: 'm', type: 'cmp', lead: 'Look back at your guess', about: 'where the red color was', of: 'g' }] },
- { name: 'Compare them', side: card('From the potato', [M.plasmo]), doneMsg: 'Saved on <a href="../postlab/sheet.html">My Lab 5 Sheet</a> (lab manual p. 5-13).', seq: [
+ { name: 'Compare them', side: function () { return '<div class="aside">' + card('From the potato', [M.plasmo]) + photos() + '</div>'; }, doneMsg: 'Saved on <a href="../postlab/sheet.html">My Lab 5 Sheet</a> (lab manual p. 5-13).', seq: [
   { id: 'w3', type: 'ask', a: 0, x: '10% is more than 1%.', lead: 'The side with more solute', q: 'Which side has more solute now?', opts: ['outside the cells', 'inside the cells'], hints: ['Compare 10% and 1%.'] },
   { id: 'q3', type: 'ask', a: 0, x: '10% solute outside, about 1% inside.', lead: 'Question 1', q: 'The 10% NaCl solution is … when compared to contents within the leaf cells (about 1% solute).', opts: ['hypertonic', 'hypotonic'], hints: ['Think about which side has more solute.', 'Hypertonic: more solute. Hypotonic: less solute. Isotonic: the same amount of solute.'] },
   { id: 'q4', type: 'pick', lead: 'Question 2', q: 'Which of the two onion cell sketches illustrates plasmolysis?', opts: ['cells in distilled water', 'cells in 10% salt water'], a: 1, quote: M.plasmo, hint: 'Remember which potato slices went limp.' },
@@ -57,6 +66,10 @@ Bench5.init({ key: 'lab5.onion.v1',
  { name: 'Look back', back: true, end: '<p class="q">Next: go back to your cells. They need at least one hour.</p>' }
 ] });
 })();
+</script>
+<script>
+// the lines on the photos draw themselves again
+document.addEventListener('click', function (e) { var b = e.target.closest('[data-again]'); if (!b) return; var p = b.closest('.onion').querySelector('.onpair'); p.classList.add('off'); void p.offsetWidth; p.classList.remove('off'); });
 </script>
 <script src="/101Labs/shared/bios-nav.js"></script>
 </body>
