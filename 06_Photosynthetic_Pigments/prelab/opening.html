@@ -23,10 +23,12 @@
   .how { color: #ffd66b; font-size: clamp(2.2rem, 9vw, 4rem); }
   .clues { display: inline-block; text-align: left; font-size: 1.15rem; line-height: 2; margin: 6px 0 18px; padding-left: 1.4em; }
   .clues b { color: #ffd66b; }
+  .eq { font-size: clamp(1.15rem, 4.6vw, 2rem); font-weight: 600; margin: 8px 0; }
+  .how.big { animation-delay: 1.8s; }
   .small { font-size: 1rem; color: #cfc8c0; margin-top: 18px; }
   .beat { animation: rise .9s both; }
   .how { animation-delay: 1.2s; }
-  div.beat { animation-delay: 2.4s; }
+  div.beat { animation-delay: 3s; }
   @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
   [hidden] { display: none !important; }
   @media (prefers-reduced-motion: reduce) { .have span { transition: none; } .beat { animation: none; } }
@@ -34,32 +36,33 @@
 </head>
 <body>
 <main>
-  <h1>Can you make sugar?</h1>
+  <h1>Can you make glucose?</h1>
   <video id="film" muted playsinline preload="auto" poster="../images/sugar-opening.jpg" aria-label="A student sits at a sunlit window with a glass bowl of water and breathes out. Then a second student does the same.">
     <source src="../images/sugar-opening.mp4" type="video/mp4">
   </video>
-  <p class="have" aria-live="polite"><span>You breathe out CO<sub>2</sub>.</span> <span>You have water.</span> <span>You have sunlight.</span></p>
+  <p class="have" aria-live="polite"><span>CO<sub>2</sub>? You just breathed it out.</span> <span>H<sub>2</sub>O? Right in front of you.</span> <span>Sunlight? Pouring in.</span></p>
   <button type="button" id="play">Play</button>
-  <button type="button" id="ask" class="main" hidden>So, can you make sugar?</button>
+  <button type="button" id="ask" class="main" hidden>So go on. Make glucose!</button>
 
   <section id="no" hidden aria-live="polite">
-    <p class="big" tabindex="-1" id="nope">Nope. You cannot make sugar from these.</p>
-    <label for="why">What is missing? What does a plant have that you do not?</label>
-    <textarea id="why" placeholder="I think a plant has…"></textarea>
-    <p><button type="button" id="keep" class="main">Keep my idea</button></p>
+    <p class="big" tabindex="-1" id="nope">Nope. Zero C<sub>6</sub>H<sub>12</sub>O<sub>6</sub>.<br>Not one molecule.</p>
+    <label for="why">So what has a plant got that you haven’t?</label>
+    <textarea id="why" placeholder="My hunch: a plant has…"></textarea>
+    <p><button type="button" id="keep" class="main">Lock in my hunch</button></p>
   </section>
 
   <section id="can" hidden aria-live="polite">
-    <p class="big beat" tabindex="-1" id="yes">You can’t.<br>Plants can.</p>
-    <p class="big beat how">But how?</p>
+    <p class="big beat" tabindex="-1" id="yes">You can’t.<br>A leaf can. All day long.</p>
+    <p class="eq beat how">CO<sub>2</sub> + H<sub>2</sub>O + light → C<sub>6</sub>H<sub>12</sub>O<sub>6</sub></p>
+    <p class="big beat how">But HOW?!</p>
     <div class="beat">
-      <p class="line">That is the mystery we are going to solve in this lab.</p>
+      <p class="line">Now that is a mystery. And in this lab, you crack it.</p>
       <ol class="clues">
-        <li><b>Where</b> does it happen?</li>
-        <li><b>What</b> goes in, and what comes out?</li>
-        <li><b>What</b> catches the light?</li>
+        <li><b>Where</b> is the sugar factory?</li>
+        <li><b>What</b> goes in, and what comes out besides C<sub>6</sub>H<sub>12</sub>O<sub>6</sub>?</li>
+        <li><b>Who</b> catches the light?</li>
       </ol>
-      <a class="next main" href="leaf.html">First clue: look inside a leaf →</a>
+      <a class="next main" href="leaf.html">Clue #1: break into a leaf →</a>
       <p class="small">Plants are not the only ones: algae and some bacteria can do it too.</p>
     </div>
   </section>
@@ -87,7 +90,7 @@ function reveal(id, focus) { $(id).hidden = false; $(focus).focus({ preventScrol
 ask.onclick = function () { ask.hidden = true; reveal('no', 'nope'); };
 why.oninput = function () { save(); };
 $('keep').onclick = function () {
-  if (!why.value.trim()) { why.focus(); why.placeholder = 'Write a guess first. A wrong guess is fine.'; return; }
+  if (!why.value.trim()) { why.focus(); why.placeholder = 'Take a shot first. A wrong guess is welcome.'; return; }
   save(true); this.hidden = true; reveal('can', 'yes');
 };
 var old = load();
