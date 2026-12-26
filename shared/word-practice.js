@@ -1,6 +1,7 @@
 /* Word practice: recall first, say how sure, pick, then hear it and say it. 5 words a round; a missed word comes back.
  * The page sets window.WORDS = {lab, key, sets:[{name, words:[{w, say, q, pg, a?, p?}]}]}. Made by .claude-tools/word-practice.mjs.
  * q = an exact lab manual sentence with the word in {braces}. pg = its page. a = a sound file. p = word parts.
+ * WORDS.sounds = a folder with our own recordings: <word>.mp3 = the word and its meaning, <word>-say.mp3 = the word only, start.mp3 = how to study words.
  */
 (function () {
   'use strict';
@@ -26,15 +27,17 @@
 
   // keep = Back from the first word: the round waits
   function home(focus, keep) {
-    stopRec(); if (!keep) q = null;
+    stopRec(); hush(); if (!keep) q = null;
     var k = count(all);
     show('<div class="wp-home"><section class="card"><h2>One round = <em>5 words</em></h2><ol><li>Read a sentence from your lab manual. One word is missing.</li><li>Think of the word. Say how sure you are.</li><li>Pick the word.</li><li>Hear it and say it out loud.</li></ol>' +
-      '<button type="button" class="wp-big" id="go">' + (q ? 'Continue this round' : st.r ? 'Next 5 words' : 'Start 5 words') + '</button></section>' +
+      (D.sounds ? '<div class="row">' : '') + '<button type="button" class="wp-big" id="go">' + (q ? 'Continue this round' : st.r ? 'Next 5 words' : 'Start 5 words') + '</button>' +
+      (D.sounds ? '<button type="button" class="plain" id="how">🔊 How to study words</button></div>' : '') + '</section>' +
       '<section class="card"><h2>You know <em>' + k + ' of ' + all.length + '</em> words</h2><div class="wp-bar" aria-hidden="true"><i style="width:' + Math.round(100 * k / all.length) + '%"></i></div>' +
       '<p class="wp-note">A word counts when you get it right in 2 rounds without guessing.</p><div class="wp-sets">' + D.sets.map(function (s, i) {
         return '<button type="button" data-set="' + i + '"><span>' + esc(s.name) + '</span><small>' + count(s.words) + ' of ' + s.words.length + '</small></button>';
       }).join('') + '</div></section></div>', focus);
     on('#go', function () { if (q) view(); else start(pick()); });
+    on('#how', function (b) { play('start', b); });
     on('[data-set]', function (b) { start(mix(D.sets[+b.getAttribute('data-set')].words)); });
   }
 
@@ -48,7 +51,7 @@
   function start(words) { st.r++; save(); q = { line: words.slice(), first: {}, total: words.length, done: 0, seen: [], at: 0 }; view(); }
 
   // q.seen = the words already answered, in order; q.at = the one on the screen (past the end = the next question)
-  function view() { stopRec(); if (q.at < q.seen.length) reveal(q.seen[q.at]); else ask(); }
+  function view() { stopRec(); hush(); if (q.at < q.seen.length) reveal(q.seen[q.at]); else ask(); }
   function back() { if (q.at > 0) { q.at--; view(); } else home(true, true); }
   function next() { q.at++; view(); }
   function nav(label) { return '<div class="nav"><button type="button" class="plain" id="back">← Back</button><button type="button" id="next"' + (label ? '' : ' disabled') + '>' + (label || 'Next') + ' →</button></div>'; }
@@ -89,11 +92,11 @@
     show('<section class="card two"><p class="count">' + x.count + '</p><div class="story"><p>' + sentence(w, true) + '</p></div><h2>' + (x.right ? 'Yes.' : 'Not yet. You picked ' + esc(x.picked) + '.') + '</h2>' +
       '<div id="work"><p class="wp-word">' + esc(w.w) + '</p><p class="wp-say">Say it: ' + esc(w.say) + '<br>Lab manual page ' + esc(w.pg) + '</p>' +
       (parts && w.p ? '<p class="wp-parts">' + w.p.map(function (y) { return '<b>' + esc(y[0]) + '</b> = ' + esc(y[1]); }).join(' &nbsp;+&nbsp; ') + '</p>' : '') +
-      '<div class="row"><button type="button" class="plain" id="hear">🔊 Hear it</button>' + (canRec() ? '<button type="button" class="plain" id="rec">🎤 Record yourself</button>' : '') + '</div><p>Say it out loud 2 times.</p></div>' +
+      '<div class="row"><button type="button" class="plain" id="hear">🔊 ' + (D.sounds ? 'Hear the word' : 'Hear it') + '</button>' + (D.sounds ? '<button type="button" class="plain" id="mean">🔊 Word and meaning</button>' : '') + (canRec() ? '<button type="button" class="plain" id="rec">🎤 Record yourself</button>' : '') + '</div><p>Say it out loud 2 times.</p></div>' +
       '<div class="feedback ' + (x.right ? 'good' : 'hint') + '" role="status"></div>' + nav(last ? 'See how you did' : 'Next word') + '</section>', true);
     box.querySelector('.feedback').textContent = x.right ? (x.again ? 'You got it this time. It comes back in a later round.' : x.sure ? 'Right, and you were not guessing.' : 'Right, but you were guessing. It comes back in a later round.')
       : (x.sure === 2 ? 'You felt sure, so study this word first. It comes back in this round.' : 'It comes back in this round.');
-    on('#hear', function () { hear(w); }); on('#rec', record); on('#back', back); on('#next', next);
+    on('#hear', function (b) { if (D.sounds) play(idOf(w) + '-say', b, w); else hear(w); }); on('#mean', function (b) { play(idOf(w), b, w); }); on('#rec', record); on('#back', back); on('#next', next);
     document.getElementById('next').focus({ preventScroll: true });
   }
 
@@ -121,11 +124,25 @@
     audio.onerror = back; var p = audio.play(); if (p) p.catch(function (e) { if (e.name !== 'AbortError') back(); });
   }
 
+  // Our own recordings. A second tap stops the sound; a new sound or a new screen stops it too
+  var ours = null;
+  function idOf(w) { return w.w.toLowerCase().replace(/[^a-z0-9]+/g, '-'); }
+  function hush() { if (audio) audio.pause(); if (window.speechSynthesis) speechSynthesis.cancel(); if (ours) { ours.b.textContent = ours.t; ours = null; } }
+  function play(name, b, w) {
+    var same = ours && ours.b === b; hush(); if (same) return;
+    var me = ours = { b: b, t: b.textContent }, a = audio = new Audio(D.sounds + name + '.mp3');
+    b.style.minWidth = b.offsetWidth + 'px'; b.textContent = '⏹ Stop';
+    a.onended = function () { if (ours === me) hush(); };
+    a.onerror = function () { if (ours !== me) return; hush(); if (w) speak(w); };
+    var p = a.play(); if (p) p.catch(function (e) { if (e.name !== 'AbortError') a.onerror(); });
+  }
+
   // Record and listen back. The recording stays in this page's memory: never saved, never sent.
   function canRec() { return !!(window.MediaRecorder && navigator.mediaDevices && navigator.mediaDevices.getUserMedia); }
   function stopRec() { clearTimeout(timer); if (mr && mr.state === 'recording') mr.stop(); mr = null; }
   function record(b) {
     if (mr) return stopRec();
+    hush();
     b.disabled = true;
     navigator.mediaDevices.getUserMedia({ audio: true }).then(function (s) {
       var off = function () { s.getTracks().forEach(function (t) { t.stop(); }); };
