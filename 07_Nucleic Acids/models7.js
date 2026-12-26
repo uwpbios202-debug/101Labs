@@ -137,7 +137,11 @@ function two() {
   });
   return svg(400, 340, 'Two finished DNA molecules. Each has one old strand (solid line) and one new strand (dashed line).', h, 460);
 }
-K.fork = function (box, saved, keep) {
+// o.left: the same model with the fork opening to the left, as in the pictures of the Pre-Lab
+function mirror(svgText) { return svgText.replace(/(<svg[^>]*>)([\s\S]*)(<\/svg>)/, function (all, a, body, z) { return a + '<g transform="translate(400 0) scale(-1 1)">' + body.replace(/<text x="([\d.]+)"/g, '<text transform="translate($1 0) scale(-1 1) translate(-$1 0)" x="$1"').replace('opens this way →', 'opens this way') + '</g>' + z; }); }
+function swap(s) { return s.replace(/\b(left|right)\b/g, function (w) { return w === 'left' ? 'right' : 'left'; }); }
+K.fork = function (box, saved, keep, o) {
+  var left = o && o.left;
   var order = [3, 2, 1, 0, 7, 6, 5, 4];
   var m = frame(box, { open: 0, on: '', lead: [], lag: [], q1: false, q2: false, q3: false, end: false }, saved, keep, function (m) {
     var s = m.s, c, pick = null;
@@ -155,12 +159,13 @@ K.fork = function (box, saved, keep) {
     // every new nucleotide is added one at a time, in both halves (Stephen, 12/25/2026: the second half must not just appear)
     var onLead = s.lead.length < 4 || (s.open === 8 && s.lead.length < 8); s.on = pick ? (onLead ? 'lead' : 'lag') : '';
     if (pick) c += baseBtns(['A', 'T', 'G', 'C']);
-    return { pic: s.end ? two() : fork(s), ctl: c, can: s.open > 0, back: function () {   // from the work itself, so it also works after the page was closed
+    var pic = s.end ? two() : fork(s);
+    return { pic: left ? mirror(pic) : pic, ctl: left ? swap(c) : c, can: s.open > 0, back: function () {   // from the work itself, so it also works after the page was closed
       if (s.end) s.end = false; else if (s.lag.length > 4) s.lag.pop(); else if (s.q3) s.q3 = false; else if (s.lead.length > 4) s.lead.pop(); else if (s.open > 4) s.open--;
       else if (s.lag.length) s.lag.pop(); else if (s.q2) s.q2 = false; else if (s.lead.length) s.lead.pop(); else if (s.q1) s.q1 = false; else if (s.open) s.open--;
     }, on: function (box) {
       each(box, '[data-open]', function () { s.open++; m.tell(''); m.save(); });
-      function q(k, attr, yes, no, next) { each(box, '[data-' + attr + ']', function (b) { if (b.getAttribute('data-' + attr) === '0') { m.tell(no); return m.put('[data-' + attr + ']'); } s[k] = true; if (next !== undefined) s.on = next; m.tell(yes, true); m.save(); }); }
+      function q(k, attr, yes, no, next) { each(box, '[data-' + attr + ']', function (b) { if (b.getAttribute('data-' + attr) === '0') { m.tell(left ? swap(no) : no); return m.put('[data-' + attr + ']'); } s[k] = true; if (next !== undefined) s.on = next; m.tell(left ? swap(yes) : yes, true); m.save(); }); }
       q('q1', 'q1', 'Yes. This is the leading strand: one long strand.', 'Not yet. The new strand runs opposite to the old one: its 5′ is on the left, its 3′ on the right.', 'lead');
       q('q2', 'q2', 'Yes. This is the lagging strand: it grows away from the fork.', 'Not yet. The new strand runs opposite to the old one, so its 3′ end is on the left.', 'lag');
       q('q3', 'q3', 'Yes. The lagging strand is made in short pieces.', 'Not yet. On the right it ends with 5′. Nucleotides join only at the 3′ end.');
@@ -381,5 +386,5 @@ K.divide = function (box, saved, keep) {
   return { data: function () { return m.s; }, check: function () { return m.s.max >= 3 ? { ok: true, say: 'Mitosis: 2 cells, 2n. Meiosis: 4 cells, n.' } : { ok: false, say: 'Go through all 4 steps first.' }; } };
 };
 
-window.Model7 = { kinds: K, CODE: CODE, AA: AA, CHR: CHR, glass: glass, clocks: clocks, ladder: ladder, helix: helix, divide: divide, meio: meio, chrom: chrom, two: two, fork: fork };
+window.Model7 = { kinds: K, CODE: CODE, AA: AA, CHR: CHR, glass: glass, clocks: clocks, ladder: ladder, helix: helix, divide: divide, meio: meio, chrom: chrom, two: two, fork: fork, mirror: mirror };
 })();
