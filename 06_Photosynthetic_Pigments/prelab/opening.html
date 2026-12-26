@@ -11,9 +11,16 @@
   h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 10px; background: #000; }
   .have { display: flex; justify-content: space-between; gap: 12px; margin: 10px 0; white-space: nowrap; font-size: clamp(1rem, 2.4vw, 1.45rem); }
-  .have > span { opacity: 0; transition: opacity 1.2s; }
-  .have > span.on { opacity: 1; }
-  @media (max-width: 720px) { .have { white-space: normal; line-height: 1.3; } .have > span { flex: 1; } .have .h { display: block; } }
+  .film { position: relative; }
+  #again { position: absolute; right: 10px; bottom: 10px; margin: 0; min-height: 44px; padding: 8px 16px; background: rgba(0, 0, 0, .72); font-size: 1rem; }
+  /* data-t: this waits its turn. The script takes .wait away, one thing at a time. */
+  [data-t], [data-film], #again { transition: opacity .7s, transform .7s; }
+  .wait { opacity: 0; visibility: hidden; transform: translateY(10px); }
+  .eq [data-t], .can [data-t], .big [data-t], .riddle [data-t], .have [data-film] { display: inline-block; }
+  section { scroll-margin-top: 64px; }
+  [tabindex="-1"]:focus { outline: none; }
+  #skip { position: sticky; bottom: 10px; background: #14110f; min-height: 44px; padding: 8px 18px; border-color: #8a827a; font-size: 1rem; }
+  @media (max-width: 720px) { .have { white-space: normal; line-height: 1.3; } .have > span { flex: 1; } .have .h.h { display: block; } }
   .big { font-size: clamp(1.6rem, 6vw, 2.8rem); font-weight: 700; line-height: 1.2; margin: 26px 0 14px; }
   .can { font-size: clamp(1.25rem, 4vw, 1.7rem); margin: 14px 0 10px; }
   .line { font-size: 1.15rem; line-height: 1.5; margin: 10px 0; }
@@ -26,20 +33,14 @@
   .clues { display: inline-block; text-align: left; font-size: 1.15rem; line-height: 2; margin: 6px 0 18px; padding-left: 1.4em; }
   .clues b { color: #ffd66b; }
   .eq { font-size: clamp(1.15rem, 4.6vw, 2rem); font-weight: 600; margin: 8px 0; }
-  .how.big { animation-delay: 1.8s; }
   .small { font-size: 1rem; color: #cfc8c0; margin-top: 18px; }
-  .beat { animation: rise .9s both; }
-  .how { animation-delay: 1.2s; }
-  div.beat { animation-delay: 3s; }
   .f { display: inline-block; font-weight: 800; animation: breathe 3.2s ease-in-out infinite; }
   @keyframes breathe { 50% { transform: translateY(-2px) scale(1.06); text-shadow: 0 0 10px rgba(255, 214, 107, .7); } }
-  .dare { background: #1f7a43; border-color: #5fd68f; color: #fff; animation: rise .7s both; }
-  #again { animation: rise .9s 4.9s both; }
-  @keyframes rise { from { opacity: 0; visibility: hidden; transform: translateY(14px); } }
+  .dare { background: #1f7a43; border-color: #5fd68f; color: #fff; }
   .riddle { display: block; margin-top: 12px; font-style: italic; line-height: 1.7; color: #b9f0c9; }
   .riddle b { font-style: normal; color: #ffd66b; }
   .answer { font-size: 1.2rem; line-height: 1.6; color: #b9f0c9; margin: 18px 0 0; }
-  .go { display: flex; justify-content: center; align-items: center; gap: 8px; margin: 6px 0; font-size: 1.1rem; animation: rise .7s both; }
+  .go { display: flex; justify-content: center; align-items: center; gap: 8px; margin: 6px 0; font-size: 1.1rem; }
   .go button { flex: none; margin: 0; padding: 12px 16px; }
   .q { font-size: 1.2rem; margin: 22px 0 8px; }
   .tabs button { min-height: 36px; margin: 3px; padding: 5px 14px; font-size: .92rem; border-color: #8a827a; }
@@ -48,31 +49,35 @@
   [data-p] button.no { opacity: .5; text-decoration: line-through; }
   .say { min-height: 1.5em; color: #ffd66b; font-size: 1.1rem; }
   [hidden] { display: none !important; }
-  @media (prefers-reduced-motion: reduce) { .have > span { transition: none; } .beat, .f, .dare, .go, #again { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { [data-t], [data-film], #again { transition: none; } .wait { transform: none; } .f { animation: none; } }
 </style>
 </head>
 <body>
 <main>
   <h1>Can you make glucose?</h1>
+  <div class="film">
   <video id="film" muted playsinline preload="auto" poster="../images/sugar-opening.jpg" aria-label="A student sits at a sunlit window with a glass bowl of water and breathes out. Then a second student does the same.">
     <source src="../images/sugar-opening.mp4" type="video/mp4">
   </video>
-  <p class="have" aria-live="polite"><span><span class="h"><b class="f">CO<sub>2</sub></b>?</span> You just breathed it out.</span> <span><span class="h"><b class="f">H<sub>2</sub>O</b>?</span> Right in front of you.</span> <span><span class="h"><b>Sunlight</b>?</span> Pouring in.</span></p>
+  <button type="button" id="again" class="wait">↻ Watch again</button>
+  </div>
+  <!-- data-film: seconds into the film. The question first, then its answer when the film shows it: the breath is out at 3.5, the bowl fills the picture at 7.6, the light lies on the table at the end. -->
+  <p class="have" aria-live="polite"><span><span class="h" data-film="3.2"><b class="f">CO<sub>2</sub></b>?</span> <span data-film="4.2">You just breathed it out.</span></span> <span><span class="h" data-film="6.5"><b class="f">H<sub>2</sub>O</b>?</span> <span data-film="7.7">Right in front of you.</span></span> <span><span class="h" data-film="9.2"><b>Sunlight</b>?</span> <span data-film="10.1">Pouring in.</span></span></p>
   <button type="button" id="play">Play</button>
-  <div id="ask" class="go" hidden><b>Go ahead, make glucose.</b> <button type="button" class="dare">I double-dare you!</button></div>
+  <div id="ask" class="go" hidden><b data-t="1.4">Go ahead, make glucose.</b> <button type="button" class="dare" data-t="1.6">I double-dare you!</button></div>
 
   <section id="no" hidden aria-live="polite">
-    <p class="big" tabindex="-1" id="nope">Nope. Zero <b class="f">C<sub>6</sub>H<sub>12</sub>O<sub>6</sub></b>.<br>Not one molecule.</p>
-    <p class="q">So what has a plant got that you haven’t?</p>
-    <div class="tabs" role="group" aria-label="Pick how to solve it">
+    <p class="big" tabindex="-1" id="nope"><span data-t="0.5">Nope.</span> <span data-t="1.1">Zero <b class="f">C<sub>6</sub>H<sub>12</sub>O<sub>6</sub></b>.</span><br><span data-t="1.5">Not one molecule.</span></p>
+    <p class="q" data-t="1.9">So what has a plant got that you haven’t?</p>
+    <div class="tabs" data-t="2.2" role="group" aria-label="Pick how to solve it">
       <button type="button" data-d="riddle" aria-pressed="true">Riddle</button>
       <button type="button" data-d="line" aria-pressed="false">Line-up</button>
       <button type="button" data-d="vs" aria-pressed="false">You vs. leaf</button>
     </div>
     <div data-p="riddle">
-      <label for="why"><span class="riddle">Riddle me this:<br>I am green, and too small for your eye to see.<br>I live inside a leaf and sunbathe all day.<br>You have not got a single one of me.<br><b>What am I?</b></span></label>
-      <textarea id="why" placeholder="My guess: you are a…"></textarea>
-      <p><button type="button" id="keep" class="main">Lock in my answer</button></p>
+      <label for="why"><span class="riddle"><span data-t="0.8">Riddle me this:</span><br><span data-t="1.2">I am green, and too small for your eye to see.</span><br><span data-t="2.8">I live inside a leaf and sunbathe all day.</span><br><span data-t="2.8">You have not got a single one of me.</span><br><b data-t="2.4">What am I?</b></span></label>
+      <textarea id="why" data-t="1" placeholder="My guess: you are a…"></textarea>
+      <p data-t="0.1"><button type="button" id="keep" class="main">Lock in my answer</button></p>
     </div>
     <div data-p="line" hidden>
       <p class="line">Four suspects. Only one hides in a leaf cell and not in yours. <b>Tap the culprit.</b></p>
@@ -93,45 +98,65 @@
   </section>
 
   <section id="can" hidden aria-live="polite">
-    <p class="answer beat">The answer: a <b>chloroplast</b>, packed with <b>chlorophyll</b>, the green pigment that catches light.</p>
-    <p class="big can beat" tabindex="-1" id="yes">You can’t - but a leaf can.</p>
-    <p class="eq beat how"><b class="f">CO<sub>2</sub></b> + <b class="f">H<sub>2</sub>O</b> + light → <b class="f">C<sub>6</sub>H<sub>12</sub>O<sub>6</sub></b></p>
-    <p class="big beat how">But HOW?!</p>
-    <div class="beat">
-      <p class="line">Now that is a mystery. And in this lab, you crack it.</p>
+    <p class="answer" data-t="0.4">The answer: a <b>chloroplast</b>, packed with <b>chlorophyll</b>, the green pigment that catches light.</p>
+    <p class="big can" tabindex="-1" id="yes"><span data-t="3.8">You can’t</span> <span data-t="1.1">- but a leaf can.</span></p>
+    <p class="eq how"><span data-t="1.9"><b class="f">CO<sub>2</sub></b></span> <span data-t="0.8">+ <b class="f">H<sub>2</sub>O</b></span> <span data-t="0.8">+ light</span> <span data-t="1.1">→ <b class="f">C<sub>6</sub>H<sub>12</sub>O<sub>6</sub></b></span></p>
+    <p class="big how" data-t="2.2">But HOW?!</p>
+    <div>
+      <p class="line" data-t="1.8">Now that is a mystery. And in this lab, you crack it.</p>
       <ol class="clues">
-        <li><b>Where</b> in a leaf are the chloroplasts hiding?</li>
-        <li><b>What</b> goes in, and what comes out besides <b class="f">C<sub>6</sub>H<sub>12</sub>O<sub>6</sub></b>?</li>
-        <li><b>Which</b> colors of light does chlorophyll grab?</li>
+        <li data-t="2.6"><b>Where</b> in a leaf are the chloroplasts hiding?</li>
+        <li data-t="2.4"><b>What</b> goes in, and what comes out besides <b class="f">C<sub>6</sub>H<sub>12</sub>O<sub>6</sub></b>?</li>
+        <li data-t="2.4"><b>Which</b> colors of light does chlorophyll grab?</li>
       </ol>
-      <a class="next main" href="leaf.html">Clue #1: break into a leaf →</a>
-      <p class="small">Plants are not the only ones: algae and some bacteria can do it too.</p>
-      <button type="button" id="again">Watch again</button>
+      <a class="next main" data-t="2" href="leaf.html">Clue #1: break into a leaf →</a>
+      <p class="small" data-t="0.6">Plants are not the only ones: algae and some bacteria can do it too.</p>
     </div>
   </section>
+  <button type="button" id="skip" hidden>Show it all now</button>
 </main>
 <script>
 (function () {
 'use strict';
 var KEY = 'lab6.opening.v1', $ = function (id) { return document.getElementById(id); };
-var film = $('film'), play = $('play'), ask = $('ask'), why = $('why'), have = document.querySelectorAll('.have > span');
-var AT = [1.2, 2.8, 4.4], DARE = 6.8;   // seconds into the film: each thing you have is named; the dare waits until the sunlight line has been read
+var film = $('film'), play = $('play'), ask = $('ask'), why = $('why'), again = $('again'), skip = $('skip');
+var row = [].slice.call(document.querySelectorAll('[data-film]')), turn = 0, open = null, clock = 0, offer = 0;
 function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
 function save(kept) { var s = load(); s.why = why.value; if (kept) s.kept = 1; try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
-function name(t) { AT.forEach(function (a, i) { if (t >= a) have[i].classList.add('on'); }); if (t >= DARE && $('no').hidden) ask.hidden = false; }
-function all() { name(99); }
+function show(x) { x.classList.remove('wait'); }
+function hide(x) { x.classList.add('wait'); }
+function parts(box) { return [].slice.call(box.querySelectorAll('[data-t]')).filter(function (x) { return x.offsetParent; }); }
+// One thing at a time, at reading speed. "Show it all now" (or a tap on the part itself) ends the waiting.
+function stage(box, then) {
+  finish(); box.hidden = false; var list = parts(box); list.forEach(hide); open = { box: box, list: list, then: then }; skip.hidden = box === ask;
+  (function next() {
+    if (!list.length) { finish(); return; }
+    turn = setTimeout(function () { show(list.shift()); next(); }, +list[0].getAttribute('data-t') * 1000);
+  })();
+}
+function finish() { clearTimeout(turn); if (!open) return; var o = open; open = null; o.list.forEach(show); skip.hidden = true; if (o.then) o.then(); }
+skip.onclick = finish;
+['no', 'can'].forEach(function (id) { $(id).addEventListener('click', function () { if (open && open.box === this) finish(); }); });
+function name(t) { row.forEach(function (x) { if (t >= +x.getAttribute('data-film')) show(x); }); }
+function dare() { if ($('no').hidden && ask.hidden) stage(ask); }
+function over() { clearInterval(clock); clock = 0; name(99); if (!film.error && film.currentTime) offer = setTimeout(function () { show(again); }, 1000); dare(); }
+// the same turns without the film: it cannot load, or this student asked for less motion
+function noFilm() { if (clock) return; var t = 2; clock = setInterval(function () { t += .25; name(t); if (t > 10.4) over(); }, 250); }
 function start() {
+  clearInterval(clock); clock = 0; hide(again); row.forEach(hide);
+  clearTimeout(offer); if (open && open.box === ask) finish();
+  if ($('no').hidden) ask.hidden = true;
   film.currentTime = 0; play.hidden = true;
   var p = film.play();
-  if (p && p.catch) p.catch(function () { play.textContent = 'Play'; play.hidden = false; all(); });
+  if (p && p.catch) p.catch(function () { if (film.error || film.networkState === 3) return; play.textContent = 'Play'; play.hidden = false; });
 }
-film.addEventListener('timeupdate', function () { name(film.currentTime); });
-film.addEventListener('ended', function () { all(); });
-film.querySelector('source').addEventListener('error', function () { play.hidden = true; all(); });
+film.addEventListener('timeupdate', function () { if (!film.paused) name(film.currentTime); });
+film.addEventListener('ended', over);
+film.querySelector('source').addEventListener('error', function () { play.hidden = true; noFilm(); });
 play.onclick = start;
-$('again').onclick = function () { film.scrollIntoView({ block: 'nearest' }); start(); };
-function reveal(id, focus) { $(id).hidden = false; $(focus).focus({ preventScroll: true }); $(id).scrollIntoView({ block: 'nearest' }); }
-ask.onclick = function () { ask.hidden = true; reveal('no', 'nope'); };
+again.onclick = start;
+function reveal(id, focus) { stage($(id)); $(focus).focus({ preventScroll: true }); $(id).scrollIntoView({ block: 'start' }); }
+ask.onclick = function () { finish(); ask.hidden = true; reveal('no', 'nope'); };
 why.oninput = function () { save(); };
 function tab(d) {
   document.querySelectorAll('[data-d]').forEach(function (x) { x.setAttribute('aria-pressed', x.getAttribute('data-d') === d); });
@@ -153,11 +178,12 @@ $('keep').onclick = function () {
   if (!why.value.trim()) { why.focus(); why.placeholder = 'Take a shot first. A wrong guess is welcome.'; return; }
   save(true); solved();
 };
+// A student who comes back sees it in the same turns, with the old guess in the box.
 var old = load();
 why.value = old.why || '';
-if (old.kept) { all(); ask.hidden = true; $('no').hidden = $('can').hidden = false; $('keep').hidden = true; play.hidden = true;
-  if (old.tab) { tab(old.tab); document.querySelector('[data-p="' + old.tab + '"] [data-right]').classList.add('on'); } }
-else if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) all();
+if (old.tab) tab(old.tab);
+row.forEach(hide);
+if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) noFilm();
 else start();
 })();
 </script>
