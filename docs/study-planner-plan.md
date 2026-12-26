@@ -686,7 +686,8 @@ Two different questions. Never mix them.
 9. The calendar starts about one phone screen down, under the green card, up to nine buttons and two yellow cards.
 10. A CHEM 102 syllabus with "Spring 2027" and right weekdays was refused as "not for Spring 2027", because quiz and exam days were not class days (`syllabus-parse.js`, the `classday` rule). The made-up syllabus was odd, but evening exams on other days are real. One button gets past it, then each date is asked.
 
-### [ ] 7.1 Syllabi are the front door
+### [~] 7.1 Syllabi are the front door
+- **12/25/2026:** built. "Add my syllabi" is the main button on the first screen. Tests: test-calendar at 320, 390, 768, 1366.
 - **Do:** the first screen's main button is "Add my syllabi". Speaking and typing stay, second.
 - **Done when:** a new student reaches the reader in one tap at 320 wide.
 
@@ -696,12 +697,14 @@ Two different questions. Never mix them.
 - **Do:** after the last syllabus, ask only what is missing (lab day, waking hours if wanted), then open the calendar with the student's own classes. Never the example again.
 - **Done when:** three syllabi give three classes in the calendar, each with weekly study rounds, with nothing typed twice.
 
-### [ ] 7.3 One color for each class
+### [~] 7.3 One color for each class
+- **12/25/2026:** built. BIOS 101 is green, each other class gets its own color and keeps it. Class time is solid, a study round is light, exam study has a black border. Not tried: black and white print.
 - **Do:** each class gets a color, the same in the calendar, month, lists and check screen. The kind (class, study, exam) is shown by a word and a border or fill, never by color alone. Meals, sleep and work are quiet and neutral.
 - **Do:** the key lists the student's classes, then three marks.
 - **Done when:** a student can say whose block it is without tapping, also in a black and white print.
 
-### [ ] 7.4 The calendar is the screen
+### [~] 7.4 The calendar is the screen
+- **12/25/2026:** built. Week first; three days below 900 wide; rounds and breaks drawn; other buttons under "Menu"; notices under the calendar. On a phone the first screen shows Start and up to three of today's rounds; the calendar starts just under it.
 - **Do:** with a real plan, the week is the first thing under one short "now" line with Start. The other buttons go in one menu.
 - **Do:** draw each 25-minute round and its break. On a phone show three days, with the class name on each block.
 - **Done when:** at 390 wide the first screen shows Start and today's rounds, with names.
@@ -712,6 +715,8 @@ Two different questions. Never mix them.
 - **Done when:** the case in point 10 is added to the syllabus tests and passes, and the old-syllabus tests still pass.
 
 **Order:** 7.5, 7.2, 7.1, 7.3, 7.4.
+**After building, 12/25/2026:** 37 test files run; two fail as they did before Phase 7: `test-plan-private` (105, the Lab 6 and later page names are not on the instructor list) and `test-planner-sync` (2). Marked `[~]` until Stephen has looked on a real phone.
+
 **Not checked:** a real phone, a real syllabus, file or photo upload on this walk, voice, a signed-in student, 320 wide.
 
 ---

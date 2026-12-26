@@ -40,7 +40,7 @@ function labExam(o) { if (kind(o).group !== 'lab' || courseOf(o) !== 'BIOS 101')
 // ---- what is saved ----
 function obj(x) { return x && typeof x === 'object' && !Array.isArray(x) ? x : {}; }
 function read() { var x = null; try { x = JSON.parse(root.localStorage.getItem(KEY)); } catch (e) { /* start empty */ } x = obj(x); if (!Array.isArray(x.own)) x.own = []; x.cls = obj(x.cls); return x; }
-function write(x) { var s = JSON.stringify(x); try { root.localStorage.setItem(KEY, s); if (root.localStorage.getItem(KEY) !== s) return false; } catch (e) { return false; } if (root.dispatchEvent && root.Event) root.dispatchEvent(new root.Event('studyplan')); return true; }
+function write(x) { if (x.own || x.items) inks(x); var s = JSON.stringify(x); try { root.localStorage.setItem(KEY, s); if (root.localStorage.getItem(KEY) !== s) return false; } catch (e) { return false; } if (root.dispatchEvent && root.Event) root.dispatchEvent(new root.Event('studyplan')); return true; }
 function real(k) { var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(k || ''); if (!m) return false; var d = new Date(+m[1], m[2] - 1, +m[3]); return d.getMonth() === m[2] - 1 && d.getDate() === +m[3]; }
 function copy(x) { return JSON.parse(JSON.stringify(x)); }
 var count = 0; function newId() { return 'd' + Date.now().toString(36) + (++count).toString(36); }
@@ -103,6 +103,13 @@ function addClass(course, meets) {
 function undoClass(u) { if (!u) return true; var x = read(); x.items = (x.items || []).map(function (it) { return it.id === u.id ? u.was : it; }).filter(Boolean); return write(x); }
 function meets(course) { return (read().items || []).filter(function (it) { return it.cat === 'class' && same(it.name, course) && part(it.name) !== 'lab'; })[0] || null; }
 
+// ---- one color for each class (step 7.3). BIOS 101 is the green of the site. The others take the next free color and keep it (plan.col). Red and gray are not used: red marks exams, gray the rest of life
+var INK = ['#1a4fbf', '#6b2fa0', '#9a4b00', '#006a75', '#a1185a', '#4d5b00', '#24306b', '#7a3b2e'], GREEN = '#016836', NONE = '#59636b';
+function inks(x) {   // gives every class of the plan its color; true when one was new
+  x.col = obj(x.col); var fresh = false; classes(x).forEach(function (c) { var k = c.course; if (k === 'BIOS 101' || k in x.col) return; x.col[k] = Object.keys(x.col).length; fresh = true; }); return fresh;
+}
+function ink(course, plan) { var k = key(course), x = plan || read(); if (!k) return NONE; if (k === 'BIOS 101') return GREEN; var col = obj(x.col), n = k in col ? col[k] : Object.keys(col).length; return INK[n % INK.length]; }
+
 // ---- the classes ----
 var FACTS = ['name', 'teacher', 'first', 'last', 'syllabus', 'sure', 'grade', 'topic'];   // syllabus: 'added' or 'none' · sure: 'sure', 'okay' or 'hard'
 function setClass(course, facts) {
@@ -114,6 +121,6 @@ function classes(plan) {   // every class of the student, once
   if (obj(x.set).day) put('BIOS 101'); (x.items || []).forEach(function (it) { if (it.cat === 'class') put(it.name); }); (x.own || []).forEach(function (o) { if (courseOf(o)) put(courseOf(o)); }); Object.keys(obj(x.cls)).forEach(put);
   out.forEach(function (c) { c.dates = (x.own || []).filter(function (o) { return same(courseOf(o), c.course); }).length; }); return out;
 }
-var api = { addClass: addClass, undoClass: undoClass, meets: meets, ACTS: ACTS, act: act, guess: guess, KEY: KEY, KINDS: KINDS, addDates: addDates, undo: undo, remove: remove, dates: dates, classes: classes, setClass: setClass, kind: kind, key: key, same: same, covers: covers, courseOf: courseOf, label: label, labExam: labExam, real: real };
+var api = { ink: ink, inks: inks, addClass: addClass, undoClass: undoClass, meets: meets, ACTS: ACTS, act: act, guess: guess, KEY: KEY, KINDS: KINDS, addDates: addDates, undo: undo, remove: remove, dates: dates, classes: classes, setClass: setClass, kind: kind, key: key, same: same, covers: covers, courseOf: courseOf, label: label, labExam: labExam, real: real };
 if (typeof module !== 'undefined' && module.exports) { module.exports = api; api.use = function (r) { root = r; }; } else root.StudyPlan = api;
 })(typeof window === 'undefined' ? this : window);
