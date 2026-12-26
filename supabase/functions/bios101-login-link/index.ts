@@ -71,6 +71,8 @@ Deno.serve(async (req) => {
   if (origin === 'http://localhost:8101') verifyUrl = `http://localhost:8101/101Labs/account/verify.html?token=${encodeURIComponent(link.id)}`;
   if (returnTo) verifyUrl += `&next=${encodeURIComponent(returnTo)}`;
 
+  const signInUrl = `${verifyUrl.split('/verify.html')[0]}/index.html`;
+
   const name = escapeHtml(student.display_name || 'there');
   const html = `
     <div style="font-family:Segoe UI,Arial,sans-serif;max-width:520px;margin:auto;color:#212721">
@@ -79,11 +81,14 @@ Deno.serve(async (req) => {
         <p>Hi ${name},</p>
         <p>Click the button to sign in to BIOS101 Labs. Your practice progress is saved to your account, so you can pick up on any device.</p>
         <p style="margin:24px 0"><a href="${verifyUrl}" style="background:#016836;color:#fff;padding:12px 22px;border-radius:6px;text-decoration:none;font-weight:600;display:inline-block">Sign in to BIOS101 Labs</a></p>
-        <p style="font-size:13px;color:#555">The button works for 30 minutes. After you click it, you stay signed in on that device until the end of the term. On another device, ask for a new link.</p>
+        <p style="margin:0 0 6px"><b>Button not working?</b> Copy this code. On the sign-in page, open &ldquo;Use the code&rdquo; and paste it:</p>
+        <p style="margin:0 0 6px;padding:10px 12px;border:1px solid #016836;border-radius:6px;background:#f3f8f4;font-family:Consolas,Menlo,monospace;font-size:15px;word-break:break-all;-webkit-user-select:all;user-select:all">${link.id}</p>
+        <p style="margin:0 0 18px"><a href="${signInUrl}" style="color:#016836">Open the sign-in page</a></p>
+        <p style="font-size:13px;color:#555">Do not share the code or this email. They open your account. The button and the code work for 30 minutes. After you sign in, you stay signed in on that device until the end of the term. On another device, ask for a new link.</p>
         <p style="font-size:13px;color:#555">Did not ask for this? You can ignore this email.</p>
       </div>
     </div>`;
-  const text = `Hi ${student.display_name || 'there'},\n\nSign in to BIOS101 Labs (works for 30 minutes):\n${verifyUrl}\n\nYou stay signed in on that device until the end of the term. On another device, ask for a new link.\n\nDid not ask for this? You can ignore this email.`;
+  const text = `Hi ${student.display_name || 'there'},\n\nSign in to BIOS101 Labs (works for 30 minutes):\n${verifyUrl}\n\nLink not working? Copy this code:\n${link.id}\nPaste it on the sign-in page, under "Use the code":\n${signInUrl}\n\nDo not share the code or this email. They open your account.\n\nYou stay signed in on that device until the end of the term. On another device, ask for a new link.\n\nDid not ask for this? You can ignore this email.`;
 
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',

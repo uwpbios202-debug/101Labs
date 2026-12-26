@@ -35,6 +35,7 @@ input { width: 100%; min-height: 48px; padding: 8px 12px; border: 2px solid var(
 .btn:disabled { opacity: .6; cursor: default; }
 ol { padding-left: 22px; }
 li { margin: 2px 0; }
+summary { display: flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: underline; cursor: pointer; }
 .soft { color: var(--soft); font-size: .92rem; }
 @media (max-width: 899px) { h1 { font-size: clamp(1.1rem, 5.4vw, 2.4rem); } }
 .err { font-weight: 600; color: #a31500; }
@@ -77,6 +78,17 @@ li { margin: 2px 0; }
         <button type="button" class="btn" id="out-force" hidden>Sign out anyway</button>
       </div>
 
+      <!-- the button in the email did not work: paste its code (or the whole link) here -->
+      <details id="code" hidden>
+        <summary>Button not working? Use the code</summary>
+        <form id="code-form" novalidate>
+          <label for="code-in">Copy the code from the email and paste it here</label>
+          <input id="code-in" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="code-msg">
+          <p class="err" id="code-msg" role="alert" hidden></p>
+          <button type="submit" class="btn">Sign in with the code</button>
+        </form>
+      </details>
+
       <!-- shown to everyone after they ask for a link, so it says nothing about who is on the class list -->
       <div id="contact" hidden style="display:flex;flex-direction:column;gap:8px">
         <p class="soft">No email after 10 minutes? You may not be on the class list yet.</p>
@@ -104,7 +116,7 @@ li { margin: 2px 0; }
 (function () {
   var INSTRUCTOR_EMAIL = 'harria01@uwp.edu';   // the same address the BIOS102 sign-in page shows
   var $ = function (id) { return document.getElementById(id); };
-  function show(ids) { ['wait', 'ask', 'sent', 'here', 'contact'].forEach(function (x) { $(x).hidden = ids.indexOf(x) < 0; }); $('msg').hidden = true; }
+  function show(ids) { ['wait', 'ask', 'sent', 'here', 'contact'].forEach(function (x) { $(x).hidden = ids.indexOf(x) < 0; }); $('code').hidden = ids.indexOf('ask') < 0 && ids.indexOf('sent') < 0; $('msg').hidden = true; }
   function problem(t) { $('msg').textContent = t; $('msg').hidden = false; }
 
   // Back to the page they came from: our own pages only, and never this page again
@@ -138,6 +150,14 @@ li { margin: 2px 0; }
     var email = $('email').value.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { problem('Type your full school email, like name@example.edu.'); $('email').focus(); return; }
     send(email);
+  });
+  // The code is the one inside the email's button, so verify.html does the rest. A pasted link works too.
+  $('code-form').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var m = /[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/i.exec($('code-in').value.replace(/\s+/g, ''));
+    $('code-msg').hidden = !!m;
+    if (!m) { $('code-msg').textContent = 'That is not the whole code. Copy all of it from the newest email, then paste it again.'; $('code-in').focus(); return; }
+    location.href = '/101Labs/account/verify.html?token=' + m[0].toLowerCase() + (next ? '&next=' + encodeURIComponent(next) : '');
   });
   $('again').onclick = function () { send(sentTo); };
   $('other').onclick = function () { show(['ask']); $('email').focus(); };
