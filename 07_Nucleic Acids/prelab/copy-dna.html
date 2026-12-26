@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How DNA Is Copied</title>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab7.copyDna.v1"></script>
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
+<link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=13">
+<link rel="stylesheet" href="../lab7.css?v=2">
+<link rel="stylesheet" href="/101Labs/shared/lab/know.css?v=1">
+<style>@media (max-width: 600px) { .lb main .know button.dot { width: 23px; height: 23px; font-size: 14px; } }</style>
+</head>
+<body class="lb lb-pre">
+<main></main>
+<script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
+<script src="/101Labs/shared/lab/approved.js?v=10"></script>
+<script src="/101Labs/shared/lab/bench.js?v=23"></script>
+<script src="/101Labs/shared/lab/know.js?v=4"></script>
+<script src="../manual7.js?v=4"></script>
+<script src="../models7.js?v=4"></script>
+<script src="../rep7.js?v=1"></script>
+<script>
+(function () {
+'use strict';
+var M = M7, K = LabKnow, C16 = 'Campbell 12th ed., Ch. 16', FIG = 'Campbell Biology, Figure ';
+function tx(x, y, s, z, c) { return '<text x="' + x + '" y="' + y + '" font-size="' + (z || 30) + '" text-anchor="middle" fill="' + (c || '#000') + '">' + s + '</text>'; }
+// Figure 16.9: three pictures in one row. The later ones stay covered
+function copyRow(n) { return { src: '../images/copy-steps.webp', w: 1402, h: 370, vb: [40, -44, 1330, 414], alt: ['One DNA molecule', 'The two strands are apart', 'Two DNA molecules. Each has one dark and one light strand'][n - 1], more: tx(150, -12, 'one molecule') + (n > 1 ? tx(575, -12, 'open') : '<rect x="390" y="0" width="360" height="370" fill="#fff"/>') + (n > 2 ? tx(1120, -12, 'two molecules') : '<rect x="860" y="0" width="542" height="370" fill="#fff"/>') }; }
+var STEPS3 = [Object.assign(copyRow(1), { say: 'This is one DNA molecule. Both strands are <b>old</b> (dark).' }), Object.assign(copyRow(2), { say: 'The hydrogen bonds open. Each old strand now shows its bases. It is a <b>template</b>: a pattern to copy.' }), Object.assign(copyRow(3), { say: 'New nucleotides pair with the old bases: A with T, G with C. The <b>new</b> strands are light.' })];
+// Figure 16.16: six pictures of the lagging strand
+function lag(part, dy, vy, vh, alt, say, more) {
+  var b = part === 'b', e = b ? tx(16, 48 + dy, '3′') + tx(834, 246 + dy, '5′') + tx(362, 172 + dy, '5′') : tx(16, 138 + dy, '3′') + tx(40, 92 + dy, '5′') + tx(836, 288 + dy, '3′') + tx(836, 326 + dy, '5′');
+  return { src: '../images/lagging-' + part + '.webp', w: b ? 958 : 857, h: b ? 968 : 1080, vb: [0, vy, 860, vh], alt: alt, say: say, more: '<rect x="450" y="' + (b ? 302 : 352) + '" width="36" height="' + (b ? 88 : 86) + '" fill="#fff"/><rect x="450" y="' + (b ? 578 : 696) + '" width="36" height="' + (b ? 88 : 88) + '" fill="#fff"/>' + '<rect x="0" y="932" width="400" height="40" fill="#fff"/>' + e + (more || '') };
+}
+var LAG = [
+  lag('b', 0, 8, 284, 'A pink protein makes a short red piece on the old strand', '<b>Primase</b> makes an RNA primer (red). Now there is a 3′ end.'),
+  lag('b', 326, 334, 284, 'A red protein adds light blue nucleotides after the primer', '<b>DNA polymerase III</b> adds DNA at the 3′ end. This is piece 1.', tx(519, 522, '1', 26)),
+  lag('b', 690, 642, 302, 'The red protein leaves. Piece 1 is complete', 'It reaches the primer in front and <b>lets go</b>. Piece 1 is an <b>Okazaki fragment</b>.', tx(605, 884, '1', 26)),
+  lag('c', 0, 60, 306, 'A second piece grows toward the first one', 'The fork opened more. A new primer, a new start: <b>piece 2</b>.', tx(216, 200, '2', 26) + tx(605, 288, '1', 26)),
+  lag('c', 306, 368, 300, 'A yellow protein replaces the red primer', '<b>DNA polymerase I</b> replaces the RNA primer with DNA.', tx(332, 541, '2', 26) + tx(685, 591, '1', 26)),
+  lag('c', 658, 718, 300, 'A green protein joins the two pieces', '<b>DNA ligase</b> joins piece 2 to piece 1. Now it is one strand.', tx(332, 894, '2', 26) + tx(685, 944, '1', 26))];
+var BOLD = '<g font-family="Segoe UI,Arial,sans-serif" font-weight="700">';
+[].concat(STEPS3, LAG).forEach(function (f) { f.more = BOLD + f.more + '</g>'; });
+var WHERE = ['one old strand in each molecule', 'both old strands together, and one molecule all new', 'old and new pieces mixed in every strand'];
+var top1 = [[6, 181], [200, 181], [290, 165], [400, 107], [520, 66], [693, 48], [860, 66], [1000, 110], [1100, 167], [1190, 181], [1388, 181]], bot1 = top1.map(function (p) { return [p[0], 402 - p[1]]; });
+function ln(w, p) { return ['l', w].concat([].concat.apply([], p)); }
+LabBench.init({ lab: 7, key: 'lab7.copyDna.v1', clears: true, resets: true, title: 'How DNA Is Copied', pages: '7-1 to 7-3', next: 'prelab.html',
+ where: 'before a cell divides, it copies all of its DNA.', steps: [
+ { name: 'Part 1: Two rules', doneMsg: 'You need only these two rules. Everything else follows.', seq: [
+  { id: 'rules', type: 'act', lead: 'You know two rules already', pic: { src: '../images/ladder.webp', w: 890, h: 1050, max: 330, alt: 'DNA laid flat like a ladder, with four base pairs', credit: FIG + '16.7' }, text: '<ol><li><b>The two strands run in opposite directions.</b> One goes 5′ to 3′ down, the other 5′ to 3′ up.</li><li><b>A new strand grows only at its 3′ end.</b> There the sugar has a free OH (hydroxyl group).</li></ol><p>This lesson has <b>3 short parts</b>. You can stop after each part.</p>', btn: 'I remember them' },
+  { id: 'rq', type: 'ask', sure: true, lead: 'Say rule 2', q: 'A new strand grows at…', opts: ['its 3′ end', 'its 5′ end', 'both ends'], a: 0, hints: ['The end with the free OH.'], x: 'So a new strand always grows from 5′ to 3′.' }] },
+ { name: 'Part 1: One becomes two', doneMsg: 'Part 1 is done. You can stop here and come back later.', seq: [
+  { id: 'g1', type: 'ask', why: false, lead: 'Your guess', q: 'One DNA molecule becomes two. Where are the two old strands afterwards?', opts: WHERE },
+  { id: 'film1', type: 'model', sheet: false, lead: 'See what happens', q: 'Dark = old. Light = new.', make: Rep7.film('film1', STEPS3), btn: 'I saw all three', play: function (d) { d.querySelector('[data-r="1"]').click(); d.querySelector('[data-r="1"]').click(); }, x: 'Count the dark strands in each new molecule: one.' },
+  { id: 'c1', type: 'cmp', of: 'g1', lead: 'Did your guess match?', about: 'Where the two old strands go', opts: WHERE },
+  { id: 'semi', type: 'act', lead: 'The word for it', text: '<p class="q">Semiconservative</p><ul><li><b>Semi-</b> = half</li><li><b>conserv-</b> = keep</li><li>Each new molecule <b>keeps one old strand</b>.</li></ul>', btn: 'Go on' },
+  { id: 'tell1', type: 'text', lead: 'Tell it back', label: 'How does one DNA molecule become two? Use: open, pair, old, new.', ph: 'First…', key: '<p>The hydrogen bonds open. Each old strand is a template. New nucleotides pair with its bases: A with T, G with C. Each new molecule has one old and one new strand.</p>', src: C16 }] },
+ { name: 'Part 2: The problem', doneMsg: 'You solved the hard step of this lesson.', seq: [
+  { id: 'p1', type: 'ask', why: false, lead: 'Predict', q: 'The DNA opens like a zipper, from one side. Can both new strands follow the opening?', opts: ['Yes, both can', 'No, only one can', 'No, none of them can'] },
+  M.model('fork', 'm1', 'Try it: copy eight base pairs', { q: 'Remember the two rules.', play: function (d) { for (var i = 0, q, b; i < 40; i++) { q = /pairs with ([ATGC])/.exec(d.textContent); b = q && d.querySelector('[data-base="' + { A: 'T', T: 'A', G: 'C', C: 'G' }[q[1]] + '"]') || d.querySelector('[data-open],[data-q1="1"],[data-q2="1"],[data-q3="1"],[data-more],[data-more2],[data-end]'); if (!b) break; b.click(); } }, x: 'One strand followed the fork. The other was made in pieces.' }),
+  { id: 'c2', type: 'cmp', of: 'p1', lead: 'Did your prediction match?', about: 'Can both new strands follow the opening?', opts: ['Yes, both can', 'No, only one can', 'No, none of them can'] },
+  { id: 'why', type: 'order', lead: 'Why does it happen?', q: 'Put the reasons in order.', list: ['The two old strands run in opposite directions', 'A new strand can grow only at its 3′ end', 'So only one new strand can grow toward the fork', 'The other one grows away from the fork, in pieces'], hints: ['Start with the two rules.'], x: 'Two rules make two different strands.', draft: true, src: C16 }] },
+ (function () {
+  var st = K.step({ id: 'bubble', name: 'Part 2: Leading and lagging', study: 'Study the names', doneMsg: 'Part 2 is done. You can stop here and come back later.', vb: [130, -36, 1140, 446], pic: K.crop('../images/bubble.webp', 1402, 380, [130, -36, 1140, 446], 'DNA opens in the middle like a bubble. In each half there is one long light arrow and three short light arrows', FIG + '16.15'),
+   note: '<b>Leading</b> = it leads, toward the fork. <b>Lagging</b> = it falls behind. The small red starts come in Part 3.',
+   groups: [['Where', ['origin', 'fork', 'old']], ['New strands', ['lead', 'lag', 'okazaki']]], items: {
+    origin: { name: 'Origin of replication', job: 'Is where the DNA opens first', at: [693, 4], see: [['e', 693, 48, 24, 24], ['e', 693, 354, 24, 24]], ok: /origin/ },
+    fork: { name: 'Replication fork', job: 'Is where the DNA is opening now. There are two', at: [250, 95], see: [['e', 290, 200, 78, 62], ['e', 1100, 200, 78, 62]], ok: /fork/ },
+    old: { name: 'Old strands (templates)', job: 'Are the patterns that are copied', at: [176, 275], see: [ln(24, top1), ln(24, bot1)], ok: /old|parent|templat/ },
+    lead: { name: 'Leading strand', job: 'Is one long piece. It grows toward the fork', at: [490, 170], see: [ln(34, [[350, 178], [420, 141], [520, 106], [600, 94], [686, 89]]), ln(34, [[706, 316], [800, 310], [900, 288], [1000, 250], [1046, 222]])], ok: /lead/ },
+    lag: { name: 'Lagging strand', job: 'Is made in pieces. It grows away from the fork', at: [880, 180], see: [ln(34, [[335, 215], [430, 265], [550, 300], [655, 315]]), ln(34, [[735, 90], [830, 101], [950, 137], [1050, 186]])], ok: /lag/ },
+    okazaki: { name: 'Okazaki fragments', job: 'Are the short pieces of the lagging strand', at: [590, 245], see: [ln(32, [[338, 214], [412, 252]]), ln(32, [[450, 271], [532, 297]]), ln(32, [[570, 303], [655, 314]]), ln(32, [[735, 89], [824, 101]]), ln(32, [[856, 109], [942, 135]]), ln(32, [[974, 147], [1052, 187]])], ok: /okaz|fragment/ } } });
+  st.seq.push(
+   { id: 'lq1', type: 'ask', sure: true, lead: 'Which strand?', q: 'It grows away from the fork, in short pieces.', opts: ['lagging strand', 'leading strand', 'old strand'], a: 0, hints: ['It falls behind.'], x: 'Each short piece is an Okazaki fragment.', draft: true, src: C16 },
+   { id: 'tell2', type: 'text', lead: 'Tell it back', label: 'Why is one new strand made in pieces? Use: opposite, 3′ end, fork.', ph: 'Because…', hints: ['Start with the two rules.'], key: '<p>The two old strands run in opposite directions. A new strand grows only at its 3′ end. So one new strand grows toward the fork without a stop. The other must grow away from the fork, so it starts again and again.</p>', src: C16 },
+   M.yet('y2', [['One becomes two', 2], ['Why one strand is in pieces', 3], ['The names on the picture', 4]]));
+  return st;
+ })(),
+ { name: 'Part 3: Problems and helpers', doneMsg: 'You need to know four: helicase, primase, DNA polymerase, ligase.', seq: [
+  { id: 'team', type: 'model', sheet: false, wide: true, lead: 'Each protein solves one problem', q: 'Read the problem. Think: what is needed? Then look who does it. Names with <b>extra</b> are good to know, not required.', make: Rep7.team('team'), btn: 'I met them all', play: function (d) { for (var i = 0; i < 11; i++) d.querySelector('.go').click(); }, x: 'Most of the names end in -ase. That means: enzyme.' },
+  { id: 'tm', type: 'match', lead: 'Problem and helper', q: 'Who solves it?', pairs: [['The strands are zipped together', 'helicase'], ['There is no 3′ end to start from', 'primase'], ['The new strand must be built', 'DNA polymerase'], ['The pieces are not joined', 'ligase']], hints: ['Primase makes the primer.', 'Lig- = tie.'], x: 'One problem, one helper.', draft: true, src: C16 + ', Table 16.1' },
+  { id: 'topo', type: 'act', lead: 'One more helper (extra)', pic: { src: '../images/fork-start.webp', w: 1402, h: 530, max: 620, alt: 'A blue protein sits on the closed DNA, ahead of the fork', credit: FIG + '16.13' }, text: '<ul><li>When DNA opens, the part ahead gets <b>twisted too tight</b>.</li><li><b>Topoisomerase</b> (blue, on the left) cuts it, lets it turn, and closes it again.</li></ul>', btn: 'Go on' }] },
+ { name: 'Part 3: The lagging strand', doneMsg: 'Prime, build, replace, join.', seq: [
+  { id: 'film2', type: 'model', sheet: false, lead: 'Follow one piece, then the next', q: 'Only the lagging strand. The fork is on the left.', make: Rep7.film('film2', LAG), btn: 'I saw all six', play: function (d) { for (var i = 0; i < 5; i++) d.querySelector('[data-r="1"]').click(); }, x: 'Prime, build, replace, join.' },
+  { id: 'lo', type: 'order', sure: true, lead: 'Put it in order', list: ['Helicase opens the DNA', 'Primase makes a primer', 'DNA polymerase III adds DNA nucleotides', 'DNA polymerase I replaces the primer', 'Ligase joins the pieces'], hints: ['Open first.', 'Prime, build, replace, join.'], x: 'The lagging strand does this again and again.', draft: true, src: C16 }] },
+ (function () {
+  var st = K.step({ id: 'all', name: 'Part 3: The whole fork', study: 'Study the whole fork', doneMsg: 'You can read the hardest picture of the chapter.', vb: [0, 175, 1402, 560], pic: K.crop(Rep7.FORK.src, 1402, 690, [0, 175, 1402, 560], Rep7.FORK.alt, FIG + '16.17', Rep7.FORK.more), cols: ['Name', 'Function'],
+   note: 'You met every one of these. The <b>extra</b> names may stay empty.',
+   groups: [['Proteins', ['helicase', 'primase', 'pol', 'ligase']], ['Strands', ['primer', 'lead', 'lag']], ['Extra', ['ssb', 'poli']]], items: {
+    helicase: { name: 'Helicase', job: 'Unzips the DNA', at: [150, 520], see: Rep7.SEE.helicase, ok: /helicas/ },
+    primase: { name: 'Primase', job: 'Makes the RNA primer', at: [430, 645], see: Rep7.SEE.primase, ok: /primas/ },
+    pol: { name: 'DNA polymerase III', job: 'Adds nucleotides at the 3′ end', at: [215, 315], see: Rep7.SEE.pol, ok: /^(?!.*\s(i|1)$).*pol/ },
+    ligase: { name: 'DNA ligase', job: 'Joins the pieces', at: [1200, 520], see: Rep7.SEE.ligase, ok: /ligas/ },
+    primer: { name: 'RNA primer', job: 'Is the start of each piece. It has a 3′ end', at: [790, 510], see: Rep7.SEE.primer, ok: /primer/ },
+    lead: { name: 'Leading strand', job: 'Is one long piece, toward the fork', at: [600, 330], see: Rep7.SEE.lead, ok: /lead/ },
+    lag: { name: 'Lagging strand', job: 'Is made in pieces, away from the fork', at: [1330, 700], see: Rep7.SEE.lag, ok: /lag/ },
+    ssb: { name: 'Single-strand binding proteins', job: 'Hold the open strands apart', at: [285, 580], see: Rep7.SEE.ssb, ok: /single|ssb|binding/ },
+    poli: { name: 'DNA polymerase I', job: 'Replaces the primers with DNA', at: [1000, 520], see: Rep7.SEE.poli, ok: /pol.*\s(i|1)$/ } } });
+  st.seq.push(
+   { id: 'tq', type: 'ask', sure: true, lead: 'Something new', q: 'A cell has no working ligase. What do you find after replication?', opts: ['a lagging strand in many separate pieces', 'two old strands that never opened', 'a leading strand made of RNA'], a: 0, hints: ['What does ligase do? Who needs it most?'], x: 'Nobody joined the pieces.', draft: true, src: C16 },
+   { id: 'tell3', type: 'text', lead: 'Tell the whole story', label: 'How is DNA copied? Use: helicase, primase, DNA polymerase, ligase, leading, lagging.', ph: 'Helicase opens…', key: '<p>Helicase unzips the DNA. Primase makes a short RNA primer. DNA polymerase adds nucleotides at the 3′ end. The leading strand grows toward the fork in one piece. The lagging strand grows away from it in pieces, and ligase joins them. Each new molecule has one old and one new strand.</p>', src: C16 },
+   M.yet('y3', [['One becomes two', 2], ['Why one strand is in pieces', 3], ['Leading and lagging', 4], ['What each protein does', 5], ['How the pieces are joined', 6]]));
+  return st;
+ })(),
+ { name: 'Look back', back: true }
+], look: { label: 'What will you ask in the lab?', ph: 'I want to ask…' } });
+})();
+</script>
+<script src="/101Labs/shared/lab/todo.js?v=1"></script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>

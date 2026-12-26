@@ -147,6 +147,7 @@
     'mitosis_ch8_tracker': 'Lab 7 checkmarks',
     'lab7.stepsDone': 'Lab 7 step checkmarks',
     'lab7.dna.v1': 'Lab 7 DNA to Chromosome',
+    'lab7.copyDna.v1': 'Lab 7 How DNA Is Copied',
     'lab7.readFirst.v1': 'Lab 7 Read and Answer',
     'lab7.words.v1': 'Lab 7 Words',
     'lab7.focal.v1': 'Lab 7 Gene to Protein',

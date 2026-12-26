@@ -86,5 +86,7 @@ function grow(box) {
   draw(); next(); return { data: function () { return 1; }, check: function () { return { ok: true }; } };
 }
 document.head.insertAdjacentHTML('beforeend', '<style>.lb main .d7.gr svg{max-width:min(100%,62vh)}.lb main .d7.gr .row{margin:8px 0 0}@media not (prefers-reduced-motion:reduce){.d7 .new{animation:d7-in 1.1s ease-out both}.d7 .hl{animation:d7-hl .7s ease-in-out 1.1s 4 alternate}}@keyframes d7-in{from{opacity:0;transform:translate(-70px,150px)}}@keyframes d7-hl{to{stroke-width:22}}</style>');
+// a link from another page may open one step: dna.html#s4
+window.addEventListener('load', function () { var m = /^#s(\d+)$/.exec(location.hash), M = window.__mastery; if (m && M && M.STEPS[m[1] - 1]) { history.replaceState(null, '', location.pathname + location.search); M.go(m[1] - 1); } });
 window.Dna7 = { count: count, bonds: bonds, grow: grow };
 })();

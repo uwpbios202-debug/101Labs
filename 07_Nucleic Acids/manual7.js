@@ -158,6 +158,22 @@ M7.model = function (kind, id, lead, more, opts) {
  var it = { id: id, type: 'model', lead: lead, wide: true, sheet: false, make: function (box, saved, b) { return Model7.kinds[kind](box, saved, function (s) { b.S().v[id] = JSON.parse(JSON.stringify(s)); b.save(); }, opts || {}, b); } }, k;
  for (k in more) it[k] = more[k]; return it;
 };
+// "Which step can I not explain yet?" list: [['name', step number on this page, or an address]]. The answer gives one way back
+M7.yet = function (id, list, lead) {
+ return { id: id, type: 'model', show: true, sheet: false, play: function () {}, lead: lead || 'Be honest with yourself', q: 'Which step can you <b>not</b> explain yet?', make: function (box, saved, b) {
+  var at = saved && typeof saved.at === 'number' ? saved.at : -1;
+  function draw() {
+   var g = list[at]; box.innerHTML = '<div class="row chips">' + list.map(function (x, i) { return '<button type="button" data-y="' + i + '" aria-pressed="' + (i === at) + '">' + x[0] + '</button>'; }).join('') + '<button type="button" data-y="99" aria-pressed="' + (at === 99) + '">I can explain all of them</button></div>' +
+    (g ? '<p class="msg" role="status">Good to know. Look at it once more, then come back.</p><div class="row">' + (typeof g[1] === 'number' ? '<button type="button" data-back7="' + g[1] + '">Go back to: ' + g[0] + '</button>' : '<a class="btn" href="' + g[1] + '">Open the Pre-Lab: ' + g[0] + '</a>') + '</div>' : at === 99 ? '<p class="msg ok" role="status">Then tell it to a partner, without looking.</p>' : '');
+  }
+  box.addEventListener('click', function (e) {
+   var y = e.target.closest('[data-y]'), g = e.target.closest('[data-back7]');
+   if (g) { window.__mastery.go(+g.getAttribute('data-back7') - 1); return; }
+   if (y) { at = +y.getAttribute('data-y'); draw(); if (b && b.S && b.S()) { b.S().v[id] = { at: at }; b.save(); } box.querySelector('[data-y="' + at + '"]').focus({ preventScroll: true }); }
+  });
+  draw(); return { data: function () { return { at: at }; }, check: function () { return { ok: true }; } };
+ } };
+};
 // a clock inside an act item; Model7.clocks (step.mount) starts it
 M7.clock = function (id, sec, name) { return '<div class="row m7-tm" data-clock="' + id + '" data-sec="' + sec + '"><button type="button" class="m7-go">Start the clock: ' + name + '</button><b class="m7-clock" role="timer"></b></div>'; };
 // pictures. To swap one: replace the file, or the line here
