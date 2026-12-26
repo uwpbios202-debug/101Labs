@@ -159,7 +159,7 @@ var PATH = ['Half', 'One pair', 'A trade', 'Two pairs', 'The whole cell', 'A lif
  [0, '', 'why must the egg and the sperm have only half?'], [1, 'egg and sperm have half. Together they make the whole.', 'one pair, very large.'], [1, 'one pair. Each one is double.', 'they separate, in two divisions.'],
  [2, 'the pair separates, then the sisters.', 'before that, the pair lies side by side and trades pieces.'], [2, 'blue and red traded pieces.', 'the same path down. Follow the traded tips.'], [3, 'the trade makes new mixes.', 'a second pair. That is all that is new.'],
  [4, 'you know what separates.', 'the whole cell, with three pairs. Meiosis I has four stages.'], [4, 'the pairs are apart.', 'the sisters separate. The same four stages again.'],
- [5, 'one cell became four.', 'where this happens in the life of an animal.'], [5, 'the life of an animal.', 'plants do it with one stage more.'], [5, 'you know both life cycles.', 'what do you still mix up?']];
+ [5, 'one cell became four.', 'where this happens in the life of an animal.'], [5, 'the life of an animal.', 'plants have one stage more, and mitosis three times.'], [5, 'you know both life cycles.', 'what do you still mix up?']];
 var PAIR = { svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 410"><rect width="960" height="410" fill="#fff"/><svg width="418" height="410" viewBox="425 258 580 570"><image href="../images/chromosomes-cell.jpg" width="1402" height="877"/></svg><image href="../images/chiasmata.jpg" x="436" y="128" width="520" height="153"/></svg>', alt: 'Left: a cell with three red and three blue chromosomes. Each one is double. Right: one blue and one red chromosome, large. They touch in two places', credit: 'Campbell Biology, Figures 13.4 and 13.9', max: 760 };
 // Figure 46.11: sperm, egg and nucleus, cut out. The place: the free middle of the circle, at box 3
 function nuc(cls, x, y, d) { return '<image class="' + cls + '" href="' + IM + 'fert-nucleus.webp" x="' + (x - d / 2) + '" y="' + (y - d / 2) + '" width="' + d + '" height="' + d + '"/>'; }
@@ -167,6 +167,29 @@ function say2(word, n, x, y, kind) { return '<g class="fz-t">' + T(word + ': ' +
 var JOIN = '<g class="gold"><rect x="417" y="191" width="336" height="80" rx="9" fill="none" stroke="#FFD100" stroke-width="7"/></g><g transform="translate(245 285)" font-family="Segoe UI, Arial, sans-serif" font-weight="700"><clipPath id="fzbox"><rect width="380" height="280" rx="16"/></clipPath><rect width="380" height="280" rx="16" fill="#fff" stroke="#FFD100" stroke-width="7"/><g clip-path="url(#fzbox)">' +
  '<image href="' + IM + 'fert-egg.webp" x="169" y="14" width="187" height="204"/>' + nuc('fz-f', 288, 104, 72) + '<g class="fz-s"><image class="fz-w" href="' + IM + 'fert-sperm.webp" x="18" y="158" width="177" height="84"/></g>' + nuc('fz-m', 192, 165, 36) + nuc('fz-z', 262, 118, 96) +
  '<g class="fz-a">' + say2('sperm', 'n', 82, 34, 'father') + say2('egg', 'n', 285, 246, 'mother') + '</g><g class="fz-b">' + say2('zygote', '2n', 275, 246, '') + '</g></g></g>';
+// Mitosis in the life cycles, at its own arrow: one cell becomes 2, 4, 8 on the way. d = size of a cell, P = the places [start, two cells, four cells, middle of the organism], R = the ring there. Plays twice, then the cells stay
+var cells = 0;
+function cell(x, y, d, css) { var k = d / 216; return '<g' + (css || '') + '><image href="' + IM + 'fert-egg.webp" x="' + (x - 109 * k) + '" y="' + (y - 119 * k) + '" width="' + 220 * k + '" height="' + 240 * k + '"/>' + nuc('', x, y, d * .46) + '</g>'; }
+function heap(m, R) { return [[m[0], m[1]]].concat([0, 1, 2, 3, 4, 5, 6].map(function (i) { return [m[0] + R * Math.cos(i * .8976), m[1] + R * Math.sin(i * .8976)]; })); }
+function moves(id, at, stops) {   // stops: [[percent, x, y]]; the cell is drawn where it ends
+  return '@media not (prefers-reduced-motion:reduce){.' + id + '{animation:' + id + ' 7s ease-in-out .3s 2 both}}@keyframes ' + id + '{' + stops.map(function (q) { return q[0] + '{transform:translate(' + (q[1] - at[0]).toFixed(1) + 'px,' + (q[2] - at[1]).toFixed(1) + 'px)}'; }).join('') + '}';
+}
+function ringOn(e) { return '<ellipse cx="' + e[0] + '" cy="' + e[1] + '" rx="' + e[2] + '" ry="' + e[3] + '" fill="none" stroke="#FFD100" stroke-width="6"/>'; }
+function divide(d, P, R, rings, tag) {
+  var css = '', h = d * .54, out = heap(P[3], R).map(function (e, i) {
+    var id = 'mt' + (++cells), a = i % 2 ? 1 : -1, b = i % 4 > 1 ? 1 : -1;
+    css += moves(id, e, [['0%,12%', P[0][0], P[0][1]], ['26%,36%', P[1][0] + a * h, P[1][1]], ['50%,60%', P[2][0] + a * h, P[2][1] + b * h], ['78%,100%', e[0], e[1]]]);
+    return cell(e[0], e[1], d, ' class="' + id + '"'); }).join('');
+  return '<style>' + css + '</style>' + rings.map(ringOn).join('') + out + tag;
+}
+function stays(n, x, y) { return '<g font-family="Segoe UI, Arial, sans-serif" font-weight="700">' + T(n + ' stays ' + n, x, y, null, 0, 0, '', 28) + '</g>'; }
+function makeGametes() {   // one cell at the edge of the plant divides, the two walk to the gamete
+  var css = '', d = 32, out = [-1, 1].map(function (a) { var id = 'mt' + (++cells), e = [490 + a * 13, 285 + a * 10]; css += moves(id, e, [['0%,14%', 382, 226], ['30%,42%', 418 + a * 12, 240 + a * 14], ['70%,100%', e[0], e[1]]]); return cell(e[0], e[1], d - 4, ' class="' + id + '"'); }).join('');
+  return '<style>' + css + '</style>' + ringOn([348, 226, 60, 60]) + ringOn([490, 285, 34, 34]) + heap([348, 226], 34).map(function (e) { return cell(e[0], e[1], d); }).join('') + out + stays('n', 330, 345);
+}
+var GROW = divide(42, [[567, 448], [478, 512], [350, 522], [226, 449]], 45, [[567, 448, 47, 47], [226, 449, 72, 72]], stays('2n', 400, 400)),
+ GROW1 = divide(32, [[215, 289], [238, 268], [272, 250], [348, 226]], 34, [[215, 289, 30, 23], [348, 226, 60, 60]], stays('n', 330, 345)),
+ GROW3 = divide(38, [[452, 581], [392, 608], [318, 606], [230, 557]], 41, [[452, 581, 44, 44], [230, 557, 68, 68]], stays('2n', 376, 498));
 var CLOSE = K.step({ id: 'pair', name: 'A trade, up close', doneMsg: 'You know the names now. Next: what the trade does to the four cells.', vb: [0, 0, 960, 410], pic: PAIR, note: 'Blue: from the father. Red: from the mother.',
   groups: [['', ['sisters', 'centromere', 'nonsisters', 'pair', 'chiasma']]], items: {
    sisters: { name: 'Sister chromatids', job: 'Are two copies of one chromosome, made in the S phase', at: [64, 84], see: [['r', 38, 116, 53, 153]], ok: /^(two )?sister/ },
@@ -196,17 +219,19 @@ LabBench.init({ lab: 9, key: 'lab9.meiosis.v1', clears: true, resets: true, titl
    gametes: { name: 'Gametes (sperm and egg)', job: 'Are the only haploid cells (n) of an animal', at: [300, 40], see: [['e', 202, 33, 32, 32], ['e', 404, 122, 32, 32], ['e', 574, 33, 32, 32]], ok: /gamet|sperm|egg/ },
    fertilization: { name: 'Fertilization', job: 'Joins a sperm and an egg: n + n = 2n', at: [585, 231], see: [['r', 422, 196, 326, 70]], draw: JOIN, ok: /fertili/ },
    zygote: { name: 'Zygote', job: 'Is the fertilized egg. It is diploid (2n)', at: [650, 460], see: [['e', 567, 447, 48, 48]], ok: /zygot/ },
-   mitosis: { name: 'Mitosis', job: 'Makes many cells out of one', at: [450, 590], see: [['l', 48, 525, 498, 459, 526, 377, 530, 300, 498]], ok: /mitos/ },
+   mitosis: { name: 'Mitosis', job: 'Makes many cells out of the zygote: 2n stays 2n', at: [450, 590], see: [['e', 567, 448, 47, 47], ['l', 64, 525, 498, 459, 526, 377, 530, 300, 498], ['e', 226, 449, 72, 72]], draw: GROW, ok: /mitos/ },
    adult: { name: 'Diploid organism', job: 'Has many cells (2n). Some of them do meiosis', at: [190, 560], see: [['e', 226, 447, 70, 70], ['e', 302, 590, 58, 60]], ok: /organism|adult|animal|mouse|diploid/ } } }),
- K.step({ id: 'plant', name: 'Life cycle: plants', cols: ['Cell or step', 'What it does'], study: 'Study the life cycle', doneMsg: 'You know both life cycles now.', vb: [40, 110, 662, 640], pic: K.crop('../images/cycle_plant.jpg', 748, 820, [40, 110, 662, 640], 'A circle of arrows with two empty boxes, round cells, a low leafy plant at the top and a plant with stalks at the bottom', 'Campbell Biology, Figure 13.6', '<rect x="470" y="728" width="140" height="40" fill="#fff"/>'), note: 'Alternation of generations: a haploid plant and a diploid plant take turns.',
-  groups: [['', ['meiosis', 'spores', 'gametophyte', 'gametes', 'fertilization', 'zygote', 'mitosis', 'sporophyte']]], items: {
+ K.step({ id: 'plant', name: 'Life cycle: plants', cols: ['Cell or step', 'What it does'], study: 'Study the life cycle', doneMsg: 'You know both life cycles now.', vb: [40, 110, 662, 640], pic: K.crop('../images/cycle_plant.jpg', 748, 820, [40, 110, 662, 640], 'A circle of arrows with two empty boxes, round cells, a low leafy plant at the top and a plant with stalks at the bottom', 'Campbell Biology, Figures 13.6 and 46.11', '<rect x="470" y="728" width="140" height="40" fill="#fff"/>'), note: 'Alternation of generations: a haploid plant and a diploid plant take turns. Mitosis comes three times: tap 3, 5 and 9.',
+  groups: [['', ['meiosis', 'spores', 'mitosis', 'gametophyte', 'mitosis2', 'gametes', 'fertilization', 'zygote', 'mitosis3', 'sporophyte']]], items: {
    meiosis: { name: 'Meiosis', job: 'Makes haploid spores', at: [158, 436], see: [['r', 58, 403, 202, 68]], ok: /meio/ },
-   spores: { name: 'Spores', job: 'Are haploid cells. They divide, they do not join', at: [160, 300], see: [['e', 103, 271, 30, 24], ['e', 215, 287, 30, 24]], ok: /^spores?$/ },
+   spores: { name: 'Spores', job: 'Are haploid cells. They divide, they do not join', at: [158, 316], see: [['e', 103, 271, 30, 24], ['e', 215, 287, 30, 24]], ok: /^spores?$/ },
    gametophyte: { name: 'Gametophyte', job: 'Is the haploid plant (n). It makes the gametes', at: [348, 142], see: [['e', 348, 224, 57, 57], ['e', 450, 160, 52, 34]], ok: /gametoph/ },
-   gametes: { name: 'Gametes', job: 'Are haploid cells. Two of them join', at: [570, 215], see: [['e', 491, 283, 30, 30], ['e', 646, 264, 30, 30]], ok: /^gametes?$|sperm|egg/ },
+   gametes: { name: 'Gametes', job: 'Are haploid cells. Two of them join', at: [575, 262], see: [['e', 491, 283, 30, 30], ['e', 646, 264, 30, 30]], ok: /^gametes?$|sperm|egg/ },
    fertilization: { name: 'Fertilization', job: 'Joins two gametes', at: [541, 436], see: [['r', 399, 403, 285, 68]], ok: /fertili/ },
    zygote: { name: 'Zygote', job: 'Is the first diploid cell (2n)', at: [530, 590], see: [['e', 452, 577, 43, 43]], ok: /zygot/ },
-   mitosis: { name: 'Mitosis', job: 'Makes the spore, the gametophyte cells and the zygote divide', at: [375, 655], see: [['l', 44, 400, 612, 345, 616, 300, 600], ['l', 36, 236, 262, 282, 236], ['l', 36, 412, 232, 460, 262]], ok: /mitos/ },
+   mitosis: { name: 'Mitosis', job: 'The spore divides and grows into the gametophyte: n stays n', at: [208, 214], see: [['e', 215, 289, 30, 23], ['l', 60, 230, 268, 290, 240], ['e', 348, 226, 60, 60]], draw: GROW1, ok: /mitos/ },
+   mitosis2: { name: 'Mitosis', job: 'The gametophyte makes gametes: n stays n', at: [530, 200], see: [['e', 348, 226, 60, 60], ['l', 54, 405, 238, 460, 265], ['e', 490, 285, 34, 34]], draw: makeGametes(), ok: /mitos/ },
+   mitosis3: { name: 'Mitosis', job: 'The zygote divides and grows into the sporophyte: 2n stays 2n', at: [400, 670], see: [['e', 452, 581, 44, 44], ['l', 62, 415, 605, 345, 612, 290, 596], ['e', 230, 557, 68, 68]], draw: GROW3, ok: /mitos/ },
    sporophyte: { name: 'Sporophyte', job: 'Is the diploid plant (2n). It makes the spores', at: [215, 675], see: [['e', 230, 554, 65, 65], ['e', 306, 682, 52, 58]], ok: /sporoph/ } } }),
  { name: 'Look back', back: true }
 ])), look: { label: 'Which two words do you still mix up?', ph: 'I mix up…' } });
