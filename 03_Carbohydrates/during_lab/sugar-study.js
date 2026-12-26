@@ -19,7 +19,7 @@
   // the right answer to each quiz question, in the order of the page: shown after Submit (Stephen 12/26). Lab 3 only
   var DEHYD = 'Dehydration means “loss of water”. One water molecule is released each time two monomers join.', RATIO = '2 to 1 (22 hydrogens, 11 oxygens). It is the same in both.';
   var RIGHT = L5 ? [] : {
-    glucose: ['chloroplasts'],
+    glucose: ['chloroplasts. The pigment inside them, chlorophyll, absorbs the sunlight.'],
     fructose: ['6 in each', 'C₆H₁₂O₆', '2 to 1 (12 hydrogens, 6 oxygens). Water, H₂O, is the same: 2 to 1.', 'They have the same molecular formula, but the covalent arrangements of their atoms differ.', 'Glucose has a six-sided ring. Fructose has a five-sided ring.', 'hydroxyl group', 'Polar. Oxygen and hydrogen do not share the electrons equally. Oxygen has a partial negative charge. Hydrogen has a partial positive charge.'],
     sucrose: ['C₁₂H₂₂O₁₁', DEHYD, RATIO, 'sucrose + water → glucose + fructose (the enzyme sucrase is needed)'],
     maltose: ['C₁₂H₂₂O₁₁', DEHYD, RATIO, 'maltose', 'Starch: alpha (α). Cellulose: beta (β).', 'glucose + glucose → maltose + water']

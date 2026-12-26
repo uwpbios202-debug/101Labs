@@ -22,6 +22,11 @@ window.LAB3_SETS.forEach(function (s) { s.qs.forEach(function (q) {
  { id: 's5', text: 'Which glycosidic linkage?', type: 'matching', pairs: [{ prompt: 'Sucrose', target: '1–2' }, { prompt: 'Maltose', target: '1–4' }], options: ['1–2', '1–4', '1–6'], why: 'The numbers are the carbons that link.' },
  { id: 's6', text: 'Two sugars join. What leaves?', type: 'mc', options: ['a water molecule', 'an oxygen molecule', 'a carbon atom'], correct: 0, why: 'That is why it is called a dehydration reaction: “loss of water”.' },
  { id: 's7', text: 'Which one is malt sugar, used in brewing beer?', type: 'mc', options: ['maltose', 'sucrose', 'fructose'], correct: 0, why: 'You built it from two alpha glucose molecules.' },
+ // 12/26, chosen by Stephen. The pigment absorbs the light, not the organelle
+ { id: 's8', text: 'In which organelles does photosynthesis make glucose?', type: 'mc', options: ['chloroplasts', 'mitochondria', 'amyloplasts'], correct: 0, why: 'A pigment inside them, chlorophyll, absorbs the sunlight. The glucose is made from carbon dioxide and water.' },
+ { id: 's9', text: 'Dehydration reaction. Finish it: glucose + glucose → ?', type: 'mc', options: ['maltose + water', 'maltose', 'sucrose + water'], correct: 0, why: 'Two sugars join and one water molecule leaves.' },
+ { id: 's10', text: 'Hydrolysis reaction. Finish it: sucrose + water → ?', type: 'mc', options: ['glucose + fructose', 'glucose + glucose', 'maltose'], correct: 0, why: 'Water is added and the bond breaks. The enzyme sucrase is needed.' },
+ { id: 'x1', text: 'In a vascular bundle on your slide, you see greenish cells. What are they?', type: 'mc', options: ['phloem', 'xylem', 'sclerenchyma fibers'], correct: 0, why: 'Phloem is next to the xylem, toward the outside.' },
  { id: 'i1', text: 'What does iodine do?', type: 'matching', pairs: [{ prompt: 'On starch', target: 'turns blue/black' }, { prompt: 'On cotton (cellulose)', target: 'no color change' }], options: ['turns blue/black', 'no color change'], why: 'Blue/black means there is starch.' },
  { id: 'i2', text: 'In a potato cell, where is the starch?', type: 'mc', options: ['inside the amyloplasts', 'all through the cytoplasm', 'in the cell wall'], correct: 0, why: 'Only the small “bubbles” turn purple with iodine.' },
  { id: 'i3', text: 'Why don’t the potato cell walls turn purple with iodine?', type: 'mc', options: ['They are made of cellulose, not starch', 'Iodine cannot reach them', 'They are too thin to see'], correct: 0, why: 'Cellulose is the primary structural component of plant cell walls.' }
@@ -31,14 +36,14 @@ function topic(name, link, ids, story) { return { name: name, link: link, story:
 window.LAB3_STUDY = [
  topic('Water', L + 'prelab/water.html', 'w1 w4 w2 w3'),
  topic('Carbon and its groups', L + 'postlab/draw.html', 'a1 a2 a3 a4 a5 a6'),
- topic('Simple sugars', L + 'during_lab/glucose.html', 's1 s2 s3'),
- topic('Double sugars', L + 'during_lab/sucrose.html', 's4 s6 s5 s7'),
+ topic('Simple sugars', L + 'during_lab/glucose.html', 's8 s1 s2 s3'),
+ topic('Double sugars', L + 'during_lab/sucrose.html', 's4 s6 s9 s10 s5 s7'),
  topic('Starch, glycogen, cellulose', L + 'postlab/postlab.html', 'b4 b5 b6 b7'),
  topic('Picture: starch and glycogen', L + 'postlab/postlab.html', 'f2 f3 f10 f7 f6', FIG),
  topic('Picture: bonds and cellulose', L + 'postlab/postlab.html', 'f4 f1 f5 f8 f9', FIG),
  topic('Iodine and potato cells', L + 'during_lab/IodineTest.html#potato', 'i1 i2 i3'),
  topic('Who can digest cellulose?', L + 'postlab/questions.html', 'b8 b9 b10'),
  topic('Sugar on the move', L + 'postlab/questions.html', 'c1 c2 c3 c4 c5 c6'),
- topic('Cells of the stem and pear', L + 'during_lab/SunFlower.html', 'c7 c8 c9 c10 c11 c12')
+ topic('Cells of the stem and pear', L + 'during_lab/SunFlower.html', 'c7 c8 c9 c10 c11 c12 x1')
 ];
 })();
