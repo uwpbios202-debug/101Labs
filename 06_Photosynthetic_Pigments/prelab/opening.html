@@ -31,13 +31,13 @@
   div.beat { animation-delay: 3s; }
   .f { display: inline-block; font-weight: 800; animation: breathe 3.2s ease-in-out infinite; }
   @keyframes breathe { 50% { transform: translateY(-2px) scale(1.06); text-shadow: 0 0 10px rgba(255, 214, 107, .7); } }
-  .dare { background: #1f7a43; border-color: #5fd68f; color: #fff; }
+  .dare { background: #1f7a43; border-color: #5fd68f; color: #fff; animation: rise .7s both; }
   #again { animation: rise .9s 4.9s both; }
   @keyframes rise { from { opacity: 0; visibility: hidden; transform: translateY(14px); } }
   .riddle { display: block; margin-top: 12px; font-style: italic; line-height: 1.7; color: #b9f0c9; }
   .riddle b { font-style: normal; color: #ffd66b; }
   [hidden] { display: none !important; }
-  @media (prefers-reduced-motion: reduce) { .have span { transition: none; } .beat, .f, #again { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .have span { transition: none; } .beat, .f, .dare, #again { animation: none; } }
 </style>
 </head>
 <body>
@@ -79,10 +79,10 @@
 'use strict';
 var KEY = 'lab6.opening.v1', $ = function (id) { return document.getElementById(id); };
 var film = $('film'), play = $('play'), ask = $('ask'), why = $('why'), have = document.querySelectorAll('.have span');
-var AT = [1.2, 2.8, 4.2];   // seconds into the film when each thing you have is named
+var AT = [1.2, 2.8, 4.4], DARE = 6.8;   // seconds into the film: each thing you have is named; the dare waits until the sunlight line has been read
 function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
 function save(kept) { var s = load(); s.why = why.value; if (kept) s.kept = 1; try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
-function name(t) { AT.forEach(function (a, i) { if (t >= a) have[i].classList.add('on'); }); if (t >= AT[2]) ask.hidden = false; }
+function name(t) { AT.forEach(function (a, i) { if (t >= a) have[i].classList.add('on'); }); if (t >= DARE && $('no').hidden) ask.hidden = false; }
 function all() { name(99); }
 function start() {
   film.currentTime = 0; play.hidden = true;
@@ -108,6 +108,7 @@ else if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').mat
 else start();
 })();
 </script>
+<script src="/101Labs/shared/clear-work.js?v=1" data-clear="lab6.opening.v1" data-before="h1"></script>
 <script src="/101Labs/shared/bios-nav.js"></script>
 </body>
 </html>
