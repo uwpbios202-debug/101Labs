@@ -20,7 +20,7 @@
         amino: [['#000000', 'Black'], ['#1F6FD1', 'Blue'], ['#C8202F', 'Red'], ['#8A8A8A', 'Gray'], ['#F2C200', 'Yellow']],
         adipose: [['#000000', 'Black'], ['#5A3E6B', 'Dark purple'], ['#B5628A', 'Dark pink'], ['#DFA3BF', 'Pink'], ['#E8CF6A', 'Pale yellow']],
         membrane: [['#000000', 'Black'], ['#8A8F98', 'Gray'], ['#D9942B', 'Gold'], ['#6B4C9A', 'Purple'], ['#016836', 'Green'], ['#1F6FD1', 'Blue'], ['#A4243B', 'Red']],
-        redonion: [['#000000', 'Black'], ['#571129', 'Dark red purple'], ['#93265B', 'Red purple'], ['#B3588A', 'Pink purple'], ['#DAABC8', 'Light pink purple'], ['#8A8A8A', 'Gray']],
+        redonion: [['#000000', 'Black'], ['#740D3A', 'Dark red'], ['#A9105F', 'Dark magenta'], ['#D7087F', 'Magenta'], ['#E97DB0', 'Pink'], ['#B07DB6', 'Light purple'], ['#B3C2AE', 'Pale gray green']],
         lily: [['#000000', 'Black'], ['#1B8273', 'Dark blue green'], ['#4FB8A6', 'Blue green'], ['#A8DCD3', 'Light blue green'], ['#7D4B86', 'Purple'], ['#343F4B', 'Dark gray']],
         hbond: [['#000000', 'Black'], ['#1F6FD1', 'Blue'], ['#C8202F', 'Red'], ['#8A8A8A', 'Gray']],
         fork: [['#000000', 'Black'], ['#1A7199', 'Dark blue'], ['#8FB4D6', 'Light blue'], ['#E2502E', 'Orange red'], ['#E0A83A', 'Gold']],
