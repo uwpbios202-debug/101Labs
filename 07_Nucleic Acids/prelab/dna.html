@@ -17,6 +17,7 @@
 <script src="/101Labs/shared/lab/approved.js?v=10"></script>
 <script src="/101Labs/shared/lab/bench.js?v=23"></script>
 <script src="/101Labs/shared/lab/know.js?v=3"></script>
+<script src="../dna7.js?v=1"></script>
 <script>
 (function () {
 'use strict';
@@ -26,13 +27,48 @@ var HELIX = '<text x="16" y="42" ' + A + '>5′</text><text x="140" y="42" ' + A
 // both halves of the textbook picture in one: the thin thread on top, the packed chromosome under it
 var PACK = { svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 630"><svg x="0" y="0" width="1000" height="250" viewBox="0 225 1000 250"><image href="../images/pack-a-u.jpg" width="1000" height="555"/></svg><svg x="0" y="250" width="1000" height="380" viewBox="0 190 1000 380"><image href="../images/pack-b-u.jpg" width="1000" height="690"/><rect x="420" y="180" width="384" height="160" fill="#fff"/></svg></svg>', alt: 'Two rows. Top: a DNA double helix, small round proteins, DNA wound around them, a thick fiber. Bottom: the fiber gets loops and becomes an X-shaped chromosome', credit: 'Campbell Biology, Figure 16.23', max: 720 };
 LabBench.init({ lab: 7, key: 'lab7.dna.v1', clears: true, resets: true, title: 'DNA to Chromosome', pages: '7-1, 7-4, 7-5, 7-8', next: 'prelab.html', steps: [
- K.step({ id: 'nt', name: 'One nucleotide', doneMsg: 'Next: two of these chains make DNA.', vb: [0, 20, 900, 770], pic: K.crop('../images/nucleotide-u.jpg', 900, 950, [0, 20, 900, 770], 'A chain of four nucleotides. One of them is drawn large in a box: a yellow circle, a green pentagon and an orange hexagon', 'Campbell Biology, Figure 5.23'),
-  groups: [['', ['nucleotide', 'phosphate', 'base', 'sugar', 'backbone']]], items: {
-   nucleotide: { name: 'Nucleotide', job: 'Is the small subunit of DNA and RNA: phosphate + sugar + base', at: [470, 270], see: [['r', 426, 226, 466, 454], ['r', 32, 396, 202, 142]], flow: [[234, 322, 424, 227], [234, 586, 424, 681]], ok: /nucleotide/ },
+ K.step({ id: 'nt', name: 'One nucleotide', doneMsg: 'Next: count the carbons of its sugar.', note: 'Nucleo<b>s</b>ide: <b>s</b>ugar + base. Nucleo<b>t</b>ide: all <b>t</b>hree, with the phosphate group.', vb: [0, 20, 900, 770], pic: K.crop('../images/nucleotide-u.jpg', 900, 950, [0, 20, 900, 770], 'A chain of four nucleotides. One of them is drawn large in a box: a yellow circle, a green pentagon and an orange hexagon', 'Campbell Biology, Figure 5.23'),
+  groups: [['One nucleotide', ['nucleotide', 'nucleoside', 'phosphate', 'sugar', 'base']], ['The chain', ['poly', 'backbone', 'five', 'three']]], items: {
+   nucleotide: { name: 'Nucleotide', job: 'Is the small subunit of DNA and RNA: phosphate + sugar + base', at: [470, 270], see: [['r', 426, 226, 466, 454], ['r', 32, 396, 202, 142]], flow: [[234, 322, 424, 227], [234, 586, 424, 681]], ok: /^(?!.*poly).*nucleotide/ },
+   nucleoside: { name: 'Nucleoside', job: 'Is the sugar + the base, without the phosphate group', at: [858, 500], see: [['r', 634, 368, 200, 236]], ok: /nucleoside/ },
    phosphate: { name: 'Phosphate group', job: 'Links one sugar to the next sugar', at: [510, 390], see: [['e', 510, 489, 74, 74]], ok: /^(?!.*back).*phosphate/ },
+   sugar: { name: 'Sugar (deoxyribose in DNA)', job: 'Holds the base and the phosphate group. It has 5 carbons', at: [717, 640], see: [['e', 717, 552, 74, 52]], ok: /^(?!.*back).*(sugar|ribose|pentose)/ },
    base: { name: 'Nitrogenous base', job: 'Carries the information: the order of the bases is the code', at: [780, 340], see: [['e', 780, 426, 54, 54]], ok: /base/ },
-   sugar: { name: 'Sugar (deoxyribose in DNA)', job: 'Holds the base and the phosphate group', at: [717, 640], see: [['e', 717, 552, 74, 52]], ok: /^(?!.*back).*(sugar|ribose|pentose)/ },
-   backbone: { name: 'Sugar-phosphate backbone', job: 'Is the side rail of the DNA ladder', at: [70, 740], see: [['r', 6, 75, 128, 692]], ok: /back ?bone/ } } }),
+   poly: { name: 'Polynucleotide', job: 'Is the whole chain of nucleotides', at: [290, 240], see: [['r', 6, 75, 288, 692]], ok: /poly/ },
+   backbone: { name: 'Sugar-phosphate backbone', job: 'Is the side rail of the DNA ladder', at: [34, 500], see: [['r', 6, 75, 128, 692]], ok: /back ?bone/ },
+   five: { name: '5′ end', job: 'Is the end with a free phosphate group', at: [110, 62], see: [['e', 51, 94, 26, 26]], ok: /5|five/ },
+   three: { name: '3′ end', job: 'Is the end with a free –OH (hydroxyl group)', at: [142, 752], see: [['e', 69, 750, 36, 24]], ok: /3|three/ } } }),
+ { name: 'Count the carbons', doneMsg: 'Next: the bases.', seq: [
+  { id: 'count', type: 'model', lead: 'Count the carbons, as in Lab 3', q: 'Same way as glucose: start to the right of the ring oxygen and go clockwise. New: each number has a small mark. <b>1′</b> is “one prime”.', make: Dna7.count, btn: 'Check my carbons', x: 'The base is on 1′. The phosphate group is on 5′. The next nucleotide joins at 3′.' },
+  { id: 'cmatch', type: 'match', lead: 'What is attached?', q: 'Match each carbon with what is attached to it.', pairs: [['1′ carbon', 'the nitrogenous base'], ['3′ carbon', 'the next nucleotide'], ['5′ carbon', 'its own phosphate group']], hints: ['The phosphate group is on the carbon outside the ring.'], draft: true, src: 'Campbell 12th ed., Ch. 5, Figure 5.23' },
+  { id: 'sugars', type: 'act', lead: 'Two sugars', pic: { src: '../images/sugars-l.webp', w: 815, h: 405, max: 560, alt: 'Deoxyribose in DNA has H on carbon 2 prime. Ribose in RNA has OH on carbon 2 prime', credit: 'Campbell Biology, Figure 5.23' }, text: '<ul><li>Look at the <b>2′ carbon</b>.</li><li><b>Ribose</b> (RNA) has <b>OH</b> there.</li><li><b>Deoxyribose</b> (DNA) has only <b>H</b> there.</li><li><b>De-oxy</b> = one oxygen is missing.</li></ul>', btn: 'Go on' },
+  { id: 'sugq', type: 'ask', lead: 'DNA or RNA?', q: 'A nucleotide has OH on its 2′ carbon. Which nucleic acid is it from?', opts: ['RNA', 'DNA'], a: 0, hints: ['De-oxy means that one oxygen is missing.'], x: 'OH on 2′ is ribose, and ribose is in RNA.', draft: true, src: 'Campbell 12th ed., Ch. 5, Figure 5.23' }] },
+ K.step({ id: 'bases', name: 'The bases', cols: ['Base', 'How you know it'], study: 'Study each base', doneMsg: 'Next: which bases pair, and what holds them.', vb: [0, 90, 837, 790], pic: K.crop('../images/bases-u.jpg', 837, 1066, [0, 90, 837, 790], 'Five bases. Three with one ring in the top row, two with two rings in the bottom row', 'Campbell Biology, Figure 5.23'),
+  note: 'Count the rings first. <b>Pyrimidine:</b> long word, small base. <b>Purine:</b> short word, big base.',
+  groups: [['One ring', ['pyr', 'c', 't', 'u']], ['Two rings', ['pur', 'a', 'g']]], items: {
+   pyr: { name: 'Pyrimidines', job: 'Have one ring: C, T and U', at: [548, 356], see: [['r', 0, 138, 232, 252], ['r', 270, 138, 302, 252], ['r', 608, 138, 224, 252]], ok: /pyr/ },
+   c: { name: 'Cytosine (C)', job: 'One ring with an amino group (NH₂)', at: [40, 180], see: [['r', 0, 138, 232, 252]], ok: /cyto|^c$/ },
+   t: { name: 'Thymine (T)', job: 'One ring with a methyl group (CH₃). Only in DNA', at: [310, 180], see: [['r', 270, 138, 302, 252]], ok: /thym|^t$/ },
+   u: { name: 'Uracil (U)', job: 'One ring, no methyl group and no amino group. Only in RNA', at: [650, 180], see: [['r', 608, 138, 224, 252]], ok: /urac|^u$/ },
+   pur: { name: 'Purines', job: 'Have two rings: A and G', at: [404, 620], see: [['r', 100, 626, 284, 238], ['r', 426, 626, 356, 238]], ok: /purin/ },
+   a: { name: 'Adenine (A)', job: 'Two rings with an amino group (NH₂) and no O', at: [180, 660], see: [['r', 100, 626, 284, 238]], ok: /aden|^a$/ },
+   g: { name: 'Guanine (G)', job: 'Two rings with an O and an amino group (NH₂)', at: [506, 660], see: [['r', 426, 626, 356, 238]], ok: /guan|^g$/ } } }),
+ (function () {
+  var st = K.step({ id: 'pairs', name: 'A with T, G with C', study: 'Study the two pairs', doneMsg: 'Next: these pairs are the rungs of the double helix.', vb: [40, -70, 1362, 570], pic: K.crop('../images/pairs-big.webp', 1402, 480, [40, -70, 1362, 570], 'Two base pairs. Left: a green double ring and a light green single ring with two dotted lines. Right: an orange double ring and a yellow single ring with three dotted lines', 'Campbell Biology, Figure 16.8'),
+   note: 'A purine always pairs with a pyrimidine. So every rung has the same width: three rings.',
+   groups: [['A with T', ['a', 't', 'two']], ['G with C', ['g', 'c', 'three']]], items: {
+    a: { name: 'Adenine (A)', job: 'Is a purine. It pairs with thymine', at: [130, 60], see: [['r', 66, 58, 270, 296]], ok: /aden|^a$/ },
+    t: { name: 'Thymine (T)', job: 'Is a pyrimidine. It pairs with adenine', at: [560, 60], see: [['r', 438, 128, 226, 290]], ok: /thym|^t$/ },
+    two: { name: 'Two hydrogen bonds', job: 'Hold A and T together', at: [360, 440], see: [['r', 360, 126, 114, 46], ['r', 298, 252, 114, 46]], ok: /(two|2|hydrogen|h[- ]bond)/ },
+    g: { name: 'Guanine (G)', job: 'Is a purine. It pairs with cytosine', at: [870, 20], see: [['r', 802, 72, 268, 350]], ok: /guan|^g$/ },
+    c: { name: 'Cytosine (C)', job: 'Is a pyrimidine. It pairs with guanine', at: [1345, 70], see: [['r', 1170, 2, 168, 356]], ok: /cyto|^c$/ },
+    three: { name: 'Three hydrogen bonds', job: 'Hold G and C together. One more than A and T, so this pair is harder to separate', at: [1120, 440], see: [['r', 1034, 72, 114, 44], ['r', 1096, 194, 112, 44], ['r', 1096, 316, 112, 44]], ok: /(three|3|hydrogen|h[- ]bond)/ } } });
+  st.seq.push(
+   { id: 'make', type: 'model', lead: 'Make the hydrogen bonds', q: 'The bonds are gone. Put them back. Tap a <b>hydrogen (δ+)</b>. Then tap the <b>O or N (δ−)</b> that faces it.', make: Dna7.bonds, btn: 'Check my bonds', x: 'A and T: 2 hydrogen bonds. G and C: 3 hydrogen bonds.' },
+   { id: 'pq1', type: 'ask', lead: 'Which pair is stronger?', q: 'Which pair is harder to pull apart?', opts: ['G with C', 'A with T', 'both the same'], a: 0, hints: ['Count the hydrogen bonds of each pair.'], x: 'Three hydrogen bonds hold more than two.', draft: true, src: 'Campbell 12th ed., Ch. 16, Figure 16.8' },
+   { id: 'pq2', type: 'ask', lead: 'Why not A with G?', q: 'Why can A not pair with G on a rung of DNA?', opts: ['two double rings are too wide', 'two single rings are too narrow', 'they have no hydrogen'], a: 0, hints: ['How many rings does A have? And G?'], x: 'Both are purines: 2 + 2 = 4 rings. A rung has room for 3.', draft: true, src: 'Campbell 12th ed., Ch. 16' });
+  return st;
+ })(),
  K.step({ id: 'dna', name: 'The double helix', doneMsg: 'Next: how a gene becomes a protein.', vb: [0, 0, 600, 750], pic: K.crop('../images/dna-u.jpg', 600, 874, [0, 0, 600, 750], 'A DNA double helix, and a part of it drawn large', 'Campbell Biology, Figure 5.24', HELIX),
   groups: [['', ['helix', 'backbone', 'hbond', 'pair', 'anti']]], items: {
    helix: { name: 'Double helix', job: 'Is two chains of nucleotides twisted together', at: [180, 110], see: [['r', 4, 50, 150, 648]], ok: /heli/ },
