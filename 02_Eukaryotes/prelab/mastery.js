@@ -113,10 +113,8 @@ function predictCard(st){var h='';
   if(c.ticks){h+='<p class="q">'+esc(c.ticksTitle)+'</p>';c.ticks.forEach(function(k){h+='<label class="tick"><input type="checkbox" data-k="'+k[0]+'"'+(S.ticks[k[0]]?' checked':'')+'><span>'+esc(k[1])+'</span></label>';});}
   h+='</section>';});
  return h;}
-// film: {src,poster,label,text} = a short silent clip to watch before the hints. It repeats until the student stops it
-function filmHTML(f){return '<div style="display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:0 0 10px"><video controls loop muted playsinline preload="metadata" poster="'+esc(f.poster)+'" src="'+esc(f.src)+'" aria-label="'+esc(f.label)+'" style="flex:0 1 560px;width:100%;min-width:0;max-width:560px;aspect-ratio:16/9;border-radius:8px;background:#000"></video><div style="flex:1 1 220px">'+f.text+'</div></div>';}
 function ladderCard(st){var h='';
- st.ladder.forEach(function(L){var n=S.hint[L.k]|0;h+='<section class="card"><h2>'+esc(L.title)+'</h2>'+(L.film?filmHTML(L.film):'');
+ st.ladder.forEach(function(L){var n=S.hint[L.k]|0;h+='<section class="card"><h2>'+esc(L.title)+'</h2>';
   for(var i=0;i<n&&i<L.hints.length;i++){var x=L.hints[i];h+=(x&&x.video)?videoHint(i,x.video):(typeof x==='string')?'<p class="msg">Hint '+(i+1)+': '+esc(x)+'</p>':'<p class="msg">Hint '+(i+1)+':</p>'+quote(x);}
   if(n<L.hints.length)h+='<div class="row"><button type="button" data-hint="'+L.k+'">'+(n?'Another hint':'Give me a hint')+'</button></div>';
   h+=ta(L.k,L.box,'');h+='</section>';});

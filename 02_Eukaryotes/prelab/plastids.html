@@ -8,6 +8,25 @@
 <link rel="stylesheet" href="mastery.css?v=6">
 <link rel="stylesheet" href="mastery-wide.css?v=2">
 <style>.laugh{position:relative;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.laugh button{min-height:44px;padding:4px 12px;border:2px solid var(--gold);border-radius:10px;background:#fffbe8;color:#5a4300;font:inherit;font-weight:700;cursor:pointer}.laugh button[aria-pressed="true"]{background:var(--gold);color:#1d1600}.laugh summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;padding:0 12px;border:2px solid var(--line);border-radius:10px;font-weight:700;color:var(--g);background:#fff}.laugh summary::-webkit-details-marker{display:none}.laugh .words{position:absolute;left:0;top:48px;z-index:70;width:min(92vw,380px);max-height:60vh;overflow:auto;padding:8px 14px;background:#fff;border:2px solid var(--gold);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.25)}.laugh .words p{margin:0 0 4px}@media print{.laugh{display:none!important}}@media (max-width:700px){.laugh button,.laugh summary{padding:0 9px}}</style>
+<style>
+/* Goal line, Step 5 compare, Step 6 boxes, Step 8 judging */
+#goal p{margin:6px 0 0;padding:6px 10px;border-radius:8px;background:#fff;color:#000;font-size:.97rem;line-height:1.4}
+#goal #why{border-left:5px solid #ffd100}
+@media (max-width:999px){#goal:not(.start) #about{display:none}}
+.bx{margin:8px 0 0;padding:8px 12px 10px;border:2px solid #a78fd0;border-radius:8px;background:#faf8fe}
+.bx.now{border:3px solid var(--g);background:#fff}
+.bx h3{margin:0 0 4px;font-size:1.05rem;color:var(--g)}
+.bx ul{margin:4px 0;padding-left:22px}.bx li{margin:0 0 4px}
+.tabs{margin:0 0 8px}.tabs button[aria-current]{background:var(--g);color:#fff}
+.film{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.film video{flex:0 1 520px;width:100%;min-width:0;max-width:520px;aspect-ratio:16/9;border-radius:8px;background:#000}
+.film>div{flex:1 1 200px}
+.cubes{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:520px}
+.cubes figure{margin:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center}.cubes svg{width:100%;max-width:170px;height:auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two p{margin:2px 0 0;padding:6px 10px;background:#efeaf8;border-radius:6px;overflow-wrap:anywhere;white-space:pre-wrap}.two img{display:block;width:100%;max-height:200px;object-fit:cover;border-radius:6px}
+#judge table{border-collapse:collapse;background:#fff}#judge th,#judge td{padding:4px 12px;border:1px solid #a78fd0;text-align:left}#judge tr:first-child th{background:#e2d8f1}
+#judge .q{margin:8px 0 4px}#judge [aria-pressed=true]{background:#ffd100}
+</style>
 </head>
 <body>
 <main>
@@ -20,7 +39,7 @@
 <div id="stage" aria-live="polite"></div>
 <div class="nextrow"><button id="back" type="button">Back</button><button id="next" type="button" class="go">Next</button></div>
 </main>
-<script src="mastery.js?v=13"></script>
+<script src="mastery.js?v=16"></script>
 <script>(function(){var b=document.querySelector('.laugh button[data-audio]');if(!b)return;var au=null,idle=b.textContent;function show(on){b.setAttribute('aria-pressed',on?'true':'false');b.textContent=on?'\u275A\u275A Pause':idle;}b.onclick=function(){if(!au){au=new Audio(b.getAttribute('data-audio'));au.onended=au.onpause=function(){show(false);};au.onplay=function(){show(true);};au.onerror=function(){show(false);b.textContent='Sound did not load. Read it instead.';};}if(au.paused)au.play().catch(function(){show(false);});else au.pause();};})();</script>
 <script>
 (function(){
@@ -64,11 +83,47 @@ var PREDICT=[
 var LOOK='Look at the small bodies inside the cells: what shape are they? What color? About how many are in one cell?';
 var PH={carrot:{box:'sc',guess:'pc',name:'Carrot root cells',btn:'See the carrot photos',look:LOOK,photos:[['media/plastids/carrot-1.jpg','Carrot root cells seen through a microscope.'],['media/plastids/carrot-2.jpg','Carrot root cells seen through a microscope, second photo. The photo carries its own “IVY Photo” mark.']]},
  leaf:{box:'sl',guess:'pl',name:'Leaf cells',btn:'See the leaf photos',look:LOOK,photos:[['media/plastids/leaf-0.jpg','Leaf cells seen through a microscope, sharp view with many small green chloroplasts.'],['media/plastids/leaf-1.jpg','Leaf cells seen through a microscope, second photo.'],['media/plastids/leaf-2.jpg','Leaf cells seen through a microscope, third photo.']]}};
-var LADDER=[
- {k:'q7',title:'Cytoplasmic streaming (manual question 7)',film:{src:'media/plastids/elodea.mp4',poster:'media/plastids/elodea.jpg',label:'Living Elodea leaf cells under the microscope, 6 seconds, no sound',
-  text:'<p><b>Watch first.</b> These are living Elodea leaf cells.</p><p>The green dots are <mark>chloroplasts</mark>.</p><p>The cell walls stay still. <b>What moves?</b></p>'},hints:['Look up cytoplasmic streaming in your textbook (p. 117).','Ask: what is moving, where does it move, and what does it carry?','Now think about a very large cell: why would it need help moving things around?',{video:{id:'A0fjWhFN-EI',title:'Elodea under the microscope'}}],box:'Write your own explanation. The lab manual question asks for detail.'},
- {k:'q8',title:'Many small chloroplasts (manual question 8)',hints:[M.volume,'Your cube table on manual p. 2-2: as the cube got bigger, did the ratio of surface area to volume go up or down?','Compare one huge chloroplast with many small ones that hold the same total volume. Which has more surface in total?'],box:'Write your explanation. Use the words surface area and volume.'}
+// ---- Step 6: two manual questions, one screen each: 1 watch or look, 2 learn, 3 answer from memory. S.think = 1 on question 8 ----
+var esc=Mastery.esc||function(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');};
+function cubes(n,gap){ // n x n x n cubes drawn at an angle. gap 0 = one solid cube
+ var u=gap?18:18*n,m=gap?n:1,step=18+gap,h='',x,y,z,W=step*n*.87*2+8,H=step*n*2+8;
+ for(z=0;z<m;z++)for(y=0;y<m;y++)for(x=0;x<m;x++){if(x<m-1&&y<m-1&&z<m-1)continue;
+  var cx=W/2+(x-y)*step*.87,cy=H-4-step*n-(m-1)*0+(x+y)*step*.5-z*step+ (gap?0:0),a=u*.87,b=u*.5,t=cy-u+(gap?0:0);
+  h+='<path fill="#cfeec4" d="M'+cx+' '+t+'l'+a+' '+b+'l'+-a+' '+b+'l'+-a+' '+-b+'z"/><path fill="#8ccf78" d="M'+(cx-a)+' '+(t+b)+'l'+a+' '+b+'v'+u+'l'+-a+' '+-b+'z"/><path fill="#5fae4b" d="M'+(cx+a)+' '+(t+b)+'l'+-a+' '+b+'v'+u+'l'+a+' '+-b+'z"/>';}
+ return '<svg viewBox="0 0 '+W.toFixed(0)+' '+H.toFixed(0)+'" aria-hidden="true"><g stroke="#1f4d16" stroke-width="1.2" stroke-linejoin="round">'+h+'</g></svg>';}
+var THINK=[
+ {k:'q7',tab:'Question 7',name:'Cytoplasmic streaming',goal:'Explain how a large plant cell moves things around inside itself.',
+  ask:Q('If you observe carefully, you may see a phenomenon called cytoplasmic streaming (p.117). Explain in detail what it is and how it helps large plant cells:','2-5'),
+  first:'Watch',look:'<div class="film"><video controls loop muted playsinline preload="metadata" poster="media/plastids/elodea.jpg" src="media/plastids/elodea.mp4" aria-label="Living Elodea leaf cells under the microscope, 6 seconds, no sound"></video><div><p>These are living Elodea leaf cells.</p><p>The green dots are <mark>chloroplasts</mark>.</p><p>The cell walls stay still. <b>What moves?</b></p><div class="row"><button type="button" data-video="A0fjWhFN-EI">Longer video</button></div></div></div>',
+  learn:'<p><b>Cytoplasm</b> = everything between the plasma membrane and the nucleus. <b>Streaming</b> = flowing.</p><ul><li>The cytoplasm <mark>flows in a circle</mark> inside the cell.</li><li>It carries the organelles with it. That is why you see the chloroplasts move.</li><li>In a large cell, the distances are long. The flow spreads materials <mark>faster</mark> than waiting for them to diffuse.</li></ul>',
+  boxes:[['q7','What is cytoplasmic streaming?'],['q7b','How does it help a large plant cell?']],
+  check:['The cytoplasm flows inside the cell.','It carries organelles, such as chloroplasts.','A large cell has long distances inside.','The flow spreads materials faster.']},
+ {k:'q8',tab:'Question 8',name:'Many small chloroplasts',goal:'Explain why many small chloroplasts work better than one huge one.',
+  ask:Q('Explain why it is advantageous for this plant cell to contain numerous small chloroplasts instead of one huge chloroplast that fills most of the cell:','2-5'),
+  first:'Look',look:'<p>Cut one big cube into 27 small cubes. Nothing is added. Nothing is lost.</p><div class="cubes"><figure>'+cubes(3,0)+'<figcaption><b>1 big cube</b><br>Volume 27<br>Surface area <mark>54</mark></figcaption></figure><figure>'+cubes(3,9)+'<figcaption><b>27 small cubes</b><br>Volume 27<br>Surface area <mark>162</mark></figcaption></figure></div>',
+  learn:'<ul><li>The total volume is the <b>same</b>.</li><li>The small cubes have <mark>3 times more surface area</mark>.</li><li>Materials enter and leave a chloroplast through its surface, the membranes.</li><li>More surface area = materials get in and out <mark>faster</mark>. Inside a small one, the distance is short too.</li></ul>',
+  pick:{k:'q8a',text:'Small chloroplasts have a … surface area to volume ratio compared to one very large chloroplast.',opts:['larger','smaller'],a:'larger',no:'Look at the cubes again: same volume, but which side has more surface area?'},
+  boxes:[['q8','Why is that good for the plant cell? Use the words surface area and volume.']],
+  check:['Many small chloroplasts have more surface area for the same volume.','Materials get in and out through the surface.','More surface area makes that faster.']}
 ];
+function obj(S,k){if(!S[k]||typeof S[k]!=='object')S[k]={};return S[k];}
+function full(S,k){return !!String(S.txt[k]||'').trim();}
+function thinkHTML(S){
+ var i=S.think?1:0,T=THINK[i],hide=obj(S,'hide')[T.k]||T.boxes.some(function(b){return full(S,b[0]);}),wrote=T.boxes.every(function(b){return full(S,b[0]);})&&(!T.pick||S.txt[T.pick.k]===T.pick.a),chk=wrote&&obj(S,'chk')[T.k],again=obj(S,'open')[T.k];
+ var h='<div class="row tabs">'+THINK.map(function(x,n){return '<button type="button" data-think="'+n+'"'+(n===i?' aria-current="true"':'')+'>'+x.tab+'</button>';}).join('')+'</div>';
+ h+='<section class="card think"><h2>'+T.name+'</h2><p><b>Your lab manual asks:</b></p>'+quote(T.ask);
+ h+='<div class="bx'+(hide?'':' now')+'"><h3>1. '+T.first+'</h3>'+T.look+'</div>';
+ h+='<div class="bx'+(hide?'':' now')+'"><h3>2. Learn</h3>'+(hide&&!again?'<div class="row"><button type="button" data-learn="open">Show it again</button></div>':T.learn+'<div class="row"><button type="button" class="'+(hide?'':'go')+'" data-learn="hide">'+(hide?'Hide it':'I read it. Hide it, and let me answer')+'</button></div>')+'</div>';
+ h+='<div class="bx'+(hide&&!chk?' now':'')+'"><h3>3. Answer from memory</h3>';
+ if(!hide)h+='<p>Opens after box 2.</p>';
+ else{
+  if(T.pick){var p=S.txt[T.pick.k];h+='<p class="q">'+T.pick.text+'</p><div class="row">'+T.pick.opts.map(function(o){return '<button type="button" class="opt'+(p===o?(o===T.pick.a?' yes':' no'):'')+'" data-pick="'+o+'">'+o+'</button>';}).join('')+'</div>'+(p?'<p class="msg '+(p===T.pick.a?'ok">Yes: larger.':'bad">Not yet. '+T.pick.no)+'</p>':'');}
+  h+=T.boxes.map(function(b){return '<label class="t" for="t_'+b[0]+'">'+b[1]+'</label><textarea id="t_'+b[0]+'" data-t="'+b[0]+'">'+esc(S.txt[b[0]]||'')+'</textarea>';}).join('');
+  h+=chk?'<p class="q">Does your answer say this? Tick what you have. Add what is missing.</p>'+T.check.map(function(c,n){var k=T.k+'c'+n;return '<label class="tick"><input type="checkbox" data-k="'+k+'"'+(S.ticks[k]?' checked':'')+'><span>'+c+'</span></label>';}).join('')
+   :'<div class="row"><button type="button" class="go" data-check'+(wrote?'':' disabled')+'>Check my answer</button></div>';
+ }
+ return h+'</div></section>';}
+function thinkClear(S){THINK.forEach(function(T){T.boxes.forEach(function(b){delete S.txt[b[0]];});if(T.pick)delete S.txt[T.pick.k];T.check.forEach(function(c,n){delete S.ticks[T.k+'c'+n];});});delete S.hide;delete S.chk;delete S.open;S.think=0;}
 var STEPS=[
  {name:'Cold start',intro:'Three quick guesses before you read anything. Nothing is graded. Say how sure you are first.',items:[
   I('c1','Which of these is a plastid?',['chloroplast','mitochondrion','ribosome'],0,M.intro,'Look for the word in the list the manual puts in brackets after “plastids”.'),
@@ -93,8 +148,8 @@ var STEPS=[
   I('w4','Some eukaryotic algae get nitrogen directly from the air using a new plastid called a…',['nitroplast','chloroplast','chromoplast','amyloplast'],0,M.nitrogen,'Discovered in 2024.'),
   I('w5','Stem and root parenchyma cells that lack chloroplasts function mainly in…',['the storage of starch','photosynthesis','making chlorophyll'],0,M.stem,'They have no chloroplasts, so what is their job?')
  ]},
- {name:'Predict, then look',predict:PREDICT},
- {name:'Think it through',ladder:LADDER},
+ {name:'Predict, then look',predict:PREDICT,clear:function(S){delete S.txt.dc;delete S.txt.dl;delete S.looked;}},
+ {name:'Think it through',custom:thinkHTML,clear:thinkClear},
  {name:'Say it from memory',kind:'retrieve',items:[
   I('r1','Which plastid has carotenoids but no chlorophyll?',['chromoplasts','amyloplasts','chloroplasts'],0,M.carot,'One of these has both pigments. One has neither.'),
   I('r2','A colorless plastid in potato cells:',['amyloplast','chromoplast','chloroplast'],0,M.amylo,'Colorless.'),
@@ -103,7 +158,7 @@ var STEPS=[
   I('r5','The primary structural component of plant cell walls:',['cellulose','starch','chlorophyll'],0,M.cellulose,'Plant cell walls are not stained by iodine.'),
   I('r6','The pigment group in chromoplasts (plastids without chlorophyll):',['carotenoids','chlorophylls','anthocyanins'],0,M.carot,'Yellow, orange and bright red.')
  ]},
- {name:'Look back',back:true}
+ {name:'Look back',back:true,clear:function(S){delete S.judge;}}
 ];
 (function(){var F=STEPS[3].items;
  F[0].follow=I('w1c','Chloroplasts hold chlorophyll. What color does it give plants?',['green','yellow, orange, bright red','blue, violet, purple, pink'],0,M.green,'Think of a leaf.','');
@@ -113,7 +168,59 @@ var STEPS=[
  F[2].follow=I('w3c','What do the potato amyloplasts look like?',['clear, colorless “bubbles”','bright orange','green'],0,M.amylolook,'The manual calls them “a type of colorless plastid”.','');
  F[2].follow.sw=[['transparent'],['#f28a1b'],['#2e8b3d']];
 })();
-Mastery.init({key:'lab2.plastids.v1',steps:STEPS,next:'cilia.html',photos:PH,expose:'__plastids'});
+// ---- the goal of every step, under the progress bar ----
+var GOALS=['See what you already know. A wrong guess is useful: it shows you what to learn.','Learn the family name and its four members.','Know what is inside what: molecule, organelle, cell.','Match each plastid to its cell.',
+ 'Guess before you look. Then compare your guess with the photo. The “At the scope” box waits for lab.','','Answer without looking back. Pulling it out of your memory makes it stay.','See how well you judge yourself. Then choose what to fix.'];
+document.querySelector('.prog').insertAdjacentHTML('beforeend','<div id="goal"><p id="about"><b>This page:</b> plastids are organelles in plant cells. Learn the four kinds, what is inside them, and what they do.</p><p id="why"></p></div>');
+function A(){return window.__plastids||window.__mastery;}
+function redraw(S,A0){var y=window.scrollY;A0.save();A0.render();window.scrollTo(0,y);}
+// ---- Step 5: my guess beside the photo ----
+var DIFF={carrot:'dc',leaf:'dl'};
+function compare(S,A0){Object.keys(DIFF).forEach(function(k){
+ var b=document.querySelector('#stage [data-photos="'+k+'"]'),P=PH[k],old=document.getElementById('cmp_'+k),g=String(S.txt[P.guess]||'').trim();
+ if(!b)return;if(!g||!obj(S,'looked')[k]){if(old)old.remove();return;}
+ if(old){old.querySelector('.mine').textContent=g;return;}
+ b.closest('.row').insertAdjacentHTML('afterend','<div class="bx now" id="cmp_'+k+'"><h3>Compare</h3><div class="two"><div><b>My guess</b><p class="mine"></p></div><div><b>The photo</b><img src="'+P.photos[0][0]+'" alt="'+esc(P.photos[0][1])+'"></div></div><label class="t" for="t_'+DIFF[k]+'">What was different from my guess?</label><textarea id="t_'+DIFF[k]+'"></textarea></div>');
+ var d=document.getElementById('cmp_'+k),t=d.querySelector('textarea');d.querySelector('.mine').textContent=g;t.value=S.txt[DIFF[k]]||'';t.oninput=function(){A0.S().txt[DIFF[k]]=t.value;A0.save();};});}
+// ---- Step 8: how sure I felt, beside how I did ----
+var RATE=[['sure','Sure'],['think','Think so'],['guess','Guessing']];
+function judge(S,A0){
+ var mark=document.querySelector('#stage .card:not(#prac) mark');if(!mark)return;
+ var n={},all=0,rows='',say='',ask=false;RATE.forEach(function(r){n[r[0]]=[0,0];});
+ A0.STEPS.forEach(function(st){(st.items||[]).forEach(function(x){[x,x.follow].forEach(function(y){var a=y&&S.ans[y.id];if(!a||a.first===undefined||!n[a.sure])return;all++;n[a.sure][0]++;if(a.first)n[a.sure][1]++;});});});
+ if(!all)return;
+ RATE.forEach(function(r){if(n[r[0]][0])rows+='<tr><th scope="row">'+r[1]+'</th><td>'+n[r[0]][0]+'</td><td>'+n[r[0]][1]+'</td></tr>';});
+ var g=n.guess,s=n.sure,miss=s[0]-s[1];
+ if(miss)say='You felt sure '+s[0]+' time'+(s[0]>1?'s':'')+', and missed '+miss+'. Study '+(miss>1?'those':'that one')+' first: feeling sure can hide a mistake.';
+ else if(g[0]>=5&&g[1]/g[0]>=.6){ask=true;say='You said Guessing '+g[0]+' times, and were right '+g[1]+' times. Which one is true?';}
+ else say='Your feeling and your answers mostly match. Good judging.';
+ var W=[['knew','I knew more than I thought'],['fast','I tapped it to move on']],T={knew:'Then trust yourself more. If you can say why an answer is right, tap Think so or Sure.',fast:'Then try 5 quick questions now. This time, tap how sure you really are.'};
+ mark.closest('p').insertAdjacentHTML('afterend','<div class="bx now" id="judge"><h3>How well did you judge yourself?</h3><table><tr><th scope="col">You said</th><th scope="col">Times</th><th scope="col">Right, first try</th></tr>'+rows+'</table><p class="q">'+say+'</p>'+(ask?'<div class="row">'+W.map(function(w){return '<button type="button" data-judge="'+w[0]+'" aria-pressed="'+(S.judge===w[0])+'">'+w[1]+'</button>';}).join('')+'</div>'+(T[S.judge]?'<p class="msg">'+T[S.judge]+'</p>':''):'')+'</div>');}
+function after(S,A0){
+ var w=document.getElementById('why'),st=S.prac?null:S.step;
+ w.innerHTML='<b>Goal:</b> '+(st===null?'practice from memory. Tap how sure you really are.':st===5?THINK[S.think?1:0].goal:GOALS[st]);
+ document.getElementById('goal').classList.toggle('start',st===0);
+ if(st===4)compare(S,A0);
+ if(st===7)judge(S,A0);
+ if(st===5&&!S.think)document.getElementById('next').textContent='Question 8';
+ if(st!==null&&st!==5&&S.think){S.think=0;A0.save();}}
+var stage=document.getElementById('stage');
+stage.addEventListener('input',function(e){var S=A().S(),k=e.target.getAttribute('data-t');if(!k||S.prac)return;
+ if(S.step===4)compare(S,A());
+ var c=S.step===5&&stage.querySelector('[data-check]');if(c){var T=THINK[S.think?1:0];c.disabled=!(T.boxes.every(function(b){return full(S,b[0]);})&&(!T.pick||S.txt[T.pick.k]===T.pick.a));}});
+stage.addEventListener('click',function(e){
+ var A0=A(),S=A0.S(),b=e.target.closest('button'),T=THINK[S.think?1:0],v;if(!b)return;
+ if((v=b.getAttribute('data-photos'))){if(document.getElementById('photo').open){obj(S,'looked')[v]=1;A0.save();compare(S,A0);}return;}
+ if((v=b.getAttribute('data-think'))){S.think=+v;A0.save();A0.render();return;}
+ if((v=b.getAttribute('data-learn'))){if(v==='hide'){obj(S,'hide')[T.k]=1;delete obj(S,'open')[T.k];}else obj(S,'open')[T.k]=1;redraw(S,A0);v=v==='hide'&&document.getElementById('t_'+T.boxes[0][0]);if(v)v.closest('.bx').scrollIntoView({block:'nearest'});return;}
+ if((v=b.getAttribute('data-pick'))){S.txt[T.pick.k]=v;return redraw(S,A0);}
+ if(b.hasAttribute('data-check')){obj(S,'chk')[T.k]=1;return redraw(S,A0);}
+ if((v=b.getAttribute('data-judge'))){S.judge=v;return redraw(S,A0);}});
+// Next and Back walk through both questions of Step 6
+document.addEventListener('click',function(e){
+ var b=e.target.closest&&e.target.closest('#next,#back'),A0=A(),S=A0&&A0.S();if(!b||!S||S.prac||S.step!==5||(b.id==='next')===!!S.think)return;
+ e.stopImmediatePropagation();S.think=b.id==='next'?1:0;A0.save();A0.render();window.scrollTo(0,0);},true);
+Mastery.init({key:'lab2.plastids.v1',after:after,steps:STEPS,next:'cilia.html',photos:PH,expose:'__plastids'});
 })();
 </script>
 <script src="/101Labs/shared/bios-nav.js"></script>
