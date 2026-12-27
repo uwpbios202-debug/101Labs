@@ -276,6 +276,15 @@ var CODE = {}, AA = { Phe: 'phenylalanine', Leu: 'leucine', Ile: 'isoleucine', M
 })();
 function cell(x, y, b, s, w) { return '<rect x="' + x + '" y="' + y + '" width="' + (w || 24) + '" height="30" rx="5" fill="' + (b ? COL[b] : '#fff') + '" stroke="#111" stroke-width="' + (s ? 3 : 1.3) + '"' + (b ? '' : ' stroke-dasharray="4 3"') + '/>' + t(x + (w || 24) / 2, y + 22, b || '', { s: 18 }); }
 
+/* what is left of the genetic code after 0, 1 or 2 letters: 64 codons, 16, 4 (Stephen, 12/27/2026: he did not know what to do here) */
+function codes(f) {
+  var B = ['U', 'C', 'A', 'G'];
+  if (!f) return '<p>There are 64 codons. Each letter you tap leaves fewer.</p>';
+  function td(x) { return '<td style="padding:3px 5px">' + x + ' <b>' + CODE[x] + '</b></td>'; }
+  return '<p>' + (f.length === 1 ? '16 codons start with ' : 'Only 4 codons start with ') + '<b>' + f + '</b>:</p><table class="m7-code">' +
+    (f.length === 1 ? B.map(function (z) { return '<tr>' + B.map(function (y) { return td(f + y + z); }).join('') + '</tr>'; }).join('') : '<tr>' + B.map(function (z) { return td(f + z); }).join('') + '</tr>') + '</table>';
+}
+
 /* 3. Gene to protein: transcribe base by base, then find each codon in the table. opts: gene (DNA strand that is read), codons already known, mark = a base to show in a ring */
 K.gene = function (box, saved, keep, o) {
   var D = o.gene.split(''), n = D.length / 3, per = Math.min(n, 4), first = { r: [], f: [], aa: [] };
@@ -285,6 +294,7 @@ K.gene = function (box, saved, keep, o) {
     function X(i) { return x0 + i * 24 + Math.floor(i / 3) * gap; }
     h += t(x0, 18, 'DNA strand that is read', { a: 'start', s: 16 });
     for (i = 0; i < D.length; i++) { h += cell(X(i), 26, D[i], i === at || i === o.mark); if (i < at) h += line(X(i) + 12, 58, X(i) + 12, 76, '#111', 2, '3 3') + cell(X(i), 78, s.r[i], at === D.length && Math.floor(i / 3) === k); else if (i === at) h += cell(X(i), 78, '', true); }
+    if (at === D.length && k < n) h += '<rect x="' + (X(k * 3 + s.f.length) - 3) + '" y="75" width="30" height="36" rx="8" fill="none" stroke="#B3261E" stroke-width="4"/>';     // the letter to tap now
     if (o.mark !== undefined) h += '<circle cx="' + (X(o.mark) + 12) + '" cy="41" r="21" fill="none" stroke="#B3261E" stroke-width="3.5"/>';
     h += t(x0, 128, 'mRNA', { a: 'start', s: 16 });
     if (at === D.length) {
@@ -294,10 +304,11 @@ K.gene = function (box, saved, keep, o) {
     if (at < D.length) c = '<p class="q">Transcription: which RNA base pairs with ' + D[at] + '?</p><p>Base ' + (at + 1) + ' of ' + D.length + '. RNA has U in place of T.</p>' + baseBtns(['A', 'U', 'G', 'C']);
     else if (k < n) {
       want = s.r.slice(k * 3, k * 3 + 3); var f = s.f, w = ['first', 'second', 'third'];
-      c = '<p class="q">Translation: codon ' + (k + 1) + ' is ' + want.join('') + '</p><p>Find it in the genetic code. Tap its ' + w[f.length] + ' base.</p>' + baseBtns(['U', 'C', 'A', 'G']) + '<p>You tapped: <b>' + (f.join(' ') || 'nothing yet') + '</b></p>';
-      if (f.length === 2) c += '<table class="m7-code"><tr>' + ['U', 'C', 'A', 'G'].map(function (z) { return '<th>' + f.join('') + z + '</th>'; }).join('') + '</tr><tr>' + ['U', 'C', 'A', 'G'].map(function (z) { return '<td>' + CODE[f.join('') + z] + '</td>'; }).join('') + '</tr></table>';
+      c = '<p class="q">Translation: which amino acid is codon ' + (k + 1) + ', ' + want.join('') + '?</p><p>Look it up in the genetic code, one letter at a time.</p>' +
+        '<p><b>Tap the ' + w[f.length] + ' letter of ' + want.join('') + ': ' + want[f.length] + '</b></p>' + baseBtns(['U', 'C', 'A', 'G']) + codes(f.join(''));
     } else c = '<p class="q">' + (o.done || 'The message is translated.') + '</p><p>' + s.aa.map(function (a) { return a === 'Stop' ? '<b>Stop</b>: the ribosome lets go' : '<b>' + a + '</b> ' + AA[a]; }).join('<br>') + '</p>';
     return { pic: svg(W, at === D.length ? 214 : 136, 'DNA ' + o.gene + ', mRNA ' + (s.r.join('') || 'not started') + ', amino acids ' + (s.aa.join(', ') || 'none yet'), h, 480), ctl: c, on: function (box) {
+      var now = box.closest('.now'), go = now && now.querySelector('[data-model]'); if (go) go.style.display = k < n ? 'none' : '';     // nothing to check before the last codon
       each(box, '[data-base]', function (b) {
         var x = b.getAttribute('data-base'), f = '[data-base]';
         if (at < D.length) {
