@@ -276,7 +276,7 @@ function open(it) {
   if (it.sure && !it.off && !S.sure[it.id] && !S.done[it.id]) return h + askQ(it) + '<p>First: how sure are you that you can answer this?</p><div class="row"><button type="button" data-surely="guess">Guessing</button><button type="button" data-surely="think">Think so</button><button type="button" data-surely="sure">Sure</button></div>';
   if (it.type !== 'act' && it.type !== 'num' && it.quotes) h += it.quotes.map(quote).join('');
   var p = it.pic && !/^(spot|label|explore)$/.test(it.type) ? picHtml(it.pic, it.over) : '';
-  return h + twoCols(p, (it.text || '') + body(it, f) + (!it.tell && waits(it) ? WAIT : '')) + mark(it);   // text = html beside the picture
+  return h + twoCols(p, (it.text || '') + body(it, f) + (!it.tell && waits(it) ? WAIT : '')) + mark(it) + (it.below ? '<div class="ih">' + it.below(b5) + '</div>' : '');   // text = html beside the picture; below = a long table to look at, under the question so its box is on the screen
 }
 function waits(it) { return !!it.hid || (it.type === 'ask' && it.a === undefined && it.why !== false && !it.off); }   // no answer can be shown for it
 function told(it) { return it.off && !!it.tell && S.v[it.id] !== undefined; }
@@ -459,11 +459,18 @@ function near() {
 }
 function home() { var nav = document.querySelector('#stage .nextrow'); if (nav) el('stage').insertAdjacentElement('afterend', nav); }
 function finish(id) { S.done[id] = 1; if (S.at === id) S.at = ''; delete flash[id]; delete picked[id]; delete miss[id]; wantFocus = true; A.save(); A.render(); }
+// after an answer: scroll only as far as needed, so the answer and its button are on the screen
+function reveal() {
+  var st = A.STEPS[S.step], it = st && st.seq && cur(st), n = el('stage').querySelector('.now'); if (!it || !n) return;
+  var g = n.querySelector('[data-ok5]'), m = n.querySelector('.msg.ok') || n.querySelector('.msg'); if (!m || !(/^(ask|pick)$/.test(it.type) || (g && m.classList.contains('ok')))) return;
+  var nav = document.querySelector('.bios-nav'), top = (nav ? Math.max(0, nav.getBoundingClientRect().bottom) : 0) + 8, by = Math.min((g || m).getBoundingClientRect().bottom + 12 - window.innerHeight, m.getBoundingClientRect().top - top);
+  if (by > 0) window.scrollBy(0, by);
+}
 // draws again and puts the keyboard back where it was
 function redraw(to) {
   var y = window.scrollY, a = document.activeElement, s = '', st = el('stage');
   if (a && st.contains(a)) { if (a.id) s = '#' + a.id; else [].some.call(a.attributes, function (t) { if (/^data-/.test(t.name)) { s = '[' + t.name + '="' + t.value.replace(/(["\\])/g, '\\$1') + '"]'; return true; } }); }
-  A.render(); window.scrollTo(0, y);
+  A.render(); window.scrollTo(0, y); reveal();
   var t = to && st.querySelector(to) || s && st.querySelector(s);
   if (!t || t.disabled) t = st.querySelector('.now [data-ok5]') || st.querySelector('.now .chips button:not([disabled])') || el('nowLead');
   if (t) t.focus({ preventScroll: true });

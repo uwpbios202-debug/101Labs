@@ -129,7 +129,14 @@ function seqCard(st) {
   return h + '</section>';
 }
 function finish(id) { S.done[id] = 1; if (S.at === id) S.at = ''; delete flash[id]; wantFocus = true; A.save(); A.render(); }
-function redraw() { var y = window.scrollY; A.render(); window.scrollTo(0, y); }
+// after an answer: scroll only as far as needed, so the answer and its button are on the screen
+function reveal() {
+  var st = A.STEPS[S.step], it = st && st.seq && cur(st), n = el('stage').querySelector('.now'); if (!it || !n) return;
+  var g = n.querySelector('[data-ok5]'), m = n.querySelector('.msg.ok') || n.querySelector('.msg'); if (!m || !(/^(ask|pick)$/.test(it.type) || (g && m.classList.contains('ok')))) return;
+  var nav = document.querySelector('.bios-nav'), top = (nav ? Math.max(0, nav.getBoundingClientRect().bottom) : 0) + 8, by = Math.min((g || m).getBoundingClientRect().bottom + 12 - window.innerHeight, m.getBoundingClientRect().top - top);
+  if (by > 0) window.scrollBy(0, by);
+}
+function redraw() { var y = window.scrollY; A.render(); window.scrollTo(0, y); reveal(); }
 function drawOn(k, slot, colors) {
   S.sk = o(S.sk);
   if (!window.SketchPad) return;
