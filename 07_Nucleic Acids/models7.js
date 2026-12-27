@@ -325,8 +325,41 @@ K.gene = function (box, saved, keep, o) {
   return { data: function () { return m.s; }, check: function () { return m.s.aa.length === n ? { ok: true, say: 'Every codon is translated.' } : { ok: false, say: m.s.r.length < D.length ? 'Finish the mRNA first.' : 'Translate every codon first.' }; } };
 };
 
+/* 4b. Change one base inside the first positions of a real protein (Stephen, 12/27/2026: he did not know what to do here, and wanted the normal and the abnormal sequence as in the textbook).
+ * opts: seven = DNA triplets, pos = which one changes (from 0), want = the amino acid. Every try starts again from the normal triplet, so it is always ONE change. Human beta-globin gene: NM_000518, UniProt P68871 */
+function changeIn(box, saved, keep, o) {
+  var from = o.seven[o.pos], nth = ['first', 'second', 'third'];
+  function rna(x) { return x.split('').map(function (b) { return RPAIR[b]; }).join(''); }
+  function right(s) { return CODE[rna(s.t.join(''))] === o.want; }
+  function letters(x, old) { return '<span class="m7-tri">' + x.split('').map(function (b, i) { return '<b style="background:' + COL[b] + (old && old[i] !== b ? ';outline:3px solid #B3261E' : '') + '">' + b + '</b>'; }).join('') + '</span>'; }
+  function row(name, list, only) {
+    return '<p class="q">' + name + '</p><div class="m7-seq" role="group" aria-label="' + name + '"><span class="m7-pos m7-key"><span>Position</span><span>DNA</span><span>mRNA</span><span>Protein</span></span>' + list.map(function (x, i) {
+      if (only && i !== o.pos) return '';
+      var old = o.seven[i], dif = CODE[rna(x)] !== CODE[rna(old)];
+      return '<span class="m7-pos' + (i === o.pos ? ' on' : '') + '"><span>' + (i + 1) + '</span>' + letters(x, old) + letters(rna(x), rna(old)) + '<b class="m7-aa"' + (dif ? ' style="background:#B3261E;color:#fff"' : '') + '>' + CODE[rna(x)] + '</b></span>'; }).join('') + '</div>';
+  }
+  var m = frame(box, { t: from.split(''), at: -1, tries: 0 }, saved, keep, function (m) {
+    var s = m.s, now = s.t.join(''), ok = right(s), was = CODE[rna(from)], list = o.seven.slice(), c; list[o.pos] = now;
+    var val = Object.keys(CODE).filter(function (k) { return CODE[k] === o.want; });
+    if (ok) c = '<p class="q">You made the sickle-cell change.</p><p>DNA: <b>' + from + '</b> became <b>' + now + '</b>.<br>mRNA: <b>' + rna(from) + '</b> became <b>' + rna(now) + '</b>.<br>Protein: <b>' + was + '</b> became <b>' + o.want + '</b>.</p><p>Compare the two rows. All the other amino acids are the same.</p>';
+    else c = '<p class="q">Make position ' + (o.pos + 1) + ' ' + o.want + ' (' + AA[o.want] + '), not ' + was + '.</p><p>The codon now: <b>' + rna(from) + '</b> = ' + was + '<br>Codons for ' + o.want + ': <b>' + val.join(', ') + '</b></p>' +
+      '<p><b>1. Which DNA base must change? Tap it.</b></p><div class="row">' + from.split('').map(function (b, i) { return '<button type="button" class="m7-b" data-f="p' + i + '" data-at="' + i + '" aria-label="' + nth[i] + ' base, ' + b + '" aria-pressed="' + (s.at === i) + '" style="background:' + COL[b] + '"><b>' + b + '</b></button>'; }).join('') + '</div>' +
+      (s.at > -1 ? '<p><b>2. Tap the new letter for the ' + nth[s.at] + ' base.</b></p>' + baseBtns(['A', 'T', 'G', 'C'].filter(function (b) { return b !== from[s.at]; })) : '');
+    return { pic: row(o.name || 'Normal', o.seven) + (o.note ? '<p>' + o.note + '</p>' : '') + (now === from ? '' : row(ok ? o.sick || 'Changed' : 'Your change', list, !ok)), ctl: c, on: function (box) {
+      var card = box.closest('.now'), go = card && card.querySelector('[data-model]'); if (go) go.style.display = ok ? '' : 'none';     // nothing to check before the change is right
+      each(box, '[data-at]', function (b) { s.at = +b.getAttribute('data-at'); s.t = from.split(''); m.tell(''); m.save(); });
+      each(box, '[data-base]', function (b) {
+        s.t = from.split(''); s.t[s.at] = b.getAttribute('data-base'); s.tries++; var x = s.t.join(''), aa = CODE[rna(x)];
+        s.at = -1; m.tell(right(s) ? '' : 'Not yet. ' + x + ' gives the codon ' + rna(x) + ' = ' + aa + (aa === was ? '. The amino acid did not change.' : ', not ' + o.want + '.') + ' Compare ' + rna(from) + ' with the codons for ' + o.want + '. Then tap a base again.'); m.save();
+      });
+    } };
+  });
+  return { data: function () { return m.s; }, check: function () { return right(m.s) ? { ok: true, say: o.x } : { ok: false, say: 'Change one base first.' }; } };
+}
+
 /* 4. Change one base: a normal triplet and the changed one, side by side. The student changes one base and sees codon and amino acid */
 K.change = function (box, saved, keep, o) {
+  if (o.seven) return changeIn(box, saved, keep, o);
   var m = frame(box, { t: o.from.split(''), at: -1, tries: 0 }, saved, keep, function (m) {
     var s = m.s, h = '', now = s.t.map(function (x) { return RPAIR[x]; }).join(''), was = o.from.split('').map(function (x) { return RPAIR[x]; }).join(''), diff = s.t.filter(function (x, i) { return x !== o.from[i]; }).length;
     function col(x, name, T, R) { var g = t(x + 48, 20, name, { s: 17 }) + t(x + 48, 44, 'DNA', { s: 16, w: 600 }); T.forEach(function (b, i) { g += cell(x + i * 32, 52, b, b !== o.from[i], 30) + cell(x + i * 32, 112, R[i], b !== o.from[i], 30) + line(x + i * 32 + 15, 83, x + i * 32 + 15, 90, '#111', 2); }); return g + t(x + 48, 106, 'mRNA', { s: 16, w: 600 }) + '<circle cx="' + (x + 48) + '" cy="186" r="30" fill="' + (CODE[R] === CODE[was] ? '#FFE9A8' : '#fff') + '" stroke="' + (CODE[R] === CODE[was] ? '#111' : '#B3261E') + '" stroke-width="3"/>' + t(x + 48, 192, CODE[R], { s: 18 }); }
