@@ -504,7 +504,8 @@
         .fd-wm .fd-btn { width: auto; min-height: 44px; margin: 0 6px 0 0; }
         .fd-wm.fd-wm-done { border-width: 1px; } .fd-wm.fd-wm-done p { display: inline; margin-right: 8px; }
         .fd-wm-a #fd-build, .fd-wm-a #fd-feedback-formula-10x, .fd-wm-a #fd-calc-input-10x { display: none !important; }
-        .fd-wm-b #fd-build, .fd-wm-b #fd-feedback-formula-10x { visibility: hidden; }
+        .fd-wm-b #fd-build, .fd-wm-b #fd-feedback-formula-10x, .fd-wm-b #fd-wm-10 { display: none !important; }   /* no empty hole where the formula was */
+        #fd-wm-note { display: none; } .fd-wm-b #fd-wm-note { display: block; }
         .fd-wm-b #fd-same, .fd-wm-b #fd-vals-40 { display: none !important; }
         .fd-goals { margin: 4px 0; padding-left: 1.4rem; }
         .fov-t { font: 700 22px system-ui, sans-serif; }
@@ -936,6 +937,7 @@
                 <h3>Part A: The 10x Objective</h3>
                 <p>You measured the diameter for the 4x objective lens and determined the diameter to be <strong>5 mm</strong>; now it is time to calculate <b class="hpd">HPD<sub>10x</sub></b>.</p>
 
+                <p id="fd-wm-note">The formula is hidden while you write it from memory in Part B.</p>
                 <div class="formula-builder" id="fd-build">
                     <p><strong>1. Build the Formula:</strong></p>
                     <div class="fd-f1" style="font-size: 1.2rem;">
@@ -1584,7 +1586,9 @@
             phase = phase || (finished ? 'done' : k === '10' ? 'look' : 'write');
             fdWmPhase[k] = phase;
             box.style.display = k === '40' || v.formula10xCorrect ? 'block' : 'none';
+            const was = box.getBoundingClientRect().top;
             card.classList.toggle(k === '10' ? 'fd-wm-a' : 'fd-wm-b', phase === 'write');
+            if (k === '40' && box.offsetParent) window.scrollBy({ top: box.getBoundingClientRect().top - was, behavior: 'instant' });   // Part A folds or opens above: Part B stays put
             if (k === '10' && phase === 'done') calc.style.display = 'block';
             box.classList.toggle('fd-wm-done', phase === 'done');
             const go = (p, change) => () => { if (change) change(); fdWm(k, p, true); };
