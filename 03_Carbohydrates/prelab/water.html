@@ -111,7 +111,7 @@ document.querySelectorAll('.opt').forEach(function (b) { b.onclick = function ()
   var k = b.closest('[data-s]').dataset.s; if (b.hasAttribute('data-ok')) right(k); else { b.classList.add('no'); say(k, false); }
 }; });
 $('again').onclick = function () {
-  S.done = {}; S.seen = {}; save(); stop(); scene = 0; sk = 1; charges = false; back = 'kit'; rx = ry = 0; show('kit'); $('f').value = '';
+  S.done = {}; S.seen = {}; save(); stop(); scene = 0; sk = 1; elec = false; charges = false; back = 'kit'; rx = ry = 0; show('kit'); $('f').value = '';
   document.querySelectorAll('.opt').forEach(function (b) { b.disabled = false; b.classList.remove('yes', 'no'); });
   document.querySelectorAll('.msg').forEach(function (m) { m.className = 'msg'; m.innerHTML = ''; }); paint(); $('f').focus();
 };
@@ -129,11 +129,11 @@ function ease(t) { return t < .5 ? 2 * t * t : 1 - Math.pow(2 - 2 * t, 2) / 2; }
 function atoms() {
   var o, q, b, far, P, w;
   if (view === 'two') {      // at the end the hydrogen of the second water points straight at the first oxygen
-    P = pose(); b = (12 * P.t - 4) * D; w = (1 - P.t) * 115.75; o = O(-2.4, .35, .82, [.5, .87]);
-    q = O(-2.4 + P.d * Math.cos(b), .35 + P.d * Math.sin(b), .82, [-.5 * (1 - P.t), .87 + .13 * P.t]); o.ring = scene === 4 && !film;
-    var h1 = H(q, 188 + w, L, .52), h2 = H(q, 292.5 + w, L, .52), y = Math.max(0, P.t * 2 - 1); q.second = h1.second = h2.second = true;
+    P = pose(); b = (12 * P.t - 4) * D; w = (1 - P.t) * 115.75; var R = elec ? .66 : .82, r = elec ? .44 : .52; o = O(-2.4, .35, R, [.5, .87]);
+    q = O(-2.4 + P.d * Math.cos(b), .35 + P.d * Math.sin(b), R, [-.5 * (1 - P.t), .87 + .13 * P.t]); o.ring = scene === 4 && !film;
+    var h1 = H(q, 188 + w, L, r), h2 = H(q, 292.5 + w, L, r), y = Math.max(0, P.t * 2 - 1); q.second = h1.second = h2.second = true;
     h1.up = [h1.up[0] * (1 - y), h1.up[1] * (1 - y) + y];      // its sign moves up, out of the way of the dashed line
-    return [o, H(o, 147.75, L, .52), H(o, 252.25, L, .52), q, h1, h2];
+    return [o, H(o, 147.75, L, r), H(o, 252.25, L, r), q, h1, h2];
   }
   if (view === 'cloud') { far = L + (1 - come()) * 2.4; o = O(0, .62 + (far - L) * .3, .62); return [o, H(o, 270 - 52.25, far, .42), H(o, 270 + 52.25, far, .42)]; }
   o = O(0, .62, .82); return [o, H(o, 270 - 52.25, L, .52), H(o, 270 + 52.25, L, .52)];
@@ -146,11 +146,12 @@ function draw() {
   g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H0);
   var m = come(), pl = pull(), eye = view === 'two' ? 16 : 7, u = view === 'two' ? Math.min(W / 10.6, H0 / 5) : view === 'cloud' ? Math.min(W / (9.6 - 3.4 * m), H0 / (6.6 - 1.7 * m)) : Math.min(W / 5.4, H0 / 3.9);
   var at = function (p) { var k = eye / (eye - p[2]); return [W / 2 + p[0] * u * k, H0 / 2 - p[1] * u * k, k]; };
-  if (view === 'cloud') { g.fillStyle = '#0d1424'; g.fillRect(0, 0, W, H0); }
+  var two = view === 'two', dark = view === 'cloud' || (two && elec), ink = dark ? '#fff' : '#000'; if (two) m = pl = 1;
+  if (dark) { g.fillStyle = '#0d1424'; g.fillRect(0, 0, W, H0); }
   var list = atoms(), T = list.map(function (a) { return { a: a, p: turn(a.p) }; }), of = function (a) { return T[list.indexOf(a)]; }, items = T.map(function (t) { return { z: t.p[2], f: function () { ball(t); } }; });
-  if (view === 'cloud') {      // a soft glow, never dots: a dot would look like one electron
+  if (dark) {      // a soft glow, never dots: a dot would look like one electron
     g.globalCompositeOperation = 'lighter';
-    T.forEach(function (t) { if (t.a.o) { glow(mid(t.p, of(t.a.o).p, .3 * pl), 1.45 - .4 * pl, .62 - .4 * pl); glow(mid(of(t.a.o).p, t.p, .55 - .3 * pl), 1.05, .5 * m); } else glow(t.p, 1.8 + .6 * pl, .5 + .5 * pl); });
+    T.forEach(function (t) { if (t.a.o) { glow(mid(t.p, of(t.a.o).p, .3 * pl), 1.45 - .4 * pl, .62 - .4 * pl); glow(mid(of(t.a.o).p, t.p, .55 - .3 * pl), 1.05, .5 * m); } else glow(t.p, two ? 1.9 : 1.8 + .6 * pl, .5 + .5 * pl); });      // two waters: each keeps its own glow
     g.globalCompositeOperation = 'source-over';
   }
   T.forEach(function (t) {
@@ -167,19 +168,19 @@ function draw() {
     if (n || view === 'two') w = v; else { l = Math.hypot(t.p[0], t.p[1]) || 1; w = [t.p[0] / l, t.p[1] / l]; }
     var x = s[0] + w[0] * far, y = s[1] - w[1] * far; if (P && x > W + r) return;
     if (!P || P.d <= 5) x = Math.max(r + 2, Math.min(W - r - 2, x)); y = Math.max(r + 2, Math.min(H0 - r - 2, y));
-    g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = view === 'cloud' ? '#fff' : '#FFD100'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#000'; g.stroke(); word(n ? 'δ⁻' : 'δ⁺', x, y, r * 1.15, '#000');
+    g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = dark ? '#fff' : '#FFD100'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#000'; g.stroke(); word(n ? 'δ⁻' : 'δ⁺', x, y, r * 1.15, '#000');
   });
   if (P && P.push && P.d > 4) { arrow(.5, .2, 'push apart'); arrow(.5, .8); }
   if (P && P.pull) { arrow(.06, .42, 'pull'); arrow(.94, .58); }
-  if (P && P.line && S.done.h) { var hb = at(mid(T[4].p, T[0].p, .5)); note('hydrogen bond', [hb[0] + .75 * u, hb[1]], 1.25); }
+  if (P && P.line && S.done.h) { var hb = at(mid(T[4].p, T[0].p, .5)); note('hydrogen bond', [hb[0] + .75 * u * Math.cos(ry), hb[1]], 1.25); }
   function arrow(from, to, name) {      // in the space between the first oxygen and the atom that faces it
     var n = P.push ? T[3] : T[4], l = Math.hypot(n.p[0] - T[0].p[0], n.p[1] - T[0].p[1], n.p[2] - T[0].p[2]), i = .92 / l, j = 1 - (n.a.r + .1) / l, f = function (k) { return at(mid(T[0].p, n.p, i + (j - i) * k)); };
     var a = f(from), b = f(to), c = Math.atan2(b[1] - a[1], b[0] - a[0]), h = Math.max(9, u * .24);
-    g.save(); g.lineWidth = Math.max(4, u * .1); g.strokeStyle = g.fillStyle = '#000'; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0] - Math.cos(c) * h * .8, b[1] - Math.sin(c) * h * .8); g.stroke();
+    g.save(); g.lineWidth = Math.max(4, u * .1); g.strokeStyle = g.fillStyle = ink; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0] - Math.cos(c) * h * .8, b[1] - Math.sin(c) * h * .8); g.stroke();
     g.translate(b[0], b[1]); g.rotate(c); g.beginPath(); g.moveTo(0, 0); g.lineTo(-h, -h * .65); g.lineTo(-h, h * .65); g.fill(); g.restore();
     if (name) note(name, f(.5), .55);
   }
-  function note(t, s, down) { var px = Math.max(16, u * .42); g.lineWidth = 5; g.lineJoin = 'round'; g.strokeStyle = '#dfe6f1'; g.font = '700 ' + px + 'px "Segoe UI", system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.strokeText(t, s[0], s[1] + down * u + px * .05); word(t, s[0], s[1] + down * u, px, '#000'); }
+  function note(t, s, down) { var px = Math.max(16, u * .42); g.lineWidth = 5; g.lineJoin = 'round'; g.strokeStyle = dark ? '#0d1424' : '#dfe6f1'; g.font = '700 ' + px + 'px "Segoe UI", system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.strokeText(t, s[0], s[1] + down * u + px * .05); word(t, s[0], s[1] + down * u, px, ink); }
   function mid(a, b, k) { return a.map(function (n, i) { return n + (b[i] - n) * k; }); }
   function glow(p, size, power) {
     var s = at(p), r = size * u * s[2], k = g.createRadialGradient(s[0], s[1], 0, s[0], s[1], r);
@@ -187,7 +188,7 @@ function draw() {
     g.fillStyle = k; g.beginPath(); g.arc(s[0], s[1], r, 0, 7); g.fill();
   }
   function dashes(p, q, seen) {
-    var a = at(p), b = at(q); g.save(); g.globalAlpha = seen; g.lineCap = 'butt'; g.setLineDash([u * .2, u * .13]); g.lineWidth = Math.max(4, u * .13); g.strokeStyle = '#000';
+    var a = at(p), b = at(q); g.save(); g.globalAlpha = seen; g.lineCap = 'butt'; g.setLineDash([u * .2, u * .13]); g.lineWidth = Math.max(4, u * .13); g.strokeStyle = ink;
     g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); g.restore();
   }
   function ball(t) {
@@ -207,7 +208,8 @@ function draw() {
   function word(t, x, y, px, c) { g.font = '700 ' + px + 'px "Segoe UI", system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = c; g.fillText(t, x, y + px * .05); }
 }
 /* Step 5 in four scenes. scene 0: not started. sk: how far the open scene has played, 0 to 1. */
-var scene = 0, sk = 1, MS = [0, 3800, 2600, 2400, 3600], TELL = ['',
+/* elec: the electron glow is on for the two waters. */
+var scene = 0, sk = 1, elec = false, MS = [0, 3800, 2600, 2400, 3600], TELL = ['',
   ['<b>1. Oxygen comes first.</b>', '<b>1. δ⁻ meets δ⁻.</b> Same charges <b>push apart</b>.'],
   ['<b>2. The water turns.</b>', '<b>2. Now a δ⁺ faces the δ⁻.</b> Opposite charges <b>attract</b>.'],
   ['<b>3. Watch them pull together.</b>', '<b>3. They pull together.</b> Dashed line = the pull between δ⁺ and δ⁻.'],
@@ -232,11 +234,11 @@ var ONE = 'Water molecule: one blue oxygen joined to two white hydrogens. ', TUR
 function show(v) {
   view = v; var c, l;
   if (v === 'cloud') { c = film ? (mix < .55 ? '<b>Gold glow</b> = where the electrons are likely to be.' : '<b>Watch where the glow goes.</b>') : charges ? '<b>More glow</b> = more electrons = δ⁻.<br><b>Less glow</b> = fewer electrons = δ⁺.' : '<b>Gold glow</b> = where the electrons are likely to be. Where is it thicker?'; l = 'One oxygen and two hydrogens in a gold glow that shows where the electrons are likely to be. The glow is thick around oxygen and thin around each hydrogen. '; }
-  else if (v === 'two') { c = S.done.h && scene === 4 && !film ? '<b>Dashed line</b> = hydrogen bond. White tube = covalent bond.' : TELL[scene][film ? 0 : 1]; l = 'Two water molecules. ' + (scene === 1 ? 'The two oxygens face each other and are pushed apart. ' : 'A hydrogen of the second water points at the oxygen of the first. ' + (scene > 2 ? 'A dashed line joins them. ' : '')); }
+  else if (v === 'two') { c = S.done.h && scene === 4 && !film ? '<b>Dashed line</b> = hydrogen bond. White tube = covalent bond.' : TELL[scene][film ? 0 : 1]; if (elec && !film) c += S.done.h && scene === 4 ? '<br>Each water keeps its own glow. They do <b>not</b> share electrons with each other.' : '<br><b>More glow</b> = δ⁻. <b>Less glow</b> = δ⁺.'; l = 'Two water molecules. ' + (elec ? 'Each has a gold glow of electrons, thick around oxygen and thin around hydrogen. ' : '') + (scene === 1 ? 'The two oxygens face each other and are pushed apart. ' : 'A hydrogen of the second water points at the oxygen of the first. ' + (scene > 2 ? 'A dashed line joins them. ' : '')); }
   else { c = '<b>Drag it to turn it.</b> Blue = oxygen. White = hydrogen. White tube = bond.'; l = ONE; }
   if ($('cap').innerHTML !== c) $('cap').innerHTML = c;
   cv.setAttribute('aria-label', l + TURN);
-  $('chg').setAttribute('aria-pressed', charges); $('ele').setAttribute('aria-pressed', v === 'cloud'); draw();
+  $('chg').setAttribute('aria-pressed', charges); $('ele').setAttribute('aria-pressed', v === 'cloud' || (v === 'two' && elec)); draw();
 }
 /* One short film at a time. A device set to "less motion" goes straight to the last picture. */
 function stop() { cancelAnimationFrame(film); film = 0; }
@@ -254,7 +256,7 @@ function settle() { stop(); mix = sk = 1; if (view === 'cloud') seen('b'); if (v
 function setSpin(on) { spinning = on; $('spin').setAttribute('aria-pressed', on); $('spin').textContent = on ? 'Stop' : 'Spin'; if (on) requestAnimationFrame(tick); }
 function tick() { if (!spinning) return; ry += .015; draw(); requestAnimationFrame(tick); }
 $('chg').onclick = function () { settle(); charges = !charges; show(view); };
-$('ele').onclick = function () { settle(); if (view === 'cloud') show(back); else { back = view; show('cloud'); } };
+$('ele').onclick = function () { settle(); if (view === 'two') { elec = !elec; show('two'); } else if (view === 'cloud') show(back); else { back = view; show('cloud'); } };
 $('spin').onclick = function () { setSpin(!spinning); };
 $('front').onclick = function () { setSpin(false); rx = ry = 0; draw(); };
 var last = null, moved = 0;
