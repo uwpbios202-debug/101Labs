@@ -32,7 +32,7 @@ returns boolean language sql immutable set search_path = public as $$
     'lab2.selfCheck', 'lab2.cellDetective.v1', 'euk_postlab_v2', 'cellRowChallenge', 'cellCompareChallenge', 'lab2.eukCompare.v1',
     'lab2.eukRecall.v1', 'lab2.eukRQR.v1', 'lab2.introVideo.v1', 'lab2.plastids.v1', 'lab2.cilia.v1', 'lab2.flagella.v1', 'lab2.pseudopodia.v1',
     'lab2.onion.v1', 'lab2.carrot.v1', 'lab2.euglena.v1', 'lab2.sperm.v1', 'lab2.paramecium.v1', 'lab2.stentor.v1', 'lab2.cpce.v1',
-    'lab2.neutrophil.v1', 'lab2.amoeba.v1', 'lab3.stepsDone', 'carbs_lab_tracker_v2', 'lab3.water.v1', 'lab3.prelab.v1', 'lab3.glucose.v1',
+    'lab2.neutrophil.v1', 'lab2.amoeba.v1', 'lab2.study.v1', 'lab3.stepsDone', 'carbs_lab_tracker_v2', 'lab3.water.v1', 'lab3.prelab.v1', 'lab3.glucose.v1',
     'lab3.fructose.v1', 'lab3.sucrose.v1', 'lab3.maltose.v1', 'lab3.iodine.v1', 'lab3.sunflower.v1', 'lab3.pear.v1', 'lab3.postlab.v1',
     'lab3.questions.v1', 'lab3.study.v1', 'proteins_ch4_goals_tracker', 'lab4.stepsDone', 'lipids_ch5_goals_tracker', 'lab5.stepsDone',
     'lab5.ditki.v1', 'lab5.adipose.v1', 'lab5.readFirst.v1', 'lab5.words.v1', 'lab5.equation.v1', 'lab5.membraneVideo.v1', 'lab5.diffusionVideo.v1',

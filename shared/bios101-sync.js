@@ -81,6 +81,7 @@
     'lab2.cpce.v1': 'Ciliated Epithelium',
     'lab2.neutrophil.v1': 'Neutrophil',
     'lab2.amoeba.v1': 'Amoeba',
+    'lab2.study.v1': 'Lab 2 studying',
     'lab3.stepsDone': 'Lab 3 step checkmarks',
     'carbs_lab_tracker_v2': 'Lab 3 goals',
     'lab3.water.v1': 'Water',
