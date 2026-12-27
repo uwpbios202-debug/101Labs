@@ -1716,10 +1716,11 @@
         }
 
         // The word formula comes first; the number boxes open when it is right
+        // Short forms count too: FD / N, F.D., # (Stephen 12/26)
         function fdWordParts() {
-            const v = id => document.getElementById(id).value.trim().toLowerCase();
+            const v = id => document.getElementById(id).value.toLowerCase().replace(/\./g, '').trim();
             const top = v('fd-hw-top'), bot = v('fd-hw-bot');
-            return { top: /diam|field of view|fov|\b[lh]pd\b/.test(top) && !/number|how many|#/.test(top), bot: /(number|how many|#|\bno\b)/.test(bot) || /hydra|organism/.test(bot) && /fit|across|count/.test(bot), empty: !top || !bot };
+            return { top: /diam|field of view|fov|\bf ?d\b|\b[lh]pd\b/.test(top) && !/number|how many|#/.test(top), bot: /(number|how many|#|\bno\b|^n$)/.test(bot) || /hydra|organism/.test(bot) && /fit|across|count/.test(bot), empty: !top || !bot };
         }
         function fdWordOk() { const w = fdWordParts(); return w.top && w.bot; }
         function fdWordLock() {
