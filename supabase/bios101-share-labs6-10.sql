@@ -6,7 +6,7 @@ lock table bios101_work, bios101_private in share row exclusive mode;
 
 create temp table add_names (name text primary key) on commit drop;
 insert into add_names select unnest(array[
-    'lab6.stepsDone', 'lab6.readFirst.v1', 'lab6.paperStrip.v1', 'lab6.words.v1', 'lab6.leaf.v1', 'lab6.focal.v1',
+    'lab6.stepsDone', 'lab6.opening.v1', 'lab6.readFirst.v1', 'lab6.paperStrip.v1', 'lab6.words.v1', 'lab6.leaf.v1', 'lab6.focal.v1',
     'lab6.journeys.v1', 'lab6.chromatography.v1', 'lab6.bands.v1', 'lab6.leafColor.v1', 'lab6.spectrophotometer.v1', 'lab6.absorption.v1',
     'lab6.leafModel.v1', 'lab6.lily.v1', 'lab6.rebuild.v1', 'lab6.newCase.v1', 'lab6.questions.v1', 'lab6.study.v1',
     'lab7.stepsDone', 'lab7.dna.v1', 'lab7.copyDna.v1', 'lab7.readFirst.v1', 'lab7.words.v1', 'lab7.focal.v1',

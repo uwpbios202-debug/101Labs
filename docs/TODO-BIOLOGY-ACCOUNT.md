@@ -3,6 +3,7 @@
 ## 0. Run `supabase/bios101-share-labs6-10.sql`. STATUS: DONE 12/27/2026
 
 Answer: names_still_hidden 0, rows_not_moved 0, 29 rows moved, limit_is_500 true.
+Run again the same day with lab6.opening.v1 added: 0, 0, true, 41 rows visible to the instructor.
 Stephen approved 12/25/2026. It does item 1 below too. Same steps as item 1, with this file. It must answer: names_still_hidden 0, rows_not_moved 0, limit_is_500 true.
 In the 12/25 8 PM backup, one account holds 98 saved items, so this is urgent if the limit is still 100.
 

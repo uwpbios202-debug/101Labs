@@ -43,7 +43,7 @@ returns boolean language sql immutable set search_path = public as $$
     'lab4.models.v1', 'lab4.dipeptide.v1', 'lab4.polypeptide.v1', 'lab4.lipase.v1', 'lab4.tongue.v1', 'lab4.hemoglobin.v1', 'lab4.questions.v1',
     'lab4.build.v1', 'lab4.study.v1', 'photosynthesis_ch6_goals_tracker', 'mitosis_ch8_tracker', 'meiosis_ch9_tracker', 'genetics_ch10_tracker',
     'lipaseExperimentData', 'bios101.words.lab2', 'bios101.words.lab3', 'bios101.words.lab4', 'bios101.words.lab5', 'bios101.words.lab6',
-    'lab6.stepsDone', 'lab6.readFirst.v1', 'lab6.paperStrip.v1', 'lab6.words.v1', 'lab6.leaf.v1', 'lab6.focal.v1',
+    'lab6.stepsDone', 'lab6.opening.v1', 'lab6.readFirst.v1', 'lab6.paperStrip.v1', 'lab6.words.v1', 'lab6.leaf.v1', 'lab6.focal.v1',
     'lab6.journeys.v1', 'lab6.chromatography.v1', 'lab6.bands.v1', 'lab6.leafColor.v1', 'lab6.spectrophotometer.v1', 'lab6.absorption.v1',
     'lab6.leafModel.v1', 'lab6.lily.v1', 'lab6.rebuild.v1', 'lab6.newCase.v1', 'lab6.questions.v1', 'lab6.study.v1',
     'lab7.stepsDone', 'lab7.dna.v1', 'lab7.copyDna.v1', 'lab7.readFirst.v1', 'lab7.words.v1', 'lab7.focal.v1',
