@@ -478,28 +478,31 @@ K.board = function (box, saved, keep, o) {
 
 /* 8. Nondisjunction: choose where the mishap is, watch one pair, see what each gamete has */
 function blob(x, y, big, c, two) { var h = big ? 30 : 20, f = c ? '#4B2E83' : '#F5A03C'; return two ? '<g stroke="#111" stroke-width="1.5"><rect x="' + (x - 11) + '" y="' + (y - h / 2) + '" width="9" height="' + h + '" rx="4.5" fill="' + f + '"/><rect x="' + (x + 2) + '" y="' + (y - h / 2) + '" width="9" height="' + h + '" rx="4.5" fill="' + f + '"/><circle cx="' + x + '" cy="' + y + '" r="5" fill="#fff"/></g>' : '<g stroke="#111" stroke-width="1.5"><rect x="' + (x - 4.5) + '" y="' + (y - h / 2) + '" width="9" height="' + h + '" rx="4.5" fill="' + f + '"/><circle cx="' + x + '" cy="' + y + '" r="4" fill="#fff"/></g>'; }
-function meio(kind, st) {
-  var h = '', E = 'ellipse', cellx = function (x, y, r) { return '<ellipse cx="' + x + '" cy="' + y + '" rx="' + r + '" ry="28" fill="#FFF6DC" stroke="#111" stroke-width="2"/>'; };
-  h += cellx(180, 36, 60) + blob(162, 36, 1, 1, 1) + blob(194, 36, 1, 0, 1);
-  if (st > 0) { h += line(150, 62, 100, 84) + line(210, 62, 260, 84) + cellx(92, 112, 56) + cellx(268, 112, 56);
-    if (kind === 'I') h += blob(78, 112, 1, 1, 1) + blob(108, 112, 1, 0, 1); else h += blob(92, 112, 1, 1, 1) + blob(268, 112, 1, 0, 1); }
-  if (st > 1) { [48, 136, 224, 312].forEach(function (x, i) { h += line(i < 2 ? 92 + (i ? 14 : -14) : 268 + (i > 2 ? 14 : -14), 139, x, 162) + cellx(x, 190, 38); });
-    var g = kind === 'I' ? [[1, 0], [1, 0], [], []] : kind === 'II' ? [[1, 1], [], [0], [0]] : [[1], [1], [0], [0]];
-    g.forEach(function (l, i) { l.forEach(function (c, j) { h += blob([48, 136, 224, 312][i] + (l.length > 1 ? (j ? 11 : -11) : 0), 190, 1, c, 0); }); }); }
-  return svg(360, 226, 'Meiosis of one homologous pair, ' + (kind === 'ok' ? 'normal' : 'nondisjunction in meiosis ' + kind) + (st > 1 ? '. Chromosomes in the four gametes: ' + (kind === 'I' ? '2, 2, 0, 0' : kind === 'II' ? '2, 0, 1, 1' : '1, 1, 1, 1') : ''), h, 460);
+// Campbell Figure 15.13, one level more with each tap (Stephen, 12/27/2026: use images from the text). one = its left half, two = its right half; none = normal meiosis, put together from the normal cells of the right half
+var NDX = { I: [59, 177, 287, 400], II: [63, 175, 289, 403], ok: [56, 170, 289, 403] };
+function meio(kind, st, now, got) {
+  var x = NDX[kind], f = { I: 'one', II: 'two', ok: 'none' }[kind], id = 'nd' + kind + st, h;
+  h = '<clipPath id="' + id + '"><rect width="460" height="' + [293, 591, 720][st] + '"/></clipPath><image href="../images/nondis-' + f + '.webp" width="460" height="720" clip-path="url(#' + id + ')"/>';
+  h += t(62, 32, 'Meiosis I', { s: 25 }) + (st > 0 ? t(230, 264, 'Meiosis II', { s: 23 }) : '') + (st > 1 ? t(228, 572, 'Gametes', { s: 25 }) : '');
+  if (st > 1) x.forEach(function (c, i) { if (i === now) h += '<circle cx="' + c + '" cy="652" r="56" fill="none" stroke="#B3261E" stroke-width="6"/>'; if (got[i]) h += t(c, 740, got[i], { s: 27 }); });
+  return svg(460, [300, 598, 752][st], 'Meiosis, ' + (kind === 'ok' ? 'normal' : 'nondisjunction in meiosis ' + kind) + (st > 1 ? '. Long chromosomes in the four gametes: ' + (kind === 'I' ? '2, 2, 0, 0' : kind === 'II' ? '2, 0, 1, 1' : '1, 1, 1, 1') : ''), h, 350) + '<p>Campbell Biology, Figure 15.13</p>';
 }
 K.nondis = function (box, saved, keep) {
-  var ANS = { ok: [23, 23, 23, 23], I: [24, 24, 22, 22], II: [24, 22, 23, 23] }, NM = { ok: 'Normal meiosis', I: 'Mishap in meiosis I', II: 'Mishap in meiosis II' }, SAY = { ok: 'The pair separates. Then the sister chromatids separate.', I: 'The homologous pair does not separate. Both go to the same cell.', II: 'One chromosome’s sister chromatids do not separate.' };
+  var ANS = { ok: [23, 23, 23, 23], I: [24, 24, 22, 22], II: [24, 22, 23, 23] }, NM = { ok: 'Normal meiosis', I: 'Mishap in meiosis I', II: 'Mishap in meiosis II' }, SAY = {
+    ok: ['<b>Meiosis I:</b> each homologous pair separates.', '<b>Meiosis II:</b> the sister chromatids separate.', 'Each gamete gets <b>one</b> long chromosome.'],
+    I: ['<b>Meiosis I, look at the star:</b> the long homologous pair does <b>not</b> separate. Both go to the same side.', '<b>Meiosis II:</b> one cell has both long chromosomes, the other has none. The sister chromatids separate normally.', 'No gamete has the right number of long chromosomes.'],
+    II: ['<b>Meiosis I</b> is normal: each homologous pair separates.', '<b>Meiosis II, look at the star:</b> in one cell, the sister chromatids of the long chromosome do <b>not</b> separate.', 'Two gametes are normal, two are not.'] };
   var m = frame(box, { kind: 'ok', st: 0, got: {}, a: [] }, saved, keep, function (m) {
     var s = m.s, k = ANS[s.kind] ? s.kind : 'ok', seq = ['ok', 'I', 'II'], c, i = s.a.length;
-    c = '<div class="row">' + seq.map(function (x) { return '<button type="button" data-f="k' + x + '" data-k="' + x + '" aria-pressed="' + (x === k) + '">' + (s.got[x] ? '✓ ' : '') + NM[x] + '</button>'; }).join('') + '</div><p>' + SAY[k] + '</p>';
-    if (s.st < 2) c += '<div class="row"><button type="button" class="go" data-f="step" data-step>' + (s.st ? 'Meiosis II' : 'Meiosis I') + '</button></div>';
-    else if (!s.got[k]) c += '<p class="q">The other 22 pairs separate normally. How many chromosomes are in gamete ' + (i + 1) + ' (from the left)?</p><div class="row">' + [22, 23, 24].map(function (x) { return '<button type="button" class="m7-n" data-f="g' + x + '" data-g="' + x + '">' + x + '</button>'; }).join('') + '</div>' + (i ? '<p>So far: ' + s.a.join(', ') + '</p>' : '');
+    c = '<div class="row">' + seq.map(function (x) { return '<button type="button" data-f="k' + x + '" data-k="' + x + '" aria-pressed="' + (x === k) + '">' + (s.got[x] ? '✓ ' : '') + NM[x] + '</button>'; }).join('') + '</div>' + (s.st < 2 || s.got[k] ? '<p>' + SAY[k][s.st] + '</p>' : '');
+    if (s.st < 2) c += '<div class="row"><button type="button" class="go" data-f="step" data-step>' + (s.st ? 'See the gametes' : 'Go on to meiosis II') + '</button></div>';
+    else if (!s.got[k]) c += '<p class="q">How many chromosomes are in the gamete in the red ring?</p><p>Count its <b>long</b> chromosomes. Then add <b>22</b>: one from each of the other 22 pairs.</p><div class="row">' + [22, 23, 24].map(function (x) { return '<button type="button" class="m7-n" data-f="g' + x + '" data-g="' + x + '">' + x + '</button>'; }).join('') + '</div>' ;
     else c += '<p class="q">Gametes: ' + ANS[k].join(', ') + '</p>' + (seq.some(function (x) { return !s.got[x]; }) ? '<p>Now tap another one above.</p>' : '<p>You have seen all three.</p>');
-    return { pic: meio(k, s.st), ctl: c, on: function (box) {
+    return { pic: meio(k, s.st, s.got[k] ? -1 : i, s.got[k] ? ANS[k] : s.a), ctl: c, on: function (box) {
+      box.toggleAttribute('data-wait', !seq.every(function (x) { return s.got[x]; }));
       each(box, '[data-k]', function (b) { s.kind = b.getAttribute('data-k'); s.a = []; s.st = s.got[s.kind] ? 2 : 0; m.tell(''); m.save(); });
       each(box, '[data-step]', function () { s.st++; m.tell(''); m.save(); });
-      each(box, '[data-g]', function (b) { var v = +b.getAttribute('data-g'); if (v !== ANS[k][i]) { m.tell('Not yet. Count this pair’s chromosomes in the drawing, then add the other 22.'); return m.put(); } s.a.push(v); m.tell('Yes. 22 + ' + (v - 22) + ' = ' + v, true); if (s.a.length === 4) { s.got[k] = 1; s.a = []; } m.save(); });
+      each(box, '[data-g]', function (b) { var v = +b.getAttribute('data-g'); if (v !== ANS[k][i]) { m.tell('Not yet. Count only the long chromosomes in the red ring, then add 22.'); return m.put(); } s.a.push(v); m.tell('Yes. 22 + ' + (v - 22) + ' = ' + v, true); if (s.a.length === 4) { s.got[k] = 1; s.a = []; } m.save(); });
     } };
   });
   return { data: function () { return m.s; }, check: function () { var g = m.s.got; return g.ok && g.I && g.II ? { ok: true, say: 'A gamete can have one too many (24) or one too few (22).' } : { ok: false, say: 'Try all three: normal, meiosis I and meiosis II.' }; } };
