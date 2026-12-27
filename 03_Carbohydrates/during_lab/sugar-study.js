@@ -11,7 +11,7 @@
   }[model];
   // view number (from 0): [question asked before that view shows, choices, right choice]
   var GUESS = L5 ? L5.guess : {
-    glucose: { 1: ['Which atom in the ring gets no number?', ['Oxygen', 'Carbon'], 0], 4: ['To change alpha to beta, what happens to the –OH on carbon 1?', ['It just turns around', 'Its bond breaks and re-forms'], 1] },
+    glucose: { 1: ['Which atom in the ring gets no number?', ['Oxygen', 'Carbon'], 0], 5: ['To change alpha to beta, what happens to the –OH on carbon 1?', ['It just turns around', 'Its bond breaks and re-forms'], 1] },
     fructose: { 1: ['How many sides does the fructose ring have?', ['5', '6'], 0], 4: ['Glucose and fructose: same molecular formula?', ['Same', 'Different'], 0] },
     sucrose: { 2: ['The two sugars join. What leaves?', ['Water', 'Oxygen gas'], 0], 4: ['To split sucrose again, what must be added?', ['Water', 'Nothing'], 0] },
     maltose: { 1: ['Two glucose molecules join. What is lost?', ['Water', 'A carbon'], 0], 2: ['Which carbons link in maltose?', ['1 and 2', '1 and 4'], 1] }

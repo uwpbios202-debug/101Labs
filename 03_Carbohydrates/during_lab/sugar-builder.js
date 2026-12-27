@@ -91,7 +91,7 @@
     glucose: function () {
       var c = ['gC1', 'gC2', 'gC3', 'gC4', 'gC5', 'gC6'], ring = ['gC1', 'gC2', 'gC3', 'gC4', 'gC5', 'gO5'], c1oh = ['gO1', 'gHO1'];
       function g(k) { return merge(sugar(k || 'glc', 'g', [0, 0, 0])); }
-      return [hi(g(), c), only(g(), ring.concat('gC6')), g(), hi(g(), c1oh), hi(g('glcb'), c1oh), hi(g(), c1oh)];
+      return [hi(g(), c), only(g(), ring.concat('gC6')), hi(only(g(), ring.concat('gC6', 'gHC1', c1oh)), ['gC1']), g(), hi(g(), c1oh), hi(g('glcb'), c1oh), hi(g(), c1oh)];
     },
     fructose: function () {
       var ringF = ['fC2', 'fC3', 'fC4', 'fC5', 'fO5'];
@@ -325,7 +325,7 @@
       if (parts(i).length) return partDist(i);
       if (root.dataset.still) return snug(i);
       var r = reach(states[i]), v = camera.fov * D2R, hf = 2 * Math.atan(Math.tan(v / 2) * camera.aspect);
-      return (G && i > 1 ? .82 : 1) * Math.max(r[0] / Math.tan(hf / 2), (r[1] + r[0] * .35) / Math.tan(v / 2)) + r[0] * .3 + (G && i > 2 ? 1.5 : 0);   // glucose: closer, with room to pull groups off carbon 1
+      return (G && i > 1 ? .82 : 1) * Math.max(r[0] / Math.tan(hf / 2), (r[1] + r[0] * .35) / Math.tan(v / 2)) + r[0] * .3 + (G && i > 3 ? 1.5 : 0);   // glucose: closer, with room to pull groups off carbon 1
     }
     function fit() {
       var w = view.clientWidth, h = view.clientHeight; if (!w || !h) return;   // its card is not on screen
@@ -337,7 +337,8 @@
 
     var G = root.dataset.model === 'glucose', x = G ? glucoseExtras(root, view, group) : null;
     var R = root.dataset.model === 'fructose' ? ringMarks(view, group, spheres, sprites, bondGroup, bondMat) : null;
-    var beta = 4;   // glucose step with the beta form
+    var beta = 5;   // glucose step with the beta form
+    var ATTACH = 2, joined = '', rebond = false;   // glucose: the view where H and OH go onto carbon 1 of the bare ring
     var cur = -1, from = {}, to = {}, t0 = 0, DUR = 700, turnFrom = null, turnTo = null, done = false;
     function show(i) {
       var was = cur;
@@ -374,7 +375,7 @@
       markParts(s);
       (s.tags || []).forEach(function (t) { if (t.on) return; var w = words(t.t), k = camTo * .728 / Math.max(view.clientHeight, 1) * tagPx(); w.scale.set(k * w.userData.ratio, k, 1); w.position.set(t.p[0], t.p[1], t.p[2]); tagGroup.add(w); });   // same height on the screen at any zoom
       t0 = performance.now();
-      if (G) view3(was);
+      if (G) { view3(was); x.arrows.children[0].visible = x.arrows.children[1].visible = true; }
       if (R) {
         var had = R.on(); R.show(cur);
         if (R.on() || had) {   // ring views are seen from above and hold still
@@ -388,12 +389,13 @@
     function setSpin(on) { auto = on; if (on && root.dataset.still) wideTo = 1; spin.textContent = on ? 'Stop turning' : 'Turn the model'; spin.setAttribute('aria-pressed', String(on)); }
     function view3(was) {   // glucose: where each step looks from, and what it shows
       var tau = Math.PI * 2, y = Math.round(group.rotation.y / tau) * tau;
+      joined = '';
       var tilt = cur === 1 ? Math.PI / 2 : cur === 0 ? +root.dataset.tilt || .35 : .28;   // step 2 from the top, then from the side
       turnFrom = [group.rotation.x, group.rotation.y]; turnTo = [tilt, cur === 0 ? group.rotation.y : y];
       if (was < 0) group.rotation.set(turnTo[0], turnTo[1], 0), turnFrom = turnTo;
-      setSpin(cur === 0 || cur === 2);
-      x.plane.visible = x.arrows.visible = cur > 1; x.above.hidden = x.below.hidden = cur < 2; x.oxy.visible = cur === 1;
-      x.row.style.display = cur === 1 || (cur > 2 && (cur !== 3 || was === 4)) ? 'flex' : 'none';
+      setSpin(cur === 0 || cur === 3);
+      x.plane.visible = x.arrows.visible = cur > 1; x.above.hidden = x.below.hidden = cur < 3; x.oxy.visible = cur === 1;
+      x.row.style.display = cur === 1 || cur === ATTACH || (cur > 3 && (cur !== 4 || was === beta)) ? 'flex' : 'none';
       x.again.textContent = cur === 1 ? 'Count again' : 'Show it again';
       x.text('');
     }
@@ -402,7 +404,7 @@
       var loose = pluck && !done;
       states[cur].bonds.forEach(function (b) {
         if (loose && b[0] === 'gC1' && (b[1] === 'gO1' || b[1] === 'gHC1')) return;   // broken while the groups move
-        var A = spheres[b[0]], B = spheres[b[1]]; if (!A || !B) return;
+        var A = spheres[b[0]], B = spheres[b[1]]; if (!A || !B || A.userData.away || B.userData.away) return;   // no bond until the atom has arrived
         var d = new THREE.Vector3().subVectors(B.position, A.position), len = d.length();
         var cyl = new THREE.Mesh(new THREE.CylinderGeometry(.075, .075, len, 10), bondMat);
         cyl.position.copy(A.position).addScaledVector(d, .5);
@@ -441,7 +443,7 @@
       var front = new THREE.Vector3(0, .05, .45).applyQuaternion(group.quaternion.clone().invert());   // keep numbers on the near side
       Object.keys(sprites).forEach(function (id) { sprites[id].position.copy(spheres[id].position).add(front); });
       if (G) glucoseFrame(now, k, front);
-      var redraw = !done || !lastFrame;
+      var redraw = !done || !lastFrame || rebond; rebond = false;
       if (k >= 1) done = true;
       if (redraw) drawBonds();
       if (R) R.frame(now);
@@ -456,13 +458,14 @@
       var beat = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? .5 : (1 + Math.sin(now / 1000 * Math.PI * 2 / 1.1)) / 2;
       ['gO1', 'gHO1'].forEach(function (id) {
         if (!spheres[id]) return;
-        var glow = spheres[id].userData.glow, on = cur > 2;
+        var glow = spheres[id].userData.glow, on = cur > 3;
         glow.material = !on ? glowMat : spheres[id].position.y > 0 ? x.glowUp : x.glowDown;
         glow.scale.setScalar(on ? 1 + .45 * beat : 1);
       });
       x.glowUp.opacity = x.glowDown.opacity = .35 + .45 * beat;
       count.querySelectorAll('.sb-tag').forEach(function (t) { t.style.color = cur === beta ? x.up : x.down; });
-      var turn = group.rotation.y, R = R6 + 1.3;   // the arrows stay at the left edge of the plane while the model turns
+      attach(now);
+      var turn = group.rotation.y, R = Math.min(R6 + 1.3, camera.position.z * Math.tan(camera.fov * D2R / 2) * camera.aspect - .45);   // narrow screen: keep the arrows in the picture   // the arrows stay at the left edge of the plane while the model turns
       x.arrows.position.set(-R * Math.cos(turn), 0, -R * Math.sin(turn));
       if (spheres.gO5) x.oxy.position.copy(spheres.gO5.position).add(front);
       if (cur === 1) {   // number one carbon at a time
@@ -478,9 +481,26 @@
           'A group cannot just rotate from below to above. Bonds must break and re-form.');
       }
     }
+    function attach(now) {   // bare ring first; then the H comes down from above and the OH comes up from below
+      var here = cur === ATTACH, ms = here ? now - t0 : 1e9, still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var H = 2600, OH = 5800, FLY = 1600, state = '';
+      [['gHC1', H, 1], ['gO1', OH, -1], ['gHO1', OH, -1]].forEach(function (a) {
+        var m = spheres[a[0]]; if (!m) return;
+        var p = still ? (ms >= a[1] ? 1 : 0) : Math.max(0, Math.min(1, (ms - a[1]) / FLY));
+        m.visible = ms >= a[1]; m.userData.away = p < 1; state += p < 1 ? '0' : '1';
+        if (here && p < 1) m.position.y += a[2] * 1.8 * (1 - p) * (1 - p);
+      });
+      if (state !== joined) { joined = state; rebond = true; }
+      if (!here) return;
+      x.above.hidden = ms < H; x.below.hidden = ms < OH;
+      x.arrows.children[0].visible = ms >= H; x.arrows.children[1].visible = ms >= OH;
+      x.text(ms < H ? 'The bare ring. It lies flat: it has a side above and a side below.' : ms < OH ? 'On carbon 1, attach an H above the ring.' :
+        ms < OH + FLY ? 'Now attach the OH (hydroxyl group) below the ring.' : 'Carbon 1: H above the ring, OH below. Next view: the whole molecule.');
+    }
     x && x.again.addEventListener('click', function () {
       if (cur === 1) { t0 = performance.now() - DUR; return; }
-      var i = cur; show(i === beta ? 3 : beta); done = true; pluck = false;   // jump to the other form, then animate back
+      if (cur === ATTACH) { t0 = performance.now(); done = false; return; }
+      var i = cur; show(i === beta ? 4 : beta); done = true; pluck = false;   // jump to the other form, then animate back
       Object.keys(to).forEach(function (id) { if (spheres[id]) spheres[id].position.copy(to[id]); });
       show(i);
     });
