@@ -508,21 +508,20 @@ K.nondis = function (box, saved, keep) {
   return { data: function () { return m.s; }, check: function () { var g = m.s.got; return g.ok && g.I && g.II ? { ok: true, say: 'A gamete can have one too many (24) or one too few (22).' } : { ok: false, say: 'Try all three: normal, meiosis I and meiosis II.' }; } };
 };
 
-/* 9. Mitosis and meiosis side by side, 2n = 4, step by step */
+/* 9. Mitosis and meiosis from the same parent cell, step by step: Campbell Figure 13.10 (Stephen, 12/27/2026: use images from the text), 2n = 6. images/two-ways-... = the two halves and the parent cell, moved closer together */
 function divide(st) {
-  var h = t(90, 18, 'Mitosis', { s: 18 }) + t(270, 18, 'Meiosis', { s: 18 }) + line(180, 4, 180, 300, '#111', 1.5, '6 5');
-  function c(x, y, rx, ry) { return '<ellipse cx="' + x + '" cy="' + y + '" rx="' + rx + '" ry="' + ry + '" fill="#FFF6DC" stroke="#111" stroke-width="2"/>'; }
-  function set(x, y, two) { return blob(x - 38, y, 1, 1, two) + blob(x - 13, y, 1, 0, two) + blob(x + 13, y, 0, 1, two) + blob(x + 38, y, 0, 0, two); }
-  h += c(90, 58, 66, 30) + set(90, 58, st > 0) + c(270, 58, 66, 30) + set(270, 58, st > 0);
-  if (st > 1) { [90, 270].forEach(function (x, j) { h += line(x - 20, 88, x - 44, 116) + line(x + 20, 88, x + 44, 116); [-44, 44].forEach(function (d, i) { h += c(x + d, 150, 41, 34); if (!j) h += blob(x + d - 26, 150, 1, 1) + blob(x + d - 9, 150, 1, 0) + blob(x + d + 9, 150, 0, 1) + blob(x + d + 26, 150, 0, 0); else h += blob(x + d - 14, 150, 1, i ? 0 : 1, 1) + blob(x + d + 14, 150, 0, i ? 1 : 0, 1); }); }); }
-  if (st > 2) { h += t(90, 236, 'finished', { s: 17 }); [-66, -22, 22, 66].forEach(function (d, i) { var a = i < 2; h += line(270 + (a ? -44 : 44), 184, 270 + d, 212) + c(270 + d, 246, 21, 32) + blob(270 + d - 8, 246, 1, a ? 1 : 0) + blob(270 + d + 8, 246, 0, a ? 0 : 1); }); }
-  return svg(360, 304, 'Mitosis and meiosis from the same cell with 4 chromosomes, step ' + (st + 1) + ' of 4', h + t(90, 294, st > 1 ? '2 cells, 2n = 4' : '2n = 4', { s: 16 }) + t(270, 294, st > 2 ? '4 cells, n = 2' : st > 1 ? '2 cells, n = 2' : '2n = 4', { s: 16 }), 480);
+  var id = 'tw' + st, H = [160, 160, 416, 450][st], h = '<clipPath id="' + id + 'a"><rect width="242" height="' + (34 + [0, 88, 352, 352][st]) + '"/></clipPath><clipPath id="' + id + 'b"><rect x="312" width="228" height="' + (34 + [0, 87, 305, 390][st]) + '"/></clipPath>';
+  function im(n, x, w, hh, c) { return '<image href="../images/two-ways-' + n + '.webp" x="' + x + '" y="34" width="' + w + '" height="' + hh + '"' + (c ? ' clip-path="url(#' + id + c + ')"' : '') + '/>'; }
+  h += im('parent', 242, 70, 86) + (st ? im('mitosis', 0, 242, 350, 'a') + im('meiosis', 312, 228, 388, 'b') + t(119, 24, 'Mitosis', { s: 26 }) + t(422, 24, 'Meiosis', { s: 26 }) : '') + t(277, 146, '2n = 6', { s: 24 });
+  if (st > 1) h += t(41, 406, '2n', { s: 26 }) + t(199, 406, '2n', { s: 26 });
+  if (st > 2) h += [340, 387, 459, 507].map(function (x) { return t(x, 442, 'n', { s: 26 }); }).join('');
+  return svg(540, H, 'Mitosis and meiosis from the same cell with 6 chromosomes, step ' + (st + 1) + ' of 4' + (st > 1 ? '. Mitosis has made two cells, each 2n' : '') + (st > 2 ? '. Meiosis has made four cells, each n' : ''), h, 520) + '<p>Campbell Biology, Figure 13.10</p>';
 }
-var DSAY = ['The same diploid cell on both sides: 4 chromosomes, 2 pairs.', 'Both copy their DNA first. Each chromosome now has two sister chromatids.', 'First division. Mitosis separates the <b>sister chromatids</b>. Meiosis separates the <b>homologous pairs</b>.', 'Mitosis has finished. Meiosis divides once more: now the sister chromatids separate.'];
+var DSAY = ['One diploid cell: 6 chromosomes, 3 from each parent (red and blue).', 'It can go two ways. Both ways start the same: the chromosomes are <b>duplicated</b>.', 'First division. In <b>mitosis</b> the two halves of each chromosome separate. In <b>meiosis</b> the <b>homologous pairs</b> separate.', 'Mitosis has finished. Meiosis divides <b>a second time</b>: now the two halves of each chromosome separate.'];
 K.divide = function (box, saved, keep) {
   var m = frame(box, { st: 0, max: 0 }, saved, keep, function (m) {
     var s = m.s; s.st = Math.min(3, Math.max(0, s.st | 0));
-    return { pic: divide(s.st), ctl: '<p class="q">Step ' + (s.st + 1) + ' of 4</p><p>' + DSAY[s.st] + '</p><div class="row"><button type="button" data-f="b" data-d="-1"' + (s.st ? '' : ' disabled') + '>Step back</button><button type="button" class="go' + (s.st < 3 ? ' nudge' : '') + '" data-f="n" data-d="1"' + (s.st < 3 ? '' : ' disabled') + '>Next step</button></div>', on: function (box) { each(box, '[data-d]', function (b) { s.st += +b.getAttribute('data-d'); s.max = Math.max(s.max, s.st); m.save(); }); } };
+    return { pic: divide(s.st), ctl: '<p class="q">Step ' + (s.st + 1) + ' of 4</p><p>' + DSAY[s.st] + '</p><div class="row"><button type="button" data-f="b" data-d="-1"' + (s.st ? '' : ' disabled') + '>Step back</button><button type="button" class="go' + (s.st < 3 ? ' nudge' : '') + '" data-f="n" data-d="1"' + (s.st < 3 ? '' : ' disabled') + '>Next step</button></div>', on: function (box) { box.toggleAttribute('data-wait', s.max < 3); each(box, '[data-d]', function (b) { s.st += +b.getAttribute('data-d'); s.max = Math.max(s.max, s.st); m.save(); }); } };
   });
   return { data: function () { return m.s; }, check: function () { return m.s.max >= 3 ? { ok: true, say: 'Mitosis: 2 cells, 2n. Meiosis: 4 cells, n.' } : { ok: false, say: 'Go through all 4 steps first.' }; } };
 };
