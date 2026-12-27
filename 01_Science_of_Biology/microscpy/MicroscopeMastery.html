@@ -842,6 +842,8 @@
         }
 
         .hpd { white-space: nowrap; } .hpd sub { font-size: .7em; line-height: 0; vertical-align: -.3em; }
+        .app-container :is(#fd-plug-10, #fd-plug-40) { column-gap: 8px; }
+        .app-container :is(#fd-plug-10, #fd-plug-40) .fd-btn { padding: 6px 9px; }
         .fd-feedback-box {
             padding: 1rem;
             margin-top: 1rem;
@@ -2217,9 +2219,8 @@ body{background:#f5f2fa}
                     </div>
                     <div id="fd-calc-input-10x" class="fd-hidden">
                         <div class="calc-line" id="fd-plug-10">
-                            <p class="calc-t"><strong>2. Plug in the numbers for the 10x lens:</strong> what is the diameter?</p>
-                            <span class="calc-eq">Diameter = <input type="number" id="fd-val-lpd-10" step="any" placeholder="LPD" aria-label="LPD"> × ( <span class="fraction"><span class="numerator"><input type="number" id="fd-val-lpm-10" step="any" placeholder="LPM" aria-label="LPM, top of the fraction"></span><span class="denominator"><input type="number" id="fd-val-hpm-10" step="any" placeholder="HPM" aria-label="HPM, bottom of the fraction"></span></span> ) = <span class="calc-ans"><input type="number" id="fd-ans-10x" step="any" placeholder="?" aria-label="Diameter in mm"> mm</span></span>
-                            <button class="fd-btn" onclick="fdCheckMath('10x')">Check Math</button>
+                            <p class="calc-t"><strong>2. Plug in the numbers for the 10x lens.</strong> Then tap Calculate.</p>
+                            <span class="calc-eq"><span class="hpd">HPD<sub>10x</sub></span> = <input type="number" id="fd-val-lpd-10" step="any" placeholder="LPD" aria-label="LPD"> × ( <span class="fraction"><span class="numerator"><input type="number" id="fd-val-lpm-10" step="any" placeholder="LPM" aria-label="LPM, top of the fraction"></span><span class="denominator"><input type="number" id="fd-val-hpm-10" step="any" placeholder="HPM" aria-label="HPM, bottom of the fraction"></span></span> )</span> <button type="button" class="fd-btn" id="fd-calc-10" onclick="fdCalcHpd(10)">= Calculate</button> <span class="calc-eq calc-ans"><input type="number" id="fd-ans-10x" step="any" placeholder="?" aria-label="Diameter in mm"> mm <button type="button" class="fd-btn" onclick="fdCheckMath('10x')">Check Answer</button></span>
                             <div id="fd-feedback-math-10x" class="fd-feedback-box" role="status"></div>
                         </div>
                     </div>
@@ -2238,9 +2239,8 @@ body{background:#f5f2fa}
                             <em class="calc-note">(Formula remains the same, variables change)</em>
                         </div>
                         <div class="calc-line" id="fd-plug-40">
-                            <p class="calc-t"><strong>2. Plug in the numbers for the 40x lens:</strong> what is the diameter?</p>
-                            <span class="calc-eq">Diameter = <input type="number" id="fd-val-lpd-40" step="any" placeholder="LPD" aria-label="LPD"> × ( <span class="fraction"><span class="numerator"><input type="number" id="fd-val-lpm-40" step="any" placeholder="LPM" aria-label="LPM, top of the fraction"></span><span class="denominator"><input type="number" id="fd-val-hpm-40" step="any" placeholder="HPM" aria-label="HPM, bottom of the fraction"></span></span> ) = <span class="calc-ans"><input type="number" id="fd-ans-40x" step="any" placeholder="?" aria-label="Diameter in mm"> mm</span></span>
-                            <button class="fd-btn" onclick="fdCheckMath('40x')">Check Math</button>
+                            <p class="calc-t"><strong>2. Plug in the numbers for the 40x lens.</strong> Then tap Calculate.</p>
+                            <span class="calc-eq"><span class="hpd">HPD<sub>40x</sub></span> = <input type="number" id="fd-val-lpd-40" step="any" placeholder="LPD" aria-label="LPD"> × ( <span class="fraction"><span class="numerator"><input type="number" id="fd-val-lpm-40" step="any" placeholder="LPM" aria-label="LPM, top of the fraction"></span><span class="denominator"><input type="number" id="fd-val-hpm-40" step="any" placeholder="HPM" aria-label="HPM, bottom of the fraction"></span></span> )</span> <button type="button" class="fd-btn" id="fd-calc-40" onclick="fdCalcHpd(40)">= Calculate</button> <span class="calc-eq calc-ans"><input type="number" id="fd-ans-40x" step="any" placeholder="?" aria-label="Diameter in mm"> mm <button type="button" class="fd-btn" onclick="fdCheckMath('40x')">Check Answer</button></span>
                             <div id="fd-feedback-math-40x" class="fd-feedback-box" role="status"></div>
                         </div>
                         <p><em>Activity check - when in lab rotate the revolving nosepiece and recite the field diameter for each objective lens while looking into the microscope.</em></p>
@@ -2986,35 +2986,28 @@ body{background:#f5f2fa}
             }
         }
 
-        function fdCheckMath(lens) {
-            if (lens === '10x') {
-                const lpdVal = parseInt(document.getElementById('fd-val-lpd-10').value);
-                const lpmVal = parseInt(document.getElementById('fd-val-lpm-10').value);
-                const hpmVal = parseInt(document.getElementById('fd-val-hpm-10').value);
-                const ans = parseFloat(document.getElementById('fd-ans-10x').value);
+        // = Calculate works out the answer from the student's own numbers, as in the in-lab Field Diameter page
+        const fdVal = id => parseFloat(document.getElementById(id).value);
+        function fdCalcHpd(lens) {
+            const a = fdVal('fd-val-lpd-' + lens), b = fdVal('fd-val-lpm-' + lens), c = fdVal('fd-val-hpm-' + lens), fb = 'fd-feedback-math-' + lens + 'x';
+            if ([a, b, c].some(isNaN) || c <= 0) return fdShowFeedback(fb, false, 'Fill in LPD, LPM and HPM first.');
+            document.getElementById('fd-ans-' + lens + 'x').value = Math.round(a * b / c * 1000) / 1000;
+            document.getElementById(fb).style.display = 'none';
+        }
 
-                if (lpdVal === 5 && lpmVal === 4 && hpmVal === 10 && ans === 2) {
-                    fdShowFeedback('fd-feedback-math-10x', true, "Correct! 5 × (4/10) = 2mm.");
-                    document.getElementById('fd-section-40x').classList.remove('fd-hidden');
-                    fdUpdateProgress(35);
-                } else {
-                    fdShowFeedback('fd-feedback-math-10x', false, "Check your inputs. LPD=5, LPM=4, HPM=10. The result should be 2.");
-                }
-            }
-            else if (lens === '40x') {
-                const lpdVal = parseInt(document.getElementById('fd-val-lpd-40').value);
-                const lpmVal = parseInt(document.getElementById('fd-val-lpm-40').value);
-                const hpmVal = parseInt(document.getElementById('fd-val-hpm-40').value);
-                const ans = parseFloat(document.getElementById('fd-ans-40x').value);
-
-                if (lpdVal === 5 && lpmVal === 4 && hpmVal === 40 && ans === 0.5) {
-                    fdShowFeedback('fd-feedback-math-40x', true, "Correct! 5 × (4/40) = 0.5mm.");
-                    document.getElementById('fd-btn-to-mem').classList.remove('fd-hidden');
-                    fdUpdateProgress(50);
-                } else {
-                    fdShowFeedback('fd-feedback-math-40x', false, "Check inputs. LPD=5, LPM=4, HPM=40. Result should be 0.5.");
-                }
-            }
+        // Each number is checked first, then the answer
+        function fdCheckMath(which) {
+            const lens = parseInt(which, 10), fb = 'fd-feedback-math-' + which, no = msg => fdShowFeedback(fb, false, msg);
+            const lpd = fdVal('fd-val-lpd-' + lens), lpm = fdVal('fd-val-lpm-' + lens), hpm = fdVal('fd-val-hpm-' + lens), ans = fdVal('fd-ans-' + which);
+            if ([lpd, lpm, hpm].some(isNaN)) return no('Fill in LPD, LPM and HPM first.');
+            if (lpd !== 5) return no('Check LPD. It is the diameter you measured at 4x, rounded up.');
+            if (lpm !== 4) return no('Check LPM. It is the magnification of the low power lens you measured with.');
+            if (hpm !== lens) return no('Check HPM. It is the magnification of the lens you are solving for now.');
+            if (isNaN(ans)) return no('Your numbers are in the right places. Now tap Calculate.');
+            if (Math.abs(ans - 20 / lens) > 0.005) return no('Not yet. Divide first: LPM ÷ HPM. Then multiply by LPD.');
+            fdShowFeedback(fb, true, `Correct! <span class="hpd">HPD<sub>${which}</sub></span> = 5 × (4/${lens}) = ${ans} mm.`);
+            document.getElementById(lens === 10 ? 'fd-section-40x' : 'fd-btn-to-mem').classList.remove('fd-hidden');
+            fdUpdateProgress(lens === 10 ? 35 : 50);
         }
 
         function fdCheckMemorization() {
