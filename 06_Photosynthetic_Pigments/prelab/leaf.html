@@ -24,16 +24,17 @@
 (function () {
 'use strict';
 var quote = Mastery.quote, M = M6, CO2 = 'CO<sub>2</sub>';
-// the way of the gas: in through a pore, on through the air spaces
-var WAY = ['M447 436L447 385 455 330 425 285 398 272', 'M447 436L447 385 458 330 490 303 520 284', 'M447 436L447 385 455 330 420 292 340 296 292 286', 'M257 4L257 40 262 120 250 196 262 216'];
+// the way of the gas: in through a pore, on through the air spaces, to a chloroplast of a cell that is cut open (the end = one of the traced chloroplasts)
+var WAY = ['M447 436L447 385 455 330 440 300 432 262 419 137', 'M447 436L447 385 458 330 490 303 520 284 538 243', 'M447 436L447 385 455 330 474 290 484 226 464 148', 'M257 4L257 40 262 120 264 194 318 206 366 208 373 118'];
 function leaf(co) {
   var h = '<svg class="lf" viewBox="0 0 643 437">' + LeafMap.inner();
   if (co) WAY.forEach(function (d, i) {
     h += '<path class="way" d="' + d + '"/>';
     d.replace(/[ML]/g, ' ').trim().split(/\s+/).forEach(function (x, j, a) { if (j % 4 === 2 && a[j + 1]) h += '<circle class="co still" r="8" cx="' + x + '" cy="' + a[j + 1] + '"/>'; });
-    [0, 2.4, 4.8].forEach(function (t) { h += '<circle class="co go" r="8"><animateMotion dur="7.2s" begin="' + (t - 7.2 + i * .6 - 2) + 's" repeatCount="indefinite" path="' + d + '"/></circle>'; });
+    [0, 2.4, 4.8].forEach(function (t) { h += '<circle class="co go" r="8"><animateMotion dur="7.2s" begin="' + (t - 7.2 + i * .6 - 2) + 's" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;.82;1" path="' + d + '"/></circle>'; });
+    h += '<circle class="end" r="13" cx="' + d.split(' ').slice(-2)[0] + '" cy="' + d.split(' ').pop() + '" fill="none" stroke="#FFD100" stroke-width="3.5"/>';
   });
-  return { svg: h + '</svg>', alt: 'Photo of the leaf model, cut open from top to bottom.' + (co ? ' White dots move in through the pores and between the loose cells.' : ''), w: 643, max: 640, credit: co ? 'White dots = ' + CO2 + '. The air spaces are joined, also behind the cells.' : '' };
+  return { svg: h + '</svg>', alt: 'Photo of the leaf model, cut open from top to bottom.' + (co ? ' White dots move in through the pores, between the loose cells and stop on chloroplasts.' : ''), w: 643, max: 640, credit: co ? 'White dots = ' + CO2 + '. Gold rings = chloroplasts with chlorophyll. The air spaces are joined, also behind the cells.' : '' };
 }
 var MODEL = leaf(), GAS = leaf(1);
 var AT = LeafMap.AT, TWIN = LeafMap.TWIN;   // the places and the numbers: leafmap6.js, the same on the In-Lab Leaf Model page
@@ -84,7 +85,7 @@ LabBench.init({ lab: 6, key: 'lab6.leaf.v1', title: 'The Leaf', pages: '6-14 to 
  { name: 'Bottom to top', doneMsg: 'You know the way down and the way up. Next: all the names from memory.', seq: [
   { id: 'up1', type: 'label', lead: 'Go up: ' + N + ' to 1', q: 'Start at the bottom. Say the name of each structure to yourself. Then tap its job.', what: 'What is the job of number #?', pickme: 'pick its job', pic: MODEL, spots: pins(DOWN.slice().reverse(), function (k) { return JOB[k]; }), hints: ['Begin with the layer of cells at the bottom, then the gaps above it.', 'Look at the shape and the place. What could it be good for?'] },
   { id: 'gas1', type: 'order', lead: 'The way of ' + CO2, q: 'A molecule of ' + CO2 + ' is under the leaf. Which way does it go?', pic: MODEL, list: ['through the stoma pore', 'into the air spaces', 'into a mesophyll cell', 'into a chloroplast with chlorophyll'], hints: ['It starts at number 4, at the bottom.', 'The chloroplasts with chlorophyll are inside the cells.'] },
-  { id: 'gas2', type: 'html', lead: 'Now watch it', pic: GAS, text: '<p>' + CO2 + ' comes in through the pores. It circulates in the air spaces until it reaches a cell.</p><p>Compare: was your order the same?</p>' + quote(M.airspace) },
+  { id: 'gas2', type: 'html', lead: 'Now watch it', pic: GAS, text: '<p>' + CO2 + ' comes in through the pores. It circulates in the air spaces until it reaches a cell.</p><p>In the cell it goes to a <b>chloroplast with chlorophyll</b>. There it stops: this is where it is used.</p><p>Compare: was your order the same?</p>' + quote(M.airspace) },
   { id: 'up2', type: 'text', lead: 'Down or up?', label: 'Which way was harder for you, down or up? At which number did you have to stop and think?', ph: 'Harder was… I stopped at number… because…' }] },
  { name: 'From memory', doneMsg: 'Knowing how well you know it is part of learning it.', seq: [
   { id: 'pre1', type: 'num', any: true, lead: 'Predict yourself', label: 'Next you name all ' + N + ' structures without help. How many will you get right the first time?', unit: 'of ' + N },
