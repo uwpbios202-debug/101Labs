@@ -708,7 +708,7 @@ function focusNow() {
     q.focus({ preventScroll: true });
     var nav = document.querySelector('.bios-nav'), top = (nav ? nav.getBoundingClientRect().bottom : 0) + 8, r = q.closest('li').getBoundingClientRect();
     if (r.top < top || r.bottom > innerHeight - 8) window.scrollTo(0, Math.max(0, window.scrollY + r.top - top));
-  } else if (!nx.disabled) nx.focus({ preventScroll: false });
+  } else { nx = document.querySelector('[data-nextnow]') || nx; if (!nx.disabled) nx.focus({ preventScroll: false }); }
 }
 // ---- last step: what to go back to ----
 function from(it, i) { var n = A.STEPS[i].name, l = it.lead || ''; return n + (l && l !== n ? ', ' + l : ''); }   // where a question is: "Water, Stop 2: Root"
