@@ -28,7 +28,7 @@ var FILM = [
 var FIND = [{ q: 'These are the two alleles, one under the other. <b>Find the difference.</b> Tap it.', vb: [0, 0, 380, 236], alt: 'Two stretches of DNA with ten colored base pairs each', ok: 'You found it: place 1.', hint: 'Compare the colors place by place, from the left.',
   more: '<rect width="380" height="236" fill="#fff"/>' + word(24, 'purple allele') + strip(U, 718, TOP, 32) + strip(U, 718, LOW, 128) + word(232, 'white allele'),
   hits: AT.map(function (x, i) { return [col(i) + 1, 34, 28, 182, 'place ' + (i + 1)]; }), want: [0] }];
-window.ALLELES10 = { name: 'One pair apart', doneMsg: 'Next: how the alleles get to the offspring.', seq: [
+window.ALLELES10 = { name: 'One pair apart', doneMsg: 'Next: how a parent makes gametes.', seq: [
   { id: 'al_find', type: 'model', sheet: false, lead: 'Find it yourself first', make: F.tap('al_find', FIND), btn: 'Go on', html: CREDIT, play: F.hits([0]), x: 'One place out of ten is different.' },
   { id: 'al_film', type: 'model', sheet: false, lead: 'Watch the difference', make: F.film('al_film', FILM, { moves: ['Line up', 'Same', 'Different', 'What follows', 'Which one shows'] }), btn: 'I saw all six', play: F.all, html: CREDIT, x: 'Same locus, one base pair apart.' },
   { id: 'al_how', type: 'ask', sure: true, a: 0, lead: 'How different?', q: 'In this figure, how do the two alleles differ?', opts: ['one base pair of the ten shown', 'every base pair', 'they are at different loci'], x: 'A small change in the DNA makes a different allele.', quote: M.allele, hints: ['Think of the blinking box.'], draft: true, src: SRC },
