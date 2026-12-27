@@ -607,6 +607,8 @@
         .fd-title p { margin: 0; color: #016836; font-weight: 600; font-size: 1rem; line-height: 1.3; }
         .fd-progress { margin: 0 0 4px; padding: 4px 0; }
         .fd-card { margin-bottom: 8px; }
+        #fd-big3 { clear: both; }
+        #fd-goals-3 { padding-top: 8px; padding-bottom: 8px; } #fd-goals-3 h2, #fd-goals-3 p { display: inline; } #fd-goals-3 h2 { margin-right: 6px; }
         #page1 > .learning-goal { padding-top: 8px; padding-bottom: 8px; }
         #page1 > .learning-goal h2, #page1 > .learning-goal h2 + p { display: inline; }
         #page1 > .learning-goal h2 { margin-right: 6px; }
@@ -755,7 +757,7 @@
 .fd-back { border-width: 1px !important; }
 @media (pointer: coarse) { .fd-container button:not([data-k]), .fd-top button, .fd-container .fd-btn, .fd-top .fd-btn, .fd-back, .fov-pick button, .fov-knobs button, .lbl-nav .fd-btn, .fov-steps .fov-nav .fd-btn { min-height: 40px !important; } }
 </style>
-<link rel="stylesheet" href="field-zoom.css?v=1">
+<link rel="stylesheet" href="field-zoom.css?v=2">
 </head>
 
 <body>
@@ -924,6 +926,10 @@
                 </ol>
                 <p><strong>HPD</strong> = High Power Diameter (the diameter that you are trying to determine).</p>
             </section>
+            <section class="learning-goal fd-card" id="fd-goals-3" style="display: none;">
+                <h2>Goal</h2>
+                <p><strong>Memorize</strong> the color, the lens and the field diameter. You will use them constantly in BIOS101.</p>
+            </section>
             <div id="fd-step-calculate" class="fd-card">
                 <h2>Step 2: Calculating High Power Fields</h2>
 
@@ -1046,7 +1052,6 @@
 
             <div id="fd-step-memorize" class="fd-card" style="display: none;">
                 <h2>Step 3: The "Big Three"</h2>
-                <p>You must memorize these: the color, the lens and the field diameter. You will use them constantly in BIOS101.</p>
 
                 <div id="fd-big3" style="display: flex; justify-content: space-around; flex-wrap: wrap; gap: 1rem; margin: 2rem 0;">
                     <div
@@ -1621,12 +1626,13 @@
 
         // Works like a calculator on the numbers that are typed in, right or wrong. Check Answer finds the mistakes.
         // Help boxes show the first time only, never again (Stephen 12/26): setup help in Steps 0, 1A and 1B, calculation help until the 10x answer is right.
-        // The two HPD goals belong to Step 2, so they do not follow into Steps 3 and 4.
+        // Each goal shows in its own step only: calculate in Step 2, memorize in Step 3.
         function fdOnce(now) {
             const show = (id, yes) => { document.getElementById(id).style.display = yes ? '' : 'none'; };
             show('fd-setup-help', now <= 2 && window.fdReached <= 2);
             show('fd-calc-help', now === 5 && window.fdReached <= 5 && !validationState.math10xCorrect);
             show('fd-goals-2', now === 5);
+            show('fd-goals-3', now === 6);
         }
         function fdCalcHpd(lens) {
             const a = fdNum('fd-val-lpd-' + lens), b = fdNum('fd-val-lpm-' + lens), c = fdNum('fd-val-hpm-' + lens), fb = 'fd-feedback-math-' + lens + 'x';
