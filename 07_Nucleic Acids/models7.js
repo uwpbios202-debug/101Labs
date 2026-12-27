@@ -50,7 +50,6 @@ function ladder(L, R, at, o) {      // the white tubes are shorter than in the k
   }
   h += '<rect width="334" height="' + H + '" rx="8" fill="#d7e6ee"/>' + t(XL, 18, '5′');
   if (R && !o.dir) h += line(XR, 26, XR, H - 26, '#111', 3, '7 6');
-  if (o.dir) h += t(XR, 18, '3′');
   for (i = 0; i < n; i++) {
     y = 66 + i * P; var l = L[i], r = R ? R[i] : undefined;
     if (l || i === at) nt(XL, y, l, 0);
@@ -58,8 +57,9 @@ function ladder(L, R, at, o) {      // the white tubes are shorter than in the k
     if (l && r) top += dots((XL + XR) / 2, y, BONDS[l]);
     if (i === at) top += '<path d="M' + (R ? XR + 14 : XL + 112) + ' ' + y + ' l12 -8 v16 z" fill="#4B2E83"/>';
   }
-  var a = Math.min(n, L.length + (at === L.length ? 1 : 0)) - 1, z = Math.min(n, (R || []).length + (at > -1 ? 1 : 0)) - 1;     // right beside the ends, also while a strand grows
-  top += t(XL, 66 + a * P + 61, '3′') + (o.dir ? t(XR, 66 + Math.max(0, z) * P + 61, '5′') : '');
+  var a = Math.min(n, L.length + (at === L.length ? 1 : 0)) - 1, on = [];     // the end labels stand right beside the ends, also while a strand grows
+  for (i = 0; i < n; i++) if (R && (R[i] || i === at)) on.push(i);
+  top += t(XL, 66 + a * P + 61, '3′') + (o.dir && on.length ? t(XR, 66 + on[0] * P - 48, '3′') + t(XR, 66 + on[on.length - 1] * P + 61, '5′') : '');
   return svg(334, H, 'DNA ladder made of the kit pieces: ' + L.map(function (x, k) { return (x || '?') + (R ? '-' + (R[k] || '?') : ''); }).join(', '), h + tubes + top, 334);
 }
 function dots(x, y, n) { var h = ''; for (var i = 0; i < n; i++) { var yy = y + (i - (n - 1) / 2) * 7; h += line(x - 9, yy, x + 9, yy, '#111', 2.5, '3 3'); } return h; }
@@ -144,9 +144,11 @@ var K = {};
 
 /* 1. Build DNA: the student's own strand, then the direction, then the partners, then the twist */
 K.ladder = function (box, saved, keep) {
+  // Strand 2 starts at the bottom, at its 5′ end, and grows up at its 3′ end (Stephen, 12/27/2026). s.r holds its lowest rungs, from top to bottom, so a finished one reads like strand 1.
   var fresh = false;
   var m = frame(box, { l: [], dir: '', r: [], twist: false }, saved, keep, function (m) {
-    var s = m.s, n = 8, ctl, pic;
+    var s = m.s, n = 8, ctl, pic, up = n - s.r.length;     // up = how many rungs are still open, above strand 2
+    if (up > 0 && s.r.some(function (x, k) { return PAIR[s.l[up + k]] !== x; })) { s.r = []; up = n; }     // half a strand saved when it still grew from the top
     if (s.l.length < n) {
       pic = ladder(s.l, null, s.l.length, { n: n });
       ctl = '<p class="q">Strand 1: add nucleotide ' + (s.l.length + 1) + ' of 8</p><p>You choose the order. Each one brings its own sugar and phosphate.</p>' + baseBtns(['A', 'T', 'G', 'C']);
@@ -154,18 +156,18 @@ K.ladder = function (box, saved, keep) {
       pic = ladder(s.l, [], -1, { n: n });
       ctl = '<p class="q">Which way does strand 2 run?</p><p>Strand 1 has its 5′ end at the top.</p><div class="row"><button type="button" class="opt" data-dir="same">Its 5′ end is at the top too</button><button type="button" class="opt" data-dir="anti">Its 5′ end is at the bottom</button></div>';
     } else if (s.r.length < n) {
-      pic = ladder(s.l, s.r, s.r.length, { n: n, dir: s.dir });
-      ctl = '<p class="q">Strand 2: which base pairs with ' + s.l[s.r.length] + '?</p><p>Pair ' + (s.r.length + 1) + ' of 8.</p>' + baseBtns(['A', 'T', 'G', 'C']);
+      pic = ladder(s.l, new Array(up).fill('').concat(s.r), up - 1, { n: n, dir: s.dir });
+      ctl = '<p class="q">Strand 2: which base pairs with ' + s.l[up - 1] + '?</p><p>Pair ' + (s.r.length + 1) + ' of 8. ' + (s.r.length ? 'Add the next nucleotide at the <b>3′ end</b>. The strand grows up.' : 'Start at the bottom, at the <b>5′ end</b> of strand 2.') + '</p>' + baseBtns(['A', 'T', 'G', 'C']);
     } else {
       pic = s.twist ? '<canvas width="' + HX.w * 2 + '" height="' + HX.h * 2 + '" role="img" aria-label="The ladder twisted into a double helix. Pairs from top to bottom: ' + s.l.map(function (x, k) { return x + '-' + s.r[k]; }).join(', ') + '" style="display:block;width:100%;max-width:' + HX.w + 'px;height:auto;margin:0 auto;border-radius:8px"></canvas>' : ladder(s.l, s.r, -1, { n: n, dir: s.dir });
       ctl = '<p class="q">' + (s.twist ? 'A double helix' : 'Eight rungs. All pairs fit.') + '</p><p>' + (s.twist ? 'The rails turn around each other. The base pairs stay inside.' : 'Now twist the ladder.') + '</p><div class="row"><button type="button" class="' + (s.twist ? '' : 'go') + '" data-f="tw" data-twist>' + (s.twist ? 'Show the ladder' : 'Twist it') + '</button>' + (s.twist ? '<button type="button" class="go" data-f="ro" data-round>Turn it around</button>' : '') + '</div>' + (s.twist ? HAND : '');
     }
     return { pic: pic, ctl: ctl, on: function (box) {
       each(box, '[data-base]', function (b) {
-        var x = b.getAttribute('data-base'), at = s.r.length, f = '[data-base="A"]';
+        var x = b.getAttribute('data-base'), at = n - 1 - s.r.length, f = '[data-base="A"]';
         if (s.l.length < n) { s.l.push(x); m.tell(''); return m.save(); }
         if (PAIR[s.l[at]] !== x) { var pu = function (z) { return z === 'A' || z === 'G'; }; m.tell(pu(x) === pu(s.l[at]) ? 'Not yet. ' + (pu(x) ? 'Two double-ring bases are too wide for one rung.' : 'Two single-ring bases are too short for one rung.') : 'Not yet. The size fits, but these two do not make the right hydrogen bonds. Try the other one.'); return m.put(f); }
-        s.r.push(x); m.tell(s.l[at] + ' and ' + x + ': ' + BONDS[x] + ' hydrogen bonds.', true); m.save();
+        s.r.unshift(x); m.tell(s.l[at] + ' and ' + x + ': ' + BONDS[x] + ' hydrogen bonds.', true); m.save();
       });
       each(box, '[data-dir]', function (b) { if (b.getAttribute('data-dir') === 'same') { m.tell('Not yet. “Antiparallel” means side by side, but in opposite directions.'); return m.put('[data-dir]'); } s.dir = 'anti'; m.tell('Yes. The two strands are antiparallel.', true); m.save(); });
       each(box, '[data-twist]', function () { s.twist = !s.twist; fresh = s.twist; m.tell(''); m.save(); });
