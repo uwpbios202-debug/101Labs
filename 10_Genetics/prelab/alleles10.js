@@ -15,6 +15,10 @@ function pair(low, move) {   // the two stretches: apart, or the white one broug
   return '<rect width="380" height="380" fill="#fff"/>' + word(24, 'DNA of the purple allele') + strip(L, 735, TOP, 32) + (move ? '<g class="go2" style="--x:0px;--y:' + move + 'px">' + w + '</g>' : w);
 }
 var VB = [0, 0, 380, 380];
+// the picture a question is about: two stretches of DNA with their names
+function two(top, bottom, low, alt) { return '<svg viewBox="0 0 380 250" role="img" aria-label="' + alt + '" style="display:block;width:100%;max-width:340px;height:auto">' + word(22, top) + strip(L, 735, low[0], 30) + strip(L, 735, low[1], 126) + word(236, bottom) + '</svg>' + CREDIT; }
+var BOTH = two('DNA of the purple allele', 'DNA of the white allele', [TOP, LOW], 'The DNA of the purple allele above the DNA of the white allele');
+var WHITES = two('white allele, from one parent', 'white allele, from the other', [LOW, LOW], 'Two copies of the DNA of the white allele');
 function frame(mv, say, more, alt) { return { vb: VB, mv: mv, say: say, more: more, alt: alt }; }
 var same = AT.slice(1).map(function (x, k) { return box(k + 1, 34, '#FFD100', k * .25) + box(k + 1, 144, '#FFD100', k * .25); }).join('');
 var differ = box(0, 34, '#e0131b', 0, 'glow') + box(0, 144, '#e0131b', 0, 'glow');
@@ -31,8 +35,8 @@ var FIND = [{ q: 'These are the two alleles, one under the other. <b>Find the di
 window.ALLELES10 = { name: 'One pair apart', doneMsg: 'Next: how a parent makes gametes.', seq: [
   { id: 'al_find', type: 'model', sheet: false, lead: 'Find it yourself first', make: F.tap('al_find', FIND), btn: 'Go on', html: CREDIT, play: F.hits([0]), x: 'One place out of ten is different.' },
   { id: 'al_film', type: 'model', sheet: false, lead: 'Watch the difference', make: F.film('al_film', FILM, { moves: ['Line up', 'Same', 'Different', 'What follows', 'Which one shows'] }), btn: 'I saw all six', play: F.all, html: CREDIT, x: 'Same locus, one base pair apart.' },
-  { id: 'al_how', type: 'ask', sure: true, a: 0, lead: 'How different?', q: 'In this figure, how do the two alleles differ?', opts: ['one base pair of the ten shown', 'every base pair', 'they are at different loci'], x: 'A small change in the DNA makes a different allele.', quote: M.allele, hints: ['Think of the blinking box.'], draft: true, src: SRC },
-  { id: 'al_dom', type: 'ask', sure: true, a: 0, lead: 'What “dominant” means', q: 'The purple allele is <b>dominant</b>. What does that tell you?', opts: ['it shows even when the other allele is the white one', 'its base pair destroys the other allele', 'it is the more common allele'], x: 'Both alleles stay as they are. One working copy is enough to see purple.', quote: M.normal, hints: ['Think of the plant with one of each.'], draft: true, src: SRC },
-  { id: 'al_why', type: 'ask', sure: true, a: 0, lead: 'Why white?', q: 'Why are the flowers white when both alleles are the white one?', opts: ['neither allele makes purple color', 'the white allele paints the flower white', 'the chromosome is shorter'], x: 'No purple color is made, so the flower is white. One purple allele would be enough to make it purple.', hints: ['What does the white allele not make?'], draft: true, src: SRC }
+  { id: 'al_how', html: BOTH, type: 'ask', sure: true, a: 0, lead: 'How different?', q: 'In this figure, how do the two alleles differ?', opts: ['one base pair of the ten shown', 'every base pair', 'they are at different loci'], x: 'A small change in the DNA makes a different allele.', quote: M.allele, hints: ['Think of the blinking box.'], draft: true, src: SRC },
+  { id: 'al_dom', html: BOTH, type: 'ask', sure: true, a: 0, lead: 'What “dominant” means', q: 'The purple allele is <b>dominant</b>. What does that tell you?', opts: ['it shows even when the other allele is the white one', 'its base pair destroys the other allele', 'it is the more common allele'], x: 'Both alleles stay as they are. One working copy is enough to see purple.', quote: M.normal, hints: ['Think of the plant with one of each.'], draft: true, src: SRC },
+  { id: 'al_why', html: WHITES, type: 'ask', sure: true, a: 0, lead: 'Why white?', q: 'Why are the flowers white when both alleles are the white one?', opts: ['neither allele makes purple color', 'the white allele paints the flower white', 'the chromosome is shorter'], x: 'No purple color is made, so the flower is white. One purple allele would be enough to make it purple.', hints: ['What does the white allele not make?'], draft: true, src: SRC }
 ] };
 })();
