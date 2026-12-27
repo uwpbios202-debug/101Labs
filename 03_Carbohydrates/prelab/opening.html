@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eat Wood?</title>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab3.opening.v1"></script>
+<style>
+  body { margin: 0; background: #14110f; color: #fff; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1160px; margin: 0 auto; padding: 8px 12px 12px; text-align: center; }
+  h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  [hidden] { display: none !important; }
+  /* Stephen's waiter: words in the dark space, buttons at the bottom left, away from the bite. Only his eyes move */
+  #scene { position: relative; width: min(100%, calc((100vh - 116px) * 1.777)); aspect-ratio: 1672 / 941; margin: 0 auto; border-radius: 10px; overflow: hidden; container-type: inline-size; background: #000; }
+  .shot { position: absolute; left: 0; right: 0; bottom: 0; aspect-ratio: 1672 / 941; }
+  .shot img { position: absolute; display: block; } .shot .base { inset: 0; width: 100%; height: 100%; }
+  #talk { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; opacity: 0; transition: opacity .3s; } #talk.on { opacity: 1; transition: none; }
+  .part { position: absolute; inset: 0; }
+  .words { position: absolute; left: 33cqw; right: 2cqw; top: 1.5cqw; }
+  .words p { margin: 0 0 .8cqw; text-shadow: 0 2px 8px #000, 0 0 4px #000; }
+  .press { position: absolute; left: 1.5cqw; bottom: 1cqw; margin: 0; }
+  .big { font-size: 5cqw; font-weight: 800; line-height: 1.12; text-wrap: balance; }
+  .mid { font-size: 3cqw; font-weight: 700; line-height: 1.25; text-wrap: balance; }
+  #end .big { font-size: 4.4cqw; } #end .mid { font-size: 2.6cqw; }
+  .gold { color: #ffd66b; }
+  @media (max-width: 720px) {
+    #scene { width: 100%; aspect-ratio: auto; height: min(calc(100vh - 124px), 170.2cqw); }
+    .shot { aspect-ratio: 941 / 1602; }
+    .words { left: 3cqw; right: 3cqw; top: 3cqw; }
+    .words p { margin-bottom: 2cqw; }
+    .big { font-size: 11cqw; } .mid { font-size: 7cqw; }
+    #end .big { font-size: 8.4cqw; } #end .mid { font-size: 5.4cqw; }
+    .press { left: 2cqw; bottom: 2cqw; display: flex; flex-direction: column; align-items: flex-start; }
+  }
+  @media (max-width: 720px) and (max-height: 700px) { .words { top: 1.5cqw; } .words p { margin-bottom: 1cqw; } .big { font-size: 9.5cqw; } #end .big { font-size: 7.2cqw; } #end .mid { font-size: 4.7cqw; } }
+  @media (max-width: 350px) { #scene button, #scene .next { padding: 8px 12px; font-size: 1.14rem; } }
+  /* His eyes: 6% right and 10% down = the corner of the table */
+  .door .iris, .menu .iris { animation: menu 8s ease-in-out infinite; }
+  .crunch .iris { animation: crunch 4s ease-in-out forwards; }
+  .bill .iris { animation: bill 7s ease-in-out infinite; }
+  .end .iris { animation: menu 10s ease-in-out infinite; }
+  @keyframes menu { 0%, 42% { transform: none; } 46%, 66% { transform: translate(6%, 10%); } 70%, 100% { transform: none; } }
+  @keyframes crunch { 0%, 45% { transform: translate(6%, 10%); } 55%, 100% { transform: none; } }
+  @keyframes bill { 0%, 30% { transform: none; } 33%, 45% { transform: translate(6%, 10%); } 48%, 58% { transform: none; } 61%, 72% { transform: translate(6%, 10%); } 75%, 100% { transform: none; } }
+  .slip { width: fit-content; margin: 1.2cqw auto; padding: .3em 1em; border-radius: 6px; background: #fffdf5; color: #000; font-size: max(1.2rem, 2.6cqw); font-weight: 700; line-height: 1.5; text-align: left; transform: rotate(-2deg); }
+  [data-t] { transition: opacity .35s, transform .35s; }
+  .wait { opacity: 0; visibility: hidden; }
+  #scene.bite { animation: shake .5s linear; }
+  @keyframes shake { 20%, 60% { transform: translateX(-12px) rotate(-1deg); } 40%, 80% { transform: translateX(12px) rotate(1deg); } }
+  button, .next { display: inline-block; box-sizing: border-box; min-height: 48px; margin: 4px; padding: 10px 22px; border: 2px solid #fff; border-radius: 999px; background: #17100b; color: #fff; font-family: inherit; font-size: 1.25rem; font-weight: 700; line-height: 1.3; text-shadow: none; text-decoration: none; cursor: pointer; }
+  button:focus-visible, .next:focus-visible { outline: 3px solid #8fd3ff; outline-offset: 2px; }
+  [tabindex="-1"]:focus { outline: none; }
+  .main { background: #ffd66b; border-color: #ffd66b; color: #1c1503; }
+  @media (prefers-reduced-motion: reduce) { [data-t] { transition: none; } #scene.bite, #scene .iris { animation: none; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Can you eat a wooden table?</h1>
+  <section id="scene">
+    <div class="shot" id="before"><img class="base" alt="Cartoon: a very serious waiter in a black suit presents a bare wooden table. On it are only a napkin, a knife and a fork."><img class="iris" alt=""></div>
+    <div class="shot" id="after" hidden><img class="base" alt="Cartoon: the same waiter, not amused. The corner of the wooden table has a big bite mark."><img class="iris" alt=""></div>
+    <video id="talk" playsinline preload="auto" tabindex="-1" aria-hidden="true"></video>
+    <div class="part" id="door">
+      <div class="words"><p class="big">You are hungry.</p>
+      <p class="mid gold">A very fancy restaurant.</p></div>
+      <p class="press"><button type="button" class="main" id="sit">Sit down</button></p>
+    </div>
+    <div class="part" id="menu" hidden>
+      <div class="words"><p class="big"><span data-t="0.2">“Tonight’s special:</span> <span data-t="1.5">the table.”</span></p>
+      <p class="mid gold" data-t="1.5" data-clip="sugar">“It’s full of sugar.”</p></div>
+      <p class="press" data-t="1.9"><button type="button" class="main" id="eat">Take a bite</button></p>
+    </div>
+    <div class="part" id="crunch" hidden>
+      <div class="words"><p class="big" tabindex="-1">CRUNCH.</p>
+      <p class="mid gold" data-t="2.4" data-clip="how">“And how is the table?”</p></div>
+      <p class="press" data-t="1.8"><button type="button" data-voice="oak" data-say="“Thank you. It’s oak.”">Woody</button> <button type="button" data-voice="dentist" data-say="“Our dentist had the table too.”">I need a dentist</button></p>
+    </div>
+    <div class="part" id="bill" hidden>
+      <div class="words"><p class="mid gold" id="reply" tabindex="-1"></p>
+      <div class="slip" data-t="2.4">Calories: zero<br>Splinters: one</div></div>
+      <p class="press" data-t="1.2"><button type="button" class="main" id="food">Do you have real food?</button></p>
+    </div>
+    <div class="part" id="end" hidden>
+      <div class="words"><p class="mid gold" tabindex="-1" data-t="0.1">“Of course. Bread.”</p>
+      <p class="mid" data-t="2.5">Bread is full of glucose chains. So is wood.</p>
+      <p class="big" data-t="1.8" data-clip="why">So why is one dinner, and the other furniture?</p>
+      <p class="mid gold" data-t="4.9" data-clip="water">“Water?”</p></div>
+      <p class="press" data-t="0.8"><a class="next main" href="water.html">Yes. Water, please. →</a> <button type="button" id="again">↻ Order again</button></p>
+    </div>
+  </section>
+</main>
+<script>
+(function () {
+'use strict';
+// His four pictures. The irises are painted out and lie on top as a piece of their own: [left, top, width] in % of the picture
+var PIC = { wide: [21.053, 16.153, 6.28], 'wide-bite': [21.172, 16.047, 6.1], tall: [27.63, 48.939, 10.627], 'tall-bite': [27.63, 48.876, 10.84] }, small = matchMedia('(max-width: 720px)');
+function pictures() {
+  [['before', ''], ['after', '-bite']].forEach(function (s) {
+    var n = (small.matches ? 'tall' : 'wide') + s[1], b = document.querySelector('#' + s[0] + ' .base'), i = document.querySelector('#' + s[0] + ' .iris'), p = PIC[n];
+    b.src = '../images/table-' + n + '.webp'; i.src = '../images/table-' + n + '-iris.webp'; i.style.left = p[0] + '%'; i.style.top = p[1] + '%'; i.style.width = p[2] + '%';
+  });
+}
+pictures(); small.addEventListener('change', pictures);
+var KEY = 'lab3.opening.v1', $ = function (id) { return document.getElementById(id); }, S, turn = 0, open = null;
+var still = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { S = {}; }
+// One line at a time. A tap anywhere shows all of it at once.
+function finish() { clearTimeout(turn); if (open) open.forEach(function (x) { x.classList.remove('wait'); }); open = null; }
+function show(id, all) {
+  finish(); quiet(); ['door', 'menu', 'crunch', 'bill', 'end'].forEach(function (x) { $(x).hidden = x !== id; });
+  $('scene').className = id; var whole = id === 'door' || id === 'menu'; $('before').hidden = !whole; $('after').hidden = whole;
+  if (all || still) return;
+  var list = open = [].slice.call($(id).querySelectorAll('[data-t]')); list.forEach(function (x) { x.classList.add('wait'); });
+  (function next() { if (!list.length) { open = null; return; } turn = setTimeout(function () { var x = list.shift(); x.classList.remove('wait'); if (x.hasAttribute('data-clip')) speak(x.getAttribute('data-clip')); next(); }, (small.matches || !CLIPS.length ? Math.min(1.5, list[0].getAttribute('data-t')) : list[0].getAttribute('data-t')) * 1000); })(); // no voice: no long waits
+}
+// He speaks: a clip lies over the picture while it plays. A line with data-clip="name" plays ../media/table/name.mp4 when it appears.
+// Computers only, until there are clips in the phone shape. One player for all clips: iPads allow sound only in a player that the student started.
+var talk = $('talk'), CLIPS = [];
+function file(n) { return '../media/table/' + n + '.mp4'; }
+if (!small.matches && !still && CLIPS.length) { talk.src = file(CLIPS[0]); CLIPS.slice(1).forEach(function (n) { fetch(file(n)).catch(function () {}); }); }
+function quiet() { talk.classList.remove('on'); talk.pause(); }
+function speak(n) {
+  if (small.matches || still || CLIPS.indexOf(n) < 0) return;
+  if (talk.getAttribute('src') !== file(n)) talk.src = file(n); else talk.currentTime = 0;
+  talk.play().then(function () { talk.classList.add('on'); }).catch(function () {});
+}
+talk.onended = quiet;
+function go(id) { show(id); scrollTo(0, 0); var f = $(id).querySelector('[tabindex]'); if (f) f.focus({ preventScroll: true }); }
+document.querySelector('main').addEventListener('click', function (e) { if (!e.target.closest('button, a')) finish(); });
+$('sit').onclick = function () { go('menu'); speak('special'); };
+$('eat').onclick = function () { go('crunch'); $('scene').classList.add('bite'); };
+document.querySelectorAll('[data-say]').forEach(function (b) { b.onclick = function () { $('reply').textContent = b.getAttribute('data-say'); go('bill'); if (b.hasAttribute('data-voice')) speak(b.getAttribute('data-voice')); }; });
+$('food').onclick = function () { S.done = 1; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} go('end'); speak('bread'); };
+$('again').onclick = function () { go('menu'); speak('special'); };
+if (S.done) show('end', true); else show('door');
+})();
+</script>
+<script src="/101Labs/shared/clear-work.js?v=1" data-clear="lab3.opening.v1" data-before="h1"></script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>
