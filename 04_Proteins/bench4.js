@@ -200,11 +200,10 @@ function molecule(st) {
 function finish(id) { S.done[id] = 1; if (S.at === id) S.at = ''; delete flash[id]; wantFocus = true; A.save(); redraw(); }
 function redraw() { var y = window.scrollY, w = wantFocus; wantFocus = false; A.render(); window.scrollTo(0, y); if (w) { wantFocus = true; focusNow(); } }   // the page stays where it is
 // Clear: the work as it was is kept until the student leaves the page, so one tap brings it back. Not in localStorage: the next student on this computer must not find it
-var undo = null, undoAt = 0;
+var undo = null;
 function cleared(snap, what) {
-  undo = snap; undoAt = S.step; var b = el('clearedBar'); b.hidden = false;
-  b.innerHTML = '<span>' + what + '</span> <button type="button" id="undoClear">Undo</button>';
-  el('undoClear').onclick = function () { var x = JSON.parse(undo); pads = {}; flash = {}; molAt = ''; Object.keys(S).forEach(function (k) { delete S[k]; }); Object.keys(x).forEach(function (k) { S[k] = x[k]; }); undo = null; b.hidden = true; A.save(); A.render(); window.scrollTo(0, 0); };
+  undo = snap; var b = el('undoClear'); b.disabled = false; el('clearedBar').textContent = what + ' Undo brings it back.';
+  b.onclick = function () { var x = JSON.parse(undo); pads = {}; flash = {}; molAt = ''; Object.keys(S).forEach(function (k) { delete S[k]; }); Object.keys(x).forEach(function (k) { S[k] = x[k]; }); undo = null; b.disabled = true; el('clearedBar').textContent = 'Your work is back.'; A.save(); A.render(); window.scrollTo(0, 0); };
 }
 function clearAll() { var snap = JSON.stringify(S); pads = {}; flash = {}; molAt = ''; A.reset(); A.save(); window.scrollTo(0, 0); cleared(snap, 'All ' + A.STEPS.length + ' steps are empty. You are back at step 1.'); }
 // "Clear this step": only the open step goes back to empty
@@ -281,7 +280,6 @@ function after(s, api) {
   if (side) { stage.insertAdjacentHTML('beforeend', aside(st)); if (st.mol) molecule(st); }
   var ci = !S.prac && st.seq && cur(st); document.body.classList.toggle('onmol', !!ci && /^(make|read|find)$/.test(ci.type));   // working on the molecule: a phone shows only it and the question
   menu(); clock();
-  if (undo && S.step !== undoAt && el('undoClear')) { undoAt = S.step; el('clearedBar').querySelector('span').textContent = 'You cleared your work. Undo brings the old work back.'; }
   function again(id) { A.STEPS.forEach(function (t) { (t.seq || []).forEach(function (x) { if (x.id === id && x.type === 'make') { delete S.v[id]; delete S.v[id + '_c']; delete S.v[id + '_m']; delete S.v[id + '_r']; } }); }); }   // built again from the start
   function on(sel, fn) { stage.querySelectorAll(sel).forEach(function (b) { b.onclick = function () { fn(b); }; }); }
   on('[data-go]', function (b) { S.at = b.getAttribute('data-item') || ''; again(S.at); wantFocus = true; A.go(+b.getAttribute('data-go')); });
@@ -401,8 +399,8 @@ function linked(cfg) { var m = /^#step-(\d+)$/.exec(location.hash); if (!m || m[
 function init(cfg) {
   C = cfg;
   document.querySelector('.prog').insertAdjacentHTML('afterend', '<div id="hour" role="status" hidden><span id="hourMsg"></span> <a id="hourGo" class="btn" href="' + ROOT + 'during_lab/Lipase.html" hidden>Open Lipase</a><a id="hourWait" class="btn" href="#" hidden></a></div>');
-  el('stepsMenu').insertAdjacentHTML('beforebegin', '<button type="button" id="clearStep">Clear this step</button><button type="button" id="clearAll">Clear all steps</button>');
-  document.querySelector('.prog').insertAdjacentHTML('afterend', '<div id="clearedBar" role="status" hidden></div>');
+  el('stepsMenu').insertAdjacentHTML('beforebegin', '<button type="button" id="undoClear" title="Bring the cleared work back" disabled>↶ Undo</button><button type="button" id="clearStep">Clear this step</button><button type="button" id="clearAll">Clear all steps</button>');
+  document.querySelector('.prog').insertAdjacentHTML('afterend', '<div id="clearedBar" role="status"></div>');
   if (cfg.pills) { document.body.classList.add('haspills'); document.querySelector('.prog').insertAdjacentHTML('afterbegin', '<ol id="pills" class="pills" aria-label="Steps"></ol>'); }
   window.addEventListener('hashchange', function () { var n = linked(cfg); if (n > -1 && A && A.go) { S.at = ''; A.go(n); } });   // the page is already open
   cfg.steps.forEach(function (st) {

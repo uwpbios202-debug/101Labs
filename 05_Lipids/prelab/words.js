@@ -97,12 +97,13 @@ function myCard() {
 }
 function openWord(i) { hush(); if (i > -1) active = i; S.open = i; focusOn = true; if (S.step !== 0) api.go(0); else { api.save(); api.render(); } window.scrollTo(0, 0); }
 var STEPS = [
-  { name: 'All words', holds: function (s) { var x = W[s.open]; return x ? o(s.w)[x.id] !== undefined : Object.keys(o(s.w)).length > 0; }, custom: function (s) { S = s; return W[S.open] ? wordCard(W[S.open]) : listCard(); }, ok: function () { return W.every(done); } },
-  { name: 'From memory', holds: function (s) { return o(s.mem).q.length < N || s.mem.miss.length > 0; }, custom: function (s) { S = s; return memCard(); }, ok: function () { return !S.mem.q.length; } },
-  { name: 'In my words', holds: function () { var v = mine().v; return FIVE.some(function (f) { return String(v[f[0]] || '').trim(); }); }, custom: function (s) { S = s; return myCard(); }, ok: function () { var v = mine().v; return FIVE.every(function (f) { return String(v[f[0]] || '').trim(); }); } }
+  { name: 'All words', holds: function (s) { var x = W[s.open]; return x ? o(s.w)[x.id] !== undefined : Object.keys(o(s.w)).length > 0; }, custom: function (s) { S = s; return W[S.open] ? wordCard(W[S.open]) : listCard(); }, ok: function () { return W.every(done); }, clearName: function (s) { return W[s.open] && 'Clear this word'; }, clear: function (s) { var x = W[s.open]; if (x) delete s.w[x.id]; else s.w = {}; } },
+  { name: 'From memory', holds: function (s) { return o(s.mem).q.length < N || s.mem.miss.length > 0; }, custom: function (s) { S = s; return memCard(); }, ok: function () { return !S.mem.q.length; }, clear: function (s) { s.mem = { n: N, q: mixed(N, 'again' + Date.now()), miss: [] }; } },
+  { name: 'In my words', holds: function () { var v = mine().v; return FIVE.some(function (f) { return String(v[f[0]] || '').trim(); }); }, custom: function (s) { S = s; return myCard(); }, ok: function () { var v = mine().v; return FIVE.every(function (f) { return String(v[f[0]] || '').trim(); }); }, clear: function () { var x = mine(); FIVE.forEach(function (f) { delete x.v[f[0]]; }); try { localStorage.setItem(MINE, JSON.stringify(x)); } catch (e) { /* stays */ } } }
 ];
 function again() { hush(); focusOn = true; api.save(); var y = window.scrollY; api.render(); window.scrollTo(0, y); }
-Mastery.init({ key: 'lab5.words.v1', next: 'cellmembraneVideoQuiz.html', steps: STEPS,
+(Mastery.forgets = Mastery.forgets || []).push(function () { hush(); bad = {}; });
+Mastery.init({ key: 'lab5.words.v1', also: [MINE], next: 'cellmembraneVideoQuiz.html', steps: STEPS,
   fix: function (s) { S = s; s.w = o(s.w); s.mem = o(s.mem); if (typeof s.open !== 'number') s.open = -1; if (!Array.isArray(s.mem.q) || s.mem.n !== N) s.mem = { n: N, q: mixed(N, 'line'), miss: [] }; if (!Array.isArray(s.mem.miss)) s.mem.miss = []; },
   after: function (s, a) {
     S = s; api = a; var w = W[S.open];

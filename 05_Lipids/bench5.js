@@ -180,12 +180,6 @@ function after(s, api) {
     if (!armed) { over.textContent = 'Tap again to erase this page'; armed = setTimeout(function () { armed = 0; over.textContent = 'Start this page over'; }, 5000); return; }
     clearTimeout(armed); pads = {}; flash = {}; A.reset(); window.scrollTo(0, 0);
   };
-  // a page with a #clearStep button: empties only the step that is open, so it can be done again
-  var clr = el('clearStep');
-  if (clr) {
-    clr.hidden = !st.seq || !!S.prac || !st.seq.some(function (x) { return S.done[x.id] || val(x.id) || S.hint[x.id] || flash[x.id]; });
-    clr.onclick = function () { st.seq.forEach(function (x) { delete S.done[x.id]; delete S.v[x.id]; delete S.v[x.id + '_r']; delete S.hint[x.id]; delete flash[x.id]; }); S.at = ''; wantFocus = true; A.save(); A.render(); };
-  }
   var nn = el('stage').querySelector('[data-nextnow]'), nb = el('next'); nb.hidden = !!nn;   // beside a tall column the button stands under the finished work, not far below it
   if (nn) { nn.textContent = nb.textContent; nn.onclick = function () { nb.click(); }; }
   if (!st.seq || S.prac) return;
@@ -285,4 +279,5 @@ function init(cfg) {
   setInterval(clock, 5000); document.addEventListener('visibilitychange', clock);
 }
 window.Bench5 = { init: init };
+(Mastery.forgets = Mastery.forgets || []).push(function () { pads = {}; flash = {}; wantFocus = false; });   // shared/clear-work.js empties a step
 })();

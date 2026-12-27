@@ -74,5 +74,15 @@ window.lab3Steps = function (cfg) {
     var s = steps[at];
     if (s.click) s.click(e, function () { show(at, false); }, menu);
   });
+  // a link can open one step: ?step=2
+  if (/[?&]step=(\d+)/.test(location.search)) { at = +RegExp.$1 - 1; history.replaceState(null, '', location.pathname); }
   show(at, false);
+  // for shared/clear-work.js: what the open step holds
+  window.CLEAR = { steps: steps.length, step: function (all) {
+    var x = all[cfg.key], s = steps[at]; if (!x) return; x.n = x.n || {}; x.t = x.t || {};
+    stage.querySelectorAll('[data-save]').forEach(function (e) { delete x.n[e.getAttribute('data-save')]; });
+    stage.querySelectorAll('[data-tick]').forEach(function (e) { delete x.t[e.getAttribute('data-tick')]; });
+    if (s.draw && x.sk) delete x.sk[s.draw];
+    var own = { explore: 'seen', quiz: 'best', identify: 'pick' }[s.id]; if (own) delete x[own];
+  }, all: function (all) { all[cfg.key] = null; } };
 };

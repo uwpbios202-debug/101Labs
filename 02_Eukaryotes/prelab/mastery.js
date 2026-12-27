@@ -238,8 +238,14 @@ el('back').onclick=function(){
  else if(S.step>0){S.step--;var n=list(S.step).length;S.sub=n?n-1:0;}
  save();render();window.scrollTo(0,0);};
 var api={S:function(){return S;},STEPS:STEPS,save:save,render:render,go:function(i){pracClear();S.step=i;S.sub=0;save();render();window.scrollTo(0,0);},reset:function(){localStorage.removeItem(KEY);load();render();}};
-window.__mastery=api;if(cfg.expose)window[cfg.expose]=api;
-load();returning=answered().length>0;render();
+window.__mastery=api;(Mastery.forgets=Mastery.forgets||[]).push(function(){hid='';nudged={};returning=false;});if(cfg.expose)window[cfg.expose]=api;
+load();
+// a link can open one step, and one thing in it: ?step=2&at=s2 (step 2, the item s2). Nothing is erased. The link is used up at the first tap
+(function(){var m=/[?&]step=(\d+)/.exec(location.search),w=/[?&]at=([\w-]+)/.exec(location.search);if(!m||+m[1]<1||+m[1]>STEPS.length)return;
+ pracClear();S.step=+m[1]-1;S.sub=0;if(w)S.at=w[1];else if(S.at!==undefined)S.at='';
+ function used(){removeEventListener('pointerdown',used,true);removeEventListener('keydown',used,true);history.replaceState(history.state,'',location.pathname+location.hash);}
+ addEventListener('pointerdown',used,true);addEventListener('keydown',used,true);})();
+returning=answered().length>0;render();
 // swimmers: a small creature swims inside the question card. Its flagellum beats (a wave runs down it). Tap it to send it away and see the manual fact.
 // c = {name,img,w,rot0,axis,dir,cut,amp,waves,speed,fwd,fact}. w = display width of the cut-out. rot0 turns the picture so its tail lies along the axis.
 // axis 'x' or 'y': the tail runs along it. dir -1 = the tail is at the low end, +1 = the high end. cut = where the rigid body ends (0 to 1).

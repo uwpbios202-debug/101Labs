@@ -169,4 +169,5 @@ function init(cfg){
  document.addEventListener('visibilitychange',clock);
 }
 window.Bench={init:init,num:num};
+(Mastery.forgets=Mastery.forgets||[]).push(function(){flash={};wantFocus=false;});
 })();

@@ -211,4 +211,10 @@
     sb.addEventListener('sbview', function () { if (+sb.dataset.view !== seen) box.hidden = true; });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setUp); else setUp();
+  // for shared/clear-work.js: the card on the screen
+  function card() { return Array.prototype.filter.call(document.querySelectorAll('[data-steps] section.st-card'), function (c) { return !c.hidden; })[0]; }
+  function holds(c) { return !c ? '' : c === before ? 'before' : c === after ? 'after' : c === sb ? 'guess' : c.querySelector('#lq') || c.id === 'lq' ? 'lq' : c.querySelector('.st-mq-lab') ? 'quiz' : ''; }
+  function quizOf(all) { var L = window.LQ, x = L && all[L.key]; if (x) L.ids.forEach(function (i) { [x.v, x.done].forEach(function (m) { if (m) delete m[i]; }); }); }
+  window.CLEAR = { count: function () { return document.querySelectorAll('[data-steps] section.st-card').length; }, ok: function () { return !!holds(card()); },
+    step: function (all) { var h = holds(card()); if (h === 'lq') quizOf(all); else if (all[KEY]) delete all[KEY][h]; }, all: function (all) { all[KEY] = null; quizOf(all); } };
 })();

@@ -57,6 +57,7 @@ function stepHolds(S, st) {
     var t = o(S[m]), ids = m === 'ticks' ? own.t : own.a;
     return Object.keys(t).some(function (k) { return (ids.indexOf(k) > -1 || ids.indexOf(k.replace(/_[a-z]$/, '')) > -1) && bare(t[k]) !== undefined; });
   });
+  if (st.build && o(S.ord)[S.step] > 0) return true;   // the order puzzle: pieces already placed
   return some || (st.holds ? !!st.holds(S) : !!(st.clear && !(st.seq || []).length && !(st.items || []).length));   // own answers: holds(S) says, or the button stays
 }
 function seeStep() { var one = el('clearStep'); if (!one || !openStep) return; var S = openStep.A.S(); one.hidden = !!S.prac || (EMPTYHIDES.test(location.pathname) && !stepHolds(S, openStep.A.STEPS[S.step])); }

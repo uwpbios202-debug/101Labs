@@ -368,10 +368,24 @@ stage.addEventListener('click', function (e) {
 stage.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'n_q4') document.getElementById('q4Go').click(); });
 
 usePart();
+if (/[?&]step=(\d+)/.test(location.search)) { at = +RegExp.$1 - 1; history.replaceState(null, '', location.pathname + location.hash); }   // a link can open one step: ?step=5#potato
 show(at, false);
+// for shared/clear-work.js: the open step, and this part of the page (Iodine Test or Potato Cells)
+window.CLEAR = { count: function () { return steps.length; }, step: function (all) {
+    var x = all[KEY], s = steps[at]; if (!x) return;
+    stage.querySelectorAll('[data-save]').forEach(function (e) { delete x.n[e.getAttribute('data-save')]; });
+    stage.querySelectorAll('[data-tick]').forEach(function (e) { delete x.t[e.getAttribute('data-tick')]; });
+    if (s.draw && x.sk) delete x.sk[s.draw];
+    if (s.sample) { delete x.s[slugify(s.sample)]; x.log = x.log.filter(function (r) { return r.sample !== s.sample; }); }
+    if (s.id === 'b-q3') delete x.q3;
+}, ok: function () { return steps[at].id !== 'log'; }, all: function (all) {
+    var x = all[KEY]; if (!x) return;
+    if (part === 'potato') { x.n = {}; x.t = {}; x.sk = {}; delete x.q3; delete x.atB; } else { x.s = {}; x.log = []; delete x.at; }
+} };
 })();
 </script>
 <script src="/101Labs/shared/next-step.js" data-in=".nextrow"></script>
+<script src="/101Labs/shared/clear-work.js?v=1" data-clear="lab3.iodine.v1" data-before="#stepsMenu"></script>
 <script src="/101Labs/shared/bios-nav.js"></script>
 </body>
 </html>

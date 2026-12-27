@@ -228,4 +228,9 @@ window.addEventListener('resize', function () { var s = STEPS[S.at]; if (!s.f) c
 window.BuildProtein = { steps: STEPS, state: function () { return S; } };      // for the test
 window.addEventListener('hashchange', fromLink);
 if (!fromLink()) paint();
+// for shared/clear-work.js: "this step" is the round on the screen
+window.CLEAR = { stepName: 'Clear this round', step: function (all) {
+  var x = all[KEY], r = STEPS[S.at].r, l = STEPS.filter(function (s) { return s.r === r && !s.last; }); if (!x) return;
+  l.forEach(function (s) { ['ok', 'miss'].forEach(function (m) { if (x[m]) delete x[m][s.n]; }); if (s.guess && x.g) delete x.g[s.id]; if (s.lab) x.tried = []; }); x.at = l[0].n;
+} };
 })();
