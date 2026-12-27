@@ -378,19 +378,25 @@ K.change = function (box, saved, keep, o) {
   } };
 };
 
-/* 5. Chromatin packing: the student says what comes next, the drawing packs one step more */
+/* 5. Chromatin packing: the student says what comes next, the picture packs one step more. Pictures of the textbook, drawing and photo for each level (Stephen, 12/27/2026): images/pack-1.webp ... pack-5-photo.webp.
+ * name, text, what the drawing shows, its size, what the photo shows, its size */
 var PACK = [
-  ['DNA double helix', 'Only DNA. No protein yet.', function () { var a = '', b = '', h = '', x; for (x = 20; x <= 340; x += 4) { var y = 90 + 34 * Math.sin(x / 22), z = 90 - 34 * Math.sin(x / 22); a += (a ? 'L' : 'M') + x + ' ' + y.toFixed(1); b += (b ? 'L' : 'M') + x + ' ' + z.toFixed(1); if (x % 12 === 8) h += line(x, y, x, z, '#8a6d00', 3); } return h + '<path d="' + a + '" fill="none" stroke="#014a27" stroke-width="6"/><path d="' + b + '" fill="none" stroke="#4B2E83" stroke-width="6"/>'; }],
-  ['10-nm fiber: beads on a string', 'Histones are here now. Look closely: what could a bead be, and what is the string?', function () { var h = '<path d="M10 100 H350" stroke="#014a27" stroke-width="5"/>', i, x; for (i = 0; i < 5; i++) { x = 42 + i * 69; h += '<circle cx="' + x + '" cy="92" r="25" fill="#E9B8D4" stroke="#111" stroke-width="2"/><path d="M' + (x - 27) + ' 100 q27 -22 54 -6 M' + (x - 27) + ' 86 q27 -20 54 -6" fill="none" stroke="#014a27" stroke-width="5"/>'; } return h; }],
-  ['30-nm fiber', 'The string of beads coils up.', function () { var h = '', i, x; for (i = 0; i < 17; i++) { x = 26 + i * 19; h += '<circle cx="' + x + '" cy="' + (i % 2 ? 62 : 118) + '" r="17" fill="#E9B8D4" stroke="#111" stroke-width="1.6"/>' + (i ? line(x - 19, i % 2 ? 118 : 62, x, i % 2 ? 62 : 118, '#014a27', 4) : ''); } return h; }],
-  ['300-nm fiber: loops', 'The 30-nm fiber folds into loops. They hang on a scaffold of protein.', function () { var h = '<rect x="10" y="84" width="340" height="14" rx="6" fill="#C9C2B0" stroke="#111"/>', i, x; for (i = 0; i < 7; i++) { x = 34 + i * 48; h += '<path d="M' + x + ' 84 C' + (x - 34) + ' 6 ' + (x + 46) + ' 6 ' + (x + 12) + ' 84 M' + x + ' 98 C' + (x - 34) + ' 176 ' + (x + 46) + ' 176 ' + (x + 12) + ' 98" fill="none" stroke="#B0568A" stroke-width="8"/>'; } return h; }],
-  ['Mitotic chromosome', 'Fully condensed. Two sister chromatids, joined at the centromere.', function () { return '<g fill="#B0568A" stroke="#111" stroke-width="2.5"><path d="M150 12 q-22 0 -18 26 q6 36 32 52 q-28 18 -34 54 q-4 26 18 26 q20 0 26 -30 q6 -28 2 -50 q6 -22 -2 -48 q-6 -30 -24 -30z"/><path d="M212 12 q22 0 18 26 q-6 36 -32 52 q28 18 34 54 q4 26 -18 26 q-20 0 -26 -30 q-6 -28 -2 -50 q-6 -22 2 -48 q6 -30 24 -30z"/></g><circle cx="181" cy="90" r="9" fill="#FFD100" stroke="#111" stroke-width="2"/>'; }]
+  ['DNA double helix', 'Only DNA. No protein yet.', 'A blue double helix', 378, 145, 'a thin dark line', 723, 206],
+  ['10-nm fiber: beads on a string', 'Histones are here now. Look closely: what could a bead be, and what is the string?', 'Blue DNA winds around three purple balls of histones', 338, 210, 'a thin line with dark dots at even distances', 720, 214],
+  ['30-nm fiber', 'The string of beads coils up.', 'Many purple balls with DNA, coiled into one thick fiber', 470, 385, 'thick gray fibers', 653, 314],
+  ['300-nm fiber: loops', 'The 30-nm fiber folds into loops. They hang on a scaffold of protein.', 'The fiber lies in many loops', 350, 156, 'many thin loops come out of a dark scaffold', 726, 607],
+  ['Mitotic chromosome', 'Fully condensed. Two sister chromatids, joined at the centromere.', 'A purple chromosome with two thick chromatids side by side', 301, 434, 'one chromosome with two chromatids', 221, 567]
 ];
+function packPic(i) {
+  var p = PACK[i], f = '../images/pack-' + (i + 1);
+  return '<div class="m7-pack"><figure><img src="' + f + '.webp" width="' + p[3] + '" height="' + p[4] + '" alt="Drawing: ' + p[2] + '"></figure><figure><img class="ph" src="' + f + '-photo.webp" width="' + p[6] + '" height="' + p[7] + '" alt="Photo: ' + p[5] + '"><figcaption>The real thing, in an electron microscope</figcaption></figure></div><p>Campbell Biology, Figure 16.22</p>';
+}
 K.pack = function (box, saved, keep) {
   var m = frame(box, { n: 1, look: 0 }, saved, keep, function (m) {
     var s = m.s, see = s.look, p = PACK[see], left = PACK.slice(s.n), mixd = left.slice().sort(function (a, b) { return a[0] < b[0] ? 1 : -1; });
     var c = '<p class="q">' + (see + 1) + ' of 5: ' + p[0] + '</p><p>' + p[1] + '</p>' + (s.n < 5 ? '<p><b>What does it form next?</b></p><div class="row">' + mixd.map(function (x) { return '<button type="button" class="opt" data-next="' + PACK.indexOf(x) + '">' + x[0] + '</button>'; }).join('') + '</div>' : '<p><b>Look at each level again:</b></p>') + (s.n > 1 ? '<div class="row">' + PACK.slice(0, s.n).map(function (x, i) { return '<button type="button" data-f="l' + i + '" data-look="' + i + '" aria-pressed="' + (i === see) + '" aria-label="Look at ' + x[0] + '">' + (i + 1) + '</button>'; }).join('') + '</div>' : '');
-    return { pic: svg(360, 184, 'Drawing: ' + p[0], p[2](), 520), ctl: c, on: function (box) {
+    return { pic: packPic(see), ctl: c, on: function (box) {
+      var card = box.closest('.now'), go = card && card.querySelector('[data-model]'); if (go) go.style.display = s.n < 5 ? 'none' : '';     // nothing to check before the chromosome
       each(box, '[data-next]', function (b) { var i = +b.getAttribute('data-next'); if (i !== s.n) { m.tell('Not yet. That is a later step. Each step is a little thicker than the one before.'); return m.put('[data-next]'); } s.n++; s.look = i; m.tell(''); m.save(); });
       each(box, '[data-look]', function (b) { s.look = +b.getAttribute('data-look'); m.tell(''); m.save(); });
     } };
