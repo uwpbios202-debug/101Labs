@@ -842,6 +842,28 @@
         }
 
         .hpd { white-space: nowrap; } .hpd sub { font-size: .7em; line-height: 0; vertical-align: -.3em; }
+        /* Step 3: Leica objective lenses on the cards and in the match */
+        .app-container .lens-cards:not(.fd-hidden) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 8px 0; }
+        .app-container .lens-card { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 8px; border-radius: 8px; background: #4B2E83; color: #fff; }
+        .app-container .lens-card :is(h3, p) { margin: 0; color: #fff; }
+        .app-container .lens-card .lens-mm { font-size: 1.2rem; } .app-container .lens-card .lens-mm b { font-size: 2.2rem; line-height: 1.1; }
+        .app-container .lens-pic { display: flex; align-items: center; padding: 6px; border-radius: 6px; background: #fff; }
+        .app-container :is(.lens-pic, .lm-lens) img { display: block; width: 84px; height: auto; margin: 0; border-radius: 0; box-shadow: none; }
+        .app-container .lens-match { padding: 10px 12px; border-radius: 8px; background: #e3f2fd; }
+        .app-container .lens-match p { margin: 0 0 6px; } .app-container .lens-match .fd-btn { margin: 0; padding: 6px 10px; }
+        .app-container .lm-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; } .app-container .lm-chips:empty { display: none; }
+        .app-container .lm-chip { min-height: 44px; padding: 6px 16px; border: 2px solid #4B2E83; border-radius: 8px; background: #fff; color: #000; font-family: inherit; font-size: 1.1rem; font-weight: 700; cursor: pointer; }
+        .app-container .lm-chip[aria-pressed="true"] { background: #ffc845; }
+        .app-container .lm-lenses { display: flex; gap: 8px; }
+        .app-container .lm-lens { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; padding: 8px 14px; border: 2px dashed #4B2E83; border-radius: 8px; background: #fff; color: #000; font-family: inherit; cursor: pointer; }
+        .app-container .lm-lens.done { border: 2px solid #2e7d32; }
+        .app-container .lm-slot { min-width: 84px; font-size: 1.1rem; font-weight: 700; text-align: center; }
+        @media (max-width: 700px) {
+          .app-container .lens-card { flex-direction: column; justify-content: flex-end; gap: 4px; padding: 6px 4px; text-align: center; }
+          .app-container .lens-card .lens-mm b { font-size: 1.6rem; }
+          .app-container :is(.lens-pic, .lm-lens) img { width: 70px; }
+          .app-container .lm-lens { flex: 1; min-width: 0; padding: 8px 4px; } .app-container .lm-slot { min-width: 0; }
+        }
         .app-container :is(#fd-plug-10, #fd-plug-40) { column-gap: 8px; }
         .app-container :is(#fd-plug-10, #fd-plug-40) .fd-btn { padding: 6px 9px; }
         .fd-feedback-box {
@@ -2255,42 +2277,24 @@ body{background:#f5f2fa}
                     <h2>Step 3: The "Big Three"</h2>
                     <p>You must memorize these three numbers. You will use them constantly in BIOS101.</p>
 
-                    <div
-                        style="display: flex; justify-content: space-around; flex-wrap: wrap; gap: 1rem; margin: 2rem 0;">
-                        <div
-                            style="background: #4B2E83; color: white; padding: 2rem; border-radius: 8px; text-align: center; flex: 1;">
-                            <h3>4x</h3>
-                            <h1 style="font-size: 3rem;">5<span style="font-size:1rem">mm</span></h1>
-                            <p>Low Power</p>
-                        </div>
-                        <div
-                            style="background: #4B2E83; color: white; padding: 2rem; border-radius: 8px; text-align: center; flex: 1;">
-                            <h3>10x</h3>
-                            <h1 style="font-size: 3rem;">2<span style="font-size:1rem">mm</span></h1>
-                            <p>High Power</p>
-                        </div>
-                        <div
-                            style="background: #4B2E83; color: white; padding: 2rem; border-radius: 8px; text-align: center; flex: 1;">
-                            <h3>40x</h3>
-                            <h1 style="font-size: 3rem;">0.5<span style="font-size:1rem">mm</span></h1>
-                            <p>High Power</p>
-                        </div>
+                    <div class="lens-cards" id="fd-big3">
+                        <div class="lens-card"><span class="lens-pic"><img src="lenses/lens-4x.webp" width="300" height="295" alt="Leica 4x objective lens with a red ring"></span>
+                            <div><h3>4x</h3><p class="lens-mm"><b>5</b> mm</p><p>Low Power</p><p>Red ring</p></div></div>
+                        <div class="lens-card"><span class="lens-pic"><img src="lenses/lens-10x.webp" width="300" height="507" alt="Leica 10x objective lens with a yellow ring"></span>
+                            <div><h3>10x</h3><p class="lens-mm"><b>2</b> mm</p><p>High Power</p><p>Yellow ring</p></div></div>
+                        <div class="lens-card"><span class="lens-pic"><img src="lenses/lens-40x.webp" width="300" height="568" alt="Leica 40x objective lens with a blue ring"></span>
+                            <div><h3>40x</h3><p class="lens-mm"><b>0.5</b> mm</p><p>High Power</p><p>Blue ring</p></div></div>
                     </div>
 
-                    <div style="background: #e3f2fd; padding: 1.5rem; text-align: center; border-radius: 8px;">
-                        <h3>Spaced Repetition Check</h3>
-                        <p>Type the values to lock them in your memory.</p>
-                        <div
-                            style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 300px; margin: 0 auto;">
-                            <label style="text-align:right; padding-top:10px;">4x Diameter:</label>
-                            <input type="number" id="fd-mem-4" placeholder="mm">
-                            <label style="text-align:right; padding-top:10px;">10x Diameter:</label>
-                            <input type="number" id="fd-mem-10" placeholder="mm">
-                            <label style="text-align:right; padding-top:10px;">40x Diameter:</label>
-                            <input type="number" id="fd-mem-40" step="0.1" placeholder="mm">
+                    <div class="lens-match">
+                        <p><strong>Match each lens to its field diameter.</strong> <span id="lm-first">Cover the numbers first.</span>
+                            <button type="button" class="fd-btn" id="lm-start" onclick="lmStart()">Cover and match</button></p>
+                        <div id="lm-game" class="fd-hidden">
+                            <p id="lm-how">Tap a diameter, then tap its lens. You can also drag it.</p>
+                            <div id="lm-chips" class="lm-chips"></div>
+                            <div id="lm-lenses" class="lm-lenses"></div>
                         </div>
-                        <button class="fd-btn" onclick="fdCheckMemorization()">Check & Continue</button>
-                        <div id="fd-feedback-mem" class="fd-feedback-box"></div>
+                        <div id="fd-feedback-mem" class="fd-feedback-box" role="status"></div>
                     </div>
 
                     <button id="fd-btn-to-est" class="fd-btn fd-hidden" onclick="fdNextStep('fd-step-estimate')">Next:
@@ -3010,18 +3014,47 @@ body{background:#f5f2fa}
             fdUpdateProgress(lens === 10 ? 35 : 50);
         }
 
-        function fdCheckMemorization() {
-            const v4 = parseInt(document.getElementById('fd-mem-4').value);
-            const v10 = parseInt(document.getElementById('fd-mem-10').value);
-            const v40 = parseFloat(document.getElementById('fd-mem-40').value);
-
-            if (v4 === 5 && v10 === 2 && v40 === 0.5) {
-                fdShowFeedback('fd-feedback-mem', true, "You've got it! 5, 2, 0.5.");
-                document.getElementById('fd-btn-to-est').classList.remove('fd-hidden');
-                fdUpdateProgress(70);
-            } else {
-                fdShowFeedback('fd-feedback-mem', false, "Incorrect. Review the cards above and try again.");
-            }
+        // Match each Leica objective lens (red, yellow, blue ring) to its field diameter
+        const LM = { '4x': ['5', 'red', 295], '10x': ['2', 'yellow', 507], '40x': ['0.5', 'blue', 568] };
+        let lmPick = null;
+        const lmMix = list => { const a = [...list]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+        function lmStart() {
+            const big3 = document.getElementById('fd-big3'), cover = !big3.classList.contains('fd-hidden');
+            lmPick = null;
+            big3.classList.toggle('fd-hidden', cover);
+            document.getElementById('lm-game').classList.toggle('fd-hidden', !cover);
+            document.getElementById('lm-first').hidden = cover;
+            document.getElementById('lm-start').textContent = cover ? 'Show the numbers' : 'Cover and match';
+            document.getElementById('fd-feedback-mem').style.display = 'none';
+            if (!cover) return;
+            document.getElementById('lm-chips').innerHTML = lmMix(Object.keys(LM)).map(k => `<button type="button" class="lm-chip" draggable="true" data-mm="${LM[k][0]}" aria-pressed="false">${LM[k][0]} mm</button>`).join('');
+            document.getElementById('lm-lenses').innerHTML = lmMix(Object.keys(LM)).map(k => `<button type="button" class="lm-lens" data-lens="${k}"><img src="lenses/lens-${k}.webp" width="300" height="${LM[k][2]}" alt="${k} objective lens, ${LM[k][1]} ring" draggable="false"><span class="lm-slot">?</span></button>`).join('');
+            document.querySelectorAll('.lm-chip').forEach(c => {
+                c.onclick = () => lmChoose(c);
+                c.ondragstart = e => { lmChoose(c); e.dataTransfer.setData('text/plain', c.dataset.mm); };
+            });
+            document.querySelectorAll('.lm-lens').forEach(l => {
+                l.onclick = () => lmPlace(l);
+                l.ondragover = e => e.preventDefault();
+                l.ondrop = e => { e.preventDefault(); lmPlace(l); };
+            });
+        }
+        function lmChoose(chip) {
+            lmPick = chip;
+            document.querySelectorAll('.lm-chip').forEach(c => c.setAttribute('aria-pressed', c === chip));
+        }
+        function lmPlace(lens) {
+            const k = lens.dataset.lens, [mm, ring] = LM[k];
+            if (lens.disabled) return;
+            if (!lmPick) return fdShowFeedback('fd-feedback-mem', false, 'Tap a diameter first, then its lens.');
+            if (lmPick.dataset.mm !== mm) return fdShowFeedback('fd-feedback-mem', false, `Not yet. The ${ring} ring is the ${k} lens. The higher the magnification, the smaller the field diameter.`);
+            lens.querySelector('.lm-slot').textContent = mm + ' mm';
+            lens.classList.add('done'); lens.disabled = true;
+            lmPick.remove(); lmPick = null;
+            if (document.querySelector('.lm-chip')) return fdShowFeedback('fd-feedback-mem', true, `Yes. ${ring[0].toUpperCase() + ring.slice(1)} ring, ${k} lens: ${mm} mm.`);
+            document.getElementById('fd-btn-to-est').classList.remove('fd-hidden');
+            fdUpdateProgress(70);
+            fdShowFeedback('fd-feedback-mem', true, "You've got it! Red 4x: 5 mm. Yellow 10x: 2 mm. Blue 40x: 0.5 mm.");
         }
 
         const fdQuestions = [
