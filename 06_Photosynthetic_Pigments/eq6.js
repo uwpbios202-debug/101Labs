@@ -119,8 +119,8 @@ document.addEventListener('click', function (e) {
 var SAY = [
   ['Six carbon dioxide and twelve water molecules go in.', '6 CO<sub>2</sub> + 12 H<sub>2</sub>O'],
   ['The energy of light splits the water. Its oxygen (blue ring) leaves as oxygen gas. Its hydrogen stays.', '6 CO<sub>2</sub> + 24 H + 6 O<sub>2</sub>'],
-  ['Carbon dioxide and hydrogen are built into glucose. Six new water molecules are left over.', 'C<sub>6</sub>H<sub>12</sub>O<sub>6</sub> + 6 H<sub>2</sub>O + 6 O<sub>2</sub>'],
-  ['Twelve water went in and six came out. So the leaf used up six. That is the net amount in the simplified equation.', '<span>12 − 6 = 6 H<sub>2</sub>O</span><br><span>6 CO<sub>2</sub> + 6 H<sub>2</sub>O</span> <span>→ C<sub>6</sub>H<sub>12</sub>O<sub>6</sub> + 6 O<sub>2</sub></span>']
+  ['Carbon dioxide and hydrogen are built into glucose. Six new water molecules (gold box) are left over.', 'C<sub>6</sub>H<sub>12</sub>O<sub>6</sub> + 6 H<sub>2</sub>O + 6 O<sub>2</sub>'],
+  ['Twelve water went in and six came out (gold box). So the leaf used up six. That is the net amount in the simplified equation.', '<span>12 − 6 = 6 H<sub>2</sub>O</span><br><span>6 CO<sub>2</sub> + 6 H<sub>2</sub>O</span> <span>→ C<sub>6</sub>H<sub>12</sub>O<sub>6</sub> + 6 O<sub>2</sub></span>']
 ];
 function atoms(tall) {   // every atom with its place at stage 0, 1, 2; every bond with the stages in which it is there
   var A = [], B = [], i, j, C = [], OC = [], H = [], OW = [];
@@ -147,10 +147,10 @@ if (window.customElements && !customElements.get('eq-atoms')) customElements.def
   connectedCallback() {
     if (this.firstChild) return;
     var tall = (this.clientWidth || innerWidth) < 560, M = atoms(tall), r = { C: 14, O: 12.5, H: tall ? 11 : 8.5 }, fs = function (k) { return tall ? 17.5 : r[k] * 1.2; }, self = this, h = '';
+    h += '<rect class="net" x="' + (tall ? 22 : 306) + '" y="' + (tall ? 334 : 14) + '" width="178" height="302" rx="14" fill="#FFF3B0" stroke="#FFD100" stroke-width="6"/>';   // the new water stands in a gold box
     h += '<g class="bs">' + M.B.map(function () { return '<path class="bd" stroke="#000" fill="none" stroke-width="3"/>'; }).join('') + '</g>';
     h += M.A.map(function (a) { return '<g class="a"><circle r="' + r[a.k] + '" fill="' + COL[a.k] + '" stroke="' + (a.w ? '#0b5a9e' : '#000') + '" stroke-width="' + (a.w ? 5 : 1.5) + '"/><text y="' + fs(a.k) * .35 + '" ' + T + ' font-size="' + fs(a.k) + '" fill="' + (a.k === 'H' ? '#000' : '#fff') + '">' + a.k + '</text></g>'; }).join('');
     h += [[0, 1, 120, 'carbon dioxide'], [0, 0, 471, 'water'], [1, 1, 395, 'hydrogen'], [1, 3, 634, 'oxygen gas'], [2, 3, 135, 'glucose'], [2, 3, 395, 'new water']].map(function (l) { var q = tall ? low([l[2], 308]) : [l[2], 308]; return '<text class="lab" data-s="' + l[0] + '" data-e="' + l[1] + '" x="' + q[0] + '" y="' + q[1] + '" ' + T + ' font-size="19">' + l[3] + '</text>'; }).join('');
-    h += '<path class="net" d="' + (tall ? 'M28 595L194 340' : 'M312 275L478 20') + '" stroke="#b3141c" stroke-width="7" stroke-linecap="round"/>';
     this.innerHTML = '<div class="at2"><svg viewBox="0 0 ' + (tall ? '428 640' : '710 320') + '" role="img">' + h + '</svg><div><p class="eqline"></p><p class="eqsay" role="status"></p><p class="key"><span>' + ['C carbon', 'O oxygen', 'H hydrogen'].map(function (t) { return '<svg viewBox="0 0 22 22" aria-hidden="true">' + ball(11, 11, 9, t[0]) + '</svg> ' + t.slice(2); }).join('</span><span>') + '</span><span><svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="8" fill="#d9252b" stroke="#0b5a9e" stroke-width="4"/></svg> oxygen that came in with water</span></p><div class="row"><button type="button" data-atom="-1">Back</button><button type="button" class="go" data-atom="1">Next change</button></div></div></div>';
     var G = this.querySelectorAll('g.a'), L = this.querySelectorAll('.bd'), t = 0;
     function lines(s) { M.B.forEach(function (b, i) { var on = b.s.indexOf(s) > -1, p = M.A[b.a].p[s], q = M.A[b.b].p[s], d = ''; if (on) { var l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, x = -(q[1] - p[1]) / l * 3.5, y = (q[0] - p[0]) / l * 3.5; d = (b.d ? [1, -1] : [0]).map(function (k) { return 'M' + (p[0] + x * k) + ' ' + (p[1] + y * k) + 'L' + (q[0] + x * k) + ' ' + (q[1] + y * k); }).join(''); L[i].setAttribute('d', d); } L[i].style.opacity = on ? 1 : 0; }); }
@@ -158,7 +158,7 @@ if (window.customElements && !customElements.get('eq-atoms')) customElements.def
       M.A.forEach(function (a, i) { var p = a.p[at]; G[i].style.transform = 'translate(' + p[0] + 'px,' + p[1] + 'px)'; });
       clearTimeout(t); if (first || still) lines(at); else { [].forEach.call(L, function (l) { l.style.opacity = 0; }); t = setTimeout(function () { lines(at); }, 1300); }
       [].forEach.call(self.querySelectorAll('.lab'), function (l) { l.style.opacity = at >= +l.dataset.s && at <= +l.dataset.e ? 1 : 0; });
-      self.querySelector('.net').style.opacity = at === 3 ? 1 : 0;
+      self.querySelector('.net').style.opacity = at > 1 ? 1 : 0;
       self.querySelector('svg').setAttribute('aria-label', SAY[at][0]); self.querySelector('.eqline').innerHTML = SAY[at][1]; self.querySelector('.eqsay').textContent = SAY[at][0];
       var b = self.querySelectorAll('[data-atom]'); b[0].disabled = !at; b[1].textContent = at === 3 ? 'Play again' : 'Next change';
     }
@@ -254,17 +254,45 @@ var ROAD = {
     ['Goes out', 'through the <b>stoma pores</b>, at the top and at the bottom.', 'L455 335L447 385', 'pore'],
     ['Goes to', 'the air. Plants and animals use it in cellular respiration.', 'L447 428', '']] }
 }, ROADS = ['co2', 'water', 'light', 'chl', 'glucose', 'oxygen'];
+// ---- many at once: when a journey is over, its dots flow. "Show all together" adds one part after the other ----
+// p: the ways, in: they end on a traced chloroplast, out: they begin on one. at: where the names stand. CO2 keeps left in the pores and O2 keeps right
+var FLOW = {
+  co2: { c: '#fff', n: 'CO₂', v: 75, p: ['M442 437L442 385L450 330L440 300L432 262L419 137', 'M442 437L442 385L452 330L488 300L518 284L538 243', 'M252 0L252 40L257 120L258 200L318 210L366 210L373 118'], at: [[388, 430], [205, 20]], say: 'CO<sub>2</sub> flows in from the air, all the time, to the chloroplasts.', all: '<b>comes in</b> through the stoma pores.' },
+  water: { c: '#3fa9ff', n: 'H₂O', v: 75, p: ['M0 180L60 185L118 190L200 150L330 140L373 118', 'M0 200L60 200L118 206L196 262L262 266L350 250L440 236L538 243'], at: [[42, 160]], say: 'H<sub>2</sub>O flows in from the xylem to the chloroplasts.', all: '<b>comes in</b> through the xylem.' },
+  light: { c: '#ffd21f', n: 'light', v: 110, p: ['M398 0L373 118', 'M446 0L419 137', 'M492 0L461 155', 'M606 0L538 243'], at: [[545, 20]], say: 'Light shines in from above. The chlorophyll in the chloroplasts absorbs it.', all: '<b>comes in</b> from above.' },
+  chl: { all: 'in the chloroplasts (gold rings) <b>absorbs</b> the light. CO<sub>2</sub>, H<sub>2</sub>O and light are used here.' },
+  glucose: { c: '#c58bff', n: 'sugar', v: 75, out: 1, p: ['M373 118L330 186L200 226L118 262L62 268L0 272', 'M538 243L440 262L350 276L262 290L196 290L118 284L62 292L0 296'], at: [[48, 338]], say: 'Sugar is built in the chloroplasts. It flows out through the phloem, as sucrose.', all: '<b>goes out</b> through the phloem, as sucrose.' },
+  oxygen: { c: '#ff6b6b', n: 'O₂', v: 75, out: 1, p: ['M538 243L528 290L498 308L462 334L453 385L453 437', 'M373 118L378 198L318 198L269 192L268 120L264 40L264 0'], at: [[500, 430], [305, 20]], say: 'O<sub>2</sub> flows out through the stoma pores, into the air.', all: '<b>goes out</b> through the stoma pores.' }
+};
+function streams(keys, now, fresh) {   // now: the clock of the svg. fresh: only this part begins at its start, the others are on their way
+  var ways = '', ring, rings = '', dots = '', names = '', u = small ? 34 : 21;
+  keys.forEach(function (k, z) {
+    var f = FLOW[k]; if (!f.p) return;
+    f.p.forEach(function (d, j) {
+      var q = document.createElementNS('http://www.w3.org/2000/svg', 'path'), len, dur, n, i, e; q.setAttribute('d', d); len = q.getTotalLength(); dur = Math.max(2.6, len / f.v) / (f.out ? 1 : .85); n = Math.max(2, Math.round(dur / 1.9)); e = q.getPointAtLength(f.out ? 0 : len);
+      ways += '<path class="way" d="' + d + '" style="stroke:' + f.c + '"/>'; ring = '<circle class="end" r="13" cx="' + Math.round(e.x) + '" cy="' + Math.round(e.y) + '"/>'; if (rings.indexOf(ring) < 0) rings += ring;   // one chloroplast takes in all three and gives off sugar and O2
+      for (i = 0; i < n; i++) {
+        if (still) { e = q.getPointAtLength(len * (i + .5) / n); dots += '<circle class="fd" data-k="' + k + '" r="7.5" fill="' + f.c + '" cx="' + e.x + '" cy="' + e.y + '"/>'; continue; }
+        var t = (now + (fresh === k ? i * dur / n + j * .3 : i * dur / n - dur)).toFixed(2);
+        dots += '<g opacity="0"><set attributeName="opacity" to="1" begin="' + t + 's" fill="freeze"/><circle class="fd" data-k="' + k + '" r="7.5" fill="' + f.c + '"/><animateMotion dur="' + dur.toFixed(2) + 's" begin="' + t + 's" repeatCount="indefinite" calcMode="linear" keyPoints="' + (f.out ? '0;1" keyTimes="0;1' : '0;1;1" keyTimes="0;.85;1') + '" path="' + d + '"/></g>';
+      }
+    });
+    f.at.forEach(function (a, i) { if (small && i) return; names += '<text x="' + a[0] + '" y="' + a[1] + '" ' + T + ' font-size="' + u + '" fill="' + f.c + '" stroke="#000" stroke-width="5" paint-order="stroke">' + f.n + '</text>'; });
+  });
+  return ways + rings + (keys.indexOf('chl') > -1 ? [[419, 137], [373, 118], [461, 155], [538, 243]].map(function (p, i) { return '<g transform="translate(' + p + ')"><path class="bu" style="animation-delay:' + i * .4 + 's" d="' + STAR + '"/></g>'; }).join('') : '') + dots + names;
+}
 function sign(k) { return k === 'light' ? 'light energy' : k === 'chl' ? 'chlorophyll' : P[k].f; }
 function roads(box, saved, b) {
-  var d = saved && typeof saved === 'object' ? JSON.parse(JSON.stringify(saved)) : {}, at = 'co2', i = 0, t0 = 0, run = false, frame = 0, gone = 0, GO = 1500, STAY = 2600;
+  var d = saved && typeof saved === 'object' ? JSON.parse(JSON.stringify(saved)) : {}, at = 'co2', i = 0, t0 = 0, run = false, frame = 0, gone = 0, GO = 1500, STAY = 2600, flow = null, off = {}, held = false, wait = 0;   // flow: the parts that flow now, all: every part together
   function start(k) { var r = ROAD[at], p = r.from, j; for (j = 1; j <= k; j++) { var m = r.s[j][2].match(/([\d.]+) ([\d.]+)$/); if (m) p = [+m[1], +m[2]]; } return p; }
+  var all5 = false;
   function draw() {
     var r = ROAD[at], u = small ? 38 : 24, w = wide(r.t), all = 'M' + r.from.join(' ') + r.s.map(function (x) { return x[2]; }).join('');
     function token(c) { return '<g class="' + c + '"><rect x="' + -w / 2 + '" y="' + -u * .75 + '" width="' + w + '" height="' + u * 1.5 + '" rx="' + u * .75 + '" fill="' + r.c + '" stroke="' + (r.ink || '#fff') + '" stroke-width="2.5"/><text y="' + u * .34 + '" ' + T + ' font-size="' + u + '" fill="' + (r.ink || '#fff') + '">' + r.t + '</text></g>'; }
-    function btn(k) { return '<button type="button" class="idp' + (d[k] ? ' ok' : '') + '" data-road="' + k + '" aria-pressed="' + (at === k) + '"><span class="f">' + sign(k) + '</span></button>'; }
+    function btn(k) { return '<button type="button" class="idp' + (d[k] ? ' ok' : '') + '" data-road="' + k + '" aria-pressed="' + (all5 ? flow.indexOf(k) > -1 : at === k) + '"><span class="f">' + sign(k) + '</span></button>'; }
     box.innerHTML = '<div class="idq">' + row(btn, btn('light'), btn('chl')) + '</div><div class="road"><div class="roadpic"><div class="ph"><svg class="lf" viewBox="0 0 643 437" role="img" aria-label="The leaf model. ' + r.name + ' moves through it.">' + LeafMap.inner() +
-      (all.indexOf('L') > -1 ? '<path class="way" d="' + all + '"/>' : '') + (r.two ? '<path class="way" d="M' + r.two.at.join(' ') + r.two.d + '"/>' : '') + '<g class="fx"></g><g class="fan"></g>' + (r.two ? token('tok2') : '') + token('tok') + '</svg><div class="ringcard" hidden></div></div>' +
-      '<div class="row"><button type="button" data-play></button><button type="button" data-again>↻ Show it again</button></div></div><div class="roadtxt"><h3>' + r.name + '</h3><ol>' + r.s.map(function (x, j) { return '<li><button type="button" data-stop="' + j + '"><b class="n">' + (j + 1) + '</b><span><b>' + x[0] + ':</b> ' + x[1] + '</span></button></li>'; }).join('') + '</ol></div></div>';
+      (all.indexOf('L') > -1 ? '<path class="way" d="' + all + '"/>' : '') + (r.two ? '<path class="way" d="M' + r.two.at.join(' ') + r.two.d + '"/>' : '') + '<g class="fx"></g><g class="fan"></g><g class="str"></g>' + (r.two ? token('tok2') : '') + token('tok') + '</svg><div class="ringcard" hidden></div></div>' +
+      '<div class="row"><button type="button" data-play></button><button type="button" data-again>↻ Show it again</button><button type="button" data-all aria-pressed="' + all5 + '">Show all together</button></div></div><div class="roadtxt"><h3>' + (all5 ? 'All together' : r.name) + '</h3>' + (all5 ? '<ol>' + ROADS.map(function (k) { return '<li data-in="' + k + '"><button type="button" data-only="' + k + '"><i style="background:' + (FLOW[k].c || '#0b7a35') + '"></i><span><b>' + (k === 'chl' ? 'Chlorophyll' : k === 'glucose' ? 'Sugar' : k === 'light' ? 'Light' : P[k].f) + '</b> ' + FLOW[k].all + '</span></button></li>'; }).join('') + '</ol><p class="flowsay" role="status"></p>' : '<ol>' + r.s.map(function (x, j) { return '<li><button type="button" data-stop="' + j + '"><b class="n">' + (j + 1) + '</b><span><b>' + x[0] + ':</b> ' + x[1] + '</span></button></li>'; }).join('') + '</ol><p class="flowsay" role="status"></p>') + '</div></div>';
     show();
   }
   function wide(t) { return (t.length * .56 + 1) * (small ? 38 : 24); }
@@ -280,7 +308,25 @@ function roads(box, saved, b) {
     if (two) { z.style.display = i < two.from ? 'none' : ''; if (i >= two.from) { var q = document.createElementNS('http://www.w3.org/2000/svg', 'path'), e; q.setAttribute('d', 'M' + two.at.join(' ') + two.d); e = q.getPointAtLength(q.getTotalLength() * (i > two.from || part === undefined ? 1 : part)); z.setAttribute('transform', 'translate(' + e.x + ' ' + e.y + ')'); } }
     box.querySelector('.tok').setAttribute('transform', 'translate(' + Math.max(h, Math.min(643 - h, p[0])) + ' ' + Math.max(u, Math.min(437 - u, p[1])) + ')');
   }
+  function pour(fresh) {   // the dots of the parts in flow. off: the student took this one out
+    var svg = box.querySelector('.lf'), g = svg.querySelector('.str'), keys = (flow || []).filter(function (k) { return !off[k]; });
+    svg.classList.toggle('flow', !!flow); g.innerHTML = flow ? streams(keys, svg.getCurrentTime(), fresh) : '';
+    box.querySelector('.flowsay').innerHTML = !flow ? '' : !all5 ? FLOW[at].say : flow.length < 6 ? '' : 'It all happens at the same time. Tap a line to take it out or bring it back.';
+    if (all5) ROADS.forEach(function (k) { var on = flow.indexOf(k) > -1, l = box.querySelector('[data-in="' + k + '"]'), x = l.firstChild; l.classList.toggle('yet', !on); x.setAttribute('aria-pressed', String(on && !off[k])); x.disabled = flow.length < 6; box.querySelector('[data-road="' + k + '"]').setAttribute('aria-pressed', String(on && !off[k])); });
+  }
+  function hold(x) { var svg = box.querySelector('.lf'); held = x; if (x) svg.pauseAnimations(); else svg.unpauseAnimations(); }
+  function dry() { clearTimeout(wait); flow = null; off = {}; if (held) hold(false); }
+  function together() {   // one part after the other
+    dry(); run = false; all5 = true; flow = still ? ROADS.slice() : []; draw(); d.all = 1; keep();
+    if (still) return;
+    (function next() { if (!box.isConnected || !all5) return; if (held) { wait = setTimeout(next, 400); return; } var k = ROADS[flow.length]; flow.push(k); pour(k); if (flow.length < 6) wait = setTimeout(next, 3200); })();
+  }
   function show() {   // the stop we are at
+    if (flow) {   // the whole leaf in view, no outlines, no card
+      var sv = box.querySelector('.lf'), py = box.querySelector('[data-play]'); LeafMap.pick(sv, []); sv.classList.remove('soft'); box.querySelector('.ringcard').hidden = true; sv.querySelector('.fx').removeAttribute('data-at');
+      [].forEach.call(box.querySelectorAll('[data-stop]'), function (x) { x.removeAttribute('aria-current'); }); py.hidden = still; py.textContent = held ? 'Play' : 'Pause'; pour(all5 ? '' : at); return;
+    }
+    pour();
     var on = ROAD[at].s[i][3].split(' ').filter(Boolean), svg = box.querySelector('.lf'); if (svg.getAttribute('data-hl') !== on.join(' ')) LeafMap.pick(svg, on, { part: on.indexOf('cuticle') > -1 ? 'top' : '' });
     var fx = ROAD[at].s[i][6], g = svg.querySelector('.fx'), key = at + i; svg.classList.toggle('soft', !!(fx && fx.soft)); if (g.getAttribute('data-at') !== key) { g.setAttribute('data-at', key); g.innerHTML = fx ? effects(fx) : ''; var rc = box.querySelector('.ringcard'); rc.hidden = !(fx && fx.card); rc.innerHTML = fx && fx.card ? card(fx.card) : ''; }
     var fan = svg.querySelector('.fan'), rays = ROAD[at].s[i][4] || []; if (fan.childNodes.length !== rays.length) fan.innerHTML = rays.map(function (x, j) { return '<g><path pathLength="1" d="' + x + '"/>' + (still ? '' : [0, 1, 2].map(function (n) { return '<circle r="6"><animateMotion dur="4.5s" begin="' + (-n * 1.5 - j * .5) + 's" repeatCount="indefinite" path="' + x + '"/></circle>'; }).join('')) + '</g>'; }).join('');
@@ -295,19 +341,22 @@ function roads(box, saved, b) {
     gone = 0; if (!t0) t0 = now;
     var seg = ROAD[at].s[i][2], ms = now - t0, move = seg ? GO : 0;
     if (seg && ms < move) { var p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', 'M' + start(i - 1).join(' ') + seg); var q = p.getPointAtLength(p.getTotalLength() * ms / move); put([q.x, q.y], ms / move); }
-    else { put(start(i)); if (ms > move + STAY) { if (i < ROAD[at].s.length - 1) { i++; t0 = now; show(); } else { run = false; d[at] = 1; keep(); show(); } } }
+    else { put(start(i)); var end = i === ROAD[at].s.length - 1, fx = ROAD[at].s[i][6]; if (ms > move + (end && fx && fx.card ? 7000 : STAY)) { if (!end) { i++; t0 = now; show(); } else { run = false; if (FLOW[at].p) flow = [at]; d[at] = 1; keep(); show(); } } }
     frame = requestAnimationFrame(tick);
   }
   function keep() { b.S().v.road1 = d; b.save(); var x = box.querySelector('[data-road="' + at + '"]'); if (x) x.classList.add('ok'); }
-  function play(from) { i = from; t0 = 0; gone = 0; run = !still; show(); if (run && !frame) frame = requestAnimationFrame(tick); }
+  function play(from) { dry(); i = from; t0 = 0; gone = 0; run = !still; show(); if (run && !frame) frame = requestAnimationFrame(tick); }
   box.onclick = function (e) {
     var x = e.target.closest('button'); if (!x) return;
-    if (x.dataset.road) { at = x.dataset.road; run = false; i = 0; draw(); if (still) keep(); play(0); d[at] = 1; keep(); box.querySelector('[data-road="' + at + '"]').focus({ preventScroll: true }); if (small) box.querySelector('.road').scrollIntoView({ block: 'nearest' }); }
-    else if (x.dataset.stop) { run = false; i = +x.dataset.stop; show(); }
+    if (x.hasAttribute('data-all') || (all5 && x.hasAttribute('data-again'))) { together(); box.querySelector('[data-all]').focus({ preventScroll: true }); if (small) box.querySelector('.road').scrollIntoView({ block: 'nearest' }); }
+    else if (x.dataset.only) { var o = x.dataset.only; off[o] = !off[o]; pour(''); }
+    else if (x.hasAttribute('data-play') && flow) { hold(!held); x.textContent = held ? 'Play' : 'Pause'; }
+    else if (x.dataset.road) { dry(); all5 = false; at = x.dataset.road; run = false; i = 0; draw(); if (still) keep(); play(0); d[at] = 1; keep(); box.querySelector('[data-road="' + at + '"]').focus({ preventScroll: true }); if (small) box.querySelector('.road').scrollIntoView({ block: 'nearest' }); }
+    else if (x.dataset.stop) { dry(); run = false; i = +x.dataset.stop; show(); }
     else if (x.hasAttribute('data-again')) play(0);
     else if (x.hasAttribute('data-play')) { if (run) { run = false; show(); } else play(i); }
   };
-  draw(); if (!still) setTimeout(function () { if (box.isConnected) play(0); }, 300);
+  draw(); if (!still) setTimeout(function () { if (box.isConnected && !all5) play(0); }, 300);
   return { data: function () { return d; }, check: function () { return { ok: true }; } };
 }
 function bar() {
