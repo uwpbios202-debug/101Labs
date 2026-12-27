@@ -64,8 +64,8 @@ function ladder(L, R, at, o) {      // the white tubes are shorter than in the k
 }
 function dots(x, y, n) { var h = ''; for (var i = 0; i < n; i++) { var yy = y + (i - (n - 1) / 2) * 7; h += line(x - 9, yy, x + 9, yy, '#111', 2.5, '3 3'); } return h; }
 /* The twist (Stephen, 12/27/2026): the same kit pieces in depth, on a canvas. tw = 0 is exactly the ladder drawing, tw = 1 the helix; turn = the whole model turned around its middle (radians).
- * Right-handed: in front a strand runs from top right to bottom left. 10.5 base pairs in one turn. The top rung stays where it is, the ladder turns below it. The rungs go straight through the middle, as in the kit. */
-var HX = { w: 334, h: 524, R: 117, step: Math.PI * 2 / 10.5, pics: null, wait: [] };
+ * Right-handed: in front a strand runs from top right to bottom left. 10 base pairs in one turn, as in Campbell Figure 16.7. The top rung turns only a little (-.5, so that no label covers a letter at the end), the ladder turns below it. The rungs go straight through the middle, as in the kit. */
+var HX = { w: 334, h: 524, R: 117, step: Math.PI * 2 / 10, pics: null, wait: [] };
 function hxPics(then) {
   if (HX.pics) return then(); HX.wait.push(then); if (HX.wait.length > 1) return;
   var names = ['sugar', 'orange', 'yellow', 'green', 'blue'], got = {}, left = names.length;
@@ -80,7 +80,7 @@ function mix(a, b, f) { return 'rgb(' + a.map(function (v, i) { return Math.roun
 function helix(cv, L, R, tw, turn) {
   var g = cv.getContext('2d'), n = L.length, BG = [215, 230, 238], rise = 56 - 9 * tw, tilt = .2 * tw, st = Math.sin(tilt), ct = Math.cos(tilt), mid = 262, parts = [], i;
   g.setTransform(cv.width / HX.w, 0, 0, cv.height / HX.h, 0, 0); g.clearRect(0, 0, HX.w, HX.h); g.fillStyle = '#d7e6ee'; g.fillRect(0, 0, HX.w, HX.h);
-  function ang(p, s) { return tw * HX.step * p + turn + (s ? 0 : Math.PI); }
+  function ang(p, s) { return tw * (HX.step * p - .5) + turn + (s ? 0 : Math.PI); }
   // a point: p = place along the ladder, s = strand, r = how far from the middle. d = toward the eye
   function at(p, s, r) { var a = ang(p, s), z = r * Math.sin(a), y = (p - (n - 1) / 2) * rise, k; k = 1 + .1 * tw * z / HX.R; return { x: HX.w / 2 + r * Math.cos(a) * k, y: mid + (y * ct + z * st) * k, d: z, k: k }; }
   function fog(d) { return tw * Math.max(0, Math.min(.5, .24 - .3 * d / HX.R)); }
@@ -137,6 +137,9 @@ function helixPlay(cv, L, R, twist, round) {     // twist: the ladder turns into
   });
 }
 
+// fun fact beside the helix (Stephen, 12/27/2026). The hand is the one in Campbell Figure 16.7
+var HAND = '<div style="display:flow-root;border-left:6px solid #FFD100;background:#fffbe9;padding:8px 10px;margin:8px 0;color:#000"><img src="../images/right-hand.webp" alt="A right hand holds a DNA double helix, thumb up. A red arrow follows one strand up, from the lower left to the upper right" style="float:left;width:76px;height:auto;margin:0 10px 4px 0;mix-blend-mode:multiply">' +
+  '<p style="margin:0 0 4px"><b>Fun fact: DNA is right-handed</b></p><p style="margin:0 0 4px">Look at the strand in <b>front</b>. It climbs from the lower left to the upper right, like the red arrow.</p><p style="margin:0 0 4px">Make a thumbs-up with your <b>right</b> hand. Your fingers curl the way the strand turns as it climbs toward your thumb.</p><p style="margin:0 0 4px">Turn DNA upside down: it is still right-handed. Only in a <b>mirror</b> does it become left-handed.</p><p style="margin:0">Most screws and jar lids have the same twist.</p></div>';
 var K = {};
 
 /* 1. Build DNA: the student's own strand, then the direction, then the partners, then the twist */
@@ -155,7 +158,7 @@ K.ladder = function (box, saved, keep) {
       ctl = '<p class="q">Strand 2: which base pairs with ' + s.l[s.r.length] + '?</p><p>Pair ' + (s.r.length + 1) + ' of 8.</p>' + baseBtns(['A', 'T', 'G', 'C']);
     } else {
       pic = s.twist ? '<canvas width="' + HX.w * 2 + '" height="' + HX.h * 2 + '" role="img" aria-label="The ladder twisted into a double helix. Pairs from top to bottom: ' + s.l.map(function (x, k) { return x + '-' + s.r[k]; }).join(', ') + '" style="display:block;width:100%;max-width:' + HX.w + 'px;height:auto;margin:0 auto;border-radius:8px"></canvas>' : ladder(s.l, s.r, -1, { n: n, dir: s.dir });
-      ctl = '<p class="q">' + (s.twist ? 'A double helix' : 'Eight rungs. All pairs fit.') + '</p><p>' + (s.twist ? 'The rails turn around each other. The base pairs stay inside.' : 'Now twist the ladder.') + '</p><div class="row"><button type="button" class="' + (s.twist ? '' : 'go') + '" data-f="tw" data-twist>' + (s.twist ? 'Show the ladder' : 'Twist it') + '</button>' + (s.twist ? '<button type="button" class="go" data-f="ro" data-round>Turn it around</button>' : '') + '</div>';
+      ctl = '<p class="q">' + (s.twist ? 'A double helix' : 'Eight rungs. All pairs fit.') + '</p><p>' + (s.twist ? 'The rails turn around each other. The base pairs stay inside.' : 'Now twist the ladder.') + '</p><div class="row"><button type="button" class="' + (s.twist ? '' : 'go') + '" data-f="tw" data-twist>' + (s.twist ? 'Show the ladder' : 'Twist it') + '</button>' + (s.twist ? '<button type="button" class="go" data-f="ro" data-round>Turn it around</button>' : '') + '</div>' + (s.twist ? HAND : '');
     }
     return { pic: pic, ctl: ctl, on: function (box) {
       each(box, '[data-base]', function (b) {
