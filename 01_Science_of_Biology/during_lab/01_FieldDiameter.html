@@ -1350,11 +1350,10 @@
                     style="background-color: var(--state-success-bg); border-left-color: var(--uwp-green);">
                     <strong>Biological Sense Check:</strong>
                     <ul style="margin: 0.5rem 0; padding-left: 1.5rem;">
-                        <li>Does your estimate fall below 2 mm? (prepared <em>Hydra</em> specimens are "generally
-                            less than 2 mm")</li>
+                        <li><em>Hydra</em> on these slides are "generally less than 2 mm".</li>
+                        <li>Is yours longer? That can be right. <em>Hydra</em> "are able to elongate as well as shorten".</li>
                         <li>Does it seem reasonable compared to everyday objects of that size?</li>
-                        <li>If your estimate seems too large or small, recheck your objective lens and
-                            how many fit across.</li>
+                        <li>Not sure? Check three things: the lens, how many fit across, and no tentacles in the length.</li>
                     </ul>
                 </div>
 
@@ -1777,7 +1776,8 @@
             validationState.hydraLengthCalculated = true;
             validationState.hydraLengthValid = length <= 2;
             if (length <= 2) fdSay(fb, 'success', `Correct: ${field} mm ÷ ${count} = ${length} mm. Copy this equation into your lab manual.`);
-            else fdSay(fb, 'warn', `Your division is right: ${field} mm ÷ ${count} = ${length} mm. But Hydra on these slides are "generally less than 2 mm". Check your lens and how many fit across.`);
+            // a longer Hydra is a real answer (Stephen 12/26): the manual says they elongate as well as shorten
+            else fdSay(fb, 'success', `Correct: ${field} mm ÷ ${count} = ${length} mm. Yours is longer than most. That can be right: a Hydra can stretch out. Look once more, then copy this equation into your lab manual.`);
             updateValidationSummary();
             updateCompleteButton();
         }
