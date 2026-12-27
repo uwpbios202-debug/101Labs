@@ -41,7 +41,7 @@ function brief(it) {
   if (it.type === 'num') return val(it.id) + ' ' + it.unit;
   if (it.type === 'wt' || it.type === 'gain') return val(it.id) + ' g';
   if (it.type === 'pick' || it.type === 'ask') return it.opts[+S.v[it.id]] || '';
-  if (it.type === 'draw') return ticked(it) + ' of ' + it.list.length + ' labels';
+  if (it.type === 'draw') return ticked(it) ? ticked(it) + ' of ' + it.list.length + ' labels' : 'labels not checked yet';
   if (it.type === 'grid') return it.boxes.filter(function (b) { return val(b[0]).trim(); }).length + ' of ' + it.boxes.length + ' written';
   return '';
 }
@@ -125,7 +125,7 @@ function seqCard(st) {
   });
   h += '</ol>';
   if (left) h += '<p class="tiny">' + left + ' more after this.</p>';
-  if (!c) h += '<p class="msg ok">' + (st.doneMsg || 'This step is done.') + '</p>' + (sideOn(st) ? '<div class="row"><button type="button" class="go" data-nextnow>Next step</button></div>' : '');
+  if (!c) h += '<p class="msg ok">' + (st.doneMsg || 'This step is done.') + '</p>';   // Next step stands right under this: mastery.js, navUnder
   return h + '</section>';
 }
 function finish(id) { S.done[id] = 1; if (S.at === id) S.at = ''; delete flash[id]; wantFocus = true; A.save(); A.render(); }

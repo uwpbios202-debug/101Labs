@@ -61,7 +61,7 @@ function brief(it) {
   if (it.type === 'pick' || it.type === 'ask') return it.opts[+S.v[it.id]] || '';
   if (it.type === 'make') return (PLAN.length - missed(it).length) + ' of ' + PLAN.length + ' right on the first try';
   if (it.type === 'read') return it.parts.map(function (p) { return p[1]; }).join(' – ');
-  if (it.type === 'draw') return it.list.filter(function (k) { return S.ticks[k[0]]; }).length + ' of ' + it.list.length + ' labels';
+  if (it.type === 'draw') { var got = it.list.filter(function (k) { return S.ticks[k[0]]; }).length; return got ? got + ' of ' + it.list.length + ' labels' : 'labels not checked yet'; }
   if (it.type === 'grid') return it.boxes.filter(function (b) { return val(b[0]).trim(); }).length + ' of ' + it.boxes.length + ' written';
   if (it.type === 'row') return idsOf(it).map(val).filter(Boolean).join(', ') || '(left blank)';
   return '';

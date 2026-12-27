@@ -157,7 +157,7 @@ function render(){
  var at=Math.min(sub,Math.max(items.length-1,0)),sh='';
  var it0=shown.length?shown[at]:null,a1=it0?(S.ans[it0.id]||(S.ans[it0.id]={})):null,a2=(it0&&it0.follow)?(S.ans[it0.follow.id]||(S.ans[it0.follow.id]={})):null,complete=!!(a1&&a1.done&&(!it0.follow||a2.done)),act=(it0&&it0.follow&&a1.done)?it0.follow:it0,actA=act?S.ans[act.id]:null,actCard=(act&&it0&&act!==it0)?'qcard2':'qcard';
  if(shown.length)h+=renderItem(shown,at,at===0?st.intro:'');
- stage.innerHTML=h;
+ navHome();stage.innerHTML=h;navUnder();
  if(shown.length)bindItem(shown,at);
  bindText();bindKinds();
  var nx=el('next'),bk=el('back'),ok=true;
@@ -177,9 +177,20 @@ function render(){
  // the answer opens right under the choices, never at the bottom of the window (Stephen, 12/27/2026). cfg.near: shared/lab/bench.js does it itself
  var said=null;if(sh&&!cfg.near){said=document.createElement('div');said.className='said';said.tabIndex=-1;said.style.cssText='margin-top:8px;outline:none';said.appendChild(sheet.firstChild);el(actCard).appendChild(said);sheet.hidden=true;}
  if(cfg.after)cfg.after(S,api);
+ navUnder();navFocus();
  if(tapped&&!cfg.near)window.scrollTo(0,y0);tapped=false;
  if(said){var nav=document.querySelector('.bios-nav'),top=(nav?nav.getBoundingClientRect().bottom:60)+8,r=said.getBoundingClientRect(),over=Math.min(r.bottom+12-window.innerHeight,r.top-top);if(over>0)window.scrollBy(0,over);if(document.activeElement===document.body)said.focus({preventScroll:true});}
 }
+// Back and Next step stand right under the work when something else (a side column) comes after it, never far below that (Stephen, 12/27/2026)
+var navRow=document.querySelector('main .nextrow'),navOn='';
+function navHome(){if(!navRow||!stage.contains(navRow))return;var a=document.activeElement;navOn=navRow.contains(a)?a.id:'';stage.insertAdjacentElement('afterend',navRow);}
+function navUnder(){
+ if(!navRow||stage.contains(navRow))return;
+ var q=el('qcard'),w=stage.querySelector('.card.bench')||(q&&(q.closest('.card')||q)),a=document.activeElement;if(!w)return;
+ while(w.parentNode!==stage)w=w.parentNode;
+ if(!w.nextElementSibling&&navRow.getBoundingClientRect().top-w.getBoundingClientRect().bottom<40)return;
+ w.appendChild(navRow);if(navRow.contains(a))a.focus({preventScroll:true});}
+function navFocus(){var f=navOn&&document.activeElement===document.body&&el(navOn);navOn='';if(f&&!f.disabled)f.focus({preventScroll:true});}
 function bindKinds(){
  var st=STEPS[S.step];
  stage.querySelectorAll('[data-nest]').forEach(function(b){b.onclick=function(){var n=S.ord[S.step]|0,want=st.build.tiles[st.build.order?st.build.order[n]:n].id;

@@ -132,7 +132,7 @@ function brief(it) {
   if (it.type === 'text' || it.type === 'cmp') return val(it.id) || '(left blank)';
   if (it.type === 'num') return val(it.id) + ' ' + (it.unit || '');
   if (it.type === 'pick' || it.type === 'ask') return v === undefined ? '' : (it.pre || '') + plain(it.opts[+v] || '');
-  if (it.type === 'draw') return ticked(it) + ' of ' + it.list.length + ' labels';
+  if (it.type === 'draw') return ticked(it) ? ticked(it) + ' of ' + it.list.length + ' labels' : 'labels not checked yet';
   if (it.type === 'grid') return it.boxes.filter(function (b) { return val(b[0]).trim(); }).length + ' of ' + it.boxes.length + ' written';
   if (it.brief) return it.brief(b5);
   if (it.type === 'table') { var c = cells(it); return c.filter(function (x) { return val(x.id).trim(); }).length + ' of ' + c.length + ' boxes'; }
@@ -364,7 +364,7 @@ function seqCard(st) {
   });
   h += '</ol>';
   if (left) h += '<p class="tiny">' + left + ' more after this.</p>';
-  if (!c) h += '<p class="msg ok">' + (st.doneMsg || 'This step is done.') + '</p>' + (sideOn(st) ? '<div class="row"><button type="button" class="go" data-nextnow>Next step</button></div>' : '');
+  if (!c) h += '<p class="msg ok">' + (st.doneMsg || 'This step is done.') + '</p>';   // Next step stands right under this: mastery.js, navUnder
   // with clears, "Clear this step" on top does the whole step (and has Undo)
   if (C.resets && !(C.clears && !c) && !st.seq.every(function (it) { return it.show; })) h += '<div class="row rst">' + (c ? '<button type="button" data-reset="one">↻ Reset this question</button>' : '') + (C.clears ? '' : '<button type="button" data-reset="step">↻ Reset this step</button>') + '</div>';
   return h + '</section>';

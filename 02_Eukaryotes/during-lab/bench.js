@@ -30,7 +30,7 @@ function brief(it){
  if(it.type==='num')return val(it.id)+' '+it.unit;
  if(it.type==='cmp')return val(it.id);
  if(it.type==='pick'){var p=+S.v[it.id];return it.opts[p]||'';}
- if(it.type==='ticks'){var n=it.list.filter(function(k){return S.ticks[k[0]];}).length;return n+' of '+it.list.length+' found';}
+ if(it.type==='ticks'){var n=it.list.filter(function(k){return S.ticks[k[0]];}).length;return n?n+' of '+it.list.length+' found':'not checked yet';}
  return '';}
 function open(it){
  var h='<p class="q" id="nowLead" tabindex="-1">'+esc(it.lead)+'</p>',f=flash[it.id]||'';
