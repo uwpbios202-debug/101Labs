@@ -40,10 +40,11 @@
   .riddle { display: block; margin-top: 12px; font-style: italic; line-height: 1.7; color: #b9f0c9; }
   .riddle b { font-style: normal; color: #ffd66b; }
   .answer { font-size: 1.2rem; line-height: 1.6; color: #b9f0c9; margin: 18px 0 0; }
+  .guess { font-size: 1.1rem; margin: 18px 0 0; overflow-wrap: anywhere; }
   .go { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin: 6px 0; font-size: 1.1rem; }
   .go button { flex: none; margin: 0; padding: 12px 16px; }
   .q { font-size: 1.2rem; margin: 22px 0 8px; }
-  .tabs button { min-height: 36px; margin: 3px; padding: 5px 14px; font-size: .92rem; border-color: #8a827a; }
+  .tabs button { min-height: 44px; margin: 3px; padding: 5px 14px; font-size: 1rem; border-color: #8a827a; }
   .tabs button[aria-pressed="true"] { background: #fff; border-color: #fff; color: #14110f; }
   [data-p] button[data-right].on { background: #1f7a43; border-color: #5fd68f; }
   [data-p] button.no { opacity: .5; text-decoration: line-through; }
@@ -56,7 +57,7 @@
 <main>
   <h1>Can you make glucose?</h1>
   <div class="film">
-  <video id="film" muted playsinline preload="auto" poster="../images/sugar-opening.jpg" aria-label="A student sits at a sunlit window with a glass bowl of water and breathes out. Then a second student does the same.">
+  <video id="film" tabindex="-1" muted playsinline preload="auto" poster="../images/sugar-opening.jpg" aria-label="A student sits at a sunlit window with a glass bowl of water and breathes out. Then a second student does the same.">
     <source src="../images/sugar-opening.mp4" type="video/mp4">
   </video>
   <button type="button" id="again" class="wait">↻ Watch again</button>
@@ -64,7 +65,7 @@
   <!-- data-film: seconds into the film. The question first, then its answer when the film shows it: the breath is out at 3.5, the bowl fills the picture at 7.6, the light lies on the table at the end. -->
   <p class="have" aria-live="polite"><span><span class="h" data-film="3.2"><b class="f">CO<sub>2</sub></b>?</span> <span data-film="4.2">You just breathed it out.</span></span> <span><span class="h" data-film="6.5"><b class="f">H<sub>2</sub>O</b>?</span> <span data-film="7.7">Right in front of you.</span></span> <span><span class="h" data-film="9.2"><b>Sunlight</b>?</span> <span data-film="10.1">Pouring in.</span></span></p>
   <button type="button" id="play">Play</button>
-  <div id="ask" class="go" hidden><b data-t="1.4">Go ahead, make glucose.</b> <button type="button" class="dare" data-t="1.6">I double-dare you! <u>Click here</u></button></div>
+  <div id="ask" class="go" hidden><b data-t="1.4">Go ahead, make glucose from these three.</b> <button type="button" class="dare" data-t="1.6">I double-dare you! <u>Click here</u></button></div>
 
   <section id="no" hidden aria-live="polite">
     <p class="big" tabindex="-1" id="nope"><span data-t="0.5">Nope.</span> <span data-t="1.1">Zero <b class="f">C<sub>6</sub>H<sub>12</sub>O<sub>6</sub></b>.</span><br><span data-t="1.5">Not one molecule.</span></p>
@@ -98,7 +99,8 @@
   </section>
 
   <section id="can" hidden aria-live="polite">
-    <p class="answer" data-t="0.4">The answer: a <b>chloroplast</b>, packed with <b>chlorophyll</b>, the green pigment that catches light.</p>
+    <p class="guess" id="guess" data-t="0.2" hidden></p>
+    <p class="answer" data-t="1.4">The answer: a <b>chloroplast</b>, packed with <b>chlorophyll</b>, the green pigment that catches light.</p>
     <p class="big can" tabindex="-1" id="yes"><span data-t="3.8">You can’t</span> <span data-t="1.1">- but a leaf can.</span></p>
     <p class="eq how"><span data-t="1.9"><b class="f">CO<sub>2</sub></b></span> <span data-t="0.8">+ <b class="f">H<sub>2</sub>O</b></span> <span data-t="0.8">+ light</span> <span data-t="1.1">→ <b class="f">C<sub>6</sub>H<sub>12</sub>O<sub>6</sub></b></span></p>
     <p class="big how" data-t="2.2">But HOW?!</p>
@@ -120,7 +122,7 @@
 'use strict';
 var KEY = 'lab6.opening.v1', $ = function (id) { return document.getElementById(id); };
 var film = $('film'), play = $('play'), ask = $('ask'), why = $('why'), again = $('again'), skip = $('skip');
-var row = [].slice.call(document.querySelectorAll('[data-film]')), turn = 0, open = null, clock = 0, offer = 0;
+var row = [].slice.call(document.querySelectorAll('[data-film]')), turn = 0, open = null, clock = 0, offer = 0, watch = 0;
 function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
 function save(kept) { var s = load(); s.why = why.value; if (kept) s.kept = 1; try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
 function show(x) { x.classList.remove('wait'); }
@@ -139,22 +141,35 @@ skip.onclick = finish;
 ['no', 'can'].forEach(function (id) { $(id).addEventListener('click', function () { if (open && open.box === this) finish(); }); });
 function name(t) { row.forEach(function (x) { if (t >= +x.getAttribute('data-film')) show(x); }); }
 function dare() { if ($('no').hidden && ask.hidden) stage(ask); }
-function over() { clearInterval(clock); clock = 0; name(99); if (!film.error && film.currentTime) offer = setTimeout(function () { show(again); }, 1000); dare(); }
-// the same turns without the film: it cannot load, or this student asked for less motion
-function noFilm() { if (clock) return; var t = 2; clock = setInterval(function () { t += .25; name(t); if (t > 10.4) over(); }, 250); }
+function over() {
+  clearInterval(clock); clearInterval(watch); clock = 0; name(99);
+  if (!film.error && film.networkState !== 3 && play.hidden) offer = setTimeout(function () { show(again); }, 1000);
+  dare();
+}
+// the same turns without the film: it cannot load, it stopped on the way, or this student asked for less motion
+function noFilm() { if (clock) return; clearInterval(watch); var t = Math.max(2, film.currentTime); clock = setInterval(function () { t += .25; name(t); if (t > 10.4) over(); }, 250); }
+// a film that stands still for 4 seconds (slow net, paused by the phone) must not hold the page
+function guard() {
+  var at = -1, still = 0; clearInterval(watch);
+  watch = setInterval(function () {
+    if (document.hidden) return;
+    still = film.currentTime === at ? still + 1 : 0; at = film.currentTime;
+    if (still >= 4) noFilm();
+  }, 1000);
+}
 function start() {
   clearInterval(clock); clock = 0; hide(again); row.forEach(hide);
   clearTimeout(offer); if (open && open.box === ask) finish();
   if ($('no').hidden) ask.hidden = true;
-  film.currentTime = 0; play.hidden = true;
+  film.currentTime = 0; play.hidden = true; guard();
   var p = film.play();
-  if (p && p.catch) p.catch(function () { if (film.error || film.networkState === 3) return; play.textContent = 'Play'; play.hidden = false; });
+  if (p && p.catch) p.catch(function (e) { if (e.name !== 'NotAllowedError') return; clearInterval(watch); play.textContent = 'Play'; play.hidden = false; });
 }
 film.addEventListener('timeupdate', function () { if (!film.paused) name(film.currentTime); });
 film.addEventListener('ended', over);
 film.querySelector('source').addEventListener('error', function () { play.hidden = true; noFilm(); });
 play.onclick = start;
-again.onclick = start;
+again.onclick = function () { start(); film.focus({ preventScroll: true }); };
 function reveal(id, focus) { stage($(id)); $(focus).focus({ preventScroll: true }); $(id).scrollIntoView({ block: 'start' }); }
 ask.onclick = function () { finish(); ask.hidden = true; seen[document.querySelector('[data-d][aria-pressed="true"]').getAttribute('data-d')] = 1; reveal('no', 'nope'); };
 why.oninput = function () { save(); };
@@ -166,6 +181,7 @@ var seen = {};
 function solved() { $('keep').hidden = true; if ($('can').hidden) reveal('can', 'yes'); }
 document.querySelectorAll('[data-d]').forEach(function (x) { x.onclick = function () {
   var d = x.getAttribute('data-d'), box = document.querySelector('[data-p="' + d + '"]'), first = !seen[d];
+  if (open && open.box.hasAttribute('data-p')) finish();
   tab(d); seen[d] = 1; if (first && $('can').hidden) stage(box);   // the first look comes in turns, like the riddle
 }; });
 document.querySelectorAll('[data-p="line"] button, [data-p="vs"] button').forEach(function (x) {
@@ -180,7 +196,7 @@ document.querySelectorAll('[data-p="line"] button, [data-p="vs"] button').forEac
 });
 $('keep').onclick = function () {
   if (!why.value.trim()) { why.focus(); why.placeholder = 'Take a shot first. A wrong guess is welcome.'; return; }
-  save(true); solved();
+  $('guess').textContent = 'Your guess: ' + why.value.trim(); $('guess').hidden = false; save(true); solved();
 };
 // A student who comes back sees it in the same turns, with the old guess in the box.
 var old = load();
