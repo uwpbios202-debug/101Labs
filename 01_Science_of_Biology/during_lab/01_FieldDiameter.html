@@ -493,6 +493,16 @@
         .fov-say { margin: 4px 0 0; font-size: 1rem; line-height: 1.35; min-height: 1.2em; }
         .fov-say.no { color: #c0392b; } .fov-say.yes { color: #016836; font-weight: 700; }
         .fov-t { font: 700 22px system-ui, sans-serif; }
+        /* The count plays 1, 2, 3, 4, part: the 1 mm bracket steps along and each width lights up */
+        #fov-count g { opacity: 0; } #fov-count g.on { opacity: 1; }
+        #fov-count rect { fill: #ffd54a; opacity: .45; transform: scaleX(0); transform-box: fill-box; transform-origin: left; }
+        #fov-count g.on rect { transform: scaleX(1); transition: transform .55s ease-out; }
+        #fov-count g.now rect { opacity: .95; }
+        #fov-count g.now text { animation: fov-pop .55s ease-out; transform-box: fill-box; transform-origin: center; }
+        @keyframes fov-pop { from { transform: scale(.3); } 60% { transform: scale(1.35); } to { transform: scale(1); } }
+        #fov-one { transition: transform .45s ease-in-out; }
+        #fov-again { display: none; } .fov-solved #fov-again { display: inline-block; margin: 4px 0 0; min-height: 44px; padding: 0 12px; font: 700 1rem system-ui, sans-serif; color: #016836; background: #fff; border: 2px solid #016836; border-radius: 8px; cursor: pointer; }
+        @media (prefers-reduced-motion: reduce) { #fov-one, #fov-count g.on rect { transition: none; } #fov-count g.now text { animation: none; } }
         .fov-n { font: 700 26px system-ui, sans-serif; fill: #016836; }
         .fov-part { font: 700 15px system-ui, sans-serif; fill: #016836; }
         .fov-big { font: 800 26px system-ui, sans-serif; fill: #1c2420; }
@@ -832,7 +842,7 @@
                     <ul>
                         <li><strong>Left Align</strong>: Move the slide until a <strong>black millimeter line</strong>
                             sits exactly at the <strong>left edge</strong> of the circular field of view.</li>
-                        <li><strong>Diameter Align</strong>: Count the <strong>white millimeter widths</strong> across
+                        <li><strong>Diameter Align</strong>: Count the <strong>millimeter widths</strong> across
                             the entire <strong>diameter</strong> of the field.</li>
                     </ul>
                 </div>
@@ -858,13 +868,13 @@
                     </svg>
                     <figcaption id="fov-cap" aria-live="polite"></figcaption>
                     <div class="fov-move" id="fov-move"><div class="fov-knobs" role="group" aria-label="Move the slide"><span>move slide</span><button type="button" id="fov-left" aria-label="Move the slide left">◀</button><button type="button" id="fov-right" aria-label="Move the slide right">▶</button><button type="button" id="fov-up" aria-label="Move the slide up">▲</button><button type="button" id="fov-down" aria-label="Move the slide down">▼</button></div><p class="fov-tip">In the microscope, the view moves the opposite way to the slide.</p><ul class="fov-checks" aria-live="polite"><li id="fov-oky"><b>○ </b>Across the center (the diameter)</li><li id="fov-okx"><b>○ </b>A black millimeter line on the left side</li></ul></div>
-                    <div class="fov-ask" id="fov-ask"><p class="fov-key"><b>1 white millimeter width</b> = from one long black line to the next = <b>1 mm</b>. The short lines mark half a millimeter.</p><p>How many white millimeter widths do you count across the field?</p><div class="fov-pick" role="group" aria-label="How many white millimeter widths"><button type="button" data-a="3">3</button><button type="button" data-a="4">4</button><button type="button" data-a="4p">4 and a part</button><button type="button" data-a="5">5</button></div><p class="fov-say" id="fov-say" aria-live="polite"></p></div>
+                    <div class="fov-ask" id="fov-ask"><p class="fov-key"><b>1 millimeter width</b> = from one long black line to the next = <b>1 mm</b>. The short lines mark half a millimeter.</p><p>How many millimeter widths do you count across the field?</p><div class="fov-pick" role="group" aria-label="How many millimeter widths"><button type="button" data-a="3">3</button><button type="button" data-a="4">4</button><button type="button" data-a="4p">4 and a part</button><button type="button" data-a="5">5</button></div><p class="fov-say" id="fov-say" aria-live="polite"></p><button type="button" id="fov-again">↻ Count again</button></div>
                     <div class="fov-nav"><button type="button" class="fd-btn fd-btn-secondary" id="fov-back">← Back</button><button type="button" class="fd-btn" id="fov-next">Next →</button></div>
                 </figure>
                 <form aria-label="Record 4X field diameter" onsubmit="return false">
                     <div class="fd-lpd">
-                        <h3>Record your LPD</h3>
-                        <p class="fd-lpd-name"><strong>LPD</strong> = Low Power Diameter (the distance that you measured at 4X in mm) in lab on your own microscope.</p>
+                        <h3>Record your LPD from your own microscope</h3>
+                        <p class="fd-lpd-name"><strong>LPD</strong> = Low Power Diameter (the distance that you measured at 4X in mm).</p>
                         <p class="fd-lpd-name"><strong>Why?</strong> In Step 2, you use this number to calculate the 10x and 40x diameters.</p>
                         <ol class="fd-lpd-do">
                             <li><label for="fd-lpd-actual">Type your actual measurement, to 0.1 mm.</label> <span><input id="fd-lpd-actual" class="fd-input" type="number" step="0.1" min="0.1" inputmode="decimal" /> mm</span></li>
@@ -882,7 +892,7 @@
                 <button id="fd-btn-to-calc" class="fd-btn">Next: Step 2, Calculate</button>
             </section>
 
-            <section class="fd-card" aria-label="Help and notes">
+            <section class="fd-card" id="fd-setup-help" aria-label="Help and notes">
                 <h2 class="fd-section-title">Need Help with Setup?</h2>
                 <p>If you're having trouble with the microscope setup or measurements, ask your instructor for
                     assistance before proceeding to calculations.</p>
@@ -1525,7 +1535,7 @@
             if (isNaN(actual) || actual <= 0) { document.getElementById('fd-lpd-actual').focus(); return fdSay('fd-feedback-lpd', 'error', 'Box 1 is empty. Type your actual LPD (to 0.1 mm).'); }
             if (isNaN(rounded)) { document.getElementById('fd-lpd-rounded').focus(); return fdSay('fd-feedback-lpd', 'error', 'Box 2 is empty. Now type your LPD rounded up.'); }
             if (rounded !== Math.ceil(actual)) return fdSay('fd-feedback-lpd', 'error', `Round ${actual} up to the nearest whole number.`);
-            if (rounded !== FD_BIG3[4]) return fdSay('fd-feedback-lpd', 'warn', 'Count the white millimeter widths again with the 4X lens. Then check with the instructor to make sure that this diameter is correct.');
+            if (rounded !== FD_BIG3[4]) return fdSay('fd-feedback-lpd', 'warn', 'Count the millimeter widths again with the 4X lens. Then check with the instructor to make sure that this diameter is correct.');
 
             window.fdLPDActual = actual;
             window.fdLPDRounded = rounded;
@@ -1948,7 +1958,7 @@ window.fdZoom = FieldZoom(document.getElementById('field-zoom'));
 </script>
 <script src="/101Labs/shared/bios-nav.js"></script>
     <script>
-        // Field of view drawing: 4X circle, 65 px per mm: 4 white widths and part of a 5th; one tap per manual sentence
+        // Field of view drawing: 4X circle, 65 px per mm: 4 mm widths and part of a 5th; one tap per manual sentence
         (function () {
             var fig = document.getElementById('fov-steps'); if (!fig) return;
             var NS = 'http://www.w3.org/2000/svg', lines = document.getElementById('fov-lines'), count = document.getElementById('fov-count');
@@ -1959,11 +1969,29 @@ window.fdZoom = FieldZoom(document.getElementById('field-zoom'));
             function tick(mm, y, h, w) { el('rect', { x: X0 + M * mm - w / 2, y: y, width: w, height: h, 'data-mm': mm }); }
             for (k = -8; k <= 12; k++) tick(k, 164, 36, 2.6);                                    // one edge only (the bottom): long mm ticks
             for (k = -15; k <= 23; k += 2) tick(k / 2, 186, 14, 1.6);                           // short 0.5 mm ticks, same edge
-            for (k = 0; k < 4; k++) { var t = document.createElementNS(NS, 'text'); t.setAttribute('x', X0 + M * (k + .5)); t.setAttribute('y', 177); t.setAttribute('text-anchor', 'middle'); t.setAttribute('class', 'fov-n'); t.textContent = k + 1; count.appendChild(t); }
-            var pt = document.createElementNS(NS, 'text'); pt.setAttribute('x', X0 + M * 4.3); pt.setAttribute('y', 175); pt.setAttribute('text-anchor', 'middle'); pt.setAttribute('class', 'fov-part'); pt.textContent = 'part'; count.appendChild(pt);
+            // One group per width: a gold band and its number. The 5th is only a part.
+            var marks = [];
+            for (k = 0; k < 5; k++) {
+                var g = document.createElementNS(NS, 'g'), band = document.createElementNS(NS, 'rect'), t = document.createElementNS(NS, 'text'), part = k === 4;
+                band.setAttribute('x', X0 + M * k + 1.3); band.setAttribute('y', 141); band.setAttribute('width', part ? 317.5 - X0 - M * 4 - 1.3 : M - 2.6); band.setAttribute('height', 22);
+                t.setAttribute('x', X0 + M * (part ? 4.3 : k + .5)); t.setAttribute('y', part ? 157 : 161); t.setAttribute('text-anchor', 'middle'); t.setAttribute('class', part ? 'fov-part' : 'fov-n'); t.textContent = part ? 'part' : k + 1;
+                g.appendChild(band); g.appendChild(t); count.appendChild(g); marks.push(g);
+            }
+            var one = document.getElementById('fov-one'), timer = 0;
+            function mm(n) {   // light up widths 1 to n; the bracket stands under width n (it stops at 4: the part is not 1 mm)
+                marks.forEach(function (g, i) { g.setAttribute('class', (i < n ? 'on' : '') + (i === n - 1 ? ' now' : '')); });
+                one.style.transform = 'translateX(' + (Math.max(0, Math.min(n, 4) - 1) * M) + 'px)';
+            }
+            function seeRuler() {   // phones: the buttons are below the ruler, so bring the ruler back into view
+                var n = document.querySelector('.bios-nav'), p = document.querySelector('.fd-progress'), bars = (n ? n.offsetHeight : 0) + (p ? p.offsetHeight : 0) + 10, top = svg.getBoundingClientRect().top;
+                if (top < bars) window.scrollTo({ top: Math.max(0, top + window.scrollY - bars), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+            }
+            function playCount() { var n = 0; seeRuler(); clearInterval(timer); mm(0); timer = setInterval(function () { mm(++n); if (n === 5) clearInterval(timer); }, 900); }
+            function endCount() { clearInterval(timer); mm(5); }
+            document.getElementById('fov-again').addEventListener('click', playCount);
             var CAP = [
                 '<b class="k">1 of 3 · Line up</b>This is a piece of millimeter ruler. Move the slide until a black millimeter line is lined up with the left side of the field of view,',
-                '<b class="k">2 of 3 · Count</b>then count the white millimeter widths across the diameter of the field.',
+                '<b class="k">2 of 3 · Count</b>then count the millimeter widths across the diameter of the field.',
                 '<b class="k">3 of 3 · Round up ⭐</b>4 mm and a little over ½ mm round up to 5 mm.'
             ];
             var step = 1, cap = document.getElementById('fov-cap'), back = document.getElementById('fov-back'), next = document.getElementById('fov-next');
@@ -2000,22 +2028,22 @@ window.fdZoom = FieldZoom(document.getElementById('field-zoom'));
             check(0, 0);
             var solved = false, say = document.getElementById('fov-say');
             var HINT = { '3': 'Count again. Start at the black line on the left. Count from one long line to the next.',
-                         '4': 'Look at the right edge: part of one more white millimeter width shows.',
-                         '5': 'Look at the right edge: the 5th white millimeter width is not full.' };
+                         '4': 'Look at the right edge: part of one more millimeter width shows.',
+                         '5': 'Look at the right edge: the 5th millimeter width is not full.' };
             document.querySelectorAll('#fov-ask .fov-pick button').forEach(function (b) {
                 b.addEventListener('click', function () {
                     if (solved) return;
                     var a = b.getAttribute('data-a');
                     if (a === '4p') {
-                        solved = true; b.className = 'yes'; fig.classList.add('fov-solved');
-                        say.className = 'fov-say yes'; say.textContent = '✓ Yes: 4 white millimeter widths and part of a 5th.';
+                        solved = true; b.className = 'yes'; fig.classList.add('fov-solved'); playCount();
+                        say.className = 'fov-say yes'; say.textContent = '✓ Yes: 4 millimeter widths and part of a 5th.';
                     } else { b.className = 'no'; say.className = 'fov-say no'; say.textContent = HINT[a]; }
                     show();
                 });
             });
             function show() { fig.setAttribute('data-step', step); cap.innerHTML = CAP[step - 1]; back.disabled = step === 1; next.disabled = step === 3 || (step === 2 && !solved) || (step === 1 && !lined); }
             back.addEventListener('click', function () { if (step > 1) { step--; show(); } });
-            next.addEventListener('click', function () { if (step < 3) { step++; show(); } });
+            next.addEventListener('click', function () { if (step < 3) { if (step === 2) endCount(); step++; show(); } });
             show();
         })();
     </script>
@@ -2081,6 +2109,7 @@ window.fdZoom = FieldZoom(document.getElementById('field-zoom'));
                 if (busy) return; busy = true;
                 var now = -1; els.forEach(function (e, k) { if (shown(e)) now = k; });   // a step on the hidden page does not count
                     window.fdReached = Math.max(window.fdReached || 0, now);
+                document.getElementById("fd-setup-help").style.display = now >= 3 ? "none" : "";   // setup is over once Step 1C opens
                 bar.style.top = navH() + 'px';
                 [].forEach.call(bar.children, function (b, k) {
                     b.classList.toggle('now', k === now); b.classList.toggle('done', k < now);
