@@ -125,7 +125,7 @@ function seqCard(st) {
   });
   h += '</ol>';
   if (left) h += '<p class="tiny">' + left + ' more after this.</p>';
-  if (!c) h += '<p class="msg ok">' + (st.doneMsg || 'This step is done.') + '</p>';
+  if (!c) h += '<p class="msg ok">' + (st.doneMsg || 'This step is done.') + '</p>' + (sideOn(st) ? '<div class="row"><button type="button" class="go" data-nextnow>Next step</button></div>' : '');
   return h + '</section>';
 }
 function finish(id) { S.done[id] = 1; if (S.at === id) S.at = ''; delete flash[id]; wantFocus = true; A.save(); A.render(); }
@@ -179,6 +179,8 @@ function after(s, api) {
     clr.hidden = !st.seq || !!S.prac || !st.seq.some(function (x) { return S.done[x.id] || val(x.id) || S.hint[x.id] || flash[x.id]; });
     clr.onclick = function () { st.seq.forEach(function (x) { delete S.done[x.id]; delete S.v[x.id]; delete S.v[x.id + '_r']; delete S.hint[x.id]; delete flash[x.id]; }); S.at = ''; wantFocus = true; A.save(); A.render(); };
   }
+  var nn = el('stage').querySelector('[data-nextnow]'), nb = el('next'); nb.hidden = !!nn;   // beside a tall column the button stands under the finished work, not far below it
+  if (nn) { nn.textContent = nb.textContent; nn.onclick = function () { nb.click(); }; }
   if (!st.seq || S.prac) return;
   var it = cur(st); if (!it) { on('[data-re]', reopen); focusNow(); return; }
   if (it.type === 'draw') drawOn(it.id, stage.querySelector('.sk-pad'), it.colors);

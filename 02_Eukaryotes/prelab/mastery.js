@@ -12,7 +12,7 @@ function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').repl
 function quote(m){return '<div class="quote">“'+esc(m.t)+'”<small>Lab manual p. '+m.p+'</small></div>';}
 function el(id){return document.getElementById(id);}
 function init(cfg){
-var KEY=cfg.key,STEPS=cfg.steps,PH=cfg.photos||{},S,hid='',returning=false,nudged={},stage=el('stage');
+var KEY=cfg.key,STEPS=cfg.steps,PH=cfg.photos||{},S,hid='',tapped=false,returning=false,nudged={},stage=el('stage');
 /* Pages list the right answer first. Mix each question's choices once, by a fixed seed from its id, so the order is the same on every visit and saved answers still match. */
 function mix(it){if(!it||!it.opts||it.mixed||typeof it.a!=='number'||it.opts.length<2)return;it.mixed=true;
  var n=it.opts.length,s=0,k,j,t,idx=[];for(k=0;k<it.id.length;k++)s=(s*31+it.id.charCodeAt(k))>>>0;s=s||7;
@@ -95,7 +95,7 @@ function bindItem(items,at){
  var it=items[at];
  function qOf(id){return id===it.id?it:it.follow;}
  stage.querySelectorAll('[data-sure]').forEach(function(b){b.onclick=function(){var id=b.getAttribute('data-qid');S.ans[id].sure=b.getAttribute('data-sure');save();render();};});
- stage.querySelectorAll('[data-opt]').forEach(function(b){b.onclick=function(){var id=b.getAttribute('data-qid'),q=qOf(id),a=S.ans[id],i=+b.getAttribute('data-opt');hid='';
+ stage.querySelectorAll('[data-opt]').forEach(function(b){b.onclick=function(){var id=b.getAttribute('data-qid'),q=qOf(id),a=S.ans[id],i=+b.getAttribute('data-opt');hid='';tapped=true;
   if(i===q.a){a.done=true;if(a.first===undefined)a.first=true;}else{a.no=a.no||[];if(a.no.indexOf(i)<0)a.no.push(i);if(a.first===undefined)a.first=false;}
   save();render();};});}
 function ta(key,label,ph){return '<label class="t" for="t_'+key+'">'+esc(label)+'</label><textarea id="t_'+key+'" data-t="'+key+'" placeholder="'+esc(ph||'')+'" aria-label="'+esc(label)+'">'+esc(S.txt[key]||'')+'</textarea>';}
@@ -141,6 +141,7 @@ function backCard(){
  h+=ta('look',lk.label,lk.ph);
  h+='<div class="row"><button type="button" id="prt">Print this page</button></div></section>';return h;}
 function render(){
+ var y0=window.scrollY;
  var P=S.prac,pend=P&&P.at>=P.q.length,st=P?{name:P.fix?'Fix it':'Practice again',items:P.q.map(pracItem)}:STEPS[S.step],items=P?st.items:list(S.step),sub=P?P.at:S.sub,h='',lo=!P&&learnOnly(st),shown=(lo||pend)?[]:items;
  el('stepName').textContent=st.name;if(P)el('stepNum').textContent=pend?'Round done':'question '+(sub+1)+' of '+items.length;
  else el('stepNum').textContent='Step '+(S.step+1)+' of '+STEPS.length+(!lo&&items.length>1?' · question '+(Math.min(S.sub,items.length-1)+1)+' of '+items.length:'');
@@ -172,11 +173,12 @@ function render(){
  if(complete){var it=it0,both=it.follow?[it,it.follow]:[it],allFirst=both.every(function(x){return S.ans[x.id].first;});sh='<div class="in"><p class="msg ok">'+(allFirst?'Yes.':'Got it.')+' Here is where the manual says it:</p>'+both.map(function(x){return quote(x.quote)+(x.note?'<p class="msg">'+esc(x.note)+'</p>':'');}).join('')+'<div class="row"><button type="button" class="go" id="sheetNext">'+esc(nx.textContent)+'</button></div></div>';}
  else if(act&&actA&&actA.no&&actA.no.length&&!actA.done&&hid!==act.id){sh='<div class="in"><p class="msg bad">Not yet. Hint: '+esc(act.hint)+'</p><div class="row"><button type="button" id="sheetHide">Try again</button></div></div>';}
  sheet.innerHTML=sh;sheet.hidden=!sh;document.body.classList.toggle('sheeted',!!sh);
- document.body.style.paddingBottom=sh?(sheet.offsetHeight+8)+'px':'';
- if(sh){var sn=el('sheetNext'),shh=el('sheetHide');if(sn)sn.onclick=function(){el('next').click();};if(shh)shh.onclick=function(){hid=act.id;render();};
-  var nav=document.querySelector('.bios-nav'),top=(nav?nav.getBoundingClientRect().bottom:60)+8,lim=sheet.getBoundingClientRect().top-8,q1=el('qcard'),q=el(actCard),r1=q1.getBoundingClientRect(),r=q.getBoundingClientRect();
-  if(r1.top<top||r.bottom>lim||r.top<top){var tgt=(r.bottom-r1.top<=lim-top)?r1:r;window.scrollTo(0,Math.max(0,window.scrollY+tgt.top-top));}}
+ if(sh){var sn=el('sheetNext'),shh=el('sheetHide');if(sn)sn.onclick=function(){el('next').click();};if(shh)shh.onclick=function(){hid=act.id;render();};}
+ // the answer opens right under the choices, never at the bottom of the window (Stephen, 12/27/2026). cfg.near: shared/lab/bench.js does it itself
+ var said=null;if(sh&&!cfg.near){said=document.createElement('div');said.className='said';said.tabIndex=-1;said.style.cssText='margin-top:8px;outline:none';said.appendChild(sheet.firstChild);el(actCard).appendChild(said);sheet.hidden=true;}
  if(cfg.after)cfg.after(S,api);
+ if(tapped&&!cfg.near)window.scrollTo(0,y0);tapped=false;
+ if(said){var nav=document.querySelector('.bios-nav'),top=(nav?nav.getBoundingClientRect().bottom:60)+8,r=said.getBoundingClientRect(),over=Math.min(r.bottom+12-window.innerHeight,r.top-top);if(over>0)window.scrollBy(0,over);if(document.activeElement===document.body)said.focus({preventScroll:true});}
 }
 function bindKinds(){
  var st=STEPS[S.step];
@@ -276,7 +278,7 @@ function draw(w){
 }
 function area(){
  var card=document.querySelector('#stage .card')||el('stage'),r=card.getBoundingClientRect(),nav=document.querySelector('nav.bios-nav'),nb=nav?nav.getBoundingClientRect().bottom:0;
- var t=Math.max(r.top,nb,0),bt=Math.min(r.bottom,innerHeight),l=Math.max(r.left,0),rt=Math.min(r.right,innerWidth);
+ var t=Math.max(r.top,nb,0),sd=card.querySelector('.said'),bt=Math.min(sd?sd.getBoundingClientRect().top:r.bottom,innerHeight),l=Math.max(r.left,0),rt=Math.min(r.right,innerWidth);
  return {x:l,y:t,w:Math.max(0,rt-l),h:Math.max(0,bt-t),visible:bt>t+20&&rt>l+20};
 }
 var curKey=null;

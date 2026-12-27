@@ -364,7 +364,7 @@ function seqCard(st) {
   });
   h += '</ol>';
   if (left) h += '<p class="tiny">' + left + ' more after this.</p>';
-  if (!c) h += '<p class="msg ok">' + (st.doneMsg || 'This step is done.') + '</p>';
+  if (!c) h += '<p class="msg ok">' + (st.doneMsg || 'This step is done.') + '</p>' + (sideOn(st) ? '<div class="row"><button type="button" class="go" data-nextnow>Next step</button></div>' : '');
   // with clears, "Clear this step" on top does the whole step (and has Undo)
   if (C.resets && !(C.clears && !c) && !st.seq.every(function (it) { return it.show; })) h += '<div class="row rst">' + (c ? '<button type="button" data-reset="one">↻ Reset this question</button>' : '') + (C.clears ? '' : '<button type="button" data-reset="step">↻ Reset this step</button>') + '</div>';
   return h + '</section>';
@@ -572,7 +572,7 @@ var wasBack = null, wasNext = null;
 function walk() {
   var bk = el('back'), nx = el('next'), st = A.STEPS[S.step]; if (!bk || !nx) return;
   if (bk.onclick && !bk.onclick.walks) wasBack = bk.onclick; if (nx.onclick && !nx.onclick.walks) wasNext = nx.onclick;
-  if (S.prac) { bk.onclick = wasBack; nx.onclick = wasNext; return; }
+  if (S.prac) { bk.onclick = wasBack; nx.onclick = wasNext; nx.hidden = false; return; }
   var seq = st.seq || [], c = st.seq && cur(st), i = c ? seq.indexOf(c) : seq.length, then = c && S.done[c.id] ? seq[i + 1] : null;
   function show(id) { S.at = id; delete flash[id]; wantFocus = true; A.save(); A.render(); window.scrollTo(0, 0); }
   function go(k, last) { var l = A.STEPS[k].seq || [], it = last ? l[l.length - 1] : stepDone(A.STEPS[k]) && l[0]; S.at = it ? it.id : ''; wantFocus = true; A.go(k); }
@@ -589,6 +589,8 @@ function walk() {
   bk.onclick.walks = nx.onclick.walks = true;
   if (i > 0 && seq.length) bk.disabled = false;
   if (then) { nx.textContent = 'Next'; nx.disabled = false; }
+  var nn = el('stage').querySelector('[data-nextnow]'), nb = el('next'); nb.hidden = !!nn;   // beside a tall column the button stands under the finished work, not far below it
+  if (nn) { nn.textContent = nb.textContent; nn.onclick = function () { nb.click(); }; }
 }
 function after(s, api) {
   S = s; A = api; var st = A.STEPS[S.step], stage = el('stage');
