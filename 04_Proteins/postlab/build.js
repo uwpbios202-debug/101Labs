@@ -100,7 +100,9 @@ function next(msg) { if (!STEPS[S.at].end) S.ok[S.at] = 1; told = msg || ''; wro
 function yes(s) { next(typeof s.yes === 'function' ? s.yes() : s.yes); }
 function no(s, why) { if (graded(s) && !S.miss[s.n]) { S.miss[s.n] = 1; save(); } wrong = why; paint(); }
 function undo() { told = wrong = ''; if (here.length) here.pop(); else { S.at = Math.max(0, S.at - 1); here = []; save(); } paint(true); }
-function restart() { S.at = 0; S.miss = {}; S.ok = {}; S.g = {}; S.tried = []; here = []; told = wrong = ''; save(); paint(true); }
+var gone = null;   // what "Start over" took, for Undo; only in memory
+function unrestart() { if (!gone) return; Object.assign(S, JSON.parse(gone)); gone = null; here = []; told = wrong = ''; save(); paint(true); }
+function restart() { gone = JSON.stringify(S); S.at = 0; S.miss = {}; S.ok = {}; S.g = {}; S.tried = []; here = []; told = wrong = ''; save(); paint(true); }
 
 function paint(moved) {
   var s = STEPS[S.at], h = ''; if (!s.lab) way = '';
@@ -124,6 +126,8 @@ function paint(moved) {
     if (wrong) h += '<p class="msg bad" role="alert">Not yet. ' + wrong + '</p>';
   }
   $('foot').innerHTML = S.at || here.length ? (s.last ? '' : '<button type="button" id="undo">Undo</button>') + '<button type="button" id="again">Start over</button>' : '';
+  if (gone && !S.at && !here.length) $('foot').innerHTML = '<button type="button" id="unrestart">↶ Undo start over</button>';
+  if ($('unrestart')) $('unrestart').onclick = unrestart;
   $('ask').innerHTML = h;
   $('ask').querySelectorAll('[data-o]').forEach(function (b) { b.onclick = function () {
     var i = +b.dataset.o; if (s.guess) { S.g[s.id] = s.o[i]; return next('You guessed ' + s.o[i] + '. ' + s.yes); }
