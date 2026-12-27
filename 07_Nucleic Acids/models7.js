@@ -308,7 +308,7 @@ K.gene = function (box, saved, keep, o) {
         '<p><b>Tap the ' + w[f.length] + ' letter of ' + want.join('') + ': ' + want[f.length] + '</b></p>' + baseBtns(['U', 'C', 'A', 'G']) + codes(f.join(''));
     } else c = '<p class="q">' + (o.done || 'The message is translated.') + '</p><p>' + s.aa.map(function (a) { return a === 'Stop' ? '<b>Stop</b>: the ribosome lets go' : '<b>' + a + '</b> ' + AA[a]; }).join('<br>') + '</p>';
     return { pic: svg(W, at === D.length ? 214 : 136, 'DNA ' + o.gene + ', mRNA ' + (s.r.join('') || 'not started') + ', amino acids ' + (s.aa.join(', ') || 'none yet'), h, 480), ctl: c, on: function (box) {
-      var now = box.closest('.now'), go = now && now.querySelector('[data-model]'); if (go) go.style.display = k < n ? 'none' : '';     // nothing to check before the last codon
+      box.toggleAttribute('data-wait', k < n);     // nothing to check before the last codon
       each(box, '[data-base]', function (b) {
         var x = b.getAttribute('data-base'), f = '[data-base]';
         if (at < D.length) {
@@ -346,7 +346,7 @@ function changeIn(box, saved, keep, o) {
       '<p><b>1. Which DNA base must change? Tap it.</b></p><div class="row">' + from.split('').map(function (b, i) { return '<button type="button" class="m7-b" data-f="p' + i + '" data-at="' + i + '" aria-label="' + nth[i] + ' base, ' + b + '" aria-pressed="' + (s.at === i) + '" style="background:' + COL[b] + '"><b>' + b + '</b></button>'; }).join('') + '</div>' +
       (s.at > -1 ? '<p><b>2. Tap the new letter for the ' + nth[s.at] + ' base.</b></p>' + baseBtns(['A', 'T', 'G', 'C'].filter(function (b) { return b !== from[s.at]; })) : '');
     return { pic: row(o.name || 'Normal', o.seven) + (o.note ? '<p>' + o.note + '</p>' : '') + (now === from ? '' : row(ok ? o.sick || 'Changed' : 'Your change', list, !ok)), ctl: c, on: function (box) {
-      var card = box.closest('.now'), go = card && card.querySelector('[data-model]'); if (go) go.style.display = ok ? '' : 'none';     // nothing to check before the change is right
+      box.toggleAttribute('data-wait', !ok);     // nothing to check before the change is right
       each(box, '[data-at]', function (b) { s.at = +b.getAttribute('data-at'); s.t = from.split(''); m.tell(''); m.save(); });
       each(box, '[data-base]', function (b) {
         s.t = from.split(''); s.t[s.at] = b.getAttribute('data-base'); s.tries++; var x = s.t.join(''), aa = CODE[rna(x)];
@@ -396,7 +396,7 @@ K.pack = function (box, saved, keep) {
     var s = m.s, see = s.look, p = PACK[see], left = PACK.slice(s.n), mixd = left.slice().sort(function (a, b) { return a[0] < b[0] ? 1 : -1; });
     var c = '<p class="q">' + (see + 1) + ' of 5: ' + p[0] + '</p><p>' + p[1] + '</p>' + (s.n < 5 ? '<p><b>What does it form next?</b></p><div class="row">' + mixd.map(function (x) { return '<button type="button" class="opt" data-next="' + PACK.indexOf(x) + '">' + x[0] + '</button>'; }).join('') + '</div>' : '<p><b>Look at each level again:</b></p>') + (s.n > 1 ? '<div class="row">' + PACK.slice(0, s.n).map(function (x, i) { return '<button type="button" data-f="l' + i + '" data-look="' + i + '" aria-pressed="' + (i === see) + '" aria-label="Look at ' + x[0] + '">' + (i + 1) + '</button>'; }).join('') + '</div>' : '');
     return { pic: packPic(see), ctl: c, on: function (box) {
-      var card = box.closest('.now'), go = card && card.querySelector('[data-model]'); if (go) go.style.display = s.n < 5 ? 'none' : '';     // nothing to check before the chromosome
+      box.toggleAttribute('data-wait', s.n < 5);     // nothing to check before the chromosome
       each(box, '[data-next]', function (b) { var i = +b.getAttribute('data-next'); if (i !== s.n) { m.tell('Not yet. That is a later step. Each step is a little thicker than the one before.'); return m.put('[data-next]'); } s.n++; s.look = i; m.tell(''); m.save(); });
       each(box, '[data-look]', function (b) { s.look = +b.getAttribute('data-look'); m.tell(''); m.save(); });
     } };
