@@ -35,6 +35,10 @@
 @keyframes zip-h { 0% { opacity: 0; transform: translate(9px, 112px); } 4%, 96% { opacity: 1; } 100% { opacity: 0; transform: translate(801px, 55px); } }
 @keyframes zip-p { 20%, 80% { opacity: .22; } }
 @keyframes zip-g { 20%, 50%, 80% { filter: drop-shadow(0 0 5px #19e36b) drop-shadow(0 0 2px #067a34); } 35%, 65% { filter: none; } }
+.un, .un-t { opacity: 0; }
+@media not (prefers-reduced-motion: reduce) { .un { animation: un .9s ease-in both; } .un-t { animation: un-t 4.6s linear both; } }
+@keyframes un { 0% { opacity: 1; transform: none; } 45% { opacity: 1; transform: translateY(var(--u)); } 100% { opacity: 0; transform: translateY(calc(var(--u) * 2)); } }
+@keyframes un-t { 0% { opacity: 0; } 8%, 92% { opacity: 1; } 100% { opacity: 0; } }
 .say .cnt { display: block; margin-top: 5px; } .told { display: none; } #stage .now:has(.msg.ok) .told { display: inline; } #stage .now:has(.msg.ok) .ask3 { display: none; }
 @media not (prefers-reduced-motion: reduce) { .ring { animation: ring 1.5s ease-in-out both; } }
 @keyframes ring { 0%, 100% { opacity: 0; } 25%, 75% { opacity: 1; } }
@@ -145,12 +149,26 @@ var ZIP = (function () {
   for (i = 0; i < N; i++) { x = i * w; h += '<g class="zip-l" style="animation-delay:' + (1.75 + i * .07).toFixed(2) + 's">' + F.cut(IM + 'zip-green.webp', 810, 175, [x, -6, w + .1, 187], {}) + '</g>'; }
   return h + '</g><g class="zip-h"><circle cx="0" cy="0" r="17" fill="none" stroke="#FFD100" stroke-width="7"/><circle cx="0" cy="0" r="17" fill="none" stroke="#000" stroke-width="1.5"/></g>';
 })();
+// The zipper breaks down, Figure 13.9: first close and zipped, then every link breaks in its two halves, then the pair moves apart. The two chiasmata never move
+var UNZIP = (function () {   // D = how far a slice lies from its end place at the start, M = the middle between blue and red; both measured by split-chi.py
+  var D = [12,12,7,4,4,2,0,0,0,0,0,0,0,0,0,0,0,2,5,9,12,16,20,26,29,30,28,24,19,18,15,11,8,5,0,0,0,0,0,4,4,2,4,6,6,6,6,9,9,9], M = [142,155,157,158,159,160,159,158,159,160,169,178,171,159,154,153,152,152,150,148,146,143,140,140,141,138,136,136,137,137,135,133,130,130,131,136,142,135,121,114,111,109,107,104,102,97,93,94,113,131];
+  var N = 95, w = 950 / N, red = '', blue = '', links = '', i, x, k = 0;
+  function at(L, x) { var u = Math.max(0, Math.min(48.99, x / 19 - .5)), j = Math.floor(u); return L[j] + (L[j + 1] - L[j]) * (u - j); }
+  function side(f, x, y) { return F.cut(IM + f, 950, 255, [x - .3, -40, w + .6, 335], { from: [0, y], wait: 3.3 }); }
+  function half(q, cls, up) { return '<g class="un ' + cls + '" style="--u:' + up.toFixed(0) + 'px;animation-delay:' + (1.2 + k * .06).toFixed(2) + 's">' + F.cut(IM + 'zip-green.webp', 810, 175, q, {}) + '</g>'; }
+  for (i = 0; i < N; i++) { x = i * w; var d = at(D, x + w / 2); red += side('chi-red.webp', x, -d); blue += side('chi-blue.webp', x, d); }
+  for (x = 42; x < 915; x += 23) if (Math.abs(x - 222) > 44 && Math.abs(x - 692) > 44) {
+    links += '<g transform="translate(' + x + ' ' + at(M, x).toFixed(1) + ') scale(1.25) translate(-270 -104)">' + half([264.5, 81, 6.5, 27], 'un-a', -12) + half([268.8, 96.5, 9, 30], 'un-b', 12) + '</g>'; k++;
+  }
+  return red + blue + links;
+})();
+function goes(b) { return '<g class="un-t">' + b + '</g>'; }
 var TRADE = [
  { mv: 0, vb: S1, alt: 'A long thin blue chromosome above, a long thin red one below. Both are replicated: two sister chromatids each', say: 'Meiosis I starts. The same pair, very close, still long and thin. The DNA is already copied: you see <b>2 replicated chromosomes</b>, each with 2 sister chromatids. <b class="dad">Blue</b> and <b class="mom">red</b> lie down <b>side by side</b>, gene beside gene.', more: half(TOP, 'fmtop', -110, 0) + half(LOW, 'fmlow', 110, 0) + T('from the father:|1 replicated chromosome|= 2 sister chromatids', 245, -74, 250, 72, 1.6, 'father', 32) + T('from the mother:|1 replicated chromosome|= 2 sister chromatids', 540, 234, 520, 118, 2.4, 'mother', 32) },
  { mv: 1, vb: [0, -130, 810, 350], alt: 'The blue and the red chromosome come together from left to right. Green links join them one after the other, along their whole length', say: 'Watch the <b class="grn">green proteins</b>. They join blue and red, link after link, like a zipper. Now the pair is held tight. This is <b>synapsis</b>. The zipper is the <b>synaptonemal complex</b>.', more: ZIP + '<g class="tw" style="animation-delay:5.2s">' + T('protein “zipper”', 405, -90, 424, 88, 5.3, '', 34) + '</g>' },
  strip(3, 1174, 525, [0, 0, 1174, 650], F.tag2('the pieces cross', 440, 595, 212, 402, 662, 350, .4, '', 47), { mv: 2, alt: 'The zipped pair, now thicker. In two places a blue and a red strand cross. One place is shown large in a circle', say: 'One blue and one red chromatid cross and <b>trade pieces</b>. It happens twice here. This is <b>crossing over</b>.' }),
  { mv: 2, vb: [740, -5, 580, 305], alt: 'The circle, large: one strand is red below and blue above, the other one is blue above and red below', say: 'The circle, large. One thread is now <b>blue and red</b>. The two that trade are <b>non-sister chromatids</b>: one from the father, one from the mother.', more: '<clipPath id="fmzoom"><circle cx="1027.5" cy="148" r="140"/></clipPath><g clip-path="url(#fmzoom)">' + img('trade-3.webp', 0, 0, 1174, 525) + '</g>' + T('red joins|blue here', 815, 65, 1021, 73, .4, '', 23) + T('blue joins|red here', 1244, 235, 1062, 195, 1.4, '', 23) },
- strip(4, 950, 255, [0, -150, 950, 440], F.tag2('chiasma', 455, -95, 222, 170, 692, 130, .4, '', 38), { mv: 2, alt: HELD.alt, say: 'The zipper opens. The two still hold together where they crossed. One such place is a <b>chiasma</b>, two are chiasmata. All four chromatids together are a <b>tetrad</b>.' })];
+ { mv: 2, vb: [0, -150, 950, 440], alt: HELD.alt + '. The green links are gone', say: 'The trade is done. Now the <b class="grn">green zipper</b> (the synaptonemal complex) <b>breaks down</b>, link after link, and the pair moves apart. But in two places it <b>still holds together</b>: where blue and red crossed.<span class="keep"><b>Remember: chiasma</b><br>= the place where the two crossed, and still hold together.<br>One chiasma, two chiasma<b>ta</b>.</span><span class="cnt">All four chromatids together are a <b>tetrad</b>.</span>', more: UNZIP + goes(T('the zipper breaks down', 475, -100, null, 0, 0, '', 38)) + ringAt(222, 168, 34, 4.8) + ringAt(692, 128, 34, 4.8) + '<g class="tw" style="animation-delay:5.2s">' + F.tag2('chiasma', 455, -95, 222, 170, 692, 130, 5.3, '', 38) + '</g>' }];
 var FIND = [
  { q: 'Tap the <b>two</b> places where blue and red hold together.', vb: HELD.vb, alt: HELD.alt, more: HELD.more, hits: [[385, 45, 165, 95, 'middle of the blue chromosome'], [150, 95, 145, 125, 'left place where they touch'], [385, 145, 165, 95, 'middle of the red chromosome'], [620, 55, 145, 130, 'right place where they touch'], [785, 5, 160, 100, 'right end of the blue chromosome']], want: [1, 3], hint: 'Look where blue comes down and touches red.', ok: 'Yes. These are the two chiasmata.' },
  { q: 'One chromatid has a yellow label. Tap the <b>two</b> chromatids it can trade with.', vb: [500, 580, 440, 442], alt: 'A cell with four chromatids: two blue, two red. The second blue one has a label', more: BIG + F.pale(685, 560, 50, 82, 1) + FOUR + T('wants to trade', 640, 640, 677, 745, .2, '', 26), hits: [[612, 712, 45, 238, 'chromatid 1, blue'], [713, 712, 45, 238, 'chromatid 3, red'], [760, 712, 45, 238, 'chromatid 4, red']], want: [1, 2], hint: 'Its sister is identical. That trade would change nothing.', ok: 'Right. It trades with a non-sister chromatid, from the other parent.' }];
