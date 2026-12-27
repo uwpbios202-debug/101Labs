@@ -104,6 +104,13 @@ function reopen(snap, text) {
 }
 // from here until the page opens again nothing on it may save its old copy
 function lock() { var raw = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (this === window.sessionStorage) raw.call(this, k, v); }; }
+// a saved record without its empty lists and boxes
+function bare(v) {
+  if (!v || typeof v !== 'object') return v;
+  var out = {}, any = false;
+  Object.keys(v).forEach(function (k) { var x = bare(v[k]); if (x !== undefined) { out[k] = x; any = true; } });
+  return any ? out : undefined;
+}
 function page(c) {
   var b = buttons(), row = document.createElement('div'); row.className = 'cwrow'; b.forEach(function (x) { row.appendChild(x); });
   if (c.before) c.before.parentNode.insertBefore(row, c.before); else c.into.appendChild(row);
@@ -118,7 +125,13 @@ function page(c) {
   where = c.where;
   if (c.step) {
     twice(one, c.stepName || 'Clear this step', 'Tap again to clear', function () { go(change(c.step), 'This step is empty. Undo brings it back.'); });
-    if (c.ok) { var see = function () { one.hidden = !c.ok(); }; see(); setInterval(see, 300); }
+    // Lab 3: the button shows only when clearing would take something away (a step with nothing to answer, or nothing answered yet, does not offer it)
+    var holds = function () {
+      if (!/\/03_Carbohydrates\//.test(location.pathname)) return true;
+      var x = {}; c.keys.forEach(function (k) { try { x[k] = JSON.parse(localStorage.getItem(k)); } catch (e) { x[k] = null; } });
+      var before = JSON.stringify(bare(x)); c.step(x); return JSON.stringify(bare(x)) !== before;
+    };
+    var see = function () { one.hidden = !((!c.ok || c.ok()) && holds()); }; see(); setInterval(see, 300);
   } else one.hidden = true;
   function empty() {
     n = c.count ? c.count() : n;

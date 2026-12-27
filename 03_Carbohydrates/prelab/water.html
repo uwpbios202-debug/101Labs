@@ -38,6 +38,9 @@ input { font: inherit; font-weight: 700; min-height: 44px; width: 8em; padding: 
 .end a { display: inline-flex; align-items: center; text-decoration: none; min-height: 44px; padding: 6px 16px; border-radius: 10px; background: var(--g); color: #fff; font-weight: 700; }
 @media (max-width: 899px) and (min-height: 700px) { .model { position: sticky; top: 46px; z-index: 5; } #mol { height: 200px; } .pick { scroll-margin: 400px 0 12px; } }      /* the model stays in view beside the questions */
 @media (max-width: 700px) { main { padding: 4px 8px 8px; } #mol { height: 200px; } .model button { padding: 6px 9px; font-size: .95rem; } .model .row { gap: 6px; } .top h1 { font-size: 1.25rem; } }
+#watchH.nudge{border-color:#000;background:#FFD100;color:#000;animation:nudge 1.4s ease-in-out infinite}
+@keyframes nudge{0%,100%{box-shadow:0 0 0 0 rgba(255,209,0,.9);transform:none}50%{box-shadow:0 0 0 8px rgba(255,209,0,0);transform:scale(1.05)}}
+@media (prefers-reduced-motion:reduce){#watchH.nudge{animation:none;box-shadow:0 0 0 4px rgba(255,209,0,.6)}}
 </style>
 </head>
 <body>
@@ -224,6 +227,7 @@ function pose() {      // of the second water. d: how far away, t: how far it ha
 function scenes() {      // the two buttons of step 5
   $('watchH').textContent = !scene ? (S.seen.h ? '↻ Watch again' : '▶ Watch the second water') : scene < 4 ? 'Next →' : '↻ Watch again';
   $('backH').hidden = scene < 2;
+  $('watchH').classList.toggle('nudge', scene > 0 && scene < 4 && !S.seen.h);   // Next moves until the fourth scene has been seen
 }
 function go(n) {
   rx = ry = 0; scene = n; back = 'two'; charges = true; scenes();

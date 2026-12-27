@@ -26,6 +26,9 @@ body.wide main{max-width:1100px}
 @media (min-width:860px){.stage2{grid-template-columns:minmax(0,480px) 1fr;grid-template-rows:auto auto 1fr auto;align-items:start;column-gap:18px}.stage2 .pic{grid-column:1;grid-row:1/span 4}.stem{max-height:74vh}}
 /* use the width of the screen */
 body main,body:not(.two) main,body.wide main{max-width:1400px}
+.views button.nudge{border-color:#000;background:#FFD100;color:#000;animation:nudge 1.4s ease-in-out infinite}
+@keyframes nudge{0%,100%{box-shadow:0 0 0 0 rgba(255,209,0,.9);transform:none}50%{box-shadow:0 0 0 8px rgba(255,209,0,0);transform:scale(1.05)}}
+@media (prefers-reduced-motion:reduce){.views button.nudge{animation:none;box-shadow:0 0 0 4px rgba(255,209,0,.6)}}
 </style>
 </head>
 <body>
@@ -103,13 +106,13 @@ var VIEWS = { whole: '0 0 1310 1901', close: '0 420 560 760' };
 
 lab3Steps({ key: 'lab3.sunflower.v1', steps: function (L) {
   var S = L.saved; S.seen = S.seen || {};
-  var view = 'whole', quiz = null, mark = null;
+  var view = 'whole', quiz = null, mark = null, seenClose = false;   // Close-up moves until the student has looked (Find step)
   function picture() {
     return '<div class="pic"><svg class="stem" viewBox="' + VIEWS[view] + '" role="img" aria-label="Sunflower stem model, cut across. Tap a tissue."><image href="sunflower-model.jpg" width="1310" height="1901"/>' +
       (mark ? '<circle cx="' + mark[0] + '" cy="' + mark[1] + '" r="' + (view === 'close' ? 16 : 30) + '" fill="none" stroke="#000" stroke-width="' + (view === 'close' ? 5 : 10) + '"/>' : '') + '</svg></div>';
   }
-  function views() {
-    return '<div class="row views" role="group" aria-label="Picture view"><button type="button" data-view="whole" aria-pressed="' + (view === 'whole') + '">Whole stem</button><button type="button" data-view="close" aria-pressed="' + (view === 'close') + '">Close-up of the edge</button></div>';
+  function views(nudge) {
+    return '<div class="row views" role="group" aria-label="Picture view"><button type="button" data-view="whole" aria-pressed="' + (view === 'whole') + '">Whole stem</button><button type="button" data-view="close"' + (nudge && !seenClose ? ' class="nudge"' : '') + ' aria-pressed="' + (view === 'close') + '">Close-up of the edge</button></div>';
   }
   function chips() {
     return '<ul class="found" aria-label="Structures found">' + PARTS.map(function (x) { return '<li class="' + (S.seen[x[0]] ? 'on' : '') + '">' + (S.seen[x[0]] ? '✓ ' : '') + x[1] + '</li>'; }).join('') + '</ul>';
@@ -124,7 +127,7 @@ lab3Steps({ key: 'lab3.sunflower.v1', steps: function (L) {
   }
   function viewClick(e) {
     var v = e.target.closest('[data-view]'); if (!v) return false;
-    view = v.getAttribute('data-view'); mark = null; return true;
+    view = v.getAttribute('data-view'); mark = null; if (view === 'close') seenClose = true; return true;
   }
   function order() {
     var a = PARTS.map(function (x) { return x[0]; });
@@ -144,7 +147,7 @@ lab3Steps({ key: 'lab3.sunflower.v1', steps: function (L) {
         L.ticks([['epi4', 'epidermis (single layer of tightly packed cells)'], ['cor4', 'cortex region (bracket the width of this region)'], ['ring4', 'vascular bundles (show how they are arranged in a ring)'], ['pith4', 'pith region (bracket the width of this region)']])));
     } },
     { id: 'explore', name: 'Find the structures', wide: true, done: function () { return PARTS.every(function (x) { return S.seen[x[0]]; }); }, html: function () {
-      return L.card('Find the structures on the stem model', '<div class="stage2">' + views() + '<p class="' + shown.cls + '" role="status" aria-live="polite" id="say">' + shown.html + '</p>' + picture() + chips() + '</div>');
+      return L.card('Find the structures on the stem model', '<div class="stage2">' + views(!PARTS.every(function (x) { return S.seen[x[0]]; })) + '<p class="' + shown.cls + '" role="status" aria-live="polite" id="say">' + shown.html + '</p>' + picture() + chips() + '</div>');
     }, click: function (e, rerender, menu) {
       if (viewClick(e)) return redraw(rerender);
       var p = tapPoint(e); if (!p) return;
