@@ -492,6 +492,8 @@
         .fov-ask .fov-key { font-weight: 400; }
         .fov-say { margin: 4px 0 0; font-size: 1rem; line-height: 1.35; min-height: 1.2em; }
         .fov-say.no { color: #c0392b; } .fov-say.yes { color: #016836; font-weight: 700; }
+        .hpd { white-space: nowrap; } .hpd sub { font-size: .7em; line-height: 0; vertical-align: -.3em; }
+        .fd-goals { margin: 4px 0; padding-left: 1.4rem; }
         .fov-t { font: 700 22px system-ui, sans-serif; }
         /* The count plays 1, 2, 3, 4, part: the 1 mm bracket steps along and each width lights up */
         #fov-count g { opacity: 0; } #fov-count g.on { opacity: 1; }
@@ -901,8 +903,12 @@
 
         <main id="page2" class="fd-page fd-page-hidden">
             <section class="learning-goal fd-card">
-                <h2>Goal</h2>
-                <p>From the measured diameter obtained with the 4X lens, the diameter of field with the 10X lens as well as with the 40X lens will be calculated mathematically.</p>
+                <h2>Goals</h2>
+                <ol class="fd-goals">
+                    <li>Calculate the HPD for the 10x lens: <b class="hpd">HPD<sub>10x</sub></b></li>
+                    <li>Calculate the HPD for the 40x lens: <b class="hpd">HPD<sub>40x</sub></b></li>
+                </ol>
+                <p><strong>HPD</strong> = High Power Diameter (the diameter that you are trying to determine).</p>
             </section>
             <div id="fd-step-calculate" class="fd-card">
                 <h2>Step 2: Calculating High Power Fields</h2>
@@ -915,14 +921,13 @@
                 </div>
 
                 <h3>Part A: The 10x Objective</h3>
-                <p>You measured the diameter for the 4x objective lens and determined the diameter to be <strong>5 mm</strong>; now it is time to calculate the diameter for the
-                    10x lens.</p>
+                <p>You measured the diameter for the 4x objective lens and determined the diameter to be <strong>5 mm</strong>; now it is time to calculate <b class="hpd">HPD<sub>10x</sub></b>.</p>
 
                 <div class="formula-builder">
                     <p><strong>1. Build the Formula:</strong></p>
                     <div class="fd-f1" style="font-size: 1.2rem;">
-                        HPD =
-                        <select id="fd-f1-lpd" aria-label="HPD formula: first term" class="fd-input" style="width: auto; display: inline-block;">
+                        <b class="hpd">HPD<sub>10x</sub></b> =
+                        <select id="fd-f1-lpd" aria-label="HPD 10x formula: first term" class="fd-input" style="width: auto; display: inline-block;">
                             <option value="">?</option>
                             <option value="HPM">HPM</option>
                             <option value="LPD">LPD</option>
@@ -930,14 +935,14 @@
                         × (
                         <div class="fraction">
                             <span class="numerator">
-                                <select id="fd-f1-top" aria-label="HPD formula: top of the fraction" class="fd-input" style="width: auto;">
+                                <select id="fd-f1-top" aria-label="HPD 10x formula: top of the fraction" class="fd-input" style="width: auto;">
                                     <option value="">?</option>
                                     <option value="LPM">LPM</option>
                                     <option value="HPM">HPM</option>
                                 </select>
                             </span>
                             <span class="denominator">
-                                <select id="fd-f1-bot" aria-label="HPD formula: bottom of the fraction" class="fd-input" style="width: auto;">
+                                <select id="fd-f1-bot" aria-label="HPD 10x formula: bottom of the fraction" class="fd-input" style="width: auto;">
                                     <option value="">?</option>
                                     <option value="LPM">LPM</option>
                                     <option value="HPM">HPM</option>
@@ -953,7 +958,7 @@
                 <div id="fd-calc-input-10x" style="display: none; margin-top: 2rem;">
                     <p><strong>2. Enter your values.</strong> Use your rounded LPD. Then calculate on paper or with a calculator.</p>
                     <div class="formula-container">
-                        Diameter (<strong>10x</strong> lens)=
+                        <b class="hpd">HPD<sub>10x</sub></b> =
                         <input type="number" id="fd-val-lpd-10" aria-label="10x lens: LPD" class="fd-input"
                             style="width: 120px; text-align: center;" placeholder="LPD">
                         × (
@@ -986,12 +991,12 @@
 
                 <div id="fd-section-40x" style="display: none;">
                     <h3>Part B: The 40x Objective</h3>
-                    <p>Using the same formula, calculate the diameter for the 40x lens.</p>
+                    <p>Using the same formula, calculate <b class="hpd">HPD<sub>40x</sub></b>.</p>
 
                     <div class="formula-builder">
                         <p><strong>1. The formula is the same:</strong></p>
                         <div style="font-size: 1.2rem; margin: 1rem 0;">
-                            HPD = LPD × (
+                            <b class="hpd">HPD<sub>40x</sub></b> = LPD × (
                             <div class="fraction">
                                 <span class="numerator">LPM</span>
                                 <span class="denominator">HPM</span>
@@ -1003,7 +1008,7 @@
                     <div style="margin-top: 1rem;">
                         <p><strong>2. Enter your values.</strong> Use your rounded LPD. Then calculate on paper or with a calculator.</p>
                         <div class="formula-container">
-                            Diameter (<strong>40x</strong> objective lens)=
+                            <b class="hpd">HPD<sub>40x</sub></b> =
                             <input type="number" id="fd-val-lpd-40" aria-label="40x lens: LPD" class="fd-input"
                                 style="width: 120px; text-align: center;" placeholder="LPD">
                             × (
@@ -1364,9 +1369,9 @@
                 <div class="metacognition-prompt fd-reflect">
                     <h3>Reflection</h3>
                     <ol style="padding-left: 1.5rem;">
-                        <li><label for="fd-ref-1">How did you calculate the high-power field diameters (HPD) at 10× and 40× using the magnification ratio formula? <em>(Explain your reasoning, not just the steps.)</em></label>
+                        <li><label for="fd-ref-1">How did you calculate the high-power field diameters (<b class="hpd">HPD<sub>10x</sub></b> and <b class="hpd">HPD<sub>40x</sub></b>) using the magnification ratio formula? <em>(Explain your reasoning, not just the steps.)</em></label>
                             <textarea id="fd-ref-1" class="fd-input" rows="2"></textarea></li>
-                        <li><label for="fd-ref-2">How did you apply your HPD values to estimate the size of <em>Hydra</em>, and how confident are you in your estimate?</label>
+                        <li><label for="fd-ref-2">How did you apply <b class="hpd">HPD<sub>10x</sub></b> and <b class="hpd">HPD<sub>40x</sub></b> to estimate the size of <em>Hydra</em>, and how confident are you in your estimate?</label>
                             <textarea id="fd-ref-2" class="fd-input" rows="2"></textarea></li>
                         <li><label for="fd-ref-3">Does your estimated size make biological sense? <em>If not, what would you recheck or revise?</em></label>
                             <textarea id="fd-ref-3" class="fd-input" rows="2"></textarea></li>
@@ -1520,9 +1525,10 @@
         function fdSay(id, kind, text) {
             const fb = document.getElementById(id);
             fb.className = 'fd-feedback-box ' + kind;
-            // genus names are written in italics
-            fb.replaceChildren(...text.split(/(Hydra|Anabaena)/).map((part, i) => {
+            // genus names are written in italics; HPD10x and HPD40x get a subscript
+            fb.replaceChildren(...text.split(/(Hydra|Anabaena|HPD(?:10|40)x)/).map((part, i) => {
                 if (i % 2 === 0) return document.createTextNode(part);
+                if (part.startsWith('HPD')) { const b = document.createElement('b'), sub = document.createElement('sub'); b.className = 'hpd'; sub.textContent = part.slice(3); b.append('HPD', sub); return b; }
                 const em = document.createElement('em'); em.textContent = part; return em;
             }));
         }
@@ -1552,16 +1558,14 @@
 
         // Check formula for 10x
         function fdCheckFormula(which) {
-            const fb = document.getElementById('fd-feedback-formula-10x');
             const l = document.getElementById('fd-f1-lpd').value;
             const n = document.getElementById('fd-f1-top').value;
             const d = document.getElementById('fd-f1-bot').value;
 
             const correct = (l === 'LPD' && n === 'LPM' && d === 'HPM');
-            fb.className = correct ? 'fd-feedback-box success' : 'fd-feedback-box error';
-            fb.textContent = correct
-                ? 'Correct: HPD = LPD × (LPM ÷ HPM). Now enter your values and calculate.'
-                : 'Try again: HPD should equal LPD multiplied by (LPM divided by HPM).';
+            fdSay('fd-feedback-formula-10x', correct ? 'success' : 'error', correct
+                ? 'Correct: HPD10x = LPD × (LPM ÷ HPM). Now enter your values and calculate.'
+                : 'Try again: HPD10x should equal LPD multiplied by (LPM divided by HPM).');
 
             if (correct) {
                 document.getElementById('fd-calc-input-10x').style.display = 'block';
@@ -1589,7 +1593,7 @@
                     ? 'Not yet. Divide first: LPM ÷ HPM. Then multiply by LPD.'
                     : `Not yet. 4 ÷ ${lens} = ${4 / lens}. Now multiply ${4 / lens} by ${lpd}.`);
             }
-            fdSay(fb, 'success', `Correct. With the ${lens}X lens the field is ${ans} mm across.`);
+            fdSay(fb, 'success', `Correct. HPD${lens}x = ${ans} mm. With the ${lens}X lens the field is ${ans} mm across.`);
             if (which === '10x') {
                 validationState.math10xCorrect = true;
                 document.getElementById('fd-section-40x').style.display = 'block';
@@ -1841,8 +1845,8 @@
                 <p><strong>Assignment Summary:</strong></p>
                 <ul style="margin: 0.5rem 0; padding-left: 1.5rem;">
                     <li>LPD (4X): ${window.fdLPDActual ? window.fdLPDActual.toFixed(1) : '?'} mm (rounded to ${window.fdLPDRounded || '?'} mm)</li>
-                    <li>HPD (10X): ${document.getElementById('fd-ans-10x').value || '?'} mm</li>
-                    <li>HPD (40X): ${document.getElementById('fd-ans-40x').value || '?'} mm</li>
+                    <li><b class="hpd">HPD<sub>10x</sub></b>: ${document.getElementById('fd-ans-10x').value || '?'} mm</li>
+                    <li><b class="hpd">HPD<sub>40x</sub></b>: ${document.getElementById('fd-ans-40x').value || '?'} mm</li>
                     <li><em>Hydra</em> length: ${document.getElementById('fd-field').value} mm ÷ ${count} = ${hydraLength} mm (${objective}X lens)</li>
                 </ul>
                 <p style="margin-top: 1rem;">Don't forget to complete your sketches of the c.s. and l.s. views in your lab notebook!</p>
