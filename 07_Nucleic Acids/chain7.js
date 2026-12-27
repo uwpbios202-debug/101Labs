@@ -1,5 +1,5 @@
 /* Lab 7, Build DNA, step Strand 1: optional "Watch it first" (Stephen, 12/26/2026). One nucleotide is put together from the kit pieces, then eight nucleotides join and make the backbone.
- * Use: <details class="more" data-chain7><summary>…</summary></details>. It is drawn when the student opens it. Nothing is saved. Raise ?v= in build-dna.html when this changes.
+ * Use: <section class="card" data-chain7><h2>…</h2></section> in the side of a step: always in view, also when the step is done. Nothing is saved. Raise ?v= in build-dna.html when this changes.
  * The pieces are the kit on lab manual p. 7-2: black pentagon, white tube, colored base tubes. Same colors as models7.js. */
 (function () {
 'use strict';
@@ -30,8 +30,9 @@ function say(k) {
   return 'Follow the gold: phosphate, sugar, phosphate, sugar…<br>This is the <b>backbone</b>, one side rail of the ladder.<br>The <b>bases</b> are not in the rail. They point to the side.<br><b>Now build your own.</b> You choose the order.';
 }
 
+var k = 0;
 function make(box) {
-  var k = 0, d = document.createElement('div'); d.className = 'c7';
+  var d = document.createElement('div'); d.className = 'c7';
   d.innerHTML = '<div class="txt"><div class="row"><button type="button" class="go" data-c="1">Next →</button><button type="button" data-c="-1">← One step back</button><button type="button" data-c="0">Start again</button></div><p class="say" role="status"></p></div>' +   // the buttons are on top: they never move
     '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img"><g class="mv" data-cam><path class="rail" d="M' + X + ' 32V' + (N * P - 32) + '"/>' + SEQ.map(unit).join('') + '<circle class="ring hid" r="17"/></g>' +
     lab('p', 'end', ['phosphate', 'group']) + lab('s', 'end', ['sugar']) + lab('b', 'middle', ['base']) + lab('5', 'middle', ['5′ end']) + lab('3', 'middle', ['3′ end']) + lab('r', 'end', ['backbone']) + '</svg>';
@@ -68,5 +69,10 @@ function tube(c, w, h) { return '<rect x="' + (32 - w / 2) + '" y="' + (18 - h /
 document.head.insertAdjacentHTML('beforeend', '<style>.lb main .mt button[data-left]{display:inline-flex;align-items:center;gap:10px;padding-left:8px}.lb main .mt button[data-left]::before{content:"";flex:none;width:64px;height:36px;border-radius:6px;background:#fff center/contain no-repeat}' +
   ['<polygon points="32,2 48.2,13.8 42,32.8 22,32.8 15.8,13.8" fill="#111"/>', tube('#fff', 30, 18), tube(COL.A, 58, 18), tube(COL.G, 58, 18), tube(COL.T, 42, 18), tube(COL.C, 42, 18), tube('#fff', 24, 7)].map(function (x, i) {
     return '.lb main .mt button[data-left="' + i + '"]::before{background-image:url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 36">' + x + '</svg>') + '")}'; }).join('') + '</style>');
-document.addEventListener('toggle', function (e) { var x = e.target; if (x.matches && x.matches('details[data-chain7]') && x.open && !x.querySelector('.c7')) make(x); }, true);
+// the page draws its cards again after an answer: put the animation back, at the same click
+function mount() { document.querySelectorAll('[data-chain7]').forEach(function (x) { if (!x.querySelector('.c7')) make(x); }); }
+new MutationObserver(mount).observe(document.documentElement, { childList: true, subtree: true }); mount();
+// a link may open one step: build-dna.html#s3
+function hash() { var m = /^#s(\d+)$/.exec(location.hash), M = window.__mastery; if (m && M && M.STEPS[m[1] - 1]) { history.replaceState(null, '', location.pathname + location.search); M.go(m[1] - 1); } }
+addEventListener('load', hash); addEventListener('hashchange', hash);
 })();
