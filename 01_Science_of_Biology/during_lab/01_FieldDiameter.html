@@ -493,6 +493,19 @@
         .fov-say { margin: 4px 0 0; font-size: 1rem; line-height: 1.35; min-height: 1.2em; }
         .fov-say.no { color: #c0392b; } .fov-say.yes { color: #016836; font-weight: 700; }
         .hpd { white-space: nowrap; } .hpd sub { font-size: .7em; line-height: 0; vertical-align: -.3em; }
+        /* Calculate, answer and Check Answer to the right of the numbers (Stephen 12/26) */
+        .fd-ans { display: inline-flex; align-items: center; gap: 6px; }
+        .fd-ans .fd-btn { width: auto; margin: 0; min-height: 44px; white-space: nowrap; }
+        .fd-ans .fd-input { width: 84px; min-height: 44px; margin: 0; border: 2px solid #016836; text-align: center; }
+        @media (max-width: 500px) { .formula-container > .fd-input { width: 76px !important; } .formula-container .fraction .fd-input { width: 84px !important; } }
+        /* Write the formula from memory: twice before the 10x numbers, once more before the 40x numbers */
+        .fd-wm { margin: 6px 0; padding: 8px 12px; border: 2px solid #016836; border-radius: 8px; background: #fff; color: #000; }
+        .fd-wm p { margin: 0 0 6px; } .fd-wm .fd-wm-dots { color: #016836; font-weight: 700; margin-left: 8px; white-space: nowrap; }
+        .fd-wm .fd-btn { width: auto; min-height: 44px; margin: 0 6px 0 0; }
+        .fd-wm.fd-wm-done { border-width: 1px; } .fd-wm.fd-wm-done p { display: inline; margin-right: 8px; }
+        .fd-wm-a #fd-build, .fd-wm-a #fd-feedback-formula-10x, .fd-wm-a #fd-calc-input-10x { display: none !important; }
+        .fd-wm-b #fd-build, .fd-wm-b #fd-feedback-formula-10x { visibility: hidden; }
+        .fd-wm-b #fd-same, .fd-wm-b #fd-vals-40 { display: none !important; }
         .fd-goals { margin: 4px 0; padding-left: 1.4rem; }
         .fov-t { font: 700 22px system-ui, sans-serif; }
         /* The count plays 1, 2, 3, 4, part: the 1 mm bracket steps along and each width lights up */
@@ -923,7 +936,7 @@
                 <h3>Part A: The 10x Objective</h3>
                 <p>You measured the diameter for the 4x objective lens and determined the diameter to be <strong>5 mm</strong>; now it is time to calculate <b class="hpd">HPD<sub>10x</sub></b>.</p>
 
-                <div class="formula-builder">
+                <div class="formula-builder" id="fd-build">
                     <p><strong>1. Build the Formula:</strong></p>
                     <div class="fd-f1" style="font-size: 1.2rem;">
                         <b class="hpd">HPD<sub>10x</sub></b> =
@@ -955,8 +968,10 @@
                 </div>
                 <div id="fd-feedback-formula-10x" class="fd-feedback-box"></div>
 
-                <div id="fd-calc-input-10x" style="display: none; margin-top: 2rem;">
-                    <p><strong>2. Enter your values.</strong> Use your rounded LPD. Then calculate on paper or with a calculator.</p>
+                <div id="fd-wm-10" class="fd-wm" role="group" aria-label="Write the formula from memory" style="display: none;"></div>
+
+                <div id="fd-calc-input-10x" style="display: none; margin-top: 10px;">
+                    <p><strong>3. Enter your values.</strong> Use your rounded LPD. Then tap Calculate.</p>
                     <div class="formula-container">
                         <b class="hpd">HPD<sub>10x</sub></b> =
                         <input type="number" id="fd-val-lpd-10" aria-label="10x lens: LPD" class="fd-input"
@@ -973,27 +988,20 @@
                             </span>
                         </div>
                         )
-                        = ? mm
-                    </div>
-
-                    <div style="margin-top: 1rem;">
-                        <p><strong>3. Enter your calculated result:</strong></p>
-                        <div style="display: flex; gap: 0.5rem; align-items: center;">
-                            <input type="number" id="fd-ans-10x" aria-label="10x lens: your answer in mm" class="fd-input" style="max-width: 200px;"
-                                placeholder="Your answer in mm">
-                            <button class="fd-btn" style="margin-top:0;" onclick="fdCheckMath('10x')">Check Answer</button>
-                        </div>
+                        <span class="fd-ans"><button type="button" class="fd-btn" id="fd-calc-10" onclick="fdCalcHpd(10)">= Calculate</button></span>
+                        <span class="fd-ans"><input type="number" id="fd-ans-10x" aria-label="10x lens: your answer in mm" class="fd-input" step="any" placeholder="?"> mm <button type="button" class="fd-btn" onclick="fdCheckMath('10x')">Check Answer</button></span>
                     </div>
                 </div>
                 <div id="fd-feedback-math-10x" class="fd-feedback-box"></div>
 
-                <hr style="margin: 2rem 0; border: 0; border-top: 1px solid var(--uwp-border);">
+                <hr style="margin: 10px 0; border: 0; border-top: 1px solid var(--uwp-border);">
 
                 <div id="fd-section-40x" style="display: none;">
                     <h3>Part B: The 40x Objective</h3>
                     <p>Using the same formula, calculate <b class="hpd">HPD<sub>40x</sub></b>.</p>
 
-                    <div class="formula-builder">
+                    <div id="fd-wm-40" class="fd-wm" role="group" aria-label="Write the formula from memory again"></div>
+                    <div class="formula-builder" id="fd-same">
                         <p><strong>1. The formula is the same:</strong></p>
                         <div style="font-size: 1.2rem; margin: 1rem 0;">
                             <b class="hpd">HPD<sub>40x</sub></b> = LPD × (
@@ -1005,8 +1013,8 @@
                         </div>
                     </div>
 
-                    <div style="margin-top: 1rem;">
-                        <p><strong>2. Enter your values.</strong> Use your rounded LPD. Then calculate on paper or with a calculator.</p>
+                    <div id="fd-vals-40" style="margin-top: 1rem;">
+                        <p><strong>2. Enter your values.</strong> Use your rounded LPD. Then tap Calculate.</p>
                         <div class="formula-container">
                             <b class="hpd">HPD<sub>40x</sub></b> =
                             <input type="number" id="fd-val-lpd-40" aria-label="40x lens: LPD" class="fd-input"
@@ -1023,18 +1031,10 @@
                                 </span>
                             </div>
                             )
-                            = ? mm
+                        <span class="fd-ans"><button type="button" class="fd-btn" id="fd-calc-40" onclick="fdCalcHpd(40)">= Calculate</button></span>
+                        <span class="fd-ans"><input type="number" id="fd-ans-40x" aria-label="40x lens: your answer in mm" class="fd-input" step="any" placeholder="?"> mm <button type="button" class="fd-btn" onclick="fdCheckMath('40x')">Check Answer</button></span>
                         </div>
-
-                        <p style="margin-top: 1rem;"><strong>3. Enter your calculated result:</strong> <br><span
-                                class="fd-muted">Activity check - rotate the revolving nosepiece, observe the objective
-                                lens colors and recite the field diameter for each objective lens while looking into the
-                                microscope.</span></p>
-                        <div style="display: flex; gap: 0.5rem; align-items: center;">
-                            <input type="number" id="fd-ans-40x" aria-label="40x lens: your answer in mm" class="fd-input" style="max-width: 200px;"
-                                placeholder="Your answer in mm">
-                            <button class="fd-btn" style="margin-top:0;" onclick="fdCheckMath('40x')">Check Answer</button>
-                        </div>
+                        <p><strong>Activity check:</strong> rotate the revolving nosepiece, observe the objective lens colors and recite the field diameter for each objective lens while looking into the microscope.</p>
                     </div>
                     <div id="fd-feedback-math-40x" class="fd-feedback-box"></div>
                 </div>
@@ -1564,13 +1564,63 @@
 
             const correct = (l === 'LPD' && n === 'LPM' && d === 'HPM');
             fdSay('fd-feedback-formula-10x', correct ? 'success' : 'error', correct
-                ? 'Correct: HPD10x = LPD × (LPM ÷ HPM). Now enter your values and calculate.'
+                ? 'Correct: HPD10x = LPD × (LPM ÷ HPM). Now write it from memory.'
                 : 'Try again: HPD10x should equal LPD multiplied by (LPM divided by HPM).');
 
             if (correct) {
-                document.getElementById('fd-calc-input-10x').style.display = 'block';
                 validationState.formula10xCorrect = true;
+                fdWm('10');
             }
+        }
+
+        // Write the formula on paper from memory, then compare (Stephen 12/26). 10x: right 2 times in a row. 40x: once more, later.
+        // Saved in validationState: wm10 / wm40 = times right in a row, wmSkip10 / wmSkip40 = skipped.
+        const FD_WM_NEED = { 10: 2, 40: 1 }, fdWmPhase = { 10: '', 40: '' };
+        function fdWm(k, phase, focus) {
+            const v = validationState, box = document.getElementById('fd-wm-' + k), card = document.getElementById('fd-step-calculate');
+            const calc = document.getElementById('fd-calc-input-10x'), need = FD_WM_NEED[k], hpd = 'HPD' + k + 'x';
+            let n = v['wm' + k] || 0;
+            const finished = n >= need || v['wmSkip' + k] || (k === '10' ? calc.style.display === 'block' : v.math40xCorrect);   // work saved before this box: stays open
+            phase = phase || (finished ? 'done' : k === '10' ? 'look' : 'write');
+            fdWmPhase[k] = phase;
+            box.style.display = k === '40' || v.formula10xCorrect ? 'block' : 'none';
+            card.classList.toggle(k === '10' ? 'fd-wm-a' : 'fd-wm-b', phase === 'write');
+            if (k === '10' && phase === 'done') calc.style.display = 'block';
+            box.classList.toggle('fd-wm-done', phase === 'done');
+            const go = (p, change) => () => { if (change) change(); fdWm(k, p, true); };
+            const yes = () => { n++; v['wm' + k] = n; if (n >= need) v['wmSkip' + k] = false; fdWm(k, n >= need ? 'done' : 'look', true); };
+            const no = () => { v['wm' + k] = 0; fdWm(k, 'look', true); fdWmText(box, 'Good, you found it. Fix it on your paper. Look at the formula and say it out loud.'); };
+            const VIEW = {
+                look: [n ? 'Right! Now one more time. That is what makes it stick.' : 'Look at the formula. Say it out loud.', [['Hide it. I will write it', go('write')]]],
+                write: [`Write the formula for ${hpd} on paper. Do not look back.`, [['Show it. I will compare', go('check')]]],
+                check: ['Compare every letter. Did you write it right?', [['✓ Yes', yes], ['Not yet', no]]],
+                done: [n >= need ? '✓ You wrote it from memory.' : 'Can you write the formula from memory?', [[n >= need ? 'Do it again' : 'Try it', go(k === '10' ? 'look' : 'write', () => { v['wm' + k] = 0; })]]]
+            }[phase];
+            const p = document.createElement('p'), row = document.createElement('div'); p.className = 'fd-wm-say'; p.setAttribute('aria-live', 'polite');
+            box.replaceChildren();
+            if (phase !== 'done') {
+                const h = document.createElement('p'), b = document.createElement('b'), d = document.createElement('span');
+                b.textContent = k === '10' ? '2. Write it from memory' : '1. The formula is the same. Write it from memory again'; d.className = 'fd-wm-dots';
+                d.textContent = need > 1 ? `${n} of ${need} right` : ''; h.append(b, d); box.append(h);
+            }
+            box.append(p, row); fdWmText(box, VIEW[0]); if (phase === 'done') row.style.display = 'inline-block';
+            VIEW[1].forEach(([words, fn], i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'fd-btn' + (i || phase === 'done' ? ' fd-btn-secondary' : ''); b.textContent = words; b.onclick = fn; row.append(b); });
+            if (phase === 'look' || phase === 'write') { const b = document.createElement('button'); b.type = 'button'; b.className = 'fd-btn fd-btn-secondary'; b.textContent = 'Skip for now'; b.onclick = go('done', () => { v['wmSkip' + k] = true; }); row.append(b); }
+            if (focus) row.querySelector('button').focus({ preventScroll: true });
+        }
+        function fdWmText(box, text) {
+            box.querySelector('.fd-wm-say').replaceChildren(...text.split(/(HPD(?:10|40)x)/).map((t, i) => {
+                if (i % 2 === 0) return document.createTextNode(t);
+                const b = document.createElement('b'), sub = document.createElement('sub'); b.className = 'hpd'; sub.textContent = t.slice(3); b.append('HPD', sub); return b;
+            }));
+        }
+
+        // Works like a calculator on the numbers that are typed in, right or wrong. Check Answer finds the mistakes.
+        function fdCalcHpd(lens) {
+            const a = fdNum('fd-val-lpd-' + lens), b = fdNum('fd-val-lpm-' + lens), c = fdNum('fd-val-hpm-' + lens), fb = 'fd-feedback-math-' + lens + 'x';
+            if ([a, b, c].some(isNaN) || c <= 0) return fdSay(fb, 'error', 'Fill in LPD, LPM and HPM first.');
+            document.getElementById('fd-ans-' + lens + 'x').value = Math.round(a * b / c * 1000) / 1000;
+            fdSay(fb, '', '');
         }
 
         // Check math for 10x and 40x: each number first, then the answer
@@ -1585,7 +1635,7 @@
                 ? 'LPD: use your rounded number.' : 'Check LPD. It is the diameter you measured at 4X, rounded up.');
             if (LPM !== 4) return fdSay(fb, 'error', 'Check LPM. It is the magnification of the low power lens you measured with.');
             if (HPM !== lens) return fdSay(fb, 'error', 'Check HPM. It is the magnification of the lens you are solving for now.');
-            if (isNaN(ans)) return fdSay(fb, 'error', 'Your numbers are in the right places. Now calculate, and type your answer.');
+            if (isNaN(ans)) return fdSay(fb, 'error', 'Your numbers are in the right places. Now tap Calculate.');
 
             if (Math.abs(ans - lpd * 4 / lens) > 0.005) {
                 fdMisses[which]++;
@@ -1597,6 +1647,7 @@
             if (which === '10x') {
                 validationState.math10xCorrect = true;
                 document.getElementById('fd-section-40x').style.display = 'block';
+                if (!fdWmPhase[40]) fdWm('40');
             } else {
                 validationState.math40xCorrect = true;
             }
@@ -1758,6 +1809,8 @@
             document.getElementById('fd-btn-to-ruler').disabled = !validationState.step0Complete;
             document.getElementById('fd-btn-to-align').disabled = ![...document.querySelectorAll('.fd-seat')].every(x => x.checked);
             if (validationState.lpdRecorded) fdConfirmLPD();
+            if (validationState.formula10xCorrect) fdWm('10');
+            if (validationState.math10xCorrect) fdWm('40');
             updateValidationSummary();
             updateCompleteButton();
             fdPart(d.part || (document.getElementById('fd-count').value ? 3 : 1));
@@ -1814,7 +1867,7 @@
             if (!completeBtn) return;
 
             // A Hydra over 2 mm gets a warning but can still be turned in
-            const allValid = Object.entries(validationState).every(([k, v]) => k === 'hydraLengthValid' || v === true) && fdTotalsOk();
+            const allValid = Object.entries(validationState).every(([k, v]) => k === 'hydraLengthValid' || k.startsWith('wm') || v === true) && fdTotalsOk();
             completeBtn.disabled = !allValid;
             window.fdDone = false;
             fdSay('fd-feedback-complete', '', '');
