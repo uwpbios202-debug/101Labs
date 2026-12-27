@@ -44,6 +44,8 @@
 @keyframes wheel { 0% { transform: rotate(-540deg); } 20%, 40% { transform: rotate(-360deg); } 60%, 80% { transform: rotate(-180deg); } 100% { transform: rotate(0deg); } }
 @keyframes wheel-t { 0%, 60%, 100% { transform: none; } 25% { transform: scale(1.22); } }
 @keyframes wheel-r { 0%, 100% { opacity: .25; stroke-width: 5px; } 40% { opacity: 1; stroke-width: 12px; } }
+@media not (prefers-reduced-motion: reduce) { .turn2 { animation: turn2 .2s linear both; } }
+@keyframes turn2 { from { opacity: 0; } to { opacity: 1; } }
 .say .cnt { display: block; margin-top: 5px; } .told { display: none; } #stage .now:has(.msg.ok) .told { display: inline; } #stage .now:has(.msg.ok) .ask3 { display: none; }
 @media not (prefers-reduced-motion: reduce) { .ring { animation: ring 1.5s ease-in-out both; } }
 @keyframes ring { 0%, 100% { opacity: 0; } 25%, 75% { opacity: 1; } }
@@ -203,7 +205,10 @@ function start(side) { return (side ? RIGHT : LEFT) + F.pale(-10, 0, 1430, 790, 
 var LL = c([238, 86, 29, 102]) + c([267, 86, 29, 102]), LS = c([238, 189, 29, 76]) + c([267, 189, 29, 76]), RL = c([1099, 77, 29, 103]) + c([1128, 77, 29, 103]), RS = c([1099, 181, 30, 77]) + c([1129, 181, 29, 77]);
 var ROW2 = [[112, 387, 119], [389, 387, -130], [966, 380, 126], [1244, 380, -124]], ROW3P = [[18, 63], [152, -71], [293, 65], [429, -71], [872, 63], [1006, -71], [1147, 66], [1283, -70]];
 function two(k, go) { return ROW2.slice(k, k + 2).map(function (r) { return c([r[0], r[1], 45, 184], go ? mov(r[2], -302, .3) : 0); }).join(''); }
-function four(k, go) { return ROW3P.slice(k, k + 4).map(function (r) { return c([r[0], 683, 106, 40], go ? mov(r[1], -227, go) : 0); }).join(''); }
+function four(k, go) {   // go = the second they leave; when the pairs must arrive first (go over 1), they are hidden until then
+  var b = ROW3P.slice(k, k + 4).map(function (r) { return c([r[0], 683, 106, 40], go ? mov(r[1], -227, go) : 0); }).join('');
+  return go > 1 ? '<g class="turn2" style="animation-delay:' + go + 's">' + b + '</g>' : b;
+}
 function about(cls, x, y, b) { return '<g transform="translate(' + x + ' ' + y + ')"><g class="' + cls + '"><g transform="translate(' + -x + ' ' + -y + ')">' + b + '</g></g></g>'; }   // turns or grows around the point x, y
 var PAIRS = [
  { vb: VL, alt: 'A cell with a long pair above and a short pair below. In both pairs blue stands on the left', say: 'Only one thing is new: a <b>second pair</b>, a shorter one. (The traded tips are left out here, to keep it easy.)', more: start(0) + LL + c([238, 189, 29, 76], mov(-160, 0, .3)) + c([267, 189, 29, 76], mov(160, 0, .3)) + T('long pair', 575, 110, 292, 130, .2, '', 34) + T('short pair', 575, 235, 292, 228, 1.8, '', 34) },
