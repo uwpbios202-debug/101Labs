@@ -28,7 +28,7 @@ var LABELS = [
   [['2 nm', 170, 800, 'middle'], ['10 nm', 960, 690, 'middle'], ['30 nm', 1450, 720, 'middle'], ['300 nm', 1960, 865, 'middle'], ['700 nm', 2400, 480, 'middle']]
 ];
 document.head.insertAdjacentHTML('beforeend', '<style>.k7{display:grid;gap:8px 16px;align-items:start}@media(min-width:760px){.k7{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}}.k7 svg{display:block;width:100%;height:auto;max-width:900px}.k7 p{color:#000;margin:0 0 6px}.k7 .q{font-weight:700}.k7 text{font-family:"Segoe UI",Arial,sans-serif;font-weight:700;fill:#000}.k7 .cap{min-height:1.5em;font-weight:700}' +
-  '.k7 input[type=range]{width:100%;max-width:900px;height:44px;margin:0;accent-color:#046A38;cursor:pointer}.k7 .sl{display:block;color:#000}.k7 .sl[hidden]{display:none}.k7 .ph7{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:6px 0}.k7 .ph7 img{display:block;width:auto;height:auto;max-width:100%;max-height:112px;border-radius:6px}.k7 .ph7.all img{max-height:150px}.k7 .ph7 span{color:#000}.k7 .opts{display:grid;gap:6px}.k7 .opts button{text-align:left}</style>');
+  '.k7 input[type=range]{width:100%;max-width:900px;height:44px;margin:0;accent-color:#046A38;cursor:pointer}.k7 .sl{display:block;color:#000}.k7 .sl[hidden]{display:none}.k7 .ph7{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:6px 0}.k7 .ph7 img{display:block;width:auto;height:auto;max-width:100%;max-height:112px;border-radius:6px}.k7 .ph7.all img{max-height:150px}.k7 .ph7 span{color:#000}.p7a{display:block;width:100%;max-width:350px;height:auto}.p7a text{font:700 17px "Segoe UI",Arial,sans-serif;fill:#000}.k7 .ph7.all{flex-wrap:nowrap}.k7 .ph7.all svg{min-width:0;flex:0 1 350px}.k7 .opts{display:grid;gap:6px}.k7 .opts button{text-align:left}</style>');
 var EDGE = { f: 70, l: 24 };     // soft edge of a part that grows
 // how the DNA runs around the ball, read from the figure: f = in front, b = behind
 var WAY = {
@@ -78,12 +78,18 @@ function build(uid) {
   h += '<g data-k="loops" mask="url(#' + uid + 'l)">' + im('fiber', 1118, 300, 1672, 590) + '</g><g clip-path="url(#' + uid + 'c)">' + im('fiber', 1118, 300, 1672, 590) + '</g>';
   return h + '<g data-k="labels"></g>';
 }
+// the parts of a chromosome, on his colored photo: red ends = telomeres (Stephen, 12/27/2026)
+function parts(color) {
+  function l(y, t, to) { return to.map(function (p) { return '<path d="M168 ' + (y - 6) + 'L' + p[0] + ' ' + p[1] + '" stroke="#000" stroke-width="2.5"/>'; }).join('') + '<text x="174" y="' + y + '">' + t + '</text>'; }
+  return '<svg class="p7a" viewBox="0 0 350 306" role="img" aria-label="A chromosome with labels: telomeres at both ends, two sister chromatids, centromere at the narrow place"><image href="' + DIR + color + '.webp" x="4" y="3" width="111" height="300"/>' +
+    l(24, 'telomeres', [[98, 14]]) + l(80, 'two sister chromatids', [[36, 72], [88, 82]]) + l(130, 'centromere', [[78, 122]]) + l(286, 'telomeres', [[98, 280]]) + '</svg>';
+}
 var count = 0;
 function make(box, saved, b) {
   var id = make.id, s = { n: 0, g: [] }, t, raf = 0, still = false, uid = 'k7' + (++count), redo = -1, whole = false, cur = 0;
   if (saved && typeof saved.n === 'number') { s.n = Math.max(0, Math.min(4, saved.n)); s.g = Array.isArray(saved.g) ? saved.g.slice(0, 4) : []; }
   t = s.n; whole = s.n > 3; if (whole) t = 5;
-  box.innerHTML = '<div class="k7"><div><svg role="img" preserveAspectRatio="xMidYMid meet">' + build(uid) + '</svg><label class="sl" hidden><span>Drag: pack it and unpack it</span><input type="range" min="0" max="100" step="1"></label><div class="fin" hidden><div class="ph7 all"><img src="../images/pack-5-photo.webp" width="221" height="567" alt="Electron microscope photo: one chromosome with two chromatids"><img src="' + DIR + 'blue.webp" width="223" height="603" alt="The same photo, colored blue"><img src="' + DIR + 'pink.webp" width="223" height="603" alt="The same photo, colored pink"></div><p>Every chromosome is packed like this. The photo, and the same photo in color.</p></div><p>Campbell Biology, Figure 16.22</p></div><div class="say7"></div></div>';
+  box.innerHTML = '<div class="k7"><div><svg role="img" preserveAspectRatio="xMidYMid meet">' + build(uid) + '</svg><label class="sl" hidden><span>Drag: pack it and unpack it</span><input type="range" min="0" max="100" step="1"></label><div class="fin" hidden><div class="ph7 all"><img src="../images/pack-5-photo.webp" width="221" height="567" alt="Electron microscope photo: one chromosome with two chromatids">' + parts('blue') + '</div><p>Every chromosome is packed like this. Here is the photo, and the same photo in color with its parts.</p><p><b>Centromere:</b> the narrow place. It holds the two sister chromatids together.<br><b>Telomeres:</b> the ends of the chromosome (red).</p></div><p>Campbell Biology, Figure 16.22</p></div><div class="say7"></div></div>';
   var svg = box.querySelector('svg'), say = box.querySelector('.say7'), sl = box.querySelector('.sl'), bar = sl.querySelector('input'), lab = svg.querySelector('[data-k="labels"]'), last = '';
   function q(k) { return svg.querySelector('[data-k="' + k + '"]'); } function c(k) { return svg.querySelector('[data-c="' + k + '"]'); }
   function op(e, v) { e.setAttribute('opacity', v.toFixed(3)); e.style.display = v > 0 ? '' : 'none'; }
@@ -202,5 +208,5 @@ function make(box, saved, b) {
 }
 make.id = 'mv';
 function play(d) { for (var i = 0; i < 12; i++) { var x = d.querySelector('[data-k7="skip"],[data-g],[data-k7="next"]'); if (!x) return; x.click(); } }
-window.Pack7 = { make: make, play: play };
+window.Pack7 = { make: make, play: play, bare: { src: DIR + 'pink.webp', w: 223, h: 603, max: 150, alt: 'A pink chromosome with red ends. No labels.', credit: 'Campbell Biology, Figure 16.22, colored' }, named: { svg: '<div>' + parts('pink') + '</div>', w: 350, h: 306, max: 350, alt: 'The same chromosome with labels: telomeres, two sister chromatids, centromere.', credit: 'Campbell Biology, Figure 16.22, colored' } };
 })();
