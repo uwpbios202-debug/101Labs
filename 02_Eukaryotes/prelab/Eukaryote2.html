@@ -449,6 +449,8 @@ header.title-line p { margin: 0; }
 .dis-box th, .dis-box td { padding: 5px 8px; border: 1px solid #a78fce; text-align: left; vertical-align: top; }
 .dis-box tr:first-child th { background: #e2d8f1; }
 .dis-box .teach { font-size: 1.15rem; font-weight: bold; }
+.dis-box .implies { padding: 6px 10px; border-left: 5px solid #ffd100; background: #f5f1fb; }
+.dis-box .tag { color: var(--uwp-red); }
 @media (max-width: 480px) { .dis-box { padding: 6px 8px 8px; } .dis-box th, .dis-box td { padding: 4px 5px; font-size: .92rem; } }
 @media (prefers-reduced-motion: no-preference) { .dis-w.next { animation: dis-next 1.4s ease-in-out 4; } }
 @keyframes dis-next { 50% { background: #ffd100; box-shadow: 0 0 0 4px rgba(75, 46, 131, .35); } }
@@ -1598,6 +1600,7 @@ header.title-line p { margin: 0; }
 </script>
 <script>
 /* Step 3: take each sentence apart. [Square brackets] = a word to tap; w = its explanation in the same order: [what it says here, what to understand].
+ * implies = what the sentence does not say but means (only where a side is missing).
  * cmp: 'named' = the sentence names the sides, 'hidden' = a side is missing. */
 (function () {
   const SENTENCES = [
@@ -1609,14 +1612,16 @@ header.title-line p { margin: 0; }
         ['The organelle that contains the DNA.', 'Nucleus = eukaryotic cell. No nucleus = prokaryotic cell.']],
       cmp: 'hidden', why: 'Only eukaryotic cells are named. The missing side is prokaryotic cells.',
       table: [['', 'Eukaryotic', 'Prokaryotic (missing)'], ['Where is the DNA?', 'In the nucleus', 'In the nucleoid region'], ['Membrane around it?', 'Yes', 'No']],
-      teach: 'A eukaryotic cell keeps its DNA inside a nucleus, and the nucleus has a membrane.' },
+      teach: 'A eukaryotic cell keeps its DNA inside a nucleus, and the nucleus has a membrane.',
+      implies: 'A prokaryotic cell has DNA too, but no nucleus. Its DNA is in the nucleoid region, with no membrane around it.' },
     { t: '[This nuclear organization] is [just the beginning] of [eukaryotic complexity].',
       w: [['"This" points back to sentence 1: DNA inside a nucleus.', 'When you read "this", stop and ask: this what?'],
         ['There is more to come.', 'The nucleus is one organelle. Eukaryotic cells have many more.'],
         ['Complexity = many different structures working inside one cell.', 'Eukaryotic cells are more complex because they have a nucleus and other membrane-bound organelles.']],
       cmp: 'hidden', why: '"Complexity" means more complex than something. The missing side is the simpler prokaryotic cell.',
       table: [['', 'Eukaryotic', 'Prokaryotic (missing)'], ['Nucleus', 'Yes', 'No'], ['Other membrane-bound organelles', 'Yes', 'No'], ['Organization', 'Complex', 'Simple']],
-      teach: 'The nucleus is only the first difference. Other organelles make eukaryotic cells complex too.' },
+      teach: 'The nucleus is only the first difference. Other organelles make eukaryotic cells complex too.',
+      implies: 'A prokaryotic cell is simpler. It has no nucleus and no other membrane-bound organelles.' },
     { t: "In Lab 2 you'll explore the [diverse] [organelles] and [structures] that [different eukaryotic cells] possess.",
       w: [['Diverse = many different kinds.', 'Do not expect every cell to look the same.'],
         ['Small structures inside a cell, each with its own function.', 'For each organelle, learn two things: its name and its function.'],
@@ -1624,7 +1629,8 @@ header.title-line p { margin: 0; }
         ['More than one type of eukaryotic cell.', 'They are all eukaryotic, so they all share a nucleus. Their other organelles can vary.']],
       cmp: 'hidden', why: '"Different" compares eukaryotic cells with each other. It does not say which cells. The next sentences name them.',
       table: [['Eukaryotic cells', ''], ['Same', 'They have a nucleus'], ['Different', 'Which other organelles and structures they have']],
-      teach: 'All of these cells are eukaryotic, but they do not all have the same organelles and structures.' },
+      teach: 'All of these cells are eukaryotic, but they do not all have the same organelles and structures.',
+      implies: 'Knowing that a cell is eukaryotic is not enough. You must also look at which organelles and structures it has.' },
     { t: "You'll examine [plant cells] with [specialized] [plastids]\u2014[chloroplasts] containing [chlorophyll] in [Elodea leaf cells] and [chromoplasts] containing [carotene] in [carrot root cells].",
       w: [['The group for this whole sentence.', 'Both examples, Elodea and carrot, are plants.'],
         ['Specialized = made for one particular function.', 'Different plastids do different jobs.'],
@@ -1761,7 +1767,15 @@ header.title-line p { margin: 0; }
     three.append(el('h3', '', '3. What does this sentence teach?'));
     if (!done) three.append(el('p', 'wait', 'Opens after the comparison.'));
     else {
-      three.append(el('p', 'teach', s.teach));
+      const says = el('p', 'teach');
+      if (s.implies) says.append(el('span', 'tag', 'It says: '));
+      says.append(s.teach);
+      three.append(says);
+      if (s.implies) {
+        const im = el('p', 'teach implies');
+        im.append(el('span', 'tag', 'It implies: '), s.implies);
+        three.append(im);
+      }
       const row = el('div', 'dis-choices');
       if (at < SENTENCES.length - 1) {
         const b = el('button', 'go', 'Sentence ' + (at + 2) + ' \u2192');
