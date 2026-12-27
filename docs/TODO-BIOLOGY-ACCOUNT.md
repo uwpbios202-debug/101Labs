@@ -1,11 +1,12 @@
 # To do from the Biology account (uwpbios202)
 
-## 0. Run `supabase/bios101-share-labs6-10.sql`. STATUS: NOT DONE
+## 0. Run `supabase/bios101-share-labs6-10.sql`. STATUS: DONE 12/27/2026
 
+Answer: names_still_hidden 0, rows_not_moved 0, 29 rows moved, limit_is_500 true.
 Stephen approved 12/25/2026. It does item 1 below too. Same steps as item 1, with this file. It must answer: names_still_hidden 0, rows_not_moved 0, limit_is_500 true.
 In the 12/25 8 PM backup, one account holds 98 saved items, so this is urgent if the limit is still 100.
 
-## 1. Raise the limit of saved pages per student from 100 to 500. STATUS: NOT DONE
+## 1. Raise the limit of saved pages per student from 100 to 500. STATUS: DONE 12/27/2026 (with item 0)
 
 **Approved:** Stephen, 12/24/2026 ("raise it to 500 please"). It has to be done from the Biology Chrome profile, because the bios101 project is only in that Supabase account.
 
