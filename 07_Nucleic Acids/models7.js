@@ -36,24 +36,33 @@ function frame(box, first, saved, keep, draw) {
 function each(box, sel, fn) { box.querySelectorAll(sel).forEach(function (b) { b.onclick = function () { fn(b); }; }); }
 
 /* ---- drawings used again and again ---- */
-function pent(x, y, down, r) { r = r || 13; var p = []; for (var i = 0; i < 5; i++) { var a = (down ? 90 : -90) + i * 72; p.push((x + r * Math.cos(a * Math.PI / 180)).toFixed(1) + ',' + (y + r * Math.sin(a * Math.PI / 180)).toFixed(1)); } return '<polygon points="' + p.join(' ') + '" fill="#111" stroke="#111"/>'; }
-function base(x, y, w, b, left) { return b ? '<rect x="' + (left ? x : x - w) + '" y="' + (y - 13) + '" width="' + w + '" height="26" rx="6" fill="' + COL[b] + '" stroke="#111" stroke-width="1.5"/>' + t(left ? x + w / 2 : x - w / 2, y + 7, b, { s: 19 }) : '<rect x="' + (left ? x : x - w) + '" y="' + (y - 13) + '" width="' + w + '" height="26" rx="6" fill="#fff" stroke="#111" stroke-width="2" stroke-dasharray="5 4"/>' + t(left ? x + w / 2 : x - w / 2, y + 7, '?', { s: 19 }); }
-function wide(b) { return b === 'A' || b === 'G' ? 88 : 62; }     // a purine has two rings: longer
-function dots(x, y, n) { var h = ''; for (var i = 0; i < n; i++) { var yy = y + (i - (n - 1) / 2) * 7; h += line(x - 9, yy, x + 9, yy, '#111', 2.5, '3 3'); } return h; }
-function ladder(L, R, at, o) {
-  o = o || {}; var n = o.n || 8, H = n * 40 + 56, h = '', y, i, up = o.dir !== 'same';
-  h += t(46, 20, '5′') + t(46, H - 6, '3′');
-  if (o.dir) h += t(314, 20, up ? '3′' : '5′') + t(314, H - 6, up ? '5′' : '3′');
-  h += line(46, 28, 46, H - 26, '#111', 3) + (R ? line(314, 28, 314, H - 26, '#111', 3) : '');
-  for (i = 0; i < n; i++) {
-    y = 50 + i * 40; var l = L[i], r = R ? R[i] : undefined;
-    if (l || i === at) h += line(46, y, 70, y, '#111', 3) + pent(46, y) + '<rect x="38" y="' + (y - 26) + '" width="16" height="11" rx="4" fill="#fff" stroke="#111" stroke-width="1.5"/>' + base(68, y, l ? wide(l) : 62, l, true);
-    if (R && (r || i === at)) h += line(290, y, 314, y, '#111', 3) + pent(314, y, up) + '<rect x="306" y="' + (up ? y + 15 : y - 26) + '" width="16" height="11" rx="4" fill="#fff" stroke="#111" stroke-width="1.5"/>' + base(292, y, r ? wide(r) : l ? wide(PAIR[l]) : 62, r, false);
-    if (l && r) { var a = 68 + wide(l), b = 292 - wide(r); h += dots((a + b) / 2, y, BONDS[l]); }
-    if (i === at) h += '<path d="M' + (R ? 336 : 178) + ' ' + y + ' l12 -8 v16 z" fill="#4B2E83"/>';
+// The pieces of the real kit, cut out of Stephen's photo (12/27/2026): images/kit. As in the kit, all base tubes have the same length and the peg of a sugar goes into the white tube of the next nucleotide.
+// Every piece is drawn from its rail point: the base goes to the right (+x), the 5′ side is up, the peg (3′ side) is down. put() turns it: 180 = the partner strand of the ladder, 90 and -90 = the fork.
+var TUBE = { A: 'orange', G: 'yellow', T: 'green', C: 'blue' };
+function kit(n, x, y, w, h) { return '<image href="../images/kit/' + n + '.webp" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" preserveAspectRatio="none"/>'; }
+function put(x, y, turn, body) { return '<g transform="translate(' + x + ' ' + y + ') rotate(' + turn + ')">' + body + '</g>'; }
+function ladder(L, R, at, o) {      // the white tubes are shorter than in the kit, so that eight rungs fit on a screen
+  o = o || {}; var n = o.n || 8, P = 56, H = n * P + 76, XL = 50, XR = 284, h = '', tubes = '', top = '', y, i;
+  function nt(x, y, b, turn) {
+    h += put(x, y, turn, kit('sugar', -3, -16, 31.6, 59.6)); tubes += put(x, y, turn, kit('white', -4, -42, 10.4, 30));
+    h += b ? put(x, y, turn, kit(TUBE[b], 27, -11, 78, 22)) : '<rect x="' + (turn ? x - 105 : x + 27) + '" y="' + (y - 11) + '" width="78" height="22" rx="6" fill="#fff" stroke="#111" stroke-width="2" stroke-dasharray="5 4"/>';
+    top += t(turn ? x - 66 : x + 66, y + 7, b || '?', { s: 20 });
   }
-  return svg(360, H, 'DNA ladder drawing: ' + L.map(function (x, k) { return (x || '?') + (R ? '-' + (R[k] || '?') : ''); }).join(', '), h, 340);
+  h += '<rect width="334" height="' + H + '" rx="8" fill="#d7e6ee"/>' + t(XL, 18, '5′');
+  if (R && !o.dir) h += line(XR, 26, XR, H - 26, '#111', 3, '7 6');
+  if (o.dir) h += t(XR, 18, '3′');
+  for (i = 0; i < n; i++) {
+    y = 66 + i * P; var l = L[i], r = R ? R[i] : undefined;
+    if (l || i === at) nt(XL, y, l, 0);
+    if (R && (r || i === at)) nt(XR, y, r, 180);
+    if (l && r) top += dots((XL + XR) / 2, y, BONDS[l]);
+    if (i === at) top += '<path d="M' + (R ? XR + 14 : XL + 112) + ' ' + y + ' l12 -8 v16 z" fill="#4B2E83"/>';
+  }
+  var a = Math.min(n, L.length + (at === L.length ? 1 : 0)) - 1, z = Math.min(n, (R || []).length + (at > -1 ? 1 : 0)) - 1;     // right beside the ends, also while a strand grows
+  top += t(XL, 66 + a * P + 61, '3′') + (o.dir ? t(XR, 66 + Math.max(0, z) * P + 61, '5′') : '');
+  return svg(334, H, 'DNA ladder made of the kit pieces: ' + L.map(function (x, k) { return (x || '?') + (R ? '-' + (R[k] || '?') : ''); }).join(', '), h + tubes + top, 334);
 }
+function dots(x, y, n) { var h = ''; for (var i = 0; i < n; i++) { var yy = y + (i - (n - 1) / 2) * 7; h += line(x - 9, yy, x + 9, yy, '#111', 2.5, '3 3'); } return h; }
 function helix(L, R) {   // right-handed: a strand is in front where it runs from top right to bottom left; so the two take turns at the crossings
   var n = L.length, H = 390, h = '', back = '', front = '', i, y, k = Math.PI * 2 / 10.5;
   function x(i, o) { return 170 + 78 * Math.sin(i * k + o); }
@@ -62,8 +71,9 @@ function helix(L, R) {   // right-handed: a strand is in front where it runs fro
     for (i = -0.8; i <= n - .2; i += .1) { f = Math.cos(i * k + o) < 0; var at = x(i, o).toFixed(1) + ' ' + (40 + i * 44).toFixed(1); if (f !== last) { if (parts.length) parts[parts.length - 1].d += 'L' + at; parts.push({ f: f, d: 'M' + at }); last = f; } else parts[parts.length - 1].d += 'L' + at; }
     parts.forEach(function (p) { var s = '<path d="' + p.d + '" fill="none" stroke="' + c + '" stroke-width="9" stroke-linecap="round"/>'; if (p.f) front += '<path d="' + p.d + '" fill="none" stroke="#fff" stroke-width="14"/>' + s; else back += s; });
   }
+  function half(a, b, y, x) { return kit(TUBE[x], Math.min(a, b), y - 9, Math.abs(a - b), 18); }
   rail(0, '#014a27'); rail(2.4, '#4B2E83');
-  for (i = 0; i < n; i++) { y = 40 + i * 44; var p = x(i, 0), q = x(i, 2.4), mid = (p + q) / 2, sp = Math.abs(p - q); h += line(p, y, mid, y, '#111', 16) + line(p, y, mid, y, COL[L[i]], 13) + line(mid, y, q, y, '#111', 16) + line(mid, y, q, y, COL[R[i]], 13) + (sp > 62 ? t((p + mid) / 2, y + 6, L[i], { s: 16 }) + t((q + mid) / 2, y + 6, R[i], { s: 16 }) : ''); }
+  for (i = 0; i < n; i++) { y = 40 + i * 44; var p = x(i, 0), q = x(i, 2.4), mid = (p + q) / 2, sp = Math.abs(p - q); h += half(p, mid, y, L[i]) + half(q, mid, y, R[i]) + (sp > 62 ? t((p + mid) / 2, y + 6, L[i], { s: 16 }) + t((q + mid) / 2, y + 6, R[i], { s: 16 }) : ''); }
   return svg(340, H, 'The ladder twisted into a double helix', back + h + front, 320);
 }
 
@@ -103,36 +113,47 @@ K.ladder = function (box, saved, keep) {
 document.head.insertAdjacentHTML('beforeend', '<style>@media not (prefers-reduced-motion:reduce){.nt-in{animation:nt-in .6s ease-out both}.nt-3{transform-box:fill-box;transform-origin:center;animation:nt-3 .8s ease-in-out infinite alternate}}@keyframes nt-3{from{transform:scale(.85)}to{transform:scale(1.2)}}@keyframes nt-in{from{opacity:0;transform:translateY(var(--y,26px))}}</style>');
 /* 2. Copy DNA: open the fork, leading strand toward the fork, lagging strand away from it */
 var OLD1 = 'TACGGACT'.split(''), OLD2 = OLD1.map(function (x) { return PAIR[x]; });      // top 3′ to 5′, bottom 5′ to 3′
+// one nucleotide of the fork: small sugar, base tube, letter upright. turn 90 = base down, 5′ to the right; -90 = base up, 5′ to the left
+function nt7(x, y, turn, b, nw, peg) {     // peg: only the last sugar at the 3′ end shows it, the others have it inside the next white tube
+  var d = turn < 0 ? -1 : 1, by = d > 0 ? y + 13 : y - 43;
+  return (b ? put(x, y, turn, (peg ? kit('sugar', -2, -8, 16, 30) : '<svg x="-2" y="-8" width="16" height="18" overflow="hidden" style="overflow:hidden;width:16px;height:18px">' + kit('sugar', 0, 0, 16, 30) + '</svg>') + kit(TUBE[b], 13, -12, 30, 24)) : '') + '<rect x="' + (x - 12) + '" y="' + by + '" width="24" height="30" rx="4" fill="' + (b ? 'none' : '#fff') + '" stroke="' + (nw ? '#4B2E83' : '#111') + '" stroke-width="' + (nw ? 3 : 1.5) + '"' + (b ? '' : ' stroke-dasharray="4 3"') + '/>' + t(x, by + 22, b || '?', { s: 18 });
+}
+function white7(x1, y1, x2, y2) {     // the white tube from the 5′ side of one sugar to the sugar beside it; at the end of a strand it is free
+  var out = x2 < 50 || x2 > 344 ? 26 : 34, dx = x2 - x1, dy = y2 - y1, l = Math.sqrt(dx * dx + dy * dy), a = Math.atan2(dy, dx) * 180 / Math.PI;
+  return '<g transform="translate(' + x1 + ' ' + y1 + ') rotate(' + a.toFixed(1) + ')">' + kit('white-side', 7, -3, l - 42 + out - 7, 6) + '</g>';
+}
 function fork(s) {
   var h = '', i, x, open = s.open, W = 400, X = function (i) { return 50 + i * 42; };
   function up(i) { return i < open ? 0 : 44; }
-  function rail(y0, sign) { var d = 'M32 ' + y0; for (var i = 0; i < 8; i++) d += ' L' + X(i) + ' ' + (y0 + sign * up(i)); return '<path d="' + d + ' L' + (W - 32) + ' ' + (y0 + sign * up(7)) + '" fill="none" stroke="#014a27" stroke-width="7"/>'; }
-  function sq(x, y, b, nw, now) { return (now ? '<g class="nt-in">' : '<g>') + '<rect x="' + (x - 15) + '" y="' + y + '" width="30" height="30" rx="5" fill="' + (b ? COL[b] : '#fff') + '" stroke="' + (nw ? '#4B2E83' : '#111') + '" stroke-width="' + (nw ? 3 : 1.5) + '"' + (b ? '' : ' stroke-dasharray="4 3"') + '/>' + t(x, y + 22, b || '?', { s: 18 }) + '</g>'; }
-  h += rail(34, 1) + rail(326, -1);
-  for (i = 0; i < 8; i++) { x = X(i); h += sq(x, 38 + up(i), OLD1[i]) + sq(x, 292 - up(i), OLD2[i]); if (i >= open) h += dots(x, 130, 0) + line(x, 113, x, 247, '#111', 2, '3 4'); }
+  function edge(y0, sign) { var d = 'M26 ' + (y0 + sign * up(0)); for (var i = 0; i < 8; i++) d += ' L' + X(i) + ' ' + (y0 + sign * up(i)); return '<path d="' + d + ' L' + (W - 26) + ' ' + (y0 + sign * up(7)) + '" fill="none" stroke="#014a27" stroke-width="11" stroke-linejoin="round"/>'; }     // green edge = old strand
+  h += edge(30, 1) + edge(330, -1);
+  for (i = 0; i < 8; i++) { x = X(i); h += nt7(x, 30 + up(i), 90, OLD1[i], 0, i === 0) + nt7(x, 330 - up(i), -90, OLD2[i], 0, i === 7); if (i >= open) h += line(x, 121, x, 239, '#111', 2, '3 4'); }
+  for (i = 0; i < 8; i++) { h += white7(X(i), 30 + up(i), X(i + 1), i < 7 ? 30 + up(i + 1) : 30 + up(i)) + white7(X(i), 330 - up(i), X(i - 1), 330 - up(i ? i - 1 : 0)); }
   // new strands. tip = the 3′ end, pink, and it pulses on the strand that grows now
   function tip(x, y, now) { return '<g class="' + (now ? 'nt-3' : '') + '"><circle cx="' + x + '" cy="' + y + '" r="13" fill="#c4007a"/>' + t(x, y + 6, '3′', { s: 17, f: '#fff' }) + '</g>'; }
+  function fresh(x, y, turn, b, now) { var d = turn < 0 ? -1 : 1; return '<g' + (now ? ' class="nt-in"' : '') + '>' + (b ? line(x - 21, y, x + 21, y, '#4B2E83', 11) : '') + nt7(x, y, turn, b, 1, 1) + (b ? white7(x, y, x + d * 42, y) : '') + '</g>'; }     // purple edge = new strand
   var lead = s.lead, lag = s.lag, order = [3, 2, 1, 0, 7, 6, 5, 4];
   for (i = 0; i < open; i++) {
     x = X(i);
-    if (i < lead.length || (s.on === 'lead' && i === lead.length)) h += sq(x, 78, lead[i], 1, s.on === 'lead' && i === lead.length - 1);
+    if (i < lead.length || (s.on === 'lead' && i === lead.length)) h += fresh(x, 130, -90, lead[i], s.on === 'lead' && i === lead.length - 1);
     var k = order.indexOf(i);
-    if (k < lag.length || (s.on === 'lag' && k === lag.length)) h += sq(x, 252, lag[k], 1, s.on === 'lag' && k === lag.length - 1);
+    if (k < lag.length || (s.on === 'lag' && k === lag.length)) h += fresh(x, 230, 90, lag[k], s.on === 'lag' && k === lag.length - 1);
   }
-  if (lead.length) h += line(X(0) - 18, 114, X(lead.length - 1) + 14, 114, '#4B2E83', 6) + '<path d="M' + (X(lead.length - 1) + 12) + ' 105 l14 9 l-14 9z" fill="#4B2E83"/>' + t(X(0) - 12, 136, '5′', { s: 16, f: '#4B2E83' }) + tip(X(lead.length - 1) + 16, 130, s.on === 'lead');
-  function piece(a, z) { return line(X(a) + 18, 246, X(z) - 12, 246, '#4B2E83', 6) + '<path d="M' + (X(z) - 10) + ' 237 l-14 9 l14 9z" fill="#4B2E83"/>' + t(X(a) + 1, 237, '5′', { s: 16, f: '#4B2E83' }) + tip(X(z) - 16, 231, s.on === 'lag' && (a === 7) === (lag.length > 4)); }
+  if (lead.length) h += line(X(0) - 18, 143, X(lead.length - 1) + 2, 143, '#4B2E83', 5) + '<path d="M' + X(lead.length - 1) + ' 135 l13 8 l-13 8z" fill="#4B2E83"/>' + t(X(0) - 35, 136, '5′', { s: 16, f: '#4B2E83' }) + tip(X(lead.length - 1) + 27, 130, s.on === 'lead');
+  function piece(a, z) { return line(X(a) - 4, 217, X(z) - 2, 217, '#4B2E83', 5) + '<path d="M' + X(z) + ' 209 l-13 8 l13 8z" fill="#4B2E83"/>' + t(X(a) + 9, 223, '5′', { s: 16, f: '#4B2E83' }) + tip(X(z) - 25, 230, s.on === 'lag' && (a === 7) === (lag.length > 4)); }
   if (lag.length) h += piece(3, 4 - Math.min(4, lag.length)); if (lag.length > 4) h += piece(7, 8 - (lag.length - 4));
-  h += t(16, 40, '3′') + t(W - 15, 40 + up(7), '5′') + t(16, 332, '5′') + t(W - 15, 332 - up(7), '3′');   // right beside the ends of the old strands (Stephen, 12/25/2026)
-  if (lead.length) h += t(open < 8 ? 96 : 200, 162, 'Leading strand', { s: 17, f: '#3a2170' }); if (lag.length) h += t(open < 8 ? 96 : 200, 212, 'Lagging strand', { s: 17, f: '#3a2170' });
+  h += t(12, 36 + up(0), '3′') + t(W - 12, 36 + up(7), '5′') + t(12, 336 - up(0), '5′') + t(W - 12, 336 - up(7), '3′');   // right beside the ends of the old strands (Stephen, 12/25/2026)
+  if (lead.length) h += t(open < 8 ? 96 : 200, 166, 'Leading strand', { s: 17, f: '#3a2170' }); if (lag.length) h += t(open < 8 ? 96 : 200, 194, 'Lagging strand', { s: 17, f: '#3a2170' });
   if (open < 8 && !lead.length) h += open ? t(100, 185, 'fork opens this way →', { s: 16 }) : '';
-  return svg(W, 360, 'Replication fork drawing. Old strands dark green, new strands outlined in purple with an arrow. ' + open + ' of 8 pairs are open.', h, 460);
+  return svg(W, 360, 'Replication fork drawing. Made of the kit pieces. Old strands have a dark green edge, new strands a purple edge with an arrow. ' + open + ' of 8 pairs are open.', h, 460);
 }
 function two() {
   var h = '', X = function (i) { return 50 + i * 42; };
   [[34, 'Molecule 1', 0], [204, 'Molecule 2', 1]].forEach(function (z) {
-    var y = z[0], i; h += t(200, y - 12, z[1], { s: 17 }) + t(16, y + 10, '3′') + t(385, y + 10, '5′') + t(16, y + 106, '5′') + t(385, y + 106, '3′');
-    for (var r = 0; r < 2; r++) { var old = (r === 0) === (z[2] === 0), yy = r ? y + 100 : y + 4; h += line(32, yy, 368, yy, old ? '#014a27' : '#4B2E83', 7, old ? '' : '12 5'); h += t(190, r ? yy + 24 : yy + 64, '', {}); }
-    for (i = 0; i < 8; i++) { h += '<rect x="' + (X(i) - 15) + '" y="' + (y + 9) + '" width="30" height="34" rx="5" fill="' + COL[OLD1[i]] + '" stroke="#111" stroke-width="1.5"/>' + t(X(i), y + 33, OLD1[i]) + '<rect x="' + (X(i) - 15) + '" y="' + (y + 61) + '" width="30" height="34" rx="5" fill="' + COL[OLD2[i]] + '" stroke="#111" stroke-width="1.5"/>' + t(X(i), y + 85, OLD2[i]) + line(X(i), y + 44, X(i), y + 60, '#111', 2.5, '3 3'); }
+    var y = z[0], i; h += t(200, y - 12, z[1], { s: 17 }) + t(12, y + 6, '3′') + t(388, y + 6, '5′') + t(12, y + 110, '5′') + t(388, y + 110, '3′');
+    for (var r = 0; r < 2; r++) { var old = (r === 0) === (z[2] === 0), yy = r ? y + 104 : y; h += line(26, yy, 374, yy, old ? '#014a27' : '#4B2E83', 11, old ? '' : '12 5'); }
+    for (i = 0; i < 8; i++) h += nt7(X(i), y, 90, OLD1[i], z[2] === 1, i === 0) + nt7(X(i), y + 104, -90, OLD2[i], z[2] === 0, i === 7) + line(X(i), y + 45, X(i), y + 59, '#111', 2.5, '3 3');
+    for (i = 0; i < 8; i++) h += white7(X(i), y, X(i + 1), y) + white7(X(i), y + 104, X(i - 1), y + 104);
     h += t(200, y + 128, z[2] === 0 ? 'top strand old, bottom strand new' : 'top strand new, bottom strand old', { s: 16, w: 600 });
   });
   return svg(400, 340, 'Two finished DNA molecules. Each has one old strand (solid line) and one new strand (dashed line).', h, 460);
