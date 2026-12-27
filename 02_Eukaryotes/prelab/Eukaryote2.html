@@ -384,9 +384,6 @@ header.title-line p { margin: 0; }
 .qrow { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; margin-bottom: 6px; }
 .qrow p { margin: 0; }
 .qrow form { display: flex; gap: 6px; }
-.anchor { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: flex-start; }
-.anchor img { flex: 0 1 300px; max-width: 100%; max-height: 52vh; width: auto; margin: 0; object-fit: contain; }
-.anchor > div { flex: 1 1 280px; }
 .compare-grid h3 { margin-bottom: 2px; }
 .recall textarea { padding: 9px 8px; }
 #step9 ul { columns: 2; column-gap: 28px; }
@@ -454,6 +451,53 @@ header.title-line p { margin: 0; }
 @media (max-width: 480px) { .dis-box { padding: 6px 8px 8px; } .dis-box th, .dis-box td { padding: 4px 5px; font-size: .92rem; } }
 @media (prefers-reduced-motion: no-preference) { .dis-w.next { animation: dis-next 1.4s ease-in-out 4; } }
 @keyframes dis-next { 50% { background: #ffd100; box-shadow: 0 0 0 4px rgba(75, 46, 131, .35); } }
+</style>
+<style>
+/* Step 6: animal cell and plant cell side by side, zoom window */
+.cells6 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(290px, .85fr); gap: 8px 10px; grid-template-rows: auto auto 1fr; align-items: start; color: #000; }
+.cells6 figure { margin: 0; }
+.cell-pic { position: relative; display: block; width: 100%; padding: 0; border: 3px solid var(--uwp-red); border-radius: 6px; background: #fff; overflow: hidden; cursor: zoom-in; font: inherit; }
+.cell-pic svg, .zoom-stage svg { display: block; width: 100%; height: auto; }
+.cells6 figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; margin-top: 4px; font-weight: bold; font-size: 1.1rem; }
+.cells6 button.plain, .zoom6 button { min-height: 44px; padding: 6px 12px; border: 2px solid var(--dark); border-radius: 5px; background: #fff; color: #000; font: inherit; font-size: 1rem; font-weight: bold; cursor: pointer; }
+.cell-tag { position: absolute; left: 6px; top: 6px; max-width: calc(100% - 12px); padding: 1px 8px; border: 2px solid #4B2E83; border-radius: 5px; background: #ffd100; color: #000; font-weight: bold; font-size: 1rem; line-height: 1.3; text-align: left; pointer-events: none; }
+.cell-tag.no { border-style: dashed; background: #fff; }
+.hl { fill: none; stroke: #4B2E83; stroke-width: 8; stroke-linejoin: round; stroke-linecap: round; }
+.hl.line { fill: none; stroke: #ffd100; stroke-width: 22; }
+.hl.glow { stroke: #ffd100; stroke-width: 22; }
+.hl.edge { fill: none; stroke: #4B2E83; stroke-width: 34; }
+.lead { stroke: #4B2E83; stroke-width: 6; }
+.parts6 { grid-column: 3; grid-row: 1 / 4; }
+.say6, .ask6 { grid-column: 1 / 3; }
+.parts6 h3 { margin: 0 0 4px; color: var(--uwp-red); font-size: 1.02rem; }
+.parts6 .set { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.parts6 .set button { min-height: 44px; padding: 4px 10px; border: 2px solid var(--dark); border-radius: 5px; background: #fff; color: #000; font: inherit; font-weight: bold; cursor: pointer; }
+.parts6 .set button[aria-pressed=true] { background: #ffd100; box-shadow: 0 0 0 2px var(--uwp-red); }
+.say6 { min-height: 68px; margin: 0; padding: 6px 12px; border-left: 5px solid #ffd100; background: #f5f1fb; }
+.say6 p { margin: 0 0 4px; }
+.ask6 { margin: 0; }
+.ask6 summary { min-height: 44px; padding: 8px 12px; border: 2px solid var(--uwp-red); border-radius: 5px; background: #fff; font-weight: bold; cursor: pointer; }
+.ask6 p { margin: 4px 0 0; padding: 6px 12px; background: #f5f1fb; }
+.zoom6 { width: min(1100px, 96vw); height: 94vh; height: 94dvh; max-width: none; max-height: none; padding: 8px; border: 3px solid var(--uwp-red); border-radius: 8px; color: #000; }
+.zoom6[open] { display: flex; flex-direction: column; gap: 6px; }
+.zoom6::backdrop { background: rgba(20, 10, 40, .7); }
+.zoom-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.zoom-bar .shut { margin-left: auto; background: var(--uwp-red); color: #fff; }
+.zoom-bar [aria-pressed=true] { background: #ffd100; }
+.zoom-bar button:disabled { opacity: .45; cursor: default; }
+.zoom-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; border: 2px solid var(--light); border-radius: 6px; background: #fff; touch-action: none; cursor: grab; }
+.zoom-stage svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform-origin: 0 0; user-select: none; }
+.zoom6 .tip { margin: 0; font-size: .95rem; }
+@media (max-width: 900px) { .cells6 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; } .parts6 { grid-column: 1 / -1; grid-row: auto; } .say6 { min-height: 116px; } }
+@media (max-width: 500px) { .cell-tag { left: 3px; top: 3px; max-width: calc(100% - 6px); padding: 0 5px; font-size: .82rem; } .cells6 figcaption { font-size: 1rem; } .cell-pic { border-width: 2px; } }
+@media (prefers-reduced-motion: no-preference) {
+  .hl { animation: hl-on .9s ease-in-out 3; }
+  .lead { stroke-dasharray: 1; stroke-dashoffset: 0; animation: lead-on .6s ease-out; }
+  .cell-tag { animation: tag-on .4s ease-out; }
+}
+@keyframes hl-on { 0%, 100% { opacity: 1; } 50% { opacity: .15; } }
+@keyframes lead-on { from { stroke-dashoffset: 1; } }
+@keyframes tag-on { from { transform: translateY(-30px); opacity: 0; } }
 </style>
 <style>
 /* Step 5: Read, Question, Retrieve */
@@ -1020,16 +1064,31 @@ header.title-line p { margin: 0; }
     <!-- Step 6: Visual Anchor -->
     <section class="section" id="step6">
       <h2>Step 6 – Visual Anchor (Encoding Support)</h2>
-      <div class="anchor">
-        <img src="../images/animal.png" alt="Cutaway drawing of an animal cell: nucleus, endoplasmic reticulum, Golgi apparatus, mitochondria, cilia and a flagellum">
-        <div>
-          <p>Use this image as a contrast anchor. Ask yourself: <em>What are the structures that define eukaryotic
-              cells?</em></p>
-
-          <button class="btn-primary" onclick="nextStep(7)">Continue to Compare & Contrast →</button>
-          <button class="btn-secondary" onclick="nextStep(5)">← Back to Big Picture</button>
-        </div>
+      <p>Two eukaryotic cells. Tap a structure to find it in each cell. Tap it again for full color. Tap a picture to zoom in.</p>
+      <div class="cells6" id="cells6">
+        <figure><button type="button" class="cell-pic" data-cell="animal" aria-label="Animal cell, cut open. Tap to zoom in."></button>
+          <figcaption>Animal cell <button type="button" class="plain" data-zoom="animal">🔍 Zoom</button></figcaption></figure>
+        <figure><button type="button" class="cell-pic" data-cell="plant" aria-label="Plant cell, cut open. Tap to zoom in."></button>
+          <figcaption>Plant cell <button type="button" class="plain" data-zoom="plant">🔍 Zoom</button></figcaption></figure>
+        <div class="say6" id="partSay" aria-live="polite"></div>
+        <div class="parts6" id="partSets"></div>
+        <details class="ask6">
+          <summary>What are the structures that define eukaryotic cells?</summary>
+          <p><strong>The nucleus</strong> and the other membrane-bound organelles. Prokaryotic cells do not have them. Both of these cells do.</p>
+        </details>
       </div>
+      <dialog class="zoom6" id="zoom6" aria-label="Zoom in on the cell">
+        <div class="zoom-bar">
+          <button type="button" data-go="animal">Animal</button><button type="button" data-go="plant">Plant</button>
+          <button type="button" data-z="in" aria-label="Zoom in">＋</button><button type="button" data-z="out" aria-label="Zoom out">－</button><button type="button" data-z="all">Whole cell</button>
+          <button type="button" class="shut">✕ Close</button>
+        </div>
+        <div class="zoom-stage"></div>
+        <p class="tip" id="zoomTip"></p>
+      </dialog>
+
+      <button class="btn-primary" onclick="nextStep(7)">Continue to Compare & Contrast →</button>
+      <button class="btn-secondary" onclick="nextStep(5)">← Back to Big Picture</button>
     </section>
 
     <!-- Step 7: Compare & Contrast -->
@@ -1842,6 +1901,153 @@ header.title-line p { margin: 0; }
   }
   window.DISSECT = { sentences: SENTENCES };
   draw();
+})();
+</script>
+<script>
+/* Step 6: textbook Figure 6.8, animal and plant cell. Every region is traced on the 1402 x 1080 textbook picture; box = the piece of it that is shown.
+ * p = a closed region, l = a line along a structure, r = [x, y, rx, ry, turn], to = where the line of the label ends. */
+(function () {
+  const CELLS = {
+    animal: { name: 'animal cell', src: '../images/animal-cell.jpg', box: [325, 130, 890, 890] },
+    plant: { name: 'plant cell', src: '../images/plant-cell.jpg', box: [117, 105, 955, 955] }
+  };
+  const PARTS = [
+    { id: 'Nucleus', set: 0, says: 'Contains the DNA.', know: 'Every eukaryotic cell has a nucleus. Prokaryotic cells do not.',
+      animal: { to: [800, 440], p: [[690, 490, 705, 455, 740, 420, 787, 393, 805, 345, 835, 295, 875, 265, 925, 263, 975, 280, 1015, 320, 1045, 375, 1062, 430, 1058, 480, 1030, 510, 995, 525, 940, 540, 880, 553, 820, 558, 760, 552, 715, 535, 692, 510]] },
+      plant: { to: [420, 270], p: [[400, 190, 455, 182, 500, 195, 530, 235, 560, 270, 598, 285, 610, 320, 600, 350, 540, 372, 470, 368, 405, 362, 385, 385, 365, 350, 355, 290, 365, 235]] } },
+    { id: 'Endoplasmic reticulum', set: 0, says: 'ER, for short. Folded membranes next to the nucleus. Makes proteins and lipids.', know: 'A membrane-bound organelle. Prokaryotic cells do not have it.',
+      animal: { to: [620, 470], p: [[525, 560, 530, 490, 552, 430, 580, 375, 610, 345, 650, 365, 690, 360, 715, 395, 750, 365, 800, 333, 790, 390, 740, 418, 703, 455, 688, 495, 715, 540, 760, 556, 830, 562, 940, 543, 1030, 512, 1062, 480, 1062, 425, 1040, 355, 1090, 385, 1150, 400, 1155, 450, 1130, 530, 1090, 590, 1060, 625, 1020, 595, 950, 610, 860, 630, 800, 660, 790, 690, 750, 710, 740, 745, 690, 715, 645, 695, 640, 650, 610, 630, 600, 570, 575, 558]] },
+      plant: { to: [500, 420], p: [[530, 248, 590, 265, 640, 290, 658, 335, 665, 355, 690, 342, 710, 370, 705, 410, 670, 450, 620, 480, 595, 507, 530, 498, 480, 475, 435, 445, 410, 415, 385, 385, 400, 365, 470, 372, 540, 375, 600, 352, 612, 318, 600, 285, 560, 268]] } },
+    { id: 'Golgi apparatus', set: 0, says: 'A stack of flat membrane sacs. Changes, sorts and ships what the ER makes.', know: 'A membrane-bound organelle. Prokaryotic cells do not have it.',
+      animal: { to: [830, 670], p: [[750, 720, 800, 700, 805, 655, 880, 640, 960, 615, 1020, 592, 1048, 610, 1057, 650, 1032, 690, 1022, 745, 990, 785, 940, 805, 900, 790, 885, 806, 850, 808, 832, 785, 840, 748, 790, 745, 755, 738]] },
+      plant: { to: [325, 430], p: [[308, 400, 330, 388, 388, 403, 390, 480, 382, 530, 350, 560, 335, 520, 312, 490]] } },
+    { id: 'Mitochondria', set: 0, says: 'Turn the energy in food into energy the cell can use (ATP).', know: 'Plant cells have them too, not only animal cells.',
+      animal: { to: [520, 640], p: [[475, 690, 485, 655, 530, 620, 540, 580, 575, 560, 597, 575, 596, 625, 565, 668, 520, 700, 488, 703], [625, 720, 640, 703, 680, 710, 730, 738, 775, 760, 783, 790, 765, 812, 710, 810, 660, 787, 635, 755], [570, 790, 585, 763, 610, 768, 640, 815, 672, 870, 676, 905, 650, 920, 620, 905, 590, 855, 572, 820], [1048, 340, 1065, 328, 1100, 336, 1138, 362, 1142, 388, 1112, 393, 1065, 370]] },
+      plant: { to: [515, 630], p: [[498, 630, 530, 605, 600, 590, 616, 610, 609, 640, 560, 664, 515, 660]] } },
+    { id: 'Ribosomes', set: 0, says: 'The small dots. They make proteins.', know: 'Prokaryotic cells have ribosomes too. So ribosomes do not define a eukaryotic cell.',
+      animal: { to: [455, 560], r: [[456, 562, 24, 24], [715, 383, 24, 20], [960, 275, 30, 24], [1053, 672, 22, 22], [800, 600, 26, 22]] },
+      plant: { to: [380, 255], r: [[383, 262, 24, 34], [575, 418, 30, 22], [706, 366, 22, 22], [520, 470, 34, 22]] } },
+    { id: 'Plasma membrane', set: 0, says: 'The outer membrane of the cell. Controls what goes in and out.', know: 'Prokaryotic cells have one too. So it does not define a eukaryotic cell.',
+      animal: { to: [418, 590], l: [[470, 500, 432, 555, 412, 610, 400, 670], [545, 920, 590, 965, 640, 993, 700, 1003, 780, 985, 870, 930, 960, 865, 1060, 765, 1130, 675, 1172, 590, 1191, 480, 1180, 400, 1140, 332, 1080, 304, 1010, 299]] },
+      plant: { to: [300, 340], sharp: 1, l: [[352, 272, 300, 315, 306, 545, 530, 768, 556, 772, 798, 662, 803, 635, 716, 338, 520, 226]] } },
+    { id: 'Cell wall', set: 1, says: 'A strong layer around the plasma membrane. Supports and protects the cell.', know: 'Plant cells have both: a cell wall and a plasma membrane. Animal cells have no cell wall.',
+      plant: { to: [287, 340], sharp: 1, edge: [[360, 255, 284, 312, 294, 548], [505, 200, 718, 325, 812, 645]], p: [[294, 548, 415, 657, 415, 775, 294, 650], [521, 778, 556, 782, 822, 660, 940, 706, 940, 803, 918, 814, 850, 782, 640, 850, 578, 905, 546, 1048, 522, 1048]] } },
+    { id: 'Central vacuole', set: 1, says: 'One large sac. Stores water and other materials.', know: 'It fills much of a plant cell and pushes the other organelles to the side.',
+      plant: { to: [420, 480], p: [[392, 440, 400, 412, 420, 408, 440, 448, 480, 477, 530, 500, 595, 509, 622, 482, 672, 452, 706, 412, 700, 394, 722, 402, 727, 445, 700, 512, 650, 562, 570, 587, 500, 575, 435, 530, 402, 485]] } },
+    { id: 'Chloroplasts', set: 1, says: 'The plastids where photosynthesis happens. They contain chlorophyll.', know: 'Not every plant cell has them. Onion cells and carrot root cells do not.',
+      plant: { to: [400, 560], p: [[370, 565, 385, 535, 420, 524, 465, 556, 490, 605, 490, 652, 452, 668, 402, 643, 378, 605]], r: [[731, 594, 52, 82, 0], [609, 688, 94, 60, -20]] } },
+    { id: 'Flagellum', set: 2, says: 'Long and whip-like. Moves the cell.', know: 'Only some cells have one, for example sperm cells. The sperm cells of some plants have one too.',
+      animal: { to: [470, 345], l: [[478, 530, 440, 490, 427, 430, 437, 380, 475, 342, 540, 325, 640, 323, 710, 310, 750, 270, 790, 210, 835, 170, 870, 182, 910, 195, 955, 180, 990, 149]] } }
+  ];
+  const SETS = ['In both cells', 'In the plant cell, not in the animal cell', 'In this animal cell, not in this plant cell'];
+  const $ = s => document.querySelector(s), box = $('#cells6'), dlg = $('#zoom6'), stage = dlg.querySelector('.zoom-stage'), NS = 'http://www.w3.org/2000/svg';
+  let fades = 0, part = PARTS[0], cell = 'animal', k = 1, x = 0, y = 0;
+
+  function node(tag, at) { const n = document.createElementNS(NS, tag); Object.keys(at).forEach(a => n.setAttribute(a, at[a])); return n; }
+  // a smooth line through the traced points
+  function trace(n, closed, sharp) {
+    const p = []; for (let i = 0; i < n.length; i += 2) p.push([n[i], n[i + 1]]);
+    if (sharp) return 'M' + p.map(q => q.join(' ')).join('L') + (closed ? 'Z' : '');
+    const at = i => closed ? p[(i + p.length) % p.length] : p[Math.max(0, Math.min(p.length - 1, i))];
+    let d = 'M' + p[0].join(' ');
+    for (let i = 0; i < (closed ? p.length : p.length - 1); i++) {
+      const a = at(i - 1), b = at(i), c = at(i + 1), e = at(i + 2);
+      d += 'C' + [b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6, c[0] - (e[0] - b[0]) / 6, c[1] - (e[1] - b[1]) / 6, c[0], c[1]].map(v => v.toFixed(1)).join(' ');
+    }
+    return d + (closed ? 'Z' : '');
+  }
+  function picture(name, lead) {
+    const c = CELLS[name], b = c.box, s = node('svg', { viewBox: b.join(' '), 'aria-hidden': 'true' }), q = part && part[name];
+    s.append(node('image', { href: c.src, x: b[0], y: b[1], width: b[2], height: b[3] }));
+    if (!q) return s;
+    const lines = (q.edge || []).concat(q.l || []).map(l => ['path', { d: trace(l, false, q.sharp) }]);
+    const areas = (q.p || []).map(l => ['path', { d: trace(l, true, q.sharp) }])
+      .concat((q.r || []).map(r => ['ellipse', { cx: r[0], cy: r[1], rx: r[2], ry: r[3], transform: 'rotate(' + (r[4] || 0) + ' ' + r[0] + ' ' + r[1] + ')' }]));
+    const add = (to, list, at) => list.forEach(n => to.append(node(n[0], Object.assign({}, n[1], at))));
+    // everything but the structure fades, so the structure keeps its own colors
+    const id = 'fade' + (++fades), all = { x: b[0], y: b[1], width: b[2], height: b[3] }, m = node('mask', { id: id, maskUnits: 'userSpaceOnUse', ...all });
+    m.append(node('rect', { ...all, fill: '#fff' }));
+    add(m, areas, { fill: '#000' }); add(m, lines, { fill: 'none', stroke: '#000', 'stroke-width': 34 });
+    s.append(m, node('rect', { ...all, fill: '#fff', opacity: .6, mask: 'url(#' + id + ')' }));
+    add(s, areas, { class: 'hl glow' }); add(s, areas, { class: 'hl' });
+    add(s, lines, { class: 'hl edge' }); add(s, lines, { class: 'hl line' });
+    if (lead) s.append(node('line', { class: 'lead', pathLength: 1, x1: b[0] + b[2] * .07, y1: b[1] + b[3] * .09, x2: q.to[0], y2: q.to[1] }));
+    return s;
+  }
+  function tag(name) {
+    if (!part) return ''; // no structure chosen: the whole cell in full color
+    const t = document.createElement('span');
+    t.className = 'cell-tag' + (part[name] ? '' : ' no');
+    t.textContent = part[name] ? part.id : 'No ' + part.id.toLowerCase();
+    return t;
+  }
+  function draw() {
+    box.querySelectorAll('.cell-pic').forEach(b => b.replaceChildren(picture(b.dataset.cell, true), tag(b.dataset.cell)));
+    document.querySelectorAll('#partSets button').forEach(b => b.setAttribute('aria-pressed', String(!!part && b.textContent === part.id)));
+    const say = $('#partSay'), a = document.createElement('p'), u = document.createElement('p'), b = document.createElement('b'), v = document.createElement('b');
+    if (!part) { a.textContent = 'Both cells in full color. Tap a structure to find it.'; return say.replaceChildren(a); }
+    b.textContent = part.id + ': '; v.textContent = 'Understand this: ';
+    a.append(b, part.says); u.append(v, part.know);
+    say.replaceChildren(a, u);
+  }
+  SETS.forEach((name, i) => {
+    const h = document.createElement('h3'), d = document.createElement('div');
+    h.textContent = name; d.className = 'set';
+    PARTS.filter(q => q.set === i).forEach(q => { const b = document.createElement('button'); b.type = 'button'; b.textContent = q.id; b.onclick = () => { part = part === q ? null : q; draw(); }; d.append(b); });
+    $('#partSets').append(h, d);
+  });
+
+  // ---- the zoom window: buttons, wheel, two fingers, drag, double tap ----
+  const MOST = 6;
+  function place() {
+    const w = stage.clientWidth, h = stage.clientHeight;
+    k = Math.max(1, Math.min(MOST, k));
+    x = Math.min(0, Math.max(w - w * k, x)); y = Math.min(0, Math.max(h - h * k, y));
+    const s = stage.querySelector('svg'); if (s) s.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + k + ')';
+    dlg.querySelector('[data-z=in]').disabled = k >= MOST;
+    dlg.querySelector('[data-z=out]').disabled = dlg.querySelector('[data-z=all]').disabled = k <= 1;
+  }
+  function zoom(by, cx, cy) {
+    if (cx === undefined) { cx = stage.clientWidth / 2; cy = stage.clientHeight / 2; }
+    const to = Math.max(1, Math.min(MOST, k * by));
+    x = cx - (cx - x) * to / k; y = cy - (cy - y) * to / k; k = to; place();
+  }
+  function show(name) {
+    cell = name;
+    stage.replaceChildren(picture(name, false), tag(name));
+    dlg.querySelectorAll('[data-go]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.go === name)));
+    $('#zoomTip').textContent = matchMedia('(pointer: coarse)').matches ? 'Two fingers: zoom. One finger: move.' : 'Mouse wheel or + : zoom. Drag: move.';
+    k = 1; x = y = 0; place();
+  }
+  const open = name => { dlg.showModal(); show(name); };
+  box.querySelectorAll('.cell-pic').forEach(b => { b.onclick = () => open(b.dataset.cell); });
+  box.querySelectorAll('[data-zoom]').forEach(b => { b.onclick = () => open(b.dataset.zoom); });
+  dlg.querySelectorAll('[data-go]').forEach(b => { b.onclick = () => show(b.dataset.go); });
+  dlg.querySelector('[data-z=in]').onclick = () => zoom(1.5);
+  dlg.querySelector('[data-z=out]').onclick = () => zoom(1 / 1.5);
+  dlg.querySelector('[data-z=all]').onclick = () => { k = 1; place(); };
+  dlg.querySelector('.shut').onclick = () => dlg.close();
+  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+  const here = e => { const r = stage.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  stage.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(-Math.max(-100, Math.min(100, e.deltaY)) / 300), ...here(e)); }, { passive: false });
+  stage.addEventListener('dblclick', e => { if (k > 1) { k = 1; place(); } else zoom(2.5, ...here(e)); });
+  const down = new Map();
+  stage.addEventListener('pointerdown', e => { stage.setPointerCapture(e.pointerId); down.set(e.pointerId, here(e)); });
+  stage.addEventListener('pointermove', e => {
+    if (!down.has(e.pointerId)) return;
+    const was = down.get(e.pointerId), now = here(e), other = [...down.keys()].filter(i => i !== e.pointerId)[0];
+    down.set(e.pointerId, now);
+    if (other === undefined) { x += now[0] - was[0]; y += now[1] - was[1]; return place(); }
+    const o = down.get(other), far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) || 1;
+    x += (now[0] - was[0]) / 2; y += (now[1] - was[1]) / 2;
+    zoom(far(now, o) / far(was, o), (now[0] + o[0]) / 2, (now[1] + o[1]) / 2);
+  });
+  ['pointerup', 'pointercancel'].forEach(t => stage.addEventListener(t, e => down.delete(e.pointerId)));
+  window.addEventListener('resize', () => { if (dlg.open) place(); });
+  draw();
+  // the first highlight plays when the student gets here
+  const before = window.nextStep;
+  window.nextStep = s => { if (dlg.open) dlg.close(); before(s); if (s === 6) draw(); };
 })();
 </script>
 <script src="/101Labs/shared/bios-nav.js"></script>
