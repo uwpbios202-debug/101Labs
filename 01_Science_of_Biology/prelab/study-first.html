@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Who Remembers More?</title>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab1.opening.v1"></script>
+<style>
+  /* Numbers: Roediger and Karpicke (2006), Psychological Science 17, 249-255, Experiment 2, test after 1 week: SSSS 40%, STTT 61%. Times read: 14.2 and 3.4 */
+  body { margin: 0; background: linear-gradient(160deg, #4b2e83, #2a1659 70%) fixed; color: #fff; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 6px 14px 14px; text-align: center; }
+  h1 { font-size: clamp(1.6rem, 6vw, 2.4rem); line-height: 1.15; margin: 4px 0; color: #ffd100; }
+  p { font-size: 1.15rem; line-height: 1.4; margin: 6px 0; }
+  .two { display: flex; gap: 10px; margin: 8px 0; }
+  .g { box-sizing: border-box; flex: 1 1 0; min-width: 0; margin: 0; padding: 12px 8px; border: 3px solid #b9a4ee; border-radius: 14px; background: #1f1045; color: #fff; font-family: inherit; font-size: 1.12rem; line-height: 1.35; cursor: pointer; }
+  .g b { display: block; color: #ffd100; font-size: 1.25rem; margin-bottom: 4px; }
+  .g:hover { background: #35206b; }
+  .g:focus-visible, a:focus-visible { outline: 3px solid #8fd3ff; outline-offset: 2px; }
+  .g .n { display: block; font-size: 2.6rem; font-weight: 800; line-height: 1.15; margin-top: 6px; }
+  .done .g { cursor: default; } .done .g:hover { background: #1f1045; }
+  .done .win, .done .win:hover { background: #016836; border-color: #7be0a8; }
+  .g .you { display: block; font-size: 1rem; font-weight: 700; }
+  .big { font-size: 1.4rem; font-weight: 700; color: #ffd100; }
+  ol { display: inline-block; text-align: left; margin: 0; padding-left: 1.3em; font-size: 1.15rem; line-height: 1.5; }
+  .go { display: inline-block; box-sizing: border-box; min-height: 48px; margin: 6px 0; padding: 10px 22px; border-radius: 12px; background: #ffd100; color: #1c1503; font-size: 1.1rem; font-weight: 700; line-height: 1.5; text-decoration: none; }
+  .src { font-size: 1rem; }
+  [tabindex="-1"]:focus { outline: none; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Who remembers more?</h1>
+  <p>Two groups learn the same page. The test is <b>one week later</b>.</p>
+  <div class="two" id="two">
+    <button type="button" class="g" data-g="A"><b>Group A</b>Reads it again and again.<span class="n" hidden>40%</span><span class="you" hidden>Your guess</span></button>
+    <button type="button" class="g win" data-g="B"><b>Group B</b>Reads it, closes it, and writes what they remember.<span class="n" hidden>61%</span><span class="you" hidden>Your guess</span></button>
+  </div>
+  <p id="tap"><b>Tap your guess.</b></p>
+  <section id="end" hidden>
+    <p id="say" tabindex="-1"><b>Group B remembered more.</b> They read the page about 3 times. Group A read it about 14 times.</p>
+    <p class="big">Testing yourself is studying.</p>
+    <p>So this site keeps asking you questions. Do this:</p>
+    <ol><li><b>Read</b> a little.</li><li><b>Close it.</b> Say or write what you remember.</li><li><b>Check.</b> Do the ones you missed again.</li></ol>
+    <p><a class="go" href="Overview.html">Start: the scientific method →</a></p>
+    <p class="src">Study: Roediger and Karpicke, 2006.</p>
+  </section>
+</main>
+<script>
+(function () {
+'use strict';
+var KEY = 'lab1.opening.v1', $ = function (id) { return document.getElementById(id); }, all = [].slice.call(document.querySelectorAll('.g')), s = {};
+try { s = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+function show() {
+  $('two').classList.add('done'); $('tap').hidden = true; $('end').hidden = false;
+  all.forEach(function (b) { b.setAttribute('aria-disabled', 'true'); b.querySelector('.n').hidden = false; b.querySelector('.you').hidden = b.getAttribute('data-g') !== s.guess; });
+}
+all.forEach(function (b) { b.onclick = function () {
+  if (s.guess) return;
+  s = { guess: b.getAttribute('data-g') }; try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
+  show(); $('say').focus({ preventScroll: true });
+}; });
+if (s.guess === 'A' || s.guess === 'B') show(); else s = {};
+})();
+</script>
+<script src="/101Labs/shared/clear-work.js?v=1" data-clear="lab1.opening.v1" data-wrap="h1"></script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>

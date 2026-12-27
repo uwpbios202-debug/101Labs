@@ -24,6 +24,7 @@
 
   // Every name that can be saved to the account, and what the student calls it. A new page adds its name here.
   var NAMES = {
+    'lab1.opening.v1': 'Lab 1 Who Remembers?',
     'lab1.runSheet': 'Run Sheet',
     'lab1.retrieval.v1': 'Lab 1 Retrieval',
     'lab1.cellSizes.v1': 'Lab 1 Cell Sizes',
@@ -64,6 +65,7 @@
     'lab2.eukCompare.v1': 'Eukaryotic Cells, Step 7',
     'lab2.eukRecall.v1': 'Eukaryotic Cells, Step 8',
     'lab2.eukRQR.v1': 'Eukaryotic Cells, Step 5 questions',
+    'lab2.opening.v1': 'Lab 2 No Legs?',
     'lab2.introVideo.v1': 'Intro Video questions',
     'lab2.plastids.v1': 'Plastids',
     'lab2.cilia.v1': 'Cilia',
