@@ -131,23 +131,6 @@
       margin: 20px 0
     }
 
-    .interactive-word {
-      cursor: pointer;
-      transition: all 0.3s;
-      padding: 2px 5px;
-      border-radius: 3px
-    }
-
-    .interactive-word:hover {
-      background-color: var(--light)
-    }
-
-    .interactive-word.highlighted {
-      background-color: #ffeb3b;
-      font-weight: bold;
-      text-decoration: underline
-    }
-
     .btn-primary {
       background-color: var(--uwp-red);
       color: var(--white);
@@ -431,6 +414,44 @@ header.title-line p { margin: 0; }
   35% { background: #ffd100; border-color: #4B2E83; transform: scale(1.12); box-shadow: 0 0 0 5px rgba(75, 46, 131, .45); z-index: 1; }
   70% { transform: scale(1.12); box-shadow: 0 0 0 5px rgba(75, 46, 131, .45); z-index: 1; }
 }
+</style>
+<style>
+/* Step 3: take each sentence apart */
+#step3 { scroll-margin-top: 60px; }
+.dis-nav { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.dis-n { min-width: 44px; min-height: 44px; padding: 4px 8px; border: 2px solid var(--dark); border-radius: 22px; background: #fff; color: #000; font: inherit; font-weight: bold; cursor: pointer; }
+.dis-n.done { background: #e2d8f1; }
+.dis-n.on { background: var(--uwp-red); color: #fff; }
+.dis-box { padding: 8px 12px 10px; border: 2px solid #a78fce; border-radius: 6px; background: #faf8fe; color: #000; }
+.dis-box.now { border: 3px solid var(--uwp-red); background: #fff; }
+.dis-box h3 { margin: 0 0 4px; color: var(--uwp-red); font-size: 1.1rem; }
+.dis-box h3:focus, .dis-box .why:focus { outline: none; }
+.dis-box p { margin: 0 0 6px; }
+.dis-box p:last-child { margin-bottom: 0; }
+.dis-box .wait { color: #555; }
+.dis-text { font-size: 1.2rem; line-height: 2.1; }
+.dis-w { padding: 5px 4px; border-bottom: 3px dashed var(--dark); border-radius: 3px; background: #ece4f7; cursor: pointer; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.dis-w:hover { background: #d8c9ee; }
+.dis-w.seen { border-bottom-style: solid; background: #fff0a8; font-weight: bold; }
+.dis-w.open { background: #ffd100; }
+.dis-w:focus-visible { outline: 3px solid var(--uwp-red); outline-offset: 1px; }
+.dis-ex { min-height: 84px; padding: 6px 12px; border-left: 5px solid #ffd100; background: #f5f1fb; }
+.dis-box .dis-count { margin-top: 4px; }
+.dis-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); align-items: start; gap: 8px; margin-top: 8px; }
+.dis-choices { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.dis-choices:last-child { margin-bottom: 0; }
+.dis-choices button { min-height: 44px; padding: 6px 14px; border: 2px solid var(--dark); border-radius: 5px; background: #fff; color: #000; font: inherit; font-weight: bold; text-align: left; cursor: pointer; }
+.dis-choices button:disabled { cursor: default; }
+.dis-choices .right { border-color: #2e7d32; background: #e3f4e5; }
+.dis-choices .wrong { border-color: #c62828; background: #fde7e7; }
+.dis-choices .go { background: var(--uwp-red); color: #fff; }
+.dis-box table { width: 100%; border-collapse: collapse; background: #fff; }
+.dis-box th, .dis-box td { padding: 5px 8px; border: 1px solid #a78fce; text-align: left; vertical-align: top; }
+.dis-box tr:first-child th { background: #e2d8f1; }
+.dis-box .teach { font-size: 1.15rem; font-weight: bold; }
+@media (max-width: 480px) { .dis-box { padding: 6px 8px 8px; } .dis-box th, .dis-box td { padding: 4px 5px; font-size: .92rem; } }
+@media (prefers-reduced-motion: no-preference) { .dis-w.next { animation: dis-next 1.4s ease-in-out 4; } }
+@keyframes dis-next { 50% { background: #ffd100; box-shadow: 0 0 0 4px rgba(75, 46, 131, .35); } }
 </style>
 <style>
 /* Step 5: Read, Question, Retrieve */
@@ -920,48 +941,15 @@ header.title-line p { margin: 0; }
         of life.
       </div>
 
-      <button class="btn-primary" onclick="nextStep(3)">Continue to Interactive Reading →</button>
+      <button class="btn-primary" onclick="nextStep(3)">Continue to Take Each Sentence Apart →</button>
       <button class="btn-secondary" onclick="nextStep(1)">← Back to Word Study</button>
     </section>
 
     <!-- Step 3: Interactive Reading -->
     <section class="section" id="step3">
-      <h2>Step 3 – Interactive Reading (Active Engagement)</h2>
-      <p>Click on each key term in the passage below. Watch as they become highlighted, underlined, and bolded. This
-        active engagement helps your brain encode the information more deeply.</p>
-      <label class="slow"><input type="checkbox" id="termSound" checked> 🔊 Say each term when I click it</label>
-
-      <div class="passage" id="interactivePassage">
-        In Lab 1 you learned that <span class="interactive-word" data-word="eukaryotic">eukaryotic</span> DNA is
-        contained within a membrane-bound <span class="interactive-word" data-word="nucleus">nucleus</span>. This
-        nuclear organization is just the beginning of <span class="interactive-word"
-          data-word="eukaryotic">eukaryotic</span> complexity. In Lab 2 you'll explore the diverse <span
-          class="interactive-word" data-word="organelles">organelles</span> and structures that different <span
-          class="interactive-word" data-word="eukaryotic cells">eukaryotic cells</span> possess. You'll examine <span
-          class="interactive-word" data-word="plant cells">plant cells</span> with specialized <span
-          class="interactive-word" data-word="plastids">plastids</span>—<span class="interactive-word"
-          data-word="chloroplasts">chloroplasts</span> containing <span class="interactive-word"
-          data-word="chlorophyll">chlorophyll</span> in <span class="interactive-word"
-          data-word="Elodea leaf cells">Elodea leaf cells</span> and <span class="interactive-word"
-          data-word="chromoplasts">chromoplasts</span> containing <span class="interactive-word"
-          data-word="carotene">carotene</span> in <span class="interactive-word" data-word="carrot root cells">carrot
-          root cells</span>. You'll observe unicellular <span class="interactive-word"
-          data-word="protists">protists</span> that use different structures for movement: <span
-          class="interactive-word" data-word="Euglena">Euglena</span> with its whip-like <span class="interactive-word"
-          data-word="flagellum">flagellum</span>, <span class="interactive-word"
-          data-word="Paramecium">Paramecium</span> covered with thousands of beating <span class="interactive-word"
-          data-word="cilia">cilia</span>, and <span class="interactive-word" data-word="Amoeba">Amoeba</span> extending
-        flowing <span class="interactive-word" data-word="pseudopodia">pseudopodia</span> to crawl and capture food.
-        Remarkably, these same structures appear in multicellular organisms—<span class="interactive-word"
-          data-word="flagella">flagella</span> propel <span class="interactive-word" data-word="sperm cells">sperm
-          cells</span>, <span class="interactive-word" data-word="cilia">cilia</span> line <span
-          class="interactive-word" data-word="ciliated pseudostratified columnar epithelium">ciliated pseudostratified
-          columnar epithelium</span> in your respiratory tract moving mucus upward, and <span class="interactive-word"
-          data-word="pseudopodia">pseudopodia</span> extend from <span class="interactive-word"
-          data-word="neutrophil white blood cells">neutrophil white blood cells</span> to engulf bacteria. Despite their
-        diversity, <span class="interactive-word" data-word="eukaryotic cells">eukaryotic cells</span> across protists,
-        plants, and animals use the same fundamental structures, revealing the underlying unity of life.
-      </div>
+      <h2>Step 3 – Take Each Sentence Apart</h2>
+      <p>Each sentence asks you to understand something. Find out what.</p>
+      <div id="dissect"></div>
 
       <button class="btn-primary" onclick="nextStep(4)">Continue to Fully Annotated Text →</button>
       <button class="btn-secondary" onclick="nextStep(2)">← Back to Plain Reading</button>
@@ -976,7 +964,7 @@ header.title-line p { margin: 0; }
       <div class="passage" id="annotatedPassage"></div>
 
       <button class="btn-primary" onclick="nextStep(5)">Continue to Big Picture Framing →</button>
-      <button class="btn-secondary" onclick="nextStep(3)">← Back to Interactive Reading</button>
+      <button class="btn-secondary" onclick="nextStep(3)">← Back to the Sentences</button>
     </section>
 
     <!-- Step 5: Original Big Picture Framing -->
@@ -1165,7 +1153,7 @@ header.title-line p { margin: 0; }
     const slow = () => document.getElementById('slowSpeech').checked ? 0.7 : 1;
 
     function mark(btn, on) {
-      if (!btn || !btn.dataset.label) return; // a term in the Step 3 reading has no label to change
+      if (!btn || !btn.dataset.label) return;
       btn.textContent = on ? '⏹ Stop' : btn.dataset.label;
       btn.setAttribute('aria-label', (on ? 'Stop: ' : '') + btn.dataset.name);
     }
@@ -1231,30 +1219,6 @@ header.title-line p { margin: 0; }
       list.classList.add('off');
       void list.offsetWidth; // the browser forgets the finished animation, so it can start again
       list.classList.remove('off');
-    });
-
-    // Interactive reading functionality
-    document.addEventListener('DOMContentLoaded', function () {
-      const interactiveWords = document.querySelectorAll('.interactive-word');
-      const termSound = document.getElementById('termSound');
-      try { termSound.checked = localStorage.getItem('lab2.eukTermSound') !== 'off'; } catch (e) { /* storage is off: sound stays on */ }
-      termSound.addEventListener('change', () => {
-        if (!termSound.checked) stopSound();
-        try { localStorage.setItem('lab2.eukTermSound', termSound.checked ? 'on' : 'off'); } catch (e) { /* storage is off */ }
-      });
-      interactiveWords.forEach(word => {
-        word.setAttribute('role', 'button');
-        word.tabIndex = 0;
-        // Sound on: the term lights up and is said; click again to hear it again. Sound off: each click turns the light on or off.
-        word.addEventListener('click', function () {
-          const lit = termSound.checked || !this.classList.contains('highlighted');
-          this.classList.toggle('highlighted', lit);
-          this.setAttribute('aria-pressed', String(lit));
-          const term = this.dataset.word;
-          if (termSound.checked) play(this, ['say/' + term.toLowerCase().replace(/[^a-z]+/g, '-')], term);
-        });
-        word.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); word.click(); } });
-      });
     });
 
     // Generate fully annotated passage for step 4
@@ -1630,6 +1594,200 @@ header.title-line p { margin: 0; }
   const old = window.nextStep;
   window.nextStep = function (s) { if (s === 5) home(); else passageShown(true); old(s); };
   home();
+})();
+</script>
+<script>
+/* Step 3: take each sentence apart. [Square brackets] = a word to tap; w = its explanation in the same order: [what it says here, what to understand].
+ * cmp: 'named' = the sentence names the sides, 'hidden' = a side is missing. */
+(function () {
+  const SENTENCES = [
+    { t: 'In Lab 1 [you learned] that [eukaryotic] [DNA] is contained within a [membrane-bound] [nucleus].',
+      w: [['A signal. This is not new.', 'You must already know this before Lab 2 starts.'],
+        ['The type of cell: eukaryotic, not prokaryotic.', 'The sentence is only about eukaryotic cells. That word leaves prokaryotic cells out.'],
+        ['The molecule the sentence is about.', 'The question is not "Is there DNA?" Both cell types have DNA. The question is where it is.'],
+        ['A membrane surrounds it.', 'The membrane is the key difference. It separates the DNA from the rest of the cell.'],
+        ['The organelle that contains the DNA.', 'Nucleus = eukaryotic cell. No nucleus = prokaryotic cell.']],
+      cmp: 'hidden', why: 'Only eukaryotic cells are named. The missing side is prokaryotic cells.',
+      table: [['', 'Eukaryotic', 'Prokaryotic (missing)'], ['Where is the DNA?', 'In the nucleus', 'In the nucleoid region'], ['Membrane around it?', 'Yes', 'No']],
+      teach: 'A eukaryotic cell keeps its DNA inside a nucleus, and the nucleus has a membrane.' },
+    { t: '[This nuclear organization] is [just the beginning] of [eukaryotic complexity].',
+      w: [['"This" points back to sentence 1: DNA inside a nucleus.', 'When you read "this", stop and ask: this what?'],
+        ['There is more to come.', 'The nucleus is one organelle. Eukaryotic cells have many more.'],
+        ['Complexity = many different structures working inside one cell.', 'Eukaryotic cells are more complex because they have a nucleus and other membrane-bound organelles.']],
+      cmp: 'hidden', why: '"Complexity" means more complex than something. The missing side is the simpler prokaryotic cell.',
+      table: [['', 'Eukaryotic', 'Prokaryotic (missing)'], ['Nucleus', 'Yes', 'No'], ['Other membrane-bound organelles', 'Yes', 'No'], ['Organization', 'Complex', 'Simple']],
+      teach: 'The nucleus is only the first difference. Other organelles make eukaryotic cells complex too.' },
+    { t: "In Lab 2 you'll explore the [diverse] [organelles] and [structures] that [different eukaryotic cells] possess.",
+      w: [['Diverse = many different kinds.', 'Do not expect every cell to look the same.'],
+        ['Small structures inside a cell, each with its own function.', 'For each organelle, learn two things: its name and its function.'],
+        ['A wider word than organelle.', 'Pseudopodia, for example, are extensions of the cell, not organelles. That is why the sentence uses both words.'],
+        ['More than one type of eukaryotic cell.', 'They are all eukaryotic, so they all share a nucleus. Their other organelles can vary.']],
+      cmp: 'hidden', why: '"Different" compares eukaryotic cells with each other. It does not say which cells. The next sentences name them.',
+      table: [['Eukaryotic cells', ''], ['Same', 'They have a nucleus'], ['Different', 'Which other organelles and structures they have']],
+      teach: 'All of these cells are eukaryotic, but they do not all have the same organelles and structures.' },
+    { t: "You'll examine [plant cells] with [specialized] [plastids]\u2014[chloroplasts] containing [chlorophyll] in [Elodea leaf cells] and [chromoplasts] containing [carotene] in [carrot root cells].",
+      w: [['The group for this whole sentence.', 'Both examples, Elodea and carrot, are plants.'],
+        ['Specialized = made for one particular function.', 'Different plastids do different jobs.'],
+        ['The group name. Chloroplasts and chromoplasts are both plastids.', 'Plastid is the family. The two words after the dash are its members.'],
+        ['The first type of plastid.', 'Chloroplasts are where photosynthesis happens.'],
+        ['The green pigment inside chloroplasts.', 'Chloroplast = the organelle. Chlorophyll = the pigment molecule inside it. The pigment absorbs the light.'],
+        ['Where you find the chloroplasts.', 'Leaf cells carry out photosynthesis, so they have chloroplasts.'],
+        ['The second type of plastid.', 'Chromoplasts have pigments other than chlorophyll. Do not mix up chloroplast and chromoplast.'],
+        ['The pigment inside carrot chromoplasts.', 'Chromoplast = the organelle. Carotene = the pigment molecule inside it.'],
+        ['Where you find the chromoplasts.', 'Same plant kingdom, different cell, different plastid.']],
+      cmp: 'named', why: 'The word "and" joins the two sides: chloroplasts and chromoplasts.',
+      table: [['Plastid', 'Chloroplast', 'Chromoplast'], ['Pigment', 'Chlorophyll', 'Carotene'], ['Found in', 'Elodea leaf cells', 'Carrot root cells']],
+      teach: 'Plastids are a family of plant organelles. The type of plastid and its pigment depend on the cell.' },
+    { t: "You'll observe [unicellular] [protists] that use [different structures for movement]: [Euglena] with its [whip-like flagellum], [Paramecium] covered with [thousands of beating cilia], and [Amoeba] extending [flowing pseudopodia] to crawl and capture food.",
+      w: [['Uni = one. One cell.', 'That one cell is the whole organism. It must do everything itself.'],
+        ['Eukaryotes that are not plants, animals or fungi.', 'Protists are eukaryotic, so they have a nucleus.'],
+        ['The topic of the sentence: how cells move.', 'One function, movement. Three structures that do it. The colon says: here is the list.'],
+        ['The first protist.', 'Euglena goes with flagellum.'],
+        ['One long, thin structure that whips.', 'Long and only one or a few = flagellum. More than one = flagella.'],
+        ['The second protist.', 'Paramecium goes with cilia.'],
+        ['Many short, hairlike structures that beat together.', 'Short and many = cilia.'],
+        ['The third protist.', 'Amoeba goes with pseudopodia.'],
+        ['Extensions of the cell that flow outward. Pseudo = false, podia = feet.', 'Pseudopodia do two jobs here: crawling and capturing food.']],
+      cmp: 'named', why: 'Three protists are named, each with its own structure.',
+      table: [['Protist', 'Structure', 'Clue'], ['Euglena', 'Flagellum', 'Long, whip-like'], ['Paramecium', 'Cilia', 'Short, thousands'], ['Amoeba', 'Pseudopodia', 'Flowing extensions']],
+      teach: 'Three protists do the same job, movement, with three different structures.' },
+    { t: 'Remarkably, [these same structures] appear in [multicellular organisms]\u2014[flagella] propel [sperm cells], [cilia] line [ciliated pseudostratified columnar epithelium] in your respiratory tract [moving mucus upward], and [pseudopodia] extend from [neutrophil white blood cells] to [engulf bacteria].',
+      w: [['"These" points back to sentence 5: flagella, cilia and pseudopodia.', 'These are the most important words in the passage. Same structures, new cells.'],
+        ['Multi = many. Organisms made of many cells, like you.', 'Here one cell is not the whole organism. Each type of cell has its own job.'],
+        ['The same structure as in Euglena.', 'Flagella move the whole cell.'],
+        ['The first example from an animal.', 'Euglena and sperm cells both swim with a flagellum.'],
+        ['The same structure as in Paramecium.', 'Same structure, different result: here the cell stays in place.'],
+        ['Read it in pieces. Ciliated = has cilia. Pseudostratified = looks like many layers, but is one. Columnar = tall cells. Epithelium = a tissue that lines a surface.', 'It is a tissue, not one cell. It lines your trachea (windpipe).'],
+        ['What these cilia do.', 'In Paramecium, cilia move the cell. In your trachea, cilia move the mucus.'],
+        ['The same structure as in Amoeba.', 'Amoeba and neutrophils both extend pseudopodia.'],
+        ['White blood cells that defend your body.', 'One of your own cells can crawl like an Amoeba.'],
+        ['Engulf = surround and take in.', 'Amoeba captures food this way. A neutrophil captures bacteria this way.']],
+      cmp: 'named', why: 'The word "same" compares the protists of sentence 5 with the multicellular organisms of sentence 6. You need both sentences.',
+      table: [['Structure', 'Protist', 'In animals'], ['Flagella', 'Euglena', 'Sperm cells'], ['Cilia', 'Paramecium', 'Epithelium of the trachea'], ['Pseudopodia', 'Amoeba', 'Neutrophils']],
+      teach: 'Protists and animals use the same three structures. What the structure moves can be different.' },
+    { t: '[Despite their diversity], eukaryotic cells across [protists, plants, and animals] use the [same fundamental structures], revealing the [underlying unity of life].',
+      w: [['Despite = even though. The cells are different, but...', 'A turn is coming. The important idea is after the comma.'],
+        ['The three groups you will see in Lab 2.', 'This is the whole passage in three words.'],
+        ['Fundamental = basic.', 'It does not mean that every cell has every structure. It means that the same structures appear again and again.'],
+        ['Unity = being one. Underlying = below what you see first.', 'This is the main idea of the passage. Every example you read is evidence for it.']],
+      cmp: 'named', why: 'Two ideas are set against each other: diversity and unity.',
+      table: [['Diversity (different)', 'Unity (same)'], ['Protists, plants, animals', 'All have eukaryotic cells with a nucleus'], ['Euglena and sperm cells', 'Both use flagella'], ['Amoeba and neutrophils', 'Both use pseudopodia']],
+      teach: 'Living things look very different, but their cells share the same basic structures. That is the unity of life.' }
+  ];
+  const root = document.getElementById('dissect');
+  const seen = SENTENCES.map(() => new Set()), answer = SENTENCES.map(() => null), open = SENTENCES.map(() => -1);
+  let at = 0;
+  const CHOICES = [['named', 'Yes. The sentence names the sides.'], ['hidden', 'Yes, but a side is missing.'], ['no', 'No comparison.']];
+  function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+  const words = s => s.t.split(/[\[\]]/).filter((x, i) => i % 2);
+  const allSeen = i => seen[i].size === SENTENCES[i].w.length;
+
+  function draw(focus) {
+    const s = SENTENCES[at], list = words(s), all = allSeen(at), done = answer[at] !== null;
+    root.textContent = '';
+    const nav = el('div', 'dis-nav');
+    SENTENCES.forEach((x, i) => {
+      const b = el('button', 'dis-n' + (i === at ? ' on' : '') + (answer[i] !== null ? ' done' : ''), (answer[i] !== null ? '\u2713 ' : '') + (i + 1));
+      b.type = 'button';
+      b.setAttribute('aria-label', 'Sentence ' + (i + 1) + (answer[i] !== null ? ', done' : ''));
+      if (i === at) b.setAttribute('aria-current', 'step');
+      b.onclick = () => go(i);
+      nav.append(b);
+    });
+    root.append(nav);
+
+    const one = el('div', 'dis-box' + (all ? '' : ' now'));
+    const h = el('h3', '', '1. Sentence ' + (at + 1) + ' of ' + SENTENCES.length + ': tap each marked word');
+    h.tabIndex = -1;
+    one.append(h);
+    const p = el('p', 'dis-text');
+    let k = 0;
+    const next = list.findIndex((x, i) => !seen[at].has(i));
+    s.t.split(/[\[\]]/).forEach((part, i) => {
+      if (i % 2 === 0) { p.append(part); return; }
+      const n = k++;
+      const w = el('span', 'dis-w' + (seen[at].has(n) ? ' seen' : '') + (open[at] === n ? ' open' : '') + (n === next ? ' next' : ''), part);
+      w.setAttribute('role', 'button');
+      w.setAttribute('aria-pressed', String(open[at] === n));
+      w.tabIndex = 0;
+      w.onclick = () => { seen[at].add(n); open[at] = n; draw('w' + n); };
+      w.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); w.click(); } };
+      w.dataset.n = n;
+      p.append(w);
+    });
+    one.append(p);
+    const ex = el('div', 'dis-ex');
+    ex.setAttribute('aria-live', 'polite');
+    if (open[at] < 0) ex.append(el('p', '', 'Start with "' + list[0] + '".'));
+    else {
+      const [says, commit] = s.w[open[at]], a = el('p'), b = el('p', 'commit');
+      a.append(el('b', '', list[open[at]] + ': '), says);
+      b.append(el('b', '', 'Understand this: '), commit);
+      ex.append(a, b);
+    }
+    one.append(ex, el('p', 'dis-count', all ? 'All ' + s.w.length + ' words done. Tap any word to see it again.' : seen[at].size + ' of ' + s.w.length + ' words'));
+
+    const two = el('div', 'dis-box' + (all && !done ? ' now' : ''));
+    two.append(el('h3', '', '2. Is there a comparison in this sentence?'));
+    if (!all) two.append(el('p', 'wait', 'Opens after the last word.'));
+    else {
+      const row = el('div', 'dis-choices');
+      CHOICES.forEach(([id, text]) => {
+        const right = id === s.cmp;
+        const b = el('button', done ? (right ? 'right' : id === answer[at] ? 'wrong' : '') : '', (done && right ? '\u2713 ' : done && id === answer[at] ? '\u2717 ' : '') + text);
+        b.type = 'button';
+        b.disabled = done;
+        b.onclick = () => { answer[at] = id; draw('why'); };
+        row.append(b);
+      });
+      two.append(row);
+      if (done) {
+        const y = el('p', 'why');
+        y.tabIndex = -1;
+        y.append(el('b', '', answer[at] === s.cmp ? 'Correct. ' : 'Look again. '), s.why);
+        const t = el('table'), head = el('tr');
+        s.table[0].forEach(c => { const th = el('th', '', c); th.scope = 'col'; head.append(th); });
+        t.append(head);
+        s.table.slice(1).forEach(r => {
+          const tr = el('tr');
+          r.forEach((c, i) => { const d = el(i ? 'td' : 'th', '', c); if (!i) d.scope = 'row'; tr.append(d); });
+          t.append(tr);
+        });
+        two.append(y, t);
+      }
+    }
+
+    const three = el('div', 'dis-box' + (done ? ' now' : ''));
+    three.append(el('h3', '', '3. What does this sentence teach?'));
+    if (!done) three.append(el('p', 'wait', 'Opens after the comparison.'));
+    else {
+      three.append(el('p', 'teach', s.teach));
+      const row = el('div', 'dis-choices');
+      if (at < SENTENCES.length - 1) {
+        const b = el('button', 'go', 'Sentence ' + (at + 2) + ' \u2192');
+        b.type = 'button';
+        b.onclick = () => go(at + 1);
+        row.append(b);
+      }
+      const again = el('button', '', 'Clear this sentence');
+      again.type = 'button';
+      again.onclick = () => { seen[at].clear(); answer[at] = null; open[at] = -1; draw('h'); };
+      row.append(again);
+      three.append(row);
+    }
+    const pair = el('div', 'dis-pair');
+    pair.append(two, three);
+    root.append(one, pair);
+    const f = !focus ? null : focus === 'h' ? h : focus === 'why' ? root.querySelector('.why') : root.querySelector('[data-n="' + focus.slice(1) + '"]');
+    if (f) f.focus({ preventScroll: true });
+  }
+  function go(i) {
+    at = i;
+    draw('h');
+    if (root.getBoundingClientRect().top < 0) document.getElementById('step3').scrollIntoView({ block: 'start' });
+  }
+  window.DISSECT = { sentences: SENTENCES };
+  draw();
 })();
 </script>
 <script src="/101Labs/shared/bios-nav.js"></script>
