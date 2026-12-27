@@ -32,6 +32,7 @@ var css = document.createElement('style'); css.textContent =
  '.howto p{margin:0;font-size:1rem;line-height:1.4}.howto .ht-row{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}.howto h3{margin:0;font-size:1.1rem;flex:1 1 auto}.phase-card .howto button,.phase-card #howtoOpen{padding:4px 12px;min-height:44px}.howto button[aria-disabled=true]{opacity:.45}.phase-card #howtoOpen{margin-left:8px!important}' +
  '@media(min-width:900px){#phase2.guiding{grid-template-rows:auto auto auto auto 1fr auto}#phase2.guiding>.howto{grid-area:3/2}#phase2.guiding>.canvas-container{grid-area:3/1/span 3/auto}#phase2.guiding>h3{grid-area:4/2}#phase2.guiding>#labels{grid-area:5/2}#phase2.guiding>.backrow{grid-row:6}}';
 document.head.appendChild(css);
+var seenAll = false, nudgeCss = document.createElement('link'); nudgeCss.rel = 'stylesheet'; nudgeCss.href = '/101Labs/shared/nudge.css'; document.head.appendChild(nudgeCss);
 var card = document.getElementById('phase2'), btn = document.createElement('button'), box = document.createElement('section');
 btn.type = 'button'; btn.id = 'howtoOpen'; btn.className = 'secondary'; btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', 'howto'); btn.textContent = 'See how to draw it';
 box.id = 'howto'; box.className = 'howto'; box.hidden = true; box.setAttribute('aria-label', 'How to draw the lipid bilayer');
@@ -48,7 +49,7 @@ function show(n, still) {
     var on = k === at && !still && !calm; h += '<path pathLength="1" d="' + p.d + '" stroke="' + p.c + '"' + (p.f ? ' style="fill:' + p.f : ' style="') + (p.w ? ';stroke-width:' + p.w : '') + (on ? ';--t:' + t.toFixed(2) + 's;--d:' + (t * j).toFixed(2) + 's' : '') + '"' + (on ? ' class="now"' : '') + '/>'; }); });
   (st.l || []).forEach(function (q, j) { var on = !still && !calm; h += '<text x="' + q.x + '" y="' + q.y + '" data-y="' + q.y + '"' + (q.low ? ' data-low="1"' : '') + ' text-anchor="' + (q.a || 'start') + '"' + (on ? ' class="now" style="--d:' + (total * .6 + j * .25 / speed).toFixed(2) + 's"' : '') + '>' + q.t + '</text>'; });
   $('svg').innerHTML = h; $('svg').setAttribute('aria-label', st.n + '. ' + st.say.replace(/<[^>]+>/g, '')); $('h3').textContent = st.n; $('.ht-n').textContent = at + 1 + ' of ' + STEPS.length; $('.ht-say').innerHTML = st.say;
-  $('.ht-back').setAttribute('aria-disabled', String(!at)); $('.ht-next').setAttribute('aria-disabled', String(at === STEPS.length - 1)); size(); return total;
+  $('.ht-back').setAttribute('aria-disabled', String(!at)); $('.ht-next').setAttribute('aria-disabled', String(at === STEPS.length - 1)); if (at === STEPS.length - 1) seenAll = true; $('.ht-next').classList.toggle('nudge', !seenAll); size(); return total;
 }
 function stop() { clearTimeout(timer); timer = 0; $('.ht-play').textContent = 'Play all'; }
 function turn(n) { var s = show(n); if (at === STEPS.length - 1) return stop(); timer = setTimeout(function () { turn(at + 1); }, (s + 2.2 / speed) * 1000); }

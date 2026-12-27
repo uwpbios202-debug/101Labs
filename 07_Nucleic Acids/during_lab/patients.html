@@ -51,7 +51,7 @@ function deck(p) {   // every loose chromosome of this person, mixed, always in 
 }
 function build(p) {
  var d = deck(p); function all(S) { return d.every(function (x) { return S.v[x.key]; }); }
- return { name: 'Karyotype ' + p.k + ': complete it', deck: d, clear: function (S) { d.forEach(function (x) { delete S.v[x.key]; delete S.first[x.key]; }); }, ready: all, finished: all,
+ return { name: 'Karyotype ' + p.k + ': complete it', deck: d, holds: function (S) { return d.some(function (x) { return (S.v || {})[x.key] || (S.first || {})[x.key] !== undefined; }); }, clear: function (S) { d.forEach(function (x) { delete S.v[x.key]; delete S.first[x.key]; }); }, ready: all, finished: all,
   custom: function () { return '<section class="card kcard"><div id="kb"></div></section>'; },
   mount: function (stage, api, b) {
    K.board(document.getElementById('kb'), { set: base(), deal: 4, quiet: true, loose: d, story: '<b>Karyotype ' + p.k + '.</b> ' + p.story + ' (Practice case, not a real person.) You can stop any time. Your work is saved.',

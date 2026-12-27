@@ -185,6 +185,7 @@ function molecule(st) {
     m.el.firstChild.setAttribute('aria-label', '3D model: ' + (st.molTitle || '') + ' ' + say + '. Drag to turn it.');
     if (!a) return;
     el('molSay').innerHTML = (mk ? '' : '<b>View ' + (i + 1) + ' of ' + n + '</b>') + (say ? '<br>' + tint(esc(say)) : ''); a.disabled = i === 0; b.disabled = i === n - 1;
+    if (i === n - 1) m.seenAll = true; b.classList.toggle('nudge', !m.seenAll);
   }
   if (el('molPrev')) { el('molPrev').onclick = function () { m.show(m.cur() - 1); paint(); }; el('molNext').onclick = function () { m.show(m.cur() + 1); paint(); }; }
   paint();
@@ -217,6 +218,18 @@ function clearStep(st) {
   if (st.full) Object.keys(S.v).forEach(function (k) { if (/^c\d/.test(k)) S.v[k] = ''; });
   S.ord[S.step] = 0; delete S.seen[S.step]; S.retry = null; S.sub = 0; S.at = ''; molAt = ''; A.save(); redraw();
 }
+// has the student done anything on this step? "Clear this step" shows only then
+function stepHolds(st) {
+  var ids = [];
+  (st.seq || []).forEach(function (it) {
+    ids.push(it.id, it.id + '_r', it.id + '_m', it.id + '_c'); (it.list || it.boxes || []).forEach(function (k) { ids.push(k[0]); }); if (it.rows) ids = ids.concat(idsOf(it));
+  });
+  (st.items || []).forEach(function (x) { ids.push(x.id, 'P:' + x.id); });
+  function filled(v) { if (v === undefined || v === null || v === '' || v === false) return false; return typeof v !== 'object' || Object.keys(v).some(function (k) { return filled(v[k]); }); }
+  return [S.v, S.done, S.ticks, S.hint, S.sk, S.ans].some(function (m) { return ids.some(function (k) { return filled(o(m)[k]); }); }) || !!(st.full && Object.keys(S.v).some(function (k) { return /^c\d/.test(k) && S.v[k]; }));
+}
+var openStep = null;
+function seeStep() { var b = el('clearStep'); if (b && openStep) b.hidden = !!(S.prac || openStep.back) || !stepHolds(openStep); }
 function drawOn(k, slot, colors) {
   S.sk = o(S.sk); if (!window.SketchPad) return;
   if (!pads[k]) {
@@ -284,7 +297,9 @@ function after(s, api) {
     if (!armed) { over.textContent = 'Tap again to erase this page'; armed = setTimeout(function () { armed = 0; over.textContent = 'Start this page over'; }, 5000); return; }
     clearTimeout(armed); clearAll();
   };
-  var clr = el('clearStep'), sure = 0; clr.hidden = !!(S.prac || st.back); clr.textContent = 'Clear this step';
+  var clr = el('clearStep'), sure = 0; clr.textContent = 'Clear this step';
+  if (!openStep) setInterval(seeStep, 400);
+  openStep = st; seeStep();
   clr.onclick = function () { if (!sure) { clr.textContent = 'Tap again to clear'; sure = setTimeout(function () { sure = 0; clr.textContent = 'Clear this step'; }, 5000); return; } clearTimeout(sure); var snap = JSON.stringify(S); clearStep(st); cleared(snap, 'This step is empty.'); };
   var all = el('clearAll'), sure2 = 0, name2 = 'Clear all ' + A.STEPS.length + ' steps'; all.hidden = !!S.prac; all.textContent = name2;
   all.onclick = function () { if (!sure2) { all.textContent = 'Tap again to clear all ' + A.STEPS.length; sure2 = setTimeout(function () { sure2 = 0; all.textContent = name2; }, 5000); return; } clearTimeout(sure2); clearAll(); };

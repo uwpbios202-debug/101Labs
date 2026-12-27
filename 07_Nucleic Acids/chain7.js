@@ -30,7 +30,7 @@ function say(k) {
   return 'Follow the gold: phosphate, sugar, phosphate, sugar…<br>This is the <b>backbone</b>, one side rail of the ladder.<br>The <b>bases</b> are not in the rail. They point to the side.<br><b>Now build your own.</b> You choose the order.';
 }
 
-var k = 0;
+var k = 0, seen = 0;
 function make(box) {
   var d = document.createElement('div'); d.className = 'c7';
   d.innerHTML = '<div class="txt"><div class="row"><button type="button" class="go" data-c="1">Next →</button><button type="button" data-c="-1">← One step back</button><button type="button" data-c="0">Start again</button></div><p class="say" role="status"></p></div>' +   // the buttons are on top: they never move
@@ -56,7 +56,7 @@ function make(box) {
     q('.rail').classList.toggle('on', k === LAST);
     q('svg').setAttribute('aria-label', k < 2 ? 'Kit pieces of one nucleotide: phosphate group, sugar and base' : n === 1 ? 'One nucleotide: phosphate group, sugar and base' : 'A chain of ' + (k === 4 ? 'one nucleotide, and a second one that comes near' : n + ' nucleotides. Bases from 5 prime to 3 prime: ' + SEQ.slice(0, n).join(', ')));
     q('.say').innerHTML = say(k);
-    q('[data-c="1"]').disabled = k === LAST; q('[data-c="-1"]').disabled = q('[data-c="0"]').disabled = !k;
+    seen = Math.max(seen, k); q('[data-c="1"]').classList.toggle('nudge', seen < LAST); q('[data-c="1"]').disabled = k === LAST; q('[data-c="-1"]').disabled = q('[data-c="0"]').disabled = !k;
   }
   d.addEventListener('click', function (e) {
     var b = e.target.closest('[data-c]'); if (!b) return; var c = +b.getAttribute('data-c');

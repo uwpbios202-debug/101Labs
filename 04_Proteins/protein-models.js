@@ -444,6 +444,7 @@ function start(name) {
   function later(id) { return !!views[cur].walk && LET.indexOf(id[0]) > step; }
   function walkTo(n) {
     var W = views[cur].walk, z = W.length - 1; if (fly) { fly = null; Object.keys(atoms).forEach(function (id) { atoms[id].position.fromArray(P(id)); }); } step = Math.max(0, Math.min(z, n)); rest();
+    if (step === z) walk.seen = true; walk.next.classList.toggle('nudge', !walk.seen);
     tags.children.forEach(function (t) { var g = t.userData.tag; if (g.w !== undefined) t.position.fromArray(g.p); if (g.g === 'bond' && step) { var a = P(LET[step - 1] + 'C'), b = P(LET[step] + 'N'), m = lerp(a, b, .5), l = Math.hypot(m[0], m[1]) || 1; var e = [m[0] - m[0] / l * 7, m[1] - m[1] / l * 7, 1]; t.position.fromArray(e); if (!toBond) { toBond = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x0a5c66, depthTest: false, transparent: true })); toBond.renderOrder = 11; toBond.raycast = function () {}; all.add(toBond); } toBond.geometry.setFromPoints([new THREE.Vector3().fromArray(e), new THREE.Vector3().fromArray(m)]); } });
     Object.keys(atoms).forEach(function (id) { var m = atoms[id].material; m.transparent = later(id); m.opacity = LET.indexOf(id[0]) === step + 1 ? 0 : later(id) ? .1 : 1; m.needsUpdate = true; });
     walk.range.max = z + 1; walk.range.value = step + 1; walk.range.setAttribute('aria-valuetext', step + 1 + ' of ' + (z + 1) + ', ' + FULL[W[step]]); walk.n.innerHTML = '<b>' + (step + 1) + '</b> of ' + (z + 1); walk.el.classList.toggle('all', step === z);

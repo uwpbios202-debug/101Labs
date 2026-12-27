@@ -13,7 +13,7 @@
  * Undo is never kept in localStorage: the next student on this computer must not find it. */
 (function () {
 'use strict';
-var undo = null, PASS = 'bios101.clearWork';
+var undo = null, PASS = 'bios101.clearWork', EMPTYHIDES = /\/(0[2-9]|10)_/;   // Labs 2 to 10: no "Clear this step" on a step with nothing to clear
 function el(id) { return document.getElementById(id); }
 function o(v) { return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; }
 var st = document.createElement('style');
@@ -50,6 +50,16 @@ function idsOf(st) {
   if (st.back) a.push('look');
   return { a: a.concat(st.keys || []), t: t };
 }
+// has the student done anything on the open step? Looks only: a step's own clear(S) is never run for this
+var openStep = null;
+function stepHolds(S, st) {
+  var own = idsOf(st), some = ['v', 'done', 'ticks', 'hint', 'sk', 'ans', 'txt', 'last'].some(function (m) {
+    var t = o(S[m]), ids = m === 'ticks' ? own.t : own.a;
+    return Object.keys(t).some(function (k) { return (ids.indexOf(k) > -1 || ids.indexOf(k.replace(/_[a-z]$/, '')) > -1) && bare(t[k]) !== undefined; });
+  });
+  return some || (st.holds ? !!st.holds(S) : !!(st.clear && !(st.seq || []).length && !(st.items || []).length));   // own answers: holds(S) says, or the button stays
+}
+function seeStep() { var one = el('clearStep'); if (!one || !openStep) return; var S = openStep.A.S(); one.hidden = !!S.prac || (EMPTYHIDES.test(location.pathname) && !stepHolds(S, openStep.A.STEPS[S.step])); }
 function masteryRow(cfg, S, A) {
   var n = A.STEPS.length, menu = el('stepsMenu'), top = document.querySelector('.top');
   if (!el('clearStep')) { var g = document.createElement('div'); g.className = 'cwg'; buttons().forEach(function (x) { g.appendChild(x); });
@@ -59,7 +69,9 @@ function masteryRow(cfg, S, A) {
     el('stepsList').innerHTML = A.STEPS.map(function (x, i) { return '<button type="button" data-go="' + i + '"' + (i === S.step ? ' aria-current="step"' : '') + '><b>' + (i + 1) + '</b> ' + Mastery.esc(x.name) + '</button>'; }).join('');
     el('stepsList').querySelectorAll('button').forEach(function (b) { b.onclick = function () { menu.open = false; A.go(+b.getAttribute('data-go')); }; });
   }
-  var one = el('clearStep'), all = el('clearAll'); one.hidden = !!S.prac; all.hidden = !!S.prac || n < 2;
+  var one = el('clearStep'), all = el('clearAll'); all.hidden = !!S.prac || n < 2;
+  if (!openStep) setInterval(seeStep, 400);
+  openStep = { A: A }; seeStep();
   function forget() { (Mastery.forgets || []).forEach(function (f) { f(); }); }
   function put(x) { Object.keys(S).forEach(function (k) { delete S[k]; }); Object.keys(x).forEach(function (k) { S[k] = x[k]; }); }
   function show(t) { A.save(); A.render(); window.scrollTo(0, 0); say(t); }
@@ -104,8 +116,9 @@ function reopen(snap, text) {
 }
 // from here until the page opens again nothing on it may save its old copy
 function lock() { var raw = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (this === window.sessionStorage) raw.call(this, k, v); }; }
-// a saved record without its empty lists and boxes
+// a saved record without its empty lists, boxes and answers
 function bare(v) {
+  if (v === '' || v === false || v === null) return undefined;
   if (!v || typeof v !== 'object') return v;
   var out = {}, any = false;
   Object.keys(v).forEach(function (k) { var x = bare(v[k]); if (x !== undefined) { out[k] = x; any = true; } });
@@ -125,9 +138,9 @@ function page(c) {
   where = c.where;
   if (c.step) {
     twice(one, c.stepName || 'Clear this step', 'Tap again to clear', function () { go(change(c.step), 'This step is empty. Undo brings it back.'); });
-    // Lab 3: the button shows only when clearing would take something away (a step with nothing to answer, or nothing answered yet, does not offer it)
+    // Labs 2 to 10: the button shows only when clearing would take something away (a step with nothing to answer, or nothing answered yet, does not offer it)
     var holds = function () {
-      if (!/\/03_Carbohydrates\//.test(location.pathname)) return true;
+      if (!EMPTYHIDES.test(location.pathname)) return true;
       var x = {}; c.keys.forEach(function (k) { try { x[k] = JSON.parse(localStorage.getItem(k)); } catch (e) { x[k] = null; } });
       var before = JSON.stringify(bare(x)); c.step(x); return JSON.stringify(bare(x)) !== before;
     };

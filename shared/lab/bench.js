@@ -420,11 +420,26 @@ function twice(b, name, sure, fn) {
   clearTimeout(b.wait); b.wait = 0; b.textContent = name;
   b.onclick = function () { if (!b.wait) { b.textContent = sure; b.wait = setTimeout(function () { b.wait = 0; b.textContent = name; }, 5000); return; } clearTimeout(b.wait); b.wait = 0; b.textContent = name; fn(); };
 }
+// has the student done anything on this step? Wipes a copy and compares. A step's own clear() is never run for this
+function some(v) {
+  if (v === '' || v === false || v === null || v === undefined) return false;
+  return typeof v !== 'object' || Object.keys(v).some(function (k) { return some(v[k]); });
+}
+function stepHolds(st) {
+  var t = JSON.parse(JSON.stringify(S)), seq = st.seq || [];
+  seq.forEach(function (it) { wipe(t, it); }); wipeRest(t, { seq: seq, items: st.items, back: st.back });
+  var changed = MAPS.some(function (m) { return m !== 'seen' && m !== 'ord' && Object.keys(o(S[m])).some(function (k) { return some(S[m][k]) && o(t[m])[k] === undefined; }); });
+  return changed || (st.holds ? !!st.holds(S) : !!(st.clear && !seq.length && !(st.items || []).length));   // own answers: holds(S) says, or the button stays
+}
+var openStep = null;
+function seeStep() { var one = el('clearStep'); if (one && openStep) one.hidden = !!S.prac || !stepHolds(openStep); }
 function clearRow(st) {
   if (!el('clearStep')) {
     el('stepsMenu').insertAdjacentHTML('beforebegin', '<button type="button" id="undoClear" title="Bring the cleared work back" disabled>↶ Undo</button><button type="button" id="clearStep"></button><button type="button" id="clearAll"></button><span id="clearedSay" role="status"></span>');
   }
-  var one = el('clearStep'), all = el('clearAll'), n = C.steps.length; one.hidden = !!S.prac; all.hidden = !!S.prac || n < 2;
+  var one = el('clearStep'), all = el('clearAll'), n = C.steps.length; all.hidden = !!S.prac || n < 2;
+  if (!openStep) setInterval(seeStep, 400);
+  openStep = st; seeStep();
   twice(one, 'Clear this step', 'Tap again to clear', function () { clearStep(st); }); twice(all, 'Clear all ' + n + ' steps', 'Tap again to clear all ' + n, clearAll);
 }
 // pages with resets: "n more", the resets, Back and Next step stand in the free space beside the picture. home() takes Back and Next out again before the stage is drawn anew

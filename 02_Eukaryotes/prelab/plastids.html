@@ -148,8 +148,8 @@ var STEPS=[
   I('w4','Some eukaryotic algae get nitrogen directly from the air using a new plastid called a…',['nitroplast','chloroplast','chromoplast','amyloplast'],0,M.nitrogen,'Discovered in 2024.'),
   I('w5','Stem and root parenchyma cells that lack chloroplasts function mainly in…',['the storage of starch','photosynthesis','making chlorophyll'],0,M.stem,'They have no chloroplasts, so what is their job?')
  ]},
- {name:'Predict, then look',predict:PREDICT,clear:function(S){delete S.txt.dc;delete S.txt.dl;delete S.looked;}},
- {name:'Think it through',custom:thinkHTML,clear:thinkClear},
+ {name:'Predict, then look',predict:PREDICT,holds:function(S){return !!((S.txt||{}).dc||(S.txt||{}).dl||S.looked);},clear:function(S){delete S.txt.dc;delete S.txt.dl;delete S.looked;}},
+ {name:'Think it through',custom:thinkHTML,holds:function(S){return THINK.some(function(T){return T.boxes.some(function(b){return (S.txt||{})[b[0]];})||(T.pick&&(S.txt||{})[T.pick.k])||T.check.some(function(c,n){return (S.ticks||{})[T.k+'c'+n];});});},clear:thinkClear},
  {name:'Say it from memory',kind:'retrieve',items:[
   I('r1','Which plastid has carotenoids but no chlorophyll?',['chromoplasts','amyloplasts','chloroplasts'],0,M.carot,'One of these has both pigments. One has neither.'),
   I('r2','A colorless plastid in potato cells:',['amyloplast','chromoplast','chloroplast'],0,M.amylo,'Colorless.'),
@@ -158,7 +158,7 @@ var STEPS=[
   I('r5','The primary structural component of plant cell walls:',['cellulose','starch','chlorophyll'],0,M.cellulose,'Plant cell walls are not stained by iodine.'),
   I('r6','The pigment group in chromoplasts (plastids without chlorophyll):',['carotenoids','chlorophylls','anthocyanins'],0,M.carot,'Yellow, orange and bright red.')
  ]},
- {name:'Look back',back:true,clear:function(S){delete S.judge;}}
+ {name:'Look back',back:true,holds:function(S){return Object.keys(S.judge||{}).length>0;},clear:function(S){delete S.judge;}}
 ];
 (function(){var F=STEPS[3].items;
  F[0].follow=I('w1c','Chloroplasts hold chlorophyll. What color does it give plants?',['green','yellow, orange, bright red','blue, violet, purple, pink'],0,M.green,'Think of a leaf.','');

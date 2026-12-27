@@ -23,7 +23,7 @@ var ALT = ['Adenine and thymine, joined by two dotted lines', 'One hydrogen bond
 function ring(k, cx, cy, rx, ry) { var a = ' cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="' + (ry || rx) + '"/>'; return '<g class="mv hid" data-r="' + k + '">' + (k === 'an' ? '<ellipse class="rw"' + a : '') + '<ellipse class="' + (ry ? 'gold rg' : 'rg') + '"' + a + '</g>'; }
 function lab(k, t, a) { return '<g class="mv hid" data-l="' + k + '"><text text-anchor="' + (a || 'middle') + '">' + [].concat(t).map(function (s, i) { return '<tspan x="0" dy="' + (i ? 36 : 0) + '">' + s + '</tspan>'; }).join('') + '</text></g>'; }
 
-var k = 0;
+var k = 0, seen = 0;
 function make(box) {
   var d = document.createElement('div'), dots = ''; d.className = 'h7';
   for (var i = 0; i < 5; i++) dots += '<circle cx="622" cy="' + (452 + i * 24.6) + '" r="8"/>';     // the five dots of Figure 2.14
@@ -57,7 +57,7 @@ function make(box) {
     put('w', k > 2 && k < 6, m(456, 190), -14, 0); put('a', k === 4 || k === 5, m(424, 730 + far), -14, 0);
     put('b', k === 5, m(622, 501), 26, 10); put('c1', k === 6, [195, 34]); put('c2', k === 6, [540, 34]);
     q('.say').innerHTML = SAY[k];
-    q('[data-h="1"]').disabled = k === LAST; q('[data-h="-1"]').disabled = q('[data-h="0"]').disabled = !k;
+    seen = Math.max(seen, k); q('[data-h="1"]').classList.toggle('nudge', seen < LAST); q('[data-h="1"]').disabled = k === LAST; q('[data-h="-1"]').disabled = q('[data-h="0"]').disabled = !k;
   }
   d.addEventListener('click', function (e) {
     var b = e.target.closest('[data-h]'); if (!b) return; var c = +b.getAttribute('data-h');

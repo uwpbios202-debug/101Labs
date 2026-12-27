@@ -40,7 +40,7 @@ function step(c) {
     bar.innerHTML = [['study', c.study], ['name', 'Name as many as you can']].map(function (w, i) { return '<button type="button" data-way="' + w[0] + '"><b class="n">' + (i + 1) + '</b> ' + w[1] + '</button>'; }).join('');
     box.innerHTML = '<table><thead><tr>' + (named ? '<td></td>' : '') + '<th scope="col">' + c.cols[0] + '</th><th scope="col">' + c.cols[1] + '</th></tr></thead>' + c.groups.map(function (g) {
       return '<tbody>' + g[1].map(function (k, i) { return '<tr data-k="' + k + '">' + (i || !named ? '' : '<th scope="rowgroup" rowspan="' + g[1].length + '"><span>' + g[0] + '</span></th>') + '<td><button type="button"><b class="n">' + (keys.indexOf(k) + 1) + '</b><span>' + c.items[k].name + '</span></button></td><td>' + c.items[k].job + '</td></tr>'; }).join('') + '</tbody>'; }).join('') + '</table>' + (c.note ? '<p class="note">' + c.note + '</p>' : '');
-    acts.innerHTML = '<button type="button" class="go" data-way="name">Now name as many as you can</button><button type="button" class="go" data-names>Check my ' + c.what + '</button><button type="button" data-more>Show the next one</button>'; go.className = ''; acts.appendChild(go);
+    acts.innerHTML = '<button type="button" class="go" data-way="name">Now name as many as you can</button><button type="button" class="go" data-names>Check my ' + c.what + '</button><button type="button" class="nudge" data-more>Show the next one</button>'; go.className = ''; acts.appendChild(go);
     pq.before(bar); bar.appendChild(ask); tbl.before(box); [acts, chk, by].forEach(function (x) { if (x) under.appendChild(x); }); rightCol.appendChild(under);
     // on a computer the buttons stand under the picture, on a phone after the table
     function place() { if (!pq.isConnected) { window.removeEventListener('resize', place); return; } var to = getComputedStyle(pq).gridTemplateColumns.split(' ').length > 1 ? left : rightCol, had = document.activeElement; if (under.parentNode !== to) { to.appendChild(under); if (under.contains(had)) had.focus({ preventScroll: true }); } }
@@ -73,7 +73,7 @@ function step(c) {
     }
     [bar, acts].forEach(function (p) { p.addEventListener('click', function (e) { var x = e.target.closest('[data-way]'); if (!x) return; mode(x.getAttribute('data-way')); if (p === acts) { bar.scrollIntoView({ block: 'nearest' }); tbl.querySelector('.cellin').focus({ preventScroll: true }); } }); });
     box.onclick = function (e) { var t = e.target.closest('tr[data-k]'); if (t) show(t.getAttribute('data-k')); };
-    acts.querySelector('[data-more]').onclick = function () { show(keys[(lit + 1) % N]); };
+    acts.querySelector('[data-more]').onclick = function () { var k = (lit + 1) % N; show(keys[k]); if (k === N - 1) this.classList.remove('nudge'); };
     acts.querySelector('[data-names]').onclick = check;
     chk.onclick = function (e) { var m = e.target.closest('[data-miss]'); if (!m) return; mode('study'); show(m.getAttribute('data-miss')); bar.scrollIntoView({ block: 'nearest' }); };
     pw.addEventListener('click', function (e) { var d = e.target.closest('.dot'), k = d && d.getAttribute('data-row'); if (!k) return; show(k); if (way === 'name') tbl.querySelector('[data-v="' + n(k) + '"]').focus(); });

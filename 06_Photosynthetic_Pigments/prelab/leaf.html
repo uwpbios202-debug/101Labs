@@ -106,7 +106,7 @@ function study(stage, api, b) {
   box.innerHTML = '<table><thead><tr><td></td><th scope="col">Structure</th><th scope="col">Function</th></tr></thead>' + LAYERS.map(function (l, g) {
     return '<tbody>' + l[1].map(function (k, i) { return '<tr data-k="' + k + '" data-part="' + (TWIN[k] ? g ? 'low' : 'top' : '') + '">' + (i ? '' : '<th scope="rowgroup" rowspan="' + l[1].length + '"><span>' + l[0] + '</span></th>') + '<td><button type="button"><b class="n">' + (DOWN.indexOf(k) + 1) + '</b> ' + big(AT[k][0]) + '</button></td><td>' + big(JOB[k]) + '</td></tr>'; }).join('') + '</tbody>'; }).join('') +
     '</table>';
-  pq.before(bar); bar.appendChild(ask); tbl.before(box); var more = document.createElement('button'); more.type = 'button'; more.className = 'more1'; more.textContent = 'Show the next one'; pq.firstElementChild.appendChild(more);
+  pq.before(bar); bar.appendChild(ask); tbl.before(box); var more = document.createElement('button'); more.type = 'button'; more.className = 'more1 nudge'; more.textContent = 'Show the next one'; pq.firstElementChild.appendChild(more);
   var acts = document.createElement('div'), go = tbl.querySelector('[data-table]'); acts.className = 'row acts'; go.className = '';
   acts.innerHTML = '<button type="button" class="go" data-way="name">Now name as many as you can</button><button type="button" class="go" data-names>Check my names</button>'; acts.appendChild(go); tbl.after(acts); acts.after(chk);
   function rows() { return [].slice.call(box.querySelectorAll('tr[data-k]')); }
@@ -139,7 +139,7 @@ function study(stage, api, b) {
   }
   stage.querySelectorAll('.now [data-way]').forEach(function (x) { x.onclick = function () { mode(x.getAttribute('data-way')); if (!bar.contains(x)) { bar.scrollIntoView({ block: 'nearest' }); tbl.querySelector('.cellin').focus({ preventScroll: true }); } }; });
   rows().forEach(function (tr) { tr.onclick = function () { show(tr); }; });
-  more.onclick = function () { var l = rows(); show(l[lit === null ? 0 : (lit + 1) % l.length]); };
+  more.onclick = function () { var l = rows(), k = lit === null ? 0 : (lit + 1) % l.length; show(l[k]); if (k === l.length - 1) more.classList.remove('nudge'); };
   acts.querySelector('[data-names]').onclick = check;
   chk.onclick = function (e) { var m = e.target.closest('[data-miss]'), k = m && m.getAttribute('data-miss'); if (!m) return; mode('study'); show(rows().filter(function (x) { return x.getAttribute('data-k') === k; })[0]); bar.scrollIntoView({ block: 'nearest' }); };
   tbl.addEventListener('input', function (e) { var k = (/^[sf]_(.+)$/.exec(e.target.getAttribute('data-v') || '') || [])[1]; if (!k || !marks || !marks[k]) return; delete marks[k]; paint(); chk.innerHTML = ''; });

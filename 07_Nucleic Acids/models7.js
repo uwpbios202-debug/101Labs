@@ -467,7 +467,7 @@ var DSAY = ['The same diploid cell on both sides: 4 chromosomes, 2 pairs.', 'Bot
 K.divide = function (box, saved, keep) {
   var m = frame(box, { st: 0, max: 0 }, saved, keep, function (m) {
     var s = m.s; s.st = Math.min(3, Math.max(0, s.st | 0));
-    return { pic: divide(s.st), ctl: '<p class="q">Step ' + (s.st + 1) + ' of 4</p><p>' + DSAY[s.st] + '</p><div class="row"><button type="button" data-f="b" data-d="-1"' + (s.st ? '' : ' disabled') + '>Step back</button><button type="button" class="go" data-f="n" data-d="1"' + (s.st < 3 ? '' : ' disabled') + '>Next step</button></div>', on: function (box) { each(box, '[data-d]', function (b) { s.st += +b.getAttribute('data-d'); s.max = Math.max(s.max, s.st); m.save(); }); } };
+    return { pic: divide(s.st), ctl: '<p class="q">Step ' + (s.st + 1) + ' of 4</p><p>' + DSAY[s.st] + '</p><div class="row"><button type="button" data-f="b" data-d="-1"' + (s.st ? '' : ' disabled') + '>Step back</button><button type="button" class="go' + (s.st < 3 ? ' nudge' : '') + '" data-f="n" data-d="1"' + (s.st < 3 ? '' : ' disabled') + '>Next step</button></div>', on: function (box) { each(box, '[data-d]', function (b) { s.st += +b.getAttribute('data-d'); s.max = Math.max(s.max, s.st); m.save(); }); } };
   });
   return { data: function () { return m.s; }, check: function () { return m.s.max >= 3 ? { ok: true, say: 'Mitosis: 2 cells, 2n. Meiosis: 4 cells, n.' } : { ok: false, say: 'Go through all 4 steps first.' }; } };
 };

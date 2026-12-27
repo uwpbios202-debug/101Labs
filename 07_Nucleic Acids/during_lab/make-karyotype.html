@@ -43,6 +43,7 @@ function put(b) { return function (k, ok) { var S = b.S(); if (S.first[k] === un
 function miss(b) { return function (k) { var S = b.S(); if (S.first[k] === undefined) { S.first[k] = false; b.save(); } }; }
 function round(r) {
  return { name: ROUNDS[r].name, custom: function () { return '<section class="card kcard"><div id="kb"></div></section>'; },
+  holds: function (S) { return ROUNDS[r].n.some(function (n, i) { return (S.v || {})[key(r, i)]; }); },
   clear: function (S) { gone(S, ROUNDS[r].n.map(function (n, i) { return key(r, i); })); },
   ready: function (S) { return filled(S, r); }, finished: function (S) { return filled(S, r); },
   mount: function (stage, api, b) {
@@ -70,6 +71,7 @@ LabBench.init({ lab: 7, key: 'lab7.makeKaryotype.v1', next: 'patients.html', tit
    [{ text: 'Is this person female or male?' }, { id: 'sexp', opts: ['female', 'male'], check: function (v, b) { return (+v === 1) === (b.S().v.sex === 'Y') ? '' : 'Is there a Y chromosome?'; } }]] },
   { id: 'typ', type: 'pick', lead: 'What it shows', q: 'This karyotype is…', opts: ['typical: 46 chromosomes, all in pairs', 'one chromosome too many', 'one chromosome too few'], a: 0, quote: M.fortysix, hint: 'Look for a place with one or three chromosomes.' }] },
  { name: 'Extra: all 46', custom: function () { return '<section class="card kcard"><p>By choice. Sort a whole cell. The pale chromosomes are your <b>key</b>. Skip it with “Next step”.</p><div id="kb"></div></section>'; },
+  holds: function (S) { return Object.keys(S.v || {}).some(function (k) { return k.indexOf('f_') === 0 && S.v[k]; }); },
   clear: function (S) { for (var i = 0, l = []; i < 46; i++) l.push('f_' + i); gone(S, l); },
   finished: function (S) { for (var i = 0; i < 46; i++) if (!S.v['f_' + i]) return false; return true; },
   mount: function (stage, api, b) { K.board(document.getElementById('kb'), { set: {}, ghost: true, deal: 4, loose: deck(b), done: function (k) { return !!b.S().v[k]; }, put: put(b), miss: miss(b), end: 'All 46 are in place. You sorted a whole cell.' }); } },

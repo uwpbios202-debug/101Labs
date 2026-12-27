@@ -69,7 +69,7 @@ function item(box, saved, b) {
   return { data: function () { return S.v.nm; }, check: function () { return at(S) >= P.length ? { ok: true } : { ok: false, say: 'Finish all seven names first.' }; } };
 }
 function play(box) { for (var i = 0, x; i < 60; i++) { x = box.querySelector('[data-nm="k0"]') || box.querySelector('[data-nm="s1"]') || box.querySelector('[data-nm="next"]'); if (!x) break; x.click(); } }
-var summary = { mount: function () {}, clear: function (s) { if (s.v) delete s.v.nm; }, html: function () {
+var summary = { mount: function () {}, holds: function (s) { return !!(s.v && s.v.nm); }, clear: function (s) { if (s.v) delete s.v.nm; }, html: function () {
   return '<section class="nm" aria-label="The seven proteins"><header><h2>⭐ The 7 proteins of DNA replication</h2><p>Each one solves one problem. Look inside each name.</p></header><div><ol class="nm-all">' +
     SEVEN.map(function (x) { var c = P.filter(function (p) { return p.id === x[0]; })[0].c; return '<li>' + x[2] + ' → <b>' + x[1] + '</b> ' + x[3] + '.<br><span class="nm-clue">' + c.map(function (w) { return '<b>' + w[0] + '</b> ' + w[1]; }).join(' · ') + '</span></li>'; }).join('') + '</ol></div></section>';
 } };

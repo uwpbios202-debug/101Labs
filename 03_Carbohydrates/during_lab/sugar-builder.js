@@ -266,7 +266,7 @@
     if (caps.length !== states.length) console.warn('sugar-builder: ' + caps.length + ' captions, ' + states.length + ' states');
     root.classList.add('sb-on'); prev.textContent = '← Previous view'; next.textContent = 'Next view →';   // the page has its own Next (shared/hub-steps.js): it says which step comes next
 
-    var nudge = /\/03_Carbohydrates\//.test(location.pathname), seenAll = false;   // Next view moves until the last view has been seen (Lab 3 for now)
+    var nudge = /\/0[35]_/.test(location.pathname), seenAll = false;   // Next view moves until the last view has been seen (Labs 3 and 5)
     var scene = new THREE.Scene(); scene.background = new THREE.Color(0xf4f2ee);
     var camera = new THREE.PerspectiveCamera(40, 1, .1, 200); camera.position.set(0, 0, 20);
     var renderer = new THREE.WebGLRenderer({ antialias: true });
