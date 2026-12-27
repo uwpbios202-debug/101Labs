@@ -63,5 +63,10 @@ function make(box) {
   });
   show();
 }
+// step One nucleotide, "Find the materials": a picture of each piece beside its name (Stephen, 12/26/2026). No letter on the base tubes: that is the answer. Order = the pairs of n2 in build-dna.html
+function tube(c, w, h) { return '<rect x="' + (32 - w / 2) + '" y="' + (18 - h / 2) + '" width="' + w + '" height="' + h + '" rx="' + Math.min(6, h / 2) + '" fill="' + c + '" stroke="#111" stroke-width="2"/>'; }
+document.head.insertAdjacentHTML('beforeend', '<style>.lb main .mt button[data-left]{display:inline-flex;align-items:center;gap:10px;padding-left:8px}.lb main .mt button[data-left]::before{content:"";flex:none;width:64px;height:36px;border-radius:6px;background:#fff center/contain no-repeat}' +
+  ['<polygon points="32,2 48.2,13.8 42,32.8 22,32.8 15.8,13.8" fill="#111"/>', tube('#fff', 30, 18), tube(COL.A, 58, 18), tube(COL.G, 58, 18), tube(COL.T, 42, 18), tube(COL.C, 42, 18), tube('#fff', 24, 7)].map(function (x, i) {
+    return '.lb main .mt button[data-left="' + i + '"]::before{background-image:url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 36">' + x + '</svg>') + '")}'; }).join('') + '</style>');
 document.addEventListener('toggle', function (e) { var x = e.target; if (x.matches && x.matches('details[data-chain7]') && x.open && !x.querySelector('.c7')) make(x); }, true);
 })();
