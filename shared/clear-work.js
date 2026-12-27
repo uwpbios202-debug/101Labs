@@ -89,9 +89,9 @@ function masteryRow(cfg, S, A) {
     if (st.clear) st.clear(S);
     S.at = ''; S.sub = 0; S.retry = null; forget(); show('This step is empty. Undo brings it back.');
   });
-  twice(all, 'Clear all ' + n + ' steps', 'Tap again to clear all ' + n, function () {
-    S = A.S(); keep(); A.STEPS.forEach(function (st) { if (st.clear) st.clear(S); }); forget(); A.reset(); S = A.S(); show('All ' + n + ' steps are empty. You are back at step 1. Undo brings them back.');
-  });
+  function everything() { S = A.S(); keep(); A.STEPS.forEach(function (st) { if (st.clear) st.clear(S); }); forget(); A.reset(); S = A.S(); show('All ' + n + ' steps are empty. You are back at step 1. Undo brings them back.'); }
+  twice(all, 'Clear all ' + n + ' steps', 'Tap again to clear all ' + n, everything);
+  var over = el('startOver'); if (over) twice(over, 'Start this page over', 'Tap again to erase this page', everything);
 }
 if (window.Mastery && Mastery.init) {
   var start = Mastery.init;

@@ -571,11 +571,15 @@ footer { margin-top: 0; padding: 8px 20px; }
             if (t) { t.scrollIntoView({ behavior: 'smooth', block: 'center' }); t.focus({ preventScroll: true }); }
         });
         // Reset asks on the button itself (no pop-up box): the first tap arms it for 5 seconds, a second tap resets
-        let resetArmed = null;
+        let resetArmed = null, gone = null;
+        var undoB = document.createElement('button'); undoB.type = 'button'; undoB.id = 'undoReset'; undoB.className = document.getElementById('resetBtn').className; undoB.textContent = '↶ Undo'; undoB.disabled = true; document.getElementById('resetBtn').parentNode.insertBefore(undoB, document.getElementById('resetBtn'));
+        undoB.addEventListener('click', () => { if (gone === null) return; try { localStorage.setItem(STORAGE_KEY, gone); saved = JSON.parse(gone) || {}; } catch (e) { /* storage is off */ } gone = null; undoB.disabled = true; show(); });
         document.getElementById('resetBtn').addEventListener('click', e => {
             const b = e.currentTarget;
             if (!resetArmed) { b.textContent = 'Tap again to reset all'; resetArmed = setTimeout(() => { resetArmed = null; b.textContent = 'Reset all'; }, 5000); return; }
             clearTimeout(resetArmed); resetArmed = null; b.textContent = 'Reset all';
+            try { gone = localStorage.getItem(STORAGE_KEY); } catch (e) { gone = null; }
+            undoB.disabled = gone === null;
             saved = {};
             try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* storage is off */ }
             show();

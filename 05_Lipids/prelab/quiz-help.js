@@ -121,10 +121,16 @@ function checkAnswer(typed, question) {
     if (!sure) { e.stopPropagation(); rb.textContent = 'Tap again to erase'; sure = setTimeout(function () { sure = 0; rb.textContent = was; }, 5000); return; }
     clearTimeout(sure); sure = 0; rb.textContent = was;
   }, true);
+  // Undo after Restart: the answers come back and the page opens again. The copy is only in memory
+  function offerUndo(gone) {
+    var u = el('undoRestart'); if (!u) { u = document.createElement('button'); u.type = 'button'; u.id = 'undoRestart'; u.className = rb.className; u.textContent = '↶ Undo restart'; rb.parentNode.insertBefore(u, rb.nextSibling); }
+    u.onclick = function () { S = JSON.parse(gone); save(); location.reload(); };
+  }
   ['restartBtn', 'retakeBtn'].forEach(function (id) {
     var b = el(id);
     if (b) b.addEventListener('click', function () {
       go = null; if (el('goOnBtn')) el('goOnBtn').remove();
+      if (count()) offerUndo(JSON.stringify(S));
       S.a = {}; delete S.t; save();
       setTimeout(function () { set(false); start.hidden = false; greet(); }, 0);
     });

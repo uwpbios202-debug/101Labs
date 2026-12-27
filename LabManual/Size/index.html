@@ -1058,7 +1058,14 @@ $('autoFitBtn').onclick = () => {
 
 $('addTokenBtn').onclick = () => addToken(false);
 $('removeTokenBtn').onclick = () => { if(tokensLayer.lastChild) tokensLayer.lastChild.remove(); updateCount(); };
-$('clearBtn').onclick = () => { tokensLayer.innerHTML = ''; updateCount(); };
+$('clearBtn').onclick = () => {
+  const gone = [...tokensLayer.children];
+  tokensLayer.innerHTML = ''; updateCount();
+  if (!gone.length) return;
+  let u = $('undoClearBtn');
+  if (!u) { u = document.createElement('button'); u.type = 'button'; u.id = 'undoClearBtn'; u.className = 'btn secondary'; u.textContent = '↶ Undo'; $('clearBtn').after(u); }
+  u.onclick = () => { gone.forEach(g => tokensLayer.appendChild(g)); updateCount(); u.remove(); };
+};
 $('newBtn').onclick = newScenario;
 
 // --- RESET & INPUTS ---

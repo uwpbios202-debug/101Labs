@@ -53,7 +53,7 @@ function init(cfg) {
   function box(n, name, state, body) { return '<section class="w-box ' + state + '"><h2' + (state === 'now' ? ' id="nowLead" tabindex="-1"' : '') + '><b>' + (state === 'ok' ? '✓' : n) + '</b> ' + name + '</h2>' + body + '</section>'; }
   function wordCard(w) {
     var k = at(w), m = w.parts.length, n = 1, p = k > 0 && k <= m ? w.parts[k - 1] : null, h, i = W.indexOf(w);
-    h = '<div class="card"><div class="w-word"><strong>' + rich(w.w) + '</strong><button type="button" id="wSay">🔊 Pronounce</button><button type="button" id="wTell">🔊 Explain it</button>' + slowBox() + '<button type="button" id="wBack">All ' + N + ' words</button></div>' + (k || Object.keys(o(bad[w.id + k])).length ? '<div class="row w-undo"><button type="button" id="wPrev">← One step back</button><button type="button" id="wClear">Clear this word</button></div>' : '') + '<div class="w3">';
+    h = '<div class="card"><div class="w-word"><strong>' + rich(w.w) + '</strong><button type="button" id="wSay">🔊 Pronounce</button><button type="button" id="wTell">🔊 Explain it</button>' + slowBox() + '<button type="button" id="wBack">All ' + N + ' words</button></div>' + (k || Object.keys(o(bad[w.id + k])).length ? '<div class="row w-undo"><button type="button" id="wPrev">← One step back</button><button type="button" id="wClear">Clear this word</button></div>' : '') + (goneW && goneW.id === w.id ? '<div class="row w-undo"><button type="button" id="wUnclear">↶ Undo</button></div>' : '') + '<div class="w3">';
     h += box(n++, 'Listen, then say it aloud', k ? 'ok' : 'now', k ? '' : '<div class="row"><button type="button" class="go" id="wSaid">I said it aloud</button></div>');
     if (m) h += box(n++, w.move ? 'Compare it' : 'Deconstruct it', k > m ? 'ok' : k ? 'now' : '', k ? tiles(w, k - 1) + (p ? '<p class="q">' + (w.move ? rich(w.w + ': ' + p[0].charAt(0).toLowerCase() + p[0].slice(1)) : 'What does <mark>' + rich(p[0]) + '</mark> mean?') + '</p>' + choices(p.slice(1, 4), w.id + k, 'Hint: ' + p[4]) : '') : '');
     h += box(n++, m && !w.move ? 'Synthesize it' : 'What does it mean?', k > m + 1 ? 'ok' : k === m + 1 ? 'now' : '', k === m + 1 ? '<p class="q">' + (m ? 'Put it together. ' : '') + 'What does <mark>' + rich(low(w.w)) + '</mark> mean?</p>' + choices(w.opts, w.id + k, m ? 'Look at your two answers in box 2.' : w.tip) : k > m + 1 ? '<p>' + rich(meaning(w)) + '</p>' : '');
@@ -82,6 +82,7 @@ function init(cfg) {
       '</div><p>Saved on <a href="' + L.att(L.root(cfg.lab)) + 'postlab/sheet.html">My Lab ' + L.esc(cfg.lab) + ' Sheet</a>.</p></div>';
   }
   function openWord(i) { hush(); if (i > -1) active = i; S.open = i; focusOn = true; if (S.step !== 0) api.go(0); else { api.save(); api.render(); } window.scrollTo(0, 0); }
+  var goneW = null;   // what "Clear this word" took, for Undo; only in memory
   function again() { hush(); focusOn = true; api.save(); var y = window.scrollY; api.render(); window.scrollTo(0, y); }
   function mount(st, a) {
     stage = st; api = a; var w = W[S.open];
@@ -92,7 +93,8 @@ function init(cfg) {
     stage.querySelectorAll('.w-list .w-box').forEach(function (c, i) { c.addEventListener('click', function () { light(i); }); c.addEventListener('focusin', function () { light(i); }); }); if (active > -1) light(active);
     // inside a word: back one step, or empty the word (Stephen, 12/25/2026)
     on('#wPrev', function () { var k = at(w); if (Object.keys(o(bad[w.id + k])).length) delete bad[w.id + k]; else if (k > 0) { S.w[w.id] = Math.min(k, w.parts.length + 2) - 1; delete bad[w.id + S.w[w.id]]; } again(); });
-    on('#wClear', function () { delete S.w[w.id]; Object.keys(bad).forEach(function (x) { if (x.replace(/\d+$/, '') === w.id) delete bad[x]; }); again(); });
+    on('#wUnclear', function () { if (goneW.at !== undefined) S.w[w.id] = goneW.at; Object.assign(bad, goneW.bad); goneW = null; again(); });
+    on('#wClear', function () { goneW = { id: w.id, at: S.w[w.id], bad: {} }; Object.keys(bad).forEach(function (x) { if (x.replace(/\d+$/, '') === w.id) goneW.bad[x] = bad[x]; }); delete S.w[w.id]; Object.keys(bad).forEach(function (x) { if (x.replace(/\d+$/, '') === w.id) delete bad[x]; }); again(); });
     on('#wSaid', function () { S.w[w.id] = 1; again(); });
     on('[data-pick]', function (b) { var i = +b.getAttribute('data-pick'), k = w.id + at(w); if (i === 0) { S.w[w.id] = at(w) + 1; delete bad[k]; } else (bad[k] = o(bad[k]))[i] = 1; again(); });
     on('[data-mem]', function (b) { var x = +b.getAttribute('data-mem'), n = S.mem.q[0], k = 'm' + n; if (x === n) { S.mem.q.shift(); if (bad[k]) S.mem.q.push(n); delete bad[k]; } else { (bad[k] = o(bad[k]))[x] = 1; if (S.mem.miss.indexOf(n) < 0) S.mem.miss.push(n); } again(); });

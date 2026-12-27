@@ -1585,9 +1585,23 @@
 
         // Reset form
         function resetForm() {
-            if (!confirm("Are you sure you want to reset all answers? This cannot be undone.")) {
+            if (!confirm("Are you sure you want to reset all answers? The Undo button brings them back until you leave the page.")) {
                 return;
             }
+
+            // keep a copy for Undo: in memory only, the next student must not find it
+            const fields = [...document.querySelectorAll('input, select, textarea')].map(f => [f, f.value, f.checked]);
+            const results = document.getElementById('resultsContainer'), shown = results.style.display;
+            const notes = [...document.querySelectorAll('.answer-feedback')].map(n => [n, n.style.display, n.textContent, n.className]);
+            let undoB = document.getElementById('undoReset');
+            if (!undoB) { const r = document.getElementById('resetBtn'); undoB = document.createElement('button'); undoB.type = 'button'; undoB.id = 'undoReset'; undoB.className = r.className; undoB.textContent = '↶ Undo'; r.parentNode.insertBefore(undoB, r); }
+            undoB.disabled = false;
+            undoB.onclick = () => {
+                fields.forEach(([f, v, c]) => { if (f.type !== 'file') f.value = v; f.checked = c; });
+                results.style.display = shown;
+                notes.forEach(([n, d, t, k]) => { n.style.display = d; n.textContent = t; n.className = k; });
+                undoB.disabled = true;
+            };
 
             // Clear all text inputs
             document.querySelectorAll('input[type="text"]').forEach(input => {

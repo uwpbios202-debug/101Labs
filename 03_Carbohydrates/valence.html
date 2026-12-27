@@ -988,6 +988,13 @@
         }
 
         function resetWorksheet() {
+            // keep what is on the sheet for Undo
+            const answers = userAnswers, element = currentElement, typed = document.getElementById('valenceInput').value;
+            const shown = [...document.querySelectorAll('.feedback')].map(f => [f, f.style.display]);
+            const step = [...document.querySelectorAll('[id^="step"]')].find(x => x.offsetParent !== null);
+            let u = document.getElementById('undoSheet');
+            if (!u) { u = document.createElement('button'); u.type = 'button'; u.id = 'undoSheet'; u.textContent = '↶ Undo start over'; u.style.cssText = 'position:fixed;right:12px;bottom:12px;z-index:50;min-height:44px;padding:0 14px;font-weight:700;background:#fff6d6;color:#000;border:2px solid #b88a00;border-radius:8px'; document.body.appendChild(u); }
+            u.onclick = () => { userAnswers = answers; currentElement = element; document.getElementById('valenceInput').value = typed; shown.forEach(([f, d]) => { f.style.display = d; }); if (step) showStep(step.id); u.remove(); };
             currentElement = null;
             userAnswers = {};
             document.getElementById('valenceInput').value = '';

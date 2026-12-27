@@ -56,13 +56,19 @@ $('nav').querySelector('[data-go=next]').onclick = () => {
 };
 $('nav').querySelector('[data-go=back]').onclick = () => go(s.view === 'reflect' ? s.at : s.at - 1, 'step');
 
+// Undo after Start over: only in memory, the next student must not find it
+function offerUndo(gone) {
+    let u = $('undoRestart');
+    if (!u) { u = document.createElement('button'); u.type = 'button'; u.id = 'undoRestart'; u.className = 'plain'; u.textContent = '↶ Undo: bring my answers back'; $('nav').before(u); }
+    u.onclick = () => { s = JSON.parse(gone); fields.forEach((f, n) => { f.value = s.text[n] || ''; }); u.remove(); go(s.at, s.view); };
+}
 // Start over erases typed answers, so it asks once more on the button itself
 all('[data-restart]').forEach(b => {
     const label = b.textContent; let timer;
     b.onclick = () => {
         clearTimeout(timer);
         if (b.textContent === label) { b.textContent = 'Erase my answers?'; timer = setTimeout(() => { b.textContent = label; }, 4000); return; }
-        b.textContent = label; s = fresh(); fields.forEach(f => { f.value = ''; }); go(0, 'step');
+        b.textContent = label; offerUndo(JSON.stringify(s)); s = fresh(); fields.forEach(f => { f.value = ''; }); go(0, 'step');
     };
 });
 // Phone: one box open at a time to start. Computer: everything open, side by side (claims stay closed: guess first)

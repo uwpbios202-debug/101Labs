@@ -813,6 +813,12 @@
         }
         
         function resetOrganization() {
+            const gone = Object.assign({}, work.place);
+            if (Object.keys(gone).length) {
+                let u = document.getElementById('undoSort');
+                if (!u) { const r = document.querySelector('button[onclick="resetOrganization()"]'); u = document.createElement('button'); u.type = 'button'; u.id = 'undoSort'; u.className = r.className; u.style.cssText = r.style.cssText; u.textContent = '↶ Undo'; r.after(u); }
+                u.onclick = () => { keep({ place: gone }); initOrganization(); u.remove(); };
+            }
             document.getElementById('organizationFeedback').innerHTML = '';
             document.getElementById('completeSection').style.display = 'none';
             keep({ place: {} });

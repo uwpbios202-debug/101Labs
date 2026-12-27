@@ -602,7 +602,8 @@
             <div class="game-controls">
                 <button class="btn btn-primary" onclick="setMode('explore')">Explore Mode</button>
                 <button class="btn btn-secondary" onclick="setMode('quiz')">Quiz Mode</button>
-                <button class="btn btn-reset" onclick="resetGame()">Reset</button>
+                <button class="btn btn-reset" onclick="resetWithUndo()">Reset</button>
+                <button type="button" class="btn btn-reset" id="undoReset" disabled>↶ Undo</button>
             </div>
 
             <div class="game-info">
@@ -868,6 +869,20 @@
 
         function updateScore() {
             document.getElementById('score').textContent = score;
+        }
+
+        // the Reset button keeps a copy for Undo (changing the mode also resets, without one)
+        function resetWithUndo() {
+            const found = [...foundParts], points = score;
+            const marks = [...document.querySelectorAll('.hotspot.correct, .part-item.found')];
+            resetGame();
+            const u = document.getElementById('undoReset');
+            u.disabled = !found.length;
+            u.onclick = () => {
+                found.forEach(k => foundParts.add(k)); score = points; updateScore();
+                marks.forEach(m => m.classList.add(m.classList.contains('part-item') ? 'found' : 'correct'));
+                u.disabled = true;
+            };
         }
 
         function resetGame() {

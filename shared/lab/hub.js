@@ -38,11 +38,13 @@ function goalsOn($, KEY) {
   checks.forEach(function (cb) { cb.onchange = function () { change(cb.id, 'checked', cb.checked); }; });
   rows.forEach(function (r) { r.onclick = function (e) { var s = e.target.closest('.star'); if (s) change(r.dataset.id, 'rating', Number(s.dataset.star)); }; });
   next.onclick = function () { var t = checks.filter(function (cb) { return !cb.checked; })[0]; if (t) { t.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }); t.focus({ preventScroll: true }); } };
-  var armed = null;
+  var armed = null, gone = null;
+  var undoB = document.createElement('button'); undoB.type = 'button'; undoB.id = 'undoReset'; undoB.className = $('resetBtn').className; undoB.textContent = '↶ Undo'; undoB.disabled = true; $('resetBtn').parentNode.insertBefore(undoB, $('resetBtn'));
+  undoB.onclick = function () { if (gone === null) return; try { localStorage.setItem(KEY, gone); } catch (x) { /* storage is off */ } saved = read(KEY); gone = null; undoB.disabled = true; show(); };
   $('resetBtn').onclick = function (e) {
     var b = e.currentTarget;
     if (!armed) { b.textContent = 'Tap again to reset all'; armed = setTimeout(function () { armed = null; b.textContent = 'Reset all'; }, 5000); return; }
-    clearTimeout(armed); armed = null; b.textContent = 'Reset all'; saved = {}; try { localStorage.removeItem(KEY); } catch (x) { /* storage is off */ } show();
+    clearTimeout(armed); armed = null; b.textContent = 'Reset all'; try { gone = localStorage.getItem(KEY); } catch (x) { gone = null; } undoB.disabled = gone === null; saved = {}; try { localStorage.removeItem(KEY); } catch (x) { /* storage is off */ } show();
   };
   window.addEventListener('storage', function (e) { if (e.key === KEY) { saved = read(KEY); show(); } });
   show();

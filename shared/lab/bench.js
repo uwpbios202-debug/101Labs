@@ -376,8 +376,10 @@ function wipe(t, it) {
   MAPS.forEach(function (m) { (m === 'ticks' ? it.type === 'draw' ? it.list.map(function (k) { return k[0]; }) : [] : ids).forEach(function (k) { if (o(t[m])[k] !== undefined) delete t[m][k]; }); });
 }
 function reset(list) {
+  undo = { snap: JSON.stringify(S) };
   S.rs = o(S.rs); list.forEach(function (it) { wipe(S, it); S.rs[it.id] = Date.now(); [flash, miss, picked, opened, pads, models].forEach(function (m) { delete m[it.id]; }); (it.spots || []).forEach(function (p) { if (p.ask) delete flash[p.ask.id]; }); });
   S.at = list.length === 1 ? list[0].id : ''; place = ''; wantFocus = true; A.save(); A.render();
+  cleared([C.steps[S.step]], list.length === 1 ? 'This question is empty.' : 'This step is empty.');
 }
 function resetsOf(theirs) {   // before two tabs join
   var a = S.rs = o(S.rs), b = o(theirs.rs);

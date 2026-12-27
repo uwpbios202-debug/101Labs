@@ -229,7 +229,9 @@ function dataTable(id) {
       MY.forEach(fill); keep(b, id, D); paint(); tell(r.n + ' readings are in the table.' + (r.skip ? ' ' + r.skip + ' did not fit (400 to 700 nm in steps of 5).' : ''));
     }, 'paste');
     var arm = '';
-    on(box, '[data-clear]', function (e) { var k = e.getAttribute('data-clear'); if (arm !== k) { arm = k; e.textContent = 'Tap again to clear'; return; } arm = ''; e.textContent = 'Clear ' + D6.LINE[k][0].toLowerCase(); D[k] = D[k].map(function () { return null; }); fill(k); keep(b, id, D); paint(); tell('Cleared.'); });
+    on(box, '[data-clear]', function (e) { var k = e.getAttribute('data-clear'); if (arm !== k) { arm = k; e.textContent = 'Tap again to clear'; return; } arm = ''; e.textContent = 'Clear ' + D6.LINE[k][0].toLowerCase(); var gone = D[k].slice(); D[k] = D[k].map(function () { return null; }); fill(k); keep(b, id, D); paint(); tell('Cleared.');
+      var u = box.querySelector('[data-unclear="' + k + '"]'); if (!u) { u = document.createElement('button'); u.type = 'button'; u.setAttribute('data-unclear', k); e.parentNode.insertBefore(u, e.nextSibling); } u.textContent = '↶ Undo ' + D6.LINE[k][0].toLowerCase();
+      u.onclick = function () { D[k] = gone; fill(k); keep(b, id, D); paint(); tell('Your readings are back.'); u.remove(); }; });
     paint();
     return { data: function () { return D; }, check: function () { var m = MY.filter(function (k) { return count(D[k]) < 20; }); return m.length ? { ok: false, say: 'Still missing: ' + m.map(function (k) { return D6.LINE[k][0].toLowerCase(); }).join(' and ') + '. No data yet? Leave it for now and come back.' } : { ok: true, say: 'Three pigments, one table. Your graph on the next page uses these numbers.' }; } };
   };
@@ -238,7 +240,7 @@ var mineNow = null;
 function mine(k) { if (mineNow) return mineNow[k]; try { return start(store('lab6.absorption.v1', 'graph'))[k]; } catch (e) { return clean({})[k]; } }
 function graph(id) {
   return function (box, saved, b) {
-    var D = start(saved), k = 'chloro', way = 'paste', at = 0, ex = false, say = '', armed = 0; mineNow = D;
+    var D = start(saved), k = 'chloro', way = 'paste', at = 0, ex = false, say = '', armed = 0, gone = null; mineNow = D;
     function data() { return D; }
     function draw(f) {
       var h = '<div class="row" role="group" aria-label="Pigment">' + KS.map(function (x) { return '<button type="button" data-p="' + x + '" aria-pressed="' + (x === k) + '">' + D6.LINE[x][0] + ': ' + count(D[x]) + ' of 61</button>'; }).join('') + '</div><div class="l6-data"><div>';
@@ -246,6 +248,7 @@ function graph(id) {
       if (way === 'paste') h += '<label class="t" for="l6p">Paste the ' + D6.LINE[k][0].toLowerCase() + ' readings from your file (400 to 700 nm)</label><textarea id="l6p" placeholder="One reading on each line. Or wavelength and reading."></textarea><div class="row"><button type="button" class="go" data-put>Put them in my graph</button></div>';
       else h += '<label class="t" for="l6t">' + D6.LINE[k][0] + ' at <b>' + D6.WL[at] + ' nm</b></label><div class="row"><button type="button" data-n="-1" aria-label="5 nm lower"' + (at ? '' : ' disabled') + '>←</button><input class="line l6-n" id="l6t" inputmode="decimal" autocomplete="off" value="' + (D[k][at] === null ? '' : D[k][at]) + '"><button type="button" class="go" data-n="1">Save, next →</button></div>';
       h += '<p role="status">' + say + '</p>' + (count(D[k]) ? '<div class="row"><button type="button" data-clear>Clear ' + D6.LINE[k][0].toLowerCase() + '</button></div>' : '');
+      if (gone) h += '<div class="row"><button type="button" data-unclear>↶ Undo ' + D6.LINE[gone.k][0].toLowerCase() + '</button></div>';
       h += '<div class="row"><button type="button" data-ex aria-pressed="' + ex + '">' + (ex ? 'Back to my own graph' : 'No data yet? Look at an example') + '</button></div></div><div data-graph></div></div>';
       box.innerHTML = h;
       show(box.querySelector('[data-graph]'), ex ? D6.EX : D, KS, ex ? 'Example, not a result' : 'My readings');
@@ -259,7 +262,8 @@ function graph(id) {
       });
       on(box, '[data-n]', function (e) { step(+e.getAttribute('data-n')); });
       on(box, '#l6t', function (e, x) { if (x.key === 'Enter') { x.preventDefault(); step(1); } }, 'keydown');
-      on(box, '[data-clear]', function (e) { if (!armed) { e.textContent = 'Tap again to clear'; armed = setTimeout(function () { armed = 0; if (e.isConnected) e.textContent = 'Clear ' + D6.LINE[k][0].toLowerCase(); }, 5000); return; } clearTimeout(armed); armed = 0; D[k] = D[k].map(function () { return null; }); say = 'Cleared.'; keep(b, id, D); draw('[data-p="' + k + '"]'); });
+      on(box, '[data-clear]', function (e) { if (!armed) { e.textContent = 'Tap again to clear'; armed = setTimeout(function () { armed = 0; if (e.isConnected) e.textContent = 'Clear ' + D6.LINE[k][0].toLowerCase(); }, 5000); return; } clearTimeout(armed); armed = 0; gone = { k: k, v: D[k].slice() }; D[k] = D[k].map(function () { return null; }); say = 'Cleared.'; keep(b, id, D); draw('[data-p="' + k + '"]'); });
+      on(box, '[data-unclear]', function () { D[gone.k] = gone.v; k = gone.k; gone = null; say = 'Your readings are back.'; keep(b, id, D); draw(); });
       if (f) { var g = box.querySelector(f); if (g) g.focus({ preventScroll: true }); }
     }
     function step(n) {
