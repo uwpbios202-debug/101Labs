@@ -49,6 +49,29 @@ function back(b) {
   var right = +g === 0;
   return '<p class="msg' + (right ? ' ok' : ' bad') + '">At the start you said a gamete of a PP plant has <b>' + KINDS[+g] + '</b>' + (how ? ', and you were <b>' + how + '</b>' : '') + '. It has <b>P</b>. ' + (right ? 'Now you can say how it gets there.' : su === 'sure' ? '<b>Sure and wrong:</b> watch out for this idea.' : 'So something has to change in your picture.') + '</p>';
 }
+// ---- four gametes, how many kinds? the student puts the matching ones together ----
+function ball(x, y, a, to, wait) { var inner = '<circle cx="' + x + '" cy="' + y + '" r="30" fill="#fbd3a0" stroke="#c98a4b" stroke-width="3"/>' + text(x, y + 11, a, 32); return to === null ? inner : '<g class="go2" style="--x:' + (x - to) + 'px;--y:0px;animation-delay:' + (wait || 0) + 's"><g transform="translate(' + (to - x) + ' 0)">' + inner + '</g></g>'; }
+function row(al, on) {
+  var X = [50, 130, 210, 290], to = al[0] === al[3] ? [170, 170, 170, 170] : [90, 90, 250, 250], n = al[0] === al[3] ? 1 : 2;
+  return '<svg viewBox="0 0 340 100" role="img" aria-label="Four gametes: ' + al.join(', ') + (on ? '. Grouped into ' + n : '') + '" style="display:block;width:100%;max-width:340px;height:auto">' + al.map(function (a, i) { return on ? (function () { var d = X[i] - to[i]; return '<g class="go2" style="--x:' + d + 'px;--y:0px">' + ball(to[i], 40, a, null) + '</g>'; })() : ball(X[i], 40, a, null); }).join('') +
+    (on ? '<g class="tw" style="animation-delay:1.4s">' + (n === 1 ? text(170, 94, '1 kind: P', 22, '#000') : text(90, 94, 'kind 1: P', 22, '#000') + text(250, 94, 'kind 2: p', 22, '#000')) + '</g>' : '') + '</svg>';
+}
+function group(el, saved, b) {
+  var s = { a: !!(saved && saved.a), c: !!(saved && saved.c) };
+  function part(k, name, al) { return '<p><b>' + name + '</b> plant: its four gametes</p>' + row(al, s[k]) + (s[k] ? '' : '<div class="row"><button type="button" data-g="' + k + '">Put the matching ones together</button></div>'); }
+  function draw() { el.innerHTML = '<div class="fm">' + part('a', 'PP', ['P', 'P', 'P', 'P']) + part('c', 'Pp', ['P', 'P', 'p', 'p']) + (s.a && s.c ? '<p class="msg ok"><b>Four gametes each time.</b> PP: one kind. Pp: two kinds. Same letters, one kind. Different letters, two kinds.</p>' : '') + '</div>'; }
+  el.addEventListener('click', function (e) { var t = e.target.closest('[data-g]'); if (!t) return; s[t.getAttribute('data-g')] = true; draw(); b.S().v.gm_group = s; b.save(); });
+  draw(); return { data: function () { return s; }, check: function () { return s.a && s.c ? { ok: true } : { ok: false, say: 'Put both sets together first.' }; } };
+}
+// ---- the square is made from the kinds, not from every gamete ----
+function square(boxes, four) {
+  var top = four ? ['P', 'P'] : ['P'], o = '<rect width="340" height="260" fill="#fff"/>' + text(215, 24, four ? 'PP: P written twice' : 'PP plant: one kind', 18, '#000') + '<text x="18" y="150" font-size="18" font-weight="700" text-anchor="middle" fill="#000" transform="rotate(-90 18 150)">Pp plant: two kinds</text>', w = four ? 100 : 200;
+  top.forEach(function (a, i) { o += ball(115 + i * w + w / 2, 66, a, null); });
+  ['P', 'p'].forEach(function (a, j) { o += ball(70, 140 + j * 80, a, null); top.forEach(function (t, i) { o += '<rect x="' + (115 + i * w) + '" y="' + (100 + j * 80) + '" width="' + w + '" height="80" fill="#fdf6d8" stroke="#000" stroke-width="3"/>'; if (boxes) o += '<g class="tw" style="animation-delay:' + (.3 + .4 * (i + j)) + 's">' + text(115 + i * w + w / 2, 152 + j * 80, t + a, 38) + '</g>'; }); });
+  return o;
+}
+var SQF = [['Write each <b>kind</b> once: PP gives <b>P</b>. Pp gives <b>P</b> and <b>p</b>.', square(false), 'A Punnett square with one gamete on top and two on the side'], ['<b>Two boxes:</b> half PP, half Pp.', square(true), 'Two boxes: PP and Pp'], ['If you write P twice you get four boxes: 2 PP and 2 Pp. <b>Still half and half.</b>', square(true, true), 'Four boxes: PP, PP, Pp, Pp']]
+  .map(function (f, i) { return { vb: [0, 0, 340, 260], mv: i, say: f[0], more: f[1], alt: f[2] }; });
 window.GAMETES10 = { name: 'How gametes form', doneMsg: 'You can make gametes now. Next: two gametes join.', seq: [
   { id: 'gm_g', type: 'ask', why: false, sure: true, lead: 'Guess first', q: 'What is in <b>one</b> gamete of this plant?', html: START, opts: KINDS },
   { id: 'gm_w1', type: 'model', sheet: false, lead: 'Watch a Pp cell make gametes', make: F.film('gm_w1', HET, { moves: MOVES }), btn: 'I saw all five', play: F.all, html: CREDIT, x: 'Two alleles in the parent, one in each gamete.' },
@@ -58,6 +81,9 @@ window.GAMETES10 = { name: 'How gametes form', doneMsg: 'You can make gametes no
   { id: 'gm_w', html: start(['p', 'p'], 'A white plant: <b>pp</b>.'), type: 'ask', sure: true, a: 0, lead: 'Without the picture', q: 'A white plant is <b>pp</b>. What do its gametes carry?', opts: ['every one carries p', 'every one carries pp', 'half carry P, half carry p'], x: 'One chromosome each, and both kinds of chromosome carry p.', quote: M.gamete, hints: ['A gamete has one allele for each locus.'], draft: true, src: SRC },
   { id: 'gm_gg', html: start(['G', 'g'], 'A plant with yellow seeds: <b>Gg</b>.'), type: 'text', line: true, sure: true, lead: 'A new letter', label: 'A plant with yellow seeds is Gg. Write the two kinds of gametes it makes.', ph: 'Two letters', hints: [M.mono, 'One allele goes into each gamete.'], answer: 'G, g', read: Gen.list(['G', 'g']), draft: true, src: SRC },
   { id: 'gm_back', type: 'text', lead: 'Look back at your guess', html: back, label: 'How does a PP plant get to a P gamete? Say it in your own words.', ph: 'The plant has two…', key: '<p>The PP plant has two chromosomes of the pair, each with P. Meiosis separates the pair and then the sisters. Each gamete gets one chromosome, so one P.</p>' },
-  { id: 'gm_sq', html: GRID, type: 'ask', sure: true, a: 0, lead: 'Where the gametes go', q: 'In a Punnett square, where do you write the gametes?', opts: ['across the top and down the left side', 'inside the four boxes', 'under the square'], x: 'The boxes are for the zygotes.', quote: M.grid, hints: ['The boxes show what two gametes make together.'], draft: true, src: SRC }
+  { id: 'gm_sq', html: GRID, type: 'ask', sure: true, a: 0, lead: 'Where the gametes go', q: 'In a Punnett square, where do you write the gametes?', opts: ['across the top and down the left side', 'inside the four boxes', 'under the square'], x: 'The boxes are for the zygotes.', quote: M.grid, hints: ['The boxes show what two gametes make together.'], draft: true, src: SRC },
+  { id: 'gm_group', type: 'model', sheet: false, lead: 'Four gametes, how many kinds?', make: group, btn: 'Go on', play: function (d) { d.querySelectorAll('[data-g]').forEach(function (x) { var k = d.querySelector('[data-g]'); if (k) k.click(); }); }, x: 'Every parent makes several gametes. What differs is how many kinds.' },
+  { id: 'gm_box', type: 'ask', sure: true, a: 0, lead: 'Predict the square', q: 'Cross <b>PP x Pp</b>. If you write each <b>kind</b> of gamete only once, how many boxes does the square need?', html: row(['P', 'P', 'P', 'P'], false) + row(['P', 'P', 'p', 'p'], false), opts: ['2 boxes', '4 boxes', '16 boxes'], x: 'PP has one kind, Pp has two: 1 x 2 = 2 boxes.', quote: M.grid, hints: ['How many kinds does PP have? How many does Pp have?'], draft: true, src: SRC },
+  { id: 'gm_sqf', type: 'model', sheet: false, lead: 'Watch the square', make: F.film('gm_sqf', SQF, { moves: ['Kinds', 'Boxes', 'Written twice'] }), btn: 'I saw all three', play: F.all, x: 'The square lists kinds of gametes.' }
 ] };
 })();

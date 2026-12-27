@@ -17,6 +17,7 @@
 <script src="/101Labs/shared/lab/bench.js?v=26"></script>
 <script src="../manual10.js?v=1"></script>
 <script src="../genetics.js?v=10"></script>
+<script src="builder10.js?v=1"></script>
 <script>
 (function () {
 'use strict';
@@ -24,6 +25,7 @@ var M = M10, I = Mastery.I, S14 = Gen.SRC14, S15 = Gen.SRC15;
 var FIG = function (n, w, h, alt, fig, max) { return { src: '../images/' + n, w: w, h: h, alt: alt, max: max || 560, credit: 'Campbell Biology, Figure ' + fig }; };
 function card(t, qs) { return '<section class="card"><h2>' + t + '</h2>' + qs.map(function (q) { return typeof q === 'string' ? q : Mastery.quote(q); }).join('') + '</section>'; }
 LabBench.init({ lab: 10, key: 'lab10.optional.v1', next: '../index.html', title: 'More Practice', pages: '10-3, 10-6', noSheet: true, look: { label: 'Which kind of cross do you want to practice again?', ph: '' }, steps: [
+ BUILDER10,
  { name: 'Three loci', seq: [
   { id: 'n1', type: 'num', lead: 'Use the rule 2<sup>n</sup>', label: 'How many different gametes can a plant with Tt Gg Ff make?', a: 8, hint: 'Three loci are heterozygous. 2 x 2 x 2.', x: 'n = 3, and 2 x 2 x 2 = 8.', draft: true, src: S14 },
   { id: 'n2', type: 'num', lead: 'Be careful', label: 'How many different gametes can a plant with TT Gg Ff make?', a: 4, hint: 'Count only the heterozygous loci. TT gives the same T every time.', x: 'n = 2. Only the heterozygous loci count.', draft: true, src: S14 }] },
@@ -36,6 +38,7 @@ LabBench.init({ lab: 10, key: 'lab10.optional.v1', next: '../index.html', title:
    phen: [{ n: 'yellow, purple', s: 'yel, pur', c: '#8e44ad', bg: '#fff3b0', t: function (k) { return Gen.has(k, 'G') && Gen.has(k, 'F'); } }, { n: 'yellow, white', s: 'yel, wh', c: '#ffd84d', bg: '#fffdf0', t: function (k) { return Gen.has(k, 'G') && !Gen.has(k, 'F'); } }, { n: 'green, purple', s: 'gr, pur', c: '#5fae3f', bg: '#d5efc5', t: function (k) { return !Gen.has(k, 'G') && Gen.has(k, 'F'); } }, { n: 'green, white', s: 'gr, wh', c: '#ffffff', bg: '#eef7e8', t: function (k) { return !Gen.has(k, 'G') && !Gen.has(k, 'F'); } }], x: '4 : 4 : 4 : 4 is the same as 1 : 1 : 1 : 1.' })] },
  { name: 'Look back', back: true, end: '<div class="links"><a href="../during_lab/monohybrid.html">One Trait</a><a href="../during_lab/dihybrid.html">Two Traits</a><a href="../during_lab/pedigrees.html">Pedigrees</a><a href="../postlab/study.html">Study</a></div>' }
 ] });
+if (location.hash === '#build' && window.__mastery) __mastery.go(0);   // the link from the Pre-Lab
 })();
 </script>
 <script src="/101Labs/shared/bios-nav.js"></script>
