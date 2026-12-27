@@ -9,6 +9,10 @@
 .sb-ctrl .sb-next, .sb-ctrl .sb-prev { background: #fff; color: #006836; min-width: 0; padding: 8px 12px; font-size: 16px; }
 @media (max-width: 600px) { .sb.sb-on .sb-ctrl { flex-wrap: wrap; } .sb-ctrl .sb-count { order: -1; flex: 1 0 100%; } }
 .sb-ctrl button:disabled { opacity: .35; cursor: default; }
+/* Next view moves and glows gold while there are views the student has not seen; with reduced motion the gold ring stays still */
+.sb-ctrl .sb-next.sb-nudge:not(:disabled) { background: #FFD100; color: #000; box-shadow: 0 0 0 4px rgba(255, 209, 0, .55); animation: sb-nudge 1.4s ease-in-out infinite; }
+@keyframes sb-nudge { 0%, 100% { transform: none; box-shadow: 0 0 0 0 rgba(255, 209, 0, .9); } 50% { transform: scale(1.08); box-shadow: 0 0 0 10px rgba(255, 209, 0, 0); } }
+@media (prefers-reduced-motion: reduce) { .sb-ctrl .sb-next.sb-nudge:not(:disabled) { animation: none; } }
 .sb-count { font-weight: 700; color: #000; white-space: nowrap; text-align: center; }
 .sb-tag { display: block; color: #006836; }
 .sb-steps { padding-left: 1.3em; }

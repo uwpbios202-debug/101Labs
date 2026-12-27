@@ -266,6 +266,7 @@
     if (caps.length !== states.length) console.warn('sugar-builder: ' + caps.length + ' captions, ' + states.length + ' states');
     root.classList.add('sb-on'); prev.textContent = '← Previous view'; next.textContent = 'Next view →';   // the page has its own Next (shared/hub-steps.js): it says which step comes next
 
+    var nudge = /\/03_Carbohydrates\//.test(location.pathname), seenAll = false;   // Next view moves until the last view has been seen (Lab 3 for now)
     var scene = new THREE.Scene(); scene.background = new THREE.Color(0xf4f2ee);
     var camera = new THREE.PerspectiveCamera(40, 1, .1, 200); camera.position.set(0, 0, 20);
     var renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -350,6 +351,8 @@
       count.textContent = 'View ' + (cur + 1) + ' of ' + states.length;
       if (tag) { var tg = document.createElement('span'); tg.className = 'sb-tag'; tg.textContent = tag; count.appendChild(tg); }
       prev.disabled = cur === 0; next.disabled = cur === states.length - 1;
+      if (cur === states.length - 1) seenAll = true;
+      next.classList.toggle('sb-nudge', nudge && !seenAll);
       from = {}; to = {};
       Object.keys(spheres).forEach(function (id) {
         if (!s.atoms[id]) { group.remove(spheres[id]); delete spheres[id]; if (sprites[id]) { group.remove(sprites[id]); delete sprites[id]; } }
