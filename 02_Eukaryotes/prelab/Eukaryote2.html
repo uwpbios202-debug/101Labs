@@ -411,6 +411,28 @@ header.title-line p { margin: 0; }
 @media (max-width: 700px) { .steps4, #step9 ul { columns: 1; } }
 </style>
 <style>
+/* Step 2: levels of life, largest to smallest */
+.levels { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 0 0 6px; padding: 0 20px 0 0; list-style: none; }
+.levels li { position: relative; display: flex; flex-direction: column; justify-content: center; min-height: 48px; padding: 4px 10px; border: 2px solid var(--light); border-radius: 6px; background: #fff; color: #000; line-height: 1.25; }
+.levels li:not(:last-child)::after { content: "\2192" / ""; position: absolute; right: -21px; top: 50%; width: 18px; text-align: center; font-weight: bold; transform: translateY(-50%); }
+.levels span { font-size: .9rem; }
+.levels mark, .levels-key mark { padding: 0 3px; border-radius: 3px; background: #ffd100; color: #000; font-weight: bold; }
+.levels .lit { border-color: #4B2E83; background: #ffd100; }
+.levels .lit mark { padding: 0; background: none; text-decoration: underline; text-decoration-thickness: 2px; }
+.levels-key { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 18px; margin-bottom: 8px; }
+.levels-key p { margin: 0; }
+.levels-again { min-height: 44px; padding: 6px 14px; border: 2px solid var(--dark); border-radius: 5px; background: #fff; color: #000; font: inherit; font-weight: bold; cursor: pointer; }
+@media (prefers-reduced-motion: no-preference) {
+  .levels .lit { animation: level-on 1.2s ease-out calc(.5s + var(--n) * 1.2s) backwards; }
+}
+.levels.off .lit { animation: none; }
+@keyframes level-on {
+  0% { background: #fff; border-color: var(--light); transform: none; box-shadow: none; }
+  35% { background: #ffd100; border-color: #4B2E83; transform: scale(1.12); box-shadow: 0 0 0 5px rgba(75, 46, 131, .45); z-index: 1; }
+  70% { transform: scale(1.12); box-shadow: 0 0 0 5px rgba(75, 46, 131, .45); z-index: 1; }
+}
+</style>
+<style>
 /* Step 5: Read, Question, Retrieve */
 .rqr { margin: 10px 0 6px; padding: 10px 12px; border: 2px solid var(--light); border-radius: 6px; background: #faf8fe; }
 .rqr h3 { margin: 0 0 6px; color: var(--uwp-red); font-size: 1.1rem; }
@@ -854,10 +876,6 @@ header.title-line p { margin: 0; }
       <h2>Step 2 – First Exposure - Plain Reading - Big Picture</h2>
       <div class="qrow">
         <p><strong>1st, Is this hierarchy familiar to you?</strong></p>
-        <p> Eukarya &rarr; Kingdom (Protista, Plantae, Animalia) &rarr; Tissue &rarr; Cell &rarr; Organelle &rarr;
-          Molecules
-        </p>
-
         <form class="yes-no">
           <label>
             <input type="radio" name="hierarchy_familiarity" value="yes">
@@ -869,6 +887,23 @@ header.title-line p { margin: 0; }
           </label>
         </form>
         <p> Please casually read <button type="button" class="pronounce-btn" id="readBtn">🔊 Listen</button></p>
+      </div>
+      <!-- Levels of life: the gold ones are the Lab 2 levels; they light up one after the other, then stay lit -->
+      <ol class="levels" id="levels" aria-label="Levels of life, from largest to smallest">
+        <li><b>Domain</b><span>Eukarya</span></li>
+        <li class="lit" style="--n:0"><b>Kingdom</b><span><mark>Protista</mark>, <mark>Plantae</mark>, <mark>Animalia</mark>, Fungi</span></li>
+        <li><b>Organism</b></li>
+        <li><b>Organ system</b></li>
+        <li><b>Organ</b></li>
+        <li class="lit" style="--n:1"><b>Tissue</b><span>ciliated epithelium</span></li>
+        <li class="lit" style="--n:2"><b>Cell</b><span>onion, sperm, Amoeba</span></li>
+        <li class="lit" style="--n:3"><b>Organelle</b><span>nucleus, plastids</span></li>
+        <li><b>Molecule</b></li>
+      </ol>
+      <div class="levels-key">
+        <p><mark>Gold</mark> = our focus in Lab 2.</p>
+        <p><strong>Unicellular protist:</strong> one cell is the whole organism. No tissues, no organs.</p>
+        <button type="button" class="levels-again" id="levelsAgain">▶ Light them up again</button>
       </div>
 
       <div class="passage">
@@ -1189,6 +1224,14 @@ header.title-line p { margin: 0; }
     document.getElementById('introBtn').addEventListener('click', e => play(e.currentTarget, ['intro', 'how-to-study']));
     document.getElementById('readBtn').addEventListener('click', e => play(e.currentTarget, ['big-picture'], document.querySelector('#step2 .passage').textContent));
     document.getElementById('slowSpeech').addEventListener('change', () => { sound.defaultPlaybackRate = sound.playbackRate = slow(); });
+
+    // Step 2: play the Lab 2 levels again
+    document.getElementById('levelsAgain').addEventListener('click', () => {
+      const list = document.getElementById('levels');
+      list.classList.add('off');
+      void list.offsetWidth; // the browser forgets the finished animation, so it can start again
+      list.classList.remove('off');
+    });
 
     // Interactive reading functionality
     document.addEventListener('DOMContentLoaded', function () {
