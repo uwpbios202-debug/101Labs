@@ -43,6 +43,8 @@
         .flowchart-item small { font-size: .95rem; font-weight: 400; }
         .flowchart-item:hover { background: var(--pd); }
         .flowchart-item.active { background: var(--gold); color: #000; }
+        .flowchart-item.now, .molecules.now { outline: 5px solid var(--gold); outline-offset: -1px; }      /* the voice is here */
+        @media (max-width: 899px) { .play-btn.playing { position: fixed; right: 12px; bottom: 12px; z-index: 50; } }      /* Pause stays in reach while the page follows the voice */
         .molecules { display: grid; gap: 6px; border: 3px solid var(--p); border-radius: 12px; padding: 6px 8px 8px; background: #fff; }      /* the first three tiles are one level: molecules */
         .molecules h4 { margin: 0; text-align: center; color: var(--p); font-size: 1.15rem; }
         .arrow { text-align: center; color: var(--p); font-size: 1.3rem; line-height: 1; }
@@ -353,31 +355,36 @@
         
         const readingText = `Carbohydrates are molecules made of carbon, hydrogen, and oxygen that plants and animals use for energy and structure. The smallest carbohydrate units are monosaccharides—single sugars like glucose and fructose. Although they share the same atoms, their shapes differ, and that small change affects what they can do. When two monosaccharides join, they form disaccharides: sucrose (glucose + fructose) is the main sugar plants transport through their tissues, and maltose (glucose + glucose) is the repeating building block of starch. Linking many glucose units makes polysaccharides: starch (built from α-glucose) is a compact storage form of energy in plants, while cellulose (built from β-glucose) forms tough cell walls that give plants their shape and strength. Inside plant cells, starch is packed into special storage organelles called amyloplasts, whereas cellulose forms the rigid wall that surrounds every plant cell. Groups of cells with similar roles form tissues: parenchyma cells store starch (found in the cortex and pith of stems), collenchyma cells provide flexible support with thickened cellulose corners, and sclerenchyma cells (including fibers and sclereids) provide rigid support with very thick, lignified walls (the gritty texture in pear comes from sclereids). These tissues assemble into organs like the sunflower stem, where phloem moves sucrose from leaves to growing parts, xylem carries water upward, parenchyma stores carbohydrates, and collenchyma/sclerenchyma keep the stem upright. In short: tiny glucose molecules become big carbohydrates, those carbohydrates become cell structures, those structures define cell types, cell types form tissues, and tissues build whole organs—powering and shaping the entire plant.`;
         
-        // One sentence at a time: Chrome stops a long text after a few seconds, and Pause can go on from the same sentence
-        let audioAt = 0, audioTurn = 0;
-        function speakFrom(parts) {
-            const me = ++audioTurn;
-            (function next() {
-                if (me !== audioTurn || !isPlaying) return;
-                if (audioAt >= parts.length) { audioAt = 0; isPlaying = false; updateAudioButton(); return; }
-                const u = window.sayingNow = new SpeechSynthesisUtterance(parts[audioAt]);
-                u.rate = 0.9; u.pitch = 1.1;
-                u.onend = () => { if (me === audioTurn && isPlaying) { audioAt++; next(); } };
-                u.onerror = () => { if (me === audioTurn && isPlaying) { isPlaying = false; updateAudioButton(); } };
-                window.speechSynthesis.speak(u);
-            })();
+        // Stephen's recording. Each box gets a gold ring when the voice reaches it: [second, box]; '' = no box
+        const guide = new Audio('../media/big-picture.mp3');
+        guide.preload = 'none';
+        const CUES = [[0, ''], [20.6, 'molecules'], [33.4, 'monosaccharides'], [44.4, 'disaccharides'], [61.8, 'polysaccharides'], [85.6, ''], [94.4, 'organelles'], [110.5, 'cells'], [154.4, 'tissues'], [176.4, 'organ'], [195.3, 'plant'], [207.7, '']];
+        let ringed = '';
+        function ring(name) {
+            if (name === ringed) return;
+            ringed = name;
+            document.querySelectorAll('#flowchart .now').forEach(e => e.classList.remove('now'));
+            const box = name && document.querySelector(name === 'molecules' ? '.molecules' : `.flowchart-item[onclick*="'${name}'"]`);
+            if (!box) return;
+            box.classList.add('now');
+            const r = box.getBoundingClientRect();
+            if (r.top < 60 || r.bottom > innerHeight - 70) box.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
         }
+        guide.addEventListener('timeupdate', () => { if (isPlaying) ring(CUES.filter(c => c[0] <= guide.currentTime).pop()[1]); });
+        guide.addEventListener('ended', () => { guide.currentTime = 0; stopGuide(); ring(''); });
+        guide.addEventListener('pause', () => { if (isPlaying && !guide.ended) stopGuide(); });
+        function stopGuide() { isPlaying = false; guide.pause(); updateAudioButton(); }
 
         function toggleAudio() {
-            if (isPlaying) {
-                window.speechSynthesis.cancel();
-                isPlaying = false;
-                updateAudioButton();
-            } else {
-                playAudioGuide();
-            }
+            if (isPlaying) { stopGuide(); return; }
+            isPlaying = true;
+            updateAudioButton();
+            guide.play().catch(e => {
+                if (e.name === 'AbortError') return;   // paused before the sound had loaded
+                stopGuide();
+                pageMsg('The audio did not load. Check your connection, then press Start again.');
+            });
         }
-        
         function updateAudioButton() {
             const btn = document.getElementById('playBtn');
             const icon = document.getElementById('audioIcon');
@@ -390,42 +397,8 @@
             } else {
                 btn.classList.remove('playing');
                 icon.textContent = '▶️';
-                text.textContent = audioAt ? 'Continue Audio Guide' : 'Start Audio Guide';
+                text.textContent = guide.currentTime ? 'Continue Audio Guide' : 'Start Audio Guide';
             }
-        }
-        
-        function playAudioGuide() {
-            if (!('speechSynthesis' in window)) { pageMsg('This browser cannot read aloud. Read the boxes from top to bottom.'); return; }
-            isPlaying = true;
-            updateAudioButton();
-            
-            const script = `Remember the restaurant. Bread is dinner. A wooden table is furniture. But bread and wood are both full of glucose chains. How can the same sugar become food and furniture? To find out, follow the carbohydrates. We start with molecules, and we climb all the way up to a whole plant.
-
-Level one. Molecules. A molecule is made of atoms joined together. Carbohydrates are molecules made of carbon, hydrogen, and oxygen. Carbohydrates come in multiple sizes.
-
-Tap monosaccharides. Mono means one. One sugar unit. We study glucose and fructose. Glucose and fructose have the same atoms, but a different structure.
-
-Tap disaccharides. Di means two. Two sugar units join, and one water molecule is lost. Glucose and glucose make maltose. Glucose and fructose make sucrose. Remember sucrose. Sucrose is the sugar that travels in a plant.
-
-Tap polysaccharides. Poly means many. Starch, glycogen, and cellulose are long chains of glucose. Glycogen stores energy in animals. Starch and cellulose are in plants. Here is the first clue. Starch is made of alpha glucose. Cellulose is made of beta glucose. That small difference makes starch food and cellulose furniture.
-
-Now stop and think. A plant cell has starch, and a plant cell has cellulose. Where does the plant put the starch? What happens to cellulose?
-
-Level two. Organelles. An organelle is a small structure inside a cell. Tap organelles. Plants put the starch in organelles called amyloplasts. In lab, you will use iodine to see starch inside amyloplasts.
-
-Level three. Cells. A cell is the smallest unit of life. Tap cells. Cellulose surrounds each plant cell. Cellulose makes the cell wall. Say it. Cellulose cell wall.
-
-The amount of cellulose in the plant cell wall also helps you tell three plant cell types apart. Say each name after me. Parenchyma. Collenchyma. Sclerenchyma. Parenchyma cells have thin cellulose cell walls. Collenchyma cells have unevenly thickened cellulose cell walls, often heaviest at the corners, giving growing stems flexible support. Think of the strings in celery. Sclerenchyma cells have thick cellulose cell walls for rigid support.
-
-Level four. Tissues. A tissue is a group of cells that work together. Tap tissues. Keep following the carbohydrates. Leaves make sugar. Phloem is the tissue that delivers the sugar, mostly as the disaccharide sucrose. Phloem delivers sugar to the stem. In the stem, the pith and the cortex can store starch.
-
-Level five. Organs. An organ is made of different tissues that work together. Tap sunflower stem. The sunflower stem transports sugar through phloem. The sunflower stem stores sugar as starch. And the stem has more tissues. The cellulose cell walls help support the stem.
-
-Level six. The whole plant. All of the organs work together. Tap whole plant. Sugars and starch give the plant energy. Cellulose gives the plant structure.
-
-So, back to the table. Bread is full of starch. Starch stores energy. Wood is full of cellulose. Cellulose gives structure. One question is left. Starch and cellulose are both made of glucose. Why can you digest starch, but not cellulose? Look for the answer as you go through this lab. Now tap Next, and start to read.`;
-            
-            speakFrom(script.match(/[^.!?]+[.!?]+[)\s]*/g));
         }
         
         function highlightItem(element, type) {
@@ -496,7 +469,7 @@ So, back to the table. Bread is full of starch. Starch stores energy. Wood is fu
         const built = {};
         function show() {
             const key = STEPS[location.hash.slice(1)] ? location.hash.slice(1) : 'start';
-            if (key !== 'big' && isPlaying) { window.speechSynthesis.cancel(); isPlaying = false; updateAudioButton(); }
+            if (key !== 'big' && isPlaying) stopGuide();
             Object.values(STEPS).forEach(id => document.getElementById(id).classList.toggle('active', id === STEPS[key]));
             document.title = document.getElementById('stepTitle').textContent = { start: 'Starting Point', big: 'Big Picture', reading: 'Read', deep: 'Deep Read', sort: 'Organize' }[key];   // the browser tab says the step, as the navbar does
             document.getElementById('stepSub').textContent = { start: 'Answer honestly. This helps us know where to focus. There are no wrong answers!', big: 'Look: from molecules to the whole plant', reading: 'Understand the details', deep: 'One sentence at a time', sort: 'Build the hierarchy of life' }[key];
