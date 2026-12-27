@@ -63,24 +63,85 @@ function ladder(L, R, at, o) {      // the white tubes are shorter than in the k
   return svg(334, H, 'DNA ladder made of the kit pieces: ' + L.map(function (x, k) { return (x || '?') + (R ? '-' + (R[k] || '?') : ''); }).join(', '), h + tubes + top, 334);
 }
 function dots(x, y, n) { var h = ''; for (var i = 0; i < n; i++) { var yy = y + (i - (n - 1) / 2) * 7; h += line(x - 9, yy, x + 9, yy, '#111', 2.5, '3 3'); } return h; }
-function helix(L, R) {   // right-handed: a strand is in front where it runs from top right to bottom left; so the two take turns at the crossings
-  var n = L.length, H = 390, h = '', back = '', front = '', i, y, k = Math.PI * 2 / 10.5;
-  function x(i, o) { return 170 + 78 * Math.sin(i * k + o); }
-  function rail(o, c) {
-    var parts = [], last, i, f;
-    for (i = -0.8; i <= n - .2; i += .1) { f = Math.cos(i * k + o) < 0; var at = x(i, o).toFixed(1) + ' ' + (40 + i * 44).toFixed(1); if (f !== last) { if (parts.length) parts[parts.length - 1].d += 'L' + at; parts.push({ f: f, d: 'M' + at }); last = f; } else parts[parts.length - 1].d += 'L' + at; }
-    parts.forEach(function (p) { var s = '<path d="' + p.d + '" fill="none" stroke="' + c + '" stroke-width="9" stroke-linecap="round"/>'; if (p.f) front += '<path d="' + p.d + '" fill="none" stroke="#fff" stroke-width="14"/>' + s; else back += s; });
+/* The twist (Stephen, 12/27/2026): the same kit pieces in depth, on a canvas. tw = 0 is exactly the ladder drawing, tw = 1 the helix; turn = the whole model turned around its middle (radians).
+ * Right-handed: in front a strand runs from top right to bottom left. 10.5 base pairs in one turn. The top rung stays where it is, the ladder turns below it. The rungs go straight through the middle, as in the kit. */
+var HX = { w: 334, h: 524, R: 117, step: Math.PI * 2 / 10.5, pics: null, wait: [] };
+function hxPics(then) {
+  if (HX.pics) return then(); HX.wait.push(then); if (HX.wait.length > 1) return;
+  var names = ['sugar', 'orange', 'yellow', 'green', 'blue'], got = {}, left = names.length;
+  names.forEach(function (n) { var i = new Image(); i.onload = i.onerror = function () { got[n] = [i]; if (!--left) { HX.pics = got; HX.wait.splice(0).forEach(function (f) { f(); }); } }; i.src = '../images/kit/' + n + '.webp'; });
+}
+function hxPic(n, fog) {     // the farther back, the paler: six ready copies of every piece
+  var l = HX.pics[n], k = Math.round(fog * 10), i = l[0], c, g; if (!k || !i.width) return i;
+  if (!l[k]) { c = l[k] = document.createElement('canvas'); c.width = i.width; c.height = i.height; g = c.getContext('2d'); g.drawImage(i, 0, 0); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = k / 10; g.fillStyle = '#d7e6ee'; g.fillRect(0, 0, c.width, c.height); }
+  return l[k];
+}
+function mix(a, b, f) { return 'rgb(' + a.map(function (v, i) { return Math.round(v + (b[i] - v) * f); }).join(',') + ')'; }
+function helix(cv, L, R, tw, turn) {
+  var g = cv.getContext('2d'), n = L.length, BG = [215, 230, 238], rise = 56 - 9 * tw, tilt = .2 * tw, st = Math.sin(tilt), ct = Math.cos(tilt), mid = 262, parts = [], i;
+  g.setTransform(cv.width / HX.w, 0, 0, cv.height / HX.h, 0, 0); g.clearRect(0, 0, HX.w, HX.h); g.fillStyle = '#d7e6ee'; g.fillRect(0, 0, HX.w, HX.h);
+  function ang(p, s) { return tw * HX.step * p + turn + (s ? 0 : Math.PI); }
+  // a point: p = place along the ladder, s = strand, r = how far from the middle. d = toward the eye
+  function at(p, s, r) { var a = ang(p, s), z = r * Math.sin(a), y = (p - (n - 1) / 2) * rise, k; k = 1 + .1 * tw * z / HX.R; return { x: HX.w / 2 + r * Math.cos(a) * k, y: mid + (y * ct + z * st) * k, d: z, k: k }; }
+  function fog(d) { return tw * Math.max(0, Math.min(.5, .24 - .3 * d / HX.R)); }
+  function add(d, f) { parts.push([d, f]); }
+  function strip(s, p, q, w, dark, light) {     // a round tube along the strand, in short pieces so that it can pass behind and in front
+    for (var m = Math.max(2, Math.round((q - p) * 9)), k = 0; k < m; k++) (function (a, b) {
+      var A = at(a, s, HX.R), B = at(b, s, HX.R), d = (A.d + B.d) / 2, f = fog(d), l = Math.sqrt(Math.pow(B.x - A.x, 2) + Math.pow(B.y - A.y, 2)) || 1, e = 0, W = w * (A.k + B.k) / 2;
+      add(d, function () { [[W, dark, 0], [W * .74, light, -.06], [W * .3, [255, 255, 255], -.12]].forEach(function (z, i) { if (i === 2 && light[0] < 100) return; g.strokeStyle = mix(z[1], BG, f); g.lineWidth = z[0]; g.lineCap = 'butt'; var o = z[2] * W; e = i ? 1.6 / l : .2 / l; g.beginPath(); g.moveTo(A.x - (B.x - A.x) * e + o, A.y - (B.y - A.y) * e); g.lineTo(B.x + (B.x - A.x) * e + o, B.y + (B.y - A.y) * e); g.stroke(); }); });
+    })(p + (q - p) * k / m, p + (q - p) * (k + 1) / m);
   }
-  function half(a, b, y, x) { return kit(TUBE[x], Math.min(a, b), y - 9, Math.abs(a - b), 18); }
-  rail(0, '#014a27'); rail(2.4, '#4B2E83');
-  for (i = 0; i < n; i++) { y = 40 + i * 44; var p = x(i, 0), q = x(i, 2.4), mid = (p + q) / 2, sp = Math.abs(p - q); h += half(p, mid, y, L[i]) + half(q, mid, y, R[i]) + (sp > 62 ? t((p + mid) / 2, y + 6, L[i], { s: 16 }) + t((q + mid) / 2, y + 6, R[i], { s: 16 }) : ''); }
-  return svg(340, H, 'The ladder twisted into a double helix', back + h + front, 320);
+  function cap(P, w, c, a) { g.fillStyle = c; g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 1; g.beginPath(); g.ellipse(P.x, P.y, Math.max(.5, w / 2 * Math.abs(Math.sin(a))), w / 2, 0, 0, 7); g.fill(); g.stroke(); }
+  function nt(i, s, b) {
+    var a = ang(i, s), O = at(i, s, HX.R), P = at(i, s, HX.R - 25), Q = at(i, s, 12), up = at(i - .2, s, HX.R), dn = at(i + .2, s, HX.R), f = fog(O.d), w = 22 * (P.k + Q.k) / 2;
+    add(O.d + 3, function () {     // the sugar lies along its strand and points to the middle
+      var tx = dn.x - up.x, ty = dn.y - up.y, l = Math.sqrt(tx * tx + ty * ty) || 1, v = s ? -1 : 1, ux = (P.x - O.x) / 25, uy = (P.y - O.y) / 25, im = hxPic('sugar', f); tx *= v / l * O.k; ty *= v / l * O.k;
+      g.strokeStyle = mix([28, 28, 31], BG, f); g.lineWidth = 11.5 * O.k; g.lineCap = 'round'; g.beginPath(); g.moveTo(O.x - tx * 11, O.y - ty * 11); g.lineTo(O.x + tx * 11, O.y + ty * 11); g.stroke();     // its edge, also seen from the side
+      if (!im.width) return; g.save(); g.transform(ux, uy, tx, ty, O.x, O.y); g.drawImage(im, 0, 0, im.width, im.height * .6, -3, -16, 31.6, 35.8); g.restore();
+    });
+    add((P.d + Q.d) / 2, function () {
+      var F = fog((P.d + Q.d) / 2), im = hxPic(TUBE[b], F), dx = Q.x - P.x, dy = Q.y - P.y, l = Math.sqrt(dx * dx + dy * dy), t = Math.atan2(dy, dx);
+      g.save(); g.translate(P.x, P.y); g.rotate(t); if (im.width) g.drawImage(im, 0, -w / 2, l, w); g.restore();
+      cap(P.d > Q.d ? P : Q, w * .96, mix(HXC[b], BG, F), a);
+      if (l > 26) { g.fillStyle = '#000'; g.font = '700 ' + (l > 40 ? 19 : 16) + 'px "Segoe UI",Arial,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(b, (P.x + Q.x) / 2, (P.y + Q.y) / 2 + 1); }
+    });
+    return Q;
+  }
+  for (i = 0; i < n; i++) (function (i) {
+    var A = nt(i, 0, L[i]), B = nt(i, 1, R[i]), dx = B.x - A.x, dy = B.y - A.y;
+    add(0, function () { for (var m = BONDS[L[i]], k = 0; k < m; k++) { var o = (k - (m - 1) / 2) * 7; g.strokeStyle = '#111'; g.lineWidth = 2.5; g.lineCap = 'butt'; g.setLineDash(Math.abs(dx) > 14 ? [3, 3] : []); g.beginPath(); g.moveTo(A.x + dx * .12, A.y + dy * .12 + o); g.lineTo(B.x - dx * .12, B.y - dy * .12 + o); g.stroke(); g.setLineDash([]); } });
+  })(i);
+  var DW = [176, 166, 156], LW = [236, 229, 222], DB = [12, 12, 14], LB = [38, 38, 42];
+  for (i = 0; i < n - 1; i++) { strip(0, i, i + 1, 10.4, DW, LW); strip(1, i, i + 1, 10.4, DW, LW); }
+  strip(0, -.72, 0, 10.4, DW, LW); strip(1, n - 1, n - .28, 10.4, DW, LW);     // free phosphate groups = the 5′ ends
+  strip(0, n - 1, n - .25, 8.6, DB, LB); strip(1, -.75, 0, 8.6, DB, LB);     // free pegs = the 3′ ends
+  parts.map(function (p, i) { return [p[0], i, p[1]]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).forEach(function (p) { p[2](); });
+  g.font = '700 18px "Segoe UI",Arial,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 5; g.strokeStyle = '#d7e6ee'; g.lineJoin = 'round'; g.fillStyle = '#000';
+  [['5′', 0, -.75, -15], ['3′', 1, -.75, -15], ['3′', 0, n - .25, 15], ['5′', 1, n - .25, 15]].forEach(function (z, k, all) {     // the two labels of one end never lie on each other
+    var P = at(z[2], z[1], HX.R), other = at(z[2], 1 - z[1], HX.R), x = P.x, gap = P.x - other.x; if (Math.abs(gap) < 30) x += (gap === 0 ? (z[1] ? 1 : -1) : Math.sign(gap)) * (30 - Math.abs(gap)) / 2;
+    g.strokeText(z[0], x, P.y + z[3]); g.fillText(z[0], x, P.y + z[3]);
+  });
+}
+var HXC = { A: [176, 98, 34], G: [205, 178, 48], T: [104, 146, 52], C: [78, 126, 156] };
+var CALM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+function helixPlay(cv, L, R, twist, round) {     // twist: the ladder turns into the helix; round: then once around, and it stops
+  hxPics(function () {
+    if (CALM || (!twist && !round)) return helix(cv, L, R, 1, CALM && round ? (cv.__a = (cv.__a || 0) + Math.PI / 4) : 0);
+    var id = cv.__run = (cv.__run || 0) + 1, t0 = 0, T = twist ? 2600 : 0, wait = twist ? 500 : 0, U = 11000;
+    function ease(x) { return x * x * (3 - 2 * x); }
+    (function go(t) {
+      if (cv.__run !== id || (t && !cv.isConnected)) return; if (!t0 && t) t0 = t; var p = t ? t - t0 : 0;
+      helix(cv, L, R, T ? ease(Math.min(1, p / T)) : 1, p > T + wait ? Math.PI * 2 * ease(Math.min(1, (p - T - wait) / U)) : 0);
+      if (p < T + wait + U) requestAnimationFrame(go);
+    })(0);
+  });
 }
 
 var K = {};
 
 /* 1. Build DNA: the student's own strand, then the direction, then the partners, then the twist */
 K.ladder = function (box, saved, keep) {
+  var fresh = false;
   var m = frame(box, { l: [], dir: '', r: [], twist: false }, saved, keep, function (m) {
     var s = m.s, n = 8, ctl, pic;
     if (s.l.length < n) {
@@ -93,8 +154,8 @@ K.ladder = function (box, saved, keep) {
       pic = ladder(s.l, s.r, s.r.length, { n: n, dir: s.dir });
       ctl = '<p class="q">Strand 2: which base pairs with ' + s.l[s.r.length] + '?</p><p>Pair ' + (s.r.length + 1) + ' of 8.</p>' + baseBtns(['A', 'T', 'G', 'C']);
     } else {
-      pic = s.twist ? helix(s.l, s.r) : ladder(s.l, s.r, -1, { n: n, dir: s.dir });
-      ctl = '<p class="q">' + (s.twist ? 'A double helix' : 'Eight rungs. All pairs fit.') + '</p><p>' + (s.twist ? 'The rails turn around each other. The base pairs stay inside.' : 'Now twist the ladder.') + '</p><div class="row"><button type="button" class="' + (s.twist ? '' : 'go') + '" data-f="tw" data-twist>' + (s.twist ? 'Show the ladder' : 'Twist it') + '</button></div>';
+      pic = s.twist ? '<canvas width="' + HX.w * 2 + '" height="' + HX.h * 2 + '" role="img" aria-label="The ladder twisted into a double helix. Pairs from top to bottom: ' + s.l.map(function (x, k) { return x + '-' + s.r[k]; }).join(', ') + '" style="display:block;width:100%;max-width:' + HX.w + 'px;height:auto;margin:0 auto;border-radius:8px"></canvas>' : ladder(s.l, s.r, -1, { n: n, dir: s.dir });
+      ctl = '<p class="q">' + (s.twist ? 'A double helix' : 'Eight rungs. All pairs fit.') + '</p><p>' + (s.twist ? 'The rails turn around each other. The base pairs stay inside.' : 'Now twist the ladder.') + '</p><div class="row"><button type="button" class="' + (s.twist ? '' : 'go') + '" data-f="tw" data-twist>' + (s.twist ? 'Show the ladder' : 'Twist it') + '</button>' + (s.twist ? '<button type="button" class="go" data-f="ro" data-round>Turn it around</button>' : '') + '</div>';
     }
     return { pic: pic, ctl: ctl, on: function (box) {
       each(box, '[data-base]', function (b) {
@@ -104,7 +165,8 @@ K.ladder = function (box, saved, keep) {
         s.r.push(x); m.tell(s.l[at] + ' and ' + x + ': ' + BONDS[x] + ' hydrogen bonds.', true); m.save();
       });
       each(box, '[data-dir]', function (b) { if (b.getAttribute('data-dir') === 'same') { m.tell('Not yet. “Antiparallel” means side by side, but in opposite directions.'); return m.put('[data-dir]'); } s.dir = 'anti'; m.tell('Yes. The two strands are antiparallel.', true); m.save(); });
-      each(box, '[data-twist]', function () { s.twist = !s.twist; m.tell(''); m.save(); });
+      each(box, '[data-twist]', function () { s.twist = !s.twist; fresh = s.twist; m.tell(''); m.save(); });
+      var cv = box.querySelector('canvas'); if (cv) { helixPlay(cv, s.l, s.r, fresh, fresh); fresh = false; each(box, '[data-round]', function () { helixPlay(cv, s.l, s.r, false, true); }); }
     } };
   });
   return { data: function () { return m.s; }, check: function () { var s = m.s; return s.r.length < 8 ? { ok: false, say: 'Finish both strands first: 8 rungs.' } : s.twist || s.seen ? { ok: true, say: 'Eight rungs, antiparallel strands, twisted into a helix.' } : { ok: false, say: 'Twist the ladder first.' }; } };
@@ -407,5 +469,5 @@ K.divide = function (box, saved, keep) {
   return { data: function () { return m.s; }, check: function () { return m.s.max >= 3 ? { ok: true, say: 'Mitosis: 2 cells, 2n. Meiosis: 4 cells, n.' } : { ok: false, say: 'Go through all 4 steps first.' }; } };
 };
 
-window.Model7 = { kinds: K, CODE: CODE, AA: AA, CHR: CHR, glass: glass, clocks: clocks, ladder: ladder, helix: helix, divide: divide, meio: meio, chrom: chrom, two: two, fork: fork, mirror: mirror };
+window.Model7 = { kinds: K, CODE: CODE, AA: AA, CHR: CHR, glass: glass, clocks: clocks, ladder: ladder, helix: helix, hxPics: hxPics, divide: divide, meio: meio, chrom: chrom, two: two, fork: fork, mirror: mirror };
 })();
