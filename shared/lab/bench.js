@@ -228,13 +228,13 @@ function exploreHtml(it) {
   var dots = it.spots.map(function (s, i) { return s.x === undefined ? '' : spotBtn(s, i, (at === s.id ? 'on' : '') + (v[s.id] ? ' ok' : ''), plain(s.name) + (v[s.id] ? ', opened' : ''), no(s, i), 'data-see="' + s.id + '" aria-pressed="' + (at === s.id) + '"'); }).join('');
   var h = '<div class="row chips tabs">' + it.spots.map(function (s, i) { return '<button type="button" data-see="' + s.id + '" aria-pressed="' + (at === s.id) + '"><b class="n">' + no(s, i) + '</b> ' + rich(s.name) + (v[s.id] ? ' ✓' : '') + '</button>'; }).join('') + '</div>';
   if (p) {
-    h += '<div class="see" id="seeBox" tabindex="-1"><h3>' + rich(p.name) + '</h3>';
+    h += '<div class="see" id="seeBox" tabindex="-1"><h3>' + rich(p.name) + (p.fn && !v[p.id] ? ': what is the function?' : '') + '</h3>';
     var a = p.ask, mine = a && S.v[a.id], f = a && flash[a.id];
     if (a && !v[p.id]) {
       h += askQ(a) + opts(a, 'sq', false, mine) + (f === 'no' ? '<p class="msg bad" role="alert">Not yet. ' + (a.hint ? 'Hint: ' + rich(a.hint) : 'Try again.') + '</p>' : '') + mark(a);
-    } else h += (a && a.a !== undefined ? '<p class="msg ok">✓ ' + rich(a.opts[a.a]) + (a.x ? '. ' + rich(a.x) : '') + '</p>' : a && a.off && mine !== undefined ? '<p>You chose: <b>' + rich(a.opts[+mine] || '') + '</b></p>' + (a.tell ? '<p class="msg">' + rich(a.tell) + '</p>' : a.hid ? WAIT : '') : '') + (typeof p.html === 'function' ? p.html(b5) : p.html || '');
+    } else h += (a && a.a !== undefined ? '<p class="msg ok">✓ ' + (p.fn ? '<b>Function:</b> ' + rich(p.fn) : rich(a.opts[a.a])) + (a.x ? '. ' + rich(a.x) : '') + '</p>' : a && a.off && mine !== undefined ? '<p>You chose: <b>' + rich(a.opts[+mine] || '') + '</b></p>' + (a.tell ? '<p class="msg">' + rich(a.tell) + '</p>' : a.hid ? WAIT : '') : '') + (typeof p.html === 'function' ? p.html(b5) : p.html || '');
     h += '</div>';
-  } else h += '<p class="how">Tap a number on the picture, or a name.</p>';
+  } else h += '<p class="how">' + (n >= need && it.howDone || it.how || 'Tap a number on the picture, or a name.') + '</p>';
   h += n >= need ? '<div class="row"><button type="button" class="go" data-ok5>Go on</button></div>' : '<p class="tiny">' + n + ' of ' + need + ' opened.</p>';
   return askQ(it) + twoCols(picHtml(it.pic, dots), h);
 }

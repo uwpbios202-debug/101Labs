@@ -16,7 +16,7 @@
 <main></main>
 <script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=bench3"></script>
 <script src="/101Labs/shared/lab/approved.js?v=10"></script>
-<script src="/101Labs/shared/lab/bench.js?v=26"></script>
+<script src="/101Labs/shared/lab/bench.js?v=27"></script>
 <script src="/101Labs/shared/lab/process.js?v=10"></script>
 <script src="../manual6.js?v=2"></script>
 <script src="../leafmap6.js?v=6"></script>
@@ -50,7 +50,10 @@ function firstTable(b) {
 }
 function right(b, k) { return WRITE[k].test(b.val('s_' + k).toLowerCase()); }
 function big(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
-function sp(id, q, opts, hint, html) { var k = id.replace('2', ''), at = id === k ? AT[k].slice(1) : TWIN[k]; return { id: id, n: DOWN.indexOf(k) + 1, name: big(AT[k][0]), x: at[0], y: at[1], html: html, ask: { id: 'b_' + id, q: q, opts: opts, a: 0, hint: hint } }; }
+// step 3: the function in few words, shown in the card after the answer
+var FN = { chloroplast: 'the site of photosynthesis', spongy: 'loose, so there is room for air' };
+var HOW = 'Pick a number. Ask yourself: what is its function? Then tap it.', SAY = 'Can you say the function of each structure without looking? Say it, then tap to check.';
+function sp(id, q, opts, hint, html) { var k = id.replace('2', ''), at = id === k ? AT[k].slice(1) : TWIN[k]; return { id: id, n: DOWN.indexOf(k) + 1, name: big(AT[k][0]), x: at[0], y: at[1], fn: FN[k] || JOB[k], html: html, ask: { id: 'b_' + id, q: q, opts: opts, a: 0, hint: hint } }; }
 var way = '', lit = null, marks = null;   // step 2. way: study or name. marks: the last check of the names, until the student writes again
 LabBench.init({ lab: 6, key: 'lab6.leaf.v1', title: 'The Leaf', pages: '6-14 to 6-16', next: 'focal.html', measure: true, resets: true, steps: [
  { name: 'Meet the leaf', doneMsg: 'Now look closer at the cells inside.', seq: [
@@ -59,20 +62,20 @@ LabBench.init({ lab: 6, key: 'lab6.leaf.v1', title: 'The Leaf', pages: '6-14 to 
   { id: 'know1', type: 'table', lead: 'Name as many as you can', html: '<p class="ask">No looking back. Leave a box empty if you do not know it yet.</p>', pic: MODEL, over: DOWN.map(function (k, i) { return '<button type="button" class="dot" style="left:' + AT[k][1] + '%;top:' + AT[k][2] + '%" data-row="' + k + '" aria-label="Go to row ' + (i + 1) + '"><span aria-hidden="true">' + (i + 1) + '</span></button>'; }).join(''),
     cols: ['No.', 'Structure', 'Function'], rows: DOWN.map(function (k, i) { return [String(i + 1), { id: 's_' + k }, { id: 'f_' + k }]; }), brief: function (b) { return 'you named ' + named(b); } }] },
  { name: 'Top, middle, bottom', doneMsg: 'You went from the top to the bottom. Now go back up.', seq: [
-  { id: 't1', type: 'explore', lead: 'Top of the leaf', q: 'Start at the top. Decide first, then read.', pic: MODEL, need: 'all', spots: [
+  { id: 't1', type: 'explore', lead: 'Top of the leaf', q: 'Start at the top. What is the function of each structure? Decide first, then read.', how: HOW, howDone: SAY, pic: MODEL, need: 'all', spots: [
    sp('cuticle', 'It is a thin layer on the very outside. What is it for?', ['it keeps water in', 'it makes sugar', 'it lets gases in'], 'Land plants can dry out.', quote(M.dehydr)),
    sp('upper', 'These cells have no small green dots. What can pass through them to the cells below?', ['light', 'sugar', 'nothing'], 'What do the green cells below need from the sun?', '<p>The top layer of cells.</p>' + quote(M.sandwich)),
    sp('guard', 'These cells come in pairs, side by side, with a gap between them. What do they do?', ['open and close the gap', 'carry sugar', 'hold up the leaf'], 'What could two cells do to the gap between them?', '<p>Find them twice on this model: at the top and at the bottom.</p>' + quote(M.guard)),
    sp('pore', 'This is the gap. What goes through it?', ['gases', 'light only', 'sugar'], 'What does a leaf take from the air?', '<p>The opening between two guard cells. One is a stoma, many are stomata.</p><p>This model has one at the top and one at the bottom.</p>' + quote(M.surface))] },
-  { id: 't2', type: 'explore', lead: 'Middle of the leaf', q: 'Go down, between the two layers. Decide first, then read.', pic: MODEL, need: 'all', spots: [
+  { id: 't2', type: 'explore', lead: 'Middle of the leaf', q: 'Go down, between the two layers. What is the function of each structure? Decide first, then read.', how: HOW, howDone: SAY, pic: MODEL, need: 'all', spots: [
    sp('palisade', 'Tall cells, packed side by side near the top. What are they good at?', ['catching light', 'letting gases flow', 'carrying water'], 'What comes from above?', '<p>Palisade mesophyll: the region of tall cells in the upper half of the leaf.</p>' + quote(M.parench)),
-   sp('chloroplast', 'Many small green bodies inside the cells. They are green because of chlorophyll. What does chlorophyll do?', ['it absorbs light', 'it carries water', 'it opens the pores'], 'Chlorophyll is a pigment.', quote(M.meso) + quote(M.site)),
-   sp('vein', 'A vein holds two kinds of tissue. Why two?', ['water comes in and sugar goes out', 'one is a spare', 'one is for light'], 'What does the leaf need? What does it make?', quote(M.water) + quote(M.sugar)),
+   sp('chloroplast', 'Many small green bodies inside the cells. They are green because of chlorophyll. What does chlorophyll do?', ['it absorbs light', 'it carries water', 'it opens the pores'], 'Chlorophyll is a pigment.', '<p>The chlorophyll in them absorbs light.</p>' + quote(M.meso) + quote(M.site)),
+   sp('vein', 'A vein holds two kinds of tissue. Why two?', ['water comes in and sugar goes out', 'one is a spare', 'one is for light'], 'What does the leaf need? What does it make?', '<p>Water comes in and sugar goes out.</p>' + quote(M.water) + quote(M.sugar)),
    sp('xylem', 'This tissue brings something up from the roots. What?', ['water', 'sugar', 'carbon dioxide'], 'What do roots absorb?', '<p>Xylem is in the upper half of the vein.</p>'),
    sp('phloem', 'This tissue takes something away from the leaf. What?', ['sugar', 'light', 'oxygen'], 'What does the leaf make?', '<p>Phloem is in the lower half of the vein. It carries the sugar as sucrose.</p>'),
    sp('spongy', 'Irregular cells, packed loosely. What does this leave between them?', ['air spaces', 'sugar', 'more veins'], 'Think of a kitchen sponge.', '<p>Spongy mesophyll: the region of irregular cells under the palisade.</p><p>Light that passes the palisade scatters between these cells.</p>'),
    sp('air', 'These are the dark gaps between the loose cells. What moves through them?', ['gases, such as ' + CO2, 'only water', 'sugar'], 'What comes in through a pore?', '<p>The gaps are joined to each other and to the pores.</p>' + quote(M.airspace))] },
-  { id: 't3', type: 'explore', lead: 'Bottom of the leaf', q: 'You know three of these from the top. Decide first, then read.', pic: MODEL, need: 'all', spots: [
+  { id: 't3', type: 'explore', lead: 'Bottom of the leaf', q: 'You know three of these from the top. What is the function of each structure? Decide first, then read.', how: HOW, howDone: SAY, pic: MODEL, need: 'all', spots: [
    sp('cuticle2', 'The same thin layer is on the bottom too. What does it keep in the leaf?', ['water', 'light', 'heat'], 'You met it at the top.', quote(M.dehydr)),
    sp('lower', 'This is the same kind of layer, on the other side. What does it do?', ['it covers the bottom of the leaf', 'it carries water', 'it absorbs most of the light'], 'Which side of the leaf is it on?', '<p>The bottom layer of cells.</p>'),
    sp('guard2', 'You met such a pair at the top. What do these two cells do?', ['open and close the pore', 'carry sugar', 'absorb water'], 'What is between them?', quote(M.guard)),
