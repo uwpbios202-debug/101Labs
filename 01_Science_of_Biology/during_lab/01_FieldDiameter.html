@@ -916,7 +916,7 @@
         </main>
 
         <main id="page2" class="fd-page fd-page-hidden">
-            <section class="learning-goal fd-card">
+            <section class="learning-goal fd-card" id="fd-goals-2">
                 <h2>Goals</h2>
                 <ol class="fd-goals">
                     <li>Calculate the HPD for the 10x lens: <b class="hpd">HPD<sub>10x</sub></b></li>
@@ -1397,7 +1397,7 @@
                 </div>
             </section>
 
-            <section class="fd-card" aria-label="Help and notes">
+            <section class="fd-card" id="fd-calc-help" aria-label="Help and notes">
                 <h2 class="fd-section-title">Need Help with Calculations?</h2>
                 <p>Asking questions is evidence that your brain is actively working to understand, make connections, and
                     go deeper into the ideas in front of you. Do not hesitate to ask.</p>
@@ -1620,6 +1620,14 @@
         }
 
         // Works like a calculator on the numbers that are typed in, right or wrong. Check Answer finds the mistakes.
+        // Help boxes show the first time only, never again (Stephen 12/26): setup help in Steps 0, 1A and 1B, calculation help until the 10x answer is right.
+        // The two HPD goals belong to Step 2, so they do not follow into Steps 3 and 4.
+        function fdOnce(now) {
+            const show = (id, yes) => { document.getElementById(id).style.display = yes ? '' : 'none'; };
+            show('fd-setup-help', now <= 2 && window.fdReached <= 2);
+            show('fd-calc-help', now === 5 && window.fdReached <= 5 && !validationState.math10xCorrect);
+            show('fd-goals-2', now === 5);
+        }
         function fdCalcHpd(lens) {
             const a = fdNum('fd-val-lpd-' + lens), b = fdNum('fd-val-lpm-' + lens), c = fdNum('fd-val-hpm-' + lens), fb = 'fd-feedback-math-' + lens + 'x';
             if ([a, b, c].some(isNaN) || c <= 0) return fdSay(fb, 'error', 'Fill in LPD, LPM and HPM first.');
@@ -1652,6 +1660,7 @@
                 validationState.math10xCorrect = true;
                 document.getElementById('fd-section-40x').style.display = 'block';
                 if (!fdWmPhase[40]) fdWm('40');
+                if (window.fdBarUpdate) fdBarUpdate();
             } else {
                 validationState.math40xCorrect = true;
             }
@@ -2170,7 +2179,7 @@ window.fdZoom = FieldZoom(document.getElementById('field-zoom'));
                 if (busy) return; busy = true;
                 var now = -1; els.forEach(function (e, k) { if (shown(e)) now = k; });   // a step on the hidden page does not count
                     window.fdReached = Math.max(window.fdReached || 0, now);
-                document.getElementById("fd-setup-help").style.display = now >= 3 ? "none" : "";   // setup is over once Step 1C opens
+                fdOnce(now);
                 bar.style.top = navH() + 'px';
                 [].forEach.call(bar.children, function (b, k) {
                     b.classList.toggle('now', k === now); b.classList.toggle('done', k < now);
