@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Questions</title>
-<script src="/101Labs/shared/bios101-sync.js" data-work="lab7.questions.v1"></script>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab7.readFirst.v1 lab7.dna.v1 lab7.copyDna.v1 lab7.words.v1 lab7.focal.v1 lab7.journeys.v1 lab7.makeKaryotype.v1 lab7.patients.v1 lab7.buildDna.v1 lab7.replication.v1 lab7.protein.v1 lab7.mutation.v1 lab7.chromatin.v1 lab7.spinach.v1 lab7.dnaLength.v1 lab7.nondisjunction.v1 lab7.divide.v1 lab7.rebuild.v1 lab7.newCase.v1 lab7.questions.v1"></script>
 <link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
 <link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
 <link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=13">
@@ -21,8 +21,24 @@
 (function () {
 'use strict';
 var M = M7, I = Mastery.I, quote = Mastery.quote, card = M7.card;
+// What the other Lab 7 pages saved: questions missed on the first try and not yet fixed, and the student's own notes
+function wholeLab(b) {
+  var rows = [['prelab/focal', 'focal', 'Gene to Protein'], ['prelab/prelab', 'readFirst', 'Read and Answer'], ['prelab/dna', 'dna', 'DNA to Chromosome'], ['prelab/words', 'words', 'Words'], ['prelab/copy-dna', 'copyDna', 'Copying DNA'], ['prelab/journeys', 'journeys', 'Journeys'],
+    ['during_lab/build-dna', 'buildDna', 'Build DNA'], ['during_lab/replication', 'replication', 'Copy DNA'], ['during_lab/protein', 'protein', 'Make a Protein'], ['during_lab/mutation', 'mutation', 'Point Mutation'], ['during_lab/chromatin', 'chromatin', 'Chromatin'], ['during_lab/spinach', 'spinach', 'Spinach DNA'],
+    ['during_lab/dna-length', 'dnaLength', 'DNA Length'], ['during_lab/make-karyotype', 'makeKaryotype', 'Make a Karyotype'], ['during_lab/patients', 'patients', 'Patients'], ['during_lab/nondisjunction', 'nondisjunction', 'Nondisjunction'], ['during_lab/divide', 'divide', 'Mitosis or Meiosis'], ['postlab/rebuild', 'rebuild', 'Rebuild It']];
+  var h = rows.map(function (r) {
+    var s; try { s = JSON.parse(localStorage.getItem('lab7.' + r[1] + '.v1')); } catch (e) {} if (!s) return '';
+    var n = 0, sure = 0, ans = s.ans || {}, note = String((s.txt || {}).look || '').trim();
+    function add(su) { n++; if (su === 'sure') sure++; }
+    Object.keys(s.first || {}).forEach(function (id) { if (s.first[id] === false && (s.done || {})[id] && (s.v || {})[id + '_2'] !== 'ok') add((s.sure || {})[id]); });
+    Object.keys(ans).forEach(function (id) { if (ans[id] && ans[id].done && ans[id].first === false) add(ans[id].sure); });
+    if (!n && !note) return '';
+    return '<li><a href="../' + r[0] + '.html">' + r[2] + '</a>' + (n ? ': ' + n + ' missed on the first try' + (sure ? ' <b>(' + sure + ' felt sure)</b>' : '') : '') + (note ? ' <mark>' + b.esc(note) + '</mark>' : '') + '</li>';
+  }).join('');
+  return '<p class="q">All of Lab 7:</p>' + (h ? '<ul class="back">' + h + '</ul>' : '<p>No misses or notes are saved from the other Lab 7 pages.</p>') + '<div class="links"><a href="../../08_Mitosis/index.html">Lab 8 comes next: Mitosis</a></div>';
+}
 LabBench.init({ lab: 7, key: 'lab7.questions.v1', next: 'sheet.html', title: 'Questions', pages: '7-1 to 7-14', measure: true,
- look: { label: 'What I will study again before the quiz', ph: '' }, steps: [
+ look: { label: 'In all of Lab 7, what am I still unsure of?', ph: 'I am still unsure of…' }, steps: [
  { name: 'DNA', intro: 'No looking back. First say how sure you are.', items: [
   I('q1', 'A piece of DNA has 30% adenine. How much thymine does it have?', ['30%', '20%', '70%'], 0, M.at, 'Every A has a partner.'),
   I('q2', 'One strand reads 5′ ATGC 3′. The other strand reads…', ['3′ TACG 5′', '5′ TACG 3′', '3′ ATGC 5′'], 0, M.anti, 'Partners first, then the direction.'),
@@ -41,7 +57,7 @@ LabBench.init({ lab: 7, key: 'lab7.questions.v1', next: 'sheet.html', title: 'Qu
   I('q12', 'A duck keeps its webbing. What did NOT happen there?', ['apoptosis between the toes', 'mitosis in the toes', 'growth of the toes'], 0, M.duck, 'In your hand, those cells died.')] },
  { name: 'Explain it', seq: [
   { id: 'e1', type: 'text', lead: 'In your own words', label: 'Your friend asks: “If all my cells have the same DNA, how can one wrong base make me sick?” Answer in two or three sentences.', ph: 'A gene…', hints: ['Gene, mRNA, amino acid, protein.'], draft: true, src: 'Campbell 12th ed., Ch. 17', key: '<p>The base is in a gene. The gene is copied into mRNA, and the wrong base makes a different codon. The protein can then get a wrong amino acid and does not work well.</p>' }] },
- { name: 'Look back', back: true }
+ { name: 'Look back', back: true, end: wholeLab }
 ] });
 })();
 </script>

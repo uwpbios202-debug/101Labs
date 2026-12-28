@@ -32,7 +32,7 @@ function all(S) { var v = S.v.nm; return v && typeof v === 'object' && !Array.is
 function done(a) { return a && a.k !== undefined && a.s !== undefined; }
 function at(S) { var v = all(S), i = 0; while (i < P.length && done(v[P[i].id]) && v[P[i].id].seen) i++; return i; }
 function html(S) {
-  var v = all(S), i = at(S), h = '<section class="nm" aria-label="The seven proteins"><header><h2>⭐ The 7 proteins: read the name</h2><p>Guess the job from the name alone. Then look inside the name.</p></header><div>';
+  var v = all(S), i = at(S), h = '<section class="nm" aria-label="The seven proteins"><header><h2>⭐ The 7 proteins: read the name</h2><p>Say the job from the name alone. Then look inside the name.</p></header><div>';
   h += '<ol class="nm-dots" aria-label="Protein ' + Math.min(i + 1, P.length) + ' of ' + P.length + '">' + P.map(function (p, k) { return '<li class="' + (k === i ? 'on' : k < i ? 'was' : '') + '">' + (k < i ? '✓' : k + 1) + '</li>'; }).join('') + '</ol>';
   if (i >= P.length) {
     var right = P.filter(function (p) { return v[p.id].k === 0; }), trap = P.filter(function (p) { return v[p.id].s === 1 && v[p.id].k !== 0; });
