@@ -10,6 +10,7 @@
  *   ticks title, list[[id,label]]         what is on the paper sketch; what is missing comes back at the end
  *   num   label, unit, check(v,val) -> '' or a hint, resets[ids]
  *   pick  q, opts, a (index or function), quote, hint
+ *   any of these with mount(box,{v,save,done}): the page draws the inside itself (cube-formula.js)
  *   cmp   of(id of the guess)             did the guess match? no wrong answer
  */
 (function(){
@@ -34,6 +35,7 @@ function brief(it){
  return '';}
 function open(it){
  var h='<p class="q" id="nowLead" tabindex="-1">'+esc(it.lead)+'</p>',f=flash[it.id]||'';
+ if(it.mount){if(it.quote)h+=quote(it.quote);if(it.more)h+='<div>'+it.more+'</div>';return h+'<div data-mount></div>';}
  if(it.type==='act'||it.type==='timer'){
   h+=quote(it.quote);
   if(it.why)h+='<p><b>'+esc(it.whyLabel||'Why')+':</b></p>'+quote(it.why);
@@ -109,7 +111,8 @@ function after(s,api){
  stage.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){S.at=b.getAttribute('data-item')||'';wantFocus=true;A.go(+b.getAttribute('data-go'));};});
  if(st.back)stage.querySelectorAll('[data-bk]').forEach(function(c){c.onchange=function(){S.ticks[c.getAttribute('data-bk')]=c.checked;A.save();};});
  if(!st.seq)return;
- var it=cur(st);
+ var it=cur(st),mb=stage.querySelector('[data-mount]');
+ if(mb&&it&&it.mount)it.mount(mb,{v:S.v,save:A.save,miss:function(){S.v[it.id+'_n']=(+S.v[it.id+'_n']|0)+1;A.save();},done:function(){finish(it.id);}});
  stage.querySelectorAll('[data-v]').forEach(function(t){t.oninput=function(){var id=t.getAttribute('data-v');if(S.v[id]!==t.value&&it.resets)it.resets.forEach(function(r){delete S.done[r];});S.v[id]=t.value;A.save();};
   if(t.tagName==='INPUT')t.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();stage.querySelector('[data-num]').click();}};});
  stage.querySelectorAll('[data-bk]').forEach(function(c){c.onchange=function(){S.ticks[c.getAttribute('data-bk')]=c.checked;A.save();};});

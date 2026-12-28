@@ -221,6 +221,7 @@ main .feedback a { color: inherit; display: inline-block; padding: 4px 0; }
   <section class="card" id="card" tabindex="-1" aria-label="Case"></section>
   <footer class="end"><a href="../index.html">← Lab 2</a><a href="#report" id="to-report">My case report</a><a href="inlab_quiz.html">In-Lab Quiz →</a></footer>
 </main>
+<script src="../prelab/cube-formula.js?v=1"></script>
 <script>
 // Cell Detective (Lab 2). Goal, from the manual: see "the unity of all life" in
 // "similarities of cell structure between very diverse organisms".
@@ -296,7 +297,7 @@ const TABLE = [
   ['ribosome', 2, 'Read page 2-3: which organelles do plant and animal cells share?', SHARED]
 ].map(([n, a, hint, why, note]) => ({ t: 'kind', q: `<em>${n[0].toUpperCase() + n.slice(1)}</em>: which cells have it?`, name: n, a, hint, why, note }));
 // Case 5: the manual's cubes, pages 2-1 and 2-2
-// help 1 = the formula and the numbers are given, 2 = the formula is given, 3 = on your own (a miss brings the formula back)
+// help 1 = build the formula, 2 = the formula is shown, 3 = build it again without help
 const cube = (name, q, side, help) => ({ t: 'cube', name, q, side, help, want: [6 * side * side, side ** 3, 6 / side] });
 const SIZE = [
   cube('Smallest cube', 'Single small cube: each side is 2 cm', 2, 1),
@@ -381,6 +382,7 @@ function draw(move) {
     const items = CASES[S.c].items, i = S.r[S.c].length;
     if (i >= items.length) closed();
     else if (items === SIZE && i === 0 && !met) meet();
+    else if (items === SIZE && i === 1 && !wrote) recall();
     else if (items === SIZE && i === 3 && !grown) grow();
     else if (items === SIZE && i === 8 && !split) cut();
     else ({ who, multi, mc, kind: mc, order, cube: cubes, num })[items[i].t](items[i], `<div class="count">${i + 1} of ${items.length}</div>`);
@@ -464,51 +466,33 @@ const drawNet = s => svg(170, 128, [[1, 0], [0, 1], [1, 1], [2, 1], [3, 1], [1, 
 const drawBlocks = s => { const a = 90, d = 34; return svg(128, 128, `<g stroke-width="2"><path d="M0 ${d}h${a}v${a}h-${a}z" fill="#0a8a4a"/><path d="M0 ${d}l${d}-${d}h${a}l-${d} ${d}z" fill="#3fb573"/><path d="M${a} ${d}l${d}-${d}v${a}l-${d} ${d}z" fill="#066437"/></g><path fill="none" stroke-opacity=".7" d="${lines(s, t => `M${t * a} ${d}v${a}M0 ${d + t * a}h${a}M${t * a} ${d}l${d}-${d}M${t * d} ${d - t * d}h${a}M${a + t * d} ${d - t * d}v${a}M${a} ${d + t * a}l${d}-${d}`)}"/>`, `The cube cut into 1 cm blocks, ${s} long, ${s} wide and ${s} high`); };
 // the ratio: this much surface for one block of inside
 const drawRatio = r => svg(200, 58, `${[0, 1, 2].filter(i => r > i).map(i => `<path d="M${i * 40} 14h${36 * Math.min(1, r - i)}v36h-${36 * Math.min(1, r - i)}z" fill="#7be0a0"/>`).join('')}<text x="${Math.ceil(r) * 40 + 6}" y="39" fill="#fff" stroke="none" font-size="22" font-weight="700">:</text><g transform="translate(${Math.ceil(r) * 40 + 22} 0)"><path d="M0 14h36v36h-36z" fill="#FFD100"/><path d="M0 14l12-12h36l-12 12z" fill="#ffe680"/><path d="M36 14l12-12v36l-12 12z" fill="#c9a400"/></g>`, `${r} squares of surface for 1 block of inside`);
-// each blank: label, answer, unit, the formula in words, the same with numbers
-function lesson(it) {
-  const s = it.side, [sa, v, ratio] = it.want, one = s * s, full = it.help === 1;
-  const side = ['cm²', 'One side is a square. Multiply side × side.', `${s} × ${s}`], six = ['cm²', 'A cube has 6 sides. Multiply the area of one side by 6.', `${s} × ${s} = ${one}, then ${one} × 6`];
-  return [
-    { name: 'Surface area', is: 'the area of all the outside sides', formula: 'area of one side × 6 sides', art: drawNet(s), cap: 'Unfold the cube. It has 6 sides.',
-      blanks: it.help === 3 ? [['Surface area =', sa, ...six]] : [[full ? `One side: ${s} cm × ${s} cm =` : 'One side =', one, ...side], [full ? 'All 6 sides: that number × 6 =' : 'All 6 sides =', sa, ...six]] },
-    { name: 'Volume', is: 'the space inside', formula: 'length × width × height', art: drawBlocks(s), cap: 'Each small block is 1 cm³.',
-      blanks: [[full ? `${s} cm × ${s} cm × ${s} cm =` : 'Volume =', v, 'cm³', 'Multiply length × width × height.', `${s} × ${s} × ${s}`]] },
-    { name: 'Surface area to volume ratio', is: 'how much outside there is for each 1 cm³ inside', formula: 'divide each side of the ratio by the volume number', art: drawBlocks(s), cap: 'Compare the outside with the inside.',
-      blanks: [[full ? `${sa} : ${v}. Divide both by ${v}. ${sa} ÷ ${v} =` : `${sa} : ${v} =`, ratio, ': 1', 'Divide each side of the ratio by the volume number.', `${sa} ÷ ${v}`]] }
-  ];
-}
+// the three steps of one cube, with the picture for each. The formula work itself is ../prelab/cube-formula.js, as in Lab 1 Field Diameter
+const lesson = ({ side: s, want }) => [
+  { kind: 'sa', name: 'Surface area', is: 'the area of all the outside sides', art: drawNet(s), cap: 'Unfold the cube. It has 6 sides.', res: `${want[0]} cm²` },
+  { kind: 'v', name: 'Volume', is: 'the space inside', art: drawBlocks(s), cap: 'Each small block is 1 cm³.', res: `${want[1]} cm³` },
+  { kind: 'r', name: 'Surface area to volume ratio', is: 'how much outside there is for each 1 cm³ inside', art: drawBlocks(s), cap: 'Compare the outside with the inside.', res: `${want[0]} : ${want[1]} = ${want[2]} : 1` }
+];
 // the cubes already measured, so the pattern can be seen while it grows
 const before = it => { const old = SIZE.slice(0, SIZE.indexOf(it)); return old.length ? `<table class="sum had"><tr><th>Your cubes so far</th><th>Surface area</th><th>Volume</th><th>Ratio</th></tr>${old.map(c => `<tr><td>${c.side} cm</td><td>${c.want[0]} cm²</td><td>${c.want[1]} cm³</td><td>${c.want[2]} : 1</td></tr>`).join('')}</table>` : ''; };
 function cubes(it, count) {
-  const steps = lesson(it), all = steps.flatMap((p, n) => p.blanks.map(b => ({ n, b })));
+  const steps = lesson(it), v = {};
   let at = 0, misses = 0;
   $('card').innerHTML = `${count}${title(it.q)}<div class="learn"><figure id="art"></figure><div id="steps"></div></div>${before(it)}${tail}`;
   const show = focus => {
-    const end = at === all.length, now = end ? 9 : all[at].n;
-    const p = steps[Math.min(now, 2)];
+    const end = at === steps.length, p = steps[Math.min(at, 2)];
     $('art').innerHTML = end ? drawRatio(it.want[2]) + `<figcaption>${it.want[2]} cm² of surface for each 1 cm³ inside.</figcaption>` : p.art + `<figcaption>${p.cap}</figcaption>`;
-    $('steps').innerHTML = steps.map((p, n) => {
-      const rows = all.map((x, k) => x.n !== n || k > at ? '' : k < at ? `<p>${x.b[0]} <strong>${x.b[1]} ${x.b[2]}</strong></p>` : `<div class="blank"><label for="b0">${x.b[0]}</label><input id="b0" inputmode="decimal" autocomplete="off"><span>${x.b[2]}</span><button type="button" id="check">Check</button></div>`).join('');
-      return `<div class="step${n === now ? ' now' : ''}"${n === now ? ' aria-current="step"' : ''}><b>${n + 1}. ${p.name}</b>${it.help === 1 && n <= now ? ` = ${p.is}` : ''}${n === now && it.help < 3 ? `<p>Formula: ${p.formula}</p>` : ''}${rows}</div>`;
-    }).join('');
-    if (end) return;
-    let tries = 0;
-    const e = $('b0'), b = all[at].b;
-    const test = () => {
-      const got = read(e.value);
-      if (got === null) return say('Type a number first.');
-      if (Math.abs(got - b[1]) < .006) {
-        at++; $('fb').className = 'feedback'; $('fb').innerHTML = ''; show(true);
-        if (at === all.length) finish(!misses, `<p>${it.want[0]} : ${it.want[1]} is the same as ${it.want[2]} : 1.</p>`);
-        return;
-      }
-      misses++; e.className = 'wrong'; say(`Not yet. ${b[3]}${tries++ || it.help === 1 ? ` <b>${b[4]}</b>` : ''}`); e.focus({ preventScroll: true });
-    };
-    $('check').onclick = test;
-    e.onkeydown = x => { if (x.key === 'Enter') { x.preventDefault(); test(); } };
-    if (focus) e.focus({ preventScroll: true });
+    $('steps').innerHTML = steps.map((p, n) => `<div class="step${n === at ? ' now' : ''}"${n === at ? ' aria-current="step"' : ''}><b>${n + 1}. ${p.name}</b>${n < at ? `: <strong>${p.res}</strong>` : n === at ? ` = ${p.is}<div id="work"></div>` : ''}</div>`).join('');
+    if (end) return finish(!misses, `<p>${it.want[0]} : ${it.want[1]} is the same as ${it.want[2]} : 1.</p>`);
+    // cube 1: build the formula. Cube 2: the formula is shown. Cube 3: build it again
+    CubeFormula.mount($('work'), { kind: p.kind, side: it.side, id: 'w' + at, start: it.help === 2 ? 'show' : 'build', v, focus, done: m => { misses += m; at++; show(true); } });
   };
   show();
+}
+// after the first cube: the three formulas from memory, on paper. Not scored
+let wrote = false;
+function recall() {
+  $('card').innerHTML = `${title('Write the formulas from memory')}<div id="work"></div>`;
+  CubeFormula.memory($('work'), { done: () => { wrote = true; draw(true); } });
 }
 // before the first cube: what the words mean. Not scored
 let met = false;
@@ -577,7 +561,7 @@ function closed() {
   const r = S.r[S.c], m = missed(S.c), next = S.c + 1;
   $('card').innerHTML = `${title('Case closed: ' + CASES[S.c].tab)}<p>${sum(r)} of ${r.length} right on the first try.</p>${m.length ? `<h3>Look at these again</h3><ul class="again">${m.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}<div class="row"><button type="button" id="on">Next: ${CASES[next].tab}</button><button type="button" class="plain" id="redo">Do this case again</button></div>`;
   $('on').onclick = () => go(next);
-  $('redo').onclick = () => { S.r[S.c] = []; grown = met = split = false; go(S.c); };
+  $('redo').onclick = () => { S.r[S.c] = []; grown = met = split = wrote = false; go(S.c); };
 }
 
 /* ---------- case 6: the game ---------- */
@@ -641,7 +625,7 @@ $('start-over').onclick = e => {
 };
 draw();
 </script>
-<script>window.CLEAR = { stepName: 'Clear this case', step: function (x) { var s = x['lab2.cellDetective.v1']; if (!s) return; if (s.c === GAME) s.solved = s.best = 0; else if (s.c === REPORT) s.text = ['', '', '']; else s.r[s.c] = []; } };</script>
+<script>window.CLEAR = { stepName: 'Clear this case', step: function (x) { var s = x['lab2.cellDetective.v1']; if (!s) return; if (s.c === GAME) s.solved = s.best = 0; else if (s.c === REPORT) s.text = ['', '', '']; else if (s.r && s.r[s.c]) s.r[s.c] = []; } };</script>
 <script src="/101Labs/shared/clear-work.js?v=1" data-clear="lab2.cellDetective.v1" data-at=".top" data-name="Clear all cases" data-old="#start-over"></script>
 <script src="/101Labs/shared/bios-nav.js"></script>
 </body>

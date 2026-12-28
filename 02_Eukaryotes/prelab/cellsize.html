@@ -22,7 +22,8 @@
 <div class="nextrow"><button id="back" type="button">Back</button><button id="next" type="button" class="go">Next</button></div>
 </main>
 <script src="mastery.js?v=15"></script>
-<script src="../during-lab/bench.js?v=5"></script>
+<script src="../during-lab/bench.js?v=6"></script>
+<script src="cube-formula.js?v=1"></script>
 <script src="/101Labs/shared/clear-work.js?v=1"></script>
 <script>
 (function(){
@@ -60,11 +61,12 @@ function more(t,body){return '<details class="more"><summary>'+t+'</summary>'+bo
 var PLAN='<section class="card"><h2>Why this comes first</h2><p>Later you will be asked why a cell holds many small chloroplasts and not one huge one. This page is where you work out the answer.</p><ul><li>Guess first.</li><li>Work out three cubes.</li><li>Say the rule in your own words.</li></ul><p class="tiny">Your place and your answers save as you go.</p></section>';
 var GOALS=more('Goals of this page','<ul><li><b>Calculate</b> the surface area, volume and ratio of a cube.</li><li><b>Describe</b> what happens to the ratio as a cube gets bigger.</li><li><b>Explain</b> why cells stay small.</li></ul>');
 function near(want,hint){return function(v){return Math.abs(v-want)<.001?'':hint;};}
-function sa(id,side,n){return {id:id,type:'num',lead:'Surface area: '+side+' cm cube',label:'What is the surface area of this cube?',unit:'cm²',more:pics(side)+(n?'Area of one face = side × side. A cube has 6 faces.':''),check:near(6*side*side,'One face is '+side+' × '+side+'. A cube has 6 faces.')};}
-function vol(id,side){return {id:id,type:'num',lead:'Volume: '+side+' cm cube',label:'What is the volume of this cube?',unit:'cm³',more:pics(side),check:near(side*side*side,'Volume = side × side × side.')};}
-function rat(id,side,sid,vid){return {id:id,type:'num',lead:'Ratio: '+side+' cm cube',label:'Surface area to volume ratio, written as ___ : 1',unit:': 1',quote:M.divide,
-  more:function(n){return isNaN(n(sid))||isNaN(n(vid))?'Work out the surface area and the volume first.':'Your numbers: <mark>'+n(sid)+' : '+n(vid)+'</mark>.';},
-  check:near(6/side,'Divide the surface area by the volume: '+(6*side*side)+' ÷ '+(side*side*side)+'.')};}
+// the formula steps of Field Diameter (cube-formula.js): cube 1 build it, cube 2 it is shown, cube 3 build it again
+function work(kind,id,side,name,unit){return {id:id,type:'num',lead:name+': '+side+' cm cube',unit:unit,quote:kind==='r'?M.divide:null,more:pics(side),
+  mount:function(box,a){CubeFormula.mount(box,{kind:kind,side:side,id:id,start:side===4?'show':'build',v:a.v,save:a.save,miss:a.miss,done:a.done,go:'go'});}};}
+function sa(id,side){return work('sa',id,side,'Surface area','cm²');}
+function vol(id,side){return work('v',id,side,'Volume','cm³');}
+function rat(id,side){return work('r',id,side,'Ratio',': 1');}
 var STEPS=[
  {name:'Guess first',intro:'Three guesses before any math. Nothing is graded. Say how sure you are first.',side:PLAN,items:[
   I('c1','You double every side of a cube. Its surface area becomes…',['2 times bigger','4 times bigger','8 times bigger'],1,M.four,'Look at one face. Both of its edges double.'),
@@ -75,10 +77,11 @@ var STEPS=[
   I('w2','What else has to move out quickly?',['metabolic waste products','the chromosomes','the cell wall'],0,M.waste,'If it builds up, it becomes toxic.'),
   I('w3','More surface area means molecules pass through…',['more slowly','faster','not at all'],1,M.area,'More membrane is more doorways.'),
   I('w4','A large animal, compared with a small one, has mostly…',['bigger cells','more small cells','the same number of cells'],1,M.many,'Think about what limits the size of one cell.')]},
- {name:'Cube 1: 2 cm',doneMsg:'Write these in your lab manual, p. 2-1.',seq:[sa('s1',2,true),vol('v1',2),rat('r1',2,'s1','v1')]},
+ {name:'Cube 1: 2 cm',doneMsg:'Write these in your lab manual, p. 2-1.',seq:[sa('s1',2),vol('v1',2),rat('r1',2),
+  {id:'wm',type:'act',lead:'Write the formulas from memory',mount:function(box,a){CubeFormula.memory(box,{go:'go',done:a.done});}}]},
  {name:'Cubes 2 and 3: double it',doneMsg:'Fill in the summary table in your lab manual, p. 2-2.',seq:[
   {id:'d',type:'act',lead:'Double every side, then double again',quote:M.double,more:pics(2,4,8),btn:'I see the three cubes'},
-  sa('s2',4),vol('v2',4),rat('r2',4,'s2','v2'),sa('s3',8),vol('v3',8),rat('r3',8,'s3','v3')]},
+  sa('s2',4),vol('v2',4),rat('r2',4),sa('s3',8),vol('v3',8),rat('r3',8)]},
  {name:'Find the pattern',doneMsg:'Answer questions 1 to 3 in your lab manual, p. 2-2.',seq:[
   {id:'p1',type:'num',lead:'Surface area factor',label:'Each time the sides doubled, the surface area grew by a factor of…',unit:'times',more:'Your three surface areas: 24, 96, 384.',check:near(4,'96 ÷ 24 = ? Then check 384 ÷ 96.')},
   {id:'p2',type:'num',lead:'Volume factor',label:'Each time, the volume grew by a factor of…',unit:'times',more:'Your three volumes: 8, 64, 512.',check:near(8,'64 ÷ 8 = ? Then check 512 ÷ 64.')},
