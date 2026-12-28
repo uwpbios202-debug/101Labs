@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Today's Review</title>
+<script src="/101Labs/shared/bios101-sync.js" data-work="bios101.review.v1"></script>
+<style>
+:root{--g:#01402a;--line:#cfdccf}
+body{margin:0;background:#f2f6f1;color:#1d2b24;font:17px/1.45 system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:10px 12px 40px}
+h1{margin:6px 0;color:var(--g);font-size:1.4rem}
+.card{background:#fff;border:2px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0}
+.q{font-weight:700;font-size:1.1rem;margin:0 0 8px}
+.small{font-size:.9rem;color:#4a5c52;font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+button,.btn{min-height:44px;padding:6px 16px;border:2px solid var(--g);border-radius:10px;background:#fff;color:var(--g);font:inherit;font-weight:700;cursor:pointer;text-decoration:none;box-sizing:border-box;display:inline-flex;align-items:center}
+button.go{background:var(--g);color:#fff}
+button.sure[aria-pressed=true]{background:#fff0b3}
+.opts{display:grid;gap:8px}
+.opts button{justify-content:flex-start;text-align:left;color:#000}
+.opts button:disabled{cursor:default;opacity:1}
+.opts button.right{background:#e3f4e5;border-color:#1f7a37}
+.opts button.wrong{background:#fdeceb;border-color:#a3261b}
+.why{background:#fffbe8;border-left:4px solid #f2c230;padding:8px 10px;border-radius:6px}
+.bar{height:8px;background:#dfe8df;border-radius:4px}.bar i{display:block;height:100%;background:var(--g);border-radius:4px}
+ul{padding-left:20px;margin:6px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Today's Review</h1>
+<p class="small" id="when"></p>
+<div id="stage" aria-live="polite"></div>
+</main>
+<script src="shared/review-engine.js?v=1"></script>
+<script src="shared/review-bank.js?v=1"></script>
+<script>
+(function(){
+'use strict';
+var E=window.ReviewEngine,BANK=window.REVIEW_BANK||[],KEY='bios101.review.v1',stage=document.getElementById('stage'),when=document.getElementById('when');
+// review.html?today=2027-02-09 shows that day, to look ahead. Nothing is saved then.
+var m=/[?&]today=(\d{4}-\d\d-\d\d)/.exec(location.search),d=new Date(),TODAY=m?m[1]:d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2),LOOK=!!m;
+var cal,titles={},S,set=[],at=0,sure='',first={},again=[],score=0;
+function load(){var x;try{x=JSON.parse(localStorage.getItem(KEY));}catch(e){}S=!LOOK&&x&&typeof x==='object'&&x.q?x:{v:1,q:{}};}
+function save(){if(!LOOK)try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function el(tag,text,cls){var e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}
+function btn(text,fn,cls){var b=el('button',text,cls);b.type='button';b.onclick=fn;return b;}
+function card(){stage.textContent='';var c=el('section',undefined,'card');stage.appendChild(c);return c;}
+function nice(s){return new Date(s+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});}
+function labs(a){return a.length>1?'Labs '+a[0]+' to '+a[a.length-1]:'Lab '+a[0];}
+function banner(p){
+  var n=p.next;
+  when.textContent=(LOOK?'Looking ahead at '+nice(TODAY)+' (nothing is saved). ':'')+(n?(n.type==='exam'?'Exam '+(n.n===1?'I':'II'):'Quiz '+n.n)+' on '+labs(n.labs)+': '+(n.days===0?'today':n.days===1?'tomorrow':'in '+n.days+' days')+', '+nice(n.date)+'.':'No more quizzes or exams.');
+}
+function home(){
+  load();var p=E.plan(cal,BANK,S,TODAY),c=card();banner(p);
+  if(p.over){c.appendChild(el('p','The semester’s quizzes and exams are over. Nothing left to review.'));return;}
+  if(p.starts){c.appendChild(el('p','Your reviews start '+nice(p.starts)+', the day after your next lab.'));return;}
+  if(!p.set.length){c.appendChild(el('p','Done for today. Come back tomorrow: that gap is what makes it stick.'));return;}
+  c.appendChild(el('p',p.set.length+' questions, about '+Math.max(2,Math.round(p.set.length*.6))+' minutes. Answer from memory before you look anything up.','q'));
+  var seen={};p.set.forEach(function(x){seen[x.lab]=(seen[x.lab]||0)+1;});
+  var ul=el('ul');Object.keys(seen).forEach(function(l){ul.appendChild(el('li','Lab '+l+(titles[l]?': '+titles[l]:'')+' · '+seen[l]));});c.appendChild(ul);
+  c.appendChild(btn('Start',function(){set=p.set;at=0;first={};again=[];score=0;ask();},'go'));
+}
+function ask(){
+  var x=set[at];if(!x)return done();
+  sure='';var c=card(),n=set.length;
+  var bar=el('div',undefined,'bar'),i=el('i');i.style.width=Math.round(at/n*100)+'%';bar.appendChild(i);c.appendChild(bar);
+  c.appendChild(el('p','Question '+(at+1)+' of '+n+' · Lab '+x.lab,'small'));
+  c.appendChild(el('p',x.q,'q'));
+  c.appendChild(el('p','How sure are you? Say first.','small'));
+  var row=el('div',undefined,'row'),opts=el('div',undefined,'opts');
+  [['guess','Guessing'],['think','Think so'],['sure','Sure']].forEach(function(s){var b=btn(s[1],function(){sure=s[0];[].forEach.call(row.children,function(y){y.setAttribute('aria-pressed',String(y===b));});[].forEach.call(opts.children,function(y){y.disabled=false;});},'sure');b.setAttribute('aria-pressed','false');row.appendChild(b);});
+  c.appendChild(row);
+  var order=x.o.map(function(t,k){return k;});
+  if(!x.o.every(function(t){return /^(all|none|both)\b/i.test(t);}))order.sort(function(a,b){return E.hash(x.id+TODAY+at+a)-E.hash(x.id+TODAY+at+b);});
+  order.forEach(function(k){var b=btn(x.o[k],function(){pick(x,k,opts,order,c);});b.disabled=true;opts.appendChild(b);});
+  c.appendChild(opts);
+}
+function pick(x,k,opts,order,c){
+  var right=k===x.a;
+  [].forEach.call(opts.children,function(b,i){b.disabled=true;if(order[i]===x.a){b.className='right';b.textContent='✓ '+x.o[x.a];}else if(order[i]===k){b.className='wrong';b.textContent='✗ '+x.o[k];}});
+  if(!first[x.id]){first[x.id]=1;if(right)score++;E.answer(cal,S,x,right,sure,TODAY);save();if(!right)again.push(x);}
+  c.appendChild(el('p',right?'Yes.':sure==='sure'?'Not this time, and you were sure. That is the most useful kind to catch.':'Not this time. It comes back tomorrow.','q'));
+  if(x.why)c.appendChild(el('p',x.why,'why'));
+  var row=el('div',undefined,'row'),go=btn('Next',function(){at++;if(at>=set.length&&again.length){set=set.concat(again);again=[];}ask();window.scrollTo(0,0);},'go');
+  row.appendChild(go);
+  if(!right){var a=el('a','See it in the lab','btn');a.href=x.href;a.target='_blank';a.rel='noopener';row.appendChild(a);}
+  c.appendChild(row);go.focus();
+}
+function done(){
+  var c=card(),n=Object.keys(first).length;
+  c.appendChild(el('p','Set finished: '+score+' of '+n+' right on the first try.','q'));
+  c.appendChild(el('p',score<n?'The ones you missed come back tomorrow.':'They come back later, further apart.'));
+  var p=E.plan(cal,BANK,S,TODAY),row=el('div',undefined,'row');
+  if(p.set.length)row.appendChild(btn('Do '+p.set.length+' more',function(){set=p.set;at=0;first={};again=[];score=0;ask();}));
+  var a=el('a','Back to the labs','btn');a.href='index.html';row.appendChild(a);c.appendChild(row);
+}
+Promise.all(['shared/semester.json','shared/labs.json'].map(function(u){return fetch(u,{cache:'no-cache'}).then(function(r){return r.json();});})).then(function(j){
+  var sec='';try{sec=(JSON.parse(localStorage.getItem('bios101_session'))||{}).section||'';}catch(e){}
+  cal=E.calendar(j[0],j[1],sec);j[1].forEach(function(l){titles[l.n]=l.title;});home();
+}).catch(function(){card().appendChild(el('p','The calendar did not load. Check your connection and reload.'));});
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>

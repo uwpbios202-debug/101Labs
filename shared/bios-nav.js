@@ -664,7 +664,19 @@
     var a = document.createElement('a');
     a.className = 'bios-search'; a.title = 'Search all the labs'; a.setAttribute('aria-label', 'Search'); a.href = BASE + 'search.html'; a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg>Search';
     if (HERE === BASE + 'search.html') a.setAttribute('aria-current', 'page');
-    inner.insertBefore(a, inner.querySelector('.bios-acct, .bios-signin'));
+    var at = inner.querySelector('.bios-acct, .bios-signin');
+    inner.insertBefore(a, at);
+    // Review: today's spaced repetition (review.html), beside Search
+    var rs = document.createElement('style');
+    rs.textContent = N + ' a.bios-review{flex:0 0 auto;align-self:center;display:flex;align-items:center;justify-content:center;gap:5px;box-sizing:border-box;min-width:44px;height:36px;margin:0 6px 0 auto;padding:0 12px;border:2px solid #FFD100;border-radius:18px;color:#FFD100;font:800 15px/1 system-ui,sans-serif;text-decoration:none;white-space:nowrap}' +
+      N + ' a.bios-review svg{width:16px;height:16px;flex:none}' + N + ' a.bios-review:hover,' + N + ' a.bios-review[aria-current]{background:#FFD100;color:#111}' + N + ' a.bios-review:focus-visible{outline:3px solid #fff;outline-offset:2px}' +
+      N + ' a.bios-review ~ a.bios-search{margin-left:0}@media (max-width:640px){' + N + ' a.bios-review{margin-right:3px;padding:0;min-width:36px;width:36px;font-size:0;gap:0}' + N + ' a.bios-review svg{width:19px;height:19px}}@media print{' + N + ' a.bios-review{display:none}}';
+    document.head.appendChild(rs);
+    var r = document.createElement('a');
+    r.className = 'bios-review'; r.href = BASE + 'review.html'; r.title = 'Today’s review'; r.setAttribute('aria-label', 'Review');
+    r.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 3v5h-5"/></svg>Review';
+    if (HERE === BASE + 'review.html') r.setAttribute('aria-current', 'page');
+    inner.insertBefore(r, a);
     fitRow();
   }
   // A search result can name a step (?step=3) on the pages that do not read it themselves
