@@ -1,7 +1,7 @@
 /* My Slides: the student's own photo of a specimen, kept in the account, and used again in Today's Review (Stephen, 12/27/2026; trial on Anabaena).
  * One record for each specimen: nu.slide.<id>.v1 = { v:1, id, date, src (JPEG, 200,000 characters at most), w, h, pins:{k:[x,y] or k:[x,y,x2,y2]}, none:{k:1}, ok:{k:1} }. x and y are 0 to 1.
  * The name must stand in NAMES of bios101-sync.js and in data-work of the pages (the lab page, student/my-slides.html, review.html). It is NOT on the list bios101_work_shared, so only the student can see the photo.
- * One page of the account takes 600,000 characters, all pages together 6,000,000: about 25 photos. More specimens need storage of their own first.
+ * One page of the account takes 600,000 characters, all pages together 6,000,000: about 100 photos of 55,000 characters (the small review copy, 12/28/2026).
  * MySlides.capture(box, id, {change}): photo, rings, check. MySlides.ask(box, item, level, done): one question. MySlides.items(): the review questions of the photos that are checked.
  * Needs shared/lab/photo.js for the photo itself (only capture). */
 (function () {

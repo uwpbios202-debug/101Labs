@@ -1,9 +1,9 @@
-/* A photo under the sketch pad: { type: 'draw', photo: 'my strip' } in bench.js. The photo is made small here, on the device, and becomes the background of the drawing: 1200 x 720 at most, a JPEG of at most 200,000 characters
+/* A photo under the sketch pad: { type: 'draw', photo: 'my strip' } in bench.js. The photo is made small here, on the device, and becomes the background of the drawing: 1200 x 720 at most, a JPEG of at most 55,000 characters, about 40 KB: the small review copy (12/28/2026), so about four times as many fit
  * (the account takes 600,000 for one page). Place and date inside the original file are not kept. LabPhoto(slot, pad, name) returns a function that shows the right buttons again.
  * iPhone: Safari hands over a JPEG when a page asks for JPEG, so HEIC is no problem there. A computer often cannot open HEIC: then the student is told what to do. */
 (function () {
 'use strict';
-var W = 1200, H = 720, MOST = 200000, BIG = 40e6;
+var W = 1200, H = 720, MOST = 55000, BIG = 40e6;
 var apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 var phone = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
 document.head.insertAdjacentHTML('beforeend', '<style>.lb main .ph-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 6px}.lb main .ph-bar button{min-height:44px;margin:0;padding:4px 10px;border:2px solid var(--g,#00502f);border-radius:8px;background:#fff;color:#000;font:inherit;font-weight:600;cursor:pointer}.lb main .ph-bar button.main{background:#FFD100;border-color:#000}.lb main .ph-bar p{flex:1 1 100%;margin:0;color:#000}.ph-bar [hidden]{display:none!important}@media print{.ph-bar{display:none!important}}</style>');
