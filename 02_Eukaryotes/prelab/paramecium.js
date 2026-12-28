@@ -18,7 +18,7 @@ function cilium(u,n){
  for(i=1;i<=n;i++){
   s=(i-.5)/n;
   if(u<POWER){
-   r=sm(u/POWER);var th=(25+130*r)*D-(.5-r)*.25*s;           // one stiff arc, front to back
+   r=sm(u/POWER);var th=(25+130*r)*D-(34*D*Math.sin(3.14159*r)+(.5-r)*.2)*s;   // sweeps front to back, stiff at the base, tip trailing
    var dx=Math.cos(th),dz=Math.sin(th);x+=dx/n;z+=dz/n;y+=-(r-.5)*.3*Math.sin(th)/n;
   }else{
    r=(u-POWER)/(1-POWER);w=sm((r*1.5-s)/.5);                  // the bend travels from base to tip
@@ -55,14 +55,15 @@ function rim(spacing){ // evenly spaced cilium roots around the edge, with the f
  }
  return out;
 }
-var RIM=rim(2.8),FACE=[];
-(function(){var i,j,x,h;for(i=-10;i<=10;i++){x=i*6.6;h=half(x)-4;for(j=-3;j<=3;j++){var y=j*6.4+(i&1?3.2:0);if(Math.abs(y)<h)FACE.push({x:x,y:y});}}})();
+var RIM=rim(2.1),FACE=[];
+var TUFT=(function(){var t=[],i;for(i=-4;i<=4;i++){var a=i*.2;t.push({x:-A+Math.abs(i)*1.2,y:i*1.1,tx:Math.cos(a),ty:-Math.sin(a),nx:-Math.cos(a-1.25),ny:Math.sin(a*1.6)});}return t;})();
+(function(){var i,j,x,h;for(i=-15;i<=15;i++){x=i*4.6;h=half(x)-2.5;for(j=-4;j<=4;j++){var y=j*5.2+(i&1?2.6:0);if(Math.abs(y)<h)FACE.push({x:x,y:y});}}})();
 
 function create(o){
  o=o||{};
  var seed=o.seed||5;function rnd(){seed=(seed*16807)%2147483647;return (seed-1)/2147483646;}
  var p={x:o.x||0,y:o.y||0,heading:o.heading||0,clock:0,spin:0,dir:1,beating:true,state:'go',left:0,turn:1,specks:[]};
- var F=1.5,WAVE=44,LEN=17,V=o.speed||46;
+ var F=1.3,WAVE=36,LEN=19,V=o.speed||46;
  p.shift=function(dx,dy){p.x+=dx;p.y+=dy;p.specks.forEach(function(q){q.x+=dx;q.y+=dy;});};
  function move(dt,b){
   if(!p.beating)return;
@@ -107,13 +108,20 @@ function create(o){
    g.strokeStyle=(o.light?'rgba(190,232,250,':'rgba(64,150,190,')+a.toFixed(2)+')';g.lineWidth=2.4;g.beginPath();g.moveTo(q.x,q.y);g.lineTo(q.x-q.vx*.09,q.y-q.vy*.09+.01);g.stroke();
   });
   g.translate(p.x,p.y);g.rotate(p.heading);
-  // cilia round the edge, seen from the side: the whole stroke shows here
-  RIM.forEach(function(r){
-   var bu=beat(r.x),c=cilium(bu,7),pow=bu<POWER;
-   g.beginPath();
-   c.forEach(function(q,i){var fx=q[0]*dir,out=q[2]+.12*Math.abs(q[1]),X=r.x+(r.tx*fx+r.nx*out)*LEN,Y=r.y+(r.ty*fx+r.ny*out)*LEN;i?g.lineTo(X,Y):g.moveTo(X,Y);});
-   g.strokeStyle=o.light?(pow?'#d6f3ff':'rgba(160,215,235,.6)'):(pow?'#1c6f8f':'rgba(56,140,170,.62)');g.lineWidth=pow?1.35:.9;g.stroke();
-  });
+  // the coat of cilia round the edge, seen from the side: a far row behind (shorter, fainter) and a near row
+  function hairs(list,scale,shift,colPow,colRec,wPow,wRec){
+   var P=new Path2D(),R=new Path2D();
+   list.forEach(function(r){
+    var bu=frac(beat(r.x)+shift),c=cilium(bu,7),path=bu<POWER+.06?P:R,len=LEN*scale*(Math.abs(r.x)>A*.86?.72:1);
+    c.forEach(function(q,i){var fx=q[0]*dir,out=q[2]+.12*Math.abs(q[1]),X=r.x+(r.tx*fx+r.nx*out)*len,Y=r.y+(r.ty*fx+r.ny*out)*len;i?path.lineTo(X,Y):path.moveTo(X,Y);});
+   });
+   g.strokeStyle=colRec;g.lineWidth=wRec;g.stroke(R);g.strokeStyle=colPow;g.lineWidth=wPow;g.stroke(P);
+  }
+  var far=o.light?['rgba(190,232,250,.55)','rgba(140,200,225,.35)']:['rgba(52,130,162,.55)','rgba(90,160,190,.35)'];
+  var near=o.light?['#e6f8ff','rgba(170,220,240,.7)']:['#135c7c','rgba(52,132,165,.72)'];
+  hairs(RIM,.8,.055,far[0],far[1],.7,.55);
+  hairs(RIM,1,0,near[0],near[1],1.05,.65);
+  hairs(TUFT,1.45,.12,near[0],near[1],.9,.65);   // the longer tuft at the rear
   g.beginPath();OUT.forEach(function(q,i){i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]);});g.closePath();
   g.fillStyle='#bfe3df';g.fill();g.strokeStyle='#2f7d8d';g.lineWidth=2.2;g.stroke();
   g.save();g.clip();
@@ -129,12 +137,24 @@ function create(o){
    oval(x,0,R,R,'#eefcfc','#4f8f9a');
   });
   g.restore();
-  // cilia on the face, seen from above: the dark bands are the waves
+  // the wave itself: soft bands sweeping forward over the face
+  g.save();g.beginPath();OUT.forEach(function(q,i){i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]);});g.closePath();g.clip();
+  for(var bx=-A;bx<A;bx+=2){var w=Math.cos(6.2832*(beat(bx+1)-POWER/2));g.fillStyle=w>0?'rgba(12,82,110,'+(.3*w*w).toFixed(3)+')':'rgba(255,255,255,'+(.3*w*w).toFixed(3)+')';g.fillRect(bx,-B*1.4,2.4,B*2.8);}
+  g.restore();
+  // cilia standing on the face, seen from a little above
+  var FP=new Path2D(),FR=new Path2D();
   FACE.forEach(function(r){
-   var bu=beat(r.x),pow=bu<POWER;if(!pow)return;var c=cilium(bu,4);
-   g.beginPath();c.forEach(function(q,i){var X=r.x+q[0]*dir*LEN*.6,Y=r.y-q[1]*LEN*.6;i?g.lineTo(X,Y):g.moveTo(X,Y);});
-   g.strokeStyle='rgba(16,86,112,.8)';g.lineWidth=1.2;g.stroke();
+   var bu=beat(r.x),c=cilium(bu,4),path=bu<POWER+.06?FP:FR;
+   c.forEach(function(q,i){var X=r.x+q[0]*dir*LEN*.4,Y=r.y-q[1]*LEN*.22-q[2]*LEN*.24;i?path.lineTo(X,Y):path.moveTo(X,Y);});
   });
+  g.strokeStyle='rgba(30,108,135,.16)';g.lineWidth=.5;g.stroke(FR);g.strokeStyle='rgba(12,74,98,.8)';g.lineWidth=.85;g.stroke(FP);
+  // the oral groove has its own cilia, beating faster, sweeping food toward the mouth
+  g.strokeStyle='rgba(20,90,110,.85)';g.lineWidth=.9;g.beginPath();
+  for(var m=0;m<22;m++){
+   var t=m/21,a0=1-t,gx=a0*a0*40+2*a0*t*14-t*t*6,gy=(a0*a0*.55+2*a0*t*1.15+t*t*.7)*B*.55*Math.cos(p.spin);
+   var sw=Math.sin(p.clock*14+m*.8);g.moveTo(gx,gy);g.quadraticCurveTo(gx+sw*2,gy+3,gx+sw*4.5,gy+5.5);
+  }
+  if(Math.cos(p.spin)>.45)g.stroke();
   g.restore();
  };
  p.step(o.warm===undefined?1.2:o.warm);
@@ -145,11 +165,11 @@ function create(o){
 function demo(cv,now){
  var st=cv._st||(cv._st={t:0,last:now,on:!matchMedia('(prefers-reduced-motion: reduce)').matches,water:[],cell:0});
  var W=cv.clientWidth,dpr=Math.min(2,devicePixelRatio||1);if(!W)return;
- var H=Math.round(W<520?W*1.28:W*.54);
+ var ROW=132,H0=Math.round(W<520?W*1.28:W*.54),H=H0+ROW;
  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.style.height=H+'px';}
  var dt=Math.min(.05,Math.max(0,(now-st.last)/1000));st.last=now;if(st.on)st.t+=dt*.42;
  var g=cv.getContext('2d'),u=frac(st.t),pow=u<POWER,narrow=W<520,
-  side=narrow?{x:0,y:0,w:W,h:H*.6}:{x:0,y:0,w:W*.62,h:H},top=narrow?{x:0,y:H*.6,w:W,h:H*.4}:{x:W*.62,y:0,w:W*.38,h:H};
+  side=narrow?{x:0,y:0,w:W,h:H0*.6}:{x:0,y:0,w:W*.62,h:H0},top=narrow?{x:0,y:H0*.6,w:W,h:H0*.4}:{x:W*.62,y:0,w:W*.38,h:H0};
  g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);g.fillStyle='#f4fafa';g.fillRect(0,0,W,H);
  g.lineCap='round';g.lineJoin='round';g.textAlign='center';
  function text(s,x,y,c,px,b){g.fillStyle=c;g.font=(b?'700 ':'')+(px||13)+'px system-ui,sans-serif';g.fillText(s,x,y);}
@@ -187,17 +207,47 @@ function demo(cv,now){
  var c=cilium(u,22);g.strokeStyle=pow?'#0f5f7d':'#3f8ba0';g.lineWidth=5;g.beginPath();c.forEach(function(q,i){var X=ox+q[0]*R,Y=oy-q[1]*RY-RY*.15;i?g.lineTo(X,Y):g.moveTo(X,Y);});g.stroke();
  g.fillStyle='#2f7d8d';g.beginPath();g.arc(ox,oy-RY*.15,5,0,6.2832);g.fill();
  text('counterclockwise · front →',ox,top.y+top.h-14,'#54707a',12);
+ // many cilia in a row, each a little behind its neighbour: the metachronal wave
+ var yb=H-20,n=Math.round(W/13),len=56;
+ g.strokeStyle='#dbe8ea';g.lineWidth=1;g.beginPath();g.moveTo(8,H0+4);g.lineTo(W-8,H0+4);g.stroke();
+ if(narrow){text('A row of cilia: each beats just after its neighbor,',W/2,H0+20,'#1d5560',12,true);text('so a wave travels forward →',W/2,H0+36,'#1d5560',12,true);}else text('A row of cilia: each beats just after its neighbor, so a wave travels forward →',W/2,H0+22,'#1d5560',13,true);
+ g.fillStyle='#bfe3df';g.fillRect(0,yb,W,10);
+ for(var j=0;j<n;j++){
+  var x=8+j*(W-16)/(n-1),ph=frac(st.t-x/150),pts=cilium(ph,12),p1=ph<POWER+.06;
+  g.strokeStyle=p1?'#0f5f7d':'rgba(63,139,160,.6)';g.lineWidth=p1?3:1.8;g.beginPath();
+  pts.forEach(function(q,i){var X=x+q[0]*len*.62,Y=yb-(q[2]+.05*Math.abs(q[1]))*len;i?g.lineTo(X,Y):g.moveTo(X,Y);});g.stroke();
+ }
+}
+// ---- the whole cell, large, with the water going by ----
+function cell(cv,now){
+ var st=cv._st;
+ if(!st)st=cv._st={last:now,on:!matchMedia('(prefers-reduced-motion: reduce)').matches,p:create({seed:9,speed:34,warm:2.3})};
+ var W=cv.clientWidth,dpr=Math.min(2,devicePixelRatio||1);if(!W)return;
+ var H=Math.round(Math.min(360,Math.max(190,W*.52)));
+ if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.style.height=H+'px';}
+ var dt=Math.min(.05,Math.max(0,(now-st.last)/1000));st.last=now;
+ var p=st.p;p.beating=st.on;if(st.on)p.step(dt*.6);
+ var g=cv.getContext('2d'),k=Math.min(W/218,H/112);
+ g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#f4fafa';g.fillRect(0,0,W,H);
+ g.save();g.translate(W/2,H/2+6);g.scale(k,k);
+ // marks fixed in the water: they pass by as the cell swims
+ g.fillStyle='#b9d3d8';for(var i=-6;i<=6;i++)for(var j=-2;j<=2;j++){var x=i*34+(j&1?17:0)-(((p.x%34)+34)%34),y=j*30;g.beginPath();g.arc(x,y,1.3,0,6.2832);g.fill();}
+ g.translate(-p.x,-p.y);p.draw(g);g.restore();
+ g.fillStyle=st.on?'#1d5560':'#a4492f';g.font='700 13px system-ui,sans-serif';g.textAlign='center';
+ g.fillText(st.on?'water flung back ←   cell swims forward →':'cilia still: the cell stops',W/2,18);
 }
 function loop(now){
  var list=document.querySelectorAll('canvas[data-cilia-demo]');
  for(var i=0;i<list.length;i++)demo(list[i],now);
+ list=document.querySelectorAll('canvas[data-cilia-cell]');
+ for(i=0;i<list.length;i++)cell(list[i],now);
  requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
 document.addEventListener('click',function(e){
  var b=e.target.closest&&e.target.closest('[data-cilia-stop]');if(!b)return;
- var cv=b.parentNode.querySelector('canvas[data-cilia-demo]');if(!cv||!cv._st)return;
- cv._st.on=!cv._st.on;b.textContent=cv._st.on?'Stop the cilia':'Start the cilia';
+ var all=[].slice.call(b.parentNode.querySelectorAll('canvas')).filter(function(c){return c._st;});if(!all.length)return;
+ var on=!all[0]._st.on;all.forEach(function(c){c._st.on=on;});b.textContent=on?'Stop the cilia':'Start the cilia';
 });
 window.Paramecium={create:create,cilium:cilium,LENGTH:A*2};
 })();
