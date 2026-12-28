@@ -86,7 +86,7 @@
       <p class="mid" data-t="2.5">Bread is full of glucose chains. So is wood.</p>
       <p class="big" data-t="1.8" data-clip="why">So why is one dinner, and the other furniture?</p>
       <p class="mid gold" data-t="4.9" data-clip="water">“Water?”</p></div>
-      <p class="press" data-t="0.8"><a class="next main" href="water.html">Yes. Water, please. →</a> <button type="button" id="again">↻ Order again</button></p>
+      <p class="press" data-t="0.8"><a class="next main" href="water.html">Yes. Water, please. →</a> <button type="button" id="hear" hidden>🔊 Hear the waiter</button> <button type="button" id="again">↻ Order again</button></p>
     </div>
   </section>
 </main>
@@ -108,32 +108,40 @@ try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { S = {}; }
 // One line at a time. A tap anywhere shows all of it at once.
 function finish() { clearTimeout(turn); if (open) open.forEach(function (x) { x.classList.remove('wait'); }); open = null; }
 function show(id, all) {
-  finish(); quiet(); ['door', 'menu', 'crunch', 'bill', 'end'].forEach(function (x) { $(x).hidden = x !== id; });
+  finish(); quiet(); later = []; ['door', 'menu', 'crunch', 'bill', 'end'].forEach(function (x) { $(x).hidden = x !== id; });
   $('scene').className = id; var whole = id === 'door' || id === 'menu'; $('before').hidden = !whole; $('after').hidden = whole;
-  if (all || still) return;
+  if (all) return;
+  if (still) {   // no motion: every line stands there at once, and his lines are heard one after the other
+    later = [].map.call($(id).querySelectorAll('[data-clip]'), function (x) { return x.getAttribute('data-clip'); });
+    setTimeout(function () { if (talk.paused && later.length) speak(later.shift()); }, 60); return;
+  }
   var list = open = [].slice.call($(id).querySelectorAll('[data-t]')); list.forEach(function (x) { x.classList.add('wait'); });
-  (function next() { if (!list.length) { open = null; return; } turn = setTimeout(function () { var x = list.shift(); x.classList.remove('wait'); if (x.hasAttribute('data-clip')) speak(x.getAttribute('data-clip')); next(); }, (small.matches || !CLIPS.length ? Math.min(1.5, list[0].getAttribute('data-t')) : list[0].getAttribute('data-t')) * 1000); })(); // no voice: no long waits
+  (function next() { if (!list.length) { open = null; return; } turn = setTimeout(function () { var x = list.shift(); x.classList.remove('wait'); if (x.hasAttribute('data-clip')) speak(x.getAttribute('data-clip')); next(); }, list[0].getAttribute('data-t') * 1000); })();
 }
 // He speaks: a clip lies over the picture while it plays. A line with data-clip="name" plays ../media/table/name.mp4 when it appears.
-// Computers only, until there are clips in the phone shape. One player for all clips: iPads allow sound only in a player that the student started.
-var talk = $('talk'), CLIPS = ['special', 'sugar', 'how', 'oak', 'dentist', 'bread', 'why', 'water'];
+// The clips are wide, so a phone gets his voice without the moving picture; so does a computer with animations turned off. One player for all clips: iPads and phones allow sound only in a player that the student started.
+var later = [], talk = $('talk'), CLIPS = ['special', 'sugar', 'how', 'oak', 'dentist', 'bread', 'why', 'water'];
 function file(n) { return '../media/table/' + n + '.mp4'; }
-if (!small.matches && !still && CLIPS.length) { talk.src = file(CLIPS[0]); CLIPS.slice(1).forEach(function (n) { fetch(file(n)).catch(function () {}); }); }
+talk.src = file(CLIPS[0]);
+function fetchAll() { fetchAll = function () {}; CLIPS.slice(1).forEach(function (n) { fetch(file(n)).catch(function () {}); }); }
+if (!small.matches) fetchAll();   // a phone waits until the student sits down
 function quiet() { talk.classList.remove('on'); talk.pause(); }
 function speak(n) {
-  if (small.matches || still || CLIPS.indexOf(n) < 0) return;
+  if (CLIPS.indexOf(n) < 0) return;
+  $('hear').hidden = true;
   if (talk.getAttribute('src') !== file(n)) talk.src = file(n); else talk.currentTime = 0;
-  talk.play().then(function () { talk.classList.add('on'); }).catch(function () {});
+  talk.play().then(function () { if (!small.matches && !still && !talk.paused) talk.classList.add('on'); }).catch(function (e) { if (e && e.name === 'NotAllowedError') $('hear').hidden = false; });   // the browser wants a tap first
 }
-talk.onended = quiet;
+talk.onended = function () { quiet(); if (later.length) speak(later.shift()); };
+$('hear').onclick = function () { finish(); later = ['why', 'water']; speak('bread'); };
 function go(id) { show(id); scrollTo(0, 0); var f = $(id).querySelector('[tabindex]'); if (f) f.focus({ preventScroll: true }); }
 document.querySelector('main').addEventListener('click', function (e) { if (!e.target.closest('button, a')) finish(); });
-$('sit').onclick = function () { go('menu'); speak('special'); };
+$('sit').onclick = function () { fetchAll(); go('menu'); speak('special'); };
 $('eat').onclick = function () { go('crunch'); $('scene').classList.add('bite'); };
 document.querySelectorAll('[data-say]').forEach(function (b) { b.onclick = function () { $('reply').textContent = b.getAttribute('data-say'); go('bill'); if (b.hasAttribute('data-voice')) speak(b.getAttribute('data-voice')); }; });
 $('food').onclick = function () { S.done = 1; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} go('end'); speak('bread'); };
 $('again').onclick = function () { go('menu'); speak('special'); };
-if (S.done) show('end', true); else show('door');
+if (S.done) { show('end', true); $('hear').hidden = false; } else show('door');   // back again: the page may not speak before a tap
 })();
 </script>
 <script src="/101Labs/shared/clear-work.js?v=1" data-clear="lab3.opening.v1" data-before="h1"></script>

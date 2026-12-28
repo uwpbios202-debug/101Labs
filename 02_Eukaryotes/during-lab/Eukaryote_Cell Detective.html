@@ -62,6 +62,12 @@ input:focus-visible, textarea:focus-visible { outline: 3px solid #FFD100; outlin
 /* the growing cube: one slider, two bars */
 .beside { display: flex; align-items: center; gap: 14px; }
 .beside .cube { flex: none; width: 120px; }
+.beside .cube.wide { width: 178px; }
+.had { margin-top: 8px; width: auto; }
+.sum.had th, .sum.had td { padding: 3px 18px 3px 0; }
+#guess .three { max-width: 640px; }
+#guess p { margin: 0 0 6px; }
+@media (min-width: 900px) { #card:has(#bars:not([hidden])) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 24px; align-items: center; } #card > :not(#play):not(#bars) { grid-column: 1 / -1; } }
 .grow p { margin: 0 0 6px; }
 .grow input { display: block; width: 100%; height: 44px; margin: 0; accent-color: #FFD100; cursor: pointer; }
 .meter { margin: 0 0 8px; font-weight: 600; }
@@ -376,6 +382,7 @@ function draw(move) {
     if (i >= items.length) closed();
     else if (items === SIZE && i === 0 && !met) meet();
     else if (items === SIZE && i === 3 && !grown) grow();
+    else if (items === SIZE && i === 8 && !split) cut();
     else ({ who, multi, mc, kind: mc, order, cube: cubes, num })[items[i].t](items[i], `<div class="count">${i + 1} of ${items.length}</div>`);
   }
   if (move) toTop();
@@ -470,10 +477,12 @@ function lesson(it) {
       blanks: [[full ? `${sa} : ${v}. Divide both by ${v}. ${sa} ÷ ${v} =` : `${sa} : ${v} =`, ratio, ': 1', 'Divide each side of the ratio by the volume number.', `${sa} ÷ ${v}`]] }
   ];
 }
+// the cubes already measured, so the pattern can be seen while it grows
+const before = it => { const old = SIZE.slice(0, SIZE.indexOf(it)); return old.length ? `<table class="sum had"><tr><th>Your cubes so far</th><th>Surface area</th><th>Volume</th><th>Ratio</th></tr>${old.map(c => `<tr><td>${c.side} cm</td><td>${c.want[0]} cm²</td><td>${c.want[1]} cm³</td><td>${c.want[2]} : 1</td></tr>`).join('')}</table>` : ''; };
 function cubes(it, count) {
   const steps = lesson(it), all = steps.flatMap((p, n) => p.blanks.map(b => ({ n, b })));
   let at = 0, misses = 0;
-  $('card').innerHTML = `${count}${title(it.q)}<div class="learn"><figure id="art"></figure><div id="steps"></div></div>${tail}`;
+  $('card').innerHTML = `${count}${title(it.q)}<div class="learn"><figure id="art"></figure><div id="steps"></div></div>${before(it)}${tail}`;
   const show = focus => {
     const end = at === all.length, now = end ? 9 : all[at].n;
     const p = steps[Math.min(now, 2)];
@@ -511,17 +520,44 @@ function meet() {
 let grown = false;
 function grow() {
   const most = 512, box = 177;
-  $('card').innerHTML = `${title('Watch the cube double')}<div class="grow"><div class="beside"><div class="cube" id="big"></div><div><p><label for="side">Slide to double the cube. Watch the two bars.</label></p><p class="said">Each side: <span id="cm"></span> cm</p><p class="said">Surface area to volume ratio: <span id="ratio"></span> : 1</p></div></div><input type="range" id="side" min="1" max="3" step="1" value="1"><div class="meter">Surface area: <span id="sa"></span> cm²<div><i id="saBar"></i></div></div><div class="meter vol">Volume: <span id="vol"></span> cm³<div><i id="volBar"></i></div></div></div>${tail}`;
+  $('card').innerHTML = `${title('Watch the cube double')}${guess('Guess first: when every side doubles, which one grows faster?', ['Surface area', 'Volume', 'Both the same'])}<div class="grow" id="play" hidden><div class="beside"><div class="cube" id="big"></div><div><p><label for="side">Slide to double the cube. Watch the two bars.</label></p><p class="said">Each side: <span id="cm"></span> cm</p><p class="said">Surface area to volume ratio: <span style="white-space:nowrap"><span id="ratio"></span> : 1</span></p></div></div><input type="range" id="side" min="1" max="3" step="1" value="1"></div><div class="meters" id="bars" hidden><div class="meter">Surface area: <span id="sa"></span> cm²<div><i id="saBar"></i></div></div><div class="meter vol">Volume: <span id="vol"></span> cm³<div><i id="volBar"></i></div></div></div>${tail}`;
   const e = $('side'), show = () => {
     const s = 2 ** e.value, sa = 6 * s * s, v = s ** 3, w = Math.round(s * 16 * 1.35) + 4;
     // the same frame for every size, so the cube really grows
     $('big').innerHTML = drawCube(s).replace(/width="\d+" height="\d+" viewBox="[^"]+"/, `width="120" height="120" viewBox="-2 ${w - box - 2} ${box} ${box}"`);
     $('cm').textContent = s; $('sa').textContent = sa; $('vol').textContent = v; $('ratio').textContent = +(6 / s).toFixed(2);
     $('saBar').style.width = 100 * sa / most + '%'; $('volBar').style.width = 100 * v / most + '%';
+    if (s === 8) $('next').hidden = false;
     e.setAttribute('aria-valuetext', `${s} cm. Surface area ${sa}, volume ${v}, ratio ${+(6 / s).toFixed(2)} to 1`);
   };
-  e.oninput = show; show();
-  $('next').hidden = false; $('next').onclick = () => { grown = true; draw(true); };
+  e.oninput = show; show(); guessed(g => { $('mine').textContent = `You guessed: ${g}. Slide to 8 cm and see.`; });
+  $('next').onclick = () => { grown = true; draw(true); };
+}
+// a guess before a slider. Not scored, not saved
+const guess = (q, opts) => `<div id="guess"><p>${q}</p><div class="three">${opts.map(o => `<button type="button" class="option">${o}</button>`).join('')}</div></div><p class="said" id="mine" role="status"></p>`;
+function guessed(then) {
+  buttons('#guess .option').forEach(b => b.onclick = () => { $('guess').hidden = true; $('play').hidden = $('bars').hidden = false; then(b.textContent); $('side').focus({ preventScroll: true }); });
+}
+// before "How are large organisms different": one big cube cut into small ones. The inside stays the same, the outside grows
+let split = false;
+const drawCut = n => {
+  const a = 104 / n, g = n > 1 ? 24 / (n - 1) : 0, u = a + g, k = .35, d = a * k, out = [], y0 = 130 * k;
+  for (let z = n - 1; z >= 0; z--) for (let y = n - 1; y >= 0; y--) for (let x = 0; x < n; x++)
+    out.push(`<g transform="translate(${(x * u + z * u * k).toFixed(1)} ${(y0 + y * u - z * u * k).toFixed(1)})"><path d="M0 0h${a}v${a}h-${a}z" fill="#0a8a4a"/><path d="M0 0l${d}-${d}h${a}l-${d} ${d}z" fill="#3fb573"/><path d="M${a} 0l${d}-${d}v${a}l-${d} ${d}z" fill="#066437"/></g>`);
+  return svg(178, 178, out.join(''), n === 1 ? 'One cube with 8 cm sides' : `${n ** 3} cubes with ${8 / n} cm sides`);
+};
+function cut() {
+  $('card').innerHTML = `${title('Cut the big cube into small cubes')}${guess('Guess first: you cut the 8 cm cube into 64 small cubes. The total surface area…', ['goes up', 'stays the same', 'goes down'])}<div class="grow" id="play" hidden><div class="beside"><div class="cube wide" id="big"></div><div><p><label for="side">Slide to cut. Watch the two bars.</label></p><p class="said"><span id="cm"></span></p><p class="said">Surface area to volume ratio: <span style="white-space:nowrap"><span id="ratio"></span> : 1</span></p></div></div><input type="range" id="side" min="0" max="2" step="1" value="0"></div><div class="meters" id="bars" hidden><div class="meter">Total surface area: <span id="sa"></span> cm²<div><i id="saBar"></i></div></div><div class="meter vol">Total volume: <span id="vol"></span> cm³<div><i id="volBar"></i></div></div></div>${tail}`;
+  const e = $('side'); let mine = '';
+  const show = () => {
+    const n = 2 ** e.value, s = 8 / n, sa = 6 * s * s * n ** 3, what = n === 1 ? '1 cube, each side 8 cm' : `${n ** 3} cubes, each side ${s} cm`;
+    $('big').innerHTML = drawCut(n); $('cm').textContent = what; $('sa').textContent = sa; $('vol').textContent = 512; $('ratio').textContent = 6 / s;
+    $('saBar').style.width = 100 * sa / 1536 + '%'; $('volBar').style.width = 100 * 512 / 1536 + '%';
+    e.setAttribute('aria-valuetext', `${what}. Total surface area ${sa}, total volume 512, ratio ${6 / s} to 1`);
+    if (n === 4) { $('mine').textContent = ''; $('next').hidden = false; say(`<p>You guessed: ${mine}. It went up, from 384 to 1536 cm². The inside is still 512 cm³. Each small cube has the ratio of your 2 cm cube, <span style="white-space:nowrap">3 : 1</span>.</p>`, true); }
+  };
+  e.oninput = show; show(); guessed(g => { mine = g; $('mine').textContent = `You guessed: ${g}. Slide to 64 cubes and see.`; });
+  $('next').onclick = () => { split = true; draw(true); };
 }
 function num(it, count) {
   let misses = 0;
@@ -541,7 +577,7 @@ function closed() {
   const r = S.r[S.c], m = missed(S.c), next = S.c + 1;
   $('card').innerHTML = `${title('Case closed: ' + CASES[S.c].tab)}<p>${sum(r)} of ${r.length} right on the first try.</p>${m.length ? `<h3>Look at these again</h3><ul class="again">${m.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}<div class="row"><button type="button" id="on">Next: ${CASES[next].tab}</button><button type="button" class="plain" id="redo">Do this case again</button></div>`;
   $('on').onclick = () => go(next);
-  $('redo').onclick = () => { S.r[S.c] = []; grown = met = false; go(S.c); };
+  $('redo').onclick = () => { S.r[S.c] = []; grown = met = split = false; go(S.c); };
 }
 
 /* ---------- case 6: the game ---------- */

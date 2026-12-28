@@ -188,13 +188,13 @@
     view(480, 230);
     function both(o) { return ring('L', 120, 125, o.L || {}) + ring('R', 360, 125, o.R || {}); }
     draw(both({}));
-    tapStep('LC1', 'Maltose: a 1–4 link. Tap the carbon on the LEFT glucose that bonds.', function () {
+    tapStep('LC1', 'Maltose has a 1–4 link. Tap carbon 1 on the LEFT glucose.', function () {
       draw(both({ L: { nums: { C1: 1 } } })); say.textContent = 'Yes: carbon 1 of the left glucose.';
-      tapStep('RC4', 'Now tap the carbon on the RIGHT glucose that bonds.', function () {
+      tapStep('RC4', 'Now tap carbon 4 on the RIGHT glucose.', function () {
         draw(both({ L: { nums: { C1: 1 } }, R: { nums: { C4: 4 } } })); say.textContent = 'Yes: carbon 4 of the right glucose. Watch.';
         setTimeout(join, 700);
-      }, 'Not that one. The link is 1–4.');
-    }, 'Not that one. The link is 1–4.');
+      }, 'Not that one. The link is 1–4: find carbon 4 on the RIGHT glucose.');
+    }, 'Not that one. The link is 1–4: find carbon 1 on the LEFT glucose.');
     function join() {
       var a = pos.LC1, b = pos.RC4, o = [(a[0] + b[0]) / 2, a[1] + 40];
       draw(both({ L: { nums: { C1: 1 }, drop: { C1: 1 } }, R: { nums: { C4: 4 }, drop: { C4: 1 } } }) +

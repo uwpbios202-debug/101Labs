@@ -26,17 +26,18 @@ button.go{background:var(--g);color:#fff}
 .why{background:#fffbe8;border-left:4px solid #f2c230;padding:8px 10px;border-radius:6px}
 .bar{height:8px;background:#dfe8df;border-radius:4px}.bar i{display:block;height:100%;background:var(--g);border-radius:4px}
 ul{padding-left:20px;margin:6px 0}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
 </style>
 </head>
 <body>
 <main>
-<h1>Today's Review</h1>
+<div class="top"><h1>Today's Review</h1><a class="btn" id="back" href="index.html">← Back to the labs</a></div>
 <p class="small" id="when"></p>
 <div id="stage" aria-live="polite"></div>
 </main>
 <script src="shared/review-engine.js?v=3"></script>
 <script src="shared/slides.js?v=1"></script>
-<script src="shared/review-bank.js?v=1"></script>
+<script src="shared/review-bank.js?v=2"></script>
 <script src="shared/review-lab1.js?v=3"></script>
 <script src="shared/review-core.js?v=1"></script>
 <script src="shared/review-stations.js?v=1"></script>
@@ -56,6 +57,29 @@ function btn(text,fn,cls){var b=el('button',text,cls);b.type='button';b.onclick=
 function card(){stage.textContent='';var c=el('section',undefined,'card');stage.appendChild(c);return c;}
 function nice(s){return new Date(s+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});}
 function labs(a){return a.length>1?'Labs '+a[0]+' to '+a[a.length-1]:'Lab '+a[0];}
+// Back goes to the page the student came from, at the place they left it. Remembered for this tab, so a reload or a look at My Slides does not lose it.
+var FROM='';
+(function(){
+  var base=new URL('.',location.href).href,r=document.referrer.split('#')[0],old='';try{old=sessionStorage.getItem('review.from')||'';}catch(e){}
+  if(r.indexOf(base)!==0||/\/(review|search)\.html|sign-?in/i.test(r)||(old&&/my-slides\.html/.test(r)))r='';
+  FROM=r||old;if(r)try{sessionStorage.setItem('review.from',r);}catch(e){}
+  if(FROM===base)FROM=base+'index.html';
+})();
+function backName(){
+  var p=decodeURIComponent(FROM.slice(new URL('.',location.href).href.length)).split('?')[0],n='';
+  if(!p||p==='index.html')return '← Back to the labs';
+  if(p==='student/index.html'||p==='student/')return '← Back to My Dashboard';
+  if(p==='student/my-grades.html')return '← Back to My Grades';
+  (LABS||[]).forEach(function(l){if(l.folder&&(p===l.folder+'/index.html'||p===l.folder+'/'))n='Lab '+l.n;Object.keys(l.stages||{}).forEach(function(k){(l.stages[k]||[]).forEach(function(s){if(!n&&s.href.split(/[?#]/)[0]===p)n=s.label;});});});
+  return n?'← Back to '+n:'← Back';
+}
+var LABS=null;
+function backLink(a){
+  a=a||el('a','','btn');a.textContent=backName();a.href=FROM||'index.html';
+  a.onclick=function(e){if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&FROM&&document.referrer.split('#')[0]===FROM&&history.length>1){e.preventDefault();history.back();}};
+  return a;
+}
+backLink(document.getElementById('back'));
 function banner(p){
   var n=p.next;
   when.textContent=(LOOK?'Looking ahead at '+nice(TODAY)+' (nothing is saved). ':'')+(n?(n.type==='exam'?'Exam '+(n.n===1?'I':'II'):'Quiz '+n.n)+' on '+labs(n.labs)+': '+(n.days===0?'today':n.days===1?'tomorrow':'in '+n.days+' days')+', '+nice(n.date)+'.':'No more quizzes or exams.');
@@ -152,16 +176,16 @@ function done(){
   if(LAB){
     load();S.practice=S.practice||{};S.practice[LAB]=TODAY;save();round++;
     var r=el('div',undefined,'row');r.appendChild(btn('Practice again',function(){begin(planned().set);},'go'));
-    var g=el('a','My Grades','btn');g.href='student/my-grades.html';r.appendChild(g);var h=el('a','My Dashboard','btn');h.href='student/index.html';r.appendChild(h);c.appendChild(r);return;
+    var g=el('a','My Grades','btn');g.href='student/my-grades.html';r.appendChild(g);var h=el('a','My Dashboard','btn');h.href='student/index.html';r.appendChild(h);if(!/student\/(index|my-grades)\.html/.test(FROM))r.appendChild(backLink());c.appendChild(r);return;
   }
   c.appendChild(el('p',score<n?'The ones you missed come back tomorrow.':'They come back later, further apart.'));
   var p=planned(),row=el('div',undefined,'row');
   if(p.set.length)row.appendChild(btn('Do '+p.set.length+' more',function(){set=p.set;at=0;first={};again=[];score=0;ask();}));
-  var a=el('a','Back to the labs','btn');a.href='index.html';row.appendChild(a);c.appendChild(row);
+  row.appendChild(backLink());c.appendChild(row);
 }
 Promise.all(['shared/semester.json','shared/labs.json'].map(function(u){return fetch(u,{cache:'no-cache'}).then(function(r){return r.json();});})).then(function(j){
   var sec='';try{sec=(JSON.parse(localStorage.getItem('bios101_session'))||{}).section||'';}catch(e){}
-  cal=E.calendar(j[0],j[1],sec);j[1].forEach(function(l){titles[l.n]=l.title;});home();
+  LABS=j[1];backLink(document.getElementById('back'));cal=E.calendar(j[0],j[1],sec);j[1].forEach(function(l){titles[l.n]=l.title;});home();
 }).catch(function(){card().appendChild(el('p','The calendar did not load. Check your connection and reload.'));});
 })();
 </script>

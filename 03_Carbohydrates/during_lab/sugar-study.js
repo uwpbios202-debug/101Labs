@@ -196,7 +196,7 @@
       if (!g || data.guess[to] != null) return;
       e.stopPropagation();   // guess first
       center(sb);
-      box.hidden = false; next.disabled = true; btns.textContent = ''; q.textContent = 'Guess first: ' + g[0];
+      box.hidden = false; next.disabled = true; btns.textContent = ''; q.textContent = 'Guess first: ' + g[0] + ' Tap your answer.';
       g[1].forEach(function (text, k) {
         var b = el('button', null, text); b.type = 'button';
         b.addEventListener('click', function () {
