@@ -51,6 +51,41 @@
   @media (max-width: 600px) { .pick { grid-template-columns: repeat(3, 1fr); } .tools label { flex: 1 1 100%; } .tools select { flex: 1; min-width: 0; } }
   @media (max-width: 360px) { .cell { grid-template-columns: minmax(0, 1fr) 70px 36px; } .cell .ex { grid-column: 1 / -1; min-height: 44px; } }
   @media (min-width: 900px) { .cells { grid-template-columns: 1fr 1fr; } .side { grid-template-columns: 1fr 1fr; } .side > .span { grid-column: 1 / -1; } .set.many { grid-template-columns: 1fr 1fr 1fr; } }
+  /* Analysis and tools (grades-plus.js) */
+  .top { min-height: 84px; padding: 8px 14px; border-radius: 12px; background: linear-gradient(90deg, rgba(1,49,26,.94) 30%, rgba(1,49,26,.55)), url(/101Labs/images/web/07_nucleic_acids.webp) center / cover; }
+  textarea.in { padding: 8px; }
+  .in.pts[data-gc], .in.pts[data-gf] { width: 76px; }
+  main button.sort { padding: 0; text-align: center; text-decoration: none; }
+  main button.name { min-width: 0; padding: 0 4px 0 0; border: 0; background: none; font-weight: 700; text-decoration: underline; }
+  .rank th:nth-child(2), .rank td:nth-child(2) { text-align: left; }
+  main table button, main button.name { color: #fff; }
+  main th button { color: #FFD100; }
+  .checks { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 0 0 -6px; }
+  .checks label { display: flex; align-items: center; gap: 6px; min-height: 44px; font-size: .88rem; }
+  .checks input, main td input[type=checkbox] { width: 22px; height: 22px; accent-color: #FFD100; }
+  .tag { display: block; font-size: .75rem; color: #FFD100; }
+  .calc { font-weight: 600; }
+  .low, .flag { color: #ffb3a7; font-weight: 700; }
+  tr.off td { opacity: .5; }
+  tr.avg td { font-weight: 700; border-top: 2px solid #FFD100; }
+  .cell.tight { display: inline-block; border: 0; padding: 0; }
+  .cell.tight em { display: block; max-width: 150px; white-space: normal; text-align: left; font-size: .75rem; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 8px 0; }
+  .tiles div { padding: 6px 10px; border-radius: 8px; background: rgba(255,255,255,.09); }
+  .tiles small { display: block; color: #cfe6d7; }
+  .tiles b { font-size: 1.3rem; }
+  .svgbox { overflow-x: auto; }
+  svg.chart { display: block; width: 100%; height: auto; }
+  svg.chart text { fill: #fff; font: 11px "Segoe UI", system-ui, sans-serif; }
+  .pj { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 2px 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,.16); }
+  .pj b { grid-column: 1 / -1; }
+  .pj input[type=range] { width: 100%; min-width: 0; min-height: 44px; accent-color: #FFD100; }
+  .pj label { grid-column: 1 / -1; display: flex; gap: 6px; align-items: center; min-height: 44px; }
+  .pj label input { width: 22px; height: 22px; }
+  p.big { font-size: 1.25rem; }
+  .side > .card { min-width: 0; margin-top: 6px; }
+  #view > .card { margin-top: 6px; }
+  .card.ctl { padding: 8px 12px; }
 </style>
 </head>
 <body>
@@ -59,6 +94,7 @@
   <div id="app"><div class="card">Loading the gradebook…</div></div>
 </main>
 <script src="/101Labs/shared/bios101-account.js?v=2"></script>
+<script src="/101Labs/instructor/grades-plus.js?v=1"></script>
 <script>
 (function () {
   'use strict';
@@ -66,7 +102,7 @@
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var num = function (v) { return String(Math.round(v * 100) / 100); };
   var plural = function (n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); };
-  var D = null, TAB = 'scores', SECTION = '', OPEN = '', IMP = null, busy = false, setupDirty = false;
+  var P = null, T = null, D = null, TAB = 'scores', SECTION = '', OPEN = '', IMP = null, busy = false, setupDirty = false;
   var PEND = {};   // typed but not saved: 'email|item' -> {raw, ex}
 
   /* ---- Data ---- */
@@ -108,12 +144,14 @@
 
   /* ---- Frame ---- */
   function frame() {
-    var tabs = [['scores', 'Scores'], ['enter', D.can_edit ? 'Enter scores' : 'One at a time']].concat(D.can_edit ? [['import', 'Canvas file']] : []).concat([['summary', 'Summary'], ['setup', 'Points, letters'], ['history', 'Changes']]);
+    var tabs = [['scores', 'Scores'], ['enter', D.can_edit ? 'Enter scores' : 'One at a time'], ['summary', 'Insights'], ['stats', 'Statistics'], ['charts', 'Charts'], ['students', 'Students'], ['activity', 'Activity'], ['final', 'Final scores']].concat(D.can_edit ? [['import', 'Canvas file']] : []).concat([['setup', 'Items, letters'], ['history', 'Changes']]);
     var secs = D.students.map(function (s) { return s.section || ''; }).filter(function (s, i, a) { return s && a.indexOf(s) === i; }).sort();
     if (SECTION && secs.indexOf(SECTION) < 0) SECTION = '';
     $('app').innerHTML = '<div class="pick" role="group" aria-label="Gradebook parts">' + tabs.map(function (t) { return '<button type="button" data-tab="' + t[0] + '"' + (TAB === t[0] ? ' aria-current="page"' : '') + '>' + t[1] + '</button>'; }).join('') + '</div>' +
       '<div class="tools"><label>Section <select id="section"><option value="">All sections</option>' + secs.map(function (s) { return '<option value="' + esc(s) + '"' + (s === SECTION ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join('') + '</select></label>' +
-      '<button type="button" class="plain" id="csv">Download CSV</button><span class="soft" id="state"></span></div>' +
+      '<button type="button" class="plain" id="csv">Download CSV</button>' +
+      '<label>View as a student <select id="viewas"><option value="">Pick one</option>' + D.students.map(function (s) { return '<option value="' + esc(s.email) + '">' + esc(who(s)) + '</option>'; }).join('') + '</select></label><a class="goto" id="viewlink" target="_blank" rel="noopener" hidden>Open their page</a>' +
+      '<span class="soft" id="state"></span></div>' +
       '<div id="msg" role="status" hidden></div><div id="view"></div><div id="bar" hidden></div>';
     state(); view();
   }
@@ -125,28 +163,11 @@
   function view() {
     setupDirty = false;
     [].forEach.call(document.querySelectorAll('[data-tab]'), function (b) { if (b.dataset.tab === TAB) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
-    ({ scores: vScores, enter: vEnter, import: vImport, summary: vSummary, setup: vSetup, history: vHistory })[TAB]();
+    P.data(D); P.tools(T);
+    var own = { scores: P.scores, enter: vEnter, import: vImport, summary: vSummary, setup: vSetup, history: vHistory }[TAB];
+    if (own) own(); else P.view(TAB);
+    [].forEach.call(document.querySelectorAll('.cell[data-k]'), mark);
     bar();
-  }
-
-  /* ---- Scores: the whole table ---- */
-  function cellText(s, i) {
-    var c = s.scores[i.key];
-    if (!c) return '–';
-    if (c.excused) return 'EX';
-    return s.totals.dropped === i.key ? '<span class="out">' + num(c.score) + '</span>' : num(c.score);
-  }
-  function vScores() {
-    var list = students(), its = items();
-    if (!list.length) { $('view').innerHTML = '<div class="card"><h2>No students</h2><p>Add students on the <a href="/101Labs/instructor/class-list.html">class list</a> first.</p></div>'; return; }
-    $('view').innerHTML = '<div class="card"><p class="soft">– not graded yet, not counted · EX excused, left out · 0 counts as zero · crossed out = dropped quiz. Percent and letter are for lab, so far.</p>' +
-      '<div class="scroll"><table class="grade"><thead><tr><th scope="col">Student</th><th scope="col">Percent</th><th scope="col">Letter</th><th scope="col">Points</th><th scope="col">Extra</th>' +
-      its.map(function (i) { return '<th scope="col"><button type="button" data-open="i:' + i.key + '">' + esc(i.label) + '</button><br>' + num(i.points) + '</th>'; }).join('') + '</tr></thead><tbody>' +
-      list.map(function (s) {
-        var t = s.totals;
-        return '<tr><td><button type="button" data-open="s:' + esc(s.email) + '">' + esc(who(s)) + '</button></td><td>' + (t.percent == null ? '–' : esc(t.percent) + '%') + '</td><td>' + esc(t.letter || '–') + '</td><td>' + num(t.earned) + ' / ' + num(t.graded) + '</td><td>' + (t.extra ? '+' + num(t.extra) : '–') + '</td>' +
-          its.map(function (i) { return '<td>' + cellText(s, i) + '</td>'; }).join('') + '</tr>';
-      }).join('') + '</tbody></table></div></div>';
   }
 
   /* ---- Enter scores: one item for the class, or one student ---- */
@@ -168,7 +189,26 @@
     } else h += '</div>';
     if (cells.length) h += (D.can_edit ? '<p class="soft">Blank = not graded yet. Type 0 for a zero. Enter moves to the next box.</p>' : '') + '<div class="cells">' + cells.map(cellHTML).join('') + '</div>';
     $('view').innerHTML = h + '</div>';
-    [].forEach.call(document.querySelectorAll('.cell[data-k]'), mark);
+    if (OPEN[0] === 'i') {
+      $('view').firstChild.insertAdjacentHTML('beforeend', '<p class="soft" id="count">' + esc(countText(item(id), list)) + '</p>' +
+        (D.can_edit && item(id).kind !== 'extra' ? '<button type="button" class="plain" id="fill">Give every blank ' + num(item(id).points) + ' points</button>' : ''));
+    }
+  }
+  function countText(it, list) {
+    var c = list.filter(function (s) { return !P.status(s); }).map(function (s) { return saved(s.email, it.key); });
+    var got = c.filter(function (x) { return x.score != null; }), ex = c.filter(function (x) { return x.excused; }).length;
+    return 'Saved now: ' + got.length + ' scored, ' + ex + ' excused, ' + (c.length - got.length - ex) + ' blank' + (got.length ? ' · average ' + num(got.reduce(function (t, x) { return t + x.score; }, 0) / got.length) + ' of ' + num(it.points) : '') + '.';
+  }
+  // Only fills the boxes. Nothing is saved until Save.
+  function fillBlanks() {
+    var it = item(OPEN.slice(2)), n = 0;
+    students().forEach(function (s) {
+      var k = s.email + '|' + it.key, o = saved(s.email, it.key);
+      if (P.status(s) || PEND[k] || o.excused || o.score != null) return;
+      PEND[k] = { raw: num(it.points), ex: false }; n++;
+    });
+    view();
+    say(n ? n + (n === 1 ? ' blank box' : ' blank boxes') + ' filled with ' + num(it.points) + '. Check them, then press Save.' : 'There is no blank box to fill.');
   }
   function cellHTML(c) {
     var k = c[0] + '|' + c[1], now = saved(c[0], c[1]), p = PEND[k] || { raw: now.score == null ? '' : num(now.score), ex: now.excused }, id = 'c-' + esc(k);
@@ -228,7 +268,13 @@
       var t = s.totals;
       rows.push([s.name, s.email, s.section].concat(its.map(function (i) { var c = s.scores[i.key]; return !c ? '' : c.excused ? 'EX' : c.score; }), [t.earned, t.extra, t.graded, t.percent, t.letter, t.dropped ? item(t.dropped).label : '']));
     });
-    return '\uFEFF' + rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n') + '\r\n';
+    return csvOf(rows);
+  }
+  function csvOf(rows) { return '\uFEFF' + rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n') + '\r\n'; }
+  function download(content, name, type, ext) {
+    var a = document.createElement('a'); a.href = URL.createObjectURL(content instanceof Blob ? content : new Blob([content], { type: type }));
+    a.download = name + '-' + new Date().toISOString().slice(0, 10) + '.' + ext; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 5000);
   }
   function parseCsv(t) {
     var rows = [], row = [], v = '', q = false;
@@ -359,17 +405,18 @@
 
   /* ---- Summary ---- */
   function vSummary() {
-    var list = students(), got = list.filter(function (s) { return s.totals.exact != null; }), v = got.map(function (s) { return s.totals.exact; }).sort(function (a, b) { return a - b; }), n = v.length;
+    P.view('summary');
+    var list = students().filter(function (s) { return !P.status(s); }), got = list.filter(function (s) { return s.totals.exact != null; }), v = got.map(function (s) { return s.totals.exact; }).sort(function (a, b) { return a - b; }), n = v.length;
     var avg = n ? v.reduce(function (a, b) { return a + b; }, 0) / n : null, mid = n ? (n % 2 ? v[(n - 1) / 2] : (v[n / 2 - 1] + v[n / 2]) / 2) : null;
     var counts = D.letters.map(function (l) { return [l.letter, got.filter(function (s) { return s.totals.letter === l.letter; }).length]; }), top = Math.max.apply(null, [1].concat(counts.map(function (c) { return c[1]; })));
-    $('view').innerHTML = '<div class="side"><div class="card"><h2>Lab grades so far</h2><p>' + plural(list.length, 'student') + ', ' + n + ' with a grade.</p>' + (n ? '<p>Average <b>' + avg.toFixed(1) + '%</b> · Middle <b>' + mid.toFixed(1) + '%</b></p>' +
+    $('view').insertAdjacentHTML('beforeend', '<div class="side"><div class="card"><h2>Lab grades so far</h2><p>' + plural(list.length, 'student') + ', ' + n + ' with a grade.</p>' + (n ? '<p>Average <b>' + avg.toFixed(1) + '%</b> · Middle <b>' + mid.toFixed(1) + '%</b></p>' +
       '<table><tbody>' + counts.map(function (c) { return '<tr><td style="width:44px">' + esc(c[0]) + '</td><td style="width:44px">' + c[1] + '</td><td class="l"><span class="meter" style="width:' + Math.round(c[1] / top * 100) + '%"></span></td></tr>'; }).join('') + '</tbody></table>' : '') +
       '</div><div class="card"><h2>Each item</h2><p class="soft">Averages use graded work only. Blank and excused are not counted.</p><div class="scroll"><table><thead><tr><th>Item</th><th>Graded</th><th>Average</th><th>Blank</th><th>Excused</th></tr></thead><tbody>' +
       items().map(function (i) {
         var s = list.map(function (x) { return x.scores[i.key]; }), g = s.filter(function (c) { return c && c.score != null; }), ex = s.filter(function (c) { return c && c.excused; }).length;
         var a = g.length ? g.reduce(function (t, c) { return t + c.score; }, 0) / g.length : null;
         return '<tr><td>' + esc(i.label) + '</td><td>' + g.length + '</td><td>' + (a == null ? '–' : a.toFixed(1) + ' / ' + num(i.points)) + '</td><td>' + (s.length - g.length - ex) + '</td><td>' + ex + '</td></tr>';
-      }).join('') + '</tbody></table></div></div></div>';
+      }).join('') + '</tbody></table></div></div></div>');
   }
 
   /* ---- Points, letters, late date, final ---- */
@@ -388,15 +435,16 @@
       (e ? '<div class="tools" style="margin:0"><input class="in" type="datetime-local" id="late" aria-label="Late work accepted until, Chicago time" value="' + esc(D.late_local || '') + '"><button type="button" id="save-late">Save date</button>' + (D.late_until ? '<button type="button" class="plain" id="no-late">No date</button>' : '') + '</div>' : '') +
       '<h2 style="margin:10px 0 4px;color:#FFD100">Scores are final</h2><p>' + (D.final_at ? 'Marked final ' + esc(day(D.final_at)) + '. Students and instructors see this.' : 'Not marked final yet.') + (blanks ? ' <b>' + plural(blanks, 'score') + '</b> still blank. A blank is not a zero: it is left out of that student’s grade.' : '') + '</p>' +
       (e ? '<button type="button" id="final"' + (D.final_at ? ' class="plain">Not final any more' : '>Mark scores final') + '</button>' : '') + '</div></div>';
-    $('view').innerHTML = h;
+    $('view').innerHTML = h + P.setupExtra();
   }
   // own = the boxes this save covers. Anything else typed on this page part stays typed.
-  function saveSetup(fn, args, done, own) {
+  function saveSetup(fn, args, done, own, apply) {
     if (busy) return;
     busy = true; say('');
     api(fn, args).then(function (d) { 
       var kept = [].filter.call(document.querySelectorAll('#view .in'), function (i) { return i.value !== i.defaultValue && !(own && i.closest(own)); }).map(function (i) { return [i.getAttribute('aria-label'), i.value]; });
-      D = d; busy = false; state(); view();
+      if (apply) apply(d); else D = d;
+      busy = false; state(); view();
       if (TAB === 'setup') [].forEach.call(document.querySelectorAll('#view .in'), function (i) { kept.forEach(function (k) { if (k[0] === i.getAttribute('aria-label')) { i.value = k[1]; setupDirty = true; } }); });
       say(done + (setupDirty ? ' Other boxes you changed are not saved yet.' : ''));
     }).catch(function (e) { busy = false; say('Not saved. ' + why(e), true); });
@@ -418,6 +466,7 @@
     $('view').innerHTML = '<div class="card"><h2>Changes</h2><p class="soft">The last 200 changes: who, when, old and new.</p><div id="hist">Loading…</div></div>';
     var show = function (v) {
       if (v == null) return 'none';
+      if (typeof v === 'object' && 'text' in v) return v.text;
       if (Array.isArray(v)) return v.map(function (l) { return l.letter + ' ' + num(l.min); }).join(', ');
       if (typeof v === 'string') return day(v);
       return 'points' in v ? v.label + ', ' + num(v.points) + ' points' : asText(v);
@@ -442,9 +491,9 @@
     else if (t.id === 'save') saveTyped();
     else if (t.id === 'undo') { if (confirm('Undo every score that is not saved?')) { PEND = {}; say(''); view(); } }
     else if (t.id === 'fresh') { if (busy) return; busy = true; api('bios101_grades_load').then(function (d) { D = d; busy = false; state(); view(); say('These are the latest scores. What you typed is still here, not saved yet.'); }).catch(function (x) { busy = false; bar(); say(why(x), true); }); }
+    else if (t.id === 'fill') fillBlanks();
     else if (t.id === 'csv') {
-      var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csvText()], { type: 'text/csv;charset=utf-8' }));
-      a.download = 'bios101-grades-' + new Date().toISOString().slice(0, 10) + '.csv'; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+      download(csvText(), 'bios101-grades', 'text/csv;charset=utf-8', 'csv');
       say('The file has names and grades in it. Keep it private.');
     }
     else if (t.id === 'imp-no') { IMP = null; say(''); view(); }
@@ -467,6 +516,7 @@
     var t = e.target;
     if (t.id === 'section') { if (TAB === 'setup' && !leaving()) { t.value = SECTION; return; } SECTION = t.value; view(); }
     else if (t.id === 'open') { OPEN = t.value; view(); }
+    else if (t.id === 'viewas') { var a = $('viewlink'); a.hidden = !t.value; a.href = '/101Labs/student/my-grades.html#as=' + encodeURIComponent(t.value); }
     else if (t.dataset.row) { IMP.rows[t.dataset.row].pick = t.value; view(); $(t.id).focus(); }
     else if (t.dataset.col) { IMP.cols[t.dataset.col].pick = t.value; view(); $(t.id).focus(); }
     else if (t.id === 'file' && t.files[0]) {
@@ -478,7 +528,10 @@
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Enter' || !e.target.closest('.cell[data-k]')) return;
     e.preventDefault();
-    var all = [].slice.call(document.querySelectorAll('.cell .in:not(:disabled)')), n = all[all.indexOf(e.target) + 1];
+    var tight = e.target.closest('.cell.tight'), all = [].slice.call(document.querySelectorAll('.cell .in:not(:disabled)'));
+    // in the big table, Enter goes down the same column
+    if (tight) { var key = split(tight.dataset.k).item; all = all.filter(function (b) { return split(b.closest('.cell').dataset.k).item === key; }); }
+    var n = all[all.indexOf(e.target) + 1];
     if (n) { n.focus(); n.select(); }
   });
   addEventListener('beforeunload', function (e) { if (Object.keys(PEND).length || setupDirty) { e.preventDefault(); e.returnValue = ''; } });
@@ -491,12 +544,30 @@
     $('app').innerHTML = '<div class="card">Loading the gradebook…</div>';
     BIOS101.requireInstructor().then(function () { return BIOS101.call('bios101_grades_load'); }).then(function (d) {
       if (!d) { location.replace(BIOS101.accountUrl()); return; }
-      D = d; frame();
+      D = d;
+      return BIOS101.call('bios101_grades_tools').then(function (t) { T = t; return ''; }, function (e) { T = null; return e.status === 404 ? '' : 'Statuses and saved columns did not load. ' + why(e); })
+        .then(function (problem) { frame(); if (problem) say(problem, true); });
     }).catch(function (e) {
       $('app').innerHTML = '<div class="card" role="alert"><h2>The gradebook could not be loaded</h2><p>' + esc(/sign-in has ended|Instructor only/i.test(e.message) ? 'Your sign-in has ended. Sign in again from the instructor page.' : why(e)) + '</p><button type="button" id="again">Try again</button></div>';
     });
   }
-  window.BIOS101Grades = { parseCsv: parseCsv, csvText: csvText };   // for the tests
+  P = window.GradesPlus({
+    esc: esc, num: num, plural: plural, items: items, students: students, who: who, api: api, why: why, say: say, day: day, csv: csvOf, download: download,
+    pend: function (email, key) { var o = saved(email, key); return PEND[email + '|' + key] || { raw: o.score == null ? '' : num(o.score), ex: o.excused }; },
+    unsaved: function () { return Object.keys(PEND).length > 0; },
+    draw: function () {   // redraw without losing the place, or boxes typed and not saved on Items, letters
+      var y = scrollY, kept = TAB !== 'setup' ? [] : [].filter.call(document.querySelectorAll('#view .in:not([data-cc])'), function (i) { return i.value !== i.defaultValue; }).map(function (i) { return [i.getAttribute('aria-label'), i.value]; });
+      view();
+      [].forEach.call(document.querySelectorAll('#view .in'), function (i) { kept.forEach(function (k) { if (k[0] === i.getAttribute('aria-label')) { i.value = k[1]; setupDirty = true; } }); });
+      scrollTo(0, y);
+    },
+    redraw: function (tab) { if (TAB === tab) view(); },
+    open: function (tab) { TAB = tab; say(''); view(); scrollTo(0, 0); },
+    setData: function (d) { D = d; },
+    setTools: function (t) { T = t; },
+    write: function (fn, args, done, apply) { saveSetup(fn, args, done, '[data-add], [data-cc]', apply); }
+  });
+  window.BIOS101Grades = { parseCsv: parseCsv, csvText: csvText, plus: P };   // for the tests
   load();
 })();
 </script>
