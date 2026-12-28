@@ -952,5 +952,47 @@ window.REVIEW_BANK=(window.REVIEW_BANK||[]).concat([
 "a": 0,
 "href": "/101Labs/01_Science_of_Biology/prelab/laws-theories.html",
 "id": "1c-b670e52d"
+},
+{
+"q": "Can a scientific law be revised?",
+"o": [
+"Yes, when new observations require it",
+"No, a law is final",
+"Only if nature changes",
+"Only by turning it into a theory"
+],
+"why": "Your instructor: A scientific law can be revised when new observations require it. The natural law itself does not change.",
+"lab": 1,
+"a": 0,
+"href": "/101Labs/01_Science_of_Biology/prelab/laws-theories.html",
+"id": "1c-9ee81de7"
+},
+{
+"q": "New observations require a scientific law to be revised. What has changed?",
+"o": [
+"our description; the natural law itself has not",
+"the natural law itself",
+"nature’s behavior",
+"nothing can require a revision"
+],
+"why": "Your instructor: A scientific law can be revised when new observations require it. The natural law itself does not change.",
+"lab": 1,
+"a": 0,
+"href": "/101Labs/01_Science_of_Biology/prelab/laws-theories.html",
+"id": "1c-66d9099b"
+},
+{
+"q": "Which one does NOT change when scientists revise a scientific law?",
+"o": [
+"the natural law",
+"the description",
+"the wording of the scientific law",
+"what scientists understand"
+],
+"why": "Your instructor: A scientific law can be revised when new observations require it. The natural law itself does not change.",
+"lab": 1,
+"a": 0,
+"href": "/101Labs/01_Science_of_Biology/prelab/laws-theories.html",
+"id": "1c-f0203d68"
 }
 ]);
