@@ -16,7 +16,6 @@ h1{margin:6px 0;color:var(--g);font-size:1.4rem}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 button,.btn{min-height:44px;padding:6px 16px;border:2px solid var(--g);border-radius:10px;background:#fff;color:var(--g);font:inherit;font-weight:700;cursor:pointer;text-decoration:none;box-sizing:border-box;display:inline-flex;align-items:center}
 button.go{background:var(--g);color:#fff}
-button.sure[aria-pressed=true]{background:#fff0b3}
 .opts{display:grid;gap:8px}
 .opts button{justify-content:flex-start;text-align:left;color:#000}
 .opts button:disabled{cursor:default;opacity:1}
@@ -33,15 +32,16 @@ ul{padding-left:20px;margin:6px 0}
 <p class="small" id="when"></p>
 <div id="stage" aria-live="polite"></div>
 </main>
-<script src="shared/review-engine.js?v=1"></script>
+<script src="shared/review-engine.js?v=2"></script>
 <script src="shared/review-bank.js?v=1"></script>
+<script src="shared/review-lab1.js?v=1"></script>
 <script>
 (function(){
 'use strict';
 var E=window.ReviewEngine,BANK=window.REVIEW_BANK||[],KEY='bios101.review.v1',stage=document.getElementById('stage'),when=document.getElementById('when');
 // review.html?today=2027-02-09 shows that day, to look ahead. Nothing is saved then.
 var m=/[?&]today=(\d{4}-\d\d-\d\d)/.exec(location.search),d=new Date(),TODAY=m?m[1]:d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2),LOOK=!!m;
-var cal,titles={},S,set=[],at=0,sure='',first={},again=[],score=0;
+var cal,titles={},S,set=[],at=0,first={},again=[],score=0;
 function load(){var x;try{x=JSON.parse(localStorage.getItem(KEY));}catch(e){}S=!LOOK&&x&&typeof x==='object'&&x.q?x:{v:1,q:{}};}
 function save(){if(!LOOK)try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 function el(tag,text,cls){var e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}
@@ -65,24 +65,21 @@ function home(){
 }
 function ask(){
   var x=set[at];if(!x)return done();
-  sure='';var c=card(),n=set.length;
+  var c=card(),n=set.length;
   var bar=el('div',undefined,'bar'),i=el('i');i.style.width=Math.round(at/n*100)+'%';bar.appendChild(i);c.appendChild(bar);
   c.appendChild(el('p','Question '+(at+1)+' of '+n+' · Lab '+x.lab,'small'));
   c.appendChild(el('p',x.q,'q'));
-  c.appendChild(el('p','How sure are you? Say first.','small'));
-  var row=el('div',undefined,'row'),opts=el('div',undefined,'opts');
-  [['guess','Guessing'],['think','Think so'],['sure','Sure']].forEach(function(s){var b=btn(s[1],function(){sure=s[0];[].forEach.call(row.children,function(y){y.setAttribute('aria-pressed',String(y===b));});[].forEach.call(opts.children,function(y){y.disabled=false;});},'sure');b.setAttribute('aria-pressed','false');row.appendChild(b);});
-  c.appendChild(row);
+  var opts=el('div',undefined,'opts');
   var order=x.o.map(function(t,k){return k;});
   if(!x.o.every(function(t){return /^(all|none|both)\b/i.test(t);}))order.sort(function(a,b){return E.hash(x.id+TODAY+at+a)-E.hash(x.id+TODAY+at+b);});
-  order.forEach(function(k){var b=btn(x.o[k],function(){pick(x,k,opts,order,c);});b.disabled=true;opts.appendChild(b);});
+  order.forEach(function(k){opts.appendChild(btn(x.o[k],function(){pick(x,k,opts,order,c);}));});
   c.appendChild(opts);
 }
 function pick(x,k,opts,order,c){
   var right=k===x.a;
   [].forEach.call(opts.children,function(b,i){b.disabled=true;if(order[i]===x.a){b.className='right';b.textContent='✓ '+x.o[x.a];}else if(order[i]===k){b.className='wrong';b.textContent='✗ '+x.o[k];}});
-  if(!first[x.id]){first[x.id]=1;if(right)score++;E.answer(cal,S,x,right,sure,TODAY);save();if(!right)again.push(x);}
-  c.appendChild(el('p',right?'Yes.':sure==='sure'?'Not this time, and you were sure. That is the most useful kind to catch.':'Not this time. It comes back tomorrow.','q'));
+  if(!first[x.id]){first[x.id]=1;if(right)score++;E.answer(cal,S,x,right,TODAY);save();if(!right)again.push(x);}
+  c.appendChild(el('p',right?'Yes.':'Not this time. It comes back tomorrow.','q'));
   if(x.why)c.appendChild(el('p',x.why,'why'));
   var row=el('div',undefined,'row'),go=btn('Next',function(){at++;if(at>=set.length&&again.length){set=set.concat(again);again=[];}ask();window.scrollTo(0,0);},'go');
   row.appendChild(go);

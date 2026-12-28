@@ -3,7 +3,7 @@
  *   a quiz at the start of lab N asks about lab N-1 (none at lab 6); Exam I = labs 1-5; Exam II = labs 6-10; after Exam II nothing.
  * The rules (Stephen, 12/27/2026):
  *   a lab's questions start the day after that lab; right -> back after 3, 7, 14 days, but never later than the day before its next quiz or exam;
- *   wrong -> back tomorrow; "sure but wrong" comes first; the week before an exam mixes its labs; labs whose exam has passed stop. */
+ *   wrong -> back tomorrow, and first in line; the week before an exam mixes its labs; labs whose exam has passed stop. */
 (function(root){
 'use strict';
 var SIZE=12,GAPS=[3,7,14,21];
@@ -37,7 +37,7 @@ function plan(cal,bank,state,today,size){
     var due=!r||r.due<=today,weak=r&&(r.miss>0||r.n<2);
     var last=exam&&exam.labs.indexOf(x.lab)>=0&&(weak||!r)||eve&&coming.labs.indexOf(x.lab)>=0;
     if(!due&&!last)return;
-    var rank=r&&r.sure?0:r&&r.miss&&!r.n?1:r&&due?2:!r?3:4;
+    var rank=r&&r.miss&&!r.n?0:r&&due?1:!r?2:3;
     rows.push({x:x,rank:rank,key:hash(x.id+today)});
   });
   rows.sort(function(a,b){return a.rank-b.rank||a.key-b.key;});
@@ -46,7 +46,7 @@ function plan(cal,bank,state,today,size){
     for(var i=0;out.length<list.length;i++)order.forEach(function(l){if(by[l][i])out.push(by[l][i]);});return out;}
   var set;
   if(quizLab&&!exam){
-    var mine=rows.filter(function(r){return r.x.lab===quizLab;}),older=deal(rows.filter(function(r){return r.x.lab!==quizLab&&r.rank<3;}));
+    var mine=rows.filter(function(r){return r.x.lab===quizLab;}),older=deal(rows.filter(function(r){return r.x.lab!==quizLab&&r.rank<2;}));
     var keep=Math.min(older.length,Math.floor(size/4));
     set=mine.slice(0,size-keep).concat(older.slice(0,keep));
     if(set.length<size)set=set.concat(rows.filter(function(r){return set.indexOf(r)<0;}).slice(0,size-set.length));
@@ -56,12 +56,12 @@ function plan(cal,bank,state,today,size){
     starts:open.length?null:firstStart(cal,t),over:!coming};
 }
 function firstStart(cal,t){var d=Object.keys(cal.lab).map(function(l){return cal.lab[l]+1;}).filter(function(d){return d>=t;}).sort(function(a,b){return a-b;})[0];return d?iso(d):null;}
-// one answer; sure = 'sure' | 'think' | 'guess'
-function answer(cal,state,item,right,sure,today){
+// one answer
+function answer(cal,state,item,right,today){
   var t=day(today),q=state.q||(state.q={}),r=q[item.id]||{n:0,miss:0};
-  if(right){r.n+=1;r.sure=false;var due=t+GAPS[Math.min(r.n,GAPS.length)-1],nx=next(cal,item.lab,t+2);
+  if(right){r.n+=1;var due=t+GAPS[Math.min(r.n,GAPS.length)-1],nx=next(cal,item.lab,t+2);
     if(nx&&due>nx.date-1)due=nx.date-1;r.due=iso(due);}
-  else{r.n=0;r.miss+=1;r.sure=sure==='sure';r.due=iso(t+1);}
+  else{r.n=0;r.miss+=1;r.due=iso(t+1);}
   r.last=today;q[item.id]=r;return r;
 }
 function hash(s){var h=2166136261,i;for(i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
