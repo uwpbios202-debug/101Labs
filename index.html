@@ -58,13 +58,19 @@ h1 em{font-style:normal;color:var(--gold)}
 .btn:hover{transform:translateY(-2px)}
 
 /* PROGRESS STRIP (signed in) */
-.me{max-width:1280px;margin:12px auto 0;padding:0 20px;position:relative;z-index:2;display:none}
+.me{max-width:1280px;margin:8px auto;padding:0 20px;position:relative;z-index:2;display:none}
 .me.on{display:block}
-.me-card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:18px 22px;display:flex;gap:22px;align-items:center;flex-wrap:wrap;border:1px solid var(--line)}
-.ring{--p:0;width:72px;height:72px;border-radius:50%;background:conic-gradient(var(--green) calc(var(--p)*1%),#e6e3d6 0);display:grid;place-items:center;flex:none}
-.ring i{font-style:normal;width:56px;height:56px;border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:800;color:var(--green)}
-.me-card h2{font-size:1.1rem}.me-card p{color:#000;font-size:.92rem}
-.me-card .btn{margin-left:auto;padding:10px 18px;background:var(--green);color:#fff}
+/* the welcome line replaces the "Signed in as" strip; the strip comes back only to report a saving problem */
+body.has-me .bios101-account-bar>span:nth-child(2),body.has-me .bios101-account-bar>a{display:none}
+body.has-me .bios101-account-bar:has(>span:first-child:empty){display:none!important}
+.me-card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:4px 10px;display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;border:1px solid var(--line)}
+.ring{--p:0;width:40px;height:40px;border-radius:50%;background:conic-gradient(var(--green) calc(var(--p)*1%),#e6e3d6 0);display:grid;place-items:center;flex:none}
+.ring i{font-style:normal;width:32px;height:32px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:.7rem;font-weight:800;color:var(--green)}
+.me-words{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;flex:1 1 220px;min-width:0}
+.me-card h2{font-size:1rem;margin:0}.me-card p{color:#000;font-size:.9rem;margin:0}
+.me-card .btn,.me-card .map{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;font-size:.88rem;font-weight:700;text-decoration:none}
+.me-card .btn{background:var(--green);color:#fff}
+.me-card .map{border:2px solid var(--green);color:var(--green)}
 
 /* SECTIONS */
 section{max-width:1280px;margin:0 auto;padding:24px 20px 8px}
@@ -127,7 +133,6 @@ footer a{color:var(--gold)}
   .bios-dropdown{position:static;display:block;box-shadow:none;border:none;background:transparent;padding:0 0 4px 12px}
   .bios-dropdown a{color:#dff0e5}
   .hero-in{padding:18px 16px 20px}
-  .me-card .btn{margin-left:0}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
 </style>
@@ -168,7 +173,7 @@ footer a{color:var(--gold)}
 <div class="me" id="me">
   <div class="me-card">
     <div class="ring" id="ring" style="--p:0"><i id="ringTxt">0%</i></div>
-    <div><h2 id="meHello">Welcome back</h2><p id="meSub">Your practice is being saved.</p></div>
+    <div class="me-words"><h2 id="meHello">Welcome back</h2><p id="meSub">Your practice is being saved.</p></div>
     <a class="btn" href="/101Labs/student/index.html">My progress</a>
   </div>
 </div>
@@ -329,7 +334,10 @@ footer a{color:var(--gold)}
       document.getElementById('ring').style.setProperty('--p',p);
       document.getElementById('ringTxt').textContent=p+'%';
       document.getElementById('meSub').textContent=c?(k+' of '+c+' problems correct so far. Keep going!'):'Check a few problems and your progress shows up here.';
+      var card=document.querySelector('.me-card'),links=document.querySelector('#labs .bar');
+      if(links){links.querySelectorAll('a.map').forEach(function(a){card.appendChild(a)});if(!links.children.length)links.hidden=true}
       document.getElementById('me').classList.add('on');
+      document.body.classList.add('has-me');
     }).catch(function(){});
   }
 
