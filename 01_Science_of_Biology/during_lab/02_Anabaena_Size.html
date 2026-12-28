@@ -552,7 +552,8 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
 @media (max-width: 600px) { header.title-line h1 { flex: 0 1 auto; font-size: 1.3rem; } }
 </style>
 <link rel="stylesheet" href="own-track.css?v=3">
-<script src="/101Labs/shared/bios101-sync.js" data-work="anabaenaSizingLab"></script>
+<script src="/101Labs/shared/bios101-sync.js" data-work="anabaenaSizingLab nu.slide.anabaena.v1"></script>
+<link rel="stylesheet" href="/101Labs/shared/slides.css?v=1">
 </head>
 
 <body>
@@ -622,11 +623,12 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
                 </ol>
 
                 <h3>Visual Documentation</h3>
-                <p><strong>Sketch what you see under 40× magnification.</strong> Include multiple filaments and label
+                <p><strong>Sketch what you see under 40× magnification, or take a photo of it.</strong> Include multiple filaments and label
                     key structures.</p>
 
                 <div id="sketchHost">
                 <div id="sketchPad"></div>
+                <div id="photoHost" hidden></div>
 
                 <div class="emphasis-box sp-under">
                     <strong>Two kinds of cells in one filament:</strong> “Most cells in a filament carry out only <strong>photosynthesis</strong> (light green from chlorophyll) while a fewer number of specialized cells called <strong>heterocysts</strong> carry out only <strong>nitrogen fixation</strong>.” Lab manual p. 1-23
@@ -873,7 +875,9 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
     <script src="/101Labs/shared/bios101-reftables.js"></script>
     <script src="own-track.js?v=3"></script>
     <script src="sketch-pad.js?v=8"></script>
-    <script src="paper-sketch.js?v=1"></script>
+    <script src="paper-sketch.js?v=2"></script>
+    <script src="/101Labs/shared/lab/photo.js?v=2"></script>
+    <script src="/101Labs/shared/slides.js?v=1"></script>
     <script>
         // ========== STATE MANAGEMENT ==========
         let appState = {
@@ -899,9 +903,10 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
             pad = SketchPad(document.getElementById('sketchPad'), { colors: 'anabaena', onChange: () => { markNeeds(); if (!appState.observationComplete) say('observationFeedback', '', ''); saveState(); } }); SketchPad.beside(document.getElementById('sketchHost'), document.getElementById('sketchPad'));
             setupEventListeners();
             const needList = document.getElementById('needList');
-            paper = PaperSketch({ pad: [document.getElementById('sketchPad')], list: needList, title: needList.previousElementSibling, get: () => appState.paper,
+            paper = PaperSketch({ pad: [document.getElementById('sketchPad')], photo: document.getElementById('photoHost'), list: needList, title: needList.previousElementSibling, get: () => appState.paper,
                 set: s => { appState.paper = s; markNeeds(); if (!appState.observationComplete) say('observationFeedback', '', ''); saveState(); } });
             loadSavedState();
+            MySlides.capture(document.getElementById('photoHost'), 'anabaena', { change: () => { markNeeds(); if (!appState.observationComplete) say('observationFeedback', '', ''); saveState(); } });
             showTrack();
             markNeeds();
             updateProgress();
@@ -999,12 +1004,13 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
             const list = [['a bracket', pad.has('bracket')], ['the label "filament"', /filament/i.test(words)],
                 ['the label "photosynthetic cell"', /photosynthetic/i.test(words)], ['the label "heterocyst cell"', /hetero/i.test(words)]];
             const p = appState.paper;   // on paper: the student taps off each label
+            if (p && p.photo && !p.on) return [['your photo', !!MySlides.load('anabaena').src], ...MySlides.SPEC.anabaena.parts.map(x => [x.name, MySlides.settled('anabaena', x.k)])];
             return p && p.on ? list.map((n, i) => [n[0], !!p.ticks[i]]) : list;
         }
         function markNeeds() {
-            needs().forEach((n, i) => document.querySelectorAll('#needList li')[i].classList.toggle('done', n[1]));
-            const p = appState.paper;
-            document.getElementById('sketchLabels').value = p && p.on ? 'Drawn on paper: ' + needs().filter(n => n[1]).map(n => n[0]).join(', ') : pad.labels().join('\n');
+            const p = appState.paper, photo = !!(p && p.photo && !p.on);
+            if (!photo) needs().forEach((n, i) => document.querySelectorAll('#needList li')[i].classList.toggle('done', n[1]));
+            document.getElementById('sketchLabels').value = photo ? 'My photo: ' + needs().filter(n => n[1]).map(n => n[0]).join(', ') : p && p.on ? 'Drawn on paper: ' + needs().filter(n => n[1]).map(n => n[0]).join(', ') : pad.labels().join('\n');
             if (paper) paper.show();
         }
 
@@ -1026,6 +1032,11 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
         function completeObservation() {
             const feedback = document.getElementById('observationFeedback');
             const missing = needs().filter(n => !n[1]).map(n => n[0]);
+            const byPhoto = !!(appState.paper && appState.paper.photo && !appState.paper.on);
+            if (missing.length && byPhoto) {
+                say('observationFeedback', 'incorrect', needs()[0][1] ? '<strong>Still to find and check on your photo:</strong> ' + missing.join(', ') + '.' : 'Add your photo first.');
+                return;
+            }
             if (missing.length) {
                 say('observationFeedback', 'incorrect', '<strong>Still missing on your ' + (appState.paper && appState.paper.on ? 'paper. Draw it, then tap it' : 'picture') + ':</strong> ' + missing.join(', ') + '.');
                 return;
@@ -1034,7 +1045,7 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
             appState.observationComplete = true;
             feedback.className = 'feedback-box correct';
             feedback.style.display = 'block';
-            feedback.innerHTML = '<strong>✓ Observation Complete!</strong><br>Your sketch and labels show careful observation. The measurement section is now open.';
+            feedback.innerHTML = '<strong>✓ Observation Complete!</strong><br>Your ' + (byPhoto ? 'photo' : 'sketch') + ' and labels show careful observation. The measurement section is now open.';
 
             unlockSection('measurement');
             updateProgress();

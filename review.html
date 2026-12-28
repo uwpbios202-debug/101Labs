@@ -4,11 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Today's Review</title>
-<script src="/101Labs/shared/bios101-sync.js" data-work="bios101.review.v1"></script>
+<script src="/101Labs/shared/bios101-sync.js" data-work="bios101.review.v1 nu.slide.anabaena.v1"></script>
+<link rel="stylesheet" href="shared/slides.css?v=1">
 <style>
 :root{--g:#01402a;--line:#cfdccf}
 body{margin:0;background:#f2f6f1;color:#1d2b24;font:17px/1.45 system-ui,sans-serif}
 main{max-width:720px;margin:0 auto;padding:10px 12px 40px}
+main.pic{max-width:1180px}
 h1{margin:6px 0;color:var(--g);font-size:1.4rem}
 .card{background:#fff;border:2px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0}
 .q{font-weight:700;font-size:1.1rem;margin:0 0 8px}
@@ -33,6 +35,7 @@ ul{padding-left:20px;margin:6px 0}
 <div id="stage" aria-live="polite"></div>
 </main>
 <script src="shared/review-engine.js?v=2"></script>
+<script src="shared/slides.js?v=1"></script>
 <script src="shared/review-bank.js?v=1"></script>
 <script src="shared/review-lab1.js?v=3"></script>
 <script>
@@ -53,21 +56,33 @@ function banner(p){
   var n=p.next;
   when.textContent=(LOOK?'Looking ahead at '+nice(TODAY)+' (nothing is saved). ':'')+(n?(n.type==='exam'?'Exam '+(n.n===1?'I':'II'):'Quiz '+n.n)+' on '+labs(n.labs)+': '+(n.days===0?'today':n.days===1?'tomorrow':'in '+n.days+' days')+', '+nice(n.date)+'.':'No more quizzes or exams.');
 }
+// the student's own photos (slides.js): two questions in a set at most, in place of the last new ones
+function planned(){
+  var p=E.plan(cal,BANK,S,TODAY),mine=E.plan(cal,MySlides.items(),S,TODAY,99).set.slice(0,2),k,i;
+  if(!mine.length)return p;
+  for(k=p.set.length-1;k>=0&&p.set.length>E.SIZE-mine.length;k--)if(!S.q[p.set[k].id])p.set.splice(k,1);
+  while(p.set.length>E.SIZE-mine.length)p.set.pop();
+  for(i=0;i<mine.length;i++)p.set.splice(Math.min(p.set.length,1+4*i),0,mine[i]);
+  return p;
+}
 function home(){
-  load();var p=E.plan(cal,BANK,S,TODAY),c=card();banner(p);
+  load();var p=planned(),c=card();banner(p);
   if(p.over){c.appendChild(el('p','The semester’s quizzes and exams are over. Nothing left to review.'));return;}
   if(p.starts){c.appendChild(el('p','Your reviews start '+nice(p.starts)+', the day after your next lab.'));return;}
   if(!p.set.length){c.appendChild(el('p','Done for today. Come back tomorrow: that gap is what makes it stick.'));return;}
   c.appendChild(el('p',p.set.length+' questions, about '+Math.max(2,Math.round(p.set.length*.6))+' minutes. Answer from memory before you look anything up.','q'));
   var seen={};p.set.forEach(function(x){seen[x.lab]=(seen[x.lab]||0)+1;});
+  if(p.set.some(function(x){return x.slide;}))c.appendChild(el('p','Your own microscope photo is in this set.'));
   var ul=el('ul');Object.keys(seen).forEach(function(l){ul.appendChild(el('li','Lab '+l+(titles[l]?': '+titles[l]:'')+' · '+seen[l]));});c.appendChild(ul);
-  c.appendChild(btn('Start',function(){set=p.set;at=0;first={};again=[];score=0;ask();},'go'));
+  c.appendChild(btn('Start',function(){set=p.set;at=0;first={};again=[];score=0;ask();},'go'));slidesLink(c);
 }
+function slidesLink(c){var a=el('a','📷 My Slides','btn');a.href='student/my-slides.html';var r=el('div',undefined,'row');r.appendChild(a);c.appendChild(r);}
 function ask(){
-  var x=set[at];if(!x)return done();
+  var x=set[at];stage.parentNode.classList.toggle('pic',!!(x&&x.slide));if(!x)return done();
   var c=card(),n=set.length;
   var bar=el('div',undefined,'bar'),i=el('i');i.style.width=Math.round(at/n*100)+'%';bar.appendChild(i);c.appendChild(bar);
   c.appendChild(el('p','Question '+(at+1)+' of '+n+' · Lab '+x.lab,'small'));
+  if(x.slide){MySlides.ask(c,x,(S.q[x.id]||{n:0}).n,function(right,at){mark(x,right);if(!right)at.appendChild(el('p','It comes back tomorrow.'));after(x,right,at);});return;}
   c.appendChild(el('p',x.q,'q'));
   var opts=el('div',undefined,'opts');
   var order=x.o.map(function(t,k){return k;});
@@ -78,9 +93,13 @@ function ask(){
 function pick(x,k,opts,order,c){
   var right=k===x.a;
   [].forEach.call(opts.children,function(b,i){b.disabled=true;if(order[i]===x.a){b.className='right';b.textContent='✓ '+x.o[x.a];}else if(order[i]===k){b.className='wrong';b.textContent='✗ '+x.o[k];}});
-  if(!first[x.id]){first[x.id]=1;if(right)score++;E.answer(cal,S,x,right,TODAY);save();if(!right)again.push(x);}
+  mark(x,right);
   c.appendChild(el('p',right?'Yes.':'Not this time. It comes back tomorrow.','q'));
   if(x.why)c.appendChild(el('p',x.why,'why'));
+  after(x,right,c);
+}
+function mark(x,right){if(!first[x.id]){first[x.id]=1;if(right)score++;E.answer(cal,S,x,right,TODAY);save();if(!right)again.push(x);}}
+function after(x,right,c){
   var row=el('div',undefined,'row'),go=btn('Next',function(){at++;if(at>=set.length&&again.length){set=set.concat(again);again=[];}ask();window.scrollTo(0,0);},'go');
   row.appendChild(go);
   if(!right){var a=el('a','See it in the lab','btn');a.href=x.href;a.target='_blank';a.rel='noopener';row.appendChild(a);}
@@ -90,7 +109,7 @@ function done(){
   var c=card(),n=Object.keys(first).length;
   c.appendChild(el('p','Set finished: '+score+' of '+n+' right on the first try.','q'));
   c.appendChild(el('p',score<n?'The ones you missed come back tomorrow.':'They come back later, further apart.'));
-  var p=E.plan(cal,BANK,S,TODAY),row=el('div',undefined,'row');
+  var p=planned(),row=el('div',undefined,'row');
   if(p.set.length)row.appendChild(btn('Do '+p.set.length+' more',function(){set=p.set;at=0;first={};again=[];score=0;ask();}));
   var a=el('a','Back to the labs','btn');a.href='index.html';row.appendChild(a);c.appendChild(row);
 }
