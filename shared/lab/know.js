@@ -82,7 +82,7 @@ function step(c) {
     mode(way); if (marks) paint();
   }
   return { name: c.name, doneMsg: c.doneMsg, mount: mount, know: c, clear: function () { way = ''; marks = null; }, seq: [
-    { id: 'know_' + c.id, type: 'table', lead: 'Name as many as you can', html: '<p class="ask">No looking back. Leave a box empty if you do not know it yet.</p>', pic: c.pic, over: over, cols: ['No.'].concat(c.cols),
+    { id: 'know_' + c.id, type: 'table', lead: 'Name as many as you can', html: '<p class="ask">No looking back. Leave a box empty if you do not know it yet.</p>', pic: c.pic, over: over, cols: ['No.'].concat(c.cols), left: function (b) { return keys.filter(function (k) { return !right(b, k); }).length; },
       rows: keys.map(function (k, i) { return [String(i + 1), { id: n(k) }, { id: f(k) }]; }), brief: function (b) { var ok = keys.filter(function (k) { return right(b, k); }).length; return ok + ' of ' + N + ' ' + c.what + ' right' + (ok < N ? '. Tap here to study the others' : ''); } }] };
 }
 window.LabKnow = { step: step, crop: crop };

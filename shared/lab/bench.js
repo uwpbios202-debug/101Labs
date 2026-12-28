@@ -119,6 +119,27 @@ function score(s, cfg) {
   }); return r;
 }
 
+// ---- the student compares what they thought with what is true (Stephen, 12/27/2026: tried on Lab 9 first; add a lab number here when its guesses have a truth) ----
+// cmp: truth = number of the right option of the guess, or now = the text to compare a written guess with. ask that is a guess: truth, after = the item that shows it. table: left(b) = how many are still wrong
+var LEARN = { 9: 1 }, ret = null;
+function learn() { return !!C && !!LEARN[C.lab]; }
+function guessed(it) { return (it.type === 'ask' && it.a === undefined && it.why === false) || (it.type === 'order' && !!it.guess) || (it.type === 'text' && /guess/i.test(it.lead || '')); }
+function truthOf(it) {   // null, or { ok, text } once the student has seen the answer
+  var c = null; if (it.truth !== undefined && S.done[it.after]) return { ok: +S.v[it.id] === it.truth, text: it.opts[it.truth] };
+  C.steps.forEach(function (st) { (st.seq || []).forEach(function (x) { if (x.type === 'cmp' && x.of === it.id && S.done[x.id]) c = x; }); });
+  return c && c.truth !== undefined && it.opts ? { ok: +S.v[it.id] === c.truth, text: it.opts[c.truth] } : null;
+}
+function felt(it, ok) {   // what the student felt, beside what came out
+  if (!learn() || !S.sure[it.id]) return ''; var su = S.sure[it.id], f = S.first[it.id];
+  if (!ok) return su === 'sure' ? ' <b>You felt sure, so this is one to study.</b>' : '';
+  return su === 'sure' && f === false ? ' <b>You felt sure, but missed it first. It comes back on the last step.</b>' : su === 'guess' && f ? ' <b>You were guessing. Read the reason once more.</b>' : '';
+}
+function open2(it) { return /^(ask|pick|num|match|label|order|spot)$/.test(it.type); }   // can be answered again from an empty question
+function again(it, i) {   // from "Look back" to one question, and back
+  var f = S.first[it.id], su = S.sure[it.id]; ret = { id: it.id, step: S.step };
+  if (open2(it)) { wipe(S, it); S.rs = o(S.rs); S.rs[it.id] = Date.now(); if (f !== undefined) S.first[it.id] = f; if (su) S.sure[it.id] = su; delete flash[it.id]; delete miss[it.id]; }
+  S.v[it.id + '_2'] = 'again'; S.at = it.id; wantFocus = true; A.save(); A.go(i);
+}
 function cur(st) { return st.seq.filter(function (x) { return x.id === S.at; })[0] || st.seq.filter(function (x) { return !S.done[x.id]; })[0] || null; }
 function stepDone(st) {
   if (st.finished) return !!st.finished(S);
@@ -131,6 +152,7 @@ function brief(it) {
   var v = S.v[it.id];
   if (it.type === 'text' || it.type === 'cmp') return val(it.id) || '(left blank)';
   if (it.type === 'num') return val(it.id) + ' ' + (it.unit || '');
+  if (learn() && it.type === 'ask' && guessed(it) && v !== undefined) { var t = truthOf(it); return 'you guessed: ' + plain(it.opts[+v] || '') + (t ? t.ok ? '. You were right' : '. Now you know: ' + plain(t.text) : ''); }
   if (it.type === 'pick' || it.type === 'ask') return v === undefined ? '' : (it.pre || '') + plain(it.opts[+v] || '');
   if (it.type === 'draw') return ticked(it) ? ticked(it) + ' of ' + it.list.length + ' labels' : 'labels not checked yet';
   if (it.type === 'grid') return it.boxes.filter(function (b) { return val(b[0]).trim(); }).length + ' of ' + it.boxes.length + ' written';
@@ -152,11 +174,11 @@ function hintBtn(it) { var n = S.hint[it.id] | 0; return it.hints && n < it.hint
 function leave(it) { return miss[it.id] > 2 ? '<button type="button" data-leave>Leave it for now</button>' : ''; }
 function under(it, say) {   // after a miss: the message, the hints so far, more help
   var f = flash[it.id], h = '';
-  if (f === 'no' || say) h += '<p class="msg bad" role="alert">Not yet. ' + (say ? rich(say) : it.hint ? 'Hint: ' + rich(it.hint) : it.hints ? 'Use the hint and try again.' : 'Try again.') + '</p>';
+  if (f === 'no' || say) h += '<p class="msg bad" role="alert">Not yet. ' + (say ? rich(say) : it.hint ? 'Hint: ' + rich(it.hint) : it.hints ? 'Use the hint and try again.' : 'Try again.') + felt(it, false) + '</p>';
   h += hintsHtml(it); var b = hintBtn(it) + leave(it);
   return h + (b ? '<div class="row">' + b + '</div>' : '');
 }
-function good(it, more) { return '<p class="msg ok" role="status">Yes. ' + rich(it.x || '') + '</p>' + (more || '') + '<div class="row"><button type="button" class="go" data-ok5>Go on</button></div>'; }
+function good(it, more) { return '<p class="msg ok" role="status">Yes. ' + rich(it.x || '') + felt(it, true) + '</p>' + (more || '') + '<div class="row"><button type="button" class="go" data-ok5>Go on</button></div>'; }
 function picHtml(p, over, cls) {
   if (!p) return '';
   if (typeof p === 'string') p = { svg: p };
@@ -273,10 +295,10 @@ function open(it) {
   var h = '<p class="q" id="nowLead" tabindex="-1">' + rich(it.lead) + '</p>', f = flash[it.id] || '';
   if (o(S.re)[it.id] && !S.done[it.id]) h += '<p class="msg" role="status">You changed something that this question uses. Check your answer again.</p>';
   h += it.html ? '<div class="ih">' + (typeof it.html === 'function' ? it.html(b5) : it.html) + '</div>' : '';
-  if (it.sure && !it.off && !S.sure[it.id] && !S.done[it.id]) return h + askQ(it) + '<p>First: how sure are you that you can answer this?</p><div class="row"><button type="button" data-surely="guess">Guessing</button><button type="button" data-surely="think">Think so</button><button type="button" data-surely="sure">Sure</button></div>';
+  if (it.sure && !it.off && !S.sure[it.id] && !S.done[it.id]) return h + (learn() ? (it.quotes || []).map(quote).join('') : '') + (learn() && it.pic && it.type !== 'spot' && it.type !== 'label' ? picHtml(it.pic, it.over) : '') + askQ(it) + (learn() && it.label ? '<p class="ask">' + rich(it.label) + '</p>' : '') + '<p>First: how sure are you that you can answer this?</p><div class="row"><button type="button" data-surely="guess">Guessing</button><button type="button" data-surely="think">Think so</button><button type="button" data-surely="sure">Sure</button></div>';
   if (it.type !== 'act' && it.type !== 'num' && it.quotes) h += it.quotes.map(quote).join('');
   var p = it.pic && !/^(spot|label|explore)$/.test(it.type) ? picHtml(it.pic, it.over) : '';
-  return h + twoCols(p, (it.text || '') + body(it, f) + (!it.tell && waits(it) ? WAIT : '')) + mark(it) + (it.below ? '<div class="ih">' + it.below(b5) + '</div>' : '');   // text = html beside the picture; below = a long table to look at, under the question so its box is on the screen
+  return h + twoCols(p, (it.type === 'cmp' && it.list && learn() ? '' : it.text || '') + body(it, f) + (!it.tell && waits(it) ? WAIT : '')) + mark(it) + (it.below ? '<div class="ih">' + it.below(b5) + '</div>' : '');   // text = html beside the picture; below = a long table to look at, under the question so its box is on the screen
 }
 function waits(it) { return !!it.hid || (it.type === 'ask' && it.a === undefined && it.why !== false && !it.off); }   // no answer can be shown for it
 function told(it) { return it.off && !!it.tell && S.v[it.id] !== undefined; }
@@ -301,7 +323,7 @@ function body(it, f) {
   } else if (it.type === 'ask' && it.a !== undefined) {
     var mine = S.v[it.id], ok = +mine === it.a, over = mine !== undefined && f !== 'no' && (f === 'yes' || S.done[it.id]) && (ok || it.most);
     h += askQ(it) + opts(it, 'ask', over, over ? mine : undefined, over && !it.most);
-    if (over) h += (ok && !it.most ? '<p class="msg ok" role="status">Yes. ' + rich(it.x || '') + '</p>'
+    if (over) h += (ok && !it.most ? '<p class="msg ok" role="status">Yes. ' + rich(it.x || '') + felt(it, true) + '</p>'
       : '<p class="msg' + (ok ? ' ok' : '') + '" role="status">' + (ok ? 'Yes. ' : 'You saw something different, and that can happen. ') + 'Most groups find: <b>' + rich(it.opts[it.a]) + '</b>. ' + rich(it.x || '') + (ok ? '' : ' Show your instructor what you saw.') + '</p>') + (it.quote ? quote(it.quote) : '') + '<div class="row"><button type="button" class="go" data-ok5>Go on</button></div>';
     else h += under(it);
   } else if (it.type === 'ask') {
@@ -311,7 +333,7 @@ function body(it, f) {
   } else if (it.type === 'pick') {
     var got = f === 'yes' || (S.done[it.id] && f !== 'no' && S.v[it.id + '_r'] !== 'Not yet');
     h += askQ(it) + opts(it, 'pick', got, undefined, got);
-    if (got) h += '<p class="msg ok" role="status">Yes. ' + (it.x ? rich(it.x) + ' ' : '') + (it.quote ? 'Here is where the manual says it:' : '') + '</p>' + (it.quote ? quote(it.quote) : '') + (it.quote2 ? quote(it.quote2) : '') + '<div class="row"><button type="button" class="go" data-ok5>Go on</button></div>';
+    if (got) h += '<p class="msg ok" role="status">Yes. ' + (it.x ? rich(it.x) + ' ' : '') + (it.quote ? 'Here is where the manual says it:' : '') + felt(it, true) + '</p>' + (it.quote ? quote(it.quote) : '') + (it.quote2 ? quote(it.quote2) : '') + '<div class="row"><button type="button" class="go" data-ok5>Go on</button></div>';
     else h += under(it);
   } else if (it.type === 'num') {
     h += (it.quotes || []).map(quote).join('') + askQ(it);
@@ -326,7 +348,8 @@ function body(it, f) {
       return '<div class="def"><label class="t" for="b_' + b[0] + '">' + rich(b[1]) + '</label><textarea id="b_' + b[0] + '" data-v="' + b[0] + '" placeholder="' + att(it.ph || '') + '">' + esc(val(b[0])) + '</textarea>' +
         (b[2] || it.look ? '<details class="more"><summary>' + (b[2] ? 'Check with the manual' : 'Where to look') + '</summary>' + (b[2] ? quote(b[2]) : '<p>' + it.look + '</p>') + '</details>' : '') + '</div>';
     }).join('') + '</div><div class="row"><button type="button" class="go" data-ok5>Save and go on</button></div>';
-  } else if (it.type === 'cmp') {
+  } else if (it.type === 'cmp' && learn() && cmpTrue(it)) h += cmpTrue(it);
+  else if (it.type === 'cmp') {
     var g = S.v[it.of], t = Array.isArray(g) && it.list ? g.map(function (i) { return it.list[i]; }).join(' → ') : it.opts && g !== undefined ? it.opts[+g] : val(it.of);
     h += '<p><b>Your guess was:</b> ' + (t ? rich(t) : '(no guess written)') + '</p><p>There is no wrong answer here.</p><div class="row">';
     ['It matched', 'Partly', 'It surprised me'].forEach(function (x) { h += '<button type="button" data-cmp="' + x + '">' + x + '</button>'; }); h += '</div>';
@@ -344,22 +367,38 @@ function body(it, f) {
   } else if (it.type === 'html') h += '<div class="row"><button type="button" class="go" data-ok5>Go on</button></div>';
   return h;
 }
+// the guess beside the truth. '' = this comparison has no truth: the old three buttons
+function cmpTrue(it) {
+  var g = S.v[it.of], src = items(C).filter(function (x) { return x.id === it.of; })[0], h = '', ok;
+  function end(okText, noText) { return '<p class="msg' + (ok ? ' ok' : '') + '" role="status">' + (ok ? okText : noText) + (it.x ? ' ' + rich(it.x) : '') + '</p><div class="row"><button type="button" class="go" data-cmp="' + (ok ? 'It matched' : 'It was different') + '">Go on</button></div>'; }
+  if (it.truth !== undefined && src && src.opts) {
+    var right = src.opts[it.truth]; ok = g !== undefined && +g === it.truth;
+    return '<ul class="three"><li><b>Your guess</b><span>' + (g === undefined ? '(no guess)' : (ok ? '✓ ' : '✗ ') + rich(src.opts[+g] || '')) + '</span></li><li><b>What you found</b><span>' + rich(right) + '</span></li></ul>' + end('Your guess was right.', g === undefined ? 'Now you know.' : 'Your guess was different. Now you know why.');
+  }
+  if (src && src.type === 'order' && Array.isArray(g) && g.length) {
+    var n = 0; h = '<div class="tbl"><table><thead><tr><th scope="col">The real order</th><th scope="col">Your guess here</th></tr></thead><tbody>' + src.list.map(function (t, i) { var y = g[i] !== undefined && inPlace(src, g[i], i); if (y) n++; return '<tr><td><b>' + (i + 1) + '</b> ' + rich(t) + '</td><td>' + (y ? '✓ the same' : '✗ ' + rich(src.list[g[i]] || '…')) + '</td></tr>'; }).join('') + '</tbody></table></div>';
+    ok = n === src.list.length; return '<p class="ask">' + n + ' of ' + src.list.length + ' were in the right place.</p>' + h + end('Your first order was right.', 'Look at the ✗ rows. Say the real order once, then go on.');
+  }
+  if (it.now) return '<ul class="three"><li><b>Your guess</b><span>' + (val(it.of).trim() ? esc(val(it.of)) : '(no guess written)') + '</span></li><li><b>What you know now</b><span>' + rich(it.now) + '</span></li></ul><p class="q">Did your guess say this?</p><div class="row"><button type="button" data-cmp="It matched">Yes, it did</button><button type="button" data-cmp="Partly">Partly</button><button type="button" data-cmp="It was different">No, now I know</button></div>';
+  return '';
+}
 function wide(st) { var c = st.seq && cur(st); return !!c && (/^(draw|grid|beads)$/.test(c.type) || !!c.wide); }
 function todo() {
   var d = C.todo; return '<p class="q">What you will do</p><ul>' + d.do.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' + (d.go ? '<p><b>Go to:</b> ' + d.go + '</p>' : '') + (d.bring ? '<p><b>Bring to your bench:</b> ' + d.bring + '</p>' : '');
 }
 function first(st) { return !!C.todo && st === C.steps[0] && !!st.seq && !!st.seq[0] && !S.done[st.seq[0].id]; }
 function sideOf(st) {
-  var h = typeof st.side === 'function' ? st.side(b5) : st.side || '';
+  var h = spoils(st) ? '' : typeof st.side === 'function' ? st.side(b5) : st.side || '';
   if (!first(st)) return h;
   return h.indexOf('<section class="card">') > -1 ? h.replace('<section class="card">', '<section class="card">' + todo()) : '<section class="card">' + todo() + '</section>' + h;
 }
-function sideOn(st) { return (!!st.side || first(st)) && !(S && S.prac) && !wide(st); }
+function spoils(st) { var c = learn() && st.seq && cur(st); return !!c && guessed(c) && !/focal/.test(C.key); }   // no answers beside a guess
+function sideOn(st) { return ((!!st.side && !spoils(st)) || first(st)) && !(S && S.prac) && !wide(st); }
 function seqCard(st) {
   var c = cur(st), left = 0, h = '<section class="card bench"><ol class="seq">';
   st.seq.forEach(function (it) {
     if (c && it.id === c.id) h += '<li class="now">' + open(it) + '</li>';
-    else if (S.done[it.id]) { var b = brief(it); h += '<li class="done"><button type="button" data-re="' + it.id + '" aria-label="Open again: ' + att(plain(it.lead)) + '"><i class="ck" aria-hidden="true">✓</i><span>' + rich(it.lead) + (b ? ': <em>' + esc(b.length > 110 ? b.slice(0, 110) + '…' : b) + '</em>' : '') + '</span></button></li>'; }
+    else if (S.done[it.id]) { var b = brief(it), gs = learn() && guessed(it) && it.type !== 'text' && !(truthOf(it) || {}).ok; h += '<li class="done"><button type="button" data-re="' + it.id + '" aria-label="Open again: ' + att(plain(it.lead)) + '"><i class="ck" aria-hidden="true">' + (gs ? '?' : '✓') + '</i><span>' + rich(it.lead) + (b ? (learn() && /[?!.]$/.test(it.lead) ? ' <em>' : ': <em>') + esc(b.length > 110 ? b.slice(0, 110) + '…' : b) + '</em>' : '') + '</span></button></li>'; }
     else left++;
   });
   h += '</ol>';
@@ -371,7 +410,7 @@ function seqCard(st) {
 }
 // reset (resets: true on the page): the answers of these items go away, everywhere. S.rs remembers when, so that another open tab does not bring them back
 function wipe(t, it) {
-  var ids = [it.id, it.id + '_r'].concat((it.spots || []).map(function (p) { return p.ask && p.ask.id; }).filter(Boolean), it.type === 'table' ? cells(it).map(function (c) { return c.id; }) : [], (it.boxes || []).map(function (g) { return g[0]; }), it.type === 'beads' && it.group || []);
+  var ids = [it.id, it.id + '_r', it.id + '_2'].concat((it.spots || []).map(function (p) { return p.ask && p.ask.id; }).filter(Boolean), it.type === 'table' ? cells(it).map(function (c) { return c.id; }) : [], (it.boxes || []).map(function (g) { return g[0]; }), it.type === 'beads' && it.group || []);
   // the ticks belong to the names on a sketch: a question may have the same short name (karyotypes: k1)
   MAPS.forEach(function (m) { (m === 'ticks' ? it.type === 'draw' ? it.list.map(function (k) { return k[0]; }) : [] : ids).forEach(function (k) { if (o(t[m])[k] !== undefined) delete t[m][k]; }); });
 }
@@ -460,7 +499,11 @@ function near() {
   if (asked) box.focus({ preventScroll: true }); asked = true;
 }
 function home() { var nav = document.querySelector('#stage .nextrow'); if (nav) el('stage').insertAdjacentElement('afterend', nav); }
-function finish(id) { S.done[id] = 1; if (S.at === id) S.at = ''; delete flash[id]; delete picked[id]; delete miss[id]; wantFocus = true; A.save(); A.render(); }
+function finish(id) {
+  S.done[id] = 1; if (S.at === id) S.at = ''; delete flash[id]; delete picked[id]; delete miss[id]; wantFocus = true;
+  if (S.v[id + '_2'] === 'again') S.v[id + '_2'] = S.v[id + '_r'] === 'Not yet' ? '' : 'ok';
+  A.save(); if (ret && ret.id === id) { var k = ret.step; ret = null; A.go(k); } else A.render();
+}
 // after an answer: scroll only as far as needed, so the answer and its button are on the screen
 function reveal() {
   var st = A.STEPS[S.step], it = st && st.seq && cur(st), n = el('stage').querySelector('.now'); if (!it || !n) return;
@@ -622,7 +665,8 @@ function after(s, api) {
   // Mastery shows questions as plain text: genus names get their italics back
   document.querySelectorAll('#stage .q,#stage button.opt,#stage .back li,#stage .msg,#sheet .msg,#sheet .quote,#stepName').forEach(function (e) { if (!e.children.length && /<\/?(i|b|sub|sup|em)>/.test(e.textContent)) e.innerHTML = rich(e.textContent); });
   function on(sel, fn) { stage.querySelectorAll(sel).forEach(function (b) { b.onclick = function () { fn(b); }; }); }
-  on('[data-go]', function (b) { S.at = b.getAttribute('data-item') || ''; wantFocus = true; A.go(+b.getAttribute('data-go')); });
+  on('[data-again]', function (b) { var i = +b.getAttribute('data-again'), id = b.getAttribute('data-item'); again(C.steps[i].seq.filter(function (x) { return x.id === id; })[0], i); });
+  on('[data-go]', function (b) { ret = null; S.at = b.getAttribute('data-item') || ''; wantFocus = true; A.go(+b.getAttribute('data-go')); });
   stage.querySelectorAll('[data-bk]').forEach(function (c) { c.onchange = function () { S.ticks[c.getAttribute('data-bk')] = c.checked; A.save(); }; });
   stage.querySelectorAll('[data-v]').forEach(function (t) {
     t.oninput = function () { var id = t.getAttribute('data-v'); if (t.tagName === 'SELECT' && t.value === '') delete S.v[id]; else S.v[id] = t.value; stage.querySelectorAll('[data-calc]').forEach(function (c) { c.textContent = calcs[+c.getAttribute('data-calc')](b5); }); if (C.changed) C.changed(id, S); A.save(); calm(id); };
@@ -748,7 +792,7 @@ function review() {
     (st.seq || []).forEach(function (it) {
       if (it.type === 'draw' && S.done[it.id]) it.list.forEach(function (k) { if (!S.ticks[k[0]]) lost.push([k, it]); });
       if (S.v[it.id + '_r'] === 'Not yet') notyet.push([it, i]);
-      if (it.type === 'cmp' && (S.v[it.id] === 'Partly' || S.v[it.id] === 'It surprised me')) sur.push(it);
+      if (it.type === 'cmp' && (S.v[it.id] === 'Partly' || S.v[it.id] === 'It surprised me' || S.v[it.id] === 'It was different')) sur.push(it);
       if (it.type === 'ask' && it.a !== undefined && S.v[it.id] !== undefined) { if (+S.v[it.id] !== it.a) (it.most ? differ : redo).push([it, i]); }
       else if (waits(it) && !it.tell && S.done[it.id]) asks.push(row(from(it, i), it.q || it.label, wrote(it)));
       if (it.type === 'explore') it.spots.forEach(function (p) { var a = p.ask; if (a && a.hid && !a.tell && S.v[a.id] !== undefined) asks.push(row(from(it, i) + ', ' + p.name, a.q, plain(a.opts[+S.v[a.id]] || ''))); });
@@ -760,16 +804,36 @@ function review() {
   if (left.length) h += '<p class="q">Not finished yet:</p><div class="row">' + left.map(function (i) { return '<button type="button" data-go="' + i + '">' + (i + 1) + '. ' + rich(A.STEPS[i].name) + '</button>'; }).join('') + '</div>';
   if (lost.length) h += '<p class="q">Not on your sketch yet. Find it, or ask the instructor:</p>' + lost.map(function (m) { return '<label class="tick"><input type="checkbox" data-bk="' + m[0][0] + '"><span>' + rich(m[0][1]) + (m[1].lens ? ' (' + rich(m[1].lens) + ')' : '') + '</span></label>'; }).join('');
   if (notyet.length) h += '<p class="q">You left these for later. Try them again:</p><div class="row">' + notyet.map(go).join('') + '</div>';
-  sur.forEach(function (it) { h += '<p><b>' + (S.v[it.id] === 'Partly' ? 'Partly matched your guess' : 'This surprised you') + ':</b> ' + rich(it.about || it.lead) + '</p>'; });
+  sur.forEach(function (it) { h += '<p><b>' + (S.v[it.id] === 'Partly' ? 'Partly matched your guess' : S.v[it.id] === 'It was different' ? 'Different from your guess' : 'This surprised you') + ':</b> ' + rich(it.about || it.lead) + '</p>'; });
   if (redo.length) h += '<p class="q">Answered before this page could check it. Try again:</p><div class="row">' + redo.map(go).join('') + '</div>';
   if (differ.length) h += '<p class="q">Your result was different from most groups. Show your instructor:</p><ul class="back">' + differ.map(function (m) { return row(from(m[0], m[1]), m[0].q, wrote(m[0])); }).join('') + '</ul>';
   if (asks.length) h += '<p class="q">Still being checked by your instructor:</p><ul class="back">' + asks.join('') + '</ul>';
-  return '<section class="card"><h2>Before you go on</h2>' + (C.measure ? measure() : '') + (h || '<p class="msg ok">Nothing left open on this page.</p>');
+  return '<section class="card"><h2>Before you go on</h2>' + (learn() ? measure() + missed() : C.measure ? measure() : '') + (h || (learn() && toStudy().length ? '' : '<p class="msg ok">Nothing left open on this page.</p>'));
+}
+function toStudy() {   // [item, step, felt sure, what to call it]: missed on the first try and not yet fixed
+  var l = []; C.steps.forEach(function (st, i) { (st.seq || []).forEach(function (it) {
+    var n = it.left && S.done[it.id] ? it.left(b5) : 0; if (n) { l.push([it, i, false, st.name + ': ' + n + (n > 1 ? ' names' : ' name')]); return; }
+    if (S.v[it.id + '_2'] === 'ok' || !S.done[it.id] || S.v[it.id + '_r'] === 'Not yet') return;
+    if (S.first[it.id] === false && checked(it)) l.push([it, i, S.sure[it.id] === 'sure', from(it, i)]);
+    else if (it.type === 'explore' && it.spots.some(function (p) { return p.ask && S.first[p.ask.id] === false; })) l.push([it, i, false, from(it, i)]);
+  }); }); return l.sort(function (a, b) { return b[2] - a[2]; });
+}
+function missed() {
+  var l = toStudy(), fixed = Object.keys(S.v).filter(function (k) { return /_2$/.test(k) && S.v[k] === 'ok'; }).length, h = '';
+  if (l.length) h = '<p class="q">' + (l.length > 1 ? 'Try these again. Start with the first one:' : 'Try this one again:') + '</p><div class="row">' + l.slice(0, 3).map(function (m) { return '<button type="button" data-again="' + m[1] + '" data-item="' + m[0].id + '">' + rich(m[3]) + (m[2] ? ' <b>(you felt sure)</b>' : '') + '</button>'; }).join('') + '</div>' + (l.length > 3 ? '<p class="tiny">' + (l.length - 3) + ' more after these.</p>' : '');
+  return h + (fixed ? '<p class="msg ok">✓ ' + fixed + ' tried again and done.</p>' : '');
 }
 function measure() {
+  if (learn()) return measure2();
   var r = score(S, C), n = r.sure.guess + r.sure.think + r.sure.sure;
   return '<ul class="three"><li><b>Finished</b><span>' + r.done + ' of ' + r.of + ' tasks</span></li><li><b>How sure you felt</b><span>' + (n ? r.sure.sure + ' sure, ' + r.sure.think + ' think so, ' + r.sure.guess + ' guessing' : 'not asked yet') + '</span></li><li><b>Right on the first try</b><span>' + (r.checked ? r.right + ' of ' + r.checked + ' checked questions' : 'nothing checked yet') + '</span></li></ul>' +
     (r.sureMissed.length ? '<p class="q">You felt sure, but missed. Look at these again:</p><ul class="back">' + r.sureMissed.map(function (it) { var i = 0; A.STEPS.forEach(function (st, k) { if ((st.seq || []).concat(st.items || []).indexOf(it) > -1) i = k; }); return '<li><b>' + rich(from(it, i)) + (/[.?!:…]$/.test(from(it, i)) ? '' : '.') + '</b> ' + rich(it.q || it.label || '') + '</li>'; }).join('') + '</ul>' : '');
+}
+function measure2() {   // how sure, beside how often right: only what was really asked
+  var r = score(S, C), by = { sure: [0, 0], think: [0, 0], guess: [0, 0] }, W = { sure: 'Sure', think: 'Think so', guess: 'Guessing' }, t;
+  items(C).forEach(function (it) { var b = by[S.sure[it.id]]; if (b && S.first[it.id] !== undefined) { b[1]++; if (S.first[it.id]) b[0]++; } });
+  t = ['sure', 'think', 'guess'].filter(function (k) { return by[k][1]; }).map(function (k) { return W[k] + ': ' + by[k][0] + ' of ' + by[k][1] + ' right'; }).join('<br>');
+  return '<ul class="three"><li><b>Finished</b><span>' + r.done + ' of ' + r.of + ' tasks</span></li>' + (r.checked ? '<li><b>Right on the first try</b><span>' + r.right + ' of ' + r.checked + ' questions</span></li>' : '') + (t ? '<li><b>When you felt…</b><span>' + t + '</span></li>' : '') + '</ul>';
 }
 var b5 = { val: val, num: num, S: function () { return S; }, esc: esc, rich: rich, quote: quote, pic: picHtml, save: function () { var st = A.STEPS[S.step], it = st && st.seq && cur(st); if (it && it.type === 'model') calm(); A.save(); }, changed: function () { calm(); A.save(); }, shown: function () { return shown(C.lab); }, redraw: function () { redraw(); }, finish: function (id) { finish(id); }, go: function (i, id) { S.at = id || ''; wantFocus = true; A.go(i); }, live: function (it) { return live(it); } };
 
