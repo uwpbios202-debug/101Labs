@@ -1,4 +1,4 @@
-/* Lab 1 review questions written from the lab manual only: hypothesis, theory, law, prediction, prokaryote and eukaryote, microscope anatomy.
+/* Lab 1 review questions written from the lab manual, except law, theory and equation, which follow how the instructor teaches them: hypothesis, theory, law, prediction, prokaryote and eukaryote, microscope anatomy.
  * Every "why" is the manual's own sentence and page. Kept apart from review-bank.js, which is rebuilt by a script. */
 window.REVIEW_BANK=(window.REVIEW_BANK||[]).concat([
 {
@@ -210,104 +210,6 @@ window.REVIEW_BANK=(window.REVIEW_BANK||[]).concat([
 "a": 0,
 "href": "/101Labs/01_Science_of_Biology/index.html",
 "id": "1m-64d28726"
-},
-{
-"q": "Do scientists stop questioning a theory once it is called a law?",
-"o": [
-"no, they never stop questioning it",
-"yes, a law is final",
-"yes, after ten experiments",
-"only theories in physics stay open"
-],
-"why": "Lab manual p. 1-4: \"we never stop questioning the validity of our theories, even after we call them laws.\"",
-"lab": 1,
-"a": 0,
-"href": "/101Labs/01_Science_of_Biology/index.html",
-"id": "1m-ba13eee2"
-},
-{
-"q": "A theory that stands the test of time and is widely accepted may become known as…",
-"o": [
-"a scientific principle or law of nature",
-"a hypothesis",
-"a prediction",
-"a control variable"
-],
-"why": "Lab manual p. 1-4: \"If a theory stands the test of time, and becomes widely accepted, it may become known as a scientific principle or law of nature.\"",
-"lab": 1,
-"a": 0,
-"href": "/101Labs/01_Science_of_Biology/index.html",
-"id": "1m-1c07aaac"
-},
-{
-"q": "Where do laws of nature come from?",
-"o": [
-"repeated and rigorous observation and testing",
-"simply a good idea someone once had",
-"tablets of stone",
-"a single observation"
-],
-"why": "Lab manual p. 1-4: \"They arise from repeated and rigorous observation and testing.\"",
-"lab": 1,
-"a": 0,
-"href": "/101Labs/01_Science_of_Biology/index.html",
-"id": "1m-f7e0bb77"
-},
-{
-"q": "Which statement matches the manual?",
-"o": [
-"Every law of nature is subject to change, based on new observations",
-"A law of nature can never change",
-"Only new laws can change",
-"A law changes only if scientists vote"
-],
-"why": "Lab manual p. 1-4: \"Every law of nature is subject to change, based on new observations.\"",
-"lab": 1,
-"a": 0,
-"href": "/101Labs/01_Science_of_Biology/index.html",
-"id": "1m-b4090e09"
-},
-{
-"q": "Laws of nature represent…",
-"o": [
-"our best understanding of how nature works",
-"ultimate truth that is beyond question",
-"opinions that cannot be tested",
-"guesses before any testing"
-],
-"why": "Lab manual p. 1-4: \"They represent our best understanding of how nature works.\"",
-"lab": 1,
-"a": 0,
-"href": "/101Labs/01_Science_of_Biology/index.html",
-"id": "1m-69969aa8"
-},
-{
-"q": "How can we discover laws that describe how nature works?",
-"o": [
-"by observation and measurement",
-"by belief",
-"by reading horoscopes",
-"by one person’s authority"
-],
-"why": "Lab manual p. 1-6: \"we can discover laws that describe how nature works by observation and measurement.\"",
-"lab": 1,
-"a": 0,
-"href": "/101Labs/01_Science_of_Biology/index.html",
-"id": "1m-da58cf21"
-},
-{
-"q": "Which order does the manual give?",
-"o": [
-"hypothesis, then theory, then maybe law of nature",
-"law, then theory, then hypothesis",
-"theory, then hypothesis, then law",
-"law, then hypothesis, then theory"
-],
-"why": "Lab manual p. 1-5: \"the hypothesis may eventually be elevated to a theory and maybe to a law of nature.\"",
-"lab": 1,
-"a": 0,
-"href": "/101Labs/01_Science_of_Biology/index.html",
-"id": "1m-9e54e499"
 },
 {
 "q": "In experimental testing, what is the hypothesis first used for?",
@@ -854,5 +756,201 @@ window.REVIEW_BANK=(window.REVIEW_BANK||[]).concat([
 "a": 0,
 "href": "/101Labs/01_Science_of_Biology/index.html",
 "id": "1m-3e0369af"
+},
+{
+"q": "A natural law…",
+"o": [
+"exists whether or not anyone observes it",
+"is created by scientists",
+"exists only once it is written as an equation",
+"is a theory that lasted a long time"
+],
+"why": "Your instructor: A natural law exists independently of human observation, opinion, or belief.",
+"lab": 1,
+"a": 0,
+"href": "/101Labs/01_Science_of_Biology/prelab/laws-theories.html",
+"id": "1c-79aaa950"
+},
+{
+"q": "What do scientists do with natural laws?",
+"o": [
+"discover them",
+"create them",
+"vote on them",
+"invent them in the lab"
+],
+"why": "Your instructor: We discover natural laws; we do not create them.",
+"lab": 1,
+"a": 0,
+"href": "/101Labs/01_Science_of_Biology/prelab/laws-theories.html",
+"id": "1c-3effc942"
+},
+{
+"q": "What is a scientific law?",
+"o": [
+"a concise description of a consistently observed pattern or relationship in nature",
+"an explanation of how and why something happens",
+"a possible answer still on trial",
+"a theory that has been proven"
+],
+"why": "Your instructor: A scientific law is a concise description of a consistently observed pattern or relationship in nature.",
+"lab": 1,
+"a": 0,
+"href": "/101Labs/01_Science_of_Biology/prelab/laws-theories.html",
+"id": "1c-a7f37465"
+},
+{
+"q": "Does a well-supported theory become a law?",
+"o": [
+"No: a law describes, a theory explains",
+"Yes, after it stands the test of time",
+"Yes, once it has an equation",
+"Yes, once most scientists accept it"
+],
+"why": "Your instructor: A law describes; a theory explains how and why. One does not turn into the other.",
+"lab": 1,
+"a": 0,
+"href": "/101Labs/01_Science_of_Biology/prelab/laws-theories.html",
+"id": "1c-9451adf6"
+},
+{
+"q": "Which one explains HOW and WHY phenomena occur?",
+"o": [
+"a scientific theory",
+"a scientific law",
+"a mathematical equation",
+"a natural phenomenon"
+],
+"why": "Your instructor: A scientific theory is an explanatory framework describing how and why phenomena occur.",
+"lab": 1,
+"a": 0,
+"href": "/101Labs/01_Science_of_Biology/prelab/laws-theories.html",
+"id": "1c-4c2fa13e"
+},
+{
+"q": "What is a mark of a scientific theory?",
+"o": [
+"many disciplines come to the same conclusion",
+"one experiment settles it",
+"it is always written as an equation",
+"it cannot be tested"
+],
+"why": "Your instructor: Theory: many disciplines come to the same conclusion.",
+"lab": 1,
+"a": 0,
+"href": "/101Labs/01_Science_of_Biology/prelab/laws-theories.html",
+"id": "1c-86504645"
+},
+{
+"q": "What is a natural phenomenon?",
+"o": [
+"what happens in nature",
+"our description of a pattern",
+"a symbol system",
+"an explanation on trial"
+],
+"why": "Your instructor: Natural phenomenon: what happens in nature.",
+"lab": 1,
+"a": 0,
+"href": "/101Labs/01_Science_of_Biology/prelab/laws-theories.html",
+"id": "1c-fc5608a0"
+},
+{
+"q": "Which is OUR description of a regularity in nature?",
+"o": [
+"a scientific law",
+"a natural law",
+"a natural phenomenon",
+"an observation on its own"
+],
+"why": "Your instructor: Scientific law: our scientifically established description of that regularity.",
+"lab": 1,
+"a": 0,
+"href": "/101Labs/01_Science_of_Biology/prelab/laws-theories.html",
+"id": "1c-7d8824bf"
+},
+{
+"q": "A mathematical equation is…",
+"o": [
+"a precise representation of a relationship",
+"always a scientific law",
+"the natural law itself",
+"a theory"
+],
+"why": "Your instructor: Mathematical equation: a precise representation of the relationship.",
+"lab": 1,
+"a": 0,
+"href": "/101Labs/01_Science_of_Biology/prelab/laws-theories.html",
+"id": "1c-6575305f"
+},
+{
+"q": "Is every equation a scientific law?",
+"o": [
+"No: some describe models, definitions or predictions",
+"Yes, every equation is a law",
+"Only equations with letters are not",
+"Yes, once it is published"
+],
+"why": "Your instructor: An equation is not necessarily a scientific law. Some equations describe models, definitions, or theoretical predictions.",
+"lab": 1,
+"a": 0,
+"href": "/101Labs/01_Science_of_Biology/prelab/laws-theories.html",
+"id": "1c-b4fd60f8"
+},
+{
+"q": "What did Einstein do with E = mc²?",
+"o": [
+"wrote an equation that describes a relationship nature already had",
+"created the relationship between mass and energy",
+"turned a theory into nature",
+"proved that nature needs equations"
+],
+"why": "Your instructor: Einstein did not create the relationship between mass and energy. He formulated a mathematical relationship that describes it.",
+"lab": 1,
+"a": 0,
+"href": "/101Labs/01_Science_of_Biology/prelab/laws-theories.html",
+"id": "1c-f64ce159"
+},
+{
+"q": "Gravity and people: which is right?",
+"o": [
+"gravity operates whether humans understand it or not",
+"gravity began when Newton described it",
+"gravity depends on our measurements",
+"gravity is only an equation"
+],
+"why": "Your instructor: Gravity operates whether humans understand it or not.",
+"lab": 1,
+"a": 0,
+"href": "/101Labs/01_Science_of_Biology/prelab/laws-theories.html",
+"id": "1c-26d767b8"
+},
+{
+"q": "What helps describe how alleles pass from parents to offspring in Mendel’s laws?",
+"o": [
+"mathematical probability",
+"the law of gravitation",
+"E = mc²",
+"personal belief"
+],
+"why": "Your instructor: Mendel’s laws of inheritance: mathematical probability helps describe how alleles are transmitted from parents to offspring.",
+"lab": 1,
+"a": 0,
+"href": "/101Labs/01_Science_of_Biology/prelab/laws-theories.html",
+"id": "1c-d2f35fd2"
+},
+{
+"q": "Complete the idea: Nature operates. Science observes. Mathematics…",
+"o": [
+"describes",
+"invents nature",
+"proves",
+"replaces observation"
+],
+"why": "Your instructor: Nature operates. Science observes. Mathematics describes. Human understanding connects them.",
+"lab": 1,
+"a": 0,
+"href": "/101Labs/01_Science_of_Biology/prelab/laws-theories.html",
+"id": "1c-b670e52d"
 }
 ]);

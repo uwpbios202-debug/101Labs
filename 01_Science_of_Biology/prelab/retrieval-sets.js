@@ -21,8 +21,8 @@ var SETS = [
    pick('Why is a theory more widely accepted?', ['It is older', 'A famous scientist wrote it', 'A large body of evidence supports it'], 2, 'Think of what scientists keep collecting.', 'A theory is supported by a <b>large body of evidence</b>')],
    write: ['Your turn: how is a theory different from a hypothesis?', 'A theory is… A hypothesis is…'] },
   { id: 'w3', src: 'p. 1-9, question 3', parts: [
-   pick('What is a law of nature?', ['a theory that stood the test of time and is widely accepted', 'a rule that scientists vote on', 'a first guess'], 0, 'It comes after a theory. Manual p. 1-4.', 'Law of nature: a theory that <b>stood the test of time</b> and is widely accepted'),
-   pick('Can a law of nature change?', ['No, never', 'Yes, if new observations show it must'], 1, 'Manual p. 1-4: every law is subject to change.', 'Every law of nature is <b>subject to change</b>, based on new observations')] },
+   pick('What is a scientific law?', ['a concise description of a consistently observed pattern in nature', 'a theory that has been proven', 'a first guess'], 0, 'It describes; it does not explain why.', 'Scientific law: a <b>concise description</b> of a consistently observed pattern in nature'),
+   pick('Does a well-supported theory turn into a law?', ['Yes, after enough time', 'No: a law describes, a theory explains how and why'], 1, 'Your instructor teaches this differently from manual p. 1-4.', 'No. A law <b>describes</b> the pattern; a theory <b>explains</b> how and why. <a href="/101Labs/01_Science_of_Biology/prelab/laws-theories.html">Laws and theories</a>')] },
   { id: 'w6', src: 'p. 1-9, question 6', parts: [pick('Tap two things that help uncover false claims.', ['Other scientists repeat the experiment', 'Results stay secret', 'Results are reported so anyone can verify them', 'One test is enough'], [0, 2], 'That one would hide a false claim. Manual p. 1-5.', 'False claims are found because others <b>repeat</b> the experiment and <b>verify</b> the results')] }] },
  { name: 'Variables and groups', qs: [
   { id: 'v4', src: 'p. 1-9, question 4', parts: [

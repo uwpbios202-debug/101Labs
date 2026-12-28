@@ -8,8 +8,8 @@ var SETS = {
     ['What makes science different?', '“… only in science are the hypotheses <b>put to the test</b>.”', '1-4'],
     ['Hypothesis', '“Scientists propose <b>possible answers</b> called hypotheses, to the question.” A hypothesis is also called an “explanation on trial”.', '1-3'],
     ['Can it be proven?', '“A hypothesis can be proven to be false (rejected) but a hypothesis can <b>never be proven to be correct</b>.”', '1-4'],
-    ['Theory', '“Such ideas (much broader in scope than the hypotheses) that pose explanations for a range of observations, are known as <b>theories</b>.” They are “supported by a <b>large body of evidence</b>.”', '1-4'],
-    ['Law of nature', '“If a theory <b>stands the test of time</b>, and becomes widely accepted, it may become known as a scientific principle or law of nature.” Still, “every law of nature is <b>subject to change</b>, based on new observations.”', '1-4'],
+    ['Theory', 'A theory explains <b>how and why</b>. <b>Many disciplines come to the same conclusion.</b> The manual adds that theories are “supported by a <b>large body of evidence</b>.”', '1-4'],
+    ['Natural law and scientific law', 'A <b>natural law</b> is the regularity in nature itself; a <b>scientific law</b> is our description of it. <b>A theory does not turn into a law</b>, although manual p. 1-4 words it that way. <a href="/101Labs/01_Science_of_Biology/prelab/laws-theories.html">How your instructor teaches it</a>', '1-4'],
     ['Who checks the results?', 'Results are reported so that “anyone with the proper equipment can <b>verify</b> the results. Scientific results, in other words, must be <b>reproducible</b>.”', '1-5']],
   pseudo: [
     ['The test that defines science', '“If an idea <b>cannot be tested</b>, it simply isn’t part of science.”', '1-2'],

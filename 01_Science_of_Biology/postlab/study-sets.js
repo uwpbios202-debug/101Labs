@@ -4,7 +4,7 @@
 'use strict';
 var L = '/101Labs/01_Science_of_Biology/', HUB = {}; LAB1_TOPICS.forEach(function (t) { t.qs.forEach(function (q) { HUB[q.id] = q; }); });
 var NEW = [
- { id: 'x1', text: 'Can a law of nature change?', type: 'tf-justify', boolCorrect: true, justifyOptions: ['New observations can show that it must', 'Scientists vote on it every year', 'It is only a guess'], justifyCorrect: 0, why: 'Every law of nature is subject to change, based on new observations.' },
+ { id: 'x1', text: 'A theory that is well supported becomes a law.', type: 'tf-justify', boolCorrect: false, justifyOptions: ['A law describes a pattern; a theory explains how and why', 'It takes a vote by scientists', 'It only takes more time'], justifyCorrect: 0, why: 'Your instructor teaches this differently from manual p. 1-4: one does not turn into the other.' },
  { id: 'x2', text: 'What makes science different from other fields of knowledge?', type: 'mc', options: ['Its hypotheses are put to the test', 'It asks questions', 'It makes observations'], correct: 0, why: 'All fields ask questions and make observations. Only science tests its hypotheses.' },
  { id: 'x3', text: 'What does the label mean?', type: 'matching', pairs: [{ prompt: 'c.s.', target: 'cross section' }, { prompt: 'l.s.', target: 'longitudinal section' }, { prompt: 'w.m.', target: 'whole mount' }], options: ['cross section', 'longitudinal section', 'whole mount', 'wet mount'], why: 'c.s.: cut across the width. l.s.: cut along the length. w.m.: not sectioned.' },
  { id: 'x4', text: 'The working distance is the space between…', type: 'mc', options: ['the slide and the objective', 'your eye and the ocular', 'the light and the stage'], correct: 0, why: 'Measured when the object is in focus.' },
