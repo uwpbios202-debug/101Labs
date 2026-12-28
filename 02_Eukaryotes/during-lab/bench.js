@@ -136,7 +136,7 @@ function review(){
   if(it.type==='ticks')it.list.forEach(function(k){if(!S.ticks[k[0]])miss.push([k,i,it]);});
   if(it.type==='text'&&S.v[it.id+'_r']==='Not yet')notyet.push([it,i]);
   if(it.type==='cmp'&&(S.v[it.id]==='Partly'||S.v[it.id]==='It surprised me'))sur.push([it,i]);});});
- h+='<section class="card"><h2>Before you leave the bench</h2>';
+ h+='<section class="card"><h2>'+(A.STEPS.filter(function(x){return x.back;})[0].title||'Before you leave the bench')+'</h2>';
  if(miss.length){h+='<p class="q">Not on your sketch yet. Find it, or ask the instructor:</p>';miss.forEach(function(m){h+='<label class="tick"><input type="checkbox" data-bk="'+m[0][0]+'"><span>'+esc(m[0][1])+' ('+esc(m[2].lens)+')</span></label>';});}
  else if(A.STEPS.some(function(st){return (st.seq||[]).some(function(it){return it.type==='ticks';});}))h+='<p class="msg ok">Every structure is ticked on your sketches.</p>';
  if(notyet.length){h+='<p class="q">You said “not yet”. Try these again:</p><div class="row">';notyet.forEach(function(m){h+='<button type="button" data-go="'+m[1]+'" data-item="'+m[0].id+'">'+esc(m[0].lead)+'</button>';});h+='</div>';}

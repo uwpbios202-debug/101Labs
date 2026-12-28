@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cell Size</title>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab2.cellsize.v1"></script>
+<link rel="stylesheet" href="mastery.css?v=6">
+<link rel="stylesheet" href="../during-lab/bench.css?v=2">
+<link rel="stylesheet" href="mastery-wide.css?v=2">
+<style>.cubes{display:flex;flex-wrap:wrap;gap:12px 26px;align-items:flex-end;justify-content:center;margin:4px 0}.cubes figure{margin:0;text-align:center;font-weight:700}.cubes svg{display:block;margin:0 auto 4px;max-width:100%;height:auto}</style>
+</head>
+<body>
+<main>
+<div class="top">
+<h1>Cell Size</h1>
+<p class="kick"><a href="Eukaryote2.html">Eukaryotes Pre-Lab</a> · Lab manual p. 2-1 to 2-2</p>
+<details id="stepsMenu"><summary>All steps</summary><div id="stepsList"></div></details>
+</div>
+<div class="prog"><div class="lab"><span id="stepName"></span><span id="stepNum"></span></div><div class="bar"><i id="barFill"></i></div></div>
+<div id="stage"></div>
+<div class="nextrow"><button id="back" type="button">Back</button><button id="next" type="button" class="go">Next</button></div>
+</main>
+<script src="mastery.js?v=15"></script>
+<script src="../during-lab/bench.js?v=5"></script>
+<script src="/101Labs/shared/clear-work.js?v=1"></script>
+<script>
+(function(){
+'use strict';
+var Q=Mastery.Q,I=Mastery.I,quote=Mastery.quote;
+// Every Q() is the lab manual's own sentence with its page. test-cellsize.mjs checks each one.
+var M={
+ need:Q('A cell must take in nutrients and other materials through its plasma membrane; once inside, these molecules must be transported to the locations where they are converted to other forms.','2-1'),
+ waste:Q('Also, metabolic waste products must rapidly move out of the cell to avoid toxic concentrations.','2-1'),
+ short:Q('If a cell is small, the distances molecules travel within them is relatively short, which speeds up many cellular activities.','2-1'),
+ area:Q('the more surface area the cell has, the faster a given quantity of molecules can pass through it.','2-1'),
+ many:Q('Large eukaryotic organisms do not have larger cells than smaller organisms, instead they have more small cells.','2-1'),
+ limit:Q('The fact that as a cell becomes larger its volume increases more rapidly than its surface area places an upper limit on cell size.','2-1'),
+ above:Q('Above a critical size, the number of molecules required by the cell could not be transported into the cell fast enough to sustain its needs.','2-1'),
+ start:Q('Start with a single 2 cm cube (6 sides).','2-1'),
+ divide:Q('divide each side of the ratio by the volume number','2-1'),
+ double:Q('Next you should double the size of the cube by all of its dimensions.','2-2'),
+ four:Q('When the cube was doubled in size, the surface area increased by a factor of four. Did the volume also increase by a factor of four?','2-2'),
+ ratio:Q('As the cube size increased, the ratio of surface area to volume','2-2'),
+ large:Q('Therefore, a large cell has a','2-2'),
+ why:Q('A smaller surface area to volume ratio is','2-2')
+};
+// a cube seen from one corner; its drawn size grows with its side
+function cube(side,label){
+ var a=side*12,d=a*.5,w=a+d+4,h=a+d+4;
+ function p(pts,fill){return '<polygon points="'+pts+'" fill="'+fill+'" stroke="#2f5a1e" stroke-width="1.5" stroke-linejoin="round"/>';}
+ return '<figure><svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="A cube with sides of '+side+' centimeters">'+
+  p('2,'+(d+2)+' '+(a+2)+','+(d+2)+' '+(a+2)+','+(a+d+2)+' 2,'+(a+d+2),'#8fce77')+
+  p('2,'+(d+2)+' '+(d+2)+',2 '+(a+d+2)+',2 '+(a+2)+','+(d+2),'#cfeec4')+
+  p((a+2)+','+(d+2)+' '+(a+d+2)+',2 '+(a+d+2)+','+(a+2)+' '+(a+2)+','+(a+d+2),'#63ad4c')+
+  '</svg><figcaption>'+(label||side+' cm each side')+'</figcaption></figure>';
+}
+function pics(){return '<div class="cubes">'+[].map.call(arguments,function(s){return cube(s);}).join('')+'</div>';}
+function more(t,body){return '<details class="more"><summary>'+t+'</summary>'+body+'</details>';}
+var PLAN='<section class="card"><h2>Why this comes first</h2><p>Later you will be asked why a cell holds many small chloroplasts and not one huge one. This page is where you work out the answer.</p><ul><li>Guess first.</li><li>Work out three cubes.</li><li>Say the rule in your own words.</li></ul><p class="tiny">Your place and your answers save as you go.</p></section>';
+var GOALS=more('Goals of this page','<ul><li><b>Calculate</b> the surface area, volume and ratio of a cube.</li><li><b>Describe</b> what happens to the ratio as a cube gets bigger.</li><li><b>Explain</b> why cells stay small.</li></ul>');
+function near(want,hint){return function(v){return Math.abs(v-want)<.001?'':hint;};}
+function sa(id,side,n){return {id:id,type:'num',lead:'Surface area: '+side+' cm cube',label:'What is the surface area of this cube?',unit:'cm²',more:pics(side)+(n?'Area of one face = side × side. A cube has 6 faces.':''),check:near(6*side*side,'One face is '+side+' × '+side+'. A cube has 6 faces.')};}
+function vol(id,side){return {id:id,type:'num',lead:'Volume: '+side+' cm cube',label:'What is the volume of this cube?',unit:'cm³',more:pics(side),check:near(side*side*side,'Volume = side × side × side.')};}
+function rat(id,side,sid,vid){return {id:id,type:'num',lead:'Ratio: '+side+' cm cube',label:'Surface area to volume ratio, written as ___ : 1',unit:': 1',quote:M.divide,
+  more:function(n){return isNaN(n(sid))||isNaN(n(vid))?'Work out the surface area and the volume first.':'Your numbers: <mark>'+n(sid)+' : '+n(vid)+'</mark>.';},
+  check:near(6/side,'Divide the surface area by the volume: '+(6*side*side)+' ÷ '+(side*side*side)+'.')};}
+var STEPS=[
+ {name:'Guess first',intro:'Three guesses before any math. Nothing is graded. Say how sure you are first.',side:PLAN,items:[
+  I('c1','You double every side of a cube. Its surface area becomes…',['2 times bigger','4 times bigger','8 times bigger'],1,M.four,'Look at one face. Both of its edges double.'),
+  I('c2','Its volume grows…',['more slowly than its surface area','just as fast as its surface area','faster than its surface area'],2,M.limit,'Volume has three dimensions. A surface has two.'),
+  I('c3','Which cell can move materials in and out fast enough for its size?',['a small cell','a very large cell','size makes no difference'],0,M.above,'Everything has to cross the outer membrane.')]},
+ {name:'What a cell has to do',items:[
+  I('w1','Through what must a cell take in nutrients?',['the nucleus','the plasma membrane','a vacuole'],1,M.need,'It is the outer boundary of the cell.'),
+  I('w2','What else has to move out quickly?',['metabolic waste products','the chromosomes','the cell wall'],0,M.waste,'If it builds up, it becomes toxic.'),
+  I('w3','More surface area means molecules pass through…',['more slowly','faster','not at all'],1,M.area,'More membrane is more doorways.'),
+  I('w4','A large animal, compared with a small one, has mostly…',['bigger cells','more small cells','the same number of cells'],1,M.many,'Think about what limits the size of one cell.')]},
+ {name:'Cube 1: 2 cm',doneMsg:'Write these in your lab manual, p. 2-1.',seq:[sa('s1',2,true),vol('v1',2),rat('r1',2,'s1','v1')]},
+ {name:'Cubes 2 and 3: double it',doneMsg:'Fill in the summary table in your lab manual, p. 2-2.',seq:[
+  {id:'d',type:'act',lead:'Double every side, then double again',quote:M.double,more:pics(2,4,8),btn:'I see the three cubes'},
+  sa('s2',4),vol('v2',4),rat('r2',4,'s2','v2'),sa('s3',8),vol('v3',8),rat('r3',8,'s3','v3')]},
+ {name:'Find the pattern',doneMsg:'Answer questions 1 to 3 in your lab manual, p. 2-2.',seq:[
+  {id:'p1',type:'num',lead:'Surface area factor',label:'Each time the sides doubled, the surface area grew by a factor of…',unit:'times',more:'Your three surface areas: 24, 96, 384.',check:near(4,'96 ÷ 24 = ? Then check 384 ÷ 96.')},
+  {id:'p2',type:'num',lead:'Volume factor',label:'Each time, the volume grew by a factor of…',unit:'times',more:'Your three volumes: 8, 64, 512.',check:near(8,'64 ÷ 8 = ? Then check 512 ÷ 64.')},
+  {id:'p3',type:'pick',lead:'The ratio',q:'Your ratios were 3, then 1.5, then 0.75. As the cube got bigger, the ratio of surface area to volume…',opts:['increased','decreased','stayed the same'],a:1,quote:M.ratio,hint:'Put 3, 1.5 and 0.75 in order.'},
+  {id:'p4',type:'pick',lead:'A large cell',q:'So a large cell, compared with a small cell, has a surface area to volume ratio that is…',opts:['larger','smaller'],a:1,quote:M.large,hint:'The large cube had 0.75. The small one had 3.'},
+  {id:'p5',type:'pick',lead:'Good or bad?',q:'A smaller surface area to volume ratio is … for a cell.',opts:['advantageous','disadvantageous'],a:1,quote:M.why,hint:'Is there more membrane for each bit of cell to feed, or less?'},
+  {id:'p6',type:'text',lead:'Explain why',label:'Why is a small ratio a problem for a cell? (manual question 3)',ph:'A cell with a small ratio…',hints:[M.above,M.area],
+   key:'<p>There is less membrane for each unit of volume. The cell cannot bring in what it needs, or get rid of waste, fast enough.</p>'}]},
+ {name:'Say the rule',doneMsg:'You will need this rule for chloroplasts.',seq:[
+  {id:'e1',type:'text',lead:'The rule, in your words',label:'What happens to surface area and volume as a cell gets bigger, and why does that keep cells small?',ph:'As a cell gets bigger…',hints:[M.limit,M.short],
+   key:'<p>Volume grows faster than surface area, so the surface area to volume ratio falls. A big cell has too little membrane for its volume, and materials also have farther to travel. That puts an upper limit on cell size.</p>'},
+  {id:'e2',type:'text',lead:'Use it on something new',label:'One big lump of sugar or the same sugar ground fine: which dissolves faster? Use your rule.',ph:'The … dissolves faster because…',hints:['Which has more surface for the same amount of sugar?'],
+   key:'<p>The fine sugar. It is the same volume with much more surface, so water reaches more of it at once.</p>'}]},
+ {name:'Say it from memory',kind:'retrieve',intro:'No looking back. Misses come around once more.',items:[
+  I('r1','Double the sides of a cube. Surface area and volume grow by…',['4 and 8 times','2 and 4 times','8 and 4 times'],0,M.four,'A surface has two dimensions. A volume has three.'),
+  I('r2','The surface area to volume ratio of a large cell is…',['larger than a small cell’s','smaller than a small cell’s','the same'],1,M.large,'Volume wins the race.'),
+  I('r3','What places an upper limit on cell size?',['the color of the cell','volume increases faster than surface area','the number of organelles'],1,M.limit,'Think of the three cubes.'),
+  I('r4','A 2 cm cube has a ratio of…',['1 : 1','3 : 1','6 : 1'],1,M.start,'24 ÷ 8.')]},
+ {name:'Look back',back:true,title:'Before you go on',end:GOALS}
+];
+Bench.init({key:'lab2.cellsize.v1',steps:STEPS,next:'plastids.html',look:{label:'One thing I will check again',ph:'I will check…'}});
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>

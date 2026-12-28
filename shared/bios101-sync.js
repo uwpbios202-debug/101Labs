@@ -68,6 +68,7 @@
     'lab2.opening.v1': 'Lab 2 No Legs?',
     'lab3.opening.v1': 'Lab 3 Eat Wood?',
     'lab2.introVideo.v1': 'Intro Video questions',
+    'lab2.cellsize.v1': 'Cell Size',
     'lab2.plastids.v1': 'Plastids',
     'lab2.cilia.v1': 'Cilia',
     'lab2.flagella.v1': 'Flagella',

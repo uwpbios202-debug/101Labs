@@ -165,7 +165,7 @@ function create(o){
 function demo(cv,now){
  var st=cv._st||(cv._st={t:0,last:now,on:!matchMedia('(prefers-reduced-motion: reduce)').matches,water:[],cell:0});
  var W=cv.clientWidth,dpr=Math.min(2,devicePixelRatio||1);if(!W)return;
- var ROW=132,H0=Math.round(W<520?W*1.28:W*.54),H=H0+ROW;
+ var ROW=132,H0=Math.round(W<520?W*1.28:W*.4),H=H0+ROW;
  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.style.height=H+'px';}
  var dt=Math.min(.05,Math.max(0,(now-st.last)/1000));st.last=now;if(st.on)st.t+=dt*.42;
  var g=cv.getContext('2d'),u=frac(st.t),pow=u<POWER,narrow=W<520,
