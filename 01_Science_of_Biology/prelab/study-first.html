@@ -6,7 +6,8 @@
 <title>Who Remembers More?</title>
 <script src="/101Labs/shared/bios101-sync.js" data-work="lab1.opening.v1"></script>
 <style>
-  /* Numbers: Roediger and Karpicke (2006), Psychological Science 17, 249-255, Experiment 2, test after 1 week: SSSS 40%, STTT 61%. Times read: 14.2 and 3.4 */
+  /* Numbers: Roediger and Karpicke (2006), Psychological Science 17, 249-255, Experiment 2, test after 5 minutes: SSSS 83%, STTT 71%; after 1 week: 40%, 61% (30 other students in each group). Forgotten: 52% and 14%. Times read: 14.2 and 3.4. The SSSS group predicted the highest recall. Experiment 2 gave STTT more minutes (tests lasted 10, study periods 5).
+     Table: Experiment 1, two equal 7 minute periods, SS vs ST at 5 minutes, 2 days, 1 week: 81/75, 54/68, 42/56 */
   body { margin: 0; background: linear-gradient(160deg, #4b2e83, #2a1659 70%) fixed; color: #fff; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
   main { max-width: 760px; margin: 0 auto; padding: 6px 14px 14px; text-align: center; }
   h1 { font-size: clamp(1.6rem, 6vw, 2.4rem); line-height: 1.15; margin: 4px 0; color: #ffd100; }
@@ -15,14 +16,20 @@
   .g { box-sizing: border-box; flex: 1 1 0; min-width: 0; margin: 0; padding: 12px 8px; border: 3px solid #b9a4ee; border-radius: 14px; background: #1f1045; color: #fff; font-family: inherit; font-size: 1.12rem; line-height: 1.35; cursor: pointer; }
   .g b { display: block; color: #ffd100; font-size: 1.25rem; margin-bottom: 4px; }
   .g:hover { background: #35206b; }
-  .g:focus-visible, a:focus-visible { outline: 3px solid #8fd3ff; outline-offset: 2px; }
+  .g:focus-visible, .go:focus-visible, a:focus-visible { outline: 3px solid #8fd3ff; outline-offset: 2px; }
   .g .n { display: block; font-size: 2.6rem; font-weight: 800; line-height: 1.15; margin-top: 6px; }
   .done .g { cursor: default; } .done .g:hover { background: #1f1045; }
   .done .win, .done .win:hover { background: #016836; border-color: #7be0a8; }
+  .g .was { display: block; font-size: 1rem; margin-top: 6px; color: #d9ccff; }
+  .done .win .was { color: #fff; }
   .g .you { display: block; font-size: 1rem; font-weight: 700; }
+  table { margin: 4px auto 8px; border-collapse: collapse; font-size: 1.05rem; }
+  caption { font-weight: 700; margin-bottom: 4px; }
+  th, td { border: 1px solid #b9a4ee; padding: 4px 8px; }
+  tbody th { text-align: left; font-weight: 400; }
   .big { font-size: 1.4rem; font-weight: 700; color: #ffd100; }
   ol { display: inline-block; text-align: left; margin: 0; padding-left: 1.3em; font-size: 1.15rem; line-height: 1.5; }
-  .go { display: inline-block; box-sizing: border-box; min-height: 48px; margin: 6px 0; padding: 10px 22px; border-radius: 12px; background: #ffd100; color: #1c1503; font-size: 1.1rem; font-weight: 700; line-height: 1.5; text-decoration: none; }
+  .go { border: 0; font-family: inherit; cursor: pointer; display: inline-block; box-sizing: border-box; min-height: 48px; margin: 6px 0; padding: 10px 22px; border-radius: 12px; background: #ffd100; color: #1c1503; font-size: 1.1rem; font-weight: 700; line-height: 1.5; text-decoration: none; }
   .src { font-size: 1rem; }
   [tabindex="-1"]:focus { outline: none; }
   [hidden] { display: none !important; }
@@ -31,14 +38,27 @@
 <body>
 <main>
   <h1>Who remembers more?</h1>
-  <p>Two groups learn the same page. The test is <b>one week later</b>.</p>
+  <p id="when" tabindex="-1">Two groups study the same page. The test is <b>in 5 minutes</b>.</p>
   <div class="two" id="two">
-    <button type="button" class="g" data-g="A"><b>Group A</b>Reads it again and again.<span class="n" hidden>40%</span><span class="you" hidden>Your guess</span></button>
-    <button type="button" class="g win" data-g="B"><b>Group B</b>Reads it, closes it, and writes what they remember.<span class="n" hidden>61%</span><span class="you" hidden>Your guess</span></button>
+    <button type="button" class="g" data-g="A"><b>Group A</b>Reads it again and again.<span class="was" hidden>5 minutes: 83%</span><span class="n" hidden></span><span class="you" hidden>Your guess</span></button>
+    <button type="button" class="g" data-g="B"><b>Group B</b>Reads it, closes it, and writes what they remember.<span class="was" hidden>5 minutes: 71%</span><span class="n" hidden></span><span class="you" hidden>Your guess</span></button>
   </div>
   <p id="tap"><b>Tap your guess.</b></p>
+  <section id="mid" hidden>
+    <p class="big" id="mid-say" tabindex="-1">Rereading won.</p>
+    <p><button type="button" class="go" id="next">Now test them one week later →</button></p>
+  </section>
   <section id="end" hidden>
-    <p id="say" tabindex="-1"><b>Group B remembered more.</b> They read the page about 3 times. Group A read it about 14 times.</p>
+    <p class="big" id="say" tabindex="-1">Group A forgot half. Group B forgot only a little.</p>
+    <p>Group A read the page about 14 times, and felt the most sure. Group B read it about 3 times.</p>
+    <table>
+      <caption>A second experiment: same minutes for both</caption>
+      <thead><tr><td></td><th scope="col">5 minutes</th><th scope="col">2 days</th><th scope="col">1 week</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Read, read</th><td><b>81%</b></td><td>54%</td><td>42%</td></tr>
+        <tr><th scope="row">Read, recall</th><td>75%</td><td><b>68%</b></td><td><b>56%</b></td></tr>
+      </tbody>
+    </table>
     <p class="big">Testing yourself is studying.</p>
     <p>So this site keeps asking you questions. Do this:</p>
     <ol><li><b>Read</b> a little.</li><li><b>Close it.</b> Say or write what you remember.</li><li><b>Check.</b> Do the ones you missed again.</li></ol>
@@ -51,16 +71,29 @@
 'use strict';
 var KEY = 'lab1.opening.v1', $ = function (id) { return document.getElementById(id); }, all = [].slice.call(document.querySelectorAll('.g')), s = {};
 try { s = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+// s.first: the guess for the 5 minute test. s.week: the student moved on to one week. s.late: the guess for one week
+function save() { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
+function ok(g) { return g === 'A' || g === 'B'; }
 function show() {
-  $('two').classList.add('done'); $('tap').hidden = true; $('end').hidden = false;
-  all.forEach(function (b) { b.setAttribute('aria-disabled', 'true'); b.querySelector('.n').hidden = false; b.querySelector('.you').hidden = b.getAttribute('data-g') !== s.guess; });
+  var week = !!s.week, guess = week ? s.late : s.first, told = ok(guess), pct = week ? { A: '40%', B: '61%' } : { A: '83%', B: '71%' }, win = week ? 'B' : 'A';
+  $('when').innerHTML = week ? 'Same two ways to study. Now the test is <b>one week later</b>.' : 'Two groups study the same page. The test is <b>in 5 minutes</b>.';
+  $('two').classList.toggle('done', told); $('tap').hidden = told; $('mid').hidden = week || !told; $('end').hidden = !(week && told);
+  all.forEach(function (b) {
+    var g = b.getAttribute('data-g'), n = b.querySelector('.n');
+    n.hidden = !told; n.textContent = told ? pct[g] : '';
+    b.querySelector('.was').hidden = !week; b.querySelector('.you').hidden = !(told && g === guess);
+    b.classList.toggle('win', told && g === win);
+    if (told) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled');
+  });
 }
 all.forEach(function (b) { b.onclick = function () {
-  if (s.guess) return;
-  s = { guess: b.getAttribute('data-g') }; try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
-  show(); $('say').focus({ preventScroll: true });
+  var k = s.week ? 'late' : 'first';
+  if (ok(s[k])) return;
+  s[k] = b.getAttribute('data-g'); save(); show(); $(s.week ? 'say' : 'mid-say').focus({ preventScroll: true });
 }; });
-if (s.guess === 'A' || s.guess === 'B') show(); else s = {};
+$('next').onclick = function () { s.week = 1; save(); show(); $('when').focus({ preventScroll: true }); window.scrollTo(0, 0); };
+if (!ok(s.first)) s = {};
+show();
 })();
 </script>
 <script src="/101Labs/shared/clear-work.js?v=1" data-clear="lab1.opening.v1" data-wrap="h1"></script>
