@@ -248,6 +248,15 @@ footer a{color:var(--gold)}
     labs=j.filter(function(l){return l.n!=='0'}); render(); welcome(labs);
   });
   document.getElementById('q').addEventListener('input',render);
+    // back to the page and step last open on this device (bios-nav.js notes it)
+    (function(){
+      var x;try{x=JSON.parse(localStorage.getItem('bios101.last'))}catch(e){}
+      if(!x||typeof x.href!=='string'||x.href.indexOf('/101Labs/')!==0)return;
+      var a=document.createElement('a'),q=document.getElementById('q');a.id='goOn';a.href=x.href;
+      a.textContent='▶ Continue: Lab '+x.lab+' · '+x.title+(x.step?', step '+x.step+(x.name?': '+x.name:''):'');
+      a.style.cssText='flex-basis:100%;display:inline-flex;align-items:center;min-height:48px;box-sizing:border-box;padding:6px 16px;border-radius:12px;background:#FFD100;color:#111;font-weight:800;text-decoration:none';
+      q.parentNode.insertBefore(a,q);
+    })();
     // the box above narrows the lab cards; this searches every page (search.html)
     (function(){
       var q=document.getElementById('q'),a=document.createElement('a');

@@ -692,6 +692,28 @@
     })();
   }
 
+  // "Continue where I left off" (index.html): remember the lab page and step last open, on this device
+  function lastPlace() {
+    var path = location.pathname, plain = path; try { plain = decodeURIComponent(path); } catch (e) { /* keep it */ }
+    plain = plain.slice(BASE.length);
+    if (!/^(0\d|10)_|^metric\//.test(plain) || /^[^/]+\/(index\.html)?$/.test(plain)) return;   // lab pages only, not a lab's front page
+    var was = '';
+    function keep() {
+      var n = 0, name = '', b;
+      if (window.__mastery) { n = window.__mastery.S().step + 1; name = (window.__mastery.STEPS[n - 1] || {}).name || ''; }
+      else if ((b = document.querySelector('#stepsList [aria-current][data-go]'))) { n = +b.getAttribute('data-go') + 1; name = (document.getElementById('stepName') || {}).textContent || ''; }
+      else if ((b = document.querySelector('.section.active[id^=step], .step-section.active[id^=step]'))) { n = +b.id.slice(4); }
+      var h = document.querySelector('h1'), title = ((h && h.textContent) || document.title).replace(/\s+/g, ' ').trim().slice(0, 60);
+      var lab = /^(\d\d)_/.exec(plain);
+      var x = { href: path + (n > 1 ? (window.Bench4 ? '#step-' + n : '?step=' + n) : ''), lab: lab ? +lab[1] : 1, title: title, step: n > 1 ? n : 0, name: n > 1 ? name.slice(0, 60) : '' };
+      var j = JSON.stringify(x);
+      if (j !== was) { was = j; try { localStorage.setItem('bios101.last', j); } catch (e) { /* private window */ } }
+    }
+    setTimeout(keep, 1200);
+    document.addEventListener('click', function () { setTimeout(keep, 300); }, true);
+    window.addEventListener('pagehide', keep);
+  }
+
   function start() {
     ensureBar();
     var gp = location.pathname; try { gp = decodeURIComponent(gp); } catch (e) { /* keep it */ }
@@ -700,6 +722,7 @@
     account();
     searchLink();
     openStep();
+    lastPlace();
     roundBar(); window.addEventListener('storage', function (e) { if (e.key === 'bios101.studyPlan.run') roundBar(); });
     var home = document.querySelector('.bios-home');
     if (home) home.href = BASE + 'index.html';
