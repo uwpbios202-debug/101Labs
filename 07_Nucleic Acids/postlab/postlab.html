@@ -28,10 +28,11 @@ function wholeLab(b) {
     ['during_lab/dna-length', 'dnaLength', 'DNA Length'], ['during_lab/make-karyotype', 'makeKaryotype', 'Make a Karyotype'], ['during_lab/patients', 'patients', 'Patients'], ['during_lab/nondisjunction', 'nondisjunction', 'Nondisjunction'], ['during_lab/divide', 'divide', 'Mitosis or Meiosis'], ['postlab/rebuild', 'rebuild', 'Rebuild It']];
   var h = rows.map(function (r) {
     var s; try { s = JSON.parse(localStorage.getItem('lab7.' + r[1] + '.v1')); } catch (e) {} if (!s) return '';
-    var n = 0, sure = 0, ans = s.ans || {}, note = String((s.txt || {}).look || '').trim();
+    var n = ((s.mem || {}).miss || []).length, sure = 0, ans = s.ans || {}, tiles = /makeKaryotype|patients/.test(r[1]),   // a chromosome dragged to the wrong place is not a question
+      note = String((s.txt || {}).look || '').trim();
     function add(su) { n++; if (su === 'sure') sure++; }
-    Object.keys(s.first || {}).forEach(function (id) { if (s.first[id] === false && (s.done || {})[id] && (s.v || {})[id + '_2'] !== 'ok') add((s.sure || {})[id]); });
-    Object.keys(ans).forEach(function (id) { if (ans[id] && ans[id].done && ans[id].first === false) add(ans[id].sure); });
+    Object.keys(s.first || {}).forEach(function (id) { if (s.first[id] === false && (!tiles || (s.done || {})[id]) && (s.v || {})[id + '_2'] !== 'ok') add((s.sure || {})[id]); });
+    Object.keys(ans).forEach(function (id) { if (ans[id] && ans[id].first === false && id.indexOf('P:') !== 0 && id.slice(-1) !== '*') add(ans[id].sure); });
     if (!n && !note) return '';
     return '<li><a href="../' + r[0] + '.html">' + r[2] + '</a>' + (n ? ': ' + n + ' missed on the first try' + (sure ? ' <b>(' + sure + ' felt sure)</b>' : '') : '') + (note ? ' <mark>' + b.esc(note) + '</mark>' : '') + '</li>';
   }).join('');
