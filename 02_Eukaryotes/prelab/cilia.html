@@ -21,7 +21,8 @@
 <div id="stage" aria-live="polite"></div>
 <div class="nextrow"><button id="back" type="button">Back</button><button id="next" type="button" class="go">Next</button></div>
 </main>
-<script src="mastery.js?v=14"></script>
+<script src="paramecium.js?v=1"></script>
+<script src="mastery.js?v=15"></script>
 <script src="/101Labs/shared/clear-work.js?v=1"></script>
 <script>(function(){var b=document.querySelector('.laugh button[data-audio]');if(!b)return;var au=null,idle=b.textContent;function show(on){b.setAttribute('aria-pressed',on?'true':'false');b.textContent=on?'\u275A\u275A Pause':idle;}b.onclick=function(){if(!au){au=new Audio(b.getAttribute('data-audio'));au.onended=au.onpause=function(){show(false);};au.onplay=function(){show(true);};au.onerror=function(){show(false);b.textContent='Sound did not load. Read it instead.';};}if(au.paused)au.play().catch(function(){show(false);});else au.pause();};})();</script>
 <script>
@@ -51,7 +52,7 @@ var M={
  shape:Q('If it is attached to a surface, it becomes long and funnel-shaped while if it is actively swimming, it becomes short and round.','2-9'),
  funnel:Q('The cilia are found all along the surface of the cell but are easiest to see at the top of its long funnel-shaped end.','2-9')
 };
-var SWIM=[{name:'Paramecium',img:'media/cilia/paramecium.png',w:150,rot0:0,axis:'x',dir:1,cut:.001,amp:1.6,waves:7,fwd:-19,speed:68,fact:quote(M.fast)}];
+var SWIM=[{name:'Paramecium',live:window.Paramecium,w:150,fact:quote(M.fast)}];
 var BUILD={title:'Stack the trachea wall',prompt:'Tap them in order. Start at the inside space of the trachea where air passes through, then go down.',
  tiles:[{id:'air',label:'the inside space of the trachea (air passes through)'},{id:'mucus',label:'a layer of mucus'},{id:'cilia',label:'the cilia (the ciliated border)'},{id:'epi',label:'the cells of the ciliated pseudostratified columnar epithelium'},{id:'ct',label:'the loose connective tissue layer'}],
  show:[3,0,4,2,1],wrong:'Not that one yet. What is next to the air space? What sits on top of the cilia?',
@@ -73,7 +74,7 @@ var STEPS=[
   I('f2','A cell has only one appendage, long in proportion to the cell. It is called…',['a flagellum','cilia'],0,M.flag,'Only one, and long.'),
   I('f3','Cilia and flagella are similar in…',['composition','color','size'],0,M.flag,'Read the first part of the quote.')
  ]},
- {name:'Two jobs, one structure',items:[
+ {name:'Two jobs, one structure',learn:'<section class="card"><h2>How a beating cilium moves the cell</h2><p><b>Power stroke:</b> the cilium is straight and pushes water back, so the cell goes forward.</p><p><b>Recovery stroke:</b> it bends and slides back low, so it pushes very little.</p><p>Neighbors beat one after another, so waves run along the cell.</p><canvas data-cilia-demo role="img" aria-label="One cilium beating. The straight power stroke flings water back and the cell goes forward. The bent recovery stroke returns low and swings to the side." style="display:block;width:100%;border-radius:10px"></canvas><button type="button" data-cilia-stop>Stop the cilia</button><p class="tiny">Slowed down. A real Paramecium cilium beats about 10 to 20 times a second.</p></section>',items:[
   I('j1','Motile protists like Paramecium and Stentor use their cilia for…',['very fast locomotion','making food','pumping out water'],0,M.fast,'Motile means able to move.'),
   I('j2','Sessile means…',['attached by a contractile stalk, not swimming freely','swimming very fast','living inside an animal'],0,M.sessile,'Instead of swimming freely.'),
   I('j4','In the trachea, the cilia constantly move…',['the mucus and trapped debris up and out of the airway','air into the lungs','food particles toward the cell'],0,M.move,'What did the mucus trap?')

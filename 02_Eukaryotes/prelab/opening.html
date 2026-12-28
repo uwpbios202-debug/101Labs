@@ -127,6 +127,7 @@
   </section>
 </main>
 <script src="amoeba.js?v=1"></script>
+<script src="paramecium.js?v=1"></script>
 <script>
 (function () {
 'use strict';
@@ -151,18 +152,19 @@ function bring(box) { var r = box.getBoundingClientRect(); if (r.bottom > innerH
 // The cells: the site's own cut-outs (same pictures as Cilia, Flagella and Pseudopodia). turn = degrees that make the cell face right. secs = its time across.
 // A wave runs along the picture: over the whole Paramecium (its cilia shimmer), only over the whip of the Euglena. The amoeba has its own frames.
 var C = {
-  par: { img: 'media/cilia/paramecium.png', len: 150, turn: 19, axis: 'x', cut: 0, amp: 1.6, waves: 7, secs: 2.6, name: 'Paramecium', term: 'Cilia: short and many', hint: 'Not that one. Look at its edge, all the way around.' },
+  par: { cilia: true, len: 150, secs: 2.6, name: 'Paramecium', term: 'Cilia: short and many', hint: 'Not that one. Look at its edge, all the way around.' },
   eug: { img: 'media/flagella/euglena.png', len: 118, turn: 90, axis: 'y', cut: .29, amp: 7, waves: 1.3, secs: 4.6, name: 'Euglena', term: 'Flagellum: long, only one', hint: 'Not that one. Look at its front end. How many do you count?' },
   amo: { live: true, len: 130, secs: 15, name: 'Amoeba', term: 'Pseudopodia: “false feet”', hint: 'Not that one. Remember the joke.' }
 };
 var ORDER = ['amo', 'eug', 'par'], ids = Object.keys(C), cur = null, raf = 0, dpr = Math.min(2, window.devicePixelRatio || 1);
-ids.forEach(function (k) { var c = C[k]; c.lane = document.querySelector('[data-c="' + k + '"]'); c.cv = c.lane.querySelector('canvas'); c.g = c.cv.getContext('2d'); if (c.live) { c.ok = true; return; } c.im = new Image(); c.im.onload = function () { c.ok = true; if (still) { draw(k, 99); portrait(); } }; c.im.src = c.img; });
+ids.forEach(function (k) { var c = C[k]; c.lane = document.querySelector('[data-c="' + k + '"]'); c.cv = c.lane.querySelector('canvas'); c.g = c.cv.getContext('2d'); if (c.live || c.cilia) { c.ok = true; return; } c.im = new Image(); c.im.onload = function () { c.ok = true; if (still) { draw(k, 99); portrait(); } }; c.im.src = c.img; });
 function draw(k, t) {
   var c = C[k], g = c.g, W = c.cv.clientWidth, H = c.cv.clientHeight; if (!c.ok || !W) return;
   if (c.cv.width !== Math.round(W * dpr) || c.cv.height !== Math.round(H * dpr)) { c.cv.width = Math.round(W * dpr); c.cv.height = Math.round(H * dpr); }
   g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
   var len = c.len * Math.min(1, H / 100), p = Math.min(1, t / c.secs), from = len / 2 + 4, to = W - len / 2 - 20;
   if (c.live) { crawl(c, g, W, H, t, from, to); return; }
+  if (c.cilia) { row(c, g, W, H, t, from, to); return; }
   c.x = from + (to - from) * p;
   g.translate(from + (to - from) * p, H / 2 + Math.sin(t * 2.2) * 4);
   g.rotate((c.turn + (still ? 0 : Math.sin(t * 5) * 3)) * Math.PI / 180);
@@ -173,6 +175,15 @@ function draw(k, t) {
     if (y) g.drawImage(c.im, 0, a, iw, step, -iw * z / 2 + off, (a - ih / 2) * z, iw * z, step * z + .4);
     else g.drawImage(c.im, a, 0, step, ih, (a - iw / 2) * z, -ih * z / 2 + off, step * z + .4, ih * z);
   }
+}
+// The Paramecium gets along its lane only as its cilia beat. At the finish they rest, and so does it.
+function row(c, g, W, H, t, from, to) {
+  var k = c.len * Math.min(1, H / 100) / 170, need = (to - from) / k, key = W + 'x' + H;
+  if (!c.sim || c.key !== key || t < c.at - .1) { c.sim = Paramecium.create({ light: true, seed: 5, speed: need / c.secs, warm: 0 }); c.at = 0; c.key = key; }
+  var want = still ? c.secs * .5 : t;
+  if (want > c.at) { c.sim.beating = c.sim.x < need; c.sim.step(want - c.at); c.at = want; if (c.sim.x > need) c.sim.x = need; }
+  c.x = from + c.sim.x * k;
+  g.save(); g.translate(from, H / 2); g.scale(k, k); c.sim.draw(g); g.restore();
 }
 // The amoeba is not slid along its lane: it gets as far as its pseudopodia carry it.
 function crawl(c, g, W, H, t, from, to) {
