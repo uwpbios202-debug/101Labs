@@ -294,10 +294,11 @@ function tableHtml(it, all) {
 function open(it) {
   var h = '<p class="q" id="nowLead" tabindex="-1">' + rich(it.lead) + '</p>', f = flash[it.id] || '';
   if (o(S.re)[it.id] && !S.done[it.id]) h += '<p class="msg" role="status">You changed something that this question uses. Check your answer again.</p>';
-  h += it.html ? '<div class="ih">' + (typeof it.html === 'function' ? it.html(b5) : it.html) + '</div>' : '';
-  if (it.sure && !it.off && !S.sure[it.id] && !S.done[it.id]) return h + twoCols(learn() && it.pic && it.type !== 'spot' && it.type !== 'label' ? picHtml(it.pic, it.over) : '', (learn() ? (it.quotes || []).map(quote).join('') : '') + askQ(it) + (learn() && it.label ? '<p class="ask">' + rich(it.label) + '</p>' : '') + '<p>First: how sure are you that you can answer this?</p><div class="row"><button type="button" data-surely="guess">Guessing</button><button type="button" data-surely="think">Think so</button><button type="button" data-surely="sure">Sure</button></div>');
+  var fig = figFirst(it) ? it.html : '';   // it goes into the left column
+  h += it.html && !fig ? '<div class="ih">' + (typeof it.html === 'function' ? it.html(b5) : it.html) + '</div>' : '';
+  if (it.sure && !it.off && !S.sure[it.id] && !S.done[it.id]) return h + twoCols(fig || (learn() && it.pic && it.type !== 'spot' && it.type !== 'label' ? picHtml(it.pic, it.over) : ''), (learn() ? (it.quotes || []).map(quote).join('') : '') + askQ(it) + (learn() && it.label ? '<p class="ask">' + rich(it.label) + '</p>' : '') + '<p>First: how sure are you that you can answer this?</p><div class="row"><button type="button" data-surely="guess">Guessing</button><button type="button" data-surely="think">Think so</button><button type="button" data-surely="sure">Sure</button></div>');
   if (it.type !== 'act' && it.type !== 'num' && it.quotes) h += it.quotes.map(quote).join('');
-  var p = it.pic && !/^(spot|label|explore)$/.test(it.type) ? picHtml(it.pic, it.over) : '';
+  var p = it.pic && !/^(spot|label|explore)$/.test(it.type) ? picHtml(it.pic, it.over) : fig;
   return h + twoCols(p, (it.type === 'cmp' && it.list && learn() ? '' : it.text || '') + body(it, f) + (!it.tell && waits(it) ? WAIT : '')) + mark(it) + (it.below ? '<div class="ih">' + it.below(b5) + '</div>' : '');   // text = html beside the picture; below = a long table to look at, under the question so its box is on the screen
 }
 function waits(it) { return !!it.hid || (it.type === 'ask' && it.a === undefined && it.why !== false && !it.off); }   // no answer can be shown for it
@@ -382,7 +383,24 @@ function cmpTrue(it) {
   if (it.now) return '<ul class="three"><li><b>Your guess</b><span>' + (val(it.of).trim() ? esc(val(it.of)) : '(no guess written)') + '</span></li><li><b>What you know now</b><span>' + rich(it.now) + '</span></li></ul><p class="q">Did your guess say this?</p><div class="row"><button type="button" data-cmp="It matched">Yes, it did</button><button type="button" data-cmp="Partly">Partly</button><button type="button" data-cmp="It was different">No, now I know</button></div>';
   return '';
 }
-function wide(st) { var c = st.seq && cur(st); return !!c && (/^(draw|grid|beads)$/.test(c.type) || !!c.wide); }
+function figFirst(it) { return learn() && typeof it.html === 'string' && it.html.indexOf('<figure') === 0; }   // Lab 9: the question stands beside this picture, not under it
+function wide(st) { var c = st.seq && cur(st); return !!c && (/^(draw|grid|beads)$/.test(c.type) || !!c.wide || (learn() && (!!c.pic && /^(label|spot|explore)$/.test(c.type) || (figFirst(c) && !c.sure)))); }
+// Lab 9: a picture is never so high that the buttons under it, or its own lower end, fall off the screen (Stephen, 12/27/2026: no scrolling between a picture and its names)
+function fitPics() {
+  if (!learn()) return; var now = document.querySelector('#stage .now'), g = now && now.querySelector('.pq:not(.know) > div > figure'), v = now && !g && now.querySelector('.fm .fp svg'), p = v || g && (g.querySelector('.pw') || g.querySelector('img,svg'));
+  if (!p) return; var pq = g && g.parentNode.parentNode; if (v) now.style.removeProperty('--fm'); else { p.style.maxWidth = ''; pq.style.gridTemplateColumns = ''; }
+  var im = g && g.querySelector('img'); if (im && !im.complete) im.addEventListener('load', fitPics, { once: true });
+  var r = p.getBoundingClientRect(), dots; if (r.height < 40) return;
+  if (window.innerWidth < 900) {   // phone: the numbered picture stays on top (bench.css) while the names pass under it, so it may not be high
+    dots = g ? g.querySelectorAll('.dot').length : 0; if (!dots) return;
+    var high = Math.max(window.innerHeight * .38, dots > 4 ? 270 * r.height / r.width : 0); if (high < r.height) p.style.maxWidth = Math.floor(high * r.width / r.height) + 'px'; return;
+  }
+  var end = (g || p).getBoundingClientRect().bottom; [].forEach.call(now.querySelectorAll('button:not(.dot),input'), function (b) { var q = b.getBoundingClientRect(); if (q.height && q.top >= r.bottom - 4) end = Math.max(end, q.bottom); });
+  var two = pq && getComputedStyle(pq).gridTemplateColumns.split(' ').length > 1, most = Math.max(v && now.querySelector('.fm [data-r]') ? 420 : 260, window.innerHeight - (r.top + window.scrollY) - (end - r.bottom) - 14), w = r.width;
+  if (most < r.height) { w = Math.floor(most * r.width / r.height); if (v) now.style.setProperty('--fm', Math.floor(most) + 'px'); else p.style.maxWidth = w + 'px'; }
+  if (two) pq.style.gridTemplateColumns = Math.ceil(Math.max(w, 230)) + 'px minmax(0, 1fr)';   // the names stand close to a narrow picture
+}
+var fitting = 0; window.addEventListener('resize', function () { clearTimeout(fitting); fitting = setTimeout(fitPics, 120); });
 function todo() {
   var d = C.todo; return '<p class="q">What you will do</p><ul>' + d.do.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' + (d.go ? '<p><b>Go to:</b> ' + d.go + '</p>' : '') + (d.bring ? '<p><b>Bring to your bench:</b> ' + d.bring + '</p>' : '');
 }
@@ -765,7 +783,7 @@ function after(s, api) {
     A.save(); if (it.off || (r.ok && !it.x)) finish(it.id); else redraw(r.ok ? '[data-ok5]' : '[data-model]');
   });
   on('[data-redo]', function () { S.bd[it.group || it.id] = JSON.parse(JSON.stringify(S.bd[it.id])); delete models['g:' + (it.group || it.id)]; flash[it.id] = 'redo'; A.save(); redraw(); });
-  focusNow();
+  fitPics(); focusNow();
 }
 function seen(it, id) { var v = o(S.v[it.id]); v[id] = 1; S.v[it.id] = v; A.save(); }
 function forget() { pads = {}; models = {}; flash = {}; miss = {}; picked = {}; opened = {}; place = ''; }
@@ -864,7 +882,7 @@ function shell(cfg) {
     '<div class="prog"><div class="lab"><span id="stepName"></span><span id="stepNum"></span></div><div class="bar"><i id="barFill"></i></div></div><div id="stage"></div><div class="nextrow"><button id="back" type="button">Back</button><button id="next" type="button" class="go">Next</button></div>';
 }
 function init(cfg) {
-  document.body.classList.toggle('drafts-off', !shown(cfg.lab)); document.body.classList.toggle('near', !!cfg.near); C = prep(cfg); shell(cfg); cfg.clears = true; cfg.look = cfg.look || { label: 'One thing I want to look at again', ph: '' };
+  document.body.classList.toggle('drafts-off', !shown(cfg.lab)); document.body.classList.toggle('near', !!cfg.near); C = prep(cfg); document.body.classList.toggle('fit', learn()); shell(cfg); cfg.clears = true; cfg.look = cfg.look || { label: 'One thing I want to look at again', ph: '' };
   if (cfg.steps.length < 2 && cfg.lookback !== false) cfg.steps.push({ name: 'Look back', back: true });
   cfg.steps.forEach(function (st) {
     if (st.seq) st.ready = function () { return stepDone(st); };
