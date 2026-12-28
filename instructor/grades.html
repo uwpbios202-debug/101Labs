@@ -20,8 +20,8 @@
   .in[aria-invalid=true] { outline: 3px solid #ffb3a7; }
   .goto { display: inline-flex; align-items: center; min-height: 44px; }
   .scroll { overflow: auto; max-height: 72vh; border-radius: 8px; }
-  table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: .9rem; font-variant-numeric: tabular-nums; }
-  th, td { padding: 4px 8px; border-bottom: 1px solid rgba(255,255,255,.16); text-align: right; white-space: nowrap; }
+  table { border-collapse: separate; border-spacing: 0; width: auto; max-width: none; font-size: .9rem; font-variant-numeric: tabular-nums; }
+  th, td { padding: 4px 10px; border-bottom: 1px solid rgba(255,255,255,.16); text-align: center; white-space: nowrap; }
   th { color: #FFD100; background: #01311a; position: sticky; top: 0; z-index: 1; font-size: .82rem; }
   th:first-child, td:first-child, .l { text-align: left; }
   .grade td:first-child { position: sticky; left: 0; background: #023b20; z-index: 1; }
@@ -41,7 +41,10 @@
   main #bar button.plain { background: transparent; color: #01311a; }
   #msg { margin-top: 8px; padding: 8px 12px; border-radius: 8px; background: #e6f4ea; color: #00502f; }
   #msg.bad { background: #fff8e1; color: #6f2b00; font-weight: 600; }
-  .side { display: grid; gap: 0 10px; }
+  .side { display: grid; gap: 0 10px; align-items: start; }
+  .letters { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px; margin-bottom: 8px; }
+  .letters > div { display: flex; flex-direction: column; gap: 2px; }
+  .letters .in.pts { width: 100%; }
   .meter { height: 12px; border-radius: 6px; background: #FFD100; min-width: 2px; display: inline-block; vertical-align: middle; }
   .set { display: grid; gap: 0 20px; }
   .set > div { display: flex; gap: 8px; align-items: center; padding: 3px 0; }
@@ -95,7 +98,7 @@
   <div id="app"><div class="card">Loading the gradebook…</div></div>
 </main>
 <script src="/101Labs/shared/bios101-account.js?v=2"></script>
-<script src="/101Labs/instructor/grades-plus.js?v=2"></script>
+<script src="/101Labs/instructor/grades-plus.js?v=3"></script>
 <script>
 (function () {
   'use strict';
@@ -429,8 +432,8 @@
         return e ? '<div data-item="' + i.key + '"><input class="in name" maxlength="60" aria-label="Name of ' + esc(i.label) + '" value="' + esc(i.label) + '"><input class="in pts" inputmode="decimal" maxlength="7" aria-label="Points for ' + esc(i.label) + '" value="' + num(i.points) + '"></div>'
           : '<div><span style="flex:1">' + esc(i.label) + (i.kind === 'extra' ? ' <span class="soft">extra credit</span>' : '') + '</span><b>' + num(i.points) + '</b></div>';
       }).join('') + '</div>' + (e ? '<div class="tools"><button type="button" id="save-items">Save points</button></div>' : '') + '</div>';
-    h += '<div class="card"><h2>Letters</h2><p class="soft">The lowest percent for each letter.</p><div class="set" style="grid-template-columns:1fr 1fr">' + D.letters.map(function (l) {
-      return e ? '<div data-letter="' + esc(l.letter) + '"><b style="width:32px">' + esc(l.letter) + '</b><input class="in pts" inputmode="decimal" maxlength="6" aria-label="Lowest percent for ' + esc(l.letter) + '" value="' + num(l.min) + '"></div>' : '<div><b style="width:32px">' + esc(l.letter) + '</b><span>' + num(l.min) + '</span></div>';
+    h += '<div class="card"><h2>Letters</h2><p class="soft">The lowest percent for each letter.</p><div class="letters">' + D.letters.map(function (l) {
+      return e ? '<div data-letter="' + esc(l.letter) + '"><b>' + esc(l.letter) + '</b><input class="in pts" inputmode="decimal" maxlength="6" aria-label="Lowest percent for ' + esc(l.letter) + '" value="' + num(l.min) + '"></div>' : '<div><b>' + esc(l.letter) + '</b><span>' + num(l.min) + '</span></div>';
     }).join('') + '</div>' + (e ? '<div class="tools"><button type="button" id="save-letters">Save letters</button></div>' : '') + '</div>';
     h += '<div class="card"><h2>Late work</h2><p>' + (D.late_until ? 'Accepted until <b>' + esc(day(D.late_until)) + '</b>, Chicago time. Students see this.' : 'No date is set. Students see nothing about late work.') + '</p>' +
       (e ? '<div class="tools" style="margin:0"><input class="in" type="datetime-local" id="late" aria-label="Late work accepted until, Chicago time" value="' + esc(D.late_local || '') + '"><button type="button" id="save-late">Save date</button>' + (D.late_until ? '<button type="button" class="plain" id="no-late">No date</button>' : '') + '</div>' : '') +

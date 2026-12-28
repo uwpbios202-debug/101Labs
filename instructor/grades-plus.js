@@ -543,11 +543,11 @@ window.GradesPlus = function (C) {
         var at = by[cur][s.email]; return tr([esc(C.who(s)), at ? 'Yes' : 'None', at ? esc(C.day(at)) : '–']);
       }).join('') + '</tbody></table>'));
     } else {
-      h += card('Each student', scroll('<table class="grade"><thead>' + tr(['Student', 'Activities with saved work', 'Last saved'], 'th') + '</thead><tbody>' + list.map(function (s) {
+      h += '<div class="side">' + card('Each student', scroll('<table class="grade"><thead>' + tr(['Student', 'Activities with saved work', 'Last saved'], 'th') + '</thead><tbody>' + list.map(function (s) {
         var mine = ACT.filter(function (x) { return x.email === s.email; }), last = mine.map(function (x) { return x.at; }).sort().pop();
         return tr([esc(C.who(s)), mine.length, last ? esc(C.day(last)) : '–']);
       }).join('') + '</tbody></table>'));
-      h += card('Each activity', keys.length ? scroll('<table class="grade"><thead>' + tr(['Activity', 'Students'], 'th') + '</thead><tbody>' + keys.map(function (k) { return tr([esc(actLabel(k)), list.filter(function (s) { return by[k][s.email]; }).length]); }).join('') + '</tbody></table>', '50vh') : '<p>No student has saved work yet.</p>');
+      h += card('Each activity', keys.length ? scroll('<table class="grade"><thead>' + tr(['Activity', 'Students'], 'th') + '</thead><tbody>' + keys.map(function (k) { return tr([esc(actLabel(k)), list.filter(function (s) { return by[k][s.email]; }).length]); }).join('') + '</tbody></table>', '50vh') : '<p>No student has saved work yet.</p>') + '</div>';
     }
     return h;
   }
