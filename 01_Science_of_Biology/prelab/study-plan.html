@@ -32,7 +32,7 @@
   <p id="left" role="status"></p>
   <div id="rows"></div>
   <ul id="check" aria-live="polite"></ul>
-  <p><b>Exam II brings Lab 1 back. Plan a review for it.</b></p>
+  <p><b>After Lab Exam 1, no lab test asks about Lab 1 again. Only you can bring it back.</b></p>
   <p><a class="more" href="study-facts.html">What the research says</a></p>
   <p><a class="go" href="Overview.html">Start: the scientific method →</a></p>
 </main>
@@ -40,7 +40,7 @@
 (function () {
 'use strict';
 var KEY = 'lab1.plan.v1', MAX = 4, $ = function (id) { return document.getElementById(id); }, s = {};
-var SLOTS = [['w2', 'Week 2'], ['w3', 'Week 3'], ['w5', 'Week 5'], ['', 'Exam I, week 6'], ['w9', 'Week 9'], ['w10', 'Week 10'], ['', 'Exam II, after week 10'], ['summer', 'Summer'], ['year', 'Next year']];
+var SLOTS = [['w2', 'Week 2 (Quiz 1)'], ['w3', 'Week 3'], ['w5', 'Week 5'], ['', 'Lab Exam 1, week 6'], ['w9', 'Week 9'], ['w13', 'Week 13'], ['summer', 'Summer'], ['year', 'Next year']];
 try { s = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
 function used() { return SLOTS.filter(function (x) { return x[0] && s[x[0]]; }).map(function (x) { return x[0]; }); }
 function show() {
@@ -54,7 +54,7 @@ function show() {
   $('check').innerHTML = [
     [u.length > 0 && u.every(function (k) { return s[k] === 'recall'; }), 'Recall every time, then check'],
     [has(['w2', 'w3']), '1 to 2 weeks after learning'],
-    [has(['w9', 'w10']), 'Back before Exam II'],
+    [has(['w9', 'w13']), 'Back again after Exam 1'],
     [has(['summer', 'year']), 'Months later, for the MCAT']
   ].map(function (c) { return '<li class="' + (c[0] ? 'yes' : '') + '">' + (c[0] ? '✓ ' : '○ ') + c[1] + '</li>'; }).join('');
 }
