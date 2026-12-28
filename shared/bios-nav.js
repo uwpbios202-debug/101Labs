@@ -673,7 +673,7 @@
     if (m && !window.LabBench && typeof window.nextStep === 'function' && document.getElementById('step' + m[1])) {
       window.nextStep(+m[1]); history.replaceState(history.state, '', location.pathname + location.hash); return;
     }
-    if (!m || !window.LabBench) return;
+    if (!m || !window.LabBench || /[?&]at=/.test(location.search)) return;   // ?step=2&at=s1 names one item too: mastery.js opens it, and a click on the step here would lose it
     (function go() {
       var b = document.querySelector('#stepsList [data-go="' + (m[1] - 1) + '"]');
       if (b) { b.click(); history.replaceState(history.state, '', location.pathname + location.hash); } else if (++tries < 40) setTimeout(go, 150);
