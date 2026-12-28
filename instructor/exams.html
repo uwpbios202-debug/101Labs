@@ -171,7 +171,7 @@ What is 5 mm in micrometers?
     call('bios101_exam_delete', { p_id: x.id }).then(function () { offerUndo(x.title, function () { return call('bios101_exam_put', gone); }); return load(null); }).then(function () { say('Deleted.'); }).catch(oops);
   };
 
-  // ---- Results, extra time, start again ----
+  // ---- Results and extra time ----
   function results() {
     var box = $('results'), x = cur; $('hard').hidden = true;
     if (!x) { box.innerHTML = '<h2>Results</h2><p>Save an exam first. Then each student\'s score shows here.</p>'; return; }
@@ -184,13 +184,8 @@ What is 5 mm in micrometers?
       $('again').onclick = results;
       d.students.forEach(function (s) {
         var tr = document.createElement('tr');
-        tr.innerHTML = '<td>' + esc(s.name) + (s.section ? ' <span class="soft">· ' + esc(s.section) + '</span>' : '') + '</td><td>' + (s.handed_in_at ? '<b>' + s.score + '/' + s.total + '</b> ' : s.started_at ? 'Working ' : '–') +
-          (s.started_at ? '<button type="button" class="btn">Start again</button>' : '') + '</td><td><input type="number" inputmode="numeric" min="0" max="600" value="' + s.extra + '" aria-label="Extra minutes for ' + esc(s.name) + '"></td>';
-        var b = tr.querySelector('button'), i = tr.querySelector('input');
-        if (b) b.onclick = function () {
-          if (!confirm('Let ' + s.name + ' start again? This removes their answers and score for this exam.')) return;
-          call('bios101_exam_reset', { p_id: x.id, p_email: s.email }).then(function () { say(s.name + ' can start again.'); results(); }).catch(oops);
-        };
+        tr.innerHTML = '<td>' + esc(s.name) + (s.section ? ' <span class="soft">· ' + esc(s.section) + '</span>' : '') + '</td><td>' + (s.handed_in_at ? '<b>' + s.score + '/' + s.total + '</b> ' : s.started_at ? 'Working ' : '–') + '</td><td><input type="number" inputmode="numeric" min="0" max="600" value="' + s.extra + '" aria-label="Extra minutes for ' + esc(s.name) + '"></td>';
+        var i = tr.querySelector('input');
         i.onchange = function () {
           call('bios101_exam_set_extra', { p_email: s.email, p_minutes: parseInt(i.value, 10) || 0 }).then(function () { i.value = parseInt(i.value, 10) || 0; say(s.name + ': ' + i.value + ' extra minutes saved.'); }).catch(function (e) { say('Extra minutes not saved. ' + plain(e), true); });
         };
