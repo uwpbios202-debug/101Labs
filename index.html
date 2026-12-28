@@ -248,6 +248,16 @@ footer a{color:var(--gold)}
     labs=j.filter(function(l){return l.n!=='0'}); render(); welcome(labs);
   });
   document.getElementById('q').addEventListener('input',render);
+    // the box above narrows the lab cards; this searches every page (search.html)
+    (function(){
+      var q=document.getElementById('q'),a=document.createElement('a');
+      a.href='search.html';a.id='searchAll';a.hidden=true;a.style.cssText='flex-basis:100%;font-weight:700;color:#FFD100;min-height:44px;align-items:center';
+      q.parentNode.insertBefore(a,q.nextSibling);
+      function keep(){try{sessionStorage.setItem('bios101.search',q.value.trim())}catch(e){}}
+      q.addEventListener('input',function(){var t=q.value.trim();a.hidden=!t;a.style.display=t?'flex':'none';a.textContent='Search every page for “'+t+'” →'});
+      a.addEventListener('click',keep);
+      q.addEventListener('keydown',function(e){if(e.key==='Enter'&&q.value.trim()){keep();location.href='search.html'}});
+    })();
 
   /* Welcome narration. New: gold Start button + a play button on each card. Intro heard or skipped: the gold
      button turns into two small ones, Intro and Complete process, that stay. Every Lab 1 step ticked: only the questions stay, with the audio behind Replay. Never plays by itself. */

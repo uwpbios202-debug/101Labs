@@ -650,12 +650,41 @@
     } catch (e) { /* storage is off: no round */ }
   }
 
+  // Search, on every page's bar (Stephen, 12/27/2026)
+  function searchLink() {
+    var inner = document.querySelector('nav.bios-nav .bios-nav-inner');
+    if (!inner || inner.querySelector('.bios-search')) return;
+    var st = document.createElement('style'), N = 'nav.bios-nav';
+    st.textContent = N + ' a.bios-search{flex:0 0 auto;display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:44px;min-height:44px;margin:0 0 0 auto;padding:0 6px;color:#FFD100;font-weight:700;text-decoration:underline;white-space:nowrap}' +
+      N + ' a.bios-search ~ .bios-acct{margin-left:0}@media (max-width:640px){' + N + ' a.bios-search{padding:0 1px;font-size:12.5px}}@media print{' + N + ' a.bios-search{display:none}}';
+    document.head.appendChild(st);
+    var a = document.createElement('a');
+    a.className = 'bios-search'; a.href = BASE + 'search.html'; a.textContent = 'Search';
+    if (HERE === BASE + 'search.html') a.setAttribute('aria-current', 'page');
+    inner.insertBefore(a, inner.querySelector('.bios-acct, .bios-signin'));
+    fitRow();
+  }
+  // A search result can name a step (?step=3) on the pages that do not read it themselves
+  function openStep() {
+    var m = /[?&]step=(\d+)/.exec(location.search), tries = 0;
+    if (m && !window.LabBench && typeof window.nextStep === 'function' && document.getElementById('step' + m[1])) {
+      window.nextStep(+m[1]); history.replaceState(history.state, '', location.pathname + location.hash); return;
+    }
+    if (!m || !window.LabBench) return;
+    (function go() {
+      var b = document.querySelector('#stepsList [data-go="' + (m[1] - 1) + '"]');
+      if (b) { b.click(); history.replaceState(history.state, '', location.pathname + location.hash); } else if (++tries < 40) setTimeout(go, 150);
+    })();
+  }
+
   function start() {
     ensureBar();
     var gp = location.pathname; try { gp = decodeURIComponent(gp); } catch (e) { /* keep it */ }
     paintStage(guessStage(gp));   // the section color at once, from the folder
     fullBleed();
     account();
+    searchLink();
+    openStep();
     roundBar(); window.addEventListener('storage', function (e) { if (e.key === 'bios101.studyPlan.run') roundBar(); });
     var home = document.querySelector('.bios-home');
     if (home) home.href = BASE + 'index.html';
