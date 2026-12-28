@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your Plan</title>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab1.plan.v1"></script>
+<style>
+  /* The four lines below the plan come from the two screens before this one and What the Research Says. No score is predicted: no study supports one */
+  body { margin: 0; background: linear-gradient(160deg, #4b2e83, #2a1659 70%) fixed; color: #fff; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 520px; margin: 0 auto; padding: 4px 10px 10px; text-align: center; }
+  h1 { font-size: clamp(1.35rem, 5vw, 1.75rem); line-height: 1.15; margin: 4px 0; color: #ffd100; }
+  p { font-size: 1.05rem; line-height: 1.35; margin: 4px 0; }
+  .row { display: flex; align-items: center; gap: 6px; margin: 4px 0; }
+  .row span { flex: 1; text-align: left; font-size: 1.05rem; font-weight: 700; }
+  .row button { min-width: 92px; min-height: 44px; border: 2px solid #b9a4ee; border-radius: 10px; background: #1f1045; color: #fff; font: inherit; font-size: 1rem; cursor: pointer; }
+  .row button[aria-pressed="true"] { background: #ffd100; border-color: #ffd100; color: #1c1503; font-weight: 700; }
+  .row button:disabled { opacity: .4; cursor: default; }
+  .exam { margin: 6px 0; border-top: 2px dashed #ffd100; color: #ffd100; font-weight: 700; padding-top: 2px; }
+  ul { list-style: none; margin: 6px 0; padding: 6px 10px; background: #24134a; border-radius: 10px; text-align: left; font-size: 1.05rem; line-height: 1.5; }
+  li.yes { color: #8ff0b4; font-weight: 700; }
+  a { color: #fff; }
+  .go { display: inline-block; box-sizing: border-box; min-height: 44px; margin: 4px 0; padding: 9px 20px; border-radius: 10px; background: #ffd100; color: #1c1503; font-size: 1.05rem; font-weight: 700; line-height: 1.5; text-decoration: none; }
+  .more { display: inline-block; line-height: 44px; }
+  button:focus-visible, a:focus-visible { outline: 3px solid #8fd3ff; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Your plan for Lab 1</h1>
+  <p>You learn it in week 1. You have <b>4 reviews</b>. Where do they go?</p>
+  <p id="left" role="status"></p>
+  <div id="rows"></div>
+  <ul id="check" aria-live="polite"></ul>
+  <p><b>Exam II brings Lab 1 back. Plan a review for it.</b></p>
+  <p><a class="more" href="study-facts.html">What the research says</a></p>
+  <p><a class="go" href="Overview.html">Start: the scientific method →</a></p>
+</main>
+<script>
+(function () {
+'use strict';
+var KEY = 'lab1.plan.v1', MAX = 4, $ = function (id) { return document.getElementById(id); }, s = {};
+var SLOTS = [['w2', 'Week 2'], ['w3', 'Week 3'], ['w5', 'Week 5'], ['', 'Exam I, week 6'], ['w9', 'Week 9'], ['w10', 'Week 10'], ['', 'Exam II, after week 10'], ['summer', 'Summer'], ['year', 'Next year']];
+try { s = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+function used() { return SLOTS.filter(function (x) { return x[0] && s[x[0]]; }).map(function (x) { return x[0]; }); }
+function show() {
+  var u = used(), full = u.length >= MAX;
+  $('left').textContent = u.length ? (MAX - u.length) + ' of ' + MAX + ' left. About 20 minutes each.' : 'Tap Reread or Recall. About 20 minutes each.';
+  [].forEach.call(document.querySelectorAll('.row button'), function (b) {
+    var k = b.getAttribute('data-k'), v = b.getAttribute('data-v');
+    b.setAttribute('aria-pressed', String(s[k] === v)); b.disabled = full && !s[k];
+  });
+  var has = function (a) { return a.some(function (k) { return u.indexOf(k) > -1; }); };
+  $('check').innerHTML = [
+    [u.length > 0 && u.every(function (k) { return s[k] === 'recall'; }), 'Recall every time, then check'],
+    [has(['w2', 'w3']), '1 to 2 weeks after learning'],
+    [has(['w9', 'w10']), 'Back before Exam II'],
+    [has(['summer', 'year']), 'Months later, for the MCAT']
+  ].map(function (c) { return '<li class="' + (c[0] ? 'yes' : '') + '">' + (c[0] ? '✓ ' : '○ ') + c[1] + '</li>'; }).join('');
+}
+SLOTS.forEach(function (x) {
+  var d = document.createElement('div');
+  if (!x[0]) { d.className = 'exam'; d.textContent = x[1]; }
+  else {
+    d.className = 'row'; d.setAttribute('role', 'group'); d.setAttribute('aria-label', x[1]);
+    d.innerHTML = '<span>' + x[1] + '</span><button type="button" data-k="' + x[0] + '" data-v="reread">Reread</button><button type="button" data-k="' + x[0] + '" data-v="recall">Recall</button>';
+  }
+  $('rows').appendChild(d);
+});
+$('rows').onclick = function (e) {
+  var b = e.target.closest('button'); if (!b) return;
+  var k = b.getAttribute('data-k'), v = b.getAttribute('data-v');
+  if (s[k] === v) delete s[k]; else s[k] = v;
+  try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (x) {}
+  show();
+};
+show();
+})();
+</script>
+<script src="/101Labs/shared/clear-work.js?v=1" data-clear="lab1.plan.v1" data-wrap="h1"></script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>

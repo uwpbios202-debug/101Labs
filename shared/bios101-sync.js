@@ -25,7 +25,9 @@
   // Every name that can be saved to the account, and what the student calls it. A new page adds its name here.
   var NAMES = {
     'lab1.opening.v1': 'Lab 1 Who Remembers?',
+    'lab1.week6.v1': 'Lab 1 Week 6 Exam',
     'lab1.spacing.v1': 'Lab 1 When To Study Again',
+    'lab1.plan.v1': 'Lab 1 Study Plan',
     'lab1.runSheet': 'Run Sheet',
     'lab1.retrieval.v1': 'Lab 1 Retrieval',
     'lab1.cellSizes.v1': 'Lab 1 Cell Sizes',
