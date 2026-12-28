@@ -34,14 +34,15 @@ ul{padding-left:20px;margin:6px 0}
 <p class="small" id="when"></p>
 <div id="stage" aria-live="polite"></div>
 </main>
-<script src="shared/review-engine.js?v=2"></script>
+<script src="shared/review-engine.js?v=3"></script>
 <script src="shared/slides.js?v=1"></script>
 <script src="shared/review-bank.js?v=1"></script>
 <script src="shared/review-lab1.js?v=3"></script>
+<script src="shared/review-core.js?v=1"></script>
 <script>
 (function(){
 'use strict';
-var E=window.ReviewEngine,BANK=window.REVIEW_BANK||[],KEY='bios101.review.v1',stage=document.getElementById('stage'),when=document.getElementById('when');
+var E=window.ReviewEngine,CORE=window.REVIEW_CORE,BANK=(window.REVIEW_BANK||[]).filter(function(x){return !CORE||CORE.indexOf(x.id)>=0;}),KEY='bios101.review.v1',stage=document.getElementById('stage'),when=document.getElementById('when');
 // review.html?today=2027-02-09 shows that day, to look ahead. Nothing is saved then.
 var m=/[?&]today=(\d{4}-\d\d-\d\d)/.exec(location.search),d=new Date(),TODAY=m?m[1]:d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2),LOOK=!!m;
 var cal,titles={},S,set=[],at=0,first={},again=[],score=0;

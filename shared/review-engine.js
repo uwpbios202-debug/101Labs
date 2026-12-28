@@ -3,6 +3,7 @@
  *   a quiz at the start of lab N asks about lab N-1 (none at lab 6); Exam I = labs 1-5; Exam II = labs 6-10; after Exam II nothing.
  * The rules (Stephen, 12/27/2026):
  *   a lab's questions start the day after that lab; right -> back after 3, 7, 14 days, but never later than the day before its next quiz or exam;
+ *   a lab with no quiz gets half of each set in its exam week (12/28/2026);
  *   wrong -> back tomorrow, and first in line; the week before an exam mixes its labs; labs whose exam has passed stop. */
 (function(root){
 'use strict';
@@ -45,7 +46,14 @@ function plan(cal,bank,state,today,size){
   function deal(list){var by={},order=[],out=[];list.forEach(function(r){if(!by[r.x.lab]){by[r.x.lab]=[];order.push(r.x.lab);}by[r.x.lab].push(r);});
     for(var i=0;out.length<list.length;i++)order.forEach(function(l){if(by[l][i])out.push(by[l][i]);});return out;}
   var set;
-  if(quizLab&&!exam){
+  // a lab with no quiz (Lab 5, Lab 10) is met only in its exam week: it gets half of each set, or most of it is never shown
+  var lone=coming&&coming.type==='exam'?open.filter(function(l){return coming.labs.indexOf(l)>=0&&!cal.tests.some(function(x){return x.type==='quiz'&&x.labs.indexOf(l)>=0;});})[0]:undefined;
+  if(lone!==undefined){
+    var first=function(r){return r.rank===0?0:r.rank===2?1:2;};          // missed, then never seen, then the rest
+    var own=rows.filter(function(r){return r.x.lab===lone;}).sort(function(a,b){return first(a)-first(b)||a.key-b.key;}),rest=deal(rows.filter(function(r){return r.x.lab!==lone;}));
+    set=own.slice(0,Math.max(Math.floor(size/2),size-rest.length));
+    set=set.concat(rest.slice(0,size-set.length));
+  }else if(quizLab&&!exam){
     var mine=rows.filter(function(r){return r.x.lab===quizLab;}),older=deal(rows.filter(function(r){return r.x.lab!==quizLab&&r.rank<2;}));
     var keep=Math.min(older.length,Math.floor(size/4));
     set=mine.slice(0,size-keep).concat(older.slice(0,keep));
