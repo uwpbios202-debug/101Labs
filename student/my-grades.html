@@ -44,13 +44,21 @@
   .mine { border-left: 4px solid #FFD100; padding: 2px 0 2px 10px; }
   .banner { margin: 0 0 10px; padding: 8px 12px; border-radius: 10px; background: #FFD100; color: #01311a; font-weight: 600; }
   .banner a { color: #01311a; display: inline-flex; align-items: center; min-height: 44px; }
+  .list .pr { display: flex; width: fit-content; align-items: center; min-height: 44px; margin: -6px 0 -12px; font-size: .92rem; }
+  .plan { margin-top: -2px; }
+  .plan > summary { display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 12px; border: 2px solid #FFD100; color: #FFD100; font-weight: 700; cursor: pointer; }
+  .plan[open] > summary { margin-bottom: 10px; }
+  .plan > summary:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  .inner { display: grid; gap: 10px; }
   .goto { display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; }
   input:focus-visible, select:focus-visible { outline: 3px solid #FFD100; outline-offset: 2px; }
-  /* Computer: extra credit sits under the grade, beside "What do I need", so no card is half empty */
+  /* Computer: the grade, then the two halves side by side, extra credit, and the planner last */
   @media (min-width: 900px) {
-    .grid { grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: auto auto 1fr; }
-    .now { grid-area: 1 / 1 / 2 / 6; } .try { grid-area: 2 / 1 / 3 / 6; } .h3 { grid-area: 3 / 1 / 4 / 6; } .need { grid-area: 1 / 6 / 4 / 13; } .done .now { grid-area: 1 / 1 / 2 / 7; } .done .need { grid-area: 1 / 7 / 2 / 13; } .done .h3 { grid-area: 2 / 1 / 4 / 13; }
-    .h1 { grid-area: 4 / 1 / 5 / 7; } .h2 { grid-area: 4 / 7 / 5 / 13; }
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .now, .h3, .plan { grid-column: 1 / -1; }
+    .h3 .list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
+    .inner { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; }
+    .inner > :only-child { grid-column: 1 / -1; }
   }
 </style>
 </head>
@@ -61,6 +69,7 @@
   <div id="app" aria-live="polite"><div class="card">Loading your grades…</div></div>
 </main>
 <script src="/101Labs/shared/bios101-account.js?v=2"></script>
+<script src="/101Labs/shared/review-plan.js?v=1"></script>
 <script>
 (function () {
   'use strict';
@@ -68,7 +77,7 @@
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var num = function (v) { return String(Math.round(v * 100) / 100); };
   var cents = function (v) { return Math.round(v * 100); };
-  var D = null, VIEW_AS = null, TRY = null, LEFT = [], USUAL = 85, PICK = '';
+  var D = null, QUIZZES = [], OPEN = false, VIEW_AS = null, TRY = null, LEFT = [], USUAL = 85, PICK = '';
 
   /* ---- Arithmetic for the "Try it out" card. Whole cents only, so a score right at a cutoff is exact.
      The real totals come from the database (bios101_grades_totals); these are the same rules. ---- */
@@ -131,7 +140,10 @@
     if (s.excused) v = '<span class="none">Excused</span>';
     else if (s.score == null) v = '<span class="none">' + (i.kind === 'extra' ? 'None yet' : 'Not graded yet') + '</span>';
     else v = '<b>' + (i.kind === 'extra' ? '+' : '') + num(s.score) + (i.kind === 'extra' ? ' of up to ' : ' / ') + num(i.points) + '</b>';
-    return '<li' + (d ? ' class="out"' : '') + '><span>' + esc(i.label) + (d ? '<span class="tag">lowest, dropped' + (D.totals.quizzes_left > 0 ? ' so far' : '') + '</span>' : '') + '</span>' + v + '</li>';
+    // practice for the lab this score is about: every score, and the quizzes and exams still to come
+    var lab = window.ReviewPlan && (s.score != null || i.kind === 'quiz' || i.kind === 'exam') ? ReviewPlan.labOf(i.key, QUIZZES) : null;
+    var go = lab && BIOS101.canOpen(location.origin + '/101Labs/review.html') ? '<a class="pr" href="/101Labs/review.html?lab=' + lab + '" aria-label="Practice for ' + esc(i.label) + '">Practice ' + (lab.indexOf('-') < 0 ? 'Lab ' + lab : 'Labs ' + lab.replace('-', ' to ')) + ' →</a>' : '';
+    return '<li' + (d ? ' class="out"' : '') + '><span>' + esc(i.label) + (d ? '<span class="tag">lowest, dropped' + (D.totals.quizzes_left > 0 ? ' so far' : '') + '</span>' : '') + go + '</span>' + v + '</li>';
   }
   function scoresHTML() {
     return [[1, 'First half'], [2, 'Second half'], [3, 'Extra credit']].map(function (h) {
@@ -320,7 +332,8 @@
   function draw() {
     startTry();
     $('app').removeAttribute('aria-live');
-    $('app').innerHTML = '<div class="grid' + (LEFT.length ? '' : ' done') + '">' + standHTML() + needHTML() + tryHTML() + scoresHTML() + '</div>';
+    $('app').innerHTML = '<div class="grid">' + standHTML() + scoresHTML() + '<details class="plan" id="plan"' + (OPEN ? ' open' : '') + '><summary>' + (LEFT.length ? 'Plan my grade: what do I need?' : 'My course grade') + '</summary><div class="inner">' + needHTML() + tryHTML() + '</div></details></div>';
+    $('plan').addEventListener('toggle', function () { OPEN = this.open; });
     drawTry(); saved(ACC.on);
   }
   document.addEventListener('input', function (e) {
@@ -363,7 +376,8 @@
           $('as').hidden = false;
           $('as').innerHTML = 'You are viewing as <b>' + esc(d.name) + '</b>. This is exactly what the student gets. This look was logged. <a href="/101Labs/instructor/grades.html">Back to the gradebook</a>';
         }
-        return (who ? Promise.resolve() : fetchPlan()).then(draw);
+        var sem = fetch('/101Labs/shared/semester.json').then(function (r) { return r.json(); }).then(function (j) { QUIZZES = j.quizzes || []; }).catch(function () { /* no quiz links then */ });
+        return Promise.all([who ? null : fetchPlan(), sem]).then(draw);
       });
     }).catch(function (e) {
       D = null;

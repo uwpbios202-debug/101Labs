@@ -32,10 +32,12 @@
   <p id="left" role="status"></p>
   <div id="rows"></div>
   <ul id="check" aria-live="polite"></ul>
+  <p id="remind" hidden><button type="button" class="go" id="cal">Add these to my calendar</button><br>Your dashboard also reminds you in those weeks.</p>
   <p><b>After Lab Exam 1, no lab test asks about Lab 1 again. Only you can bring it back.</b></p>
   <p><a class="more" href="study-facts.html">What the research says</a></p>
   <p><a class="go" href="Overview.html">Start: the scientific method →</a></p>
 </main>
+<script src="/101Labs/shared/review-plan.js?v=1"></script>
 <script>
 (function () {
 'use strict';
@@ -57,7 +59,16 @@ function show() {
     [has(['w9', 'w13']), 'Back again after Exam 1'],
     [has(['summer', 'year']), 'Months later, for the MCAT']
   ].map(function (c) { return '<li class="' + (c[0] ? 'yes' : '') + '">' + (c[0] ? '✓ ' : '○ ') + c[1] + '</li>'; }).join('');
+  $('remind').hidden = !u.length;
 }
+var LABS = null;
+fetch('/101Labs/shared/labs.json').then(function (r) { return r.json(); }).then(function (l) { LABS = l; });
+$('cal').onclick = function () {
+  if (!LABS) return;
+  var url = location.origin + '/101Labs/review.html?lab=1', a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([ReviewPlan.ics(s, LABS, url)], { type: 'text/calendar;charset=utf-8' })); a.download = 'bios101-lab1-reviews.ics';
+  document.body.appendChild(a); a.click(); a.remove();
+};
 SLOTS.forEach(function (x) {
   var d = document.createElement('div');
   if (!x[0]) { d.className = 'exam'; d.textContent = x[1]; }

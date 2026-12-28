@@ -45,6 +45,8 @@ ul{padding-left:20px;margin:6px 0}
 'use strict';
 var E=window.ReviewEngine,CORE=window.REVIEW_CORE,BANK=(window.REVIEW_BANK||[]).filter(function(x){return !CORE||CORE.indexOf(x.id)>=0;}),KEY='bios101.review.v1',stage=document.getElementById('stage'),when=document.getElementById('when');
 // review.html?today=2027-02-09 shows that day, to look ahead. Nothing is saved then.
+// review.html?lab=2 (or lab=1-5): practice those labs now. It does not move any question in the daily schedule; it only notes the day.
+var L=/[?&]lab=(\d{1,2})(?:-(\d{1,2}))?(?:&|$)/.exec(location.search),LAB=L?L[1]+(L[2]?'-'+L[2]:''):'',round=0;
 var m=/[?&]today=(\d{4}-\d\d-\d\d)/.exec(location.search),d=new Date(),TODAY=m?m[1]:d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2),LOOK=!!m;
 var cal,titles={},S,set=[],at=0,first={},again=[],score=0;
 function load(){var x;try{x=JSON.parse(localStorage.getItem(KEY));}catch(e){}S=!LOOK&&x&&typeof x==='object'&&x.q?x:{v:1,q:{}};}
@@ -60,6 +62,7 @@ function banner(p){
 }
 // the student's own photos (slides.js): two questions in a set at most, in place of the last new ones
 function planned(){
+  if(LAB){var lo=+L[1],hi=+(L[2]||L[1]);return {set:BANK.filter(function(x){return x.lab>=lo&&x.lab<=hi;}).sort(function(a,b){return E.hash(a.id+TODAY+round)-E.hash(b.id+TODAY+round);}).slice(0,E.SIZE)};}
   var p=E.plan(cal,BANK,S,TODAY),mine=E.plan(cal,MySlides.items(),S,TODAY,99).set.slice(0,2),k,i;
   if(mine.length){
   for(k=p.set.length-1;k>=0&&p.set.length>E.SIZE-mine.length;k--)if(!S.q[p.set[k].id])p.set.splice(k,1);
@@ -92,7 +95,15 @@ function station(x,c){
   });
 }
 function home(){
-  load();var p=planned(),c=card();banner(p);
+  load();var p=planned(),c=card();
+  if(LAB){
+    var name=(L[2]?'Labs '+L[1]+' to '+L[2]:'Lab '+LAB+(titles[LAB]?': '+titles[LAB]:''));
+    document.querySelector('h1').textContent='Practice';when.textContent=name+'. Extra practice: your daily review does not change.';
+    if(!p.set.length){c.appendChild(el('p','There are no practice questions for '+name+' yet.'));return;}
+    c.appendChild(el('p',p.set.length+' questions. Answer from memory before you look anything up.','q'));
+    c.appendChild(btn('Start',function(){begin(p.set);},'go'));return;
+  }
+  banner(p);
   if(p.over){c.appendChild(el('p','The semester’s quizzes and exams are over. Nothing left to review.'));return;}
   if(p.starts){c.appendChild(el('p','Your reviews start '+nice(p.starts)+', the day after your next lab.'));return;}
   if(!p.set.length){c.appendChild(el('p','Done for today. Come back tomorrow: that gap is what makes it stick.'));return;}
@@ -104,6 +115,7 @@ function home(){
   var ul=el('ul');Object.keys(seen).forEach(function(l){ul.appendChild(el('li','Lab '+l+(titles[l]?': '+titles[l]:'')+' · '+seen[l]));});c.appendChild(ul);
   c.appendChild(btn('Start',function(){set=p.set;at=0;first={};again=[];score=0;ask();},'go'));slidesLink(c);
 }
+function begin(list){set=list;at=0;first={};again=[];score=0;ask();}
 function slidesLink(c){var a=el('a','📷 My Slides','btn');a.href='student/my-slides.html';var r=el('div',undefined,'row');r.appendChild(a);c.appendChild(r);}
 function ask(){
   var x=set[at];stage.parentNode.classList.toggle('pic',!!(x&&x.slide));if(!x)return done();
@@ -123,11 +135,11 @@ function pick(x,k,opts,order,c){
   var right=k===x.a;
   [].forEach.call(opts.children,function(b,i){b.disabled=true;if(order[i]===x.a){b.className='right';b.textContent='✓ '+x.o[x.a];}else if(order[i]===k){b.className='wrong';b.textContent='✗ '+x.o[k];}});
   mark(x,right);
-  c.appendChild(el('p',right?'Yes.':'Not this time. It comes back tomorrow.','q'));
+  c.appendChild(el('p',right?'Yes.':LAB?'Not this time. You will see it again at the end.':'Not this time. It comes back tomorrow.','q'));
   if(x.why)c.appendChild(el('p',x.why,'why'));
   after(x,right,c);
 }
-function mark(x,right){if(!first[x.id]){first[x.id]=1;if(right)score++;E.answer(cal,S,x,right,TODAY);save();if(!right)again.push(x);}}
+function mark(x,right){if(!first[x.id]){first[x.id]=1;if(right)score++;if(!LAB){E.answer(cal,S,x,right,TODAY);save();}if(!right)again.push(x);}}
 function after(x,right,c){
   var row=el('div',undefined,'row'),go=btn('Next',function(){at++;if(at>=set.length&&again.length){set=set.concat(again);again=[];}ask();window.scrollTo(0,0);},'go');
   row.appendChild(go);
@@ -137,6 +149,11 @@ function after(x,right,c){
 function done(){
   var c=card(),n=Object.keys(first).length;
   c.appendChild(el('p','Set finished: '+score+' of '+n+' right on the first try.','q'));
+  if(LAB){
+    load();S.practice=S.practice||{};S.practice[LAB]=TODAY;save();round++;
+    var r=el('div',undefined,'row');r.appendChild(btn('Practice again',function(){begin(planned().set);},'go'));
+    var g=el('a','My Grades','btn');g.href='student/my-grades.html';r.appendChild(g);var h=el('a','My Dashboard','btn');h.href='student/index.html';r.appendChild(h);c.appendChild(r);return;
+  }
   c.appendChild(el('p',score<n?'The ones you missed come back tomorrow.':'They come back later, further apart.'));
   var p=planned(),row=el('div',undefined,'row');
   if(p.set.length)row.appendChild(btn('Do '+p.set.length+' more',function(){set=p.set;at=0;first={};again=[];score=0;ask();}));
