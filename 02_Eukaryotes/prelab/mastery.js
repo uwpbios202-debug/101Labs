@@ -260,6 +260,7 @@ if(cfg.swimmers){
  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&live.length){live.slice().forEach(function(w){away(w,true);});}});
 }
 function prep(c,done){
+ if(c.live){c._h=Math.round(c.w*.7);done();return;}
  var im=new Image();
  if(c.sheet){im.onload=function(){c._sheet=im;c._h=Math.round(c.w*c.fh/c.fw);done();};im.src=c.sheet;return;}
  im.onload=function(){
@@ -273,15 +274,22 @@ function prep(c,done){
  im.src=c.img;
 }
 function spawn(c,i){
- var A=c.sheet?0:(c.amp||6),padX=c.axis==='y'?A:0,padY=c.axis==='x'?A:0,bw=c.w+2*padX,bh=c._h+2*padY,b=document.createElement('button');
+ var A=c.sheet||c.live?0:(c.amp||6),padX=c.axis==='y'?A:0,padY=c.axis==='x'?A:0,bw=c.w+2*padX,bh=c._h+2*padY,b=document.createElement('button');
  b.type='button';b.className='swimmer';b.tabIndex=-1;b.setAttribute('aria-label',c.name+' swimming. Tap to send it away.');b.style.width=bw+'px';b.style.height=bh+'px';
  var cv=document.createElement('canvas');cv.width=Math.round(bw*dpr);cv.height=Math.round(bh*dpr);cv.style.width='100%';cv.style.height='100%';b.appendChild(cv);box.appendChild(b);
  var w={c:c,b:b,cv:cv,g:cv.getContext('2d'),bw:bw,bh:bh,padX:padX*dpr,padY:padY*dpr,i:i,cx:-1,cy:-1,h:Math.random()*6.28,t:Math.random()*10,turn:0,init:false};
+ if(c.live){
+  // a crawling amoeba: the button is the tap target over the cell body, the canvas around it is big enough for the pseudopodia
+  w.am=c.live.create({seed:11+i});w.s=c.w/150;w.side=Math.round(280*w.s);
+  b.style.overflow='visible';cv.width=cv.height=Math.round(w.side*dpr);
+  cv.style.cssText='position:absolute;pointer-events:none;width:'+w.side+'px;height:'+w.side+'px;left:'+(bw-w.side)/2+'px;top:'+(bh-w.side)/2+'px';
+ }
  b.onclick=function(){away(w,false);};live.push(w);draw(w);
  if(!raf){last=0;raf=requestAnimationFrame(tick);}
 }
 function draw(w){
  var c=w.c,g=w.g;
+ if(w.am){g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w.cv.width,w.cv.height);g.setTransform(w.s*dpr,0,0,w.s*dpr,w.cv.width/2-w.am.x*w.s*dpr,w.cv.height/2-w.am.y*w.s*dpr);w.am.draw(g);return;}
  if(c.sheet){var nn=c.count,kk=still?0:Math.floor(w.t*(c.fps||10))%(2*nn-2),ix=kk<nn?kk:2*nn-2-kk,cl=c.cols;g.clearRect(0,0,w.cv.width,w.cv.height);g.drawImage(c._sheet,(ix%cl)*c.fw,Math.floor(ix/cl)*c.fh,c.fw,c.fh,0,0,w.cv.width,w.cv.height);return;}
  var src=c._src,sw=src.width,sh=src.height,cut=c.cut||.3,dir=c.dir||1,A=(still?0:(c.amp||6))*dpr,wv=c.waves||1.5,om=14,ph=w.t*om;
  g.clearRect(0,0,w.cv.width,w.cv.height);
@@ -306,7 +314,15 @@ function tick(now){
  box.style.cssText='left:'+a.x+'px;top:'+a.y+'px;width:'+a.w+'px;height:'+a.h+'px;display:'+(a.visible?'block':'none');
  live.forEach(function(w){
   var c=w.c,rad=.5*Math.max(w.bw,w.bh)*.95,minx=rad,maxx=Math.max(rad,a.w-rad),miny=rad,maxy=Math.max(rad,a.h-rad);
-  if(!w.init){w.cx=minx+Math.random()*(maxx-minx);w.cy=miny+Math.random()*(maxy-miny);w.init=true;}
+  if(!w.init){w.cx=minx+Math.random()*(maxx-minx);w.cy=miny+Math.random()*(maxy-miny);w.init=true;if(w.am)w.am.shift(w.cx/w.s-w.am.x,w.cy/w.s-w.am.y);}
+  if(w.am){
+   // it is never slid around: it is where its own crawling has taken it
+   if(!a.visible)return;
+   var in_=50;if(!still)w.am.step(dt,{x0:in_,y0:in_,x1:Math.max(in_+1,a.w/w.s-in_),y1:Math.max(in_+1,a.h/w.s-in_)});
+   var nx=Math.min(a.w,Math.max(0,w.am.x*w.s)),ny=Math.min(a.h,Math.max(0,w.am.y*w.s));
+   if(Math.abs(nx-w.am.x*w.s)>1||Math.abs(ny-w.am.y*w.s)>1)w.am.shift(nx/w.s-w.am.x,ny/w.s-w.am.y);   // the card changed size
+   w.cx=nx;w.cy=ny;draw(w);w.b.style.transform='translate('+(nx-w.bw/2).toFixed(1)+'px,'+(ny-w.bh/2).toFixed(1)+'px)';return;
+  }
   if(!still){
    w.t+=dt;w.turn+=(-w.turn*1.2+(Math.random()-.5)*8)*dt;w.h+=w.turn*dt;
    if((maxx-minx)>1.6*(maxy-miny))w.h-=0.8*Math.sin(2*w.h)*dt;else if((maxy-miny)>1.6*(maxx-minx))w.h+=0.8*Math.sin(2*w.h)*dt;

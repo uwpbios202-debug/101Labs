@@ -89,7 +89,7 @@
       <g clip-path="url(#eL)"><image id="iL"/><rect class="lid" fill="url(#lid)"/></g>
       <g clip-path="url(#eR)"><image id="iR"/><rect class="lid" fill="url(#lid)"/></g>
       <ellipse id="shade" fill="#000" opacity="0" style="filter: blur(5px)"/>
-      <svg id="creep" x="0" y="0" width="10" height="10" viewBox="0 0 340 228" opacity="0"><image href="media/pseudopodia/amoeba.webp" width="2720" height="1596"/></svg>
+      <g id="creep" opacity="0"></g>
     </svg>
   </section>
 
@@ -126,6 +126,7 @@
     </div>
   </section>
 </main>
+<script src="amoeba.js?v=1"></script>
 <script>
 (function () {
 'use strict';
@@ -152,21 +153,18 @@ function bring(box) { var r = box.getBoundingClientRect(); if (r.bottom > innerH
 var C = {
   par: { img: 'media/cilia/paramecium.png', len: 150, turn: 19, axis: 'x', cut: 0, amp: 1.6, waves: 7, secs: 2.6, name: 'Paramecium', term: 'Cilia: short and many', hint: 'Not that one. Look at its edge, all the way around.' },
   eug: { img: 'media/flagella/euglena.png', len: 118, turn: 90, axis: 'y', cut: .29, amp: 7, waves: 1.3, secs: 4.6, name: 'Euglena', term: 'Flagellum: long, only one', hint: 'Not that one. Look at its front end. How many do you count?' },
-  amo: { img: 'media/pseudopodia/amoeba.webp', len: 130, sheet: { cols: 8, n: 52, w: 340, h: 228 }, secs: 15, name: 'Amoeba', term: 'Pseudopodia: “false feet”', hint: 'Not that one. Remember the joke.' }
+  amo: { live: true, len: 130, secs: 15, name: 'Amoeba', term: 'Pseudopodia: “false feet”', hint: 'Not that one. Remember the joke.' }
 };
 var ORDER = ['amo', 'eug', 'par'], ids = Object.keys(C), cur = null, raf = 0, dpr = Math.min(2, window.devicePixelRatio || 1);
-ids.forEach(function (k) { var c = C[k]; c.lane = document.querySelector('[data-c="' + k + '"]'); c.cv = c.lane.querySelector('canvas'); c.g = c.cv.getContext('2d'); c.im = new Image(); c.im.onload = function () { c.ok = true; if (still) { draw(k, 99); portrait(); } }; c.im.src = c.img; });
+ids.forEach(function (k) { var c = C[k]; c.lane = document.querySelector('[data-c="' + k + '"]'); c.cv = c.lane.querySelector('canvas'); c.g = c.cv.getContext('2d'); if (c.live) { c.ok = true; return; } c.im = new Image(); c.im.onload = function () { c.ok = true; if (still) { draw(k, 99); portrait(); } }; c.im.src = c.img; });
 function draw(k, t) {
   var c = C[k], g = c.g, W = c.cv.clientWidth, H = c.cv.clientHeight; if (!c.ok || !W) return;
   if (c.cv.width !== Math.round(W * dpr) || c.cv.height !== Math.round(H * dpr)) { c.cv.width = Math.round(W * dpr); c.cv.height = Math.round(H * dpr); }
   g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
   var len = c.len * Math.min(1, H / 100), p = Math.min(1, t / c.secs), from = len / 2 + 4, to = W - len / 2 - 20;
+  if (c.live) { crawl(c, g, W, H, t, from, to); return; }
   c.x = from + (to - from) * p;
-  g.translate(from + (to - from) * p, H / 2 + (c.sheet ? 0 : Math.sin(t * 2.2) * 4));
-  if (c.sheet) {
-    var s = c.sheet, n = still ? 0 : Math.floor(t * 10) % (2 * s.n - 2), i = n < s.n ? n : 2 * s.n - 2 - n, h = len * s.h / s.w;
-    g.drawImage(c.im, (i % s.cols) * s.w, Math.floor(i / s.cols) * s.h, s.w, s.h, -len / 2, -h / 2, len, h); return;
-  }
+  g.translate(from + (to - from) * p, H / 2 + Math.sin(t * 2.2) * 4);
   g.rotate((c.turn + (still ? 0 : Math.sin(t * 5) * 3)) * Math.PI / 180);
   var iw = c.im.width, ih = c.im.height, y = c.axis === 'y', N = y ? ih : iw, z = len / N, step = 2, a, f, u, off;
   for (a = 0; a < N; a += step) {
@@ -175,6 +173,15 @@ function draw(k, t) {
     if (y) g.drawImage(c.im, 0, a, iw, step, -iw * z / 2 + off, (a - ih / 2) * z, iw * z, step * z + .4);
     else g.drawImage(c.im, a, 0, step, ih, (a - iw / 2) * z, -ih * z / 2 + off, step * z + .4, ih * z);
   }
+}
+// The amoeba is not slid along its lane: it gets as far as its pseudopodia carry it.
+function crawl(c, g, W, H, t, from, to) {
+  var k = H / 155, need = (to - from) / k, key = W + 'x' + H, pace = Math.max(.8, Math.min(2.2, need / (19 * c.secs)));
+  if (!c.sim || c.key !== key || t * pace < c.at - .1) { c.sim = Amoeba.create({ x: 0, y: H / k / 2, heading: 0, goal: 0, seed: 7 }); c.x0 = c.sim.x; c.at = 0; c.key = key; }
+  var want = (still ? 6 : t) * pace;
+  if (want > c.at) { c.sim.step(want - c.at, { x0: c.x0 - 60, y0: 0, x1: c.x0 + need + 60, y1: H / k }); c.at = want; }
+  c.x = from + (c.sim.x - c.x0) * k;
+  g.save(); g.translate(from - c.x0 * k, 0); g.scale(k, k); c.sim.draw(g); g.restore();
 }
 // The picture in the question card: the cell of this question, copied from its lane
 function portrait() {
@@ -209,14 +216,23 @@ function face(now) {
   var a = L.at[i - 1], b = L.at[i], f = Math.max(0, Math.min(1, (t - a[0]) / (b[0] - a[0]))), v = [1, 2, 3, 4].map(function (n) { return a[n] + (b[n] - a[n]) * f; });
   $('iL').setAttribute('transform', 'translate(' + v[0] * P.k + ' ' + v[2] * P.k + ')'); $('iR').setAttribute('transform', 'translate(' + v[1] * P.k + ' ' + v[2] * P.k + ')');
   lids.forEach(function (x) { x.setAttribute('transform', 'translate(0 ' + v[3] * (P.lid[0] + 1) + ')'); });
-  // the amoeba: in at the shoulder, over the floor to the door, smaller as it gets far away
-  var p = mood === 'nope' ? Math.max(0, Math.min(1, (still ? .3 : (full - 1.9) / 11))) : 0, c = $('creep'), A = P.way[0], Z = P.way[1], w = A[2] + (Z[2] - A[2]) * p, h = w * 228 / 340, k = Math.floor(full * 10) % 102; if (k > 51) k = 102 - k;
-  c.setAttribute('opacity', Math.min(1, p * 14)); c.setAttribute('width', w); c.setAttribute('height', h); c.setAttribute('x', A[0] + (Z[0] - A[0]) * p - w / 2); c.setAttribute('y', A[1] + (Z[1] - A[1]) * p - h / 2);
-  put($('shade'), { cx: A[0] + (Z[0] - A[0]) * p, cy: A[1] + (Z[1] - A[1]) * p + h * .3, rx: w * .42, ry: h * .16, opacity: Math.min(.75, p * 10) });
-  c.setAttribute('viewBox', (k % 8) * 340 + ' ' + Math.floor(k / 8) * 228 + ' 340 228');
+  // the amoeba: in at the shoulder, over the floor to the door, smaller as it gets far away. It crawls there on its own pseudopodia.
+  var on = mood === 'nope', A = P.way[0], Z = P.way[1], dx = Z[0] - A[0], dy = Z[1] - A[1], total = Math.hypot(dx, dy) / ((A[2] + Z[2]) / 360), c = $('creep'), go = on ? Math.max(0, still ? 5 : full - 1.9) : 0;
+  if (!on) { creep = null; c.setAttribute('opacity', 0); put($('shade'), { opacity: 0 }); }
+  else if (go > 0) {
+    if (!creep) creep = { a: Amoeba.create({ heading: 0, goal: 0, seed: 7 }), t: 0 }, creep.x0 = creep.a.x, creep.y0 = creep.a.y;
+    var p = Math.min(1, Math.max(0, (creep.a.x - creep.x0) / total));
+    if (p < 1 && go * 1.6 > creep.t) { creep.a.step(go * 1.6 - creep.t); creep.t = go * 1.6; }
+    var w = A[2] + (Z[2] - A[2]) * p, x = A[0] + dx * p, y = A[1] + dy * p;
+    c.setAttribute('opacity', Math.min(1, go * 2));
+    c.setAttribute('transform', 'translate(' + x + ' ' + y + ') scale(' + w / 180 + ') rotate(' + Math.atan2(dy, dx) * 180 / Math.PI + ') translate(' + -creep.a.x + ' ' + -creep.y0 + ')');
+    c.innerHTML = creep.a.svg();
+    put($('shade'), { cx: x, cy: y + w * .2, rx: w * .42, ry: w * .11, opacity: Math.min(.75, go) });
+  }
   if (!still) eyes = requestAnimationFrame(face);
 }
-function feel(m) { mood = m; cancelAnimationFrame(eyes); m0 = performance.now(); face(m0); }
+var creep = null;
+function feel(m) { creep = null; mood = m; cancelAnimationFrame(eyes); m0 = performance.now(); face(m0); }
 var small = matchMedia('(max-width: 720px)');
 function crop() {
   P = small.matches ? PIC.tall : PIC.wide; var i = P.iris, l = P.lid, f = '../images/' + P.src;
