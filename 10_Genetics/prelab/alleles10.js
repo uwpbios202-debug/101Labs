@@ -16,14 +16,12 @@ function pair(low, move) {   // the two stretches: apart, or the white one broug
 }
 var VB = [0, 0, 380, 380];
 // a label in the color of its words (his ruling, 12/27/2026): purple on purple, white on white with black text
-// the same two colors on the words in a sentence: purple on purple, anything about white on white
-function paint(t) { return t.replace(/no <b>purple color<\/b>|no purple color|two <b>recessive<\/b> alleles|<b>purple( color)?<\/b>|purple( allele| color)?|[Ww]hite( allele| one)?/g, function (m) { return '<span style="white-space:nowrap;border-radius:6px;padding:0 5px;border:2px solid #000;' + (/purple/.test(m) && !/^no/.test(m) ? 'background:#4b2a86;color:#fff' : 'background:#fff;color:#000') + '">' + m + '</span>'; }); }
 function chip(s, y, wait, purple) { var w = s.length * 22 * .56 + 22; return (wait === null ? '<g>' : '<g class="tw" style="animation-delay:' + wait + 's">') + '<rect x="' + (190 - w / 2) + '" y="' + (y - 16.5) + '" width="' + w + '" height="33" rx="7" fill="' + (purple ? '#4b2a86' : '#fff') + '" stroke="#000" stroke-width="1.6"/><text x="190" y="' + (y + 8) + '" font-size="22" text-anchor="middle" fill="' + (purple ? '#fff' : '#000') + '">' + s + '</text></g>'; }
 // the picture a question is about: two stretches of DNA with their names
 function two(top, bottom, low, alt) { return '<svg viewBox="0 0 380 256" role="img" aria-label="' + alt + '" style="display:block;width:100%;max-width:340px;height:auto">' + chip(top, 17, null, /purple/.test(top)) + strip(L, 735, low[0], 30) + strip(L, 735, low[1], 126) + chip(bottom, 236, null, /purple/.test(bottom)) + '</svg>' + CREDIT; }
 var BOTH = two('DNA of the purple allele', 'DNA of the white allele', [TOP, LOW], 'The DNA of the purple allele above the DNA of the white allele');
 var WHITES = two('white allele, from one parent', 'white allele, from the other', [LOW, LOW], 'Two copies of the DNA of the white allele');
-function frame(mv, say, more, alt) { return { vb: VB, mv: mv, say: paint(say), more: more, alt: alt }; }
+function frame(mv, say, more, alt) { return { vb: VB, mv: mv, say: say, more: more, alt: alt }; }
 var same = AT.slice(1).map(function (x, k) { return box(k + 1, 34, '#FFD100', k * .25) + box(k + 1, 144, '#FFD100', k * .25); }).join('');
 var differ = box(0, 34, '#e0131b', 0, 'glow') + box(0, 144, '#e0131b', 0, 'glow');
 var FILM = [
