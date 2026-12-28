@@ -39,6 +39,7 @@ ul{padding-left:20px;margin:6px 0}
 <script src="shared/review-bank.js?v=1"></script>
 <script src="shared/review-lab1.js?v=3"></script>
 <script src="shared/review-core.js?v=1"></script>
+<script src="shared/review-stations.js?v=1"></script>
 <script>
 (function(){
 'use strict';
@@ -60,11 +61,35 @@ function banner(p){
 // the student's own photos (slides.js): two questions in a set at most, in place of the last new ones
 function planned(){
   var p=E.plan(cal,BANK,S,TODAY),mine=E.plan(cal,MySlides.items(),S,TODAY,99).set.slice(0,2),k,i;
-  if(!mine.length)return p;
+  if(mine.length){
   for(k=p.set.length-1;k>=0&&p.set.length>E.SIZE-mine.length;k--)if(!S.q[p.set[k].id])p.set.splice(k,1);
   while(p.set.length>E.SIZE-mine.length)p.set.pop();
   for(i=0;i<mine.length;i++)p.set.splice(Math.min(p.set.length,1+4*i),0,mine[i]);
+  }
+  // practical stations come on top of the set, four at most: a third of the lab exam is the practical
+  var st=E.plan(cal,window.REVIEW_STATIONS||[],S,TODAY,4).set;
+  for(i=0;i<st.length;i++)p.set.splice(Math.min(p.set.length,2+4*i),0,st[i]);
   return p;
+}
+// one station: the picture, then what it is, then what it does. Right only when both are right.
+function station(x,c){
+  var two=el('div',undefined,'sl-two'),L=el('div'),R=el('div'),w=el('div',undefined,'sl'),fig=MySlides.figure({src:x.src,w:x.w,h:x.h,alt:'The picture for this station'},x.at?[{at:x.at}]:[],360);
+  L.appendChild(fig);two.appendChild(L);two.appendChild(R);w.appendChild(two);c.appendChild(w);stage.parentNode.classList.add('pic');
+  function part(q,o,then){
+    var box=el('div');box.appendChild(el('p',q,'q'));var opts=el('div',undefined,'opts'),order=o.map(function(t,k){return k;});
+    order.sort(function(a,b){return E.hash(x.id+q+TODAY+at+a)-E.hash(x.id+q+TODAY+at+b);});
+    order.forEach(function(k){opts.appendChild(btn(o[k],function(){
+      [].forEach.call(opts.children,function(b,i){b.disabled=true;if(order[i]===0){b.className='right';b.textContent='✓ '+o[0];}else if(order[i]===k){b.className='wrong';b.textContent='✗ '+o[k];}});
+      then(k===0);
+    }));});
+    box.appendChild(opts);R.appendChild(box);
+  }
+  part(x.what,x.n,function(one){
+    part(x.fq,x.o,function(both){
+      var right=one&&both;mark(x,right);
+      R.appendChild(el('p',right?'Yes, both.':'Not both yet. This station comes back tomorrow.','q'));R.appendChild(el('p',x.why,'why'));after(x,right,R);
+    });
+  });
 }
 function home(){
   load();var p=planned(),c=card();banner(p);
@@ -73,6 +98,8 @@ function home(){
   if(!p.set.length){c.appendChild(el('p','Done for today. Come back tomorrow: that gap is what makes it stick.'));return;}
   c.appendChild(el('p',p.set.length+' questions, about '+Math.max(2,Math.round(p.set.length*.6))+' minutes. Answer from memory before you look anything up.','q'));
   var seen={};p.set.forEach(function(x){seen[x.lab]=(seen[x.lab]||0)+1;});
+  var ns=p.set.filter(function(x){return x.station;}).length;
+  if(ns)c.appendChild(el('p',ns+(ns>1?' are picture stations':' is a picture station')+', like the lab practical: name it, then say what it does.'));
   if(p.set.some(function(x){return x.slide;}))c.appendChild(el('p','Your own microscope photo is in this set.'));
   var ul=el('ul');Object.keys(seen).forEach(function(l){ul.appendChild(el('li','Lab '+l+(titles[l]?': '+titles[l]:'')+' · '+seen[l]));});c.appendChild(ul);
   c.appendChild(btn('Start',function(){set=p.set;at=0;first={};again=[];score=0;ask();},'go'));slidesLink(c);
@@ -83,6 +110,7 @@ function ask(){
   var c=card(),n=set.length;
   var bar=el('div',undefined,'bar'),i=el('i');i.style.width=Math.round(at/n*100)+'%';bar.appendChild(i);c.appendChild(bar);
   c.appendChild(el('p','Question '+(at+1)+' of '+n+' · Lab '+x.lab,'small'));
+  if(x.station){station(x,c);return;}
   if(x.slide){MySlides.ask(c,x,(S.q[x.id]||{n:0}).n,function(right,at){mark(x,right);if(!right)at.appendChild(el('p','It comes back tomorrow.'));after(x,right,at);});return;}
   c.appendChild(el('p',x.q,'q'));
   var opts=el('div',undefined,'opts');
