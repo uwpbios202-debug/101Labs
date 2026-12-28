@@ -19,11 +19,15 @@ h3 { font-size: 1rem; line-height: 1.3; }
 a { color: var(--gold); text-underline-offset: 3px; }
 .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 14px; margin-bottom: 8px; }
 .link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
-.grid { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 760px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .wide { grid-column: 1 / -1; } }
-.card { display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 8px 14px; background: rgba(0, 0, 0, .3); border: 1px solid var(--line); border-radius: 12px; overflow-wrap: anywhere; }
+.grid { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.wide { grid-column: 1 / -1; }
+.card { display: flex; flex-direction: column; align-items: stretch; gap: 4px; padding: 6px 12px 8px; background: rgba(0, 0, 0, .3); border: 1px solid var(--line); border-radius: 12px; overflow-wrap: anywhere; }
 .card h1 a { display: inline-block; padding: 10px 0; }
 .soft { color: var(--soft); font-size: .92rem; }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 36px; }
+/* looks small, stays easy to tap: a see-through edge makes the box 44px tall */
+.mini { flex: none; display: inline-flex; align-items: center; min-height: 44px; margin: -6px 0; padding: 0 12px; border: solid transparent; border-width: 6px 0; border-radius: 8px / 14px; background: var(--gold) padding-box; color: #000; font-size: .9rem; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.mini:hover { background-color: #ffdf4d; }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 6px 16px; border: 1px solid rgba(255, 255, 255, .6); border-radius: 10px; background: none; color: #fff; font: inherit; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer; }
 .btn:hover { background: rgba(255, 255, 255, .14); }
@@ -58,48 +62,52 @@ input:not([type=checkbox]):not([type=radio]), select { width: 100%; min-width: 0
     <div class="top"><h1>Instructor page</h1><a class="link" href="/101Labs/student/index.html">My student page</a></div>
     <div class="grid">
       <section class="card">
-        <h2>Class list</h2>
+        <div class="head"><h2>Class list</h2><a class="mini" href="/101Labs/instructor/class-list.html" aria-label="Open the class list">Open</a></div>
         <p id="list-what">See who is in each section.</p>
-        <div class="row"><a class="btn go" href="/101Labs/instructor/class-list.html">Open the class list</a></div>
       </section>
 
       <section class="card">
-        <h2>Class view</h2>
+        <div class="head"><h2>Class view</h2><a class="mini" href="/101Labs/account/instructor.html" aria-label="Open the class view">Open</a></div>
         <p>See where the class is stuck. Practice only, not graded.</p>
-        <div class="row"><a class="btn go" href="/101Labs/account/instructor.html">Open the class view</a></div>
       </section>
 
       <section class="card">
-        <h2>View as student</h2>
+        <div class="head"><h2>View as student</h2><a class="mini" href="/101Labs/account/instructor.html#student" aria-label="Pick a student">Pick</a></div>
         <p>See what one student sees. Each look is logged.</p>
-        <div class="row"><a class="btn go" href="/101Labs/account/instructor.html#student">Pick a student</a></div>
       </section>
 
       <section class="card">
-        <h2>Privacy check</h2>
+        <div class="head"><h2>Privacy check</h2><a class="mini" href="/101Labs/account/instructor.html#privacy" aria-label="Open the privacy check">Open</a></div>
         <p>Confirm that no student gets another student's name, email or work.</p>
-        <div class="row"><a class="btn go" href="/101Labs/account/instructor.html#privacy">Open the privacy check</a></div>
       </section>
 
       <section class="card">
-        <h2>Gradebook</h2>
+        <div class="head"><h2>Gradebook</h2><a class="mini" href="/101Labs/instructor/grades.html" aria-label="Open the gradebook">Open</a></div>
         <p class="soft">Every lab score, the Canvas import, a class summary and a CSV download.</p>
-        <div class="row"><a class="btn go" href="/101Labs/instructor/grades.html">Open the gradebook</a></div>
       </section>
       <section class="card">
-        <h2>Mock exams</h2>
+        <div class="head"><h2>Mock exams</h2><a class="mini" href="/101Labs/instructor/exams.html" aria-label="Open mock exams">Open</a></div>
         <p>Add questions, set the dates, see scores, give extra time.</p>
-        <div class="row"><a class="btn go" href="/101Labs/instructor/exams.html">Open mock exams</a></div>
       </section>
       <section class="card">
-        <h2>Live slides</h2>
+        <div class="head"><h2>Live slides</h2><a class="mini" href="/101Labs/instructor/live.html" aria-label="Open live slides">Open</a></div>
         <p>Students' screens follow yours.</p>
-        <div class="row"><a class="btn go" href="/101Labs/instructor/live.html">Open live slides</a></div>
       </section>
       <section class="card">
-        <h2>Study sessions and report</h2>
+        <div class="head"><h2>Study sessions and report</h2><a class="mini" href="/101Labs/instructor/study.html" aria-label="Open study sessions">Open</a></div>
         <p>Offer times, confirm them, and turn on your emailed report.</p>
-        <div class="row"><a class="btn go" href="/101Labs/instructor/study.html">Open study sessions</a></div>
+      </section>
+
+      <section class="card">
+        <div class="head"><h2>Metric Conversion</h2><a class="mini" href="/101Labs/metric/index.html" aria-label="Open Metric Conversion">Open</a></div>
+        <p>Used in every lab. Six steps, one door.</p>
+        <ol id="steps" hidden></ol>
+      </section>
+
+      <section class="card wide">
+        <h2>The labs</h2>
+        <ul class="labs" id="labs"><li>Loading…</li></ul>
+        <p class="soft">In progress = still being filled from the lab manual.</p>
       </section>
 
       <section class="card">
@@ -127,19 +135,6 @@ input:not([type=checkbox]):not([type=radio]), select { width: 100%; min-width: 0
         <p class="soft" id="copied" role="status" hidden></p>
       </section>
 
-      <section class="card wide">
-        <h2>The labs</h2>
-        <ul class="labs" id="labs"><li>Loading…</li></ul>
-        <p class="soft">In progress = still being filled from the lab manual.</p>
-      </section>
-
-      <section class="card">
-        <h2>Metric Conversion</h2>
-        <p>Used in every lab. Six steps, one door.</p>
-        <ol class="soft" id="steps" style="padding-left:20px"></ol>
-        <div class="row"><a class="btn" href="/101Labs/metric/index.html">Open Metric Conversion</a></div>
-      </section>
-
       <section class="card">
         <h2>More</h2>
         <div class="row">
@@ -150,6 +145,7 @@ input:not([type=checkbox]):not([type=radio]), select { width: 100%; min-width: 0
         <p class="err" id="out-msg" role="alert" hidden></p>
         <div class="row"><button type="button" class="btn" id="out">Sign out</button><button type="button" class="btn" id="out-force" hidden>Sign out anyway</button></div>
       </section>
+
     </div>
   </div>
 </main>
