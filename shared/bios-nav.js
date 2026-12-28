@@ -524,6 +524,10 @@
     N + ' .more-l.more-l{-webkit-mask-image:linear-gradient(90deg,transparent,#000 24px);mask-image:linear-gradient(90deg,transparent,#000 24px)}' +
     N + ' .more-r.more-r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent)}' +
     N + ' .more-l.more-r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent)}' +
+    // the bar's items sit in the middle, over the page's centered column
+    N + ' .bios-nav-inner{justify-content:center}' +
+    '@media (min-width:761px){' + N + ' .bios-nav-inner>.bios-menus{flex:0 1 auto;min-width:0}' + N + ' .bios-nav-inner>a.bios-review,' + N + ' .bios-nav-inner>a.bios-search,' + N + ' .bios-nav-inner>.bios-acct{margin-left:0}}' +
+    '@media (max-width:760px){' + N + '.bios-v-panel .bios-nav-inner>.bios-menus:has(.burger){flex:0 1 auto}' + N + '.bios-v-panel .bios-nav-inner>a,' + N + '.bios-v-panel .bios-nav-inner>.bios-acct{margin-left:0}}' +
     '@media (max-width:420px){' + N + '.bios-inlab .bios-home .long{display:none}}';
   document.head.appendChild(ast);
 
