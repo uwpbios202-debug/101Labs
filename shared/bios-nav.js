@@ -655,11 +655,14 @@
     var inner = document.querySelector('nav.bios-nav .bios-nav-inner');
     if (!inner || inner.querySelector('.bios-search')) return;
     var st = document.createElement('style'), N = 'nav.bios-nav';
-    st.textContent = N + ' a.bios-search{flex:0 0 auto;display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:44px;min-height:44px;margin:0 0 0 auto;padding:0 6px;color:#FFD100;font-weight:700;text-decoration:underline;white-space:nowrap}' +
-      N + ' a.bios-search ~ .bios-acct{margin-left:0}@media (max-width:640px){' + N + ' a.bios-search{padding:0 1px;font-size:12.5px}}@media print{' + N + ' a.bios-search{display:none}}';
+    // a solid gold button, so it can be seen on every color of bar
+    st.textContent = N + ' a.bios-search{flex:0 0 auto;align-self:center;display:flex;align-items:center;justify-content:center;gap:5px;box-sizing:border-box;min-width:44px;height:36px;margin:0 4px 0 auto;padding:0 12px;border-radius:18px;background:#FFD100;color:#111;font:800 15px/1 system-ui,sans-serif;text-decoration:none;white-space:nowrap}' +
+      N + ' a.bios-search svg{width:17px;height:17px;flex:none}' + N + ' a.bios-search:hover{background:#fff}' + N + ' a.bios-search:focus-visible{outline:3px solid #fff;outline-offset:2px}' +
+      N + ' a.bios-search ~ .bios-acct{margin-left:0}@media (max-width:640px){' + N + ' a.bios-search{margin-right:2px;padding:0 7px;gap:3px;font-size:12.5px}' + N + ' a.bios-search svg{width:13px;height:13px}}@media (max-width:480px){' + N + ' a.bios-search{width:44px;padding:0;gap:0;font-size:0}' + N + ' a.bios-search svg{width:19px;height:19px}}' +
+      '@media print{' + N + ' a.bios-search{display:none}}';
     document.head.appendChild(st);
     var a = document.createElement('a');
-    a.className = 'bios-search'; a.href = BASE + 'search.html'; a.textContent = 'Search';
+    a.className = 'bios-search'; a.title = 'Search all the labs'; a.setAttribute('aria-label', 'Search'); a.href = BASE + 'search.html'; a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg>Search';
     if (HERE === BASE + 'search.html') a.setAttribute('aria-current', 'page');
     inner.insertBefore(a, inner.querySelector('.bios-acct, .bios-signin'));
     fitRow();
