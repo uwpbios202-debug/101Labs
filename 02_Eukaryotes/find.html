@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Find in Lab 2</title>
+<style>
+:root{--p:#4B2E83;--line:#cdbde6}
+body{margin:0;background:#ddd0f2;color:#1d2b24;font:17px/1.45 system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:10px 12px 40px}
+h1{margin:6px 0;color:var(--p);font-size:1.5rem}
+h2{margin:18px 0 6px;color:var(--p);font-size:1.05rem}
+label{display:block;font-weight:700;margin-bottom:4px}
+input{box-sizing:border-box;width:100%;min-height:48px;padding:6px 12px;border:2px solid var(--p);border-radius:10px;font:inherit}
+.words{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+button{min-height:44px;padding:4px 14px;border:2px solid var(--line);border-radius:22px;background:#fff;color:var(--p);font:inherit;font-weight:700;cursor:pointer}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+a.hit{display:block;min-height:44px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:#fff;color:inherit;text-decoration:none}
+a.hit:hover,a.hit:focus-visible{border-color:var(--p);background:#f6f2fd}
+a.hit b{color:var(--p)}
+.tag{display:inline-block;margin-left:8px;padding:0 8px;border-radius:10px;background:#fff0b3;font-size:.85rem;font-weight:700}
+#count{font-weight:700;margin:10px 0 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Find in Lab 2</h1>
+<label for="q">What did you see? Type a word.</label>
+<input id="q" type="search" autocomplete="off" placeholder="Stentor">
+<div class="words" id="words" aria-label="Common words"></div>
+<p id="count" role="status"></p>
+<div id="out"></div>
+</main>
+<script src="find-index.js?v=1"></script>
+<script>
+(function(){
+'use strict';
+var INDEX=window.LAB2_INDEX||[],STAGES=[['pre','Pre-Lab'],['in','In-Lab'],['post','Post-Lab']];
+var q=document.getElementById('q'),out=document.getElementById('out'),count=document.getElementById('count');
+function norm(s){return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim();}
+function el(tag,text,cls){var e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e;}
+function search(){
+  var words=norm(q.value).split(' ').filter(Boolean);out.textContent='';
+  if(!words.length||words.join('').length<2){count.textContent='';return;}
+  var hits=INDEX.map(function(e){
+    var title=norm(e.page+' '+(e.name||'')),all=title+' '+e.text;
+    if(!words.every(function(w){return all.indexOf(w)>=0;}))return null;
+    var score=0;words.forEach(function(w){
+      if(norm(e.page).indexOf(w)>=0)score+=100;
+      if(norm(e.name||'').indexOf(w)>=0)score+=200;
+      score+=Math.min(20,all.split(w).length-1);
+    });
+    if(e.picture)score+=50;
+    return {e:e,score:score};
+  }).filter(Boolean);
+  // a "somewhere on this page" entry is only shown when no step of that page matched
+  var stepped={};hits.forEach(function(h){if(h.e.step)stepped[h.e.page+h.e.stage]=1;});
+  hits=hits.filter(function(h){return !h.e.whole||!stepped[h.e.page+h.e.stage];});
+  count.textContent=hits.length?hits.length+(hits.length===1?' place':' places'):'Nothing found. Try one word, or a shorter one.';
+  STAGES.forEach(function(s){
+    var here=hits.filter(function(h){return h.e.stage===s[0];}).sort(function(a,b){return b.score-a.score;});
+    if(!here.length)return;
+    out.appendChild(el('h2',s[1]));
+    var ul=el('ul');
+    here.forEach(function(h){
+      var e=h.e,li=el('li'),a=el('a','','hit');a.href=e.href;
+      a.appendChild(el('b',e.page));
+      a.appendChild(document.createTextNode(e.step?' · step '+e.step+' of '+e.of+': '+e.name:e.whole?' · somewhere on this page':''));
+      if(e.picture)a.appendChild(el('span','has a picture','tag'));
+      li.appendChild(a);ul.appendChild(li);
+    });
+    out.appendChild(ul);
+  });
+}
+['Stentor','Paramecium','amoeba','cilia','contractile vacuole','chloroplast','surface area','flagella'].forEach(function(w){
+  var b=el('button',w);b.type='button';b.onclick=function(){q.value=w;search();};document.getElementById('words').appendChild(b);
+});
+q.addEventListener('input',search);
+// coming Back from a result: the typed word is still there
+addEventListener('pageshow',search);
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+<script src="/101Labs/02_Eukaryotes/find-button.js?v=1"></script>
+</body>
+</html>
