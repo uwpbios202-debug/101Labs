@@ -158,7 +158,6 @@ footer a{color:var(--gold)}
   <div class="hero-in">
     <div class="hero-top">
       <h1>Do the lab. <em>Master</em> the biology.</h1>
-      <input class="search" id="q" type="search" placeholder="Search labs (try “DNA”, “cells”, “light”)" aria-label="Search labs">
       <div class="hear" id="hear">
         <button class="go" data-clip="intro" data-sec="14" data-name="New here? Start" data-again="Intro" hidden></button>
         <button class="go" data-clip="process" data-sec="26" data-name="The complete process" data-again="Complete process" hidden></button>
@@ -237,10 +236,9 @@ footer a{color:var(--gold)}
   }
 
   function render(){
-    var q=document.getElementById('q').value.trim().toLowerCase(), shown=0;
+    var shown=0;
     grid.innerHTML='';
     labs.forEach(function(l){
-      if(q&&(l.title+' '+l.blurb).toLowerCase().indexOf(q)<0)return;
       shown++;
       var url=BASE+enc(l.folder)+'/index.html';
       var quick=(l.links||[]).map(function(k){return linkHtml(l,k)}).join('');
@@ -256,25 +254,14 @@ footer a{color:var(--gold)}
     /* Metacognition is off the site until Stephen says so (12/26/2026) */
     labs=j.filter(function(l){return l.n!=='0'}); render(); welcome(labs);
   });
-  document.getElementById('q').addEventListener('input',render);
     // back to the page and step last open on this device (bios-nav.js notes it)
     (function(){
       var x;try{x=JSON.parse(localStorage.getItem('bios101.last'))}catch(e){}
       if(!x||typeof x.href!=='string'||x.href.indexOf('/101Labs/')!==0)return;
-      var a=document.createElement('a'),q=document.getElementById('q');a.id='goOn';a.href=x.href;
+      var a=document.createElement('a'),q=document.getElementById('hear');a.id='goOn';a.href=x.href;
       a.textContent='▶ Continue: Lab '+x.lab+' · '+x.title+(x.step?', step '+x.step+(x.name?': '+x.name:''):'');
       a.style.cssText='flex:0 1 auto;display:inline-flex;align-items:center;min-height:48px;box-sizing:border-box;padding:6px 16px;border-radius:12px;background:#FFD100;color:#111;font-weight:800;text-decoration:none';
       q.parentNode.insertBefore(a,q);
-    })();
-    // the box above narrows the lab cards; this searches every page (search.html)
-    (function(){
-      var q=document.getElementById('q'),a=document.createElement('a');
-      a.href='search.html';a.id='searchAll';a.hidden=true;a.style.cssText='flex-basis:100%;font-weight:700;color:#FFD100;min-height:44px;align-items:center';
-      q.parentNode.insertBefore(a,q.nextSibling);
-      function keep(){try{sessionStorage.setItem('bios101.search',q.value.trim())}catch(e){}}
-      q.addEventListener('input',function(){var t=q.value.trim();a.hidden=!t;a.style.display=t?'flex':'none';a.textContent='Search every page for “'+t+'” →'});
-      a.addEventListener('click',keep);
-      q.addEventListener('keydown',function(e){if(e.key==='Enter'&&q.value.trim()){keep();location.href='search.html'}});
     })();
 
   /* Welcome narration. New: gold Start button + a play button on each card. Intro heard or skipped: the gold
