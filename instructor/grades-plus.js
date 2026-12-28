@@ -168,8 +168,20 @@ window.GradesPlus = function (C) {
   /* ---- Insights ---- */
   var good = function () { var b = D.letters.filter(function (l) { return l.letter === 'B'; })[0]; return b ? Number(b.min) : 82; };
   var heat = function (p) { return p < passLine() ? '#b83227' : p < good() ? '#8a5a00' : '#1e7a42'; };
+  // Work grouped, so a chart has a few wide columns instead of thirty narrow ones
+  function group(key, label, items) {
+    return { key: key, label: label, max: 100, kind: 'group', run: function (get) {
+      var e = 0, p = 0;
+      items.forEach(function (i) { var v = get(i.key); if (v != null) { e += v; p += Number(i.points); } });
+      return p ? e / p * 100 : null;
+    } };
+  }
+  function grouped() {
+    var of = function (k) { return C.items().filter(function (i) { return i.kind === k; }); };
+    return [cols()[0]].concat(cols().filter(function (c) { return c.kind === 'exam'; }), [group('g_quiz', 'Quizzes', of('quiz')), group('g_work', 'Other work', of('work'))]);
+  }
   var txt = function (x, y, s, anchor, extra) { return '<text x="' + x + '" y="' + y + '" text-anchor="' + (anchor || 'middle') + '"' + (extra || '') + '>' + esc(s) + '</text>'; };
-  var svg = function (w, h, inner, label) { return '<div class="svgbox"><svg class="chart" viewBox="0 0 ' + w + ' ' + h + '" style="max-width:' + w + 'px;min-width:' + (w > 760 ? w : w <= 400 ? 0 : Math.min(w, 520)) + 'px" role="img" aria-label="' + esc(label) + '">' + inner + '</svg></div>'; };
+  var svg = function (w, h, inner, label, min) { return '<div class="svgbox"><svg class="chart" viewBox="0 0 ' + w + ' ' + h + '" style="max-width:' + w + 'px;min-width:' + (min != null ? min : w > 760 ? w : w <= 400 ? 0 : Math.min(w, 520)) + 'px" role="img" aria-label="' + esc(label) + '">' + inner + '</svg></div>'; };
   var rect = function (x, y, w, h, fill, title, extra) { return '<rect x="' + x + '" y="' + y + '" width="' + Math.max(0, w) + '" height="' + Math.max(0, h) + '" rx="4" fill="' + fill + '"' + (extra || '') + '>' + (title ? '<title>' + esc(title) + '</title>' : '') + '</rect>'; };
   var line = function (x1, y1, x2, y2, c, extra) { return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + c + '"' + (extra || '') + '/>'; };
   var dot = function (x, y, r, fill, title) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + fill + '" stroke="#fff" stroke-width="1"><title>' + esc(title) + '</title></circle>'; };
@@ -185,20 +197,20 @@ window.GradesPlus = function (C) {
       }).map(function (s) { return C.who(s) + ' (' + f(pct(s, c), 1) + '%)'; });
     });
     var n = who.reduce(function (t, w) { return t + w.length; }, 0), top = Math.max.apply(null, [1].concat(who.map(function (w) { return w.length; })));
-    var slim = narrow(), step = slim ? 27 : 58, bw = slim ? 22 : 48, W = step * bands.length + (slim ? 14 : 20), H = 250, s = '';
+    var slim = narrow(), step = slim ? 27 : 90, bw = slim ? 22 : 74, W = step * bands.length + (slim ? 14 : 20), H = 250, s = '';
     bands.forEach(function (b, i) {
       var h = 170 * who[i].length / top, x = (slim ? 7 : 12) + i * step, c = x + bw / 2;
       s += rect(x, 205 - h, bw, Math.max(2, h), heat(b.min + .01), b.letter + ': ' + (who[i].join(', ') || 'no students')) +
         txt(c, 199 - h, who[i].length + (n && !slim ? ' · ' + Math.round(who[i].length / n * 100) + '%' : '')) + txt(c, 224, b.letter) + (slim ? '' : txt(c, 240, b.min ? b.min + '+' : 'under ' + bands[i - 1].min));
     });
-    return svg(W, H, s, 'Letter chart for ' + c.label);
+    return svg(W, H, s, 'Letter chart for ' + c.label, slim ? 0 : 640);
   }
   function stripChart(list, rows) {
-    var W = 96 * list.length + 50, H = 300, Y = function (v) { return 250 - 232 * Math.max(0, Math.min(108, v)) / 108; }, s = '';
+    var gap = narrow() ? 96 : Math.max(96, Math.floor(1040 / list.length)), W = gap * list.length + 50, H = 300, Y = function (v) { return 250 - 232 * Math.max(0, Math.min(108, v)) / 108; }, s = '';
     for (var g = 0; g <= 100; g += 20) s += line(36, Y(g), W - 6, Y(g), 'rgba(255,255,255,.18)') + txt(30, Y(g) + 4, g, 'end');
-    s += line(36, Y(passLine()), W - 6, Y(passLine()), '#FFD100', ' stroke-dasharray="4 4"');
+    s += line(36, Y(passLine()), W - 6, Y(passLine()), '#FFD100', ' stroke-dasharray="4 4"') + txt(W - 8, Y(passLine()) - 4, 'pass line', 'end');
     list.forEach(function (c, i) {
-      var cx = 84 + i * 96, pts = rows.map(function (r) { return { n: C.who(r), p: pct(r, c) }; }).filter(function (x) { return x.p != null; });
+      var cx = 36 + gap / 2 + i * gap, pts = rows.map(function (r) { return { n: C.who(r), p: pct(r, c) }; }).filter(function (x) { return x.p != null; });
       var a = pts.map(function (x) { return x.p; }), seen = [];
       s += rect(cx - 24, Y(quant(a, .75)), 48, Math.max(2, Y(quant(a, .25)) - Y(quant(a, .75))), 'rgba(255,255,255,.16)');
       pts.forEach(function (x) {
@@ -208,11 +220,11 @@ window.GradesPlus = function (C) {
       });
       s += line(cx - 27, Y(quant(a, .5)), cx + 27, Y(quant(a, .5)), '#fff', ' stroke-width="2"') + txt(cx, 270, short(c.label)) + txt(cx, 287, 'middle ' + f(quant(a, .5), 0) + '%');
     });
-    return svg(W, H, s, 'Every student against the class');
+    return svg(W, H, s, 'Every student against the class', narrow() ? null : 640);
   }
   function heatmap(list, rows, key) {
     var order = rows.slice().sort(function (a, b) { var x = pct(a, key), y = pct(b, key); return (y == null ? -1 : y) - (x == null ? -1 : x); });
-    var cw = 90, rh = 26, L = 150, W = L + list.length * cw + 6, H = 30 + order.length * rh + 4, s = '';
+    var cw = narrow() ? 90 : Math.max(90, Math.floor(940 / list.length)), rh = 26, L = 150, W = L + list.length * cw + 6, H = 30 + order.length * rh + 4, s = '';
     list.forEach(function (c, i) { s += txt(L + i * cw + cw / 2, 18, short(c.label)); });
     order.forEach(function (r, j) {
       var y = 30 + j * rh, n = C.who(r);
@@ -222,7 +234,7 @@ window.GradesPlus = function (C) {
         s += rect(x + 2, y + 2, cw - 4, rh - 4, p == null ? 'rgba(255,255,255,.08)' : heat(p), n + ', ' + c.label + ': ' + what) + txt(x + cw / 2, y + 17, p == null ? (excused(r, c) ? 'EX' : '–') : f(p, 0));
       });
     });
-    return scroll(svg(W, H, s, 'Heat map of students by item'), '60vh');
+    return scroll(svg(W, H, s, 'Heat map of students by item', narrow() || list.length > 10 ? null : 640), '60vh');
   }
   function corrBars(ex, work, rows) {
     var list = work.map(function (c) { var r = corr(rows.map(function (s) { return pct(s, ex); }), rows.map(function (s) { return pct(s, c); })); return { c: c, r: r.r, n: r.n }; })
@@ -266,8 +278,9 @@ window.GradesPlus = function (C) {
     var exc = rows.filter(function (s) { return excused(s, ex); }).length, none = rows.length - n - exc;
     var tile = function (t, big, sub) { return '<div><small>' + esc(t) + '</small><b>' + big + '</b><small>' + esc(sub) + '</small></div>'; };
     var scored = all.filter(function (c) { return c.kind !== 'extra' && c.kind !== 'calc' && has(c); });
-    var work = scored.filter(function (c) { return c.kind === 'work' || c.kind === 'quiz'; });
-    var cb = corrBars(ex, work, rows);
+    var groups = grouped().filter(has), wide = U.every ? scored : groups;
+    var work = groups.filter(function (c) { return c.kind === 'group'; });
+    var cb = corrBars(ex, U.every ? scored.filter(function (c) { return c.kind === 'work' || c.kind === 'quiz'; }) : work, rows);
     var story = ['<b>' + plural(n, 'student') + '</b> with ' + (ex.key === 'lab' ? 'a lab grade' : esc(ex.label)) + (exc ? ' (' + exc + ' excused)' : '') + (none ? ' (' + none + ' not graded)' : '') + '. The class average is <b>' + f(m) + '%</b> and the middle score ' + f(md) + '%. Half the class is between ' + f(q1, 0) + '% and ' + f(q3, 0) + '%.'];
     if (Math.abs(m - md) >= 2) story.push(m < md ? 'The average is below the middle score: a few low scores pull it down.' : 'The average is above the middle score: a few high scores lift it.');
     story.push(below.length ? '<b>' + below.length + '</b> below ' + num(P) + '%: ' + below.map(function (x) { return esc(x.n) + ' (' + f(x.p, 0) + '%)'; }).join(', ') + '.' : 'Everyone is at or above ' + num(P) + '%.');
@@ -278,12 +291,16 @@ window.GradesPlus = function (C) {
     if (cb.best) story.push('<b>' + esc(cb.best.c.label) + '</b> tracks ' + esc(ex.label) + ' most closely (r = ' + f(cb.best.r, 2) + ', ' + cb.best.n + ' students). With a small class this is a hint, not proof.' + (ex.key === 'lab' ? ' The lab percent includes that item, so part of the link is built in.' : ''));
     var left = C.students().filter(statusOf);
     if (left.length) story.push('Left out of every figure: ' + left.map(function (s) { return esc(C.who(s) + ' (' + STATUS[statusOf(s)].toLowerCase() + ')'); }).join(', ') + '.');
-    h += '<div class="card"><div class="tools" style="margin:0"><label>Look at <select data-gc="exam">' + measures.map(function (c) { return opt(c.key, c.label, ex.key); }).join('') + '</select></label></div>' +
-      '<div class="tiles">' + tile('Average', f(m) + '%', 'middle ' + f(md) + '%') + tile('Spread (std dev)', isNum(sd(a)) ? f(sd(a)) : '–', 'middle half ' + f(q1, 0) + '–' + f(q3, 0) + '%') +
+    var pick = '<div class="tools pickx" style="margin:0 0 6px">' + all.filter(function (c) { return c.key === 'lab' || c.kind === 'exam'; }).map(function (c) {
+      var on = c.key === ex.key;
+      return '<button type="button" data-g="exam" data-v="' + c.key + '" aria-pressed="' + on + '"' + (on ? '' : ' class="plain"') + (measures.some(function (m) { return m.key === c.key; }) ? '' : ' disabled title="No scores yet"') + '>' + esc(c.label) + '</button>';
+    }).join('') + '</div>';
+    h += '<div class="card">' + pick + '<div class="tiles">' + tile('Average', f(m) + '%', 'middle ' + f(md) + '%') + tile('Spread (std dev)', isNum(sd(a)) ? f(sd(a)) : '–', 'middle half ' + f(q1, 0) + '–' + f(q3, 0) + '%') +
       tile('Range', f(Math.min.apply(null, a), 0) + '–' + f(Math.max.apply(null, a), 0) + '%', plural(n, 'student')) + tile('At or above ' + num(P) + '%', f((n - below.length) / n * 100, 0) + '%', (n - below.length) + ' of ' + n) + '</div>' +
       '<h2>What the numbers say</h2>' + story.map(function (x) { return '<p>' + x + '</p>'; }).join('') + '</div>';
-    h += card('Letters: ' + esc(ex.label), bandChart(ex, rows)) + card('Every student against the class', stripChart(scored, rows) + '<p class="soft">Each dot is a student (point at it for the name). White line = middle score, box = middle half, gold line = pass line. Slide sideways for more columns.</p>');
-    h += card('Heat map', heatmap(scored, rows, ex) + '<p class="soft">Best ' + esc(ex.label) + ' on top. Green is ' + num(good()) + '% or more, amber is passing, red is below the pass line. Slide sideways for more columns.</p>');
+    var every = '<div class="tools" style="margin:0 0 6px">' + btn('every', U.every ? 'Show groups' : 'Show every item', null, 'plain') + '</div>';
+    h += card('Grade distribution: ' + esc(ex.label), bandChart(ex, rows)) + card('Every student against the class', every + stripChart(wide, rows) + '<p class="soft">Each dot is a student (point at it for the name). White line = middle score, box = middle half, gold line = pass line. Slide sideways for more columns.</p>');
+    h += card('Heat map', heatmap(wide, rows, ex) + '<p class="soft">Best ' + esc(ex.label) + ' on top. Green is ' + num(good()) + '% or more, amber is passing, red is below the pass line. Slide sideways for more columns.</p>');
     h += '<div class="side">' + card('What goes with ' + esc(ex.label) + '?', cb.html + (ex.key === 'lab' ? '<p class="soft">The lab percent includes these items, so part of each link is built in. Pick an exam above for a cleaner comparison.</p>' : '')) + card('Who may need a conversation', attention(ex, scored, rows)) + '</div>';
     return h;
   }
@@ -635,6 +652,8 @@ window.GradesPlus = function (C) {
   function act(name, v, t) {
     var q = function (s) { return document.querySelector('#view ' + s); };
     if (name === 'sort') { if (U.sort === v) U.dir = -U.dir; else { U.sort = v; U.dir = v === '_n' ? 1 : -1; } C.draw(); }
+    else if (name === 'exam') { U.exam = v; C.draw(); }
+    else if (name === 'every') { U.every = !U.every; C.draw(); }
     else if (name === 'edit') { U.edit = !U.edit; C.draw(); }
     else if (name === 'f-add') {
       var op = q('[data-gf=op]').value, value = parseFloat(q('[data-gf=v]').value);
