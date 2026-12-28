@@ -145,6 +145,7 @@ function drawOn(k, slot, colors) {
     var pad = window.SketchPad(d, { colors: colors, onChange: function () { S.sk = o(S.sk); S.sk[k] = pad.data(); A.save(); } });
     pad.load(S.sk[k]); pads[k] = d;
   } else slot.appendChild(pads[k]);
+  if (SketchPad.beside) SketchPad.beside(slot.closest('.sk'), pads[k]);
 }
 // ---- the one-hour clock, on every Lab 5 In-Lab page ----
 function clock() {

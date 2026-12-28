@@ -33,6 +33,7 @@ window.lab3Steps = function (cfg) {
       var pad = window.SketchPad(el, { colors: colors, onChange: function () { saved.sk[k] = pad.data(); persist(); } });
       pad.load(saved.sk[k]); pads[k] = el;
     } else slot.appendChild(pads[k]);
+    if (SketchPad.beside) SketchPad.beside(slot.closest('.sk'), pads[k]);
   }
   function menu() {
     list.innerHTML = steps.map(function (s, i) {

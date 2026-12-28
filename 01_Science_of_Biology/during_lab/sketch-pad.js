@@ -66,7 +66,46 @@
 .sp.big{position:fixed;inset:0;z-index:2000;background:#EFECE2;margin:0;padding:8px;overflow:auto}
 .sp.big .sp-sheet{max-width:min(100%, calc((100vh - 190px) * ${W / H}));margin:0 auto}
 html.sp-open{overflow:hidden}
-@media print{.sp-bar,.sp-hint{display:none}}`;
+@media print{.sp-bar,.sp-hint{display:none}}
+/* the pad with its tools, labels and button beside it: SketchPad.beside(host, box) */
+.padbig{display:none}
+html body .sp-beside:not([hidden]){display:block;position:relative;box-sizing:border-box}
+html body .sp-beside .sk-pad,html body .sp-beside .sp:not(.big){position:static}
+html body .sp-wide{padding-left:calc(var(--padl) + var(--pad) + 16px)!important;min-height:var(--tall)}
+html body .sp-wide .sp:not(.big){margin:0}
+html body .sp-wide .sp:not(.big)>.sp-sheet{position:absolute;left:var(--padl);top:var(--padt);width:var(--pad);max-width:none;margin:0}
+html body .sp-wide .sp-under{position:absolute;left:var(--padl);width:var(--pad);max-width:none;box-sizing:border-box;margin:0!important}
+html body .sp-wide .sp:not(.big) .sp-bar{gap:5px}
+html body .sp-wide .sp:not(.big) .sp-bar button:not(.sp-color){padding:4px 7px!important}
+html body .sp-wide .sp:not(.big) .sp-gap{display:none}
+html body .sk.sp-wide>div:last-child{display:flex;flex-wrap:wrap;gap:0 20px;align-content:start}
+html body .sk.sp-wide>div:last-child>:not(.tick){flex:0 0 100%;box-sizing:border-box}
+html body .sk.sp-wide>div:last-child>.tiny{order:2}
+html body .sk.sp-wide .tick{padding:2px 0;margin:0}
+html body .sk.sp-wide .q{margin:4px 0}
+/* finished questions stand in one row, so the pad starts higher */
+html body .seq:has(>.now .sp-wide){display:flex;flex-wrap:wrap;gap:0 14px}
+html body .seq:has(>.now .sp-wide)>.now{flex:0 0 100%;min-width:0;box-sizing:border-box}
+html body .seq:has(>.now .sp-wide)>.done{flex:0 0 auto}
+html body .seq:has(>.now .sp-wide)>.done button{width:auto}
+/* a short laptop screen with a mouse: smaller tools, so the button stays on the screen */
+@media (max-height:740px) and (pointer:fine){
+html body .sp-wide .sp:not(.big) .sp-bar{margin-bottom:4px}
+html body .sp-wide .sp:not(.big) .sp-bar button{min-height:34px!important;padding-block:1px!important}
+html body .sp-wide .sp:not(.big) .sp-bar button.sp-color{width:34px;height:34px}
+html body .sp-wide .tick{min-height:34px}html body .sp-wide [data-ok5]{margin-top:2px}}
+/* a phone: one big button opens the pad on the full screen; the small sheet only shows the drawing */
+html body .sp-phone .padbig{display:block;width:100%;min-height:48px;margin:4px 0 8px;padding:8px 14px;border:0;border-radius:10px;background:#00502f;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+html body .sp-phone .sp:not(.big)>.sp-bar,html body .sp-phone .sp:not(.big)>.sp-hint{display:none}
+html body .sp-phone .sp:not(.big) .sp-sheet{max-width:900px;cursor:pointer}
+html body .sp-phone .sp:not(.big) canvas{pointer-events:none;touch-action:auto}
+html body .sp-phone .sp.big .sp-bar{flex-wrap:nowrap;overflow-x:auto}
+html body .sp-phone .sp.big .sp-bar button{flex:none;white-space:nowrap}
+html body .sp-phone .sp.big [data-act="big"]{order:-1;background:#00502f;color:#fff}
+html body .sp-phone .sp.big .sp-sheet{max-width:min(100%,calc((100vh - 130px)*5/3));max-width:min(100%,calc((100dvh - 130px)*5/3))}
+@media (orientation:portrait){html body .sp-phone .sp.big::after{content:'Turn it sideways for a bigger sheet.';display:block;margin-top:8px;color:#000}}
+@media (orientation:landscape){html body .sp-phone .sp.big .sp-hint{display:none}}
+@media print{html body .padbig{display:none!important}html body .sp-wide{padding-left:0!important;min-height:0}html body .sp-wide .sp-sheet,html body .sp-wide .sp-under{position:static!important;width:auto!important}}`;
 
     window.SketchPad = function (box, opts) {
         const onChange = (opts && opts.onChange) || function () {};
@@ -345,4 +384,50 @@ html.sp-open{overflow:hidden}
         };
     };
     window.SketchPad.SETS = SETS;
+
+    // The pad with its tools, labels and button beside it (Stephen, 12/27/2026). host: the block that holds the pad (d) and everything that belongs to it.
+    // Computer: the pad on the left, as high as the screen allows; the rest of the host on the right; its first quotes, or .sp-under, under the pad.
+    // Phone: one big button opens the pad on the full screen. Call it again each time the pad is put into a new host.
+    window.SketchPad.beside = function (host, d) {
+        if (!host || !d || !host.contains(d)) return;
+        const sheet = d.querySelector('.sp-sheet'), big = d.querySelector('[data-act="big"]');
+        host.classList.add('sp-beside');
+        let b = [...d.parentNode.children].find(e => e.classList.contains('padbig'));
+        if (!b) {
+            b = document.createElement('button');
+            b.type = 'button'; b.className = 'padbig'; b.textContent = '✏️ Draw on the full screen';
+            b.addEventListener('click', () => big.click());
+            d.parentNode.insertBefore(b, d);
+        }
+        if (!d.taps) { d.taps = 1; sheet.addEventListener('click', () => { if (d.closest('.sp-phone') && !d.classList.contains('big')) big.click(); }); }
+        const first = host.firstElementChild, under = [...host.querySelectorAll('.sp-under')];
+        if (!under.length && host.classList.contains('sk') && first && !first.contains(d)) [...first.children].forEach(e => { if (e.classList.contains('quote')) { e.classList.add('sp-under'); under.push(e); } });
+        let seen = '';
+        function size() {
+            if (!host.isConnected) { window.removeEventListener('resize', size); if (eye) eye.disconnect(); return; }
+            if (d.classList.contains('big') || !host.clientWidth) return;
+            if (b.nextElementSibling !== d && b.parentNode === d.parentNode) d.parentNode.insertBefore(b, d);   // after "Draw here / On paper"
+            const off = getComputedStyle(d).display === 'none', phone = window.innerWidth < 900, box = getComputedStyle(host);
+            const wide = !off && !phone && host.clientWidth >= 800;
+            host.classList.toggle('sp-phone', !off && phone);
+            if (!wide) { host.classList.remove('sp-wide'); under.forEach(e => { e.style.top = ''; }); return; }
+            const padl = parseFloat(box.paddingRight) || 0, padt = parseFloat(box.paddingTop) || 0, nav = document.querySelector('nav.bios-nav');
+            let top = host.getBoundingClientRect().top + window.scrollY + padt;
+            if (top > window.innerHeight * .5) top = (nav ? nav.offsetHeight : 60) + padt + 40;   // far down a long page: the student scrolls to it
+            const w = Math.floor(Math.max(480, Math.min(900, (window.innerHeight - top - 24) * W / H, host.clientWidth - 2 * padl - 446)));
+            host.style.setProperty('--padl', padl + 'px'); host.style.setProperty('--padt', padt + 'px'); host.style.setProperty('--pad', w + 'px');
+            host.classList.add('sp-wide');
+            // many labels: a smaller pad gives them two columns, so the button stays on the screen
+            const last = [...host.querySelectorAll('.tick, .need-list, [data-ok5], .go')].filter(e => e.offsetParent), low = () => Math.max(0, ...last.map(e => e.getBoundingClientRect().bottom)) - host.getBoundingClientRect().top + top - padt;
+            for (let v = w; low() > window.innerHeight && v > 520;) { v = Math.max(520, v - 40); host.style.setProperty('--pad', v + 'px'); }
+            let y = padt + sheet.offsetHeight;
+            under.forEach(e => { e.style.top = y + 6 + 'px'; y += 6 + e.offsetHeight; });
+            const now = Math.ceil(y + (parseFloat(box.paddingBottom) || 0)) + 'px';
+            if (now !== seen) { seen = now; host.style.setProperty('--tall', now); }
+        }
+        const eye = window.ResizeObserver ? new ResizeObserver(() => requestAnimationFrame(size)) : null;
+        if (eye) { eye.observe(host); eye.observe(d); eye.observe(document.body); }   // the body too: the top bar can come later and move everything down
+        window.addEventListener('resize', size);
+        size(); setTimeout(size, 0);
+    };
 })();

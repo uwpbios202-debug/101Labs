@@ -236,6 +236,7 @@ function drawOn(k, slot, colors) {
     var pad = window.SketchPad(d, { colors: colors, onChange: function () { S.sk = o(S.sk); S.sk[k] = pad.data(); A.save(); } });
     pad.load(S.sk[k]); pads[k] = d;
   } else slot.appendChild(pads[k]);
+  if (SketchPad.beside) SketchPad.beside(slot.closest('.sk'), pads[k]);
 }
 // ---- the lipase clock, on every Lab 4 In-Lab page: the 10-minute bath, then a color every 5 minutes ----
 // Lipase is the first In-Lab step. While its clock runs, the bar on that page leads to the first page that is not finished (r3 = the last question of every one)

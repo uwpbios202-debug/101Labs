@@ -128,33 +128,3 @@ body.drafts-off :where(main, #sheet, dialog) .when-shown, body:not(.drafts-off) 
   .lb #undoClear, .lb #clearStep, .lb #clearAll { order: 2; } .lb .top:has(#clearStep) { column-gap: 6px; } .lb .top #clearStep, .lb .top #clearAll { padding: 0 5px; } .lb .top #undoClear { min-height: 44px; padding: 0 5px; }
 }
 @media print { .lb #undoClear, .lb #clearStep, .lb #clearAll { display: none !important; } }
-/* a sketch pad with its tools and labels beside it: padBeside in bench.js (trial on Hydra) */
-.lb main .padbig { display: none; }
-@media (min-width: 900px) {
-  .lb main .sk.beside2 { display: grid; grid-template-columns: var(--pad, 700px) minmax(0, 1fr); grid-template-rows: auto auto auto auto auto auto auto 1fr auto; gap: 0 16px; }
-  .lb main .beside2 > div:first-child, .lb main .beside2 > .sk-pad, .lb main .beside2 .sp:not(.big) { display: contents; }
-  .lb main .beside2 > div:first-child > *, .lb main .beside2 .sp:not(.big) > *, .lb main .beside2 > div:last-child, .lb main .beside2 .sk-room { grid-column: 2; margin-top: 0; }
-  .lb main .beside2 .sp:not(.big) > .sp-sheet { grid-column: 1; grid-row: 1 / 9; align-self: start; }
-  .lb main .beside2 > div:first-child > .quote { grid-column: 1; grid-row: 9; margin: 6px 0 0; }
-  .lb main .beside2 > div:last-child { grid-row: 6 / 10; }
-  .lb main .beside2 > div:last-child { display: flex; flex-wrap: wrap; gap: 0 20px; align-content: start; } .lb main .beside2 > div:last-child > :not(.tick) { flex: 0 0 100%; } .lb main .beside2 > div:last-child > .tiny { order: 2; } .lb main .beside2 .tick { padding: 2px 0; }
-  /* finished questions stand in one row, so the pad starts higher; the tools sit closer */
-  .lb main .seq:has(> .now .beside2) { display: flex; flex-wrap: wrap; gap: 0 14px; } .lb main .seq:has(> .now .beside2) > .now { flex: 0 0 100%; min-width: 0; box-sizing: border-box; } .lb main .seq:has(> .now .beside2) > .done { flex: 0 0 auto; } .lb main .seq:has(> .now .beside2) > .done button { width: auto; }
-  .lb main .beside2 .sp:not(.big) .sp-bar { gap: 5px; } .lb main .beside2 .sp:not(.big) .sp-bar button:not(.sp-color) { padding: 4px 7px !important; } .lb main .beside2 .sp:not(.big) .sp-gap { display: none; }
-}
-@media (max-width: 899px) {
-  .lb main .beside2 .padbig { display: block; width: 100%; margin: 4px 0 8px; }
-  .lb main .beside2 .sp:not(.big) > .sp-bar, .lb main .beside2 .sp:not(.big) > .sp-hint { display: none; }
-  .lb main .beside2 .sp:not(.big) canvas { pointer-events: none; touch-action: auto; } .lb main .beside2 .sp:not(.big) .sp-sheet { cursor: pointer; }
-  /* on the full screen the tools stand in rows that slide sideways, so the sheet gets the room */
-  .lb main .beside2 .sp.big .sp-bar { flex-wrap: nowrap; overflow-x: auto; } .lb main .beside2 .sp.big .sp-bar button { flex: none; white-space: nowrap; }
-  .lb main .beside2 .sp.big [data-act="big"] { order: -1; background: #00502f; color: #fff; }
-  .lb main .beside2 .sp.big .sp-sheet { max-width: min(100%, calc((100vh - 130px) * 5 / 3)); max-width: min(100%, calc((100dvh - 130px) * 5 / 3)); }
-}
-@media (max-width: 899px) and (orientation: portrait) { .lb main .beside2 .sp.big::after { content: 'Turn your phone sideways for a bigger sheet.'; display: block; margin-top: 8px; color: #000; } }
-@media (max-width: 899px) and (orientation: landscape) { .lb main .beside2 .sp.big .sp-hint { display: none; } }
-/* a short laptop screen with a mouse: smaller tools, so the button stays on the screen */
-@media (min-width: 900px) and (max-height: 740px) and (pointer: fine) {
-  .lb main .beside2 .sp:not(.big) .sp-bar { margin-bottom: 4px; } .lb main .beside2 .sp:not(.big) .sp-bar button { min-height: 34px !important; padding-block: 1px !important; } .lb main .beside2 .sp:not(.big) .sp-bar button.sp-color { width: 34px; height: 34px; }
-  .lb main .beside2 .tick { min-height: 34px; } .lb main .beside2 [data-ok5] { margin-top: 2px; }
-}

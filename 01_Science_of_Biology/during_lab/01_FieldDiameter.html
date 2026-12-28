@@ -759,7 +759,7 @@
 .fd-back { border-width: 1px !important; }
 @media (pointer: coarse) { .fd-container button:not([data-k]), .fd-top button, .fd-container .fd-btn, .fd-top .fd-btn, .fd-back, .fov-pick button, .fov-knobs button, .lbl-nav .fd-btn, .fov-steps .fov-nav .fd-btn { min-height: 40px !important; } }
 </style>
-<link rel="stylesheet" href="field-zoom.css?v=2">
+<link rel="stylesheet" href="field-zoom.css?v=3">
 </head>
 
 <body>
@@ -1943,7 +1943,7 @@
             updateValidationSummary();
         }
     </script>
-<script src="sketch-pad.js?v=5"></script>
+<script src="sketch-pad.js?v=8"></script>
 <script src="paper-sketch.js?v=1"></script>
 <script src="field-zoom.js?v=1"></script>
 <script>
@@ -1977,7 +1977,7 @@ window.fdZoom = FieldZoom(document.getElementById('field-zoom'));
     }
     ['cs', 'ls'].forEach(function (k) {
         var box = part.querySelector('[data-sketch="' + k + '"]');
-        pads[k] = SketchPad(box, { colors: INK, onChange: function () { keep(k); } });
+        pads[k] = SketchPad(box, { colors: INK, onChange: function () { keep(k); } }); SketchPad.beside(box.parentNode, box);
         box.querySelector('canvas').id = 'sketch-' + k; box.querySelector('[data-act="clear"]').removeAttribute('id');   // two pads on one page
         if (typeof saved[k] === 'string') old(k, saved[k]); else if (saved[k]) pads[k].load(saved[k]);
     });

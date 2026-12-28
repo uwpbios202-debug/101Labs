@@ -341,7 +341,7 @@ function body(it, f) {
     h += '<label class="t" for="b_' + it.id + '">' + rich(it.label) + '</label><div class="row numrow"><input type="text" inputmode="' + (it.minus ? 'text' : 'decimal') + '" autocomplete="off" id="b_' + it.id + '" data-v="' + it.id + '" value="' + att(val(it.id)) + '"><span>' + rich(it.unit || '') + '</span><button type="button" class="go" data-num>' + (checked(it) ? 'Check' : 'Save') + '</button></div>';
     if (f === 'yes') h += good(it); else h += under(it, f && f !== 'no' ? f : '');
   } else if (it.type === 'draw') {
-    h += '<div class="sk' + (it.padBeside ? ' beside2' : '') + '"><div>' + (it.quote ? quote(it.quote) : '') + (it.more ? '<p>' + it.more + '</p>' : '') + '</div><div class="sk-pad"></div><div><p class="q">Tick each label once it is on your sketch:</p>' +
+    h += '<div class="sk"><div>' + (it.quote ? quote(it.quote) : '') + (it.more ? '<p>' + it.more + '</p>' : '') + '</div><div class="sk-pad"></div><div><p class="q">Tick each label once it is on your sketch:</p>' +
       it.list.map(function (k) { return '<label class="tick"><input type="checkbox" data-bk="' + k[0] + '"' + (S.ticks[k[0]] ? ' checked' : '') + '><span>' + rich(k[1]) + '</span></label>'; }).join('') +
       '<p class="tiny">Draw here or on paper' + (it.photo ? ', or add a photo and label it' : '') + '. Leave a box empty if you cannot find it: it comes back on the last step.</p><div class="row"><button type="button" class="go" data-ok5>My sketch is done</button></div></div></div>';
   } else if (it.type === 'grid') {
@@ -591,22 +591,6 @@ function room(slot, saved) {
   if (!p) { p = document.createElement('p'); p.className = 'msg bad sk-room'; p.setAttribute('role', 'status'); slot.appendChild(p); }
   if (p.textContent !== t) p.textContent = t;
 }
-// padBeside: true on a draw item (trial on Hydra, Stephen 12/27/2026). Computer: the pad on the left as high as the screen allows, tools, labels and the button beside it.
-// Phone: one big button opens the pad on the full screen; the small sheet only shows the drawing. The look is in bench.css (.beside2)
-function padFit(slot, d) {
-  var sk = slot.closest('.sk'), sheet = d.querySelector('.sp-sheet'), big = d.querySelector('[data-act="big"]');
-  if (!slot.querySelector('.padbig')) {
-    var b = document.createElement('button'); b.type = 'button'; b.className = 'go padbig'; b.textContent = '✏️ Draw on the full screen'; b.onclick = function () { big.click(); }; slot.insertBefore(b, slot.firstChild);
-    if (!d.taps) { d.taps = 1; sheet.addEventListener('click', function () { if (window.innerWidth < 900 && !d.classList.contains('big')) big.click(); }); }
-  }
-  function size() {
-    if (!sk.isConnected) { window.removeEventListener('resize', size); return; }
-    if (window.innerWidth < 900 || d.classList.contains('big')) return;
-    var top = sk.getBoundingClientRect().top + window.scrollY, high = window.innerHeight - top - 24, wide = sk.clientWidth;
-    sk.style.setProperty('--pad', Math.floor(Math.max(480, Math.min(900, high * 600 / 360, wide - 446))) + 'px');
-  }
-  window.addEventListener('resize', size); setTimeout(size, 0); size();
-}
 function drawOn(k, slot, it) {
   if (!window.SketchPad || !slot) return;
   if (!pads[k]) {
@@ -614,7 +598,7 @@ function drawOn(k, slot, it) {
     var pad = window.SketchPad(d, { colors: it && it.colors, onChange: function () { S.sk[k] = pad.data(); thinAll(); A.save(); if (d.parentNode) room(d.parentNode, true); if (d.photo) d.photo(); } });
     pad.load(S.sk[k]); pads[k] = d; if (it && it.photo && window.LabPhoto) d.photo = window.LabPhoto(d, pad, it.photo);   // photo.js
   } else slot.appendChild(pads[k]);
-  if (it && it.padBeside) padFit(slot, pads[k]);
+  if (SketchPad.beside) SketchPad.beside(slot.closest('.sk'), pads[k]);   // tools, labels and the button beside the pad
   if (thinAll()) A.save();   // drawings saved before 12/26 hold every point
   room(slot);
 }

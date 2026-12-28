@@ -625,9 +625,10 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
                 <p><strong>Sketch what you see under 40× magnification.</strong> Include multiple filaments and label
                     key structures.</p>
 
+                <div id="sketchHost">
                 <div id="sketchPad"></div>
 
-                <div class="emphasis-box">
+                <div class="emphasis-box sp-under">
                     <strong>Two kinds of cells in one filament:</strong> “Most cells in a filament carry out only <strong>photosynthesis</strong> (light green from chlorophyll) while a fewer number of specialized cells called <strong>heterocysts</strong> carry out only <strong>nitrogen fixation</strong>.” Lab manual p. 1-23
                 </div>
 
@@ -642,6 +643,7 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
 
                 <button id="completeObservation">Confirm Observation Complete</button>
                 <div id="observationFeedback" class="feedback-box"></div>
+                </div>
             </div>
         </section>
 
@@ -870,7 +872,7 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
     <script>window.BIOS101_NO_TABLES_BUTTON = true;</script>
     <script src="/101Labs/shared/bios101-reftables.js"></script>
     <script src="own-track.js?v=3"></script>
-    <script src="sketch-pad.js?v=5"></script>
+    <script src="sketch-pad.js?v=8"></script>
     <script src="paper-sketch.js?v=1"></script>
     <script>
         // ========== STATE MANAGEMENT ==========
@@ -894,7 +896,7 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
 
         // ========== INITIALIZATION ==========
         document.addEventListener('DOMContentLoaded', function () {
-            pad = SketchPad(document.getElementById('sketchPad'), { colors: 'anabaena', onChange: () => { markNeeds(); if (!appState.observationComplete) say('observationFeedback', '', ''); saveState(); } });
+            pad = SketchPad(document.getElementById('sketchPad'), { colors: 'anabaena', onChange: () => { markNeeds(); if (!appState.observationComplete) say('observationFeedback', '', ''); saveState(); } }); SketchPad.beside(document.getElementById('sketchHost'), document.getElementById('sketchPad'));
             setupEventListeners();
             const needList = document.getElementById('needList');
             paper = PaperSketch({ pad: [document.getElementById('sketchPad')], list: needList, title: needList.previousElementSibling, get: () => appState.paper,
