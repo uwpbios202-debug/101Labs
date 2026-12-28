@@ -57,6 +57,8 @@
 .sp .sp-bar button[aria-pressed="true"]{background:#00502f;color:#fff}
 .sp .sp-bar button:disabled{border-color:#8a8a8a!important;cursor:default;text-decoration:line-through}
 .sp .sp-bar button.sp-color{width:44px;height:44px;padding:0!important;border-radius:50%;border-color:#CCC!important}
+.sp .sp-bar button.sp-any{background:radial-gradient(#fff 0 32%,transparent 34%),conic-gradient(#e6194b,#f58231,#ffe119,#3cb44b,#42d4f4,#4363d8,#911eb4,#f032e6,#e6194b);color:#000;font-weight:700;font-size:1.1rem;line-height:1;border-color:#000!important}
+.sp-picker{position:fixed!important;opacity:0!important;pointer-events:none;margin:0!important;padding:0!important;border:0!important;width:44px!important;height:44px!important}
 .sp .sp-bar button.sp-color[aria-pressed="true"]{background-clip:border-box;border:3px solid #000!important;box-shadow:inset 0 0 0 3px #fff}
 .sp-gap{width:8px}
 .sp .sp-hint{margin:0 0 4px;font-weight:600}
@@ -101,6 +103,7 @@ html body .sp-phone .sp:not(.big) .sp-sheet{max-width:900px;cursor:pointer}
 html body .sp-phone .sp:not(.big) canvas{pointer-events:none;touch-action:auto}
 html body .sp-phone .sp.big .sp-bar{flex-wrap:nowrap;overflow-x:auto}
 html body .sp-phone .sp.big .sp-bar button{flex:none;white-space:nowrap}
+html body .sp-phone .sp.big .sp-any{position:sticky;left:0;right:0;z-index:1}
 html body .sp-phone .sp.big [data-act="big"]{order:-1;background:#00502f;color:#fff}
 html body .sp-phone .sp.big .sp-sheet{max-width:min(100%,calc((100vh - 130px)*5/3));max-width:min(100%,calc((100dvh - 130px)*5/3))}
 @media (orientation:portrait){html body .sp-phone .sp.big::after{content:'Turn it sideways for a bigger sheet.';display:block;margin-top:8px;color:#000}}
@@ -111,6 +114,7 @@ html body .sp-phone .sp.big .sp-sheet{max-width:min(100%,calc((100vh - 130px)*5/
         const onChange = (opts && opts.onChange) || function () {};
         const want = opts && opts.colors, COLORS = Array.isArray(want) ? want : SETS[want] || SETS.plain;
         let items = [], base = null, past = [], future = [], tool = 'pencil', color = COLORS[0][0];
+        let picks = [];   // the student's own colors, the last three
         let live = null, typing = null, drag = null, pointer = null, penSeen = false;
 
         document.head.insertAdjacentHTML('beforeend', '<style>' + css + '</style>');
@@ -119,6 +123,7 @@ html body .sp-phone .sp.big .sp-sheet{max-width:min(100%,calc((100vh - 130px)*5/
         box.innerHTML = '<div class="sp-bar" role="group" aria-label="Drawing tools">' + TOOLS.map(button).join('') + '</div>' +
             '<div class="sp-bar" role="group" aria-label="Colors and actions">' +
             COLORS.map(c => `<button type="button" class="sp-color color-btn" data-color="${c[0]}" style="background-color:${c[0]}" aria-label="${c[1]}" title="${c[1]}"></button>`).join('') +
+            '<span class="sp-mine" style="display:contents"></span><button type="button" class="sp-color sp-any" data-act="pick" aria-label="Pick any color" title="Pick any color">+</button>' +
             '<span class="sp-gap"></span><button type="button" data-act="undo">↶ Undo</button><button type="button" data-act="redo">↷ Redo</button>' +
             '<button type="button" data-act="clear" id="clearCanvas">Clear</button><button type="button" data-act="big">⛶ Full screen</button></div>' +
             '<p class="sp-hint" role="status"></p>' +
@@ -194,12 +199,37 @@ html body .sp-phone .sp.big .sp-sheet{max-width:min(100%,calc((100vh - 130px)*5/
             render(ctx);
             if (live) paint(ctx, live);
         }
+        const known = v => (COLORS.find(c => c[0].toLowerCase() === v.toLowerCase()) || [])[0] || picks.find(c => c === v.toLowerCase());
+        function mine() {
+            box.querySelector('.sp-mine').innerHTML = picks.map((c, i) => `<button type="button" class="sp-color" data-color="${c}" style="background-color:${c}" aria-label="My color ${i + 1}" title="My color ${i + 1}"></button>`).join('');
+        }
+        // The device's own color picker, beside the set colors (Stephen, 12/28/2026). Its input stands outside the page's form fields, so no page saves it.
+        function pickColor(b) {
+            document.querySelectorAll('.sp-picker').forEach(e => e.remove());
+            const el = document.createElement('input'), r = b.getBoundingClientRect();
+            let added = null;   // moving through the picker changes one circle, it does not add many
+            el.type = 'color'; el.className = 'sp-picker'; el.value = color.toLowerCase(); el.tabIndex = -1; el.setAttribute('aria-label', 'Pick any color');
+            el.style.left = r.left + 'px'; el.style.top = r.top + 'px';
+            const take = e => {
+                e.stopPropagation();
+                const v = el.value.toLowerCase();
+                if (added && added !== v) { picks = picks.filter(c => c !== added); added = null; }
+                if (!known(v)) { picks.push(v); added = v; if (picks.length > 3) picks.shift(); }
+                color = known(v);
+                if (tool === 'eraser' || tool === 'move') tool = 'pencil';
+                mine(); mark();
+            };
+            el.addEventListener('input', take);
+            el.addEventListener('change', take);
+            document.body.appendChild(el);
+            try { el.showPicker(); } catch (err) { el.click(); }
+        }
         function mark() {
             box.querySelectorAll('[data-tool]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tool === tool));
             box.querySelectorAll('[data-color]').forEach(b => { b.setAttribute('aria-pressed', b.dataset.color === color); b.classList.toggle('active', b.dataset.color === color); });
             box.querySelector('[data-act="undo"]').disabled = !past.length;
             box.querySelector('[data-act="redo"]').disabled = !future.length;
-            box.querySelector('.sp-hint').textContent = HINTS[tool] + (tool === 'move' || tool === 'eraser' ? '' : ' Color: ' + COLORS.find(c => c[0] === color)[1] + '.');
+            box.querySelector('.sp-hint').textContent = HINTS[tool] + (tool === 'move' || tool === 'eraser' ? '' : ' Color: ' + (COLORS.find(c => c[0] === color) || [0, 'yours'])[1] + '.');
         }
         const snap = () => ({ items: JSON.parse(JSON.stringify(items)), base });
         const keep = before => { past.push(before || snap()); if (past.length > 60) past.shift(); future = []; };
@@ -329,7 +359,7 @@ html body .sp-phone .sp.big .sp-sheet{max-width:min(100%,calc((100vh - 130px)*5/
         let lifted = null;
         box.addEventListener('pointerup', e => {
             const b = e.target.closest('.sp-bar button');
-            if (!b || e.pointerType === 'mouse' || b.disabled) return;
+            if (!b || e.pointerType === 'mouse' || b.disabled || b.dataset.act === 'pick') return;   // the color picker opens on the click
             lifted = { b, at: Date.now() };
             press(b);
         });
@@ -347,6 +377,7 @@ html body .sp-phone .sp.big .sp-sheet{max-width:min(100%,calc((100vh - 130px)*5/
             if (d.act === 'undo') step(past, future);
             if (d.act === 'redo') step(future, past);
             if (d.act === 'clear' && (items.length || base)) { keep(); items = []; base = null; changed(); }   // Undo brings it back
+            if (d.act === 'pick') pickColor(b);
             if (d.act === 'big') full(!box.classList.contains('big'));
             mark();
         }
@@ -362,6 +393,8 @@ html body .sp-phone .sp.big .sp-sheet{max-width:min(100%,calc((100vh - 130px)*5/
                 items = (data && data.items) || [];
                 base = data ? data.base : oldPicture || null;   // a sketch saved before these tools stays as the background
                 if (base) baseImg.src = base;
+                items.forEach(i => { if (i.color && !known(i.color)) picks.push(i.color.toLowerCase()); });   // own colors of a saved drawing
+                picks = picks.slice(-3); mine(); mark();
                 draw();
             },
             labels: () => items.filter(i => i.type === 'label').map(i => i.text),
