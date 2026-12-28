@@ -14,14 +14,14 @@
 <script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=14"></script>
 <script src="/101Labs/shared/lab/approved.js?v=10"></script>
 <script src="/101Labs/shared/lab/bench.js?v=26"></script>
-<script src="/101Labs/shared/lab/beads.js?v=10"></script>
+<script src="/101Labs/shared/lab/beads.js?v=11"></script>
 <script src="../manual9.js?v=5"></script>
 <script>
 (function () {
 'use strict';
 var quote = Mastery.quote, M = M9, C13 = 'Campbell 12th ed., Ch. 13, pp. 260-265';
 function card(t, qs) { return '<section class="card"><h2>' + t + '</h2>' + qs.map(quote).join('') + '</section>'; }
-var KEY = '<section class="card"><h2>What stands for what</h2><ul><li><b>Yellow centromere:</b> paternal chromosome</li><li><b>Blue centromere:</b> maternal chromosome</li><li><b>Same bead length:</b> the same gene</li><li><b>Same length, other color:</b> another allele</li></ul></section>';
+var KEY = '<section class="card"><h2>What stands for what</h2><ul><li><b>Blue centromere:</b> paternal chromosome (from the father)</li><li><b>Yellow centromere:</b> maternal chromosome (from the mother)</li><li><b>Same bead length:</b> the same gene</li><li><b>Same length, other color:</b> another allele</li></ul></section>';
 function bead(id, stage, lead, q, hints, x) { return { id: id, type: 'beads', group: 'cell', model: 'meiosis', stage: stage, lead: lead, q: q, hints: hints, x: x, draft: true, src: C13 }; }
 function T(id, lead, label, ph, hint, key) { return { id: id, type: 'text', lead: lead, label: label, ph: ph, hints: [hint], key: '<p>' + key + '</p>', draft: true, src: C13 }; }
 function A(id, lead, q, opts, x, hint) { return { id: id, type: 'ask', lead: lead, q: q, opts: opts, a: 0, x: x, hints: [hint], draft: true, src: C13 }; }
@@ -31,7 +31,7 @@ LabBench.init({ lab: 9, key: 'lab9.beads.v1', next: 'nondisjunction.html', title
  look: { label: 'Your group is tested orally. Which stage will you practice once more?', ph: 'I will practice…' },
  steps: [
  { name: 'The pan', side: KEY, doneMsg: 'You know what the beads stand for.', seq: [
-  { id: 'a1', type: 'act', lead: 'Check your pan', html: D9.quoteList([M.papers, M.nucleus, M.rods, M.eight, M.yellow, M.blue]), btn: 'All is there' },
+  { id: 'a1', type: 'act', lead: 'Check your pan', html: D9.quoteList([M.papers, M.nucleus, M.rods, M.eight]), more: '<p><b>Blue centromeres:</b> from the father.</p><p><b>Yellow centromeres:</b> from the mother.</p><p>On this site, <b>blue is always the father</b>. Your printed manual (p. 9-7) has these two colors the other way around.</p>', btn: 'All is there' },
   { id: 'a2', type: 'act', lead: 'Watch out', quotes: [M.strands, M.groups, M.quiz], btn: 'I understand' },
   { id: 'q0', type: 'pick', lead: 'Alleles', q: 'Two bead strands have the same length at one place, but another color. What does this show?', opts: ['two alleles of the same gene', 'two different genes', 'a mistake in the pan'], a: 0, quote: M.onegene, quote2: M.alleles, hint: 'The length stands for the gene.' },
   { id: 'n0', type: 'num', lead: 'The example cell', label: 'What is the diploid number of this animal cell? 2n =', unit: 'chromosomes', a: 4, hint: 'Two pairs.', quote: M.four }] },
@@ -51,7 +51,7 @@ LabBench.init({ lab: 9, key: 'lab9.beads.v1', next: 'nondisjunction.html', title
   bead('m5', 'metaphase1', 'Set up metaphase I', 'Line up the pairs at the plate. Attach the spindle fibers.', ['The partners stand on opposite sides of the plate.'], 'Two pairs at the plate, each partner facing its own pole.'),
   A('q6', 'Metaphase I, 1)', 'The homologous chromosomes line up … at the metaphase plate.', ['together', 'separately'], 'As pairs. In mitosis each chromosome lines up alone.', 'Look at your beads.'),
   T('q7', 'Metaphase I, 2) Kinetochores', 'Where are the kinetochores located and what attaches to them?', 'They are…', 'It is the same place as in mitosis.', 'They are at the centromere of each chromosome. Spindle fibers (microtubules) attach to them.'),
-  { id: 'a5', type: 'act', lead: 'Show independent assortment', quotes: [M.mendel, M.checkins], more: '<p>On your table: turn one pair around, so that yellow and blue change sides. Leave the other pair as it is. Now the gametes get another mix.</p>', btn: 'I showed it to my instructor' },
+  { id: 'a5', type: 'act', lead: 'Show independent assortment', quotes: [M.mendel, M.checkins], more: '<p>On your table: flip one homologous pair, so that blue and yellow change sides. Leave the other pair as it is. Now the gametes get another mix.</p>', btn: 'I showed it to my instructor' },
   { id: 'q8', type: 'ask', lead: 'Metaphase I, 3)', q: 'Is this orientation random or predetermined?', opts: ['random', 'predetermined'], a: 0, quote: M.orient, x: 'Each pair turns by chance.', hints: ['Did anything tell you which side was right?'], draft: true, src: C13 },
   A('q9', 'Metaphase I, 4)', 'In the case of humans (n = 23), how many combinations of maternal and paternal chromosomes are possible in each gamete?', ['about 8.4 million (2<sup>23</sup>)', '46', '23', '529 (23 × 23)'], '2 multiplied by itself 23 times is 8,388,608.', 'Two choices for each of the 23 pairs.')] },
  { name: 'B. Anaphase I and telophase I', side: card('After meiosis I', [M.pause]), doneMsg: 'Two haploid cells.', seq: [

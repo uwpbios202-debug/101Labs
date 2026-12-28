@@ -14,14 +14,14 @@
 <script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=14"></script>
 <script src="/101Labs/shared/lab/approved.js?v=10"></script>
 <script src="/101Labs/shared/lab/bench.js?v=26"></script>
-<script src="/101Labs/shared/lab/beads.js?v=10"></script>
+<script src="/101Labs/shared/lab/beads.js?v=11"></script>
 <script src="../manual8.js?v=5"></script>
 <script>
 (function () {
 'use strict';
 var quote = Mastery.quote, M = M8, C12 = 'Campbell 12th ed., Ch. 12, pp. 238-239';
 function card(t, qs) { return '<section class="card"><h2>' + t + '</h2>' + qs.map(quote).join('') + '</section>'; }
-var KEY = '<section class="card"><h2>What stands for what</h2><ul><li><b>Yellow centromere:</b> paternal chromosome (from the father)</li><li><b>Blue centromere:</b> maternal chromosome (from the mother)</li><li><b>Colored rods:</b> centrioles</li><li><b>Strings:</b> spindle fibers</li></ul></section>';
+var KEY = '<section class="card"><h2>What stands for what</h2><ul><li><b>Blue centromere:</b> paternal chromosome (from the father)</li><li><b>Yellow centromere:</b> maternal chromosome (from the mother)</li><li><b>Colored rods:</b> centrioles</li><li><b>Strings:</b> spindle fibers</li></ul></section>';
 function bead(id, stage, lead, q, hints, x) { return { id: id, type: 'beads', group: 'cell', model: 'mitosis', stage: stage, lead: lead, q: q, hints: hints, x: x, draft: true, src: C12 }; }
 LabBench.init({ lab: 8, key: 'lab8.beads.v1', next: 'onion.html', title: 'Bead Model', pages: '8-2, 8-3',
  where: 'You are the spindle: take one cell through every stop, until it is two.',
@@ -32,14 +32,14 @@ LabBench.init({ lab: 8, key: 'lab8.beads.v1', next: 'onion.html', title: 'Bead M
   { id: 'a1', type: 'act', lead: 'Get your pan', quotes: [M.pan, M.verify], btn: 'I have a pan' },
   { id: 'a2', type: 'act', lead: 'Check: the cell', quotes: [M.papers, M.nucleus], btn: 'They are there' },
   { id: 'a3', type: 'act', lead: 'Check: the spindle', quotes: [M.rods, M.strings], btn: 'They are there' },
-  { id: 'a4', type: 'act', lead: 'Check: the chromosomes', html: D8.quoteList([M.eight, M.replicates, M.yellow, M.blue]), btn: 'They are there' }] },
+  { id: 'a4', type: 'act', lead: 'Check: the chromosomes', html: D8.quoteList([M.eight, M.replicates]), more: '<p><b>Blue centromeres:</b> from the father.</p><p><b>Yellow centromeres:</b> from the mother.</p><p>On this site, <b>blue is always the father</b>. Your printed manual (p. 8-2) has these two colors the other way around.</p>', btn: 'They are there' }] },
  { name: 'Interphase: G1', side: KEY, doneMsg: 'Your cell is in G1.', seq: [
   { id: 'b1', type: 'act', lead: '1. The cell and its nucleus', quotes: [M.b1, M.b1b, M.pretend], btn: 'My cell is on the table' },
   { id: 'q2', type: 'text', lead: '2. Homologous chromosomes', label: 'Define homologous chromosomes. Include three characteristics that enable a scientist to identify which chromosomes are homologous.', ph: 'Homologous chromosomes are…', hints: ['You did this with the karyotype in Lab 7.', 'Think of size, of the centromere, and of the bands.'], key: quote(M.homolog) },
   bead('m1', 'G1', '3. Set up G1', 'Put the two pairs of single stranded homologous chromosomes inside the nucleus.', ['Before replication, every strand is alone.'], 'Four single chromosomes in the nucleus: that is G1.'),
   { id: 'q3a', type: 'num', lead: 'Review: the diploid number', label: 'What is the diploid number of chromosomes for this example cell? 2n =', unit: 'chromosomes', a: 4, hint: 'Count the strands in the nucleus.', quotes: [] },
   { id: 'q3b', type: 'num', lead: 'Review: sets', label: 'How many sets of chromosomes are present in a diploid (2n) cell?', unit: 'sets', a: 2, hint: 'One set came from each parent.' },
-  { id: 'q3c', type: 'ask', lead: 'Review: what is a set?', q: 'Using the chromosome bead strands, how can you identify which ones form a set?', opts: ['The same centromere color: one long and one short strand from the same parent', 'The same length: one yellow and one blue centromere', 'Any two strands'], a: 0, x: 'A set comes from one parent. Two strands of the same length are a homologous pair, not a set.', hints: ['Yellow is from the father. How many yellow ones are there?'], draft: true, src: C12 }] },
+  { id: 'q3c', type: 'ask', lead: 'Review: what is a set?', q: 'Using the chromosome bead strands, how can you identify which ones form a set?', opts: ['The same centromere color: one long and one short strand from the same parent', 'The same length: one yellow and one blue centromere', 'Any two strands'], a: 0, x: 'A set comes from one parent. Two strands of the same length are a homologous pair, not a set.', hints: ['Blue is from the father. How many blue ones are there?'], draft: true, src: C12 }] },
  { name: 'Interphase: S and G2', side: card('S phase', [M.sphase]), doneMsg: 'Interphase is done. The cell can divide now.', seq: [
   { id: 'q4', type: 'text', lead: '4. The S phase', label: 'Explain what occurs during the S phase of interphase.', ph: 'During S…', hints: ['What do you need two of, before you can make two cells?'], key: '<p>The DNA is replicated. Every chromosome now consists of two identical sister chromatids, held together at the centromere.</p>' + quote(M.replicated), draft: true, src: C12 },
   bead('m2', 'S', 'Show the S phase', 'Add the replicate strands. Each one goes beside the strand with the same beads and the same centromere color.', ['The two sisters are identical, bead for bead.'], 'Still four chromosomes, but each one has two sister chromatids.'),

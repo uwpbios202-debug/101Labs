@@ -18,7 +18,7 @@ function fresh(genes) {
   return { cells: 1, nucleus: true, cent: 1, spin: false, copied: false, crossed: {}, units: ['p1', 'm1', 'p2', 'm2'].map(function (id) { return { id: id, pair: +id[1], from: id[0], sis: id, cell: 0, z: 'N', mate: false, s: [g[id].split('').map(function (l) { return [l, id[0]]; })] }; }) };
 }
 function of(s, pair, from, cell) { return s.units.filter(function (u) { return u.pair === pair && (!from || u.from === from) && (cell === undefined || u.cell === cell); }); }
-function name(u) { return (u.s.length > 1 ? 'copied ' : '') + PAIRS[u.pair].size + ' chromosome, ' + (u.from === 'p' ? 'yellow (paternal)' : 'blue (maternal)'); }
+function name(u) { return (u.s.length > 1 ? 'copied ' : '') + PAIRS[u.pair].size + ' chromosome, ' + (u.from === 'p' ? 'blue (paternal)' : 'yellow (maternal)'); }
 
 // ---- what the student (or a picture) does. Each returns '' or why it cannot be done ----
 var act = {
@@ -136,24 +136,26 @@ function layout(s, low) {   // the middle of every chromosome
     }
     var In = s.units.filter(function (u) { return u.cell === c; }).sort(function (a, b) { return a.pair - b.pair || (a.from < b.from ? 1 : a.from > b.from ? -1 : a.id < b.id ? -1 : 1); }), z = function (k) { return In.filter(function (u) { return u.z === k; }); };
     var py = small ? 44 : 62; pack(z('T'), b[1] + py, 1, 24); pack(z('B'), b[1] + b[3] - py, -1, 24); pack(z('P'), cy, 0, 30); pack(z('U'), cy - (small ? 18 : 22), -1, 26); pack(z('L'), cy + (small ? 18 : 22), 1, 26);
-    var N = z('N'); if (!N.length) return;
+    // when some already stand at the plate, the loose ones wait below it, so that none lies on top of another
+    var N = z('N'), low = z('P').length + z('U').length + z('L').length ? 80 : 0; if (!N.length) return;
+    if (low && !N.some(function (u) { return u.mate; })) { pack(N, cy + (small ? 44 : 66), 1, 26); return; }
     if (s.cells > 1 || N.some(function (u) { return u.s.length === 1 && s.copied; })) { N.forEach(function (u, i) { at[u.id] = [cx, cy + (i - (N.length - 1) / 2) * 30]; }); return; }
-    N.forEach(function (u) { var col = u.pair === 1 ? cx - 82 : cx + 82; at[u.id] = u.mate ? [col, cy + (u.from === 'p' ? -13 : 13)] : [u.from === 'p' ? col : cx + (u.pair === 1 ? 66 : -66), cy + (u.from === 'p' ? -40 : 44) + (u.pair === 1 ? 0 : 6)]; });
+    N.forEach(function (u) { var col = u.pair === 1 ? cx - 82 : cx + 82; at[u.id] = u.mate ? [col, cy + low + (u.from === 'p' ? -13 : 13)] : low ? [col, cy + low] : [u.from === 'p' ? col : cx + (u.pair === 1 ? 66 : -66), cy + (u.from === 'p' ? -40 : 44) + (u.pair === 1 ? 0 : 6)]; });
   });
   return at;
 }
-function strand(pair, g, x, y, d, from, rest) {   // one row of beads; dark edge = paternal, blue edge = maternal, so an exchanged piece can be seen
+function strand(pair, g, x, y, d, from, rest) {   // one row of beads; blue edge = paternal, dark edge = maternal (blue = father on the whole site; the printed manual, p. 8-2 and 9-7, has it the other way), so an exchanged piece can be seen
   var P = PAIRS[pair], h = '', w = (P.n.reduce(function (a, b) { return a + b; }) + 1.6) * d, X = x - w / 2; h += '<line x1="' + (X + d / 2) + '" x2="' + (X + w - d / 2) + '" y1="' + y + '" y2="' + y + '" stroke="#000" stroke-width="' + d * .18 + '"/>';
   P.n.forEach(function (n, i) {
     if (i === P.c) { if (!rest) h += centromere(X + .8 * d, y, d, from); X += 1.6 * d; }
-    for (var k = 0; k < n; k++) { h += '<circle cx="' + (X + d / 2) + '" cy="' + y + '" r="' + d * .44 + '" fill="' + P.col[i][g[i][0]] + '" stroke="' + (g[i][1] === 'p' ? '#5a4300' : '#0b2f7a') + '" stroke-width="' + d * .13 + '"' + (g[i][1] === from ? '' : ' data-swapped=""') + '/>'; X += d; }
+    for (var k = 0; k < n; k++) { h += '<circle cx="' + (X + d / 2) + '" cy="' + y + '" r="' + d * .44 + '" fill="' + P.col[i][g[i][0]] + '" stroke="' + (g[i][1] === 'p' ? '#0b2f7a' : '#5a4300') + '" stroke-width="' + d * .13 + '"' + (g[i][1] === from ? '' : ' data-swapped=""') + '/>'; X += d; }
   }); return h;
 }
-function centromere(x, y, d, from) { return from === 'p' ? '<rect x="' + (x - d * .72) + '" y="' + (y - d * .72) + '" width="' + d * 1.44 + '" height="' + d * 1.44 + '" fill="#FFD100" stroke="#000" stroke-width="' + d * .16 + '"/>' : '<circle cx="' + x + '" cy="' + y + '" r="' + d * .78 + '" fill="#1f5fd0" stroke="#000" stroke-width="' + d * .16 + '"/>'; }
+function centromere(x, y, d, from) { return from === 'm' ? '<rect x="' + (x - d * .72) + '" y="' + (y - d * .72) + '" width="' + d * 1.44 + '" height="' + d * 1.44 + '" fill="#FFD100" stroke="#000" stroke-width="' + d * .16 + '"/>' : '<circle cx="' + x + '" cy="' + y + '" r="' + d * .78 + '" fill="#1f5fd0" stroke="#000" stroke-width="' + d * .16 + '"/>'; }
 function cenX(u) { var P = PAIRS[u.pair], a = 0, i; for (i = 0; i < P.c; i++) a += P.n[i]; return (a + .8) * D - long(u.pair) / 2; }
 function unit(u, p) {
   var dy = u.s.length > 1 ? 5.6 : 0, h = u.s.map(function (g, i) { return strand(u.pair, g, p[0], p[1] + (u.s.length > 1 ? (i ? dy : -dy) : 0), D, u.from, u.s.length > 1); }).join('');
-  if (u.s.length > 1) { var x = p[0] + cenX(u); h += u.from === 'p' ? '<rect x="' + (x - 7.5) + '" y="' + (p[1] - 12) + '" width="15" height="24" fill="#FFD100" stroke="#000" stroke-width="1.6"/>' : '<ellipse cx="' + x + '" cy="' + p[1] + '" rx="8" ry="12.5" fill="#1f5fd0" stroke="#000" stroke-width="1.6"/>'; }
+  if (u.s.length > 1) { var x = p[0] + cenX(u); h += u.from === 'm' ? '<rect x="' + (x - 7.5) + '" y="' + (p[1] - 12) + '" width="15" height="24" fill="#FFD100" stroke="#000" stroke-width="1.6"/>' : '<ellipse cx="' + x + '" cy="' + p[1] + '" rx="8" ry="12.5" fill="#1f5fd0" stroke="#000" stroke-width="1.6"/>'; }
   return h;
 }
 function cent(x, y) { return '<g stroke="#000" stroke-width="1.2"><rect x="' + (x - 15) + '" y="' + (y - 4) + '" width="14" height="8" rx="2" fill="#f08a24"/><rect x="' + (x + 3) + '" y="' + (y - 7) + '" width="8" height="14" rx="2" fill="#f08a24"/></g>'; }
@@ -197,11 +199,11 @@ function strands(genes, o) {
 }
 
 // ---- the model on the page ----
-var css = '.beads{container-type:inline-size}.bg{display:grid;gap:4px 16px;align-items:start}@container (min-width:720px){.bg{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}}.beads .bc button{padding:4px 10px}.beads .bc .q{font-size:1rem}.beads .bv{max-width:700px}.beads svg{display:block;width:100%;height:auto;touch-action:pan-y;user-select:none;-webkit-user-select:none}.beads .bu{cursor:grab;touch-action:none;outline:none}.beads .bu:focus-visible .bh{stroke:#1a5fb4;stroke-width:4}.beads .row{margin:6px 0 0}.beads .bk{display:flex;flex-wrap:wrap;gap:2px 16px;margin:4px 0 0}.beads .bk i{display:inline-block;width:15px;height:15px;margin-right:5px;border:2px solid #000;vertical-align:-2px}.beads .bk i.p{background:#FFD100}.beads .bk i.m{background:#1f5fd0;border-radius:50%}.beads .bk i.c{background:#f08a24;width:18px;height:10px;vertical-align:0}.blt{display:flex;flex-wrap:wrap;gap:2px 18px;margin:4px 0}.beads .bs{min-height:1.5em;margin:6px 0 0;font-weight:700}';
+var css = '.beads{container-type:inline-size}.bg{display:grid;gap:4px 16px;align-items:start}@container (min-width:720px){.bg{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}}.beads .bc button{padding:4px 10px}.beads .bc .q{font-size:1rem}.beads .bv{max-width:700px}.beads svg{display:block;width:100%;height:auto;touch-action:pan-y;user-select:none;-webkit-user-select:none}.beads .bu{cursor:grab;touch-action:none;outline:none}.beads .bu:focus-visible .bh{stroke:#1a5fb4;stroke-width:4}.beads .row{margin:6px 0 0}.beads .bk{display:flex;flex-wrap:wrap;gap:2px 16px;margin:4px 0 0}.beads .bk i{display:inline-block;width:15px;height:15px;margin-right:5px;border:2px solid #000;vertical-align:-2px}.beads .bk i.p{background:#1f5fd0;border-radius:50%}.beads .bk i.m{background:#FFD100}.beads .bk i.c{background:#f08a24;width:18px;height:10px;vertical-align:0}.blt{display:flex;flex-wrap:wrap;gap:2px 18px;margin:4px 0}.beads .bs{min-height:1.5em;margin:6px 0 0;font-weight:700}';
 function style() { if (!document.getElementById('beadsCss')) { var c = document.createElement('style'); c.id = 'beadsCss'; c.textContent = css; document.head.appendChild(c); } }
 function LabBeads(el, o) {
   o = o || {}; style(); var mei = o.model === 'meiosis', s = o.start && o.start !== 'G1' ? build(o.start, o) : fresh(o.genes), past = [], sel = '', say = '', api, tools = o.tools || ['copy', 'nucleus', 'centrioles', 'spindle', 'cross', 'split', 'pull', 'divide'], drag = null;
-  el.className = (el.className + ' beads').trim(); el.innerHTML = '<div class="bg"><div class="bv"></div><div class="bc"><div class="bz"></div><p class="bs" role="status"></p><div class="bt"></div><p class="bk"><span><i class="p"></i>paternal (yellow, square)</span><span><i class="m"></i>maternal (blue, round)</span><span><i class="c"></i>centrioles</span></p><div class="bl"></div></div></div>';
+  el.className = (el.className + ' beads').trim(); el.innerHTML = '<div class="bg"><div class="bv"></div><div class="bc"><div class="bz"></div><p class="bs" role="status"></p><div class="bt"></div><p class="bk"><span><i class="p"></i>paternal (blue, round)</span><span><i class="m"></i>maternal (yellow, square)</span><span><i class="c"></i>centrioles</span></p><div class="bl"></div></div></div>';
   var V = el.querySelector('.bv'), Z = el.querySelector('.bz'), T = el.querySelector('.bt'), M = el.querySelector('.bs'), Lt = el.querySelector('.bl');
   function u(id) { return s.units.filter(function (x) { return x.id === id; })[0]; }
   function run(k, a, b) { var was = copy(s), why = act[k](s, a, b, mei); if (why) { s = was; say = why; } else { past.push(was); if (past.length > 60) past.shift(); say = ''; if (sel && !u(sel)) sel = ''; if (o.onChange) o.onChange(copy(s)); } render(); return !why; }
@@ -212,7 +214,7 @@ function LabBeads(el, o) {
     var x = u(sel), h = '';
     if (x) {
       h = '<p class="q">Move the ' + name(x) + ':</p><div class="row">' + ['T', 'U', 'P', 'L', 'B', 'N'].filter(function (z) { return mei || !/[UL]/.test(z) || x.s.length === 1; }).map(function (z) { return btn('move', { T: 'Top pole', U: 'Above the plate', P: 'On the plate', L: 'Below the plate', B: 'Bottom pole', N: 'Loose' }[z], z, x.z === z && !x.mate); }).join('');
-      if (mei && s.cells === 1 && x.s.length > 1 && x.z === 'N' && !x.mate) h += s.units.filter(function (y) { return y !== x && y.z === 'N'; }).map(function (y) { return btn('pair', 'Beside the ' + PAIRS[y.pair].size + ' ' + (y.from === 'p' ? 'yellow' : 'blue') + ' one', y.id); }).join('');
+      if (mei && s.cells === 1 && x.s.length > 1 && x.z === 'N' && !x.mate) h += s.units.filter(function (y) { return y !== x && y.z === 'N'; }).map(function (y) { return btn('pair', 'Beside the ' + PAIRS[y.pair].size + ' ' + (y.from === 'p' ? 'blue' : 'yellow') + ' one', y.id); }).join('');
       h += '</div>';
     } else h = '<p class="how">Drag a chromosome, or tap it and then tap a place.</p>';
     Z.innerHTML = h; M.textContent = say; M.hidden = !say;
