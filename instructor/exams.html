@@ -154,9 +154,21 @@ What is 5 mm in micrometers?
       .then(function (id) { dirty = false; return load(id).then(function () { say('Saved. Opens ' + when(cur.opens_at) + ' Central.'); }); })
       .catch(function (e) { say('Not saved. ' + plain(e) + ' What you typed is still here.', true); }).then(function () { $('save').disabled = false; });
   };
+  // Undo for Delete: what was deleted is kept in memory and saved again, until this page is closed
+  function offerUndo(what, back) {
+    var b = $('undoDelete'); if (!b) { b = document.createElement('button'); b.type = 'button'; b.id = 'undoDelete'; b.className = 'btn'; $('msg').after(b); }
+    b.textContent = '↶ Undo delete: ' + what; b.disabled = false;
+    b.onclick = function () {
+      if (dirty && !confirm('Leave without saving what you typed?')) return;
+      b.disabled = true; say('Putting it back…');
+      back().then(function (id) { b.remove(); dirty = false; return load(id).then(function () { say(what + ' is back.'); }); })
+        .catch(function (e) { b.disabled = false; say('Not put back. ' + plain(e), true); });
+    };
+  }
   $('del').onclick = function () {
     if (!confirm('Delete "' + cur.title + '"? Its questions go too.')) return;
-    call('bios101_exam_delete', { p_id: cur.id }).then(function () { return load(null); }).then(function () { say('Deleted.'); }).catch(oops);
+    var x = cur, gone = { p_id: null, p_title: x.title, p_opens: x.opens, p_closes: x.closes, p_minutes: x.minutes, p_questions: x.questions };
+    call('bios101_exam_delete', { p_id: x.id }).then(function () { offerUndo(x.title, function () { return call('bios101_exam_put', gone); }); return load(null); }).then(function () { say('Deleted.'); }).catch(oops);
   };
 
   // ---- Results, extra time, start again ----

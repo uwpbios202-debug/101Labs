@@ -195,10 +195,25 @@ details > summary::-webkit-details-marker { display: none; }
       b.disabled = true;
       ask('bios101_class_remove', { p_email: mail }, function (d) {
         if (editing === mail) clearForm();
-        setPeople(d); say($('list-msg'), esc(p.name) + ' is removed. Their work is kept. To bring them back, add the same email.', 'good'); $('count').scrollIntoView({ block: 'center' });
+        setPeople(d); say($('list-msg'), esc(p.name) + ' is removed. Their work is kept. To bring them back, ' + (p.instructor ? 'add the same email.' : 'tap Undo.'), 'good'); offerUndo(p); $('count').scrollIntoView({ block: 'center' });
       }, function (why) { b.disabled = false; say(li.querySelector('[data-msg]'), 'Not removed. ' + why, 'err'); });
     }
   };
+
+  // Undo for Remove: adds the same person again, with the same name, section and pages. Their work was never deleted.
+  // Not for instructors: nothing on this page can make someone an instructor again.
+  function offerUndo(p) {
+    var old = $('undo-remove'); if (old) old.remove();
+    if (p.instructor) return;
+    var b = document.createElement('button'); b.type = 'button'; b.id = 'undo-remove'; b.className = 'btn'; b.textContent = '↶ Undo: bring ' + p.name + ' back';
+    $('list-msg').after(b);
+    b.onclick = function () {
+      b.disabled = true;
+      ask('bios101_class_save', { p_email: p.email, p_name: p.name, p_section: p.section || '', p_pages: p.allowed_pages || null, p_new: true }, function (d) {
+        b.remove(); setPeople(d); say($('list-msg'), esc(p.name) + ' is back on the class list.', 'good');
+      }, function (why) { b.disabled = false; say($('list-msg'), 'Not put back. ' + why, 'err'); });
+    };
+  }
 
   /* ---------- add or change one person ---------- */
   var editing = '', clean = '', groups = [];

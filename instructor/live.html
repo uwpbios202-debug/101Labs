@@ -170,7 +170,18 @@ Picture: https://example.edu/cell.png | A plant cell</pre>
     call('bios101_live_put', { p_id: cur ? cur.id : null, p_title: $('name').value, p_slides: s }).then(function (id) { dirty = false; return load(id).then(function () { say('Saved.'); }); })
       .catch(function (e) { say('Not saved. ' + plain(e) + ' What you typed is still here.', true); }).then(function () { $('save').disabled = false; });
   };
-  $('del').onclick = function () { if (confirm('Delete "' + cur.title + '"?')) call('bios101_live_delete', { p_id: cur.id }).then(function () { at = 0; return load(null); }).then(function () { say('Deleted.'); }).catch(oops); };
+  // Undo for Delete: what was deleted is kept in memory and saved again, until this page is closed
+  function offerUndo(what, back) {
+    var b = $('undoDelete'); if (!b) { b = document.createElement('button'); b.type = 'button'; b.id = 'undoDelete'; b.className = 'btn'; $('msg').after(b); }
+    b.textContent = '↶ Undo delete: ' + what; b.disabled = false;
+    b.onclick = function () {
+      if (dirty && !confirm('Leave without saving what you typed?')) return;
+      b.disabled = true; say('Putting it back…');
+      back().then(function (id) { b.remove(); dirty = false; return load(id).then(function () { say(what + ' is back.'); }); })
+        .catch(function (e) { b.disabled = false; say('Not put back. ' + plain(e), true); });
+    };
+  }
+  $('del').onclick = function () { var x = cur, gone = { p_id: null, p_title: x.title, p_slides: x.slides }; if (confirm('Delete "' + x.title + '"?')) call('bios101_live_delete', { p_id: x.id }).then(function () { at = 0; offerUndo(x.title, function () { return call('bios101_live_put', gone); }); return load(null); }).then(function () { say('Deleted.'); }).catch(oops); };
 
   function start() { say(''); BIOS101.requireInstructor().then(function () { return load(); }).catch(function (e) { oops(e); var b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = 'Try again'; b.style.marginLeft = '8px'; b.onclick = start; $('msg').appendChild(b); }); }
   BIOS101.guardPage();

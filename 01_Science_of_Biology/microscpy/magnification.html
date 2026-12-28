@@ -2965,8 +2965,29 @@
         }
 
         function restartLearning() {
+            // Kept for Undo, which appears after the page starts over
+            try { sessionStorage.setItem('bios101.undoRestart' + location.pathname, JSON.stringify([document.getElementById('finalScore').innerHTML, document.getElementById('resultsContent').innerHTML])); } catch (e) { /* private window */ }
             location.reload();
         }
+
+        (function offerUndoRestart() {
+            const key = 'bios101.undoRestart' + location.pathname;
+            let kept = null;
+            try { kept = JSON.parse(sessionStorage.getItem(key)); sessionStorage.removeItem(key); } catch (e) { /* nothing kept */ }
+            if (!kept) return;
+            const b = document.createElement('button');
+            b.type = 'button'; b.id = 'undoRestart'; b.className = 'btn'; b.textContent = '↶ Undo start over: show my results';
+            b.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:9999;max-width:92vw';
+            b.onclick = () => {
+                document.getElementById('finalScore').innerHTML = kept[0];
+                document.getElementById('resultsContent').innerHTML = kept[1];
+                document.getElementById('landing-page').style.display = 'none';
+                document.getElementById('module-results').closest('.app-container').classList.add('active');
+                showModule('results');
+                b.remove();
+            };
+            document.body.appendChild(b);
+        })();
 
         // ===== MAGNIFICATION MASTERY FUNCTIONS =====
         // --- Calculator ---
