@@ -74,6 +74,7 @@
     'lab2.pseudopodia.v1': 'Pseudopodia',
     'lab2.onion.v1': 'Onion Cells',
     'lab2.carrot.v1': 'Carrot Cells',
+    'lab2.leaf.v1': 'Leaf Cells',
     'lab2.euglena.v1': 'Euglena',
     'lab2.sperm.v1': 'Sperm',
     'lab2.paramecium.v1': 'Paramecium',

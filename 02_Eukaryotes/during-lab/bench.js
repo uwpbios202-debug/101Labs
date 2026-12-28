@@ -138,7 +138,7 @@ function review(){
   if(it.type==='cmp'&&(S.v[it.id]==='Partly'||S.v[it.id]==='It surprised me'))sur.push([it,i]);});});
  h+='<section class="card"><h2>Before you leave the bench</h2>';
  if(miss.length){h+='<p class="q">Not on your sketch yet. Find it, or ask the instructor:</p>';miss.forEach(function(m){h+='<label class="tick"><input type="checkbox" data-bk="'+m[0][0]+'"><span>'+esc(m[0][1])+' ('+esc(m[2].lens)+')</span></label>';});}
- else h+='<p class="msg ok">Every structure is ticked on your sketches.</p>';
+ else if(A.STEPS.some(function(st){return (st.seq||[]).some(function(it){return it.type==='ticks';});}))h+='<p class="msg ok">Every structure is ticked on your sketches.</p>';
  if(notyet.length){h+='<p class="q">You said “not yet”. Try these again:</p><div class="row">';notyet.forEach(function(m){h+='<button type="button" data-go="'+m[1]+'" data-item="'+m[0].id+'">'+esc(m[0].lead)+'</button>';});h+='</div>';}
  sur.forEach(function(m){h+='<p><b>'+esc(m[0].lens)+' '+(S.v[m[0].id]==='Partly'?'partly matched your guess':'surprised you')+'.</b> You guessed: '+(val(m[0].of)?esc(val(m[0].of)):'(nothing written)')+'. What will you expect next time?</p>';});
  return h;}

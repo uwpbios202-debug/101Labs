@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leaf Cells</title>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab2.leaf.v1"></script>
+<link rel="stylesheet" href="../prelab/mastery.css?v=3">
+<link rel="stylesheet" href="bench.css?v=2">
+<style>.shot{display:block;max-width:100%;max-height:48vh;width:auto;height:auto;border-radius:10px;margin:0 auto}.more video{display:block;width:100%;border-radius:10px}</style>
+</head>
+<body>
+<main>
+<div class="top">
+<h1>Leaf Cells</h1>
+<p class="kick">Eukaryote · Plantae · parenchyma · Lab manual p. 2-5</p>
+<details id="stepsMenu"><summary>All steps</summary><div id="stepsList"></div></details>
+</div>
+<div class="prog"><div class="lab"><span id="stepName"></span><span id="stepNum"></span></div><div class="bar"><i id="barFill"></i></div></div>
+<div id="stage"></div>
+<div class="nextrow"><button id="back" type="button">Back</button><button id="next" type="button" class="go">Next</button></div>
+</main>
+<script src="../prelab/mastery.js?v=14"></script>
+<script src="bench.js?v=4"></script>
+<script src="/101Labs/shared/clear-work.js?v=1"></script>
+<script>
+(function(){
+'use strict';
+var Q=Mastery.Q,I=Mastery.I,quote=Mastery.quote;
+// Every Q() is the lab manual's own sentence with its page. test-leaf.mjs checks each one.
+var M={
+ two:Q('You will observe two examples of parenchyma cells which are taken from different plant organs,','2-4'),
+ leaf:Q('The parenchyma cells in a leaf contain chloroplasts; the primary function of these cells is photosynthesis.','2-4'),
+ roots:Q('Other parenchyma cells in stems and roots lack chloroplasts and function mainly in the storage of starch.','2-4'),
+ demo:Q('The second example of parenchyma cells is from a leaf. Observe the provided demonstration for this photographic image (or see the online image on Canvas).','2-5'),
+ shape:Q('What shape are the chloroplast organelles?','2-5'),
+ color:Q('What color are these leaf chloroplasts?','2-5'),
+ pig:Q('What specific type of pigment molecules (present within these chloroplasts) are responsible for the color?','2-5'),
+ count:Q('choose two cells that you can observe clearly, count the approximate number of chloroplasts in each cell and then figure the average of the two','2-5'),
+ typical:Q('How many chloroplasts does a typical leaf parenchyma cell have?','2-5'),
+ size:Q('And what is the typical size of a chloroplast organelle in micrometers?','2-5'),
+ stream:Q('If you observe carefully, you may see a phenomenon called cytoplasmic streaming (p.117).','2-5'),
+ streamq:Q('Explain in detail what it is and how it helps large plant cells:','2-5'),
+ sav:Q('Explain why it is advantageous for this plant cell to contain numerous small chloroplasts instead of one huge chloroplast that fills most of the cell:','2-5'),
+ hint:Q('think back to why small cell size is advantageous compared to large cell size','2-5'),
+ q14:Q('Name the plant organelles that are present in leaf parenchyma cells and contain chlorophyll pigment molecules:','2-13')
+};
+function more(t,body){return '<details class="more"><summary>'+t+'</summary>'+body+'</details>';}
+function photo(n,alt){return '<a href="../prelab/media/plastids/leaf-'+n+'.jpg" target="_blank" rel="noopener"><img class="shot" src="../prelab/media/plastids/leaf-'+n+'.jpg" alt="'+alt+'"></a><br><span class="tiny">Tap the photo to open it larger.</span>';}
+var SHARP=photo(0,'Leaf cells under the microscope: rows of long rectangular cells, each filled with many small green chloroplasts.');
+var NEAR=photo(1,'A closer view of leaf cells: green ovals lined up along the cell walls.');
+var PLAN='<section class="card"><h2>What you will do</h2><ul><li>Look at the leaf demonstration photo.</li><li>Answer the manual questions about the chloroplasts.</li><li>Count the chloroplasts in <b>two cells</b> and average them.</li><li>Use textbook p. 189 and p. 117.</li></ul><p><b>Bring:</b> pencil, lab manual, textbook.</p><p class="tiny">No sketch at this station. Your place and your answers save as you go.</p></section>';
+var GOALS=more('Goals of this page','<ul><li><b>Identify</b> chloroplasts in a leaf parenchyma cell.</li><li><b>Estimate</b> the number of chloroplasts in a cell from two counts.</li><li><b>Explain</b> what cytoplasmic streaming does for a large plant cell.</li><li><b>Explain</b> why many small chloroplasts beat one huge one.</li></ul>');
+function cnt(v){return v%1?'Count whole chloroplasts.':v<5?'Look again. A leaf cell in this photo holds more than that.':v>500?'That is a lot. Count inside one cell only, wall to wall.':'';}
+var STEPS=[
+ {name:'Warm up',intro:'Three quick guesses. Nothing is graded. Say how sure you are first.',side:PLAN,items:[
+  I('c1','What do the parenchyma cells in a leaf contain?',['amyloplasts only','chloroplasts','no plastids'],1,M.leaf,'Think about what a leaf does with light.'),
+  I('c2','What is the primary function of leaf parenchyma cells?',['photosynthesis','movement','storing starch underground'],0,M.leaf,'Their organelles are green.'),
+  I('c3','Which plant cells does the manual say lack chloroplasts?',['cells in a leaf','every parenchyma cell','parenchyma cells in stems and roots'],2,M.roots,'Think about where light does not reach.')]},
+ {name:'Look at the leaf',doneMsg:'Copy your answers into your lab manual, p. 2-5.',seq:[
+  {id:'a1',type:'act',lead:'Find the demonstration',quote:M.demo,more:SHARP,btn:'I am looking at it'},
+  {id:'k1',type:'text',lead:'Chloroplast shape',label:'What shape are the chloroplasts? (manual question 1)',ph:'They are…',hints:['Look at the ones along a cell wall, seen from the side.',M.shape],
+   key:'<p>Chloroplasts are lens-shaped (oval discs). Seen flat they look round; seen from the side they look oval.</p>'},
+  {id:'k2',type:'text',lead:'Chloroplast color',label:'What color are these leaf chloroplasts? (manual question 2)',ph:'They are…',hints:[M.color],key:'<p>Green.</p>'},
+  {id:'k3',type:'pick',lead:'The pigment',q:'Which pigment molecules give them that color? (manual question 3)',opts:['carotene','chlorophyll'],a:1,quote:M.pig,show:true,hint:'Carotene is orange. Which pigment is green?'}]},
+ {name:'Count the chloroplasts',doneMsg:'Write your average in your lab manual, p. 2-5.',seq:[
+  {id:'n1',type:'num',lead:'First cell',label:'About how many chloroplasts are in your first cell?',unit:'chloroplasts',quote:M.count,more:SHARP+'<br>Pick one cell you can see clearly. A cell is one box between its walls. An estimate is fine.',resets:['n3'],check:cnt},
+  {id:'n2',type:'num',lead:'Second cell',label:'About how many chloroplasts are in your second cell?',unit:'chloroplasts',more:SHARP+'<br>Pick a different clear cell and count the same way.',resets:['n3'],check:cnt},
+  {id:'n3',type:'num',lead:'Average of the two',label:'Average number of chloroplasts per cell (manual question 4)',unit:'chloroplasts',
+   more:function(n){var a=n('n1'),b=n('n2');return isNaN(a)||isNaN(b)?'Count both cells first.':'Your counts: <mark>'+a+' and '+b+'</mark>. Add them, then divide by 2.';},
+   check:function(v,n){var a=n('n1'),b=n('n2');if(isNaN(a)||isNaN(b))return 'Count both cells first.';return Math.abs(v-(a+b)/2)<=.5?'':'Add '+a+' and '+b+', then divide by 2.';}}]},
+ {name:'Use your textbook',doneMsg:'Copy your answers into your lab manual, p. 2-5.',seq:[
+  {id:'t5',type:'text',lead:'A typical cell',label:'How many chloroplasts does a typical leaf parenchyma cell have? (manual question 5)',ph:'About…',hints:['Textbook p. 189.',M.typical],
+   key:'<p>About 30 to 40 chloroplasts in a typical leaf mesophyll cell. Your count from the photo can differ: this is a different plant.</p>'},
+  {id:'t6',type:'text',lead:'Size of a chloroplast',label:'What is the typical size of a chloroplast in micrometers? (manual question 6)',ph:'About… µm',hints:['Textbook p. 189.',M.size],
+   key:'<p>About 2 to 4 µm by 4 to 7 µm.</p>'},
+  {id:'t7',type:'text',lead:'Cytoplasmic streaming',label:'What is cytoplasmic streaming and how does it help large plant cells? (manual question 7)',ph:'Cytoplasmic streaming is…',hints:['Textbook p. 117.',M.stream,M.streamq],
+   key:'<p>Cytoplasmic streaming is a circular flow of the cytoplasm inside a cell. Myosin motor proteins carrying organelles move along actin filaments. In a large plant cell it spreads materials and organelles around much faster than diffusion alone.</p>'},
+  {id:'s8',type:'pick',lead:'Surface area to volume',q:'Compared with one very large chloroplast, many small chloroplasts have a surface area to volume ratio that is: (manual question 8)',opts:['larger','smaller'],a:0,quote:M.hint,hint:'Cut one cube into small cubes. Do you get more surface or less, for the same volume?'},
+  {id:'t8',type:'text',lead:'Why many small ones',label:'Why is it better for this cell to have many small chloroplasts instead of one huge one? (manual question 8)',ph:'Many small chloroplasts…',hints:[M.sav,M.hint],
+   key:'<p>Many small chloroplasts give more membrane surface for the same volume, so carbon dioxide, water and sugars move in and out faster and have a shorter distance to travel. They can also move to where the light is best.</p>'}]},
+ {name:'Say it from memory',kind:'retrieve',intro:'No looking back. Misses come around once more.',items:[
+  I('r1','Which organelles in leaf parenchyma cells hold chlorophyll?',['amyloplasts','chromoplasts','chloroplasts'],2,M.q14,'Photosynthesis happens there.'),
+  I('r2','Which pigment makes them green?',['chlorophyll','carotene','starch'],0,M.q14,'The manual asks about this pigment in a question about leaves.'),
+  I('r3','How do you estimate the chloroplasts per cell?',['count every cell on the slide','count two clear cells and average them','count one cell and double it'],1,M.count,'The manual names how many cells to choose.'),
+  I('r4','Cytoplasmic streaming helps which cells most?',['large plant cells','the smallest bacteria','dead cells'],0,M.streamq,'Where would things take longest to drift across?'),
+  I('r5','Many small chloroplasts, compared with one huge one, have…',['less surface for their volume','more surface for their volume','the same surface'],1,M.sav,'Think of the cube activity.')]},
+ {name:'Look back',back:true,end:GOALS}
+];
+Bench.init({key:'lab2.leaf.v1',steps:STEPS,next:'Eukaryote_Euglena.html',look:{label:'One thing I will do differently at the next station',ph:'Next time I will…'}});
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>
