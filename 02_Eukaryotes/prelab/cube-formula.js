@@ -132,7 +132,7 @@ function mount(box,o){
   pulse(q('[data-cf=check]'),open&&full(ins)&&!!ans.value.trim());}
  function lock(){
   var open=v[id+'_b']==='1'&&fits(o.kind,got());
-  ins.forEach(function(x,i){x.disabled=!open;x.placeholder=open?ws[i].value.trim():'';x.setAttribute('aria-label','Number for '+(open?ws[i].value.trim():'part '+(i+1)));});
+  ins.forEach(function(x,i){x.disabled=!open;x.setAttribute('aria-label','Number for '+(open?ws[i].value.trim():'part '+(i+1)));});
   ans.disabled=!open;q('[data-cf=calc]').disabled=!open;q('[data-cf=check]').disabled=!open;next();return open;}
  function words(){
   var g=got();
