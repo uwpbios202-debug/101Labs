@@ -23,8 +23,8 @@
 </main>
 <script src="mastery.js?v=15"></script>
 <script src="../during-lab/bench.js?v=6"></script>
-<script src="cube-show.js?v=2"></script>
-<script src="cube-formula.js?v=3"></script>
+<script src="cube-show.js?v=3"></script>
+<script src="cube-formula.js?v=4"></script>
 <script src="/101Labs/shared/clear-work.js?v=1"></script>
 <script>
 (function(){
@@ -59,10 +59,10 @@ function cube(side,label){
 }
 function pics(){return '<div class="cubes">'+[].map.call(arguments,function(s){return cube(s);}).join('')+'</div>';}
 function more(t,body){return '<details class="more"><summary>'+t+'</summary>'+body+'</details>';}
-var PLAN='<section class="card"><h2>Why this comes first</h2><p>Later you will be asked why a cell holds many small chloroplasts and not one huge one. This page is where you work out the answer.</p><ul><li>Guess first.</li><li>Learn three formulas.</li><li>Plug in the values for three cubes.</li><li>Say the rule in your own words.</li></ul><p class="tiny">Your place and your answers save as you go.</p></section>';
+var PLAN='<section class="card"><h2>Why this comes first</h2><p>Later you will be asked why a cell holds many small chloroplasts and not one huge one. This page is where you work out the answer.</p><ul><li>Guess first.</li><li>Learn three formulas.</li><li>Write each formula, then plug in the numbers for three cubes.</li><li>Say the rule in your own words.</li></ul><p class="tiny">Your place and your answers save as you go.</p></section>';
 var GOALS=more('Goals of this page','<ul><li><b>Calculate</b> the surface area, volume and ratio of a cube.</li><li><b>Describe</b> what happens to the ratio as a cube gets bigger.</li><li><b>Explain</b> why cells stay small.</li></ul>');
 function near(want,hint){return function(v){return Math.abs(v-want)<.001?'':hint;};}
-// as in Field Diameter (cube-formula.js): learn the formula in words first, then plug in the values
+// as in Field Diameter (cube-formula.js): learn the formula in words first. Then for each cube: word formula, then the numbers
 function learn(id,kind,name){return {id:id,type:'act',lead:name,mount:function(box,a){CubeFormula.learn(box,{kind:kind,id:id,v:a.v,save:a.save,done:a.done,go:'go'});}};}
 function work(kind,id,side,name,unit){return {id:id,type:'num',lead:name+': '+side+' cm cube',unit:unit,quote:kind==='r'?M.divide:null,more:pics(side),
   mount:function(box,a){CubeFormula.mount(box,{kind:kind,side:side,id:id,v:a.v,save:a.save,miss:a.miss,done:a.done,go:'go'});}};}
@@ -80,8 +80,7 @@ var STEPS=[
   I('w3','More surface area means molecules pass through…',['more slowly','faster','not at all'],1,M.area,'More membrane is more doorways.'),
   I('w4','A large animal, compared with a small one, has mostly…',['bigger cells','more small cells','the same number of cells'],1,M.many,'Think about what limits the size of one cell.')]},
  {name:'Learn the formulas',doneMsg:'You know the three formulas. Next, plug in the values.',seq:[
-  learn('fs','sa','Surface area formula'),learn('fv','v','Volume formula'),learn('fr','r','Ratio formula'),
-  {id:'wm',type:'act',lead:'All three from memory',mount:function(box,a){CubeFormula.memory(box,{go:'go',done:a.done});}}]},
+  learn('fs','sa','Surface area formula'),learn('fv','v','Volume formula'),learn('fr','r','Ratio formula')]},
  {name:'Cube 1: plug in 2 cm',doneMsg:'Write these in your lab manual, p. 2-1.',seq:[sa('s1',2),vol('v1',2),rat('r1',2)]},
  {name:'Cubes 2 and 3: double it',doneMsg:'Fill in the summary table in your lab manual, p. 2-2.',seq:[
   {id:'d',type:'act',lead:'Double every side, then double again',quote:M.double,more:pics(2,4,8),btn:'I see the three cubes'},

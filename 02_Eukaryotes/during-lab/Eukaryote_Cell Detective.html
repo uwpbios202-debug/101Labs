@@ -221,8 +221,8 @@ main .feedback a { color: inherit; display: inline-block; padding: 4px 0; }
   <section class="card" id="card" tabindex="-1" aria-label="Case"></section>
   <footer class="end"><a href="../index.html">← Lab 2</a><a href="#report" id="to-report">My case report</a><a href="inlab_quiz.html">In-Lab Quiz →</a></footer>
 </main>
-<script src="../prelab/cube-show.js?v=2"></script>
-<script src="../prelab/cube-formula.js?v=3"></script>
+<script src="../prelab/cube-show.js?v=3"></script>
+<script src="../prelab/cube-formula.js?v=4"></script>
 <script>
 // Cell Detective (Lab 2). Goal, from the manual: see "the unity of all life" in
 // "similarities of cell structure between very diverse organisms".
@@ -383,7 +383,6 @@ function draw(move) {
     if (i >= items.length) closed();
     else if (items === SIZE && i === 0 && !met) meet();
     else if (items === SIZE && i === 0 && learned < 3) teach();
-    else if (items === SIZE && i === 0 && !wrote) recall();
     else if (items === SIZE && i === 3 && !grown) grow();
     else if (items === SIZE && i === 8 && !split) cut();
     else ({ who, multi, mc, kind: mc, order, cube: cubes, num })[items[i].t](items[i], `<div class="count">${i + 1} of ${items.length}</div>`);
@@ -484,16 +483,10 @@ function cubes(it, count) {
     $('art').innerHTML = end ? drawRatio(it.want[2]) + `<figcaption>${it.want[2]} cm² of surface for each 1 cm³ inside.</figcaption>` : p.art + `<figcaption>${p.cap}</figcaption>`;
     $('steps').innerHTML = steps.map((p, n) => `<div class="step${n === at ? ' now' : ''}"${n === at ? ' aria-current="step"' : ''}><b>${n + 1}. ${p.name}</b>${n < at ? `: <strong>${p.res}</strong>` : n === at ? ` = ${p.is}<div id="work"></div>` : ''}</div>`).join('');
     if (end) return finish(!misses, `<p>${it.want[0]} : ${it.want[1]} is the same as ${it.want[2]} : 1.</p>`);
-    // the formulas are learned first (teach). Here the values go in
+    // the formulas are learned first (teach). Here: word formula, then the numbers
     CubeFormula.mount($('work'), { kind: p.kind, side: it.side, id: 'w' + at, v, focus, done: m => { misses += m; at++; show(true); } });
   };
   show();
-}
-// then all three formulas from memory, on paper. Not scored
-let wrote = false;
-function recall() {
-  $('card').innerHTML = `${title('Write the formulas from memory')}<div id="work"></div>`;
-  CubeFormula.memory($('work'), { done: () => { wrote = true; draw(true); } });
 }
 // before the first cube: what the words mean. Not scored
 let met = false;
@@ -506,7 +499,7 @@ let learned = 0;
 function teach() {
   $('card').innerHTML = `<div class="count">Formula ${learned + 1} of 3</div>${title('Learn the formula: ' + ['surface area', 'volume', 'ratio'][learned])}<div id="work"></div><p style="margin:8px 0 0"><button type="button" class="plain" id="know">I know the formulas. Go to the cubes</button></p>`;
   CubeFormula.learn($('work'), { kind: ['sa', 'v', 'r'][learned], id: 'f', done: () => { learned++; draw(true); } });
-  $('know').onclick = () => { learned = 3; wrote = true; draw(true); };
+  $('know').onclick = () => { learned = 3; draw(true); };
 }
 // after the three cubes: watch one cube grow. Not a question, so nothing is scored or saved
 let grown = false;
@@ -569,7 +562,7 @@ function closed() {
   const r = S.r[S.c], m = missed(S.c), next = S.c + 1;
   $('card').innerHTML = `${title('Case closed: ' + CASES[S.c].tab)}<p>${sum(r)} of ${r.length} right on the first try.</p>${m.length ? `<h3>Look at these again</h3><ul class="again">${m.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}<div class="row"><button type="button" id="on">Next: ${CASES[next].tab}</button><button type="button" class="plain" id="redo">Do this case again</button></div>`;
   $('on').onclick = () => go(next);
-  $('redo').onclick = () => { S.r[S.c] = []; grown = met = split = wrote = false; learned = 0; go(S.c); };
+  $('redo').onclick = () => { S.r[S.c] = []; grown = met = split = false; learned = 0; go(S.c); };
 }
 
 /* ---------- case 6: the game ---------- */
@@ -629,7 +622,7 @@ let sure = 0;
 $('start-over').onclick = e => {
   const b = e.currentTarget;
   if (!sure) { b.textContent = 'Erase everything?'; sure = setTimeout(() => { sure = 0; b.textContent = 'Start over'; }, 4000); return; }
-  clearTimeout(sure); sure = 0; b.textContent = 'Start over'; S = fresh(); G = null; grown = met = split = wrote = false; learned = 0; save(); draw(true);
+  clearTimeout(sure); sure = 0; b.textContent = 'Start over'; S = fresh(); G = null; grown = met = split = false; learned = 0; save(); draw(true);
 };
 draw();
 </script>

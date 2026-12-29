@@ -2,7 +2,7 @@
  * Drawn like textbook Figure 6.7 (media/cube/surface-volume-l.jpg), with a 3 cm cube, because students work out 2, 4 and 8 cm themselves.
  *   CubeShow.mount(box, {go, done, doneText, only:'sa'|'v'|'r', words:true})
  * words = teach the formula in words, no numbers. Without it: the same formula with the values plugged in.
- * Used by cube-formula.js: words while learning, values behind "See an example" at Enter your values. Saves nothing.
+ * Used by cube-formula.js: words while learning, values behind "See an example" beside the numbers. Saves nothing.
  * With reduced motion nothing plays by itself: each tap shows the next picture. */
 (function(){
 'use strict';
@@ -14,8 +14,8 @@ var P={
   ['Surface area is all the outside. Start with one side.',0,2200],
   ['This side is 3 cm long.',1,1700],
   ['It is 3 cm wide. One side = 3 × 3 = 9 cm².',2,2800],
-  ['How many sides are there? Unfold the cube.',2,3000],
-  ['Count them: 6 sides, all the same.',3,3600],
+  ['How many sides are there? Turn the cube and count.',2,8500],
+  ['There are 6 sides, all the same.',3,2200],
   ['9 cm² × 6 sides = 54 cm².',4,1200]]},
  v:{tab:'Volume',bg:'#cfe8f5',name:'Volume',bits:[['length','3','l'],['width','3','w'],['height','3','h']],op:'×',ans:'27 cm³',beats:[
   ['Volume is all the space inside. Fill it with 1 cm blocks.',0,2200],
@@ -32,7 +32,7 @@ var P={
 var T={
  beats:{
   sa:[['Surface area is all the outside. Start with one side.',0,2400],['The side has a length…',1,1700],['…and a width. Length × width = the area of one side.',2,3000],
-   ['How many sides are there? Unfold the cube.',2,3000],['Count the sides. There are 6, all the same.',3,3600],['One side × the number of sides = all the outside.',3,1200]],
+   ['How many sides are there? Turn the cube and count.',2,8500],['There are 6 sides, all the same.',3,2200],['One side × the number of sides = all the outside.',3,1200]],
   v:[['Volume is all the space inside. Fill it with blocks.',0,2400],['Length: one row of blocks.',1,2000],['Width: more rows make one layer.',2,2800],
    ['Height: more layers fill the cube.',3,3000],['Length × width × height = all the space inside.',3,1200]],
   r:[['The blocks are the volume, the inside.',0,2200],['The squares are the surface area. Share them among the blocks.',2,4600],['How much outside does each block get? Divide to find out.',3,1200]]}};
@@ -61,26 +61,27 @@ function camera(yaw,tilt,k,cx,cy){
  return function(p){var X=p[0]*ca-p[1]*sa,d=p[0]*sa+p[1]*ca;return [cx+k*X,cy-k*(d*se+p[2]*ce),p[2]*se-d*ce];};}
 function poly(pts,fill,extra){return '<polygon points="'+pts.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1);}).join(' ')+'" fill="'+fill+'" stroke="#000" stroke-width="1.6" stroke-linejoin="round" '+(extra||'')+'/>';}
 function seg(a,b,color,w){return '<line x1="'+a[0].toFixed(1)+'" y1="'+a[1].toFixed(1)+'" x2="'+b[0].toFixed(1)+'" y2="'+b[1].toFixed(1)+'" stroke="'+color+'" stroke-width="'+w+'" stroke-linecap="round"/>';}
-// surface area: the cube opens around its top side. Each side is a corner and two edge directions
-function sides(u){
- var h=.5,s=Math.sin(u),c=Math.cos(u),s2=Math.sin(2*u-Math.PI/2),c2=Math.cos(2*u-Math.PI/2);
- return [[[-h,-h,h],[1,0,0],[0,1,0],TOP],
-  [[h,-h,h],[s,0,-c],[0,1,0],RIGHT],
-  [[-h,-h,h],[-s,0,-c],[0,1,0],LEFT],
-  [[-h,-h,h],[0,-s,-c],[1,0,0],RIGHT],
-  [[-h,h,h],[0,s,-c],[1,0,0],LEFT],
-  [[h+s,-h,h-c],[s2,0,-c2],[0,1,0],TOP]];}
+// surface area: the cube never opens (Stephen 12/28). It turns to show its 4 sides around, then tips to show the bottom
+// each side: a corner, two edge directions, the way it faces, its color
+var h5=.5,FACES=[[[-h5,-h5,h5],[1,0,0],[0,1,0],[0,0,1],TOP],[[-h5,-h5,-h5],[0,1,0],[0,0,1],[-1,0,0],LEFT],[[-h5,-h5,-h5],[1,0,0],[0,0,1],[0,-1,0],RIGHT],
+ [[h5,-h5,-h5],[0,1,0],[0,0,1],[1,0,0],LEFT],[[-h5,h5,-h5],[1,0,0],[0,0,1],[0,1,0],RIGHT],[[-h5,-h5,-h5],[1,0,0],[0,1,0],[0,0,-1],TOP]];
+function pose(t){return [45-180*ease(part(t,.2,.64)),35.26-70.52*ease(part(t,.7,.96))];}
+function facing(f,a){var y=a[0]*Math.PI/180,e=a[1]*Math.PI/180,n=f[3];return n[2]*Math.sin(e)-(n[0]*Math.sin(y)+n[1]*Math.cos(y))*Math.cos(e);}
+// when each side is counted: the 3 you see first, one by one, then each new one as it comes round
+var COUNT=FACES.map(function(f,i){for(var t=[.03,.09,.15][i]||.2;t<1;t+=.01)if(facing(f,pose(t))>.4)return t;return 1;});
+var NTH=COUNT.map(function(x){return 1+COUNT.filter(function(y){return y<x;}).length;});
 function add(p,a,x,b,y){return [p[0]+a[0]*x+b[0]*y,p[1]+a[1]*x+b[1]*y,p[2]+a[2]*x+b[2]*y];}
 function drawSA(b,t){
- var u=b<3?0:b>3?1:ease(part(t,.3,1)),lit=b<4?0:b>4?6:Math.min(6,Math.floor(t*7.2)),out='';
- var cam=camera(mix(45,0,u),mix(35.26,90,u),mix(104,70,u),mix(150,115,u),mix(112,112,u));
- var list=sides(u*Math.PI/2).map(function(f,i){return {f:f,i:i,mid:cam(add(f[0],f[1],.5,f[2],.5))};}).sort(function(a,z){return a.mid[2]-z.mid[2];});
- list.forEach(function(o){
-  var f=o.f,q=function(x,y){return cam(add(f[0],f[1],x,f[2],y));},i,order=[2,3,1,5,6,4][o.i];   // left to right, then below and above
-  out+=poly([q(0,0),q(1,0),q(1,1),q(0,1)],(o.i===0&&(b<3||(b===3&&t<.3)))||order<=lit?SKIN:f[3]);
-  if(o.i===0&&b>=2||u>0)for(i=1;i<N;i++)out+=seg(q(i/N,0),q(i/N,1),'#00000066',1)+seg(q(0,i/N),q(1,i/N),'#00000066',1);
-  if(order<=lit)out+='<circle cx="'+o.mid[0].toFixed(1)+'" cy="'+o.mid[1].toFixed(1)+'" r="15" fill="#fff" stroke="#000" stroke-width="1.5"/>'+text(o.mid[0],o.mid[1]+6,order,'#000',18);});
- if(b<3||(b===3&&t<.3)){
+ var at=b<3?0:b>3?1:t,a=pose(at),cam=camera(a[0],a[1],b<3?104:mix(104,98,ease(part(at,0,.15))),150,b<3?112:mix(112,100,ease(part(at,0,.15)))),out='',i;
+ FACES.forEach(function(f,k){
+  var see=facing(f,a),q=function(x,y){return cam(add(f[0],f[1],x,f[2],y));},lit=b>=3&&COUNT[k]<=at,mid=q(.5,.5);
+  if(see<.01)return;
+  out+=poly([q(0,0),q(1,0),q(1,1),q(0,1)],lit||(k===0&&b<3)?(f[4]===LEFT?'#ffe48a':f[4]===RIGHT?'#f2cb5e':SKIN):f[4]);   // yellow = surface: the side being measured, then every side as it is counted
+  if((k===0&&b>=2)||b>=3)for(i=1;i<N;i++)out+=seg(q(i/N,0),q(i/N,1),'#00000066',1)+seg(q(0,i/N),q(1,i/N),'#00000066',1);
+  if(lit&&see>.3)out+='<circle cx="'+mid[0].toFixed(1)+'" cy="'+mid[1].toFixed(1)+'" r="14" fill="#fff" stroke="#000" stroke-width="1.5"/>'+text(mid[0],mid[1]+6,NTH[k],'#000',18);});
+ if(b>=3)for(i=1;i<=6;i++){var on=COUNT[NTH.indexOf(i)]<=at,x=63+(i-1)*30;   // the tally, so the sides that turned away still count
+  out+='<rect x="'+x+'" y="200" width="24" height="24" rx="3" fill="'+(on?SKIN:'#fff')+'" stroke="#000" stroke-width="1.5"'+(on?'':' stroke-dasharray="4 3"')+'/>'+(on?text(x+12,218,i,'#000',16):'');}
+ if(b<3){
   var L=cam([-.5,.5,.5]),T=cam([.5,.5,.5]),R=cam([.5,-.5,.5]);
   if(b>=1)out+=seg(L,T,C.l,5)+text((L[0]+T[0])/2-8,(L[1]+T[1])/2-26,words?'':'length',C.l,15,'end')+text((L[0]+T[0])/2-8,(L[1]+T[1])/2-9,words?'length':'3 cm',C.l,15,'end');
   if(b>=2)out+=seg(T,R,C.w,5)+text((R[0]+T[0])/2+8,(R[1]+T[1])/2-26,words?'':'width',C.w,15,'start')+text((R[0]+T[0])/2+8,(R[1]+T[1])/2-9,words?'width':'3 cm',C.w,15,'start');}
@@ -111,7 +112,7 @@ function drawR(b,t){
   for(k=0;k<2;k++){var p=ease(Math.min(1,(n-(k*27+i))/5));if(b>1)p=1;
    if(p>0)out+='<rect x="'+(x+k*13-1).toFixed(1)+'" y="'+(y+21-(1-p)*24).toFixed(1)+'" width="11" height="11" fill="'+SKIN+'" stroke="#000" stroke-width="1.4" opacity="'+p.toFixed(2)+'"/>';}}
  return out;}
-var DRAW={sa:drawSA,v:drawV,r:drawR},SAY={sa:'A 3 cm cube that opens into 6 equal sides',v:'A 3 cm cube filled with 27 blocks of 1 cubic centimeter',r:'27 blocks, each with 2 squares of surface'};
+var DRAW={sa:drawSA,v:drawV,r:drawR},SAY={sa:'A cube that turns to show its 6 equal sides',v:'A 3 cm cube filled with 27 blocks of 1 cubic centimeter',r:'27 blocks, each with 2 squares of surface'};
 function mount(box,o){
  css();
  var keys=o.only?[o.only]:KEYS,at=0,beat=0,t=0,on=false,last=0,still=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
