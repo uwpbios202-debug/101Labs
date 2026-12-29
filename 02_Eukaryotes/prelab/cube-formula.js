@@ -1,14 +1,16 @@
 /* The cube formulas, taught the way Lab 1 Field Diameter teaches the HPD formula. Load cube-show.js first.
  * Used by prelab/cellsize.html (through bench.js, item.mount) and during-lab Cell Detective.
  *   CubeFormula.learn(box, {kind:'sa'|'v'|'r', id, v, save, go, done})
- *     1 watch, 2 build it, 3 write it from memory on paper, right 2 times in a row (as fdWm)
+ *     1 watch each of three cubes and, after each, write the formula and its numbers (mount), 2 build it, 3 write it from memory on paper, right 2 times in a row (as fdWm)
  *   CubeFormula.mount(box, {kind, side, v, id, save, go, miss, done})
  *     Word formula, typed, Check formula. Only then Transfer numbers, Calculate, Check answer (as fdCheckWord, fdWordLock)
  * Kept in v, all strings: [id] the answer, _p _q _r the words, _b words right (or formula built), _x _y _z the numbers, _n times right from memory.
  * One letter after _ so that Clear this step finds them. go = class of the main buttons. */
 (function(){
 'use strict';
-var L='length',W='width',H='height',N='number of sides',SA='surface area',V='volume';
+var L='length',W='width',H='height',N='number of sides',SA='surface area',V='volume',B='number of boxes';
+// the three cubes of Figure 6.7, as the student writes them after watching
+var CUBES=[{name:'Small cube',side:1,boxes:1},{name:'Big cube',side:5,boxes:1},{name:'Big cube, cut up',side:1,boxes:125}];
 var F={
  sa:{name:'Surface area',want:[L,W,N],opts:[H,L,N,W],unit:'cm²',
   words:'Surface area = length × width × number of sides',
@@ -23,11 +25,12 @@ var F={
 function num(t){t=String(t==null?'':t).trim().replace(',','.');return /^(\d+\.?\d*|\.\d+)$/.test(t)?parseFloat(t):NaN;}
 // which quantity did the student write? Short forms count too, as in HPD: L, W, H, SA, V, #
 function word(t){t=String(t||'').toLowerCase().replace(/\./g,'').trim();
- return !t?'':/\d/.test(t)?'digit':/surface|area|^sa$/.test(t)?SA:/^vol|^v$/.test(t)?V:/^l$|len|long/.test(t)?L:/^w$|wid/.test(t)?W:/^h$|hei|high|tall/.test(t)?H:/side|face|number|how many|#|^no$|^n$/.test(t)?N:'other';}
+ return !t?'':/\d/.test(t)?'digit':/surface|area|^sa$/.test(t)?SA:/^vol|^v$/.test(t)?V:/^l$|len|long/.test(t)?L:/^w$|wid/.test(t)?W:/^h$|hei|high|tall/.test(t)?H:/side|face/.test(t)?N:/box|cube/.test(t)?B:/number|how many|#|^no$|^n$/.test(t)?N:'other';}
 // a × b = b × a. Any two directions give one side: the textbook writes height × width
 function fits(kind,g){
  var d=g.filter(function(x,i){return (x===L||x===W||x===H)&&g.indexOf(x)===i;}).length;
- return kind==='r'?g[0]===SA&&g[1]===V:kind==='v'?d===3:d===2&&g.indexOf(N)>-1;}
+ var boxes=g.length<4||g.indexOf(B)>-1;   // the cut-up cube has a fourth box: number of boxes
+ return kind==='r'?g[0]===SA&&g[1]===V:kind==='v'?d===3&&boxes:d===2&&g.indexOf(N)>-1&&boxes;}
 function esc(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');}
 // the button to tap next pulses (shared/nudge.css, loaded by cube-show.js)
 function pulse(x,yes){if(x)x.classList.toggle('nudge',!!yes);}
@@ -52,9 +55,18 @@ function learn(box,o){
  style();
  var f=F[o.kind],v=o.v||{},id=o.id,main=o.go||'',tries=0;
  function q(x){return box.querySelector(x);}
+ // after watching each cube: words, numbers, Calculate, Check answer. Kept in v: _w cubes written, _m the boxes being filled
+ function write(cube,host,passed){
+  var c=CUBES[cube],w={},area=6*c.side*c.side*c.boxes,vol=c.side*c.side*c.side*c.boxes;
+  try{w=JSON.parse(v[id+'_m'])||{};}catch(e){w={};}
+  mount(host,{kind:o.kind,side:c.side,boxes:c.boxes,plain:true,v:w,id:'cw'+id,go:main,focus:true,
+   intro:'<b>Your turn. '+c.name+':</b> '+(o.kind==='r'?'surface area '+area+', volume '+vol+'.':c.boxes>1?c.boxes+' boxes, each side is '+c.side+'.':'each side is '+c.side+'.'),
+   save:function(){v[id+'_m']=JSON.stringify(w);if(o.save)o.save();},
+   done:function(){delete v[id+'_m'];v[id+'_w']=String(cube+1);if(o.save)o.save();
+    passed(f.name+' = '+(o.kind==='r'?area+' \u00f7 '+vol+' = '+Math.round(area/vol*100)/100+' : 1':(o.kind==='sa'?[c.side,c.side,6]:[c.side,c.side,c.side]).concat(c.boxes>1?[c.boxes]:[]).join(' \u00d7 ')+' = '+(o.kind==='sa'?area:vol)));}});}
  function watch(){
   box.innerHTML='<div class="cf"><p><b>1. Watch.</b> See where the formula comes from.</p><div class="cf-show"></div></div>';
-  CubeShow.mount(q('.cf-show'),{only:o.kind,words:true,doneText:'Next: build it',done:function(){build(true);}});}
+  CubeShow.mount(q('.cf-show'),{only:o.kind,words:true,doneText:'Next: build it',written:+v[id+'_w']||0,write:write,done:function(){build(true);}});}
  function build(focus){
   box.innerHTML='<div class="cf"><p><b>2. Build the formula.</b></p><div class="cf-line"><span>'+f.name+' =</span>'+
    line(f,f.want.map(function(w,i){return '<select data-p="'+i+'" aria-label="'+f.name+' formula, '+(f.frac?(i?'bottom':'top'):'part '+(i+1))+'"><option value="">?</option>'+f.opts.map(function(x){return '<option>'+x+'</option>';}).join('')+'</select>';}))+
@@ -67,31 +79,32 @@ function learn(box,o){
    var got=[].map.call(box.querySelectorAll('select'),function(x){return x.value;});
    if(got.some(function(x){return !x;}))return say('Choose a word for every “?”.');
    var right=fits(o.kind,got);pulse(q('[data-cf=formula]'),false);
-   if(right){v[id+'_b']='1';if(o.save)o.save();write();return;}
+   if(right){v[id+'_b']='1';if(o.save)o.save();recall();return;}
    say(tries++?'Try again: '+f.words+'.':'Not yet. '+f.try1);};
   if(focus)q('select').focus({preventScroll:true});}
- function write(){
+ function recall(){
   box.innerHTML='<div class="cf"><div data-m></div></div>';
   memory(q('[data-m]'),{kind:o.kind,go:main,done:o.done,v:v,id:id,save:o.save});}
- if(v[id+'_b'])write();else if(window.CubeShow)watch();else build();}
+ if(v[id+'_b'])recall();else if(window.CubeShow)watch();else build();}
 // one calculation: the word formula first. The number boxes open when it is right
 function mount(box,o){
  style();
- var f=F[o.kind],v=o.v,s=o.side,id=o.id,main=o.go||'',area=6*s*s,vol=s*s*s,K=f.want.map(function(w,i){return i;});
- var answer=o.kind==='sa'?area:o.kind==='v'?vol:6/s,misses=0,tries=0;
+ var f=F[o.kind],v=o.v,s=o.side,id=o.id,main=o.go||'',many=o.boxes||1,area=6*s*s*many,vol=s*s*s*many,extra=many>1&&!f.frac;
+ var K=(extra?f.want.concat(B):f.want).map(function(w,i){return i;}),formula=f.words+(extra?' \u00d7 '+B:''),unit=o.plain?(f.frac?f.unit:''):f.unit;
+ var answer=o.kind==='sa'?area:o.kind==='v'?vol:area/vol,misses=0,tries=0;
  function save(){if(o.save)o.save();}
  function q(x){return box.querySelector(x);}
  function all(x){return [].slice.call(box.querySelectorAll(x));}
- function wk(i){return id+'_'+'pqr'[i];}
- function nk(i){return id+'_'+'xyz'[i];}
- box.innerHTML='<div class="cf"><p>Write the word formula first. Then transfer your numbers.</p>'+
+ function wk(i){return id+'_'+'pqrs'[i];}
+ function nk(i){return id+'_'+'xyzt'[i];}
+ box.innerHTML='<div class="cf">'+(o.intro?'<p>'+o.intro+'</p>':'')+'<p>Write the word formula first. Then transfer your numbers.</p>'+
   '<div class="cf-line"><span class="cf-hd">Word formula: '+f.name.toLowerCase()+' =</span>'+
   line(f,K.map(function(i){return '<input type="text" class="wd" autocomplete="off" autocapitalize="off" data-w="'+i+'" aria-label="Word formula, '+(f.frac?(i?'bottom':'top'):'part '+(i+1))+'" placeholder="write in words" value="'+esc(v[wk(i)])+'">';}))+
   '<button type="button" class="'+main+'" data-cf="formula">Check formula</button></div><p class="cf-say" data-say="w" role="status"></p>'+
   '<div class="cf-line"><span class="cf-hd">Transfer numbers:</span>'+
   line(f,K.map(function(i){return '<input type="text" inputmode="decimal" autocomplete="off" class="wd" data-n="'+i+'" value="'+esc(v[nk(i)])+'">';}))+
-  '<button type="button" class="'+main+'" data-cf="calc">= Calculate</button><span class="cf-g"><input type="text" inputmode="decimal" autocomplete="off" id="b_'+id+'" aria-label="'+f.name+': your answer" placeholder="?" value="'+esc(v[id])+'"> <span>'+f.unit+'</span></span>'+
-  '<button type="button" class="'+main+'" data-cf="check">Check answer</button>'+SHOW('See an example')+'</div><p class="cf-say" data-say="n" role="status"></p><div class="cf-show"></div></div>';
+  '<button type="button" class="'+main+'" data-cf="calc">= Calculate</button><span class="cf-g"><input type="text" inputmode="decimal" autocomplete="off" id="b_'+id+'" aria-label="'+f.name+': your answer" placeholder="?" value="'+esc(v[id])+'"> <span>'+unit+'</span></span>'+
+  '<button type="button" class="'+main+'" data-cf="check">Check answer</button>'+(o.plain?'':SHOW('See an example'))+'</div><p class="cf-say" data-say="n" role="status"></p><div class="cf-show"></div></div>';
  showMe(box,{kind:o.kind});
  var ws=all('[data-w]'),ins=all('[data-n]'),ans=q('#b_'+id);
  function got(){return ws.map(function(x){return word(x.value);});}
@@ -110,22 +123,22 @@ function mount(box,o){
   var g=got();
   if(g.some(function(x){return !x;}))return say('w','Write a word in every box.');
   if(g.indexOf('digit')>-1)return say('w','Words first, not numbers. The numbers go in the next row.');
-  if(!fits(o.kind,g)){delete v[id+'_b'];save();lock();return say('w',tries++?'Not yet. Write this: '+f.words+'.':'Not yet. '+f.try1);}
+  if(!fits(o.kind,g)){delete v[id+'_b'];save();lock();return say('w',tries++?'Not yet. Write this: '+formula+'.':extra&&g.indexOf(B)<0?'Not yet. There is more than one box. What else do you multiply by?':'Not yet. '+f.try1);}
   v[id+'_b']='1';save();lock();say('w','✓ Yes. Now transfer your numbers into the same places.');ins[0].focus({preventScroll:true});}
  // the number that belongs under each word
- function want(){return got().map(function(x){return x===N?6:x===SA?area:x===V?vol:s;});}
+ function want(){return got().map(function(x){return x===N?6:x===B?many:x===SA?area:x===V?vol:s;});}
  function typed(){return ins.map(function(x){return num(x.value);});}
  // works like a calculator on what is typed, right or wrong. Check answer finds the mistakes
  function calc(){
   var a=typed();if(a.some(isNaN)||(f.frac&&!a[1]))return say('n','Put a number in every box first.');
-  ans.value=v[id]=String(Math.round((f.frac?a[0]/a[1]:a[0]*a[1]*a[2])*1000)/1000);save();say('n','');next();q('[data-cf=check]').focus({preventScroll:true});}
+  ans.value=v[id]=String(Math.round((f.frac?a[0]/a[1]:a.reduce(function(x,y){return x*y;}))*1000)/1000);save();say('n','');next();q('[data-cf=check]').focus({preventScroll:true});}
  function check(){
   var a=typed(),w=want(),g=got(),n=num(ans.value),i;
   if(a.some(isNaN))return say('n','Put a number in every box first.');
   for(i=0;i<a.length;i++)if(a[i]!==w[i]){misses++;if(o.miss)o.miss();
-   return say('n',g[i]===N?'Check the number of sides. A cube has 4 around, 1 on top and 1 on the bottom.':f.frac?'Check the '+g[i]+'. Use the number you found for this cube.':'Check the '+g[i]+'. Each side of this cube is '+s+' cm.');}
+   return say('n',g[i]===N?'Check the number of sides. A cube has 4 around, 1 on top and 1 on the bottom.':f.frac?'Check the '+g[i]+'. Use the number you found for this cube.':g[i]===B?'Check the number of boxes. The big cube was cut into '+many+'.':'Check the '+g[i]+'. Each side of this cube is '+s+(o.plain?'.':' cm.'));}
   if(isNaN(n))return say('n','Your numbers are in the right places. Now tap Calculate.');
-  if(Math.abs(n-answer)>.006){misses++;if(o.miss)o.miss();return say('n','Not yet. '+(f.frac?area+' ÷ '+vol+' = ?':w[0]+' × '+w[1]+' = '+w[0]*w[1]+'. Now multiply by '+w[2]+'.'));}
+  if(Math.abs(n-answer)>.006){misses++;if(o.miss)o.miss();return say('n','Not yet. '+(f.frac?area+' ÷ '+vol+' = ?':w.length>3?w.join(' × ')+' = ?':w[0]+' × '+w[1]+' = '+w[0]*w[1]+'. Now multiply by '+w[2]+'.'));}
   o.done(misses);}
  ws.forEach(function(x,i){x.oninput=function(){v[wk(i)]=x.value;delete v[id+'_b'];save();lock();say('w','');};});
  ins.forEach(function(x,i){x.oninput=function(){v[nk(i)]=x.value;save();next();};});
