@@ -194,7 +194,7 @@ a { color: var(--gold); }
     var m = /[?&]today=(\d{4}-\d\d-\d\d)/.exec(location.search), d = new Date();
     var today = m ? m[1] : d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
     var json = function (f) { return fetch(BASE + 'shared/' + f).then(function (r) { return r.json(); }); };
-    var files = ['review-plan.js?v=1', 'review-engine.js?v=3', 'review-bank.js?v=1', 'review-lab1.js?v=3', 'review-core.js?v=1'];
+    var files = ['review-plan.js?v=1', 'review-engine.js?v=4', 'review-bank.js?v=1', 'review-lab1.js?v=3', 'review-core.js?v=1'];
     var ready = files.reduce(function (p, f) { return p.then(function () { return script('shared/' + f); }); }, Promise.resolve());
     var work = BIOS101.call('bios101_work_load', { p_names: ['bios101.review.v1', 'lab1.plan.v1'] }).catch(function () { return []; });
     Promise.all([json('labs.json'), json('semester.json'), work, ready]).then(function (a) {

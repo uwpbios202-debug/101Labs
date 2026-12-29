@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Today's Review</title>
-<script src="/101Labs/shared/bios101-sync.js" data-work="bios101.review.v1 nu.slide.anabaena.v1"></script>
+<script src="/101Labs/shared/bios101-sync.js" data-work="bios101.review.v1 nu.slide.anabaena.v1 lab2.cellsize.v1"></script>
 <link rel="stylesheet" href="shared/slides.css?v=1">
 <style>
 :root{--g:#01402a;--line:#cfdccf}
@@ -35,12 +35,14 @@ ul{padding-left:20px;margin:6px 0}
 <p class="small" id="when"></p>
 <div id="stage" aria-live="polite"></div>
 </main>
-<script src="shared/review-engine.js?v=3"></script>
+<script src="shared/review-engine.js?v=4"></script>
 <script src="shared/slides.js?v=1"></script>
 <script src="shared/review-bank.js?v=2"></script>
 <script src="shared/review-lab1.js?v=3"></script>
 <script src="shared/review-core.js?v=1"></script>
 <script src="shared/review-stations.js?v=1"></script>
+<script src="02_Eukaryotes/prelab/cube-show.js?v=7"></script>
+<script src="02_Eukaryotes/prelab/cube-formula.js?v=7"></script>
 <script>
 (function(){
 'use strict';
@@ -84,6 +86,23 @@ function banner(p){
   var n=p.next;
   when.textContent=(LOOK?'Looking ahead at '+nice(TODAY)+' (nothing is saved). ':'')+(n?(n.type==='exam'?'Exam '+(n.n===1?'I':'II'):'Quiz '+n.n)+' on '+labs(n.labs)+': '+(n.days===0?'today':n.days===1?'tomorrow':'in '+n.days+' days')+', '+nice(n.date)+'.':'No more quizzes or exams.');
 }
+// the three cube formulas (Lab 2), written, not picked. First back the day after the student wrote them in Cell Size,
+// then after 3, 7, 14 days; missed there or here: tomorrow and first in line
+var FGAPS=[3,7,14];
+function formulas(){
+ var v={};try{v=JSON.parse(localStorage.getItem('lab2.cellsize.v1')).v||{};}catch(e){}
+ return [['sa','fs'],['v','fv'],['r','fr']].map(function(a){
+  var x={id:'cf-'+a[0],lab:2,formula:a[0],from:v[a[1]+'_d'],gaps:FGAPS,href:'02_Eukaryotes/prelab/cellsize.html'};
+  if(x.from&&!S.q[x.id]&&/miss/.test(v[a[1]+'_s']||''))S.q[x.id]={n:0,miss:1,due:E.iso(E.day(x.from)+1)};
+  return x;});
+}
+function formula(x,c){
+ var host=el('div'),after_=el('div'),side=[3,5,6][((S.q[x.id]||{}).n||0)%3],area=6*side*side,vol=side*side*side,name={sa:'surface area',v:'volume',r:'surface area to volume ratio'}[x.formula];
+ c.appendChild(el('p','Write the '+name+' formula, then use it.','q'));c.appendChild(host);c.appendChild(after_);
+ CubeFormula.meta(host,{kind:x.formula,side:side,v:{},id:'rv'+x.formula,go:'go',noShow:true,
+  intro:x.formula==='r'?'This cube: surface area '+area+' cm², volume '+vol+' cm³.':'This cube: each side is '+side+' cm.',
+  done:function(r){mark(x,r.right);host.textContent='';after_.appendChild(el('p',(r.right?'✓ ':'')+r.note+(r.right?'':' It comes back tomorrow.'),'q'));after(x,r.right,after_);}});
+}
 // the student's own photos (slides.js): two questions in a set at most, in place of the last new ones
 function planned(){
   if(LAB){var lo=+L[1],hi=+(L[2]||L[1]);return {set:BANK.filter(function(x){return x.lab>=lo&&x.lab<=hi;}).sort(function(a,b){return E.hash(a.id+TODAY+round)-E.hash(b.id+TODAY+round);}).slice(0,E.SIZE)};}
@@ -96,6 +115,8 @@ function planned(){
   // practical stations come on top of the set, four at most: a third of the lab exam is the practical
   var st=E.plan(cal,window.REVIEW_STATIONS||[],S,TODAY,4).set;
   for(i=0;i<st.length;i++)p.set.splice(Math.min(p.set.length,2+4*i),0,st[i]);
+  // the formulas go first
+  var cf=E.plan(cal,formulas(),S,TODAY,3).set;if(cf.length){p.set=cf.concat(p.set);p.starts=null;}
   return p;
 }
 // one station: the picture, then what it is, then what it does. Right only when both are right.
@@ -147,6 +168,7 @@ function ask(){
   var bar=el('div',undefined,'bar'),i=el('i');i.style.width=Math.round(at/n*100)+'%';bar.appendChild(i);c.appendChild(bar);
   c.appendChild(el('p','Question '+(at+1)+' of '+n+' · Lab '+x.lab,'small'));
   if(x.station){station(x,c);return;}
+  if(x.formula){formula(x,c);return;}
   if(x.slide){MySlides.ask(c,x,(S.q[x.id]||{n:0}).n,function(right,at){mark(x,right);if(!right)at.appendChild(el('p','It comes back tomorrow.'));after(x,right,at);});return;}
   c.appendChild(el('p',x.q,'q'));
   var opts=el('div',undefined,'opts');

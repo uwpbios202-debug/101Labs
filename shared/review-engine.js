@@ -33,7 +33,7 @@ function plan(cal,bank,state,today,size){
   var eve=coming&&coming.date-t<=1;                                             // the day before, or the morning itself
   var rows=[];
   bank.forEach(function(x){
-    if(open.indexOf(x.lab)<0)return;
+    if(open.indexOf(x.lab)<0&&!(x.from&&today>x.from&&next(cal,x.lab,t)))return;   // from: learned before its lab met
     var r=q[x.id];if(r&&r.last===today)return;                                  // once a day
     var due=!r||r.due<=today,weak=r&&(r.miss>0||r.n<2);
     var last=exam&&exam.labs.indexOf(x.lab)>=0&&(weak||!r)||eve&&coming.labs.indexOf(x.lab)>=0;
@@ -67,7 +67,7 @@ function firstStart(cal,t){var d=Object.keys(cal.lab).map(function(l){return cal
 // one answer
 function answer(cal,state,item,right,today){
   var t=day(today),q=state.q||(state.q={}),r=q[item.id]||{n:0,miss:0};
-  if(right){r.n+=1;var due=t+GAPS[Math.min(r.n,GAPS.length)-1],nx=next(cal,item.lab,t+2);
+  if(right){r.n+=1;var G=item.gaps||GAPS,due=t+G[Math.min(r.n,G.length)-1],nx=next(cal,item.lab,t+2);
     if(nx&&due>nx.date-1)due=nx.date-1;r.due=iso(due);}
   else{r.n=0;r.miss+=1;r.due=iso(t+1);}
   r.last=today;q[item.id]=r;return r;

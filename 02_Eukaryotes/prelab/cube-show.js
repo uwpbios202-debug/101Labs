@@ -18,10 +18,10 @@ var BOXES=['Small','Big','Big, cut up'];
 var P={
  sa:{tab:'Surface area',bg:'#fff0cf',name:'Surface area',op:['×','×','×'],
   bits:[['length','l'],['width','w'],['number of sides','n'],['number of boxes','n']],
-  val:[['1','1','6'],['5','5','6'],['1','1','6','125']],ans:['6','150','750']},
+  val:[['1','1','6','1'],['5','5','6','1'],['1','1','6','125']],ans:['6','150','750']},
  v:{tab:'Volume',bg:'#cfe8f5',name:'Volume',op:['×','×','×'],
   bits:[['length','l'],['width','w'],['height','h'],['number of boxes','n']],
-  val:[['1','1','1'],['5','5','5'],['1','1','1','125']],ans:['1','125','125']},
+  val:[['1','1','1','1'],['5','5','5','1'],['1','1','1','125']],ans:['1','125','125']},
  r:{tab:'Ratio',bg:'#e8e7d8',name:'Ratio',op:['÷'],
   bits:[['surface area','n'],['volume','n']],
   val:[['6','1'],['150','125'],['750','125']],ans:['6 : 1','1.2 : 1','6 : 1']}
@@ -30,17 +30,17 @@ var P={
 var B={
  sa:[[['Small cube. Surface area is all the outside. Start with one side.','Small cube. Each side is 1 long.',0,2400],['The side has a length…','This side is 1 long.',1,1700],
    ['…and a width. Length × width = the area of one side.','It is 1 wide. One side = 1 × 1 = 1.',2,3000],['How many sides are there? Turn the cube and count.','Turn the cube and count the sides.',2,8500],
-   ['There are 6 sides, all the same.','There are 6 sides, all the same.',3,2200],['One side × the number of sides = all the outside.','1 × 6 sides = 6.',4,1200]],
+   ['There are 6 sides, all the same.','There are 6 sides, all the same.',3,2200],['One side × the number of sides × 1 box = all the outside.','1 × 6 sides × 1 box = 6.',5,1800]],
   [['Now a big cube. Start with one side again.','Big cube. Each side is 5 long.',0,2200],['Its length is longer.','This side is 5 long.',1,1500],
    ['Its width too. One side is much bigger.','It is 5 wide. One side = 5 × 5 = 25.',2,2600],['Count the sides again.','Count the sides again.',2,5000],
-   ['Still 6 sides.','Still 6 sides.',3,1800],['Bigger sides, so more outside than the small cube.','25 × 6 sides = 150.',4,1200]],
+   ['Still 6 sides.','Still 6 sides.',3,1800],['Still 1 box. Bigger sides, so more outside.','25 × 6 sides × 1 box = 150.',5,1800]],
   [['Now cut the big cube into small cubes.','Cut the big cube into 125 small cubes.',0,3600],['Look at ONE small box: length × width × number of sides.','One small box: 1 × 1 × 6 = 6.',3,3200],
    ['Every box has its own outside. So multiply by the number of boxes.','There are 125 boxes, each with 6.',4,4200],['Much more surface than the big cube.','6 × 125 boxes = 750. The big cube had 150.',5,1200]]],
  v:[[['Small cube. Volume is all the space inside. It holds one block.','Small cube. It holds one block.',0,2400],['Length: one block.','Length: 1.',1,1700],
-   ['Width: one block.','Width: 1.',2,1700],['Height: one block.','Height: 1.',3,1700],['Length × width × height = all the space inside.','1 × 1 × 1 = 1.',4,1200]],
+   ['Width: one block.','Width: 1.',2,1700],['Height: one block.','Height: 1.',3,1700],['Length × width × height × 1 box = all the space inside.','1 × 1 × 1 × 1 box = 1.',5,1800]],
   [['Now the big cube. It is one solid cube.','Big cube. One solid cube.',0,2400],['Its length is longer.','Length: 5.',1,1700],
    ['Its width is longer.','Width: 5.',2,1700],['Its height too.','Height: 5.',3,1700],
-   ['Length × width × height = all the space inside.','5 × 5 × 5 = 125.',4,1200]],
+   ['Length × width × height × 1 box = all the space inside.','5 × 5 × 5 × 1 box = 125.',5,1800]],
   [['Cut the big cube into small cubes.','Cut the big cube into 125 small cubes.',0,3600],['One small box: length × width × height.','One small box: 1 × 1 × 1 = 1.',3,3000],
    ['Then multiply by the number of boxes.','There are 125 boxes.',4,3000],['The blocks only moved apart. Same volume as the big cube.','1 × 125 boxes = 125. Same as the big cube.',5,1200]]],
  r:[[['Small cube. The inside: one block.','Small cube. The inside: 1.',0,2000],['The outside: all its squares belong to that one block.','The outside: 6. All for one block.',2,4200],
@@ -63,7 +63,7 @@ function css(){
  '.cs-row{display:flex;flex-wrap:wrap;gap:8px}.cs .cs-row button{width:auto;min-height:44px;margin:0;padding:6px 14px;border:2px solid #2f5a3c;border-radius:9px;background:#fff;color:#000;font:inherit;font-weight:700;cursor:pointer}'+
  '.cs .cs-row button[aria-pressed=true]{background:#dcebdf}.cs .cs-row button.cs-go{background:#0b4d2c;border-color:#0b4d2c;color:#fff}.cs .cs-row button:focus-visible{outline:3px solid #b36b00;outline-offset:2px}'+
  '.cs-pop .cs-g{animation:csPop .5s ease both}@keyframes csPop{0%{opacity:0;transform:translateY(-14px) scale(1.5)}100%{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){.cs-pop .cs-g{animation:none}}'+
- '.cs.cs-writing .cs-cap,.cs.cs-writing .cs-f,.cs.cs-writing .cs-main{display:none}.cs-write:empty{display:none}.cs-write{margin-top:8px}.cs .cs-write .cf-line button:not(.go){min-height:44px;margin:0;padding:6px 14px;border:2px solid #0b4d2c;border-radius:9px;background:#0b4d2c;color:#fff;font:inherit;font-weight:700;cursor:pointer}'+
+ '.cs.cs-writing .cs-cap,.cs.cs-writing .cs-f,.cs.cs-writing .cs-main{display:none}.cs.cs-writing.cs-keep .cs-f{display:flex}.cs-hot{background:#FFD100;border-radius:6px;padding:0 5px}.cs-write:empty{display:none}.cs-write{margin-top:8px}.cs .cs-write .cf-line button:not(.go){min-height:44px;margin:0;padding:6px 14px;border:2px solid #0b4d2c;border-radius:9px;background:#0b4d2c;color:#fff;font:inherit;font-weight:700;cursor:pointer}'+
  '.cs-tabs{margin-bottom:8px}.cs details{margin-top:8px}.cs summary{cursor:pointer;font-weight:700;color:#000;min-height:32px}.cs details img{display:block;width:100%;max-width:480px;height:auto;margin:6px auto 0}';
  document.head.appendChild(s);}
 function mix(a,b,t){return a+(b-a)*t;}
@@ -163,11 +163,11 @@ function mount(box,o){
  // the student's turn: the formula goes away, the picture stays
  function turn(){
   var cs=q('.cs'),host=q('.cs-write'),mine=cube;
-  on=false;cs.classList.add('cs-writing');
+  on=false;cs.classList.add('cs-writing');cs.classList.toggle('cs-keep',!!(o.keep&&o.keep(mine)));
   host.innerHTML='<div data-yours></div><div class="cs-row"><button type="button" data-cs="again">Watch again</button></div>';
-  q('[data-cs=again]').onclick=function(){host.innerHTML='';cs.classList.remove('cs-writing');beat=0;t=0;play();};
+  q('[data-cs=again]').onclick=function(){host.innerHTML='';cs.classList.remove('cs-writing','cs-keep');beat=0;t=0;play();};
   o.write(mine,q('[data-yours]'),function(line){
-   written=mine+1;cs.classList.remove('cs-writing');
+   written=mine+1;cs.classList.remove('cs-writing','cs-keep');
    host.innerHTML='<p class="cs-ok" role="status"><b>\u2713 '+line+'</b></p>';
    q('.cs-f').classList.remove('cs-pop');paint();q('[data-cs=next]').focus({preventScroll:true});});}
  function paint(){
@@ -192,7 +192,7 @@ function mount(box,o){
   var p=P[keys[at]],go,moreCubes=cube<BOXES.length-1,more=at<keys.length-1,val=p.val[cube],r=keys[at]==='r';
   seenTo=Math.max(seenTo,cube);beat=0;t=0;on=false;
   go=moreCubes?'Next: cube '+(cube+2):more?'Next: '+P[keys[at+1]].tab:o.doneText||'Now I will try';
-  var bit=function(v,i){var b=p.bits[i];return '<span class="cs-g" data-bit="'+i+'" style="animation-delay:'+i*.25+'s">'+(i?'<span class="cs-b"><span>'+p.op[0]+'</span>'+(o.words?'':'<b>'+p.op[0]+'</b>')+'</span>':'')+'<span class="cs-b" style="color:'+C[b[1]]+'"><span>'+b[0]+'</span>'+(o.words?'':'<b>'+v+'</b>')+'</span></span>';};
+  var bit=function(v,i){var b=p.bits[i];return '<span class="cs-g'+(cube===2&&i===3?' cs-hot':'')+'" data-bit="'+i+'" style="animation-delay:'+i*.25+'s">'+(i?'<span class="cs-b"><span>'+p.op[0]+'</span>'+(o.words?'':'<b>'+p.op[0]+'</b>')+'</span>':'')+'<span class="cs-b" style="color:'+C[b[1]]+'"><span>'+b[0]+'</span>'+(o.words?'':'<b>'+v+'</b>')+'</span></span>';};
   box.innerHTML='<div class="cs">'+(keys.length>1?'<div class="cs-row cs-tabs" role="group" aria-label="Choose what to watch">'+keys.map(function(k,i){return '<button type="button" data-tab="'+i+'" aria-pressed="'+(i===at)+'">'+P[k].tab+'</button>';}).join('')+'</div>':'')+
    '<div class="cs-row cs-boxes" role="group" aria-label="The three cubes">'+BOXES.map(function(n,i){return '<button type="button" data-box="'+i+'" aria-pressed="'+(i===cube)+'"'+(i>seenTo?' disabled':'')+'>'+(i+1)+'. '+n+'</button>';}).join('')+'</div>'+
    '<div class="cs-in"><div class="cs-pic"><svg viewBox="0 0 300 226" role="img" aria-label="'+SAY[keys[at]][cube]+'"></svg></div><div><p class="cs-cap" aria-live="polite"></p></div></div>'+
