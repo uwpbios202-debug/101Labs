@@ -9,7 +9,7 @@
 var BASE = '/101Labs/', CH = 'Campbell Biology, Figure 27.14';
 var SPEC = {
   anabaena: {
-    lab: 1, labName: 'Lab 1', name: 'Anabaena', html: '<i>Anabaena</i>', lens: '40X', href: BASE + '01_Science_of_Biology/during_lab/02_Anabaena_Size.html', file: 'one or two filaments',
+    lab: 1, labName: 'Lab 1', labTitle: 'Scientific Process', name: 'Anabaena', html: '<i>Anabaena</i>', lens: '40X', href: BASE + '01_Science_of_Biology/during_lab/02_Anabaena_Size.html', file: 'one or two filaments',
     parts: [
       { k: 'pho', name: 'photosynthetic cell', tap: 'Tap one <b>photosynthetic cell</b>.', like: 'the same kind of cell as this one: green, like most cells of the chain', why: '“Most cells in a filament carry out only photosynthesis (light green from chlorophyll).” Lab manual p. 1-23' },
       { k: 'het', name: 'heterocyst cell', tap: 'Tap one <b>heterocyst cell</b>.', like: 'the same kind of cell as this one: it looks different from the cells beside it', why: '“…a fewer number of specialized cells called heterocysts carry out only nitrogen fixation.” Lab manual p. 1-23' },
@@ -88,14 +88,14 @@ function crop(p, at, zoom) {
 
 // ---- the photo, the rings, the check ----
 function capture(box, id, opt) {
-  opt = opt || {}; var P = SPEC[id], r = load(id), img = null, turn = 0, draft = null, names = true, sure = 0, gone = null, msg = '', phone = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
+  opt = opt || {}; var P = SPEC[id], r = load(id), img = null, turn = 0, draft = null, file = null, names = true, sure = 0, gone = null, msg = '', phone = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
   box.classList.add('sl');
   function keep() { if (!save(id, r)) msg = 'This device has no room for the photo. Free some room, then try again.'; if (opt.change) opt.change(); }
   function take(cam) {
     var n = mk('input'); n.type = 'file'; n.hidden = true; if (cam) n.setAttribute('capture', 'environment'); n.setAttribute('data-in', cam ? 'take' : 'pick'); n.setAttribute('aria-label', 'Choose a photo'); LabPhoto.accept(n); document.body.appendChild(n);
     n.onchange = function () { var f = n.files[0]; n.remove(); got(f); }; box.input = n; n.click();
   }
-  function got(f) { LabPhoto.open(f, function (t) { msg = t; draw(); }, function (i) { img = i; turn = 0; msg = ''; draw(); }); }
+  function got(f) { LabPhoto.open(f, function (t) { msg = t; draw(); }, function (i) { img = i; file = f; turn = 0; msg = ''; draw(); }); }
   box.got = got;
   function pinned() { return P.parts.filter(function (p) { return r.pins[p.k]; }); }
   function marks() { return pinned().map(function (p) { return { at: r.pins[p.k], tag: names ? p.name : '' }; }); }
@@ -109,13 +109,15 @@ function capture(box, id, opt) {
     var left = P.parts.filter(function (p) { return !r.pins[p.k] && !r.none[p.k]; })[0], check = P.parts.filter(function (p) { return r.pins[p.k] && !r.ok[p.k]; })[0], total = P.parts.length;
     if (img) {   // 2. is it the right way up?
       var w = LabPhoto.whole(img, turn); L.appendChild(figure(w)); R.appendChild(mk('p', 'sl-q', 'Is the photo clear?')); R.appendChild(mk('p', '', 'You must be able to see single cells. If not, take it again.')); R.appendChild(say);
-      R.appendChild(row([btn('Use this photo', function () { r = { v: 1, id: id, date: today(), src: w.src, w: w.w, h: w.h, pins: {}, none: {}, ok: {} }; img = null; draft = null; keep(); draw(); }, 'go'), btn('↻ Turn', function () { turn = (turn + 1) % 4; draw(); }), btn('Take another', function () { img = null; draw(); }, 'soft')])); return;
+      R.appendChild(row([btn('Use this photo', function () { r = { v: 1, id: id, date: today(), src: w.src, w: w.w, h: w.h, pins: {}, none: {}, ok: {} }; img = null; draft = null; keep(); if (window.Photos && file) Photos.keep(id, P, file); file = null; draw(); }, 'go'), btn('↻ Turn', function () { turn = (turn + 1) % 4; draw(); }), btn('Take another', function () { img = null; draw(); }, 'soft')])); return;
     }
     if (!r.src) {   // 1. the photo
       var ex = figure(P.ref, [], 330); L.appendChild(ex); L.appendChild(mk('p', '', 'This is what you look for. (Textbook photo)'));
       R.appendChild(mk('p', 'sl-q', 'Take a photo of your ' + P.html + ', ' + P.lens + ' lens.'));
       R.appendChild(mk('ul', '', '<li>Focus with your eye first.</li><li>Hold the camera close to the ocular.</li><li>Move slowly until you see the round, bright field.</li><li>Hold still. Take the photo.</li>'));
-      R.appendChild(row([phone ? btn('📷 Take the photo', function () { take(true); }, 'go big') : null, btn('🖼 Choose a photo', function () { take(false); }, phone ? '' : 'go'), gone ? btn('↶ Bring my photo back', function () { r = gone; gone = null; keep(); draw(); }) : null]));
+      // OneDrive first, then the camera. My Slides has this once, at the top of the page
+      if (window.Photos && !opt.here) R.appendChild(Photos.bar());
+      R.appendChild(row([phone ? btn('📷 Take the photo', function () { take(true); }, 'go big') : null, btn('🖼 Choose a photo', function () { take(false); }, phone ? '' : 'go'), gone ? btn('↶ Bring my photo back', function () { r = gone; gone = null; keep(); if (window.Photos) Photos.shelve(id, false); draw(); }) : null]));
       if (!phone) R.appendChild(mk('p', '', '<b>Photo on your phone?</b> On your phone, sign in and open <b>Review</b>, then <b>My Slides</b>. Take the photo there. Then reload this page: the photo is here too.'));
       R.appendChild(say); return;
     }
@@ -145,9 +147,9 @@ function capture(box, id, opt) {
     var none = P.parts.filter(function (x) { return r.none[x.k]; });
     R.appendChild(mk('p', 'sl-q', '✓ Your photo is ready.')); R.appendChild(mk('p', '', 'It comes back in <b>Review</b>, so you see your own slide again before the quiz.'));
     if (none.length) R.appendChild(mk('p', '', '<b>Not on your photo:</b> ' + none.map(function (x) { return x.name; }).join(', ') + '. In Review you find it on the textbook photo.'));
-    R.appendChild(say); var link = opt.here ? null : mk('a', '', 'Open My Slides'); if (link) link.href = BASE + 'student/my-slides.html';
+    R.appendChild(say); if (window.Photos && !opt.here) R.appendChild(Photos.bar()); var link = opt.here ? null : mk('a', '', 'Open My Slides'); if (link) link.href = BASE + 'student/my-slides.html';
     R.appendChild(row([btn(names ? 'Hide the names' : 'Show the names', function () { names = !names; draw(); }), link, none.length ? btn('Look again for: ' + none[0].name, function () { delete r.none[none[0].k]; keep(); draw(); }) : null, backBtn(),
-      btn(sure ? 'Tap again to remove the photo' : 'Remove photo', function () { if (!sure) { sure = 1; draw(); return; } sure = 0; gone = r; r = { v: 1, id: id, pins: {}, none: {}, ok: {} }; keep(); draw(); }, 'soft')]));
+      btn(sure ? 'Tap again to remove the photo' : 'Remove photo', function () { if (!sure) { sure = 1; draw(); return; } sure = 0; gone = r; r = { v: 1, id: id, pins: {}, none: {}, ok: {} }; keep(); if (window.Photos) Photos.shelve(id, true); draw(); }, 'soft')]));
   }
   draw(); return { draw: function () { r = load(id); draw(); } };
 }
