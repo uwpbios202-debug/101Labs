@@ -155,9 +155,9 @@ samples.forEach(function (name, i) {
         var st = saved.s[id] || {};
         // In the order students do it: 1 predict, 2 explain, 3 lock, then test
         var h = '<p class="tiny">Sample ' + (i + 1) + ' of ' + samples.length + '</p>' +
-            '<p class="q">1. Your prediction:</p><div class="sample-pick" role="group" aria-label="Prediction for ' + esc(name) + '">';
+            '<p class="q">1. You will put a drop of iodine on this sample. What color will you see?</p><div class="sample-pick" role="group" aria-label="Prediction for ' + esc(name) + '">';
         ['Blue/Black', 'No change'].forEach(function (v) {
-            h += '<button type="button" data-pred="' + v + '" aria-pressed="' + (st.pred === v) + '"' + (st.locked ? ' disabled' : '') + '>' + v + '</button>';
+            h += '<button type="button" data-pred="' + v + '" aria-pressed="' + (st.pred === v) + '"' + (st.locked ? ' disabled' : '') + '><span aria-hidden="true" style="display:block;width:3em;height:1em;margin:0 auto 4px;border:1px solid #000;border-radius:3px;background:' + COLOR[v] + '"></span>' + (v === 'Blue/Black' ? 'Blue/Black: it has starch' : 'No change: no starch') + '</button>';
         });
         h += '</div>' +
             '<label class="t" for="exp-' + id + '">2. Explain your prediction: Why do you think this sample will/won\'t react with iodine?</label>' +
