@@ -23,7 +23,7 @@
 </main>
 <script src="mastery.js?v=15"></script>
 <script src="../during-lab/bench.js?v=6"></script>
-<script src="cube-show.js?v=8"></script>
+<script src="cube-show.js?v=9"></script>
 <script src="cube-formula.js?v=9"></script>
 <script src="/101Labs/shared/clear-work.js?v=1"></script>
 <script>
@@ -108,6 +108,16 @@ var STEPS=[
 ];
 // the button to tap next pulses (shared/nudge.css); a greyed one stays still
 new MutationObserver(function(){var b=document.getElementById('sheetNext');if(b)b.classList.add('nudge');}).observe(document.getElementById('stage'),{childList:true,subtree:true});
+// Back inside "Learn the formulas" goes to the screen before: writing, this cube, the cube before, the formula before (Stephen, 12/29)
+document.getElementById('back').addEventListener('click',function(e){
+ var M=window.__mastery,S=M.S();if(S.prac||STEPS[S.step].name!=='Learn the formulas')return;
+ var now=document.querySelector('#stage li.now'),show=now&&now.querySelector('.cf-show');
+ if(!(show&&show.csBack&&show.csBack())){
+  var ids=STEPS[S.step].seq.map(function(x){return x.id;}),at=now?[].indexOf.call(now.parentNode.children,now):ids.length;
+  if(at<1)return;                       // the first screen: Back leaves the step, as before
+  S.at=ids[at-1];M.save();M.render();
+  var li=document.querySelector('#stage li.now');if(li)li.scrollIntoView({block:'nearest'});}
+ e.stopImmediatePropagation();},true);
 Bench.init({key:'lab2.cellsize.v1',steps:STEPS,next:'plastids.html',look:{label:'One thing I will check again',ph:'I will check…'}});
 })();
 </script>

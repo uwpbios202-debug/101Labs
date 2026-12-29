@@ -170,6 +170,12 @@ function mount(box,o){
    written=mine+1;cs.classList.remove('cs-writing','cs-keep');
    host.innerHTML='<p class="cs-ok" role="status"><b>\u2713 '+line+'</b></p>';
    q('.cs-f').classList.remove('cs-pop');paint();q('[data-cs=next]').focus({preventScroll:true});});}
+ // the page's Back button: one screen back inside the show (Stephen, 12/29). false = nothing before this one
+ box.csBack=function(){
+  var cs=q('.cs');if(!cs)return false;
+  if(cs.classList.contains('cs-writing')){q('[data-cs=again]').onclick();return true;}
+  if(cube>0){on=false;cube--;open('[data-cs=play]');return true;}
+  return false;};
  function paint(){
   var list=beats(),shown=list[beat][2],say=list[beat][o.words?0:1];
   words=!!o.words;   // two shows can be on one page
