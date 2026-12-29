@@ -40,7 +40,10 @@ function mount(box,o){
  function build(focus){
   box.innerHTML='<div class="cf"><p><b>Build the formula.</b></p><div class="cf-line"><span>'+f.name+' =</span>'+
    line(f.want.map(function(w,i){return '<select data-p="'+i+'" aria-label="'+f.name+' formula, '+(f.frac?(i?'bottom':'top'):'part '+(i+1))+'"><option value="">?</option>'+f.opts.map(function(x){return '<option>'+x+'</option>';}).join('')+'</select>';}))+
-   '<button type="button" class="'+main+'" data-cf="formula">Check formula</button></div><p class="cf-say" role="status"></p></div>';
+   '<button type="button" class="'+main+'" data-cf="formula">Check formula</button>'+(window.CubeShow?'<button type="button" class="plain" data-cf="show">Show me</button>':'')+'</div><p class="cf-say" role="status"></p><div class="cf-show"></div></div>';
+  // the moving cube for this formula (cube-show.js), under the menus, so the choices stay
+  if(window.CubeShow)q('[data-cf=show]').onclick=function(){var d=q('.cf-show'),shut=function(){d.innerHTML='';q('[data-cf=show]').focus({preventScroll:true});};
+   if(d.firstChild)return shut();CubeShow.mount(d,{only:o.kind,focus:true,doneText:'Close',done:shut});d.scrollIntoView({block:'nearest'});};
   q('[data-cf=formula]').onclick=function(){
    var got=[].map.call(box.querySelectorAll('select'),function(x){return x.value;});
    if(got.some(function(x){return !x;}))return say('Choose a word for every “?”.');

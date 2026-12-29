@@ -221,7 +221,8 @@ main .feedback a { color: inherit; display: inline-block; padding: 4px 0; }
   <section class="card" id="card" tabindex="-1" aria-label="Case"></section>
   <footer class="end"><a href="../index.html">← Lab 2</a><a href="#report" id="to-report">My case report</a><a href="inlab_quiz.html">In-Lab Quiz →</a></footer>
 </main>
-<script src="../prelab/cube-formula.js?v=1"></script>
+<script src="../prelab/cube-show.js?v=1"></script>
+<script src="../prelab/cube-formula.js?v=2"></script>
 <script>
 // Cell Detective (Lab 2). Goal, from the manual: see "the unity of all life" in
 // "similarities of cell structure between very diverse organisms".
@@ -382,6 +383,7 @@ function draw(move) {
     const items = CASES[S.c].items, i = S.r[S.c].length;
     if (i >= items.length) closed();
     else if (items === SIZE && i === 0 && !met) meet();
+    else if (items === SIZE && i === 0 && !watched) watch();
     else if (items === SIZE && i === 1 && !wrote) recall();
     else if (items === SIZE && i === 3 && !grown) grow();
     else if (items === SIZE && i === 8 && !split) cut();
@@ -498,7 +500,13 @@ function recall() {
 let met = false;
 function meet() {
   $('card').innerHTML = `${title('Think of a cube as a cell')}<div class="learn"><figure>${drawBlocks(2)}</figure><div><p class="clue"><b>Surface area</b> is the outside. On a cell, that is the plasma membrane. Nutrients come in through it.</p><p class="clue"><b>Volume</b> is the inside. The inside needs the nutrients.</p><p class="clue"><b>The ratio</b> compares them. Is there enough outside to feed the inside?</p><p>You will measure three cubes. Each cube is double the one before.</p></div></div>${tail}`;
-  $('next').hidden = false; $('next').textContent = 'Start with the small cube'; $('next').onclick = () => { met = true; draw(true); };
+  $('next').hidden = false; $('next').textContent = 'Next'; $('next').onclick = () => { met = true; draw(true); };
+}
+// then the moving cube: where the three formulas come from. Not scored
+let watched = false;
+function watch() {
+  $('card').innerHTML = `${title('Watch the cube: where the formulas come from')}<div id="work"></div>`;
+  CubeShow.mount($('work'), { doneText: 'Start cube 1', done: () => { watched = true; draw(true); } });
 }
 // after the three cubes: watch one cube grow. Not a question, so nothing is scored or saved
 let grown = false;
@@ -561,7 +569,7 @@ function closed() {
   const r = S.r[S.c], m = missed(S.c), next = S.c + 1;
   $('card').innerHTML = `${title('Case closed: ' + CASES[S.c].tab)}<p>${sum(r)} of ${r.length} right on the first try.</p>${m.length ? `<h3>Look at these again</h3><ul class="again">${m.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}<div class="row"><button type="button" id="on">Next: ${CASES[next].tab}</button><button type="button" class="plain" id="redo">Do this case again</button></div>`;
   $('on').onclick = () => go(next);
-  $('redo').onclick = () => { S.r[S.c] = []; grown = met = split = wrote = false; go(S.c); };
+  $('redo').onclick = () => { S.r[S.c] = []; grown = met = split = wrote = watched = false; go(S.c); };
 }
 
 /* ---------- case 6: the game ---------- */
@@ -621,7 +629,7 @@ let sure = 0;
 $('start-over').onclick = e => {
   const b = e.currentTarget;
   if (!sure) { b.textContent = 'Erase everything?'; sure = setTimeout(() => { sure = 0; b.textContent = 'Start over'; }, 4000); return; }
-  clearTimeout(sure); sure = 0; b.textContent = 'Start over'; S = fresh(); G = null; grown = met = false; save(); draw(true);
+  clearTimeout(sure); sure = 0; b.textContent = 'Start over'; S = fresh(); G = null; grown = met = split = wrote = watched = false; save(); draw(true);
 };
 draw();
 </script>
