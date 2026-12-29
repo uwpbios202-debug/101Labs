@@ -29,6 +29,8 @@ function fits(kind,g){
  var d=g.filter(function(x,i){return (x===L||x===W||x===H)&&g.indexOf(x)===i;}).length;
  return kind==='r'?g[0]===SA&&g[1]===V:kind==='v'?d===3:d===2&&g.indexOf(N)>-1;}
 function esc(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');}
+// the button to tap next pulses (shared/nudge.css, loaded by cube-show.js)
+function pulse(x,yes){if(x)x.classList.toggle('nudge',!!yes);}
 function style(){
  if(document.getElementById('cfStyle'))return;
  var s=document.createElement('style');s.id='cfStyle';
@@ -58,11 +60,13 @@ function learn(box,o){
    line(f,f.want.map(function(w,i){return '<select data-p="'+i+'" aria-label="'+f.name+' formula, '+(f.frac?(i?'bottom':'top'):'part '+(i+1))+'"><option value="">?</option>'+f.opts.map(function(x){return '<option>'+x+'</option>';}).join('')+'</select>';}))+
    '<button type="button" class="'+main+'" data-cf="formula">Check formula</button>'+SHOW('Watch again')+'</div><p class="cf-say" role="status"></p><div class="cf-show"></div></div>';
   showMe(box,{kind:o.kind,words:true});
+  var sel=[].slice.call(box.querySelectorAll('select'));
+  sel.forEach(function(x){x.onchange=function(){pulse(q('[data-cf=formula]'),sel.every(function(y){return y.value;}));};});
   function say(t){q('.cf-say').textContent=t;}
   q('[data-cf=formula]').onclick=function(){
    var got=[].map.call(box.querySelectorAll('select'),function(x){return x.value;});
    if(got.some(function(x){return !x;}))return say('Choose a word for every “?”.');
-   var right=fits(o.kind,got);
+   var right=fits(o.kind,got);pulse(q('[data-cf=formula]'),false);
    if(right){v[id+'_b']='1';if(o.save)o.save();write();return;}
    say(tries++?'Try again: '+f.words+'.':'Not yet. '+f.try1);};
   if(focus)q('select').focus({preventScroll:true});}
@@ -92,10 +96,16 @@ function mount(box,o){
  var ws=all('[data-w]'),ins=all('[data-n]'),ans=q('#b_'+id);
  function got(){return ws.map(function(x){return word(x.value);});}
  function say(k,t){q('[data-say='+k+']').textContent=t;}
+ // pulse the one button that is needed now
+ function next(){
+  var open=!q('[data-cf=calc]').disabled,full=function(a){return a.every(function(x){return x.value.trim();});};
+  pulse(q('[data-cf=formula]'),!open&&full(ws));
+  pulse(q('[data-cf=calc]'),open&&full(ins)&&!ans.value.trim());
+  pulse(q('[data-cf=check]'),open&&full(ins)&&!!ans.value.trim());}
  function lock(){
   var open=v[id+'_b']==='1'&&fits(o.kind,got());
   ins.forEach(function(x,i){x.disabled=!open;x.placeholder=open?ws[i].value.trim():'';x.setAttribute('aria-label','Number for '+(open?ws[i].value.trim():'part '+(i+1)));});
-  ans.disabled=!open;q('[data-cf=calc]').disabled=!open;q('[data-cf=check]').disabled=!open;return open;}
+  ans.disabled=!open;q('[data-cf=calc]').disabled=!open;q('[data-cf=check]').disabled=!open;next();return open;}
  function words(){
   var g=got();
   if(g.some(function(x){return !x;}))return say('w','Write a word in every box.');
@@ -108,7 +118,7 @@ function mount(box,o){
  // works like a calculator on what is typed, right or wrong. Check answer finds the mistakes
  function calc(){
   var a=typed();if(a.some(isNaN)||(f.frac&&!a[1]))return say('n','Put a number in every box first.');
-  ans.value=v[id]=String(Math.round((f.frac?a[0]/a[1]:a[0]*a[1]*a[2])*1000)/1000);save();say('n','');q('[data-cf=check]').focus({preventScroll:true});}
+  ans.value=v[id]=String(Math.round((f.frac?a[0]/a[1]:a[0]*a[1]*a[2])*1000)/1000);save();say('n','');next();q('[data-cf=check]').focus({preventScroll:true});}
  function check(){
   var a=typed(),w=want(),g=got(),n=num(ans.value),i;
   if(a.some(isNaN))return say('n','Put a number in every box first.');
@@ -118,8 +128,8 @@ function mount(box,o){
   if(Math.abs(n-answer)>.006){misses++;if(o.miss)o.miss();return say('n','Not yet. '+(f.frac?area+' ÷ '+vol+' = ?':w[0]+' × '+w[1]+' = '+w[0]*w[1]+'. Now multiply by '+w[2]+'.'));}
   o.done(misses);}
  ws.forEach(function(x,i){x.oninput=function(){v[wk(i)]=x.value;delete v[id+'_b'];save();lock();say('w','');};});
- ins.forEach(function(x,i){x.oninput=function(){v[nk(i)]=x.value;save();};});
- ans.oninput=function(){v[id]=ans.value;save();};
+ ins.forEach(function(x,i){x.oninput=function(){v[nk(i)]=x.value;save();next();};});
+ ans.oninput=function(){v[id]=ans.value;save();next();};
  q('[data-cf=formula]').onclick=words;q('[data-cf=calc]').onclick=calc;q('[data-cf=check]').onclick=check;
  function enter(x,fn){x.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();fn();}};}
  ws.forEach(function(x){enter(x,words);});ins.forEach(function(x){enter(x,calc);});enter(ans,check);
@@ -136,6 +146,7 @@ function memory(box,o){
   box.querySelectorAll('[data-cf]').forEach(function(b){b.onclick=function(){var k=b.getAttribute('data-cf');
    if(k==='skip')o.done();else if(k==='yes'){set(n+1);if(n>=2)o.done();else show('look');}
    else if(k==='no'){set(0);show('look','Good, you found it. Fix it on your paper. Look at the formula and say it out loud.');}else show(k);};});
+  box.querySelectorAll('[data-cf]:not([data-cf=skip])').forEach(function(b){pulse(b,true);});
   box.querySelector('button').focus({preventScroll:true});}
  if(n>=2)n=0;   // opened again: practice from the start
  show('look');}

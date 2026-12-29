@@ -19,12 +19,12 @@
 </div>
 <div class="prog"><div class="lab"><span id="stepName"></span><span id="stepNum"></span></div><div class="bar"><i id="barFill"></i></div></div>
 <div id="stage"></div>
-<div class="nextrow"><button id="back" type="button">Back</button><button id="next" type="button" class="go">Next</button></div>
+<div class="nextrow"><button id="back" type="button">Back</button><button id="next" type="button" class="go nudge">Next</button></div>
 </main>
 <script src="mastery.js?v=15"></script>
 <script src="../during-lab/bench.js?v=6"></script>
-<script src="cube-show.js?v=3"></script>
-<script src="cube-formula.js?v=4"></script>
+<script src="cube-show.js?v=4"></script>
+<script src="cube-formula.js?v=5"></script>
 <script src="/101Labs/shared/clear-work.js?v=1"></script>
 <script>
 (function(){
@@ -105,6 +105,8 @@ var STEPS=[
   I('r4','A 2 cm cube has a ratio of…',['1 : 1','3 : 1','6 : 1'],1,M.start,'24 ÷ 8.')]},
  {name:'Look back',back:true,title:'Before you go on',end:GOALS}
 ];
+// the button to tap next pulses (shared/nudge.css); a greyed one stays still
+new MutationObserver(function(){var b=document.getElementById('sheetNext');if(b)b.classList.add('nudge');}).observe(document.getElementById('stage'),{childList:true,subtree:true});
 Bench.init({key:'lab2.cellsize.v1',steps:STEPS,next:'plastids.html',look:{label:'One thing I will check again',ph:'I will check…'}});
 })();
 </script>
