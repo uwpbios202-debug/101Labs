@@ -1,7 +1,8 @@
 /* The cube, moving: where the surface area, volume and ratio formulas come from.
  * Drawn like textbook Figure 6.7 (media/cube/surface-volume-l.jpg), with a 3 cm cube, because students work out 2, 4 and 8 cm themselves.
- *   CubeShow.mount(box, {go, done, doneText, only:'sa'|'v'|'r'})
- * Used by cellsize.html, during-lab Cell Detective, and "Show me" in cube-formula.js. Saves nothing.
+ *   CubeShow.mount(box, {go, done, doneText, only:'sa'|'v'|'r', words:true})
+ * words = teach the formula in words, no numbers. Without it: the same formula with the values plugged in.
+ * Used by cube-formula.js: words while learning, values behind "See an example" at Enter your values. Saves nothing.
  * With reduced motion nothing plays by itself: each tap shows the next picture. */
 (function(){
 'use strict';
@@ -27,7 +28,16 @@ var P={
   ['The outside: 54 squares. Share them among the blocks.',2,4600],
   ['Each block gets 2 squares. The ratio is 2 : 1.',3,1200]]}
 };
-var KEYS=['sa','v','r'];
+// the same pictures while the formula is taught: words only
+var T={
+ beats:{
+  sa:[['Surface area is all the outside. Start with one side.',0,2400],['The side has a length…',1,1700],['…and a width. Length × width = the area of one side.',2,3000],
+   ['How many sides are there? Unfold the cube.',2,3000],['Count the sides. There are 6, all the same.',3,3600],['One side × the number of sides = all the outside.',3,1200]],
+  v:[['Volume is all the space inside. Fill it with blocks.',0,2400],['Length: one row of blocks.',1,2000],['Width: more rows make one layer.',2,2800],
+   ['Height: more layers fill the cube.',3,3000],['Length × width × height = all the space inside.',3,1200]],
+  r:[['The blocks are the volume, the inside.',0,2200],['The squares are the surface area. Share them among the blocks.',2,4600],['How much outside does each block get? Divide to find out.',3,1200]]}};
+var KEYS=['sa','v','r'],words=false;
+function cm(){return words?'':' 3 cm';}
 function css(){
  if(document.getElementById('csStyle'))return;
  var s=document.createElement('style');s.id='csStyle';
@@ -72,8 +82,8 @@ function drawSA(b,t){
   if(order<=lit)out+='<circle cx="'+o.mid[0].toFixed(1)+'" cy="'+o.mid[1].toFixed(1)+'" r="15" fill="#fff" stroke="#000" stroke-width="1.5"/>'+text(o.mid[0],o.mid[1]+6,order,'#000',18);});
  if(b<3||(b===3&&t<.3)){
   var L=cam([-.5,.5,.5]),T=cam([.5,.5,.5]),R=cam([.5,-.5,.5]);
-  if(b>=1)out+=seg(L,T,C.l,5)+text((L[0]+T[0])/2-8,(L[1]+T[1])/2-26,'length',C.l,15,'end')+text((L[0]+T[0])/2-8,(L[1]+T[1])/2-9,'3 cm',C.l,15,'end');
-  if(b>=2)out+=seg(T,R,C.w,5)+text((R[0]+T[0])/2+8,(R[1]+T[1])/2-26,'width',C.w,15,'start')+text((R[0]+T[0])/2+8,(R[1]+T[1])/2-9,'3 cm',C.w,15,'start');}
+  if(b>=1)out+=seg(L,T,C.l,5)+text((L[0]+T[0])/2-8,(L[1]+T[1])/2-26,words?'':'length',C.l,15,'end')+text((L[0]+T[0])/2-8,(L[1]+T[1])/2-9,words?'length':'3 cm',C.l,15,'end');
+  if(b>=2)out+=seg(T,R,C.w,5)+text((R[0]+T[0])/2+8,(R[1]+T[1])/2-26,words?'':'width',C.w,15,'start')+text((R[0]+T[0])/2+8,(R[1]+T[1])/2-9,words?'width':'3 cm',C.w,15,'start');}
  return out;}
 // volume: 1 cm blocks go in, a row, then a layer, then the layers above
 function drawV(b,t){
@@ -88,9 +98,9 @@ function drawV(b,t){
   out+=poly([q(0,0,0),q(0,1,0),q(0,1,1),q(0,0,1)],LEFT)+poly([q(0,0,0),q(1,0,0),q(1,0,1),q(0,0,1)],RIGHT)+poly([q(0,0,1),q(1,0,1),q(1,1,1),q(0,1,1)],TOP);});
  c.forEach(function(p,i){var q=c[(i+1)%4];out+=n===27?'':ghost([p[0],p[1],h],[q[0],q[1],h]);});
  var B=cam([-h,-h,-h]),R=cam([h,-h,-h]),L=cam([-h,h,-h]),U=cam([-h,h,h]);
- if(b>=1)out+=seg(B,R,C.l,5)+text((B[0]+R[0])/2+10,(B[1]+R[1])/2+19,'length 3 cm',C.l,15,'start');
- if(b>=2)out+=seg(B,L,C.w,5)+text((B[0]+L[0])/2-10,(B[1]+L[1])/2+19,'width 3 cm',C.w,15,'end');
- if(b>=3)out+=seg(L,U,C.h,5)+text(L[0]-8,(L[1]+U[1])/2-3,'height',C.h,15,'end')+text(L[0]-8,(L[1]+U[1])/2+14,'3 cm',C.h,15,'end');
+ if(b>=1)out+=seg(B,R,C.l,5)+text((B[0]+R[0])/2+10,(B[1]+R[1])/2+19,'length'+cm(),C.l,15,'start');
+ if(b>=2)out+=seg(B,L,C.w,5)+text((B[0]+L[0])/2-10,(B[1]+L[1])/2+19,'width'+cm(),C.w,15,'end');
+ if(b>=3)out+=seg(L,U,C.h,5)+text(L[0]-8,(L[1]+U[1])/2-3,'height',C.h,15,'end')+text(L[0]-8,(L[1]+U[1])/2+14,cm().trim(),C.h,15,'end');
  return out;}
 // ratio: 54 squares shared among 27 blocks
 function drawR(b,t){
@@ -106,10 +116,11 @@ function mount(box,o){
  css();
  var keys=o.only?[o.only]:KEYS,at=0,beat=0,t=0,on=false,last=0,still=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
  function q(x){return box.querySelector(x);}
- function now(){return P[keys[at]];}
+ function now(){var k=keys[at],p=P[k];return o.words?{tab:p.tab,bg:p.bg,name:p.name,bits:p.bits,op:p.op,ans:'',beats:T.beats[k]}:p;}
  function end(){return beat===now().beats.length-1&&t>=1;}
  function paint(){
   var p=now(),shown=p.beats[beat][1];
+  words=!!o.words;   // two shows can be on one page
   q('.cs-pic svg').innerHTML=DRAW[keys[at]](beat,t);
   if(q('.cs-cap').textContent!==p.beats[beat][0])q('.cs-cap').textContent=p.beats[beat][0];
   box.querySelectorAll('[data-bit]').forEach(function(x){x.classList.toggle('cs-off',+x.getAttribute('data-bit')>=shown);});
@@ -126,10 +137,10 @@ function mount(box,o){
   var p=now(),more=at<keys.length-1;beat=0;t=0;on=false;
   box.innerHTML='<div class="cs">'+(keys.length>1?'<div class="cs-row cs-tabs" role="group" aria-label="Choose what to watch">'+keys.map(function(k,i){return '<button type="button" data-tab="'+i+'" aria-pressed="'+(i===at)+'">'+P[k].tab+'</button>';}).join('')+'</div>':'')+
    '<div class="cs-in"><div class="cs-pic"><svg viewBox="0 0 300 226" role="img" aria-label="'+SAY[keys[at]]+'"></svg></div><div><p class="cs-cap" aria-live="polite"></p></div></div>'+
-   '<div class="cs-f" style="background:'+p.bg+'"><b>'+p.name+' =</b>'+p.bits.map(function(b,i){return '<span class="cs-g" data-bit="'+i+'">'+(i?'<span class="cs-b"><span>'+p.op+'</span><b>'+p.op+'</b></span>':'')+'<span class="cs-b" style="color:'+C[b[2]]+'"><span>'+b[0]+'</span><b>'+b[1]+'</b></span></span>';}).join('')+
-   '<span class="cs-g" data-bit="'+p.bits.length+'"><span class="cs-b"><span class="cs-gap">&nbsp;</span><b>= '+p.ans+'</b></span></span></div>'+
+   '<div class="cs-f" style="background:'+p.bg+'"><b>'+p.name+' =</b>'+p.bits.map(function(b,i){return '<span class="cs-g" data-bit="'+i+'">'+(i?'<span class="cs-b"><span>'+p.op+'</span>'+(o.words?'':'<b>'+p.op+'</b>')+'</span>':'')+'<span class="cs-b" style="color:'+C[b[2]]+'"><span>'+b[0]+'</span>'+(o.words?'':'<b>'+b[1]+'</b>')+'</span></span>';}).join('')+
+   (o.words?(keys[at]==='r'?'<span class="cs-g" data-bit="'+p.bits.length+'"><span class="cs-b"><span>to 1</span></span></span>':''):'<span class="cs-g" data-bit="'+p.bits.length+'"><span class="cs-b"><span class="cs-gap">&nbsp;</span><b>= '+p.ans+'</b></span></span>')+'</div>'+
    '<div class="cs-row"><button type="button" data-cs="play"></button><button type="button" class="cs-go" data-cs="next">'+(more?'Next: '+P[keys[at+1]].tab:o.doneText||'Now I will try')+'</button></div>'+
-   (keys[at]==='r'&&!o.only?'<details><summary>The same formulas in your textbook (Figure 6.7)</summary><img src="'+IMG+'" loading="lazy" width="960" height="823" alt="Textbook Figure 6.7. Total surface area is height times width of all box sides times number of boxes. Total volume is height times width times length times number of boxes. Surface-to-volume ratio is surface area divided by volume. One small cube: 6, 1 and 6. One large cube with sides of 5: 150, 125 and 1.2. The large cube cut into 125 small cubes: 750, 125 and 6."></details>':'')+'</div>';
+   (keys[at]==='r'&&o.words?'<details><summary>The same formulas in your textbook (Figure 6.7)</summary><img src="'+IMG+'" loading="lazy" width="960" height="823" alt="Textbook Figure 6.7. Total surface area is height times width of all box sides times number of boxes. Total volume is height times width times length times number of boxes. Surface-to-volume ratio is surface area divided by volume. One small cube: 6, 1 and 6. One large cube with sides of 5: 150, 125 and 1.2. The large cube cut into 125 small cubes: 750, 125 and 6."></details>':'')+'</div>';
   box.querySelectorAll('[data-tab]').forEach(function(b){b.onclick=function(){at=+b.getAttribute('data-tab');open('[data-tab="'+at+'"]');};});
   q('[data-cs=play]').onclick=function(){
    if(end()){beat=0;t=0;return play();}
