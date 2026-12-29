@@ -38,14 +38,14 @@ var B={
    ['Every box has its own outside. So multiply by the number of boxes.','There are 125 boxes, each with 6.',4,4200],['Much more surface than the big cube.','6 × 125 boxes = 750. The big cube had 150.',5,1200]]],
  v:[[['Small cube. Volume is all the space inside. It holds one block.','Small cube. It holds one block.',0,2400],['Length: one block.','Length: 1.',1,1700],
    ['Width: one block.','Width: 1.',2,1700],['Height: one block.','Height: 1.',3,1700],['Length × width × height = all the space inside.','1 × 1 × 1 = 1.',4,1200]],
-  [['Now the big cube. Fill it with the same small blocks.','Big cube. Fill it with blocks.',0,2400],['Length: one row of blocks.','Length: 5 blocks in a row.',1,2200],
-   ['Width: more rows make one layer.','Width: 5 rows. One layer = 25 blocks.',2,3000],['Height: more layers fill the cube.','Height: 5 layers.',3,3600],
+  [['Now the big cube. It is one solid cube.','Big cube. One solid cube.',0,2400],['Its length is longer.','Length: 5.',1,1700],
+   ['Its width is longer.','Width: 5.',2,1700],['Its height too.','Height: 5.',3,1700],
    ['Length × width × height = all the space inside.','5 × 5 × 5 = 125.',4,1200]],
   [['Cut the big cube into small cubes.','Cut the big cube into 125 small cubes.',0,3600],['One small box: length × width × height.','One small box: 1 × 1 × 1 = 1.',3,3000],
    ['Then multiply by the number of boxes.','There are 125 boxes.',4,3000],['The blocks only moved apart. Same volume as the big cube.','1 × 125 boxes = 125. Same as the big cube.',5,1200]]],
  r:[[['Small cube. The inside: one block.','Small cube. The inside: 1.',0,2000],['The outside: all its squares belong to that one block.','The outside: 6. All for one block.',2,4200],
    ['Ratio: how much outside each block gets. Divide to find out.','6 ÷ 1 = 6. The ratio is 6 : 1.',3,1200]],
-  [['Big cube. Many blocks inside.','Big cube. The inside: 125.',0,2200],['Share the outside among all the blocks. One block gets only a little.','The outside: 150. One block gets just over 1 square.',2,4600],
+  [['Big cube. Solid, with a lot inside.','Big cube. The inside: 125.',0,2200],['Share the outside over all the inside. Each part inside gets only a little.','The outside: 150. Each 1 inside gets just over 1 square.',2,4600],
    ['A big cube has little surface for its volume.','150 ÷ 125 = 1.2. The ratio is 1.2 : 1.',3,1200]],
   [['Cut up. Every block stands alone.','Cut up into 125 boxes. The inside is still 125.',0,2600],['Each block has all its squares again.','The outside: 750. Each block gets 6.',2,4200],
    ['Small cells have more surface for their volume.','750 ÷ 125 = 6. The ratio is 6 : 1.',3,1200]]]};
@@ -100,12 +100,14 @@ function add(p,a,x,b,y){return [p[0]+a[0]*x+b[0]*y,p[1]+a[1]*x+b[1]*y,p[2]+a[2]*
 // the big cube coming apart into 125
 function drawCut(b,t,lit){
  var gap=b>0?.5:.5*ease(part(t,.15,.8));
- return blocks(camera(45,35.26,72,150,112),5,125,gap,lit);}
+ var cam=camera(45,35.26,72,150,112);
+ return gap||lit?blocks(cam,5,125,gap,lit):blocks(cam,1,1,0);}
 function drawSA(c,b,t){
  if(c===2){
   var front=4*25;   // the front corner box on top, where the eye looks first
   return drawCut(b,t,b<1?null:function(i){return b===1?(i===front?['#fff','#fff','#fff']:PLAIN):b===2?(i<Math.ceil(part(t,0,.85)*125)?LIT:PLAIN):LIT;});}
- var N=c?5:1,s=c?1:.56,
+ var N=1,s=c?1:.56,   // both whole cubes are solid: no grid (Stephen, 12/28)
+ 
   at=b<3?0:b>3?1:t,a=pose(at),cam=camera(a[0],a[1],s*(b<3?104:mix(104,98,ease(part(at,0,.15)))),150,b<3?112:mix(112,100,ease(part(at,0,.15)))),out='',i;
  FACES.forEach(function(f,k){
   var see=facing(f,a),q=function(x,y){return cam(add(f[0],f[1],x,f[2],y));},lit=b>=3&&COUNT[k]<=at,mid=q(.5,.5);
@@ -123,13 +125,13 @@ function drawSA(c,b,t){
 // volume: one block, then the big cube filled row by row and layer by layer, then the same blocks apart
 function drawV(c,b,t){
  if(c===2)return drawCut(b,t,b===1?function(i){return i===100?['#fff','#fff','#fff']:PLAIN;}:null);
- var M=c?5:1,all=M*M*M,cam=camera(45,35.26,c?104:58,150,112),h=.5,out='',v=c?' 5':' 1',
-  n=b<1?0:!c?1:b===1?Math.ceil(part(t,0,.7)*5):b===2?5+Math.ceil(part(t,.05,.75)*20):b===3?25+Math.ceil(part(t,.05,.85)*100):125;
+ var cam=camera(45,35.26,c?104:58,150,112),h=.5,out='',v=c?' 5':' 1',
+  there=c||b>0;   // the small block is put in; the big cube is solid from the start
  var ghost=function(a,z){var p=cam(a),q=cam(z);return '<line x1="'+p[0]+'" y1="'+p[1]+'" x2="'+q[0]+'" y2="'+q[1]+'" stroke="#000" stroke-width="1.5" stroke-dasharray="5 4"/>';};
  var k=[[-h,-h],[h,-h],[h,h],[-h,h]];
- if(n<all)k.forEach(function(p,i){var q=k[(i+1)%4];out+=ghost([p[0],p[1],-h],[q[0],q[1],-h])+ghost([p[0],p[1],-h],[p[0],p[1],h]);});
- out+=blocks(cam,M,n,0);
- if(n<all)k.forEach(function(p,i){var q=k[(i+1)%4];out+=ghost([p[0],p[1],h],[q[0],q[1],h]);});
+ if(!there)k.forEach(function(p,i){var q=k[(i+1)%4];out+=ghost([p[0],p[1],-h],[q[0],q[1],-h])+ghost([p[0],p[1],-h],[p[0],p[1],h]);});
+ if(there)out+=blocks(cam,1,1,0);
+ if(!there)k.forEach(function(p,i){var q=k[(i+1)%4];out+=ghost([p[0],p[1],h],[q[0],q[1],h]);});
  var O=cam([-h,-h,-h]),R=cam([h,-h,-h]),L=cam([-h,h,-h]),U=cam([-h,h,h]),num=words?'':v;
  if(b>=1)out+=seg(O,R,C.l,5)+text((O[0]+R[0])/2+10,(O[1]+R[1])/2+19,'length'+num,C.l,15,'start');
  if(b>=2)out+=seg(O,L,C.w,5)+text((O[0]+L[0])/2-10,(O[1]+L[1])/2+19,'width'+num,C.w,15,'end');
@@ -137,9 +139,9 @@ function drawV(c,b,t){
  return out;}
 // ratio: on the left the cube, on the right the squares that ONE block gets
 function drawR(c,b,t){
- var cam=camera(45,35.26,[46,80,54][c],70,112),out=blocks(cam,c?5:1,c?125:1,c===2?(b>0?.5:.5*ease(part(t,.1,.8))):0),share=c===1?1.2:6,i,w,x,y,
+ var cam=camera(45,35.26,[46,80,54][c],70,112),gap=c===2?(b>0?.5:.5*ease(part(t,.1,.8))):0,out=blocks(cam,gap?5:1,gap?125:1,gap),share=c===1?1.2:6,i,w,x,y,
   n=b<1?0:b>1?share:part(t,.08,.85)*share;
- out+=text(218,36,'one block gets','#000',15);
+ out+=text(218,36,c===1?'each 1 inside gets':'one block gets','#000',15);
  out+=poly([[196,56],[226,56],[226,86],[196,86]],LEFT)+poly([[196,56],[208,46],[238,46],[226,56]],TOP)+poly([[226,56],[238,46],[238,76],[226,86]],RIGHT);
  for(i=0;i<Math.ceil(share);i++){
   w=Math.min(1,share-i);x=(c===1?184:163)+(i%3)*38;y=108+Math.floor(i/3)*38;
@@ -149,7 +151,7 @@ function drawR(c,b,t){
  return out;}
 var DRAW={sa:drawSA,v:drawV,r:drawR};
 var SAY={sa:['A small cube that turns to show its 6 sides','A big cube that turns to show its 6 sides','The big cube coming apart into small cubes'],
- v:['A small cube holding one block','A big cube filled with small blocks','The big cube coming apart into small cubes'],
+ v:['A small cube holding one block','A solid big cube with its length, width and height','The big cube coming apart into small cubes'],
  r:['One block and all its squares of surface','A big cube, and the small share of surface one block gets','The cube cut up, and all the surface one block gets']};
 function mount(box,o){
  css();
