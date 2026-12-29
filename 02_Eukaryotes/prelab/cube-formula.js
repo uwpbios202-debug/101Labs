@@ -41,6 +41,7 @@ function style(){
  s.textContent='.cf p{margin:0 0 6px}.cf-line{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0 0 6px;font-weight:700}'+
  '.cf-line select,.cf-line input{box-sizing:border-box;min-height:44px;margin:0;padding:4px 8px;border:2px solid #5d7f66;border-radius:8px;background:#fff;color:#000;font:inherit;font-weight:700}'+
  '.cf-line input{width:6.2em;text-align:center}.cf-line input.wd{width:8.5em;font-size:.9em;padding:4px 2px}.cf-line input:disabled{border-style:dashed;background:#f4f7f9;color:#000;-webkit-text-fill-color:#000;opacity:1}.cf-line button:disabled{opacity:.65}.cf-hd{flex:0 0 100%}.cf-line input::placeholder{color:#3c4a40;font-weight:400;font-size:.85em}'+
+ '.cf .cf-line button[data-cf=hint],.cs .cs-write .cf-line button[data-cf=hint]:not(.go){width:auto;min-height:44px;margin:0;padding:6px 14px;border:2px solid #000;border-radius:9px;background:#fff;color:#000;font:inherit;font-weight:700;cursor:pointer}'+
  '.cf-fr{display:inline-flex;flex-direction:column;align-items:center;gap:4px}.cf-fr>span:first-child{padding-bottom:4px;border-bottom:3px solid currentColor}'+
  '.cf-g{display:inline-flex;align-items:center;gap:8px}.cf-say{padding:6px 10px;border-radius:8px;background:#fff3d6;color:#000;border-left:4px solid #b36b00}.cf-say:empty{display:none}.cf-f{font-weight:700}.cf .cf-head{font-size:1.3em;font-weight:800}.cf-two{border-collapse:collapse;margin:0 0 10px}.cf-two th,.cf-two td{padding:4px 10px;border:1px solid #9aa89d;text-align:left}.cf-two mark{background:#FFD100;color:#000;padding:0 4px;font-weight:800}';
  document.head.appendChild(s);}
@@ -80,6 +81,7 @@ function meta(host,o){
  [].forEach.call(host.querySelectorAll('[data-sure]'),function(b){b.onclick=function(){v.sure=b.getAttribute('data-sure');if(o.save)o.save();go();};});
  function go(){
   var opt={},k;for(k in o)opt[k]=o[k];
+  opt.hint=function(){v.peek='1';if(o.save)o.save();};
   opt.miss=opt.wordMiss=function(){v.miss='1';if(o.save)o.save();};
   opt.done=function(){
    var right=!v.miss&&!v.peek,sure=v.sure,note='You said \u201c'+sure+'\u201d. '+(right?'Right the first time.':v.miss?'It took another try.':'You looked once more.');
@@ -115,7 +117,7 @@ function mount(box,o){
  box.innerHTML='<div class="cf">'+(o.intro?'<p>'+o.intro+'</p>':'')+'<p>'+(o.given?'The words are there. Transfer your numbers.':'Write the word formula first. Then transfer your numbers.')+'</p>'+
   '<div class="cf-line"><span class="cf-hd">Word formula: '+f.name.toLowerCase()+' =</span>'+
   line(f,K.map(function(i){return '<input type="text" class="wd" autocomplete="off" autocapitalize="off" data-w="'+i+'"'+(o.given?' readonly':'')+' aria-label="Word formula, '+(f.frac?(i?'bottom':'top'):'part '+(i+1))+'" placeholder="write in words" value="'+esc(v[wk(i)])+'">';}))+
-  '<button type="button" class="'+main+'" data-cf="formula"'+(o.given?' style="display:none"':'')+'>Check formula</button></div><p class="cf-say" data-say="w" role="status"></p>'+
+  '<button type="button" class="'+main+'" data-cf="formula"'+(o.given?' style="display:none"':'')+'>Check formula</button>'+(o.given?'':'<button type="button" data-cf="hint">Hint</button>')+'</div><p class="cf-say" data-say="w" role="status"></p>'+
   '<div class="cf-line"><span class="cf-hd">Transfer numbers:</span>'+
   line(f,K.map(function(i){return '<input type="text" inputmode="decimal" autocomplete="off" class="wd" data-n="'+i+'" value="'+esc(v[nk(i)])+'">';}))+
   '<button type="button" class="'+main+'" data-cf="calc">= Calculate</button><span class="cf-g"><input type="text" inputmode="decimal" autocomplete="off" id="b_'+id+'" aria-label="'+f.name+': your answer" placeholder="?" value="'+esc(v[id])+'"> <span>'+unit+'</span></span>'+
@@ -155,6 +157,12 @@ function mount(box,o){
   if(isNaN(n))return say('n','Your numbers are in the right places. Now tap Calculate.');
   if(Math.abs(n-answer)>.006){misses++;if(o.miss)o.miss();return say('n','Not yet. '+(f.frac?area+' ÷ '+vol+' = ?':w.length>3?w.join(' × ')+' = ?':w[0]+' × '+w[1]+' = '+w[0]*w[1]+'. Now multiply by '+w[2]+'.'));}
   o.done(misses);}
+  // Hint, for the student who did not write it down (Stephen, 12/29): first a clue, then the formula to type in. It counts as a look
+ var hints=0,hb=q('[data-cf=hint]');
+ if(hb)hb.onclick=function(){
+  if(o.hint)o.hint();
+  say('w',hints++?'Here it is: '+formula+'. Say it out loud, then write it.':f.try1+(extra?' Last: how many boxes are there?':''));
+  if(hints>1)hb.disabled=true;ws[0].focus({preventScroll:true});};
  ws.forEach(function(x,i){x.oninput=function(){v[wk(i)]=x.value;delete v[id+'_b'];save();lock();say('w','');};});
  ins.forEach(function(x,i){x.oninput=function(){v[nk(i)]=x.value;save();next();};});
  ans.oninput=function(){v[id]=ans.value;save();next();};
