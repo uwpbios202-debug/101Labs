@@ -9,12 +9,12 @@
  * One letter after _ so that Clear this step finds them. go = class of the main buttons. */
 (function(){
 'use strict';
-var L='length',W='width',H='height',N='number of sides',SA='surface area',V='volume',B='number of boxes';
+var L='length',W='width',H='height',N='# of sides',SA='surface area',V='volume',B='# of boxes';
 // the three cubes of Figure 6.7, as the student writes them after watching
 var CUBES=[{name:'Small cube',side:1,boxes:1},{name:'Big cube',side:5,boxes:1},{name:'Big cube, cut up',side:1,boxes:125}];
 var F={
  sa:{name:'Surface area',want:[L,W,N],opts:[H,L,N,W],unit:'cm²',
-  words:'Surface area = length × width × number of sides',
+  words:'Surface area = length × width × # of sides',
   try1:'Length × width gives the area of one side. What do you multiply by to get all the sides?'},
  v:{name:'Volume',want:[L,W,H],opts:[N,H,L,W],unit:'cm³',
   words:'Volume = length × width × height',
@@ -30,7 +30,7 @@ function word(t){t=String(t||'').toLowerCase().replace(/\./g,'').trim();
 // a × b = b × a. Any two directions give one side: the textbook writes height × width
 function fits(kind,g){
  var d=g.filter(function(x,i){return (x===L||x===W||x===H)&&g.indexOf(x)===i;}).length;
- var boxes=g.length<4||g.indexOf(B)>-1;   // the cut-up cube has a fourth box: number of boxes
+ var boxes=g.length<4||g.indexOf(B)>-1;   // the cut-up cube has a fourth box: # of boxes
  return kind==='r'?g[0]===SA&&g[1]===V:kind==='v'?d===3&&boxes:d===2&&g.indexOf(N)>-1&&boxes;}
 function esc(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');}
 // the button to tap next pulses (shared/nudge.css, loaded by cube-show.js)
@@ -85,7 +85,7 @@ function meta(host,o){
    var right=!v.miss&&!v.peek,sure=v.sure,note='You said \u201c'+sure+'\u201d. '+(right?'Right the first time.':v.miss?'It took another try.':'You looked once more.');
    function end(){done({right:right,sure:sure,note:note});}
    if(right)return end();
-   var miss=o.kind==='r'?['Which one goes on top','The divide sign','A number']:['A side (length, width, height)','Number of sides','Number of boxes','A number'].filter(function(x){return o.kind==='sa'||x!=='Number of sides';});
+   var miss=o.kind==='r'?['Which one goes on top','The divide sign','A number']:['A side (length, width, height)','# of sides','# of boxes','A number'].filter(function(x){return o.kind==='sa'||x!=='# of sides';});
    host.innerHTML='<div class="cf"><p>'+note+'</p><p><b>What did you miss?</b> Tap it and say it out loud.</p><div class="cf-line">'+miss.map(function(x){return '<button type="button" class="'+(o.go||'')+' nudge" data-missed>'+x+'</button>';}).join('')+'</div></div>';
    [].forEach.call(host.querySelectorAll('[data-missed]'),function(b){b.onclick=end;});};
   mount(host,opt);}}
@@ -94,7 +94,7 @@ function point(box,o){
  style();
  var v=o.v||{},id=o.id,main=o.go||'',A=['The cell holds more inside','More membrane to take in food and get rid of waste','The cell needs less food'];
  function row(n,a,b){return '<tr><th>'+n+'</th><td>'+a+'</td><td>'+b+'</td></tr>';}
- box.innerHTML='<div class="cf"><p class="cf-head">Same volume, much more surface.</p><table class="cf-two"><tr><th></th><th>Big cube</th><th>Cut into 125</th></tr>'+row('Surface area','150','<mark>750</mark>')+row('Volume','125','125')+row('Ratio','1.2 : 1','<mark>6 : 1</mark>')+'</table>'+
+ box.innerHTML='<div class="cf"><p class="cf-head">Same volume, much more surface.</p><table class="cf-two"><tr><th></th><th>1 big cube</th><th>Cut into 125</th></tr>'+row('Surface area','150','<mark>750</mark>')+row('Volume','125','125')+row('Ratio','1.2 : 1','<mark>6 : 1</mark>')+'</table>'+
   '<p><b>Why does that help a cell?</b></p><div class="cf-line">'+A.map(function(t,i){return '<button type="button" class="'+main+' nudge" data-why="'+i+'">'+t+'</button>';}).join('')+'</div><p class="cf-say" role="status"></p></div>';
  [].forEach.call(box.querySelectorAll('[data-why]'),function(b){b.onclick=function(){
   if(b.getAttribute('data-why')!=='1'){box.querySelector('.cf-say').textContent='Not yet. Look at which number grew. Where is that surface on a cell?';return;}
@@ -151,7 +151,7 @@ function mount(box,o){
   var a=typed(),w=want(),g=got(),n=num(ans.value),i;
   if(a.some(isNaN))return say('n','Put a number in every box first.');
   for(i=0;i<a.length;i++)if(a[i]!==w[i]){misses++;if(o.miss)o.miss();
-   return say('n',g[i]===N?'Check the number of sides. A cube has 4 around, 1 on top and 1 on the bottom.':f.frac?'Check the '+g[i]+'. Use the number you found for this cube.':g[i]===B?'Check the number of boxes. The big cube was cut into '+many+'.':'Check the '+g[i]+'. Each side of this cube is '+s+(o.plain?'.':' cm.'));}
+   return say('n',g[i]===N?'Check the # of sides. A cube has 4 around, 1 on top and 1 on the bottom.':f.frac?'Check the '+g[i]+'. Use the number you found for this cube.':g[i]===B?'Check the # of boxes. The big cube was cut into '+many+'.':'Check the '+g[i]+'. Each side of this cube is '+s+(o.plain?'.':' cm.'));}
   if(isNaN(n))return say('n','Your numbers are in the right places. Now tap Calculate.');
   if(Math.abs(n-answer)>.006){misses++;if(o.miss)o.miss();return say('n','Not yet. '+(f.frac?area+' ÷ '+vol+' = ?':w.length>3?w.join(' × ')+' = ?':w[0]+' × '+w[1]+' = '+w[0]*w[1]+'. Now multiply by '+w[2]+'.'));}
   o.done(misses);}
