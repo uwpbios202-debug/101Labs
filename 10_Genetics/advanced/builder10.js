@@ -35,14 +35,14 @@ function tree(g, upto, list, o) {
   // slow: one line is drawn, its letter appears, then the next line, from top to bottom
   var each = o.still ? 0 : Math.min(o.slow || .55, 4 / N), end = each * N;
   function y(c, k) { return 72 + (k + .5) * H / lv[c].length; }
-  // a pale band behind each finished path. Up to 4 paths: the whole way. More: its own part in color, the shared part light gray, so nothing gets dark
+  // a pale band behind each finished path. Up to 4 paths: the whole way. More, or a start that all paths share: its own part in color, the shared part light gray, so nothing gets dark
   if (upto === g.length && (o.path || o.shade)) { var TINT = ['#2e9e5b', '#8a5cc7', '#1a9c9c', '#c9762b'], thick = Math.min(24, row - 5), bands = '', grey = {};
     lv[upto].forEach(function (x, k) {
       if (o.path && k > o.path[1]) return;
       var pts = [[6, 72 + H / 2]], own = 0, cc, kk, m, wait = o.path ? k >= o.path[0] ? (k - o.path[0]) * (g.length * .35 + .25) : -1 : end || -1;
-      for (cc = 1; cc <= upto; cc++) { m = N / lv[cc].length; kk = Math.floor(k / m); pts.push([40 + (cc - 1) * COL, y(cc, kk)]); if (m > 1) own = cc; if (N > 4 && m > 1) grey[cc + '-' + kk] = [pts[cc - 1], pts[cc]]; }
+      for (cc = 1; cc <= upto; cc++) { m = N / lv[cc].length; kk = Math.floor(k / m); pts.push([40 + (cc - 1) * COL, y(cc, kk)]); var shared = N > 4 ? m > 1 : m === N; if (shared) { own = cc; grey[cc + '-' + kk] = [pts[cc - 1], pts[cc]]; } }
       pts.push([40 + (g.length - 1) * COL + (o.path ? 36 : o.list || list ? 28 : 14), y(upto, k)]);
-      bands += '<path class="band' + (wait < 0 ? '' : ' gt') + '"' + (wait < 0 ? '' : ' style="animation-delay:' + wait + 's;animation-duration:.6s"') + ' d="M' + (N > 4 ? pts.slice(own) : pts).join('L') + '" fill="none" stroke="' + TINT[k % 4] + '" stroke-opacity=".17" stroke-width="' + thick + '" stroke-linejoin="round"/>';
+      bands += '<path class="band' + (wait < 0 ? '' : ' gt') + '"' + (wait < 0 ? '' : ' style="animation-delay:' + wait + 's;animation-duration:.6s"') + ' d="M' + pts.slice(own).join('L') + '" fill="none" stroke="' + TINT[k % 4] + '" stroke-opacity=".17" stroke-width="' + thick + '" stroke-linejoin="round"/>';
     });
     out += Object.keys(grey).map(function (q) { return '<path' + (end ? ' class="gt" style="animation-delay:' + end + 's"' : '') + ' d="M' + grey[q].join('L') + '" fill="none" stroke="#f1f1f1" stroke-width="' + thick + '" stroke-linecap="round"/>'; }).join('') + bands; }
   for (c = 1; c <= upto; c++) lv[c].forEach(function (x, k) {
@@ -78,7 +78,7 @@ function link(attr, words) { return '<button type="button" class="lk" ' + attr +
 function go(a, words, off) { return '<button type="button" class="go" data-a="' + a + '"' + (off ? ' disabled' : '') + '>' + words + '</button>'; }
 function formula(n, done) { return '<div class="big"><b>Number of gametes</b> = ' + pow('n') + (n ? ' = ' + pow(n, true) : '') + (done ? ' = ' + (n > 1 ? twos(n) + ' = ' : '') + '<span class="slot">' + Math.pow(2, n) + '</span> gametes' : '') + '</div>'; }
 // a film: a sentence, the main button, the picture. frame = { say, t: { vb, svg }, alt }, or calc: true = the formula in five looks: formula, find n, plug in, calculate, verify, or end: the formula under the picture
-var CALC = [['<b>a. How many gametes?</b> This is the formula.', 'Find n'], ['<b>n = the number of heterozygous loci.</b> Count them.', 'Plug in the numbers'], ['n is <b>2</b>. Put 2 in the place of n.', 'Calculate'], ['2 x 2 = <b>4 gametes</b>.', 'Verify'], ['Multiply the 2s and 1s: also <b>4 gametes</b>. ✓ The same answer.', '']];
+var CALC = [['<b>a. How many gametes?</b> This is the formula.', 'Find n'], ['<b>n = the number of heterozygous loci.</b> Watch the count.', 'Plug in the numbers'], ['n is <b>2</b>. The 2 now stands in the place of n.', 'Calculate'], ['2 x 2 = <b>4 gametes</b>.', 'Verify'], ['2 x 2 x 1 x 1 is also <b>4 gametes</b>. ✓ The same answer.', '']];
 function exq(geno) { return '<b>Exam question.</b> A parent has the genotype <b>' + geno + '</b>.<br><b>a.</b> How many different gametes can this parent make?<br><b>b.</b> List them.'; }   // two parts, as on the exam
 function film(id, F) { return function (el, saved, b) {
   var i = saved && saved.i > 0 && saved.i < F.length ? +saved.i : 0, far = saved && saved.far < F.length ? Math.max(i, +saved.far || 0) : i, c = saved && saved.c > 0 && saved.c < 5 ? +saved.c : 0;
@@ -125,8 +125,8 @@ var WATCH = film('gb_watch', [
   shot(2, false, 'Bb: <b>every branch splits</b>, up to B, down to b.', 'Four branches'),
   shot(3, false, 'DD: <b>no split</b>. Every branch gets D.', 'Still four branches, each with D'),
   shot(4, false, 'EE: <b>no split</b>. Every branch gets E.', 'Still four branches, each with E'),
-  shot(4, [0, 0], '<b>Read the first path.</b> It is one gamete.', 'The first path, read letter by letter: ABDE'),
-  shot(4, [1, 3], '<b>Read the other three paths.</b>', 'Four gametes: ABDE, AbDE, aBDE, abDE'),
+  shot(4, [0, 0], '<b>Watch: the first path</b> is one gamete.', 'The first path, read letter by letter: ABDE'),
+  shot(4, [1, 3], '<b>Watch: the other three paths</b> are three more gametes.', 'Four gametes: ABDE, AbDE, aBDE, abDE'),
   shot(4, [4, 3, 1], '<b>a.</b> The formula says <b>4 gametes</b>. <b>b.</b> You found <b>4</b>. ✓ None is missing.', 'Four gametes, counted 1, 2, 3, 4')
 ]);
 // ---- film 2: 16 lines without a tree: 8 and 8, 4 and 4, 2 and 2, 1 and 1 ----
@@ -176,12 +176,13 @@ function build(id, n) { return function (el, saved, b) {
     function pic(t, words) { return show(t, words, st < 2 ? 1 : .85); }
     var tools = (st ? link('data-a="back"', '← Back') : '') + link('data-a="new"', 'A different parent');
     var T = st < 2 ? '' : pic(tree(g, at, st === 4, { still: !moved, list: st === 4, next: st === 2, shade: true }), 'Branches with ' + kinds(g.slice(0, at)).length + ' paths');
-    if (st === 0) o = ask('How many <b>different</b> alleles can each locus give?', go('c0', 'Check') + tools) + note() + '<div class="loci">' + g.map(function (p, i) { return '<div class="lo" role="group" aria-label="' + p + '"><b>' + p + '</b><div class="row">' + btn('u' + i + '1', '1', s.num[i] === 1) + btn('u' + i + '2', '2', s.num[i] === 2) + '</div></div>'; }).join('') + '</div>';
-    if (st === 1) o = (right ? ask('✓ <b>Verified:</b> ' + times(g) + ' = ' + K.length + ' gametes. The same answer.', go('branch', 'Now branch →') + tools) : s.calc && !s.ver ? ask('Now check it: multiply the 2s and 1s.', go('verify', 'Verify') + tools) : ask('<b>n = the number of heterozygous loci.</b> Tap n.', go('calc', 'Calculate', !s.n || s.ver) + tools)) +
-      (s.ver && !right ? '<p class="msg bad" role="status"><b>Not the same:</b> ' + times(g) + ' = <b>' + K.length + ' gametes</b>, not ' + Math.pow(2, s.n) + '. Heterozygous: ' + hets(g) + '. Tap a new n.</p>' : '') +
-      pic({ vb: [12, 0, 56 + (n - 1) * COL, 66], svg: cards(g, 1) }, 'The parent with 2 or 1 under each locus') + (right ? '' : '<div class="mid"><b>n =</b>' + g.map(function (p, i) { return btn('n' + (i + 1), i + 1, s.n === i + 1); }).join('') + '</div>') + '<div class="calc">' + formula(s.n, s.calc) + '</div>';
-    if (st === 2) { var U = g[s.at][0].toUpperCase(); o = ask('<b>' + g[s.at] + ':</b> what does ' + (s.at ? 'each branch get?' : 'it give?') + ' Tap one letter or both.', [U, U.toLowerCase()].map(function (a) { return btn('a' + a, a, s.add.indexOf(a) > -1); }).join('') + go('c2', 'Draw it') + tools) + (ok ? '' : note()) + T; }
-    if (st === 3) o = ask('<b>Read each path.</b> Write the gametes.', go('check', 'Check') + (s.tries > 1 ? btn('show', 'Show them') : '') + tools) + note() + '<div class="side"><div>' + T + '</div>' + boxes(s, K, b) + '</div>';
+    if (st === 0) o = ask('How many <b>different</b> alleles can each locus give? Tap 1 or 2 under each one.', go('c0', 'Check') + tools) + note() + '<div class="loci">' + g.map(function (p, i) { return '<div class="lo" role="group" aria-label="' + p + '"><b>' + p + '</b><div class="row">' + btn('u' + i + '1', '1', s.num[i] === 1) + btn('u' + i + '2', '2', s.num[i] === 2) + '</div></div>'; }).join('') + '</div>';
+    var nums = g.map(function (p, i) { return btn('n' + (i + 1), i + 1, s.n === i + 1); }).join('');
+    if (st === 1) o = (right ? ask('✓ <b>Verified:</b> ' + times(g) + ' = ' + K.length + ' gametes. The same answer.', go('branch', 'Now branch →') + tools) : s.calc && !s.ver ? ask('Is it right? Press Verify. It multiplies the 2s and 1s.', go('verify', 'Verify') + tools) : ask(s.n && !s.ver ? '<b>n = ' + s.n + '.</b> Now press Calculate.' : '<b>How many loci are heterozygous?</b> Tap ' + g.map(function (p, i) { return i + 1; }).join(', ').replace(/, (\d)$/, ' or $1') + '.', nums + (s.n && !s.ver ? go('calc', 'Calculate') : '') + tools)) +
+      (s.ver && !right ? '<p class="msg bad" role="status"><b>Not the same:</b> ' + times(g) + ' = <b>' + K.length + ' gametes</b>, not ' + Math.pow(2, s.n) + '. Heterozygous: ' + hets(g) + '. Tap another number.</p>' : '') +
+      pic({ vb: [12, 0, 56 + (n - 1) * COL, 66], svg: cards(g, 1) }, 'The parent with 2 or 1 under each locus') + '<div class="calc">' + formula(s.n, s.calc) + '</div>';
+    if (st === 2) { var U = g[s.at][0].toUpperCase(); o = ask('<b>' + g[s.at] + ':</b> what does ' + (s.at ? 'each branch get?' : 'it give?') + ' Tap one letter or both. Then press Draw it.', [U, U.toLowerCase()].map(function (a) { return btn('a' + a, a, s.add.indexOf(a) > -1); }).join('') + go('c2', 'Draw it') + tools) + (ok ? '' : note()) + T; }
+    if (st === 3) o = ask('<b>Read each path.</b> Write one gamete in each box.', go('check', 'Check') + (s.tries > 1 ? btn('show', 'Show them') : '') + tools) + note() + '<div class="side"><div>' + T + '</div>' + boxes(s, K, b) + '</div>';
     if (st === 4) o = ask('The formula says <b>' + K.length + ' gametes</b>. ' + (s.shown ? 'Here are all ' + K.length + '.' : 'You found <b>' + K.length + '</b>. ✓ None is missing.'), DONE) + T + '<div class="calc">' + formula(count(g), true) + '</div><div class="mid"><span>Build another. Heterozygous loci:</span>' + [2, 3, 4].map(function (h) { return btn('h' + h, h === 4 ? '4 (exam)' : h); }).join('') + '</div>';
     el.innerHTML = hide(s) + '<div class="gb"><span class="par" hidden>' + g.join(' ') + '</span>' + o + '</div>';
   }
