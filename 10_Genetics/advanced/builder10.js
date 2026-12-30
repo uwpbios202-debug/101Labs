@@ -1,6 +1,6 @@
 /* Build the Gametes (Stephen, 12/30/2026): the end of Lab 10, optional but highly suggested. On the exam students find all 16 gametes of a parent.
  * The method: 1 write 2 or 1 under each gene, 2 calculate 2^n and verify it, 3 branch gene by gene, 4 read each path. A homozygous gene never splits a branch.
- * GAMETE10.watch / halves = the two films. GAMETE10.build(id, loci) = a parent with help. GAMETE10.exam(id) = 16 gametes without help.
+ * GAMETE10.watch = the film. GAMETE10.build(id, loci) = a parent with help. GAMETE10.exam(id) = 16 gametes without help.
  * Everything reads straight down: the sentence, the button, the picture, then what comes next below it.
  * One screen = one sentence, one picture, one main button, always in the same place (Stephen, 12/30/2026: two boxes, a list and three buttons at once were too much).
  * Letters have the size of normal text and the page is as narrow as the work: no empty areas (Stephen, 12/30/2026). All styles are here, so an old copy of the page looks right too.
@@ -131,20 +131,6 @@ var WATCH = film('gb_watch', [
   shot(4, [1, 3], '<b>Watch: the other three paths</b> are three more gametes.', 'Four gametes: ABDE, AbDE, aBDE, abDE'),
   shot(4, [4, 3, 1], '<b>a.</b> The formula says <b>4 gametes</b>. <b>b.</b> You found <b>4</b>. ✓ None is missing.', 'Four gametes, counted 1, 2, 3, 4')
 ]);
-// ---- film 2: 16 lines without a tree: 8 and 8, 4 and 4, 2 and 2, 1 and 1 ----
-var W16 = ['Aa', 'Bb', 'Dd', 'Ee', 'RR'];
-function lines(upto) {   // 1 to 8 on the left, 9 to 16 on the right
-  var o = '', X = function (h, c) { return h * 208 + 46 + c * 35; };
-  [0, 1].forEach(function (h) { W16.forEach(function (p, i) { o += '<rect x="' + (X(h, i) - 16) + '" y="2" width="32" height="22" rx="5" fill="' + (isHet(p) ? '#FFD100' : '#fff') + '" stroke="#000" stroke-width="1.5"/>' + big(X(h, i), 19, p, 16); }); });
-  kinds(W16).forEach(function (k, r) {
-    var h = r < 8 ? 0 : 1, y = 43 + (r % 8) * 21, half = Math.pow(2, 4 - upto); if (upto && upto < 5 && Math.floor(r / half) % 2 === 0) o += '<rect x="' + (X(h, upto - 1) - 15) + '" y="' + (y - 16) + '" width="30" height="21" fill="#e4dcf3"/>';
-    o += '<text x="' + (X(h, 0) - 21) + '" y="' + y + '" font-size="15" text-anchor="end" fill="#000">' + (r + 1) + '.</text><path d="M' + (X(h, 0) - 20) + ' ' + (y + 5) + 'h178" stroke="#bbb"/>';
-    for (var c = 0; c < upto; c++) o += big(X(h, c), y, k[c], 16, c === upto - 1 ? r * .06 : undefined);
-  });
-  return { vb: [0, 0, 416, 200], svg: o };
-}
-var HALF = ['<b>This parent makes 16 gametes.</b> Write 1 to 16 first: 1 to 8, then 9 to 16.', '<b>Aa: 8 and 8.</b> Eight times A, then eight times a.', '<b>Bb: 4 and 4</b>, to line 16.', '<b>Dd: 2 and 2</b>, to line 16.', '<b>Ee: 1 and 1</b>, to line 16.', '<b>RR: always R.</b> Each line is one gamete.'];
-var HALVES = film('gb_half', HALF.map(function (h, i) { return { say: h, t: lines(i), alt: 'Sixteen numbered lines, ' + i + ' of 5 columns filled' }; }));
 // ---- the numbered boxes: one gamete in each ----
 function boxes(s, K, b, big) { return '<div class="list' + (big ? ' big' : K.length < 5 ? ' one' : '') + '">' + K.map(function (k, i) { var m = s.mark && s.mark[i]; return '<label class="' + (m === 1 ? 'ok' : m ? 'no' : '') + '"><b>' + (i + 1) + '.</b><input type="text" data-in="' + i + '" value="' + b.esc(s.w[i] || '') + '" aria-label="Gamete ' + (i + 1) + '" maxlength="12" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"><i aria-hidden="true">' + (m === 1 ? '✓' : m === 2 ? '✗' : m === 3 ? '2x' : '') + '</i></label>'; }).join('') + '</div>'; }
 function marks(s, K) {   // 1 right, 2 not possible, 3 written twice
@@ -233,7 +219,7 @@ function exam(id) { return function (el, saved, b) {
     if (s.st === 1 && s.a) o += '<div class="line"><span><b>b.</b> List them. Where?</span><div class="row">' + btn('screen', 'Here on the screen') + btn('paper', 'On paper, as on the exam') + '</div></div>';
     if (s.st === 2) o += (s.paper ? '<p>Write them on paper. Work until you think you have every one. Then compare.</p><div class="row"><button type="button" class="go" data-a="see">I am done. Show the gametes</button></div>' : boxes(s, K, b, true) + '<div class="row"><button type="button" class="go" data-a="check">Check my gametes</button>' + (s.first !== null ? btn('show', 'Show the missing ones') : '') + '</div>');
     if (s.st === 3) o += all(K) + '<p class="q">Tick them off on your paper. How many of the 16 did you have?</p><div class="row">' + ['16', '12 to 15', '8 to 11', 'fewer than 8'].map(function (x, i) { return btn('r' + i, x); }).join('') + '</div>';
-    if (s.st === 4) o += all(K, s.miss) + '<p class="msg' + (s.first === 16 ? ' ok' : ' bad') + '"><b>b.</b> First check: <b>' + (s.said || s.first + ' of 16') + '</b>. You were: <b>' + SURE[s.sure] + '</b>. ' + (s.first === 16 && s.a !== 16 ? 'Part b is right. Look at part a again.' : s.first === 16 ? (s.sure === 'sure' ? 'Right, and you knew it.' : 'You can do more than you thought.') : s.sure === 'sure' ? '<b>Sure and wrong:</b> number your lines 1 to 16 first.' : 'Number your lines 1 to 16 first. Then 8 and 8, 4 and 4, 2 and 2, 1 and 1.') + '</p>' + (s.miss && s.miss.length ? '<p>The boxes with a broken line are the ones you missed.</p>' : '') + '<div class="row"><button type="button" class="go" data-a="new">Another parent</button>' + DONE + cheer(!(s.miss && s.miss.length) && (!s.said || s.first === 16)) + '</div><p>Parents with all 16 at the first check: ' + s.best + ' of ' + s.done + '</p>';
+    if (s.st === 4) o += all(K, s.miss) + '<p class="msg' + (s.first === 16 ? ' ok' : ' bad') + '"><b>b.</b> First check: <b>' + (s.said || s.first + ' of 16') + '</b>. You were: <b>' + SURE[s.sure] + '</b>. ' + (s.first === 16 && s.a !== 16 ? 'Part b is right. Look at part a again.' : s.first === 16 ? (s.sure === 'sure' ? 'Right, and you knew it.' : 'You can do more than you thought.') : s.sure === 'sure' ? '<b>Sure and wrong:</b> draw the branches first. Then read each path.' : 'Draw the branches first. Then read each path.') + '</p>' + (s.miss && s.miss.length ? '<p>The boxes with a broken line are the ones you missed.</p>' : '') + '<div class="row"><button type="button" class="go" data-a="new">Another parent</button>' + DONE + cheer(!(s.miss && s.miss.length) && (!s.said || s.first === 16)) + '</div><p>Parents with all 16 at the first check: ' + s.best + ' of ' + s.done + '</p>';
     el.innerHTML = o + (say ? '<p class="msg bad" role="status">' + say + '</p>' : '')+ '</div>';
   }
   function end(n) { if (s.first === null) s.first = n; s.st = 4; s.done++; if (s.first === 16) s.best++; }
@@ -260,5 +246,5 @@ function solve(el) {   // for the tests and My Sheet: one parent, all right
   else if (q('c0')) { g.forEach(function (p, i) { q('u' + i + gives(p).length).click(); }); q('c0').click(); q('n' + count(g)).click(); q('calc').click(); q('verify').click(); q('branch').click(); g.forEach(function (p) { gives(p).forEach(function (a) { q('a' + a).click(); }); q('c2').click(); }); }
   if (q('check')) { K.forEach(function (k, i) { var x = el.querySelector('[data-in="' + i + '"]'); x.value = k; x.dispatchEvent(new Event('input', { bubbles: true })); }); q('check').click(); }
 }
-window.GAMETE10 = { watch: WATCH, halves: HALVES, playFilm: playFilm, build: build, exam: exam, solve: solve, kinds: kinds, parent: parent };
+window.GAMETE10 = { watch: WATCH, playFilm: playFilm, build: build, exam: exam, solve: solve, kinds: kinds, parent: parent };
 })();
