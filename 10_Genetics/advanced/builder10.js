@@ -68,14 +68,15 @@ function link(attr, words) { return '<button type="button" class="lk" ' + attr +
 function go(a, words, off) { return '<button type="button" class="go" data-a="' + a + '"' + (off ? ' disabled' : '') + '>' + words + '</button>'; }
 function formula(n, done) { return '<div class="big"><b>Number of gametes</b> = ' + pow('n') + (n ? ' = ' + pow(n, true) : '') + (done ? ' = ' + (n > 1 ? twos(n) + ' = ' : '') + '<span class="slot">' + Math.pow(2, n) + '</span> gametes' : '') + '</div>'; }
 // a film: a sentence, the main button, the picture. frame = { say, t: { vb, svg }, alt }, or calc: true = the formula in four taps, or end: the formula under the picture
-var CALC = [['<b>How many gametes?</b> This is the formula.', 'Plug in the numbers'], ['<b>n = the number of heterozygous loci.</b> Here 2: Aa and Bb.', 'Calculate'], ['2 x 2 = <b>4 gametes</b>.', 'Verify'], ['Multiply the 2s and 1s: also <b>4 gametes</b>. ✓ The same answer.', '']];
+var CALC = [['<b>a. How many gametes?</b> This is the formula.', 'Plug in the numbers'], ['<b>n = the number of heterozygous loci.</b> Here 2: Aa and Bb.', 'Calculate'], ['2 x 2 = <b>4 gametes</b>.', 'Verify'], ['Multiply the 2s and 1s: also <b>4 gametes</b>. ✓ The same answer.', '']];
+function exq(geno) { return '<b>Exam question.</b> A parent has the genotype <b>' + geno + '</b>.<br><b>a.</b> How many different gametes can this parent make?<br><b>b.</b> List them.'; }   // two parts, as on the exam
 function film(id, F) { return function (el, saved, b) {
   var i = saved && saved.i > 0 && saved.i < F.length ? +saved.i : 0, far = saved && saved.far < F.length ? Math.max(i, +saved.far || 0) : i, c = saved && saved.c > 0 && saved.c < 4 ? +saved.c : 0;
   function data() { return { i: i, far: far, c: c }; }
   function draw() {
     var f = F[i], k = f.calc && c < 3, last = i === F.length - 1;
-    el.innerHTML = HIDE + '<div class="gb">' + ask(f.calc ? CALC[c][0] : f.say, (last ? DONE : '<button type="button" class="go" data-r="' + (k ? 'c' : 1) + '">' + (k ? CALC[c][1] : i ? 'Next →' : 'Start →') + '</button>') + (i ? link('data-r="-1"', '← Back') + link('data-r="0"', '↻ Show it again') : '')) +
-      '<div class="pic">' + show(f.calc ? plan(4, c > 2) : f.t, f.alt, f.zoom || 1) + '</div>' + (f.calc || f.end ? '<div class="calc">' + formula(f.end || c ? 2 : 0, f.end || c > 1) + '</div>' : '') + '</div>';
+    el.innerHTML = HIDE + '<div class="gb">' + ask(f.calc ? CALC[c][0] : f.say, (last ? DONE : '<button type="button" class="go" data-r="' + (k ? 'c' : 1) + '">' + (k ? CALC[c][1] : f.start || 'Next →') + '</button>') + (i ? link('data-r="-1"', '← Back') + link('data-r="0"', '↻ Show it again') : '')) +
+      '<div class="pic">' + (f.html || show(f.calc ? plan(4, c > 2) : f.t, f.alt, f.zoom || 1)) + '</div>' + (f.calc || f.end ? '<div class="calc">' + formula(f.end || c ? 2 : 0, f.end || c > 1) + '</div>' : '') + '</div>';
   }
   el.addEventListener('click', function (e) {
     var t = e.target.closest('[data-r]'), k; if (!t) return; k = t.getAttribute('data-r');
@@ -85,7 +86,7 @@ function film(id, F) { return function (el, saved, b) {
   draw(); return { data: data, check: function () { return far === F.length - 1 ? { ok: true } : { ok: false, say: 'Look at all the pictures first.' }; } };
 }; }
 // ---- film 1: the method, with 4 gametes ----
-var W4 = ['Aa', 'Bb', 'DD', 'ee'];
+var W4 = ['Aa', 'Bb', 'DD', 'EE'];
 function big(x, y, t, size, wait) { return '<text' + (wait === undefined ? '' : ' class="tw" style="animation-delay:' + wait + 's"') + ' x="' + x + '" y="' + y + '" font-size="' + size + '" font-weight="700" text-anchor="middle" fill="#000">' + t + '</text>'; }
 function plan(k, sum) {   // the parent. k loci are answered: what they can give, and 2 or 1. sum = multiply them
   var o = '';
@@ -97,19 +98,20 @@ function plan(k, sum) {   // the parent. k loci are answered: what they can give
 function shot(upto, path, say, alt) { return { end: path && path[2], zoom: .85, say: say, t: tree(W4, upto, false, { list: true, still: !!path, path: path, slow: .7, row: 32, full: 4, next: !path }), alt: alt }; }
 function give(k, say) { return { say: say, t: plan(k), alt: W4.slice(0, k).map(function (p) { return p + ' ' + gives(p).length; }).join(', ') }; }
 var WATCH = film('gb_watch', [
-  { say: '<b>Which gametes can this parent make?</b><br><small>Optional, but highly suggested: it is on the exam.</small>', t: plan(0), alt: 'The parent: Aa Bb DD ee' },
+  { say: exq('AaBbDDEE'), start: 'Show me how →', html: '<small>Optional, but highly suggested.</small>' },
+  { say: '<b>Separate the loci.</b> Each pair of letters is one locus.', t: plan(0), alt: 'The parent: Aa Bb DD EE' },
   give(1, 'Aa can give <b>A or a</b>. Write <b>2</b>.'),
   give(2, 'Bb can give <b>B or b</b>. Write <b>2</b>.'),
   give(3, 'DD can give <b>only D</b>. Write <b>1</b>.'),
-  give(4, 'ee can give <b>only e</b>. Write <b>1</b>.'),
-  { calc: true, alt: 'Aa 2, Bb 2, DD 1, ee 1' },
-  shot(1, false, '<b>Now find them.</b> Aa: a line up to <b>A</b>, a line down to <b>a</b>.', 'Two branches: A and a'),
+  give(4, 'EE can give <b>only E</b>. Write <b>1</b>.'),
+  { calc: true, alt: 'Aa 2, Bb 2, DD 1, EE 1' },
+  shot(1, false, '<b>b. List them.</b> Aa: a line up to <b>A</b>, a line down to <b>a</b>.', 'Two branches: A and a'),
   shot(2, false, 'Bb: <b>every branch splits</b>, up to B, down to b.', 'Four branches'),
   shot(3, false, 'DD: <b>no split</b>. Every branch gets D.', 'Still four branches, each with D'),
-  shot(4, false, 'ee: <b>no split</b>. Every branch gets e.', 'Still four branches, each with e'),
-  shot(4, [0, 0], '<b>Read the first path.</b> It is one gamete.', 'The first path, read letter by letter: ABDe'),
-  shot(4, [1, 3], '<b>Read the other three paths.</b>', 'Four gametes: ABDe, AbDe, aBDe, abDe'),
-  shot(4, [4, 3, 1], 'The formula says <b>4 gametes</b>. You found <b>4</b>. ✓ None is missing.', 'Four gametes, counted 1, 2, 3, 4')
+  shot(4, false, 'EE: <b>no split</b>. Every branch gets E.', 'Still four branches, each with E'),
+  shot(4, [0, 0], '<b>Read the first path.</b> It is one gamete.', 'The first path, read letter by letter: ABDE'),
+  shot(4, [1, 3], '<b>Read the other three paths.</b>', 'Four gametes: ABDE, AbDE, aBDE, abDE'),
+  shot(4, [4, 3, 1], '<b>a.</b> The formula says <b>4 gametes</b>. <b>b.</b> You found <b>4</b>. ✓ None is missing.', 'Four gametes, counted 1, 2, 3, 4')
 ]);
 // ---- film 2: 16 lines without a tree: 8 and 8, 4 and 4, 2 and 2, 1 and 1 ----
 var W16 = ['Aa', 'Bb', 'Dd', 'Ee', 'RR'];
@@ -194,19 +196,22 @@ function exam(id) { return function (el, saved, b) {
   var s = saved && good(saved.g) && count(saved.g) === 4 && saved.w ? JSON.parse(JSON.stringify(saved)) : fresh(0, 0), say = '';
   function fresh(done, best) { return { g: parent(4 + Math.floor(Math.random() * 3), 4), st: 0, sure: '', w: [], first: null, paper: false, done: done, best: best }; }
   function draw() {
-    var g = s.g, K = kinds(g), o = hide(s) + '<div class="gb"><div class="head"><span>Parent: <span class="par">' + g.join(' ') + '</span></span><b>Find all the possible gametes.</b>' + (s.st > 0 && s.st < 4 ? link('data-a="back"', '← Back') : '') + '</div>';
-    if (s.st === 0) o += '<div class="line"><span>How sure are you that you can find all 16?</span><div class="row">' + Object.keys(SURE).map(function (k) { return btn('s' + k, SURE[k]); }).join('') + '</div></div>';
-    if (s.st === 1) o += '<div class="line"><span>Where do you want to write them?</span><div class="row">' + btn('screen', 'Here on the screen') + btn('paper', 'On paper, as on the exam') + '</div></div>';
+    var g = s.g, K = kinds(g), o = hide(s) + '<div class="gb"><div class="head"><span class="par" hidden>' + g.join(' ') + '</span><span>' + exq(g.join('')) + '</span>' + (s.st > 0 && s.st < 4 ? link('data-a="back"', '← Back') : '') + '</div>';
+    if (s.st === 0) o += '<div class="line"><span>How sure are you that you can answer both parts?</span><div class="row">' + Object.keys(SURE).map(function (k) { return btn('s' + k, SURE[k]); }).join('') + '</div></div>';
+    if (s.st === 1 && !s.a) o += '<div class="line"><span><b>a.</b> How many?</span><div class="row">' + [4, 8, 16, 32, 64].map(function (v) { return btn('k' + v, v); }).join('') + '</div></div>';
+    if (s.st > 0 && s.a) o += '<p class="msg' + (s.a === 16 ? ' ok' : ' bad') + '"><b>a.</b> ' + (s.a === 16 ? '✓ ' : 'You said ' + s.a + '. ') + '4 heterozygous loci (' + hets(g) + '): 2<sup>4</sup> = <b>16 gametes</b>.</p>';
+    if (s.st === 1 && s.a) o += '<div class="line"><span><b>b.</b> List them. Where?</span><div class="row">' + btn('screen', 'Here on the screen') + btn('paper', 'On paper, as on the exam') + '</div></div>';
     if (s.st === 2) o += (s.paper ? '<p>Write them on paper. Work until you think you have every one. Then compare.</p><div class="row"><button type="button" class="go" data-a="see">I am done. Show the gametes</button></div>' : boxes(s, K, b, true) + '<div class="row"><button type="button" class="go" data-a="check">Check my gametes</button>' + (s.first !== null ? btn('show', 'Show the missing ones') : '') + '</div>');
     if (s.st === 3) o += all(K) + '<p class="q">Tick them off on your paper. How many of the 16 did you have?</p><div class="row">' + ['16', '12 to 15', '8 to 11', 'fewer than 8'].map(function (x, i) { return btn('r' + i, x); }).join('') + '</div>';
-    if (s.st === 4) o += all(K, s.miss) + '<p class="msg' + (s.first === 16 ? ' ok' : ' bad') + '">First check: <b>' + (s.said || s.first + ' of 16') + '</b>. The formula says 2<sup>4</sup> = <b>16</b>. You were: <b>' + SURE[s.sure] + '</b>. ' + (s.first === 16 ? (s.sure === 'sure' ? 'Right, and you knew it.' : 'You can do more than you thought.') : s.sure === 'sure' ? '<b>Sure and wrong:</b> number your lines 1 to 16 first.' : 'Number your lines 1 to 16 first. Then 8 and 8, 4 and 4, 2 and 2, 1 and 1.') + '</p>' + (s.miss && s.miss.length ? '<p>The boxes with a broken line are the ones you missed.</p>' : '') + '<div class="row"><button type="button" class="go" data-a="new">Another parent</button>' + DONE + '</div><p>Parents with all 16 at the first check: ' + s.best + ' of ' + s.done + '</p>';
+    if (s.st === 4) o += all(K, s.miss) + '<p class="msg' + (s.first === 16 ? ' ok' : ' bad') + '"><b>b.</b> First check: <b>' + (s.said || s.first + ' of 16') + '</b>. You were: <b>' + SURE[s.sure] + '</b>. ' + (s.first === 16 && s.a !== 16 ? 'Part b is right. Look at part a again.' : s.first === 16 ? (s.sure === 'sure' ? 'Right, and you knew it.' : 'You can do more than you thought.') : s.sure === 'sure' ? '<b>Sure and wrong:</b> number your lines 1 to 16 first.' : 'Number your lines 1 to 16 first. Then 8 and 8, 4 and 4, 2 and 2, 1 and 1.') + '</p>' + (s.miss && s.miss.length ? '<p>The boxes with a broken line are the ones you missed.</p>' : '') + '<div class="row"><button type="button" class="go" data-a="new">Another parent</button>' + DONE + '</div><p>Parents with all 16 at the first check: ' + s.best + ' of ' + s.done + '</p>';
     el.innerHTML = o + (say ? '<p class="msg bad" role="status">' + say + '</p>' : '')+ '</div>';
   }
   function end(n) { if (s.first === null) s.first = n; s.st = 4; s.done++; if (s.first === 16) s.best++; }
   function act(a) {
     var K = kinds(s.g), v = a.slice(1), r; say = '';
     if (a === 'new') s = fresh(s.done, s.best);
-    else if (a === 'back') { s.st--; }
+    else if (a === 'back') { if (s.st === 1 && s.a) s.a = 0; else s.st--; }
+    else if (a[0] === 'k') s.a = +v;
     else if (a === 'screen' || a === 'paper') { s.paper = a === 'paper'; s.st = 2; }
     else if (a === 'see') s.st = 3;
     else if (a === 'show') { r = marks(s, K); s.miss = r.miss; end(r.ok); }
@@ -221,7 +226,7 @@ function exam(id) { return function (el, saved, b) {
 }; }
 function solve(el) {   // for the tests and My Sheet: one parent, all right
   var q = function (x) { return el.querySelector('[data-a="' + x + '"]'); }, g = el.querySelector('.par').textContent.split(' '), K = kinds(g);
-  if (q('sthink')) { q('sthink').click(); q('screen').click(); }
+  if (q('sthink')) { q('sthink').click(); q('k16').click(); q('screen').click(); }
   else if (q('c0')) { g.forEach(function (p, i) { q('u' + i + gives(p).length).click(); }); q('c0').click(); q('n' + count(g)).click(); q('calc').click(); q('verify').click(); q('branch').click(); g.forEach(function (p) { gives(p).forEach(function (a) { q('a' + a).click(); }); q('c2').click(); }); }
   if (q('check')) { K.forEach(function (k, i) { var x = el.querySelector('[data-in="' + i + '"]'); x.value = k; x.dispatchEvent(new Event('input', { bubbles: true })); }); q('check').click(); }
 }
