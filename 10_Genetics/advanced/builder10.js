@@ -74,8 +74,11 @@ function pow(e, slot) { return '2<sup>' + (slot ? '<span class="slot">' + e + '<
 function twos(n) { return Array(n + 1).join('2 x ').slice(0, -3); }
 function hets(g) { return g.filter(isHet).join(', '); }
 // the top of every screen: one sentence, one button. Done stands in the same place as Next: it presses the page's own button, which is hidden
-var HIDE = '<style>.now [data-model]{display:none}</style>', DONE = '<button type="button" class="go" data-done>Done →</button>';
-document.addEventListener('click', function (e) { var d = e.target.closest('.gb [data-done]'), m = d && d.closest('.now') && d.closest('.now').querySelector('[data-model]'); if (m) m.click(); });
+var HIDE = '<style>.now [data-model]{display:none}</style>';
+// the one way on: it says where it goes, and goes straight there (no empty "done" screen in between)
+var WHERE = { gb_watch: 'four loci', gb4: 'five loci', gb5: 'six loci', gb6: 'one question', gb_exam: 'look back' };
+function next(id) { var m = window.__mastery, w = id === 'gb6' && m && m.S().done.gb_big ? 'the exam question' : WHERE[id]; return '<button type="button" class="go" data-done>Next: ' + w + ' →</button>'; }
+document.addEventListener('click', function (e) { var d = e.target.closest('.gb [data-done]'), m = d && d.closest('.now') && d.closest('.now').querySelector('[data-model]'); if (!m) return; m.click(); var n = document.getElementById('next'); if (n && !n.disabled && !document.querySelector('#stage .now')) n.click(); });
 function ask(words, buttons) { return '<div class="ask"><p role="status">' + words + '</p></div><div class="acts">' + buttons + '</div>'; }
 function link(attr, words) { return '<button type="button" class="lk" ' + attr + '>' + words + '</button>'; }
 function go(a, words, off) { return '<button type="button" class="go" data-a="' + a + '"' + (off ? ' disabled' : '') + '>' + words + '</button>'; }
@@ -88,7 +91,7 @@ function film(id, F) { return function (el, saved, b) {
   function data() { return { i: i, far: far, c: c }; }
   function draw() {
     var f = F[i], k = f.calc && c < 4, last = i === F.length - 1;
-    el.innerHTML = HIDE + '<div class="gb">' + ask(f.calc ? CALC[c][0] : f.say, (last ? DONE : '<button type="button" class="go" data-r="' + (k ? 'c' : 1) + '">' + (k ? CALC[c][1] : f.start || 'Next →') + '</button>') + (i ? link('data-r="-1"', '← Back') + link('data-r="0"', '↻ Show it again') : '')) +
+    el.innerHTML = HIDE + '<div class="gb">' + ask(f.calc ? CALC[c][0] : f.say, (last ? next(id) : '<button type="button" class="go" data-r="' + (k ? 'c' : 1) + '">' + (k ? CALC[c][1] : f.start || 'Next →') + '</button>') + (i ? link('data-r="-1"', '← Back') + link('data-r="0"', '↻ Show it again') : '')) +
       '<div class="pic">' + (f.html || show(f.calc ? c === 1 || c === 2 ? counted(c > 1) : plan(4, c > 3) : f.t, f.alt, f.zoom || 1)) + '</div>' + (f.calc || f.end ? '<div class="calc">' + (f.calc && c === 1 ? '<div class="gt" style="animation-delay:2.6s"><b>n = 2</b> heterozygous loci: Aa and Bb</div>' : formula(f.end || c > 1 ? 2 : 0, f.end || c > 2)) + '</div>' : '') + '</div>';
   }
   el.addEventListener('click', function (e) {
@@ -199,7 +202,7 @@ function build(id, n) { return function (el, saved, b) {
       pic({ vb: [12, 0, 56 + (n - 1) * COL, 66], svg: cards(g, 1) }, 'The parent with 2 or 1 under each locus') + '<div class="calc">' + formula(s.n, s.calc) + '</div>';
     if (st === 2) o = branchScreen(g, s, tools, ok ? '' : note(), moved);
     if (st === 3) o = readScreen(g, s, b, go('check', 'Check') + (s.tries > 1 ? btn('show', 'Show them') : '') + tools, note(), moved);
-    if (st === 4) o = ask('<b>a.</b> The formula says <b>' + K.length + ' gametes</b>. <b>b.</b> ' + (s.shown ? 'Here are all ' + K.length + '.' : 'You found <b>' + K.length + '</b>. ✓ None is missing.'), DONE + cheer(!s.shown)) + fullTree(g, !moved) + '<div class="calc">' + formula(count(g), true) + '</div><div class="mid"><span>Build another. Heterozygous loci:</span>' + [2, 3, 4].filter(function (h) { return h < n; }).map(function (h) { return btn('h' + h, h === 4 ? '4 (exam)' : h); }).join('') + '</div>';
+    if (st === 4) o = ask('<b>a.</b> The formula says <b>' + K.length + ' gametes</b>. <b>b.</b> ' + (s.shown ? 'Here are all ' + K.length + '.' : 'You found <b>' + K.length + '</b>. ✓ None is missing.'), next(id) + cheer(!s.shown)) + fullTree(g, !moved) + '<div class="calc">' + formula(count(g), true) + '</div><div class="mid"><span>Build another. Heterozygous loci:</span>' + [2, 3, 4].filter(function (h) { return h < n; }).map(function (h) { return btn('h' + h, h === 4 ? '4 (exam)' : h); }).join('') + '</div>';
     el.innerHTML = hide(s) + '<div class="gb"><span class="par" hidden>' + g.join(' ') + '</span>' + o + '</div>';
   }
   function note() { return say ? '<p class="msg' + (ok ? ' ok' : ' bad') + '" role="status">' + say + '</p>' : ''; }
@@ -240,7 +243,7 @@ function exam(id) { return function (el, saved, b) {
     if (s.st === 1 && s.a) o += '<div class="line"><span><b>b.</b> List them. Where?</span><div class="row">' + btn('screen', 'Here on the screen, step by step') + btn('paper', 'On paper, as on the exam') + '</div></div>';
     if (s.st === 2) o += '<p>Write them on paper. Work until you think you have every one. Then compare.</p><div class="row"><button type="button" class="go" data-a="see">I am done. Show the gametes</button></div>';
     if (s.st === 3) o += all(K) + '<p class="q">Tick them off on your paper. How many of the 16 did you have?</p><div class="row">' + ['16', '12 to 15', '8 to 11', 'fewer than 8'].map(function (x, i) { return btn('r' + i, x); }).join('') + '</div>';
-    var clean = !s.paper && !(s.miss && s.miss.length), END = '<div class="row"><button type="button" class="go" data-a="new">Another parent</button>' + DONE + cheer(!(s.miss && s.miss.length) && (!s.said || s.first === 16)) + '</div>';
+    var clean = !s.paper && !(s.miss && s.miss.length), END = '<div class="acts">' + next(id) + link('data-a="new"', 'Another parent') + cheer(!(s.miss && s.miss.length) && (!s.said || s.first === 16)) + '</div>';
     if (s.st === 4) o += (clean ? '' : all(K, s.miss)) + '<p class="msg' + (s.first === 16 ? ' ok' : ' bad') + '"><b>b.</b> First check: <b>' + (s.said || s.first + ' of 16') + '</b>. You were: <b>' + SURE[s.sure] + '</b>. ' + (s.first === 16 && s.a !== 16 ? 'Part b is right. Look at part a again.' : s.first === 16 ? (s.sure === 'sure' ? 'Right, and you knew it.' : 'You can do more than you thought.') : s.sure === 'sure' ? '<b>Sure and wrong:</b> draw the branches first. Then read each path.' : 'Draw the branches first. Then read each path.') + '</p>' + (s.miss && s.miss.length ? '<p>The boxes with a broken line are the ones you missed.</p>' : '') + END + (clean ? fullTree(g, true) : '') + '<p>Parents with all 16 at the first check: ' + s.best + ' of ' + s.done + '</p>';
     el.innerHTML = o + (say ? '<p class="msg bad" role="status">' + say + '</p>' : '')+ '</div>';
   }
