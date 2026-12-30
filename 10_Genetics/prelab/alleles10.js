@@ -1,4 +1,4 @@
-/* Pre-Lab, Genes and Crosses: "One pair apart". Campbell Biology, Figure 14.4: the two stretches of DNA of the two alleles.
+/* Pre-Lab, Genes and Crosses: "One base pair apart". Campbell Biology, Figure 14.4: the two stretches of DNA of the two alleles.
  * alleles_u.jpg = colors only (the student looks for the difference), alleles_l.jpg = with the textbook's letters. Load after film.js and manual10.js. */
 (function () {
 'use strict';
@@ -28,13 +28,13 @@ var FILM = [
   frame(-1, 'One locus, on two homologous chromosomes. Each <b>allele</b> is a version of the DNA at that place.', pair(250), 'Two stretches of DNA, far apart, ten base pairs each'),
   frame(0, 'Put them one under the other, so that place 1 is under place 1.', pair(142, 108), 'The white allele’s DNA moves up under the purple allele’s DNA'),
   frame(1, 'Compare place by place. Places 2 to 10 are <b>the same</b>.', pair(142) + same, 'Gold boxes appear around places 2 to 10 in both'),
-  frame(2, 'Place 1 is different: <b>C–G</b> in the purple allele, <b>A–T</b> in the white allele. This one change is why one allele is <b>dominant</b> and the other <b>recessive</b>.', pair(142) + differ + chip('dominant allele: C–G', 290, .3, 1) + chip('recessive allele: A–T', 340, 1, 0), 'A red box blinks around place 1 in both stretches'),
+  frame(2, 'Place 1 is different: <b>C–G</b> in the purple allele, <b>A–T</b> in the white allele. This one base pair makes them <b>two different alleles</b>.', pair(142) + differ + chip('dominant allele: C–G', 290, .3, 1) + chip('recessive allele: A–T', 340, 1, 0), 'A red box blinks around place 1 in both stretches'),
   frame(3, 'What follows: the purple allele makes <b>purple color</b>. The white allele makes <b>no purple color</b>.', pair(142) + differ + chip('purple allele: purple color', 290, .2, 1) + chip('white allele: no purple color', 340, 1, 0), 'The purple allele makes purple color. The white allele makes none'),
   frame(4, 'A plant with <b>one of each</b>: the one purple allele makes enough color, so the flower is <b>purple</b>. That is what <b>dominant</b> means. White shows only with two <b>recessive</b> alleles.', pair(142) + differ + chip('one of each → purple', 290, .2, 1) + chip('two recessive → white', 340, 1, 0), 'One of each allele gives purple. Two recessive alleles give white')];
 var FIND = [{ q: 'These are the two alleles, one under the other. <b>Find the difference.</b> Tap it.', vb: [0, 0, 380, 254], alt: 'Two stretches of DNA with ten colored base pairs each', ok: 'You found it: place 1.', hint: 'Compare the colors place by place, from the left.',
   more: '<rect width="380" height="254" fill="#fff"/>' + chip('purple allele', 17, null, 1) + strip(U, 718, TOP, 32) + strip(U, 718, LOW, 128) + chip('white allele', 236, null, 0),
   hits: AT.map(function (x, i) { return [col(i) + 1, 34, 28, 182, 'place ' + (i + 1)]; }), want: [0] }];
-window.ALLELES10 = { name: 'One pair apart', doneMsg: 'Next: how a parent makes gametes.', seq: [
+window.ALLELES10 = { name: 'One base pair apart', doneMsg: 'Next: what you see, and which alleles are there.', seq: [
   { id: 'al_find', type: 'model', sheet: false, lead: 'Find it yourself first', make: F.tap('al_find', FIND), btn: 'Go on', html: CREDIT, play: F.hits([0]), x: 'One place out of ten is different.' },
   { id: 'al_film', type: 'model', sheet: false, lead: 'Watch the difference', make: F.film('al_film', FILM, { moves: ['Line up', 'Same', 'Different', 'What follows', 'Which one shows'] }), btn: 'I saw all six', play: F.all, html: CREDIT, x: 'Same locus, one base pair apart.' },
   { id: 'al_how', html: BOTH, type: 'ask', sure: true, a: 0, lead: 'How different?', q: 'In this figure, how do the two alleles differ?', opts: ['one base pair of the ten shown', 'every base pair', 'they are at different loci'], x: 'A small change in the DNA makes a different allele.', quote: M.allele, hints: ['Think of the blinking box.'], draft: true, src: SRC },

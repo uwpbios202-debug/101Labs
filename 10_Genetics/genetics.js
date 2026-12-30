@@ -466,11 +466,11 @@ window.Gen = { square: square, ratio: ratio, row: row, rowRatio: rowRatio, count
   shown: function (b, id, n) { var it = ITEMS[id], h = it && it.show(obj(obj(b.S().v)[id])); return h || '<p>Not made yet.</p>'; },
   // a list of gametes: every one once, in any order
   list: function (want) { return function (t) {
-    var l = String(t).replace(/[^A-Za-z]/g, ''), n = want[0].replace(/ /g, '').length, got = [], i, x; for (i = 0; i < l.length; i += n) got.push(l.slice(i, i + n));
+    var l = String(t).replace(/\b(and|or)\b/gi, ' ').replace(/[^A-Za-z]/g, ''), n = want[0].replace(/ /g, '').length, got = [], i, x; for (i = 0; i < l.length; i += n) got.push(l.slice(i, i + n));
     if (!l) return { ok: false, say: 'Write the letters.' };
-    got = got.map(function (g) { return n === 2 && /^[Ff][Gg]$/.test(g) ? g.charAt(1) + g.charAt(0) : g; });
+    var loci = want[0].replace(/ /g, '').toLowerCase(); function at(c) { return loci.indexOf(c.toLowerCase()); } got = got.map(function (g) { return g.split('').sort(function (a, b) { return at(a) - at(b); }).join(''); });   // FG or GF: the order of the loci does not matter
     if (l.length % n) return { ok: false, say: 'Each gamete has one letter for each locus: ' + n + ' letters.' };
-    if (got.some(function (g) { return g.length === 2 && g.charAt(0).toLowerCase() === g.charAt(1).toLowerCase(); })) return { ok: false, say: 'One of yours has two alleles of the same locus. Take one letter for seed color and one for flower color.' };
+    if (got.some(function (g) { return g.length === 2 && g.charAt(0).toLowerCase() === g.charAt(1).toLowerCase(); })) return { ok: false, say: 'One of yours has two alleles of the same locus. Take one letter for each locus.' };
     x = want.filter(function (w) { return got.indexOf(w.replace(/ /g, '')) < 0; }).length;
     if (x) return { ok: false, say: x + ' of the ' + want.length + ' ' + (x > 1 ? 'are' : 'is') + ' still missing.' };
     if (got.length > want.length) return { ok: false, say: 'You have some more than once. There are ' + want.length + ' different ones.' };

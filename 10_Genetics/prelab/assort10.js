@@ -1,4 +1,4 @@
-/* Pre-Lab, Genes and Crosses: "Two genes, 4 kinds of gametes". Campbell Biology, Figure 15.2: two pairs of chromosomes go through meiosis, two ways.
+/* Pre-Lab, Genes and Crosses: "Two genes, how many kinds?". Campbell Biology, Figure 15.2: two pairs of chromosomes go through meiosis, two ways.
  * ../images/assort_chrom2.png = only the chromosomes and their letters, so they can move (tips crossed over, on the arm without the gene).
  * ../images/assort_cells.jpg = the figure without them; only its genotype circles are used here.
  * The letters in both are the lab manual's (G g seed color, F f flower color), not the textbook's Y y, R r.
@@ -70,32 +70,6 @@ function way(side) {
   return [prophase(side), meta(side, side ? 'flip' : 'in'), ana(side), two(side), four(side)].map(function (m, i) { return { vb: i === 4 ? VB4 : VB, mv: i - 1, say: said[i] + tally(2 * side + (i === 4 ? 2 : 0)), more: m, alt: 'Meiosis of a Gg Ff cell with ' + other + '. Picture ' + (i + 1) + ' of 5' }; });
 }
 var MOVES = ['Line up', 'Pairs separate', 'Sisters separate', 'Gametes'];
-// ---- the student flips the pair. Every division's gametes STAY on the screen, under the way the F pair was facing ----
-var SAY_TIPS = 'A chromosome with two colors crossed over. The genes are not on the swapped tip, so the letters do not change.';
-var FOUND = ['F pair as in cell 1 (F on the left)', 'F pair flipped (f on the left)'];
-function one(side, i) {
-  var r = GAM[side][i];
-  return '<svg viewBox="0 0 210 262" aria-hidden="true" style="display:block;width:100%;height:auto">' + cell(105, 105, 101) + put(r, r[0] + 47, r[1] + 47, 105, 105, 1.65) +
-    '<rect x="55" y="212" width="100" height="46" rx="11" fill="#FFD100" stroke="#000"/><text x="105" y="247" font-size="34" font-weight="700" font-style="italic" text-anchor="middle" fill="#000">' + LABEL[side][i] + '</text></svg>';
-}
-function result(side, fresh) {
-  return '<div' + (fresh ? ' class="new"' : '') + ' role="group" aria-label="' + FOUND[side] + ': gametes ' + LABEL[side].join(', ') + '" style="border:2px solid ' + (fresh ? '#000' : '#bbb') + ';border-radius:10px;padding:8px;margin:8px 0;max-width:640px"><p style="margin:0 0 6px"><b>' + FOUND[side] + '</b> gives <b><i>' + LABEL[side][0] + '</i></b> and <b><i>' + LABEL[side][2] + '</i></b></p>' +
-    '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px">' + [0, 1, 2, 3].map(function (i) { return one(side, i); }).join('') + '</div></div>';
-}
-function turnIt(id) { return function (el, saved, b) {
-  var h = saved && /^[td]{1,9}$/.test(saved.h) ? saved.h : '', last = '';
-  function at() { var side = 0, got = [0, 0], order = []; h.split('').forEach(function (k) { if (k === 't') side = 1 - side; else { got[side] = 1; order = order.filter(function (x) { return x !== side; }).concat(side); } }); return { side: side, got: got, order: order, down: /d$/.test(h) }; }
-  function draw() {
-    var s = at(), n = 2 * (s.got[0] + s.got[1]);
-    var say = n === 4 ? '<b>✓ All 4 kinds.</b><br><i>GF, gf</i>: F and G on the same side.<br><i>Gf, gF</i>: after the flip.' : s.down ? '<b>4 gametes, 2 kinds.</b> Now flip the F pair and divide again.' : h ? (n ? 'You flipped the F pair. The G pair did not move. Now divide.' : 'You flipped the F pair. Now divide.') : 'Divide the cell. Which kinds come out?';
-    el.innerHTML = '<div class="fm"><p class="say msg" role="status">' + say + '</p><div class="row"><button type="button" data-u="b"' + (h ? '' : ' disabled') + '>← One back</button><button type="button" data-u="t"' + (n === 4 ? ' disabled' : '') + '>⇄ Flip the F pair</button><button type="button" data-u="d"' + (s.down ? ' disabled' : '') + '>Divide ↓</button></div>' +
-      (s.down ? '' : '<div class="fp"><svg viewBox="' + VB.join(' ') + '" role="img" aria-label="A cell in metaphase I with ' + (s.side ? 'the F pair flipped: f is on the left' : 'F and G on the left') + '" style="display:block;width:100%;max-width:340px;height:auto">' + meta(s.side, last === 't' ? 'flip' : '') + '</svg></div>') +
-      '<p><b>Kinds found: ' + n + ' of 4</b></p>' + (s.down ? '<div class="fp">' : '') + s.order.map(function (side) { return result(side, last === 'd' && side === s.side); }).join('') + (s.down ? '</div>' : '') + (n ? '<p class="tiny">' + SAY_TIPS + '</p>' : '') + '</div>';
-  }
-  el.addEventListener('click', function (e) { var g = e.target.closest('[data-u]'); if (!g || g.disabled) return; var k = g.getAttribute('data-u'); if (k === 'b' || (k === 't' && /t$/.test(h))) h = h.slice(0, -1); else h += k; last = k; draw(); b.S().v[id] = { h: h }; b.save(); var f = el.querySelector('[data-u="' + k + '"]'); (f.disabled ? el.querySelector('[data-u]:not([disabled])') : f).focus({ preventScroll: true }); });
-  draw();
-  return { data: function () { return { h: h }; }, check: function () { var g = at().got; return g[0] && g[1] ? { ok: true } : { ok: false, say: 'Find all four kinds first. Divide, flip the F pair, then divide again.' }; } };
-}; }
 // ---- find the rule: ONE small move on each screen. 1 pair, 2 pairs, predict 3, then say the rule ----
 var PAIRS = [['F', 'f'], ['G', 'g'], ['H', 'h']];
 function pairPic(k) {   // k pairs of chromosomes side by side, the new one ringed
@@ -157,7 +131,6 @@ var BARE = [[489, 274, 17, 72], [506, 274, 17, 72], [489, 348, 17, 56], [506, 34
 function bare(i) { var m = MX[0]; return put(BARE[i], m[0], m[1], 200, 190, 2.3); }
 var DISH = '<ellipse cx="200" cy="190" rx="170" ry="180" fill="#fdebd0" stroke="#c98a4b" stroke-width="4"/>';
 function lettered(l, r, l2, r2) { return view1([0, 0, 400, 380], DISH + bare(0) + bare(1) + bare(2) + bare(3) + word(130, 100, l) + word(270, 100, r) + word(130, 320, l2) + word(270, 320, r2), 'A cell with two pairs of chromosomes: ' + [l, r, l2, r2].join(', ')); }
-var TWO = view1([60, 0, 440, 420], meta(0, ''), 'A cell in metaphase I with two pairs, F and G on the same side') + CREDIT;
 function pairOf(a, b) { return '<div class="a10two"><div><p><b>Cell 1: F pair not flipped</b><br>' + a + '</p>' + view1([60, 0, 440, 420], meta(0, ''), 'Cell 1 in metaphase I: F and G on the left') + '</div><div><p><b>Cell 2: F pair flipped</b><br>' + b + '</p>' + view1([60, 0, 440, 420], meta(1, ''), 'Cell 2 in metaphase I: f and G on the left') + '</div></div>'; }
 var NEXTCELL = pairOf('It made <b>GF</b> and <b>gf</b>.', 'It will make <b>?</b>') + CREDIT;
 var BOTHWAYS = pairOf('GF and gf', 'Gf and gF') + CREDIT;
@@ -172,19 +145,15 @@ function back(b) {
     (right ? (su === 'sure' ? 'Right, and you knew it.' : 'Right. Now you can be sure, because you can say why.') : su === 'sure' ? '<b>Sure and wrong:</b> watch out for this idea. It felt right.' : 'So something has to change in your picture.') + '</p>';
 }
 function again(id, words) { return '<button type="button" data-re="' + id + '">' + words + '</button>'; }
-var NEXT = '<p>Which part is still unclear? Open it again. After it you come back here.</p><div class="row">' + again('as_w1', 'How the chromosomes move') + again('as_t', 'Why a flip gives new kinds') + again('as_ff', 'Which pairs count in 2ⁿ') + '</div><p><a href="../advanced/optional.html#build">Gamete Builder: list the gametes for 4 and 5 genes</a></p>';
-window.ASSORT10 = { name: 'Two genes, 4 kinds of gametes', doneMsg: 'Now you know why. In lab you put these gametes into a Punnett square.', seq: [
-  { id: 'as_g', type: 'ask', why: false, sure: true, lead: 'Guess now, check later', q: 'Many cells of this plant make gametes. How many <b>different kinds</b> of gametes can the plant make?', html: START, opts: GUESS },
+var NEXT = '<p>Is a part still unclear? Open it again. After it you come back here.</p><div class="row">' + again('as_w1', 'How the chromosomes move') + again('as_w2', 'Why a flip gives new kinds') + again('as_ff', 'Which pairs count in 2ⁿ') + '</div><p><a href="../advanced/optional.html#build">Gamete Builder: list the gametes for 4 and 5 genes</a></p>';
+window.ASSORT10 = { name: 'Two genes, how many kinds?', doneMsg: 'Now you know why. In lab you put these gametes into a Punnett square.', seq: [
+  { id: 'as_g', right: 1, back: 'as_why', type: 'ask', why: false, sure: true, lead: 'Guess now, check later', q: 'Many cells of this plant make gametes. How many <b>different kinds</b> of gametes can the plant make?', html: START, opts: GUESS },
   { id: 'as_w1', type: 'model', sheet: false, lead: 'Cell 1: watch it divide', make: F.film('as_w1', way(0), { moves: MOVES }), btn: 'I saw all five', play: F.all, html: CREDIT, x: 'Cell 1 made 4 gametes, but 2 kinds: GF and gf.' },
   { id: 'as_p', html: NEXTCELL, type: 'ask', sure: true, a: 0, lead: 'Cell 2: predict', q: 'Cell 2 is another cell of the same plant. Its F pair is <b>flipped</b>. Its G pair is not. Which kinds of gametes will cell 2 make?', opts: ['Gf and gF', 'GF and gf again', 'Gg and Ff'], x: 'F now travels with g, and f travels with G.', hints: ['Each gamete gets one chromosome of each pair. Which two are now on the same side?'], draft: true, src: SRC },
   { id: 'as_w2', type: 'model', sheet: false, lead: 'Cell 2: check your prediction', make: F.film('as_w2', way(1), { moves: MOVES }), btn: 'I saw all five', play: F.all, html: CREDIT, x: 'The flip gave 2 new kinds. Cell 1 and cell 2 together: 4 kinds.' },
-  { id: 'as_t', type: 'model', sheet: false, lead: 'Now you flip it', q: 'Find all four kinds of gametes.', make: turnIt('as_t'), btn: 'Go on', html: CREDIT, play: function (d) { ['d', 't', 'd'].forEach(function (k) { d.querySelector('[data-u="' + k + '"]').click(); }); }, x: '2 kinds without the flip, 2 kinds with it: 4 kinds.' },
-  { id: 'as_one', html: TWO, type: 'ask', sure: true, a: 0, lead: 'One cell or one plant?', q: 'This plant has 2 heterozygous pairs. But look at just <b>one cell</b>, lined up as in the picture. How many different kinds of gametes will this one cell make?', opts: ['2 kinds', '4 kinds', '1 kind'], x: 'This one cell gives two GF and two gf: 2 kinds, because its pairs line up only one way. The whole plant has many cells, lined up both ways, so the plant makes 2<sup>2</sup> = 4 kinds.', hints: ['Think of the first cell you watched. What came out?'], draft: true, src: SRC },
   { id: 'as_rule', type: 'model', sheet: false, lead: 'Find the rule', make: ruleIt('as_rule'), btn: 'Go on', play: function (d) { var t = { 1: ['n2'], 2: ['n4'], 3: ['ssure', 'n8'], 4: ['rx'] }; for (var k = 0; k < 9; k++) { var st = d.querySelector('[data-st]'); if (!st || !t[st.getAttribute('data-st')]) break; t[st.getAttribute('data-st')].forEach(function (a) { var x = d.querySelector('[data-a="' + a + '"]'); if (x) x.click(); }); var nx = d.querySelector('[data-a="next"]'); if (nx) nx.click(); } }, x: 'Each new heterozygous pair doubles the number of kinds: 2<sup>n</sup>.', draft: true, src: SRC },
-  { id: 'as_ff', html: FFPIC, type: 'num', sure: true, lead: 'Careful', label: 'A plant is Gg FF. How many different kinds of gametes can it make?', a: 2, hint: 'Flip the FF pair. Does anything change?', quotes: [M.rule], x: 'Only Gg is heterozygous, so n = 1: GF and gF.', draft: true, src: SRC },
-  { id: 'as_tr', html: TTRR, type: 'text', line: true, sure: true, lead: 'A new plant, without the picture', label: 'T = tall, t = short. R = red flowers, r = white. Write the four kinds of gametes of a Tt Rr plant.', ph: 'Four pairs of letters', hints: [M.combine, 'Start with T: it can go with R or with r. Then do the same with t.'], answer: 'TR, Tr, tR, tr', read: Gen.list(['T R', 'T r', 't R', 't r']), draft: true, src: SRC },
-  { id: 'as_back', type: 'text', lead: 'Look back at your guess', html: back, label: 'What did you picture when you chose that number?', ph: 'I pictured…' },
-  { id: 'as_why', html: BOTHWAYS, type: 'text', lead: 'Say why', label: 'Why 4 kinds and not 2? Use the words “homologous pair” and “flip”.', ph: 'Because each homologous pair…', key: '<p>Each homologous pair can flip, no matter how the other one stands. So each allele of one gene can go with either allele of the other gene.</p>' + Mastery.quote(M.assort), hints: ['What did you change in “Now you flip it”?'], draft: true, src: SRC },
-  { id: 'as_next', type: 'act', sheet: false, lead: 'Your next move', html: NEXT, btn: 'I can explain it now' }
+  { id: 'as_ff', html: FFPIC, type: 'num', sure: true, lead: 'Careful', q: 'A plant is <b>Gg FF</b>. How many <b>different kinds</b> of gametes can it make?', label: 'How many kinds?', a: 2, eg: 5, hint: 'Flip the FF pair. Does anything change?', quotes: [M.rule], x: 'Only Gg is heterozygous, so n = 1: GF and gF.', draft: true, src: SRC },
+  { id: 'as_tr', html: TTRR, type: 'text', line: true, sure: true, lead: 'A new plant', q: 'T = tall, t = short. R = red flowers, r = white. Write every kind of gamete of a Tt Rr plant.', label: 'Write every kind of gamete of the Tt Rr plant.', ph: 'Two letters for each gamete', hints: [M.combine, 'Start with T: it can go with R or with r. Then do the same with t.'], answer: 'TR, Tr, tR, tr', read: Gen.list(['T R', 'T r', 't R', 't r']), draft: true, src: SRC },
+  { id: 'as_why', html: function (b) { return back(b) + BOTHWAYS; }, type: 'text', lead: 'Look back at your guess, and say why', label: 'Why 4 kinds and not 2? Use the words “homologous pair” and “flip”.', ph: 'Because each homologous pair…', key: '<p>Each homologous pair can flip, no matter how the other one stands. So each allele of one gene can go with either allele of the other gene.</p>' + Mastery.quote(M.assort) + NEXT, hints: ['Look at cell 1 and cell 2. What is different?'], draft: true, src: SRC }
 ] };
 })();

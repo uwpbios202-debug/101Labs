@@ -27,21 +27,20 @@ function film(al, said) {
   return more.map(function (m, i) { return { vb: VB[i], mv: i - 1, say: said[i], more: only(VB[i], m), alt: 'A cell with ' + al.join(' and ') + ' going through meiosis, picture ' + (i + 1) + ' of 5' }; });
 }
 var HET = film(['P', 'p'], [
-  'A purple pea plant, <b>Pp</b>. Its cells have <b>two</b> chromosomes of this pair: one carries <b>P</b>, the other <b>p</b>.',
+  'Now another purple plant: <b>Pp</b>. Its cells have <b>two</b> chromosomes of this pair: one carries <b>P</b>, the other <b>p</b>.',
   'First the DNA is copied. Each chromosome is now <b>two identical sisters</b>: PP on one, pp on the other.',
   '<b>Meiosis I: the pair separates.</b> One cell gets the P chromosome, the other the p chromosome. This is segregation.',
   '<b>Meiosis II: the sisters separate.</b> Each cell now has <b>one</b> chromosome, so <b>one</b> allele.',
   '<b>Four gametes:</b> two carry P and two carry p. Half and half.']);
 var HOM = film(['P', 'P'], [
-  'A <b>PP</b> plant: <b>two</b> chromosomes, and both carry <b>P</b>.',
-  'The DNA is copied: PP on one chromosome, PP on the other.',
+  'The <b>PP</b> plant. Its cells have <b>two</b> chromosomes of this pair, and both carry <b>P</b>.',
+  'First the DNA is copied. Each chromosome is now <b>two identical sisters</b>: PP on one, PP on the other.',
   '<b>Meiosis I:</b> the pair separates. Both cells get P.',
   '<b>Meiosis II:</b> the sisters separate. Each cell has one chromosome.',
   '<b>Four gametes, all P.</b> So a PP plant makes only <b>one kind</b> of gamete: P.']);
 function view(vb, inner, alt, wide) { return '<svg viewBox="' + vb.join(' ') + '" role="img" aria-label="' + alt + '" style="display:block;width:100%;max-width:' + (wide || 340) + 'px;height:auto">' + inner + '</svg>' + CREDIT; }
 function start(al, words) { return view([150, 0, 514, 244], BASE + cover(242) + stage(0, al), 'A cell with two chromosomes, carrying ' + al.join(' and ')) + '<p>' + words + '</p>'; }
 var TREE = view([30, 0, 745, 752], BASE + cover(750) + stage(0, ['P', 'p']) + stage(1, ['P', 'p']) + stage(2, ['P', 'p']), 'A Pp cell before meiosis, after its DNA is copied, and the two cells after meiosis I', 330);
-var GRID = '<svg viewBox="0 0 200 200" role="img" aria-label="An empty Punnett square with four boxes" style="display:block;width:150px;height:150px"><path d="M40 40H180V180H40ZM110 40V180M40 110H180" fill="none" stroke="#000" stroke-width="3"/></svg>';
 var KINDS = ['P', 'PP', 'p', 'Pp'], START = '<svg viewBox="150 0 514 244" role="img" aria-label="A cell with two chromosomes, each carrying P" style="display:block;width:100%;max-width:340px;height:auto">' + BASE + cover(242) + stage(0, ['P', 'P']) + '</svg><p>A purple pea plant is <b>PP</b>.</p>' + CREDIT;
 function back(b) {
   var S = b.S(), g = S.v.gm_g, su = S.sure.gm_g, how = { guess: 'Guessing', think: 'Think so', sure: 'Sure' }[su];
@@ -73,17 +72,13 @@ function square(boxes, four) {
 var SQF = [['Write each <b>kind</b> once: PP gives <b>P</b>. Pp gives <b>P</b> and <b>p</b>.', square(false), 'A Punnett square with one gamete on top and two on the side'], ['<b>Two boxes:</b> half PP, half Pp.', square(true), 'Two boxes: PP and Pp'], ['If you write P twice you get four boxes: 2 PP and 2 Pp. <b>Still half and half.</b>', square(true, true), 'Four boxes: PP, PP, Pp, Pp']]
   .map(function (f, i) { return { vb: [0, 0, 340, 260], mv: i, say: f[0], more: f[1], alt: f[2] }; });
 window.GAMETES10 = { name: 'How gametes form', doneMsg: 'You can make gametes now. Next: two gametes join.', seq: [
-  { id: 'gm_g', type: 'ask', why: false, sure: true, lead: 'Guess first', q: 'What is in <b>one</b> gamete of this plant?', html: START, opts: KINDS },
-  { id: 'gm_w1', type: 'model', sheet: false, lead: 'Watch a Pp cell make gametes', make: F.film('gm_w1', HET, { moves: MOVES }), btn: 'I saw all five', play: F.all, html: CREDIT, x: 'Two alleles in the parent, one in each gamete.' },
-  { id: 'gm_two', html: TREE, type: 'ask', sure: true, a: 0, lead: 'Where did two become one?', q: 'At which move did P and p end up in <b>different</b> cells?', opts: ['meiosis I, when the pair separated', 'when the DNA was copied', 'meiosis II, when the sisters separated'], x: 'The pair separates in meiosis I. That is the Law of Segregation.', quote: M.seg, hints: ['Which move pulled the two chromosomes apart?'], draft: true, src: SRC },
-  { id: 'gm_p', html: start(['P', 'P'], 'This plant is <b>PP</b>.'), type: 'ask', sure: true, a: 0, lead: 'Predict', q: 'Now a <b>PP</b> plant goes through meiosis. What will its four gametes be?', opts: ['all four P', 'two P and two p', 'all four PP'], x: 'Both chromosomes carry P, so every gamete gets P.', hints: ['Which letters are on the two chromosomes at the start?'], draft: true, src: SRC },
-  { id: 'gm_w2', type: 'model', sheet: false, lead: 'Check your prediction', make: F.film('gm_w2', HOM, { moves: MOVES }), btn: 'I saw all five', play: F.all, html: CREDIT, x: 'From PP to P: each gamete gets one chromosome of the two.' },
-  { id: 'gm_w', html: start(['p', 'p'], 'A white plant: <b>pp</b>.'), type: 'ask', sure: true, a: 0, lead: 'Without the picture', q: 'A white plant is <b>pp</b>. What do its gametes carry?', opts: ['every one carries p', 'every one carries pp', 'half carry P, half carry p'], x: 'One chromosome each, and both kinds of chromosome carry p.', quote: M.gamete, hints: ['A gamete has one allele for each locus.'], draft: true, src: SRC },
-  { id: 'gm_gg', html: start(['G', 'g'], 'A plant with yellow seeds: <b>Gg</b>.'), type: 'text', line: true, sure: true, lead: 'A new letter', label: 'A plant with yellow seeds is Gg. Write the two kinds of gametes it makes.', ph: 'Two letters', hints: [M.mono, 'One allele goes into each gamete.'], answer: 'G, g', read: Gen.list(['G', 'g']), draft: true, src: SRC },
-  { id: 'gm_back', type: 'text', lead: 'Look back at your guess', html: back, label: 'How does a PP plant get to a P gamete? Say it in your own words.', ph: 'The plant has two…', key: '<p>The PP plant has two chromosomes of the pair, each with P. Meiosis separates the pair and then the sisters. Each gamete gets one chromosome, so one P.</p>' },
-  { id: 'gm_sq', html: GRID, type: 'ask', sure: true, a: 0, lead: 'Where the gametes go', q: 'In a Punnett square, where do you write the gametes?', opts: ['across the top and down the left side', 'inside the four boxes', 'under the square'], x: 'The boxes are for the zygotes.', quote: M.grid, hints: ['The boxes show what two gametes make together.'], draft: true, src: SRC },
+  { id: 'gm_g', right: 0, back: 'gm_back', type: 'ask', why: false, sure: true, lead: 'Guess first', q: 'What is in <b>one</b> gamete of this plant?', html: START, opts: KINDS },
+  { id: 'gm_w2', type: 'model', sheet: false, lead: 'Check your guess: the PP plant', make: F.film('gm_w2', HOM, { moves: MOVES }), btn: 'I saw all five', play: F.all, html: CREDIT, x: 'From PP to P: each gamete gets one chromosome of the two.' },
+  { id: 'gm_w1', type: 'model', sheet: false, lead: 'Now a Pp plant', make: F.film('gm_w1', HET, { moves: MOVES }), btn: 'I saw all five', play: F.all, html: CREDIT, x: 'Two alleles in the parent, one in each gamete.' },
+  { id: 'gm_two', html: TREE, type: 'ask', sure: true, a: 0, lead: 'Where did two become one?', q: 'At which move did P and p end up in <b>different</b> cells?', opts: ['meiosis I, when the pair separated', 'when the DNA was copied', 'meiosis II, when the sisters separated'], x: 'The pair separates in meiosis I: two chromosomes become one in each cell. So meiosis is a <b>reduction division</b>. For the alleles, this is the Law of Segregation.', quote: M.seg, hints: ['Which move pulled the two chromosomes apart?'], draft: true, src: SRC },
+  { id: 'gm_gg', html: start(['G', 'g'], 'A plant with yellow seeds: <b>Gg</b>.'), type: 'text', line: true, sure: true, lead: 'A new letter', q: 'Write the two kinds of gametes it makes.', label: 'Write the two kinds of gametes of the Gg plant.', ph: 'Two letters', hints: [M.mono, 'One allele goes into each gamete.'], answer: 'G, g', read: Gen.list(['G', 'g']), draft: true, src: SRC },
   { id: 'gm_group', type: 'model', sheet: false, lead: 'Four gametes, how many kinds?', make: group, btn: 'Go on', play: function (d) { d.querySelectorAll('[data-g]').forEach(function (x) { var k = d.querySelector('[data-g]'); if (k) k.click(); }); }, x: 'Every parent makes several gametes. What differs is how many kinds.' },
-  { id: 'gm_box', type: 'ask', sure: true, a: 0, lead: 'Predict the square', q: 'Cross <b>PP x Pp</b>. If you write each <b>kind</b> of gamete only once, how many boxes does the square need?', html: row(['P', 'P', 'P', 'P'], false) + row(['P', 'P', 'p', 'p'], false), opts: ['2 boxes', '4 boxes', '16 boxes'], x: 'PP has one kind, Pp has two: 1 x 2 = 2 boxes.', quote: M.grid, hints: ['How many kinds does PP have? How many does Pp have?'], draft: true, src: SRC },
-  { id: 'gm_sqf', type: 'model', sheet: false, lead: 'Watch the square', make: F.film('gm_sqf', SQF, { moves: ['Kinds', 'Boxes', 'Written twice'] }), btn: 'I saw all three', play: F.all, x: 'The square lists kinds of gametes.' }
+  { id: 'gm_back', type: 'text', lead: 'Look back at your guess', html: back, label: 'How does a PP plant get to a P gamete? Say it in your own words.', ph: 'The plant has two…', key: '<p>The PP plant has two chromosomes of the pair, each with P. Meiosis separates the pair and then the sisters. Each gamete gets one chromosome, so one P.</p>' }
 ] };
+window.SQFILM10 = { id: 'gm_sqf', type: 'model', sheet: false, lead: 'Each kind once', make: F.film('gm_sqf', SQF, { moves: ['Kinds', 'Boxes', 'Written twice'] }), btn: 'I saw all three', play: F.all, x: 'The square lists kinds of gametes.' };   // shown in the step The Punnett square
 })();

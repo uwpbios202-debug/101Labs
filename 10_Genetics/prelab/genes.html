@@ -19,15 +19,24 @@
 <script src="/101Labs/shared/lab/know.js?v=5"></script>
 <script src="/101Labs/shared/lab/film.js?v=3"></script>
 <script src="../manual10.js?v=1"></script>
-<script src="../genetics.js?v=10"></script>
-<script src="focus10.js?v=2"></script>
-<script src="assort10.js?v=9"></script>
-<script src="alleles10.js?v=8"></script>
-<script src="gametes10.js?v=3"></script>
+<script src="../genetics.js?v=11"></script>
+<script src="focus10.js?v=3"></script>
+<script src="assort10.js?v=10"></script>
+<script src="alleles10.js?v=9"></script>
+<script src="gametes10.js?v=4"></script>
 <script>
 (function () {
 'use strict';
-var K = LabKnow;
+var K = LabKnow, M = M10;
+// an answer may start with "the" or "a", and F1 may be typed as F₁
+function says(fn) { return { test: function (t) { t = t.replace(/^(the|an?) /, '').replace(/₁/g, '1').replace(/₂/g, '2'); return fn.test ? fn.test(t) : fn(t); } }; }
+function know(c) { Object.keys(c.items).forEach(function (k) { c.items[k].ok = says(c.items[k].ok); }); return K.step(c); }
+// the people of a pedigree: which sex, and with the trait or not
+function person(sex, trait) { return function (t) {
+  var she = /\b(females?|wom[ae]n|girls?|mothers?|sisters?|daughters?)\b/.test(t), he = /\b(males?|m[ae]n|boys?|fathers?|brothers?|sons?)\b/.test(t);
+  var has = /affect|trait|sick|dark|shaded/.test(t.replace(/\bun-?(affected|shaded)|\b(not|non-?|isn’t) ?(an )?(affected|shaded|dark|sick)|\b(without|no|not have|doesn’t have|lacks?)( the| a)? (trait|sickness)/g, ''));
+  return (sex === 'f' ? she && !he : he && !she) && has === trait;
+}; }
 function word(x, y, s) { return '<text x="' + x + '" y="' + y + '" font-size="52" font-weight="700" text-anchor="middle" fill="#000">' + s + '</text>'; }
 // the words and letters of the labeled picture, without the answers
 var GENO = [[155, 'Purple', 'PP'], [385, 'Purple', 'Pp'], [610, 'Purple', 'Pp'], [850, 'White', 'pp']].map(function (r) { return word(222, r[0], r[1]) + word(880, r[0], '<tspan font-style="italic">' + r[2] + '</tspan>'); }).join('') + word(222, 1000, '3 : 1') + word(880, 1000, '1 : 2 : 1');
@@ -50,29 +59,34 @@ var MADE = chip(760, 225, 'gene: flower color', '#fff', '#000', 2.2) + chip(760,
 var NONE = chip(760, 420, 'gene: flower color', '#fff', '#000', 2.2) + chip(760, 505, 'allele: white', '#fff', '#000', 3) + on('M735 592L960 592', 3.8) +
   '<g class="on1" style="animation-delay:5.2s"><circle cx="1070" cy="592" r="62" fill="#fff" stroke="#000" stroke-width="7" stroke-dasharray="16 12"/><path d="M1035 557L1105 627M1105 557L1035 627" stroke="#b3141b" stroke-width="13" stroke-linecap="round"/></g>' + chip(1180, 490, 'no protein', '#fff', '#000', 5.2) + chip(1150, 685, 'no purple color', '#fff', '#000', 6.4);
 document.head.insertAdjacentHTML('beforeend', '<style>.kl .go1{stroke-dasharray:1;stroke-dashoffset:0}.kl .dot1{offset-distance:100%}@media not (prefers-reduced-motion:reduce){.kl .on1{animation:k1-on .4s ease-out both}.kl .go1{animation:k1-line 1.5s .4s ease-in-out both}.kl .dot1{animation:k1-move 1.5s .4s ease-in-out both}.kl .beat{animation:k1-beat .6s ease-in-out infinite alternate both}}@keyframes k1-beat{from{opacity:.15}to{opacity:1}}@keyframes k1-on{from{opacity:0}}@keyframes k1-line{from{stroke-dashoffset:1}}@keyframes k1-move{from{offset-distance:0%}}</style>');
+// the Punnett square: study it, watch it filled with each kind once, then fill one. T and t come from the manual, p. 10-2
+var SQUARE = know({ id: 'square', name: 'The Punnett square', cols: ['What you see', 'What it tells you'], study: 'Study the square', what: 'answers', doneMsg: 'Next: what you see, and which alleles are there.', vb: [17, 0, 370, 360], pic: K.crop('../images/punnett.jpg', 395, 360, [17, 0, 370, 360], 'A square with four boxes. Letters P and p stand on top and on the left. In the boxes: PP, Pp, Pp and pp. Three flowers are purple, one is white', 'Campbell Biology, Figure 14.5'), note: 'P = purple (dominant), p = white (recessive).',
+  groups: [['', ['one', 'box', 'f2', 'two']]], items: {
+   one: { name: 'Gametes of one F1 plant (sperm)', job: 'Stand across the top. Each has one allele', at: [300, 42], see: [['e', 124, 42, 25, 25], ['e', 217, 42, 25, 25]], ok: /gamet|sperm|egg|pollen/ },
+   box: { name: 'A possible zygote', job: 'Has one allele from the top and one from the left', at: [310, 122], see: [['r', 171, 72, 100, 100]], ok: /zygot|offspring/ },
+   f2: { name: 'F2 generation', job: 'Are the offspring of two F1 plants: all four boxes', at: [310, 222], see: [['r', 70, 72, 201, 200]], ok: /^f ?-?2\b|second/ },
+   two: { name: 'Gametes of the other F1 plant (eggs)', job: 'Stand along the left side', at: [42, 285], see: [['e', 42, 124, 24, 25], ['e', 42, 224, 24, 25]], ok: /gamet|sperm|egg|pollen/ } } });
+SQUARE.seq.push(SQFILM10, Gen.square({ id: 'gc_sq', lead: 'Now you fill a square: Tt x Tt', html: '<p><b>Key:</b> T = tall (dominant), t = short (recessive)</p><p>Cross two F1 plants. Both are Tt.</p>', pool: [['T', 't']], top: { name: 'F1 plant 1', g: [['T', 't']] }, side: { name: 'F1 plant 2', g: [['T', 't']] }, geno: true,
+ phen: [{ n: 'tall', c: '#5fae3f', bg: '#d5efc5', t: function (k) { return Gen.has(k, 'T'); }, hint: 'Tall is dominant: one T is enough. Count every box with at least one T.' }, { n: 'short', c: '#ffd84d', bg: '#fff3b0', t: function (k) { return !Gen.has(k, 'T'); }, hint: 'Short is recessive: only tt is short.' }],
+ x: 'These four boxes are the F2 generation: 3 tall : 1 short.' }));
 LabBench.init({ lab: 10, key: 'lab10.genes.v1', clears: true, resets: true, title: 'Genes and Crosses', pages: '10-1, 10-2, 10-3, 10-5, 10-6, 10-8', next: 'prelab.html', steps: FOCUS10([
- K.step({ id: 'loci', name: 'Alleles on chromosomes', doneMsg: 'Next: what makes two alleles different.', vb: [0, 0, 1402, 718], pic: K.crop('../images/alleles_u.jpg', 1402, 718, [0, 0, 1402, 718], 'A blue and a red chromosome. Each has one narrow band, and an arrow leads from it to a piece of DNA. The upper DNA leads to a protein and a purple flower', 'Campbell Biology, Figure 14.4'), note: 'One allele for purple is enough: this flower is purple.',
+ know({ id: 'loci', name: 'Alleles on chromosomes', doneMsg: 'Next: what makes two alleles different.', vb: [0, 0, 1402, 718], pic: K.crop('../images/alleles_u.jpg', 1402, 718, [0, 0, 1402, 718], 'A blue and a red chromosome. Each has one narrow band, and an arrow leads from it to a piece of DNA. The upper DNA leads to a protein and a purple flower', 'Campbell Biology, Figure 14.4'), note: 'One allele for purple is enough: this flower is purple.',
   groups: [['', ['homologs', 'locus', 'dominant', 'recessive']]], items: {
    homologs: { name: 'Homologous chromosomes', job: '1. Blue is from dad, red is from mom.<br><br>2. Both have the same loci.', at: [100, 363], see: [['r', 18, 252, 320, 50], ['r', 18, 426, 320, 48]], draw: ring(18, 252, 320, 50, 0) + parent(277, 'from dad', '#0b5c80', 0) + ring(18, 426, 320, 48, 1.2) + parent(450, 'from mom', '#b3141b', 1.2), ok: /homolog/ },
-   locus: { name: 'Locus', job: 'Is the place of a gene on a chromosome', at: [400, 363], see: [['r', 226, 250, 32, 54], ['r', 226, 424, 32, 52]], ok: /^loc/ },
-   dominant: { name: 'Dominant allele', job: '1. The <b>gene</b> is flower color.<br><br>2. This <b>allele</b>, one version of the gene, makes a protein for purple color.<br><br>3. It is <b>dominant</b>: one copy is enough to show.', at: [480, 38], see: [['r', 18, 252, 320, 50], ['l', 60, 241, 258, 250, 205, 300, 175], ['r', 278, 76, 404, 100], DIFF[1], ['r', 1022, 24, 184, 184], ['r', 1210, 310, 150, 130]], draw: follow(ARROW.blue, 252, 76) + MADE, ok: /^dom/ },
-   recessive: { name: 'Recessive allele', job: '1. The <b>gene</b> is the same: flower color.<br><br>2. This <b>allele</b> makes no protein for color.<br><br>3. It is <b>recessive</b>: white shows only with two copies.', at: [480, 692], see: [['r', 18, 426, 320, 48], ['l', 60, 241, 470, 250, 520, 300, 545], ['r', 278, 541, 404, 102], DIFF[0]], draw: follow(ARROW.red, 426, 541) + NONE, ok: /^rec/ } } }),
+   locus: { name: 'Locus', job: 'Is the place of a gene on a chromosome', at: [400, 363], see: [['r', 226, 250, 32, 54], ['r', 226, 424, 32, 52]], ok: /^(gene |allele )?loc/ },
+   dominant: { name: 'Dominant allele', job: '1. The <b>gene</b> is flower color.<br><br>2. This <b>allele</b>, one version of the gene, makes a protein for purple color.<br><br>3. It is <b>dominant</b>: one copy is enough to show.', at: [480, 38], see: [['r', 18, 252, 320, 50], ['l', 60, 241, 258, 250, 205, 300, 175], ['r', 278, 76, 404, 100], DIFF[1], ['r', 1022, 24, 184, 184], ['r', 1210, 310, 150, 130]], draw: follow(ARROW.blue, 252, 76) + MADE, ok: /^dom|^purple allele|allele for purple/ },
+   recessive: { name: 'Recessive allele', job: '1. The <b>gene</b> is the same: flower color.<br><br>2. This <b>allele</b> makes no protein for color.<br><br>3. It is <b>recessive</b>: white shows only with two copies.', at: [480, 692], see: [['r', 18, 426, 320, 48], ['l', 60, 241, 470, 250, 520, 300, 545], ['r', 278, 541, 404, 102], DIFF[0]], draw: follow(ARROW.red, 426, 541) + NONE, ok: /^rec|^white allele|allele for white/ } } }),
  ALLELES10,
  GAMETES10,
- K.step({ id: 'cross', name: 'From parents to offspring', cols: ['Word', 'What it means'], study: 'Study each word', what: 'words', doneMsg: 'Next: the same thing in a square.', vb: [0, 0, 450, 602], pic: K.crop('../images/segregation.jpg', 450, 602, [0, 0, 450, 602], 'A purple flower PP and a white flower pp. Their cells P and p join. The next flower is purple, Pp. Half of its cells get P, half get p', 'Campbell Biology, Figure 14.5'),
+ know({ id: 'cross', name: 'From parents to offspring', cols: ['Word', 'What it means'], study: 'Study each word', what: 'words', doneMsg: 'Next: the same thing in a square.', vb: [0, 0, 450, 602], pic: K.crop('../images/segregation.jpg', 450, 602, [0, 0, 450, 602], 'A purple flower PP and a white flower pp. Their cells P and p join. The next flower is purple, Pp. Half of its cells get P, half get p', 'Campbell Biology, Figure 14.5'),
   groups: [['', ['p', 'gametes', 'fert', 'f1', 'seg']]], items: {
    p: { name: 'P generation (parents)', job: 'Are the two organisms you cross. Each has two alleles for each locus', at: [415, 40], see: [['r', 20, 14, 412, 184]], ok: /parent|^p\b/ },
    gametes: { name: 'Gametes', job: 'Have one allele for each locus', at: [385, 229], see: [['e', 138, 229, 25, 25], ['e', 302, 229, 25, 25]], ok: /gamet|sperm|egg/ },
    fert: { name: 'Fertilization', job: 'Joins two gametes', at: [290, 300], see: [['l', 16, 160, 243, 219, 279, 219, 325], ['l', 16, 284, 245, 219, 279]], ok: /fertili/ },
    f1: { name: 'F1 generation', job: 'Are the first offspring. All are Pp: heterozygous', at: [385, 400], see: [['r', 105, 342, 215, 172]], ok: /^f ?-?1\b|first|offspring/ },
    seg: { name: 'Law of Segregation', job: 'The two alleles of the F1 plant go into separate gametes', at: [385, 545], see: [['r', 74, 520, 90, 50], ['r', 240, 520, 90, 50]], ok: /segreg/ } } }),
- K.step({ id: 'square', name: 'The Punnett square', cols: ['What you see', 'What it tells you'], study: 'Study the square', what: 'answers', doneMsg: 'Next: what you see, and which alleles are there.', vb: [17, 0, 370, 360], pic: K.crop('../images/punnett.jpg', 395, 360, [17, 0, 370, 360], 'A square with four boxes. Letters P and p stand on top and on the left. In the boxes: PP, Pp, Pp and pp. Three flowers are purple, one is white', 'Campbell Biology, Figure 14.5'), note: 'P = purple (dominant), p = white (recessive).',
-  groups: [['', ['one', 'box', 'f2', 'two']]], items: {
-   one: { name: 'Gametes of one F1 plant (sperm)', job: 'Stand across the top. Each has one allele', at: [300, 42], see: [['e', 124, 42, 25, 25], ['e', 217, 42, 25, 25]], ok: /gamet|sperm/ },
-   box: { name: 'A possible zygote', job: 'Has one allele from the top and one from the left', at: [310, 122], see: [['r', 171, 72, 100, 100]], ok: /zygot|offspring/ },
-   f2: { name: 'F2 generation', job: 'Are the offspring of two F1 plants: all four boxes', at: [310, 222], see: [['r', 70, 72, 201, 200]], ok: /^f ?-?2\b|second/ },
-   two: { name: 'Gametes of the other F1 plant (eggs)', job: 'Stand along the left side', at: [42, 285], see: [['e', 42, 124, 24, 25], ['e', 42, 224, 24, 25]], ok: /gamet|egg/ } } }),
- K.step({ id: 'geno', name: 'Phenotype and genotype', cols: ['Word', 'What it means'], study: 'Study each word', what: 'words', doneMsg: 'Next: two genes at once.', vb: [0, 0, 1100, 1020], pic: K.crop('../images/genotype_u.jpg', 1100, 1010, [0, 0, 1100, 1020], 'Four flowers in a column: three purple, one white. Left: purple, purple, purple, white, 3 to 1. Right: PP, Pp, Pp, pp, 1 to 2 to 1', 'Campbell Biology, Figure 14.6', GENO),
+ SQUARE,
+ know({ id: 'geno', name: 'Phenotype and genotype', cols: ['Word', 'What it means'], study: 'Study each word', what: 'words', doneMsg: 'Next: two genes at once.', vb: [0, 0, 1100, 1020], pic: K.crop('../images/genotype_u.jpg', 1100, 1010, [0, 0, 1100, 1020], 'Four flowers in a column: three purple, one white. Left: purple, purple, purple, white, 3 to 1. Right: PP, Pp, Pp, pp, 1 to 2 to 1', 'Campbell Biology, Figure 14.6', GENO),
   groups: [['', ['pheno', 'geno', 'homo', 'hetero', 'pr', 'gr']]], items: {
    pheno: { name: 'Phenotype', job: 'Is what you see: purple or white', at: [80, 80], see: [['r', 24, 23, 396, 684], ['r', 24, 723, 396, 218]], ok: /^pheno(?!.*ratio)/ },
    geno: { name: 'Genotype', job: 'Is the pair of alleles: PP, Pp or pp', at: [1025, 80], see: [['r', 683, 25, 397, 219], ['r', 683, 256, 397, 452], ['r', 683, 724, 397, 217]], ok: /^geno(?!.*ratio)/ },
@@ -81,21 +95,21 @@ LabBench.init({ lab: 10, key: 'lab10.genes.v1', clears: true, resets: true, titl
    pr: { name: 'Phenotypic ratio', job: 'Counts what you see: 3 purple : 1 white', at: [380, 982], see: [['r', 130, 948, 184, 68]], ok: /pheno.*ratio/ },
    gr: { name: 'Genotypic ratio', job: 'Counts the pairs of alleles: 1 PP : 2 Pp : 1 pp', at: [1050, 982], see: [['r', 750, 948, 260, 68]], ok: /geno.*ratio/ } } }),
  ASSORT10,
- K.step({ id: 'dom', name: 'Degrees of dominance', cols: ['Kind', 'What you see'], study: 'Study the four kinds', doneMsg: 'Next: read a family.', vb: [0, 0, 830, 380], pic: DOM,
+ know({ id: 'dom', name: 'Degrees of dominance', cols: ['Word', 'What it means'], study: 'Study the four words', what: 'words', doneMsg: 'Next: read a family.', vb: [0, 0, 830, 380], pic: DOM,
   groups: [['', ['complete', 'incomplete', 'codom', 'multiple']]], items: {
    complete: { name: 'Complete dominance', job: 'The heterozygote looks like the dominant homozygote', at: [28, 90], see: [['r', 54, 28, 344, 148]], ok: /^(complete|full)/ },
    incomplete: { name: 'Incomplete dominance', job: 'The heterozygote is in between: red and white give pink', at: [446, 90], see: [['r', 472, 4, 344, 200]], ok: /incomplete/ },
    codom: { name: 'Codominance', job: 'Both alleles show: type AB has the A and the B molecules', at: [28, 300], see: [['r', 54, 228, 344, 144]], ok: /co-? ?dom/ },
-   multiple: { name: 'Multiple alleles', job: 'There are 3 or more alleles in a population. One person still has only two', at: [796, 342], see: [['r', 472, 228, 344, 138]], ok: /multip/ } } }),
- K.step({ id: 'family', name: 'Read a pedigree', cols: ['Sign', 'What it means'], study: 'Study the signs', what: 'answers', doneMsg: 'You can read a pedigree now.', vb: [8, 0, 672, 587], pic: K.crop('../images/pedigree_ptc.jpg', 680, 587, [8, 0, 672, 587], 'A family chart with three rows of squares and circles, some dark. Under each one stand its alleles: TT, Tt or tt. Two photos show the sisters of the last row', 'Campbell Biology, Figure 14.15'), note: 'Dark: this person cannot taste the chemical PTC. The trait is recessive: tt. On p. 10-8 a carrier has a small dark mark.',
+   multiple: { name: 'Multiple alleles', job: 'Is not a degree of dominance. The gene has 3 or more alleles in a population. One person still has only two', at: [796, 342], see: [['r', 472, 228, 344, 138]], ok: /multip/ } } }),
+ know({ id: 'family', name: 'Read a pedigree', cols: ['Sign', 'What it means'], study: 'Study the signs', what: 'answers', doneMsg: 'You can read a pedigree now.', vb: [8, 0, 672, 587], pic: K.crop('../images/pedigree_ptc.jpg', 680, 587, [8, 0, 672, 587], 'A family chart with three rows of squares and circles, some dark. Under each one stand its alleles: TT, Tt or tt. Two photos show the sisters of the last row', 'Campbell Biology, Figure 14.15'), note: 'Dark: this person cannot taste the chemical PTC. The trait is recessive: tt. On p. 10-8 a carrier has a small dark mark.',
   groups: [['', ['male', 'maleaff', 'female', 'offspring', 'mating', 'femaleaff', 'carrier']]], items: {
-   male: { name: 'Male', job: 'Is a square', at: [92, 26], see: SQ([148, 24, 410, 24, 171, 222, 241, 222, 312, 222]), ok: /^(?!.*(female|affect|trait|sick|dark)).*(male|man\b|father)/ },
-   maleaff: { name: 'Affected male', job: 'Is a dark square: he has the trait', at: [354, 26], see: SQ([410, 24, 171, 222, 241, 222]), ok: /^(?!.*(female|unaff|without)).*(affect|trait|dark).*|^(?!.*(female|unaff|without)).*male.*(affect|trait|dark)/ },
-   female: { name: 'Female', job: 'Is a circle', at: [580, 26], see: CI([263, 24, 524, 24, 100, 222, 421, 222, 517, 222, 318, 411, 415, 411]), ok: /^(?!.*(affect|trait|sick|dark)).*(female|woman|mother)/ },
+   male: { name: 'Male', job: 'Is a square', at: [92, 26], see: SQ([148, 24, 410, 24, 171, 222, 241, 222, 312, 222]), ok: person('m', false) },
+   maleaff: { name: 'Affected male', job: 'Is a dark square: he has the trait', at: [354, 26], see: SQ([410, 24, 171, 222, 241, 222]), ok: person('m', true) },
+   female: { name: 'Female', job: 'Is a circle', at: [580, 26], see: CI([263, 24, 524, 24, 100, 222, 421, 222, 517, 222, 318, 411, 415, 411]), ok: person('f', false) },
    offspring: { name: 'Offspring line', job: 'Leads down to the children, oldest on the left', at: [245, 110], see: [['l', 14, 206, 34, 206, 150], ['l', 14, 100, 196, 100, 150, 312, 150, 312, 196]], ok: /offspring|child|progeny|sibling/ },
-   mating: { name: 'Mating', job: 'Is a horizontal line between two people', at: [366, 186], see: [['l', 14, 172, 24, 240, 24], ['l', 14, 434, 24, 500, 24], ['l', 14, 336, 222, 398, 222]], ok: /mat(ing|e)|parents|marri|cross/ },
-   femaleaff: { name: 'Affected female', job: 'Is a dark circle: she has the trait', at: [572, 222], see: CI([517, 222, 318, 411]), ok: /^(?!.*(unaff|without|\bmale)).*(affect|trait|dark)/ },
-   carrier: { name: 'Carrier (Tt)', job: 'Has one recessive allele, but does not have the trait', at: [440, 306], see: SQ([148, 24, 312, 222]).concat(CI([263, 24, 524, 24, 421, 222])), ok: /carrier/ } } }),
+   mating: { name: 'Mating', job: 'Is a horizontal line between two people', at: [366, 186], see: [['l', 14, 172, 24, 240, 24], ['l', 14, 434, 24, 500, 24], ['l', 14, 336, 222, 398, 222]], ok: /mat(ing|e)|parents|marri|cross|couple/ },
+   femaleaff: { name: 'Affected female', job: 'Is a dark circle: she has the trait', at: [572, 222], see: CI([517, 222, 318, 411]), ok: person('f', true) },
+   carrier: { name: 'Carrier (Tt)', job: 'Has one recessive allele, but does not have the trait', at: [440, 306], see: SQ([148, 24, 312, 222]).concat(CI([263, 24, 524, 24, 421, 222])), ok: /carrier|heteroz/ } } }),
  { name: 'Look back', back: true }
 ]), look: { label: 'Which two words do you still mix up?', ph: 'I mix up…' } });
 })();
