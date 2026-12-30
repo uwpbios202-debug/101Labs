@@ -148,14 +148,14 @@ function all(K, miss) { return '<div class="all">' + K.map(function (k) { return
 function btn(a, words, on, more) { return '<button type="button" data-a="' + a + '"' + (on === undefined ? '' : ' aria-pressed="' + !!on + '"') + (more || '') + '>' + words + '</button>'; }
 function playFilm(el) { for (var k = 0, t; k < 40 && (t = el.querySelector('[data-r="c"]') || el.querySelector('[data-r="1"]:not([disabled])')); k++) t.click(); }
 function hide(s) { return HIDE; }
-// ---- every gamete found: the celebration (party.js). 4: confetti, 8: balloons too, 16: the fireworks ----
-function party(n) { if (window.PARTY) PARTY.go(n > 8 ? 3 : n > 4 ? 2 : 1); }
+// ---- every gamete found: the celebration (party.js). The harder the parent, the more: 4 loci confetti, 5 loci or 8 gametes balloons too, 6 loci or 16 gametes the fireworks ----
+function party(g) { var n = kinds(g).length; if (window.PARTY) PARTY.go(n > 8 || g.length > 5 ? 3 : n > 4 || g.length > 4 ? 2 : 1); }
 function cheer(show) { return show && window.PARTY ? link('data-p="again"', '🎆 Celebrate again') + link('data-p="sound"', PARTY.sound() ? '🔊 Turn sound off' : '🔇 Turn sound on') : ''; }
 document.addEventListener('click', function (e) {
-  var t = e.target.closest('.gb [data-p]'), k, n; if (!window.PARTY) return;
+  var t = e.target.closest('.gb [data-p]'), k, g; if (!window.PARTY) return;
   if (!t) { if (e.target.closest('main button, nav a, header a')) PARTY.stop(); return; }
-  n = kinds(t.closest('.gb').querySelector('.par').textContent.split(' ')).length; k = t.getAttribute('data-p');
-  if (k === 'again') party(n); else t.textContent = PARTY.sound(!PARTY.sound()) ? '🔊 Turn sound off' : '🔇 Turn sound on';
+  g = t.closest('.gb').querySelector('.par').textContent.split(' '); k = t.getAttribute('data-p');
+  if (k === 'again') party(g); else t.textContent = PARTY.sound(!PARTY.sound()) ? '🔊 Turn sound off' : '🔇 Turn sound on';
 }, true);   // "I am done" comes when a parent is finished
 function wire(el, act, typed) {
   el.addEventListener('click', function (e) { var t = e.target.closest('[data-a]'); if (t && !t.disabled) act(t.getAttribute('data-a')); });
@@ -167,21 +167,22 @@ function focus(el, a) { var f = el.querySelector('[data-a="' + a + '"]:not([disa
 // ---- with help: one parent, four moves ----
 function build(id, n) { return function (el, saved, b) {
   var s = saved && good(saved.g) && saved.g.length === n && saved.w ? JSON.parse(JSON.stringify(saved)) : fresh(0, 2), say = '', ok = false, moved = false, win = 0;
-  function fresh(done, h) { return { g: parent(n, h), h: h, st: 0, num: [], n: 0, calc: false, ver: false, at: 0, add: [], w: [], tries: 0, done: done }; }
+  function fresh(done, h) { return { g: parent(n, h), h: h, asked: false, st: 0, num: [], n: 0, calc: false, ver: false, at: 0, add: [], w: [], tries: 0, done: done }; }
   function draw() {
     var g = s.g, K = kinds(g), st = s.st, at = st === 2 ? s.at : n, right = s.ver && s.n === count(g), o;
     function pic(t, words) { return show(t, words, st < 2 ? 1 : .85); }
-    var tools = (st ? link('data-a="back"', '← Back') : '') + link('data-a="new"', 'A different parent');
+    var tools = (st || s.asked ? link('data-a="back"', '← Back') : '') + link('data-a="new"', 'A different parent');
     var phone = window.innerWidth < 600, z = phone ? 1 : .85, P = phone ? 40 : K.length > 8 ? 29 : 36;   // P = the height of one line: branch and box
     var T = st < 2 ? '' : st === 3 ? show(tree(g, n, false, { still: !moved, shade: true, across: true, bare: phone, row: P / z, col: phone ? Math.min(58, Math.floor((window.innerWidth - 246) / (n - 1))) : 58 }), 'Branches with ' + K.length + ' paths', z) : pic(tree(g, at, st === 4, { still: !moved, list: st === 4, next: st === 2, shade: true }), 'Branches with ' + kinds(g.slice(0, at)).length + ' paths');
-    if (st === 0) o = ask('How many <b>different</b> alleles can each locus give? Tap 1 or 2 under each one.', go('c0', 'Check') + tools) + note() + '<div class="loci">' + g.map(function (p, i) { return '<div class="lo" role="group" aria-label="' + p + '"><b>' + p + '</b><div class="row">' + btn('u' + i + '1', '1', s.num[i] === 1) + btn('u' + i + '2', '2', s.num[i] === 2) + '</div></div>'; }).join('') + '</div>';
+    if (st === 0 && !s.asked) o = ask(exq(g.join('')), go('start', 'Start →') + tools);   // the question comes first, every time
+    else if (st === 0) o = ask('How many <b>different</b> alleles can each locus give? Tap 1 or 2 under each one.', go('c0', 'Check') + tools) + note() + '<div class="loci">' + g.map(function (p, i) { return '<div class="lo" role="group" aria-label="' + p + '"><b>' + p + '</b><div class="row">' + btn('u' + i + '1', '1', s.num[i] === 1) + btn('u' + i + '2', '2', s.num[i] === 2) + '</div></div>'; }).join('') + '</div>';
     var nums = g.map(function (p, i) { return btn('n' + (i + 1), i + 1, s.n === i + 1); }).join('');
     if (st === 1) o = (right ? ask('✓ <b>Verified:</b> ' + times(g) + ' = ' + K.length + ' gametes. The same answer.', go('branch', 'Now branch →') + tools) : s.calc && !s.ver ? ask('Is it right? Press Verify. It multiplies the 2s and 1s.', go('verify', 'Verify') + tools) : ask(s.n && !s.ver ? '<b>n = ' + s.n + '.</b> Now press Calculate.' : '<b>How many loci are heterozygous?</b> Tap ' + g.map(function (p, i) { return i + 1; }).join(', ').replace(/, (\d)$/, ' or $1') + '.', nums + (s.n && !s.ver ? go('calc', 'Calculate') : '') + tools)) +
       (s.ver && !right ? '<p class="msg bad" role="status"><b>Not the same:</b> ' + times(g) + ' = <b>' + K.length + ' gametes</b>, not ' + Math.pow(2, s.n) + '. Heterozygous: ' + hets(g) + '. Tap another number.</p>' : '') +
       pic({ vb: [12, 0, 56 + (n - 1) * COL, 66], svg: cards(g, 1) }, 'The parent with 2 or 1 under each locus') + '<div class="calc">' + formula(s.n, s.calc) + '</div>';
     if (st === 2) { var U = g[s.at][0].toUpperCase(); o = ask('<b>' + g[s.at] + ':</b> what does ' + (s.at ? 'each branch get?' : 'it give?') + ' Tap one letter or both. Then press Draw it.', [U, U.toLowerCase()].map(function (a) { return btn('a' + a, a, s.add.indexOf(a) > -1); }).join('') + go('c2', 'Draw it') + tools) + (ok ? '' : note()) + T; }
     if (st === 3) o = ask('<b>Read each path.</b> Write one gamete in each box.', go('check', 'Check') + (s.tries > 1 ? btn('show', 'Show them') : '') + tools) + note() + '<div class="across" style="--line:' + P + 'px;--top:' + (phone ? 0 : 72 * z) + 'px"><div>' + T + '</div>' + boxes(s, K, b) + '</div>';
-    if (st === 4) o = ask('The formula says <b>' + K.length + ' gametes</b>. ' + (s.shown ? 'Here are all ' + K.length + '.' : 'You found <b>' + K.length + '</b>. ✓ None is missing.'), DONE + cheer(!s.shown)) + T + '<div class="calc">' + formula(count(g), true) + '</div><div class="mid"><span>Build another. Heterozygous loci:</span>' + [2, 3, 4].filter(function (h) { return h < n; }).map(function (h) { return btn('h' + h, h === 4 ? '4 (exam)' : h); }).join('') + '</div>';
+    if (st === 4) o = ask('<b>a.</b> The formula says <b>' + K.length + ' gametes</b>. <b>b.</b> ' + (s.shown ? 'Here are all ' + K.length + '.' : 'You found <b>' + K.length + '</b>. ✓ None is missing.'), DONE + cheer(!s.shown)) + T + '<div class="calc">' + formula(count(g), true) + '</div><div class="mid"><span>Build another. Heterozygous loci:</span>' + [2, 3, 4].filter(function (h) { return h < n; }).map(function (h) { return btn('h' + h, h === 4 ? '4 (exam)' : h); }).join('') + '</div>';
     el.innerHTML = hide(s) + '<div class="gb"><span class="par" hidden>' + g.join(' ') + '</span>' + o + '</div>';
   }
   function note() { return say ? '<p class="msg' + (ok ? ' ok' : ' bad') + '" role="status">' + say + '</p>' : ''; }
@@ -189,7 +190,8 @@ function build(id, n) { return function (el, saved, b) {
     var g = s.g, K = kinds(g), v = a.slice(1), i; say = ''; ok = moved = false;
     if (a === 'new') s = fresh(s.done, s.h);
     else if (/^h\d$/.test(a)) s = fresh(s.done, +v);
-    else if (a === 'back') { if (s.st === 3) { s.st = 2; s.at = n - 1; s.add = []; } else if (s.st === 2 && s.at) { s.at--; s.add = []; } else s.st--; }
+    else if (a === 'start') s.asked = true;
+    else if (a === 'back') { if (!s.st) s.asked = false; else if (s.st === 3) { s.st = 2; s.at = n - 1; s.add = []; } else if (s.st === 2 && s.at) { s.at--; s.add = []; } else s.st--; }
     else if (a === 'show') { s.st = 4; s.shown = true; s.done++; }
     else if (a[0] === 'u') s.num[+v[0]] = +v[1];
     else if (a === 'c0') { i = g.map(function (p, k) { return s.num[k] === gives(p).length; }).indexOf(false); if (i < 0) s.st = 1; else say = !s.num[i] ? 'Choose 1 or 2 for ' + g[i] + '.' : isHet(g[i]) ? g[i] + ' has two different letters. It can give allele ' + g[i][0] + ' or allele ' + g[i][1] + '.' : g[i] + ' has the same letter twice. It can give only allele ' + g[i][0] + '.'; }
@@ -200,7 +202,7 @@ function build(id, n) { return function (el, saved, b) {
     else if (a === 'branch') { s.st = 2; s.at = 0; }
     else if (a[0] === 'n') { s.n = +v; s.calc = s.ver = false; }
     else if (a[0] === 'a') { i = s.add.indexOf(v); if (i > -1) s.add.splice(i, 1); else s.add.push(v); }
-    draw(); keep(); focus(el, a); if (win) party(win); win = 0;
+    draw(); keep(); focus(el, a); if (win) party(s.g); win = 0;
   }
   function keep() { b.S().v[id] = s; b.save(); }
   wire(el, act, function (i, x) { type(s, i, x); keep(); }); draw();
@@ -234,7 +236,7 @@ function exam(id) { return function (el, saved, b) {
     else if (a === 'check') { r = marks(s, K); if (r.ok + r.no + r.two === 0) say = 'Write some gametes first.'; else { if (s.first === null) s.first = r.ok; if (r.ok === K.length) { s.miss = []; end(16); win = 16; } else say = told(r, 16) + (why(s, K, s.g) ? '<br>' + why(s, K, s.g) : '') + '<br>Repair them, then check again.'; } }
     else if (a[0] === 'r') { s.said = ['16 of 16', '12 to 15 of 16', '8 to 11 of 16', 'fewer than 8 of 16'][+v]; end([16, 12, 8, 0][+v]); if (v === '0') win = 16; }
     else if (a[0] === 's') { s.sure = v; s.st = 1; }
-    draw(); keep(); focus(el, a); if (win) party(win); win = 0;
+    draw(); keep(); focus(el, a); if (win) party(s.g); win = 0;
   }
   function keep() { b.S().v[id] = s; b.save(); }
   wire(el, act, function (i, x) { type(s, i, x); keep(); }); draw();
@@ -243,7 +245,8 @@ function exam(id) { return function (el, saved, b) {
 function solve(el) {   // for the tests and My Sheet: one parent, all right
   var q = function (x) { return el.querySelector('[data-a="' + x + '"]'); }, g = el.querySelector('.par').textContent.split(' '), K = kinds(g);
   if (q('sthink')) { q('sthink').click(); q('k16').click(); q('screen').click(); }
-  else if (q('c0')) { g.forEach(function (p, i) { q('u' + i + gives(p).length).click(); }); q('c0').click(); q('n' + count(g)).click(); q('calc').click(); q('verify').click(); q('branch').click(); g.forEach(function (p) { gives(p).forEach(function (a) { q('a' + a).click(); }); q('c2').click(); }); }
+  if (q('start')) q('start').click();
+  if (q('c0')) { g.forEach(function (p, i) { q('u' + i + gives(p).length).click(); }); q('c0').click(); q('n' + count(g)).click(); q('calc').click(); q('verify').click(); q('branch').click(); g.forEach(function (p) { gives(p).forEach(function (a) { q('a' + a).click(); }); q('c2').click(); }); }
   if (q('check')) { K.forEach(function (k, i) { var x = el.querySelector('[data-in="' + i + '"]'); x.value = k; x.dispatchEvent(new Event('input', { bubbles: true })); }); q('check').click(); }
 }
 window.GAMETE10 = { watch: WATCH, playFilm: playFilm, build: build, exam: exam, solve: solve, kinds: kinds, parent: parent };
