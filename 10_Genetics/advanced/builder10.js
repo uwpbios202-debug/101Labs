@@ -116,10 +116,10 @@ function give(k, say) { return { say: say, t: plan(k), alt: W4.slice(0, k).map(f
 var WATCH = film('gb_watch', [
   { say: exq('AaBbDDEE'), start: 'Show me how →', html: '<small>Optional, but highly suggested.</small>' },
   { say: '<b>Separate the loci.</b> Each pair of letters is one locus.', t: plan(0), alt: 'The parent: Aa Bb DD EE' },
-  give(1, 'Aa can give <b>A or a</b>. Write <b>2</b>.'),
-  give(2, 'Bb can give <b>B or b</b>. Write <b>2</b>.'),
-  give(3, 'DD can give <b>only D</b>. Write <b>1</b>.'),
-  give(4, 'EE can give <b>only E</b>. Write <b>1</b>.'),
+  give(1, 'The <b>1st locus, Aa</b>, can give <b>allele A or allele a</b>. Write <b>2</b>.'),
+  give(2, 'The <b>2nd locus, Bb</b>, can give <b>allele B or allele b</b>. Write <b>2</b>.'),
+  give(3, 'The <b>3rd locus, DD</b>, can give <b>only allele D</b>. Write <b>1</b>.'),
+  give(4, 'The <b>4th locus, EE</b>, can give <b>only allele E</b>. Write <b>1</b>.'),
   { calc: true, alt: 'Aa 2, Bb 2, DD 1, EE 1' },
   shot(1, false, '<b>b. List them.</b> Aa: a line up to <b>A</b>, a line down to <b>a</b>.', 'Two branches: A and a'),
   shot(2, false, 'Bb: <b>every branch splits</b>, up to B, down to b.', 'Four branches'),
@@ -152,7 +152,7 @@ function marks(s, K) {   // 1 right, 2 not possible, 3 written twice
 function why(s, K, g) {   // the first thing to repair
   var i = s.mark.indexOf(2), t; if (i < 0) return ''; t = String(s.w[i]).replace(/[^A-Za-z]/g, '');
   if (t.length !== g.length) return 'Number ' + (i + 1) + ' has ' + t.length + ' letters. A gamete of this parent has ' + g.length + ': one for each locus.';
-  for (var c = 0; c < g.length; c++) if (gives(g[c]).indexOf(t[c]) < 0) return t[c].toLowerCase() === g[c][0].toLowerCase() ? 'Number ' + (i + 1) + ': ' + g[c] + ' can give only ' + g[c][0] + '.' : 'Number ' + (i + 1) + ': keep the order of the parent, ' + g.map(function (p) { return p[0].toUpperCase(); }).join(', ') + '.';
+  for (var c = 0; c < g.length; c++) if (gives(g[c]).indexOf(t[c]) < 0) return t[c].toLowerCase() === g[c][0].toLowerCase() ? 'Number ' + (i + 1) + ': ' + g[c] + ' can give only allele ' + g[c][0] + '.' : 'Number ' + (i + 1) + ': keep the order of the parent, ' + g.map(function (p) { return p[0].toUpperCase(); }).join(', ') + '.';
   return '';
 }
 function told(r, n) { return '<b>' + r.ok + ' of ' + n + ' right.</b>' + (r.no ? ' ' + r.no + ' not possible (✗).' : '') + (r.two ? ' ' + r.two + ' written twice (2x).' : '') + (r.miss.length ? ' ' + r.miss.length + ' still missing.' : ''); }
@@ -176,7 +176,7 @@ function build(id, n) { return function (el, saved, b) {
     function pic(t, words) { return show(t, words, st < 2 ? 1 : .85); }
     var tools = (st ? link('data-a="back"', '← Back') : '') + link('data-a="new"', 'A different parent');
     var T = st < 2 ? '' : pic(tree(g, at, st === 4, { still: !moved, list: st === 4, next: st === 2, shade: true }), 'Branches with ' + kinds(g.slice(0, at)).length + ' paths');
-    if (st === 0) o = ask('How many <b>different</b> letters can each one give?', go('c0', 'Check') + tools) + note() + '<div class="loci">' + g.map(function (p, i) { return '<div class="lo" role="group" aria-label="' + p + '"><b>' + p + '</b><div class="row">' + btn('u' + i + '1', '1', s.num[i] === 1) + btn('u' + i + '2', '2', s.num[i] === 2) + '</div></div>'; }).join('') + '</div>';
+    if (st === 0) o = ask('How many <b>different</b> alleles can each locus give?', go('c0', 'Check') + tools) + note() + '<div class="loci">' + g.map(function (p, i) { return '<div class="lo" role="group" aria-label="' + p + '"><b>' + p + '</b><div class="row">' + btn('u' + i + '1', '1', s.num[i] === 1) + btn('u' + i + '2', '2', s.num[i] === 2) + '</div></div>'; }).join('') + '</div>';
     if (st === 1) o = (right ? ask('✓ <b>Verified:</b> ' + times(g) + ' = ' + K.length + ' gametes. The same answer.', go('branch', 'Now branch →') + tools) : s.calc && !s.ver ? ask('Now check it: multiply the 2s and 1s.', go('verify', 'Verify') + tools) : ask('<b>n = the number of heterozygous loci.</b> Tap n.', go('calc', 'Calculate', !s.n || s.ver) + tools)) +
       (s.ver && !right ? '<p class="msg bad" role="status"><b>Not the same:</b> ' + times(g) + ' = <b>' + K.length + ' gametes</b>, not ' + Math.pow(2, s.n) + '. Heterozygous: ' + hets(g) + '. Tap a new n.</p>' : '') +
       pic({ vb: [12, 0, 56 + (n - 1) * COL, 66], svg: cards(g, 1) }, 'The parent with 2 or 1 under each locus') + (right ? '' : '<div class="mid"><b>n =</b>' + g.map(function (p, i) { return btn('n' + (i + 1), i + 1, s.n === i + 1); }).join('') + '</div>') + '<div class="calc">' + formula(s.n, s.calc) + '</div>';
@@ -193,8 +193,8 @@ function build(id, n) { return function (el, saved, b) {
     else if (a === 'back') { if (s.st === 3) { s.st = 2; s.at = n - 1; s.add = []; } else if (s.st === 2 && s.at) { s.at--; s.add = []; } else s.st--; }
     else if (a === 'show') { s.st = 4; s.shown = true; s.done++; }
     else if (a[0] === 'u') s.num[+v[0]] = +v[1];
-    else if (a === 'c0') { i = g.map(function (p, k) { return s.num[k] === gives(p).length; }).indexOf(false); if (i < 0) s.st = 1; else say = !s.num[i] ? 'Choose 1 or 2 for ' + g[i] + '.' : isHet(g[i]) ? g[i] + ' has two different letters. It can give ' + g[i][0] + ' or ' + g[i][1] + '.' : g[i] + ' has the same letter twice. It can give only ' + g[i][0] + '.'; }
-    else if (a === 'c2') { var p = g[s.at], need = gives(p); if (s.add.slice().sort().join() === need.slice().sort().join()) { s.at++; s.add = []; ok = moved = true; say = need.length > 1 ? 'Every branch split in two.' : 'No split. Every branch got ' + p[0] + '.'; if (s.at === n) { s.st = 3; say = ''; } } else say = !s.add.length ? 'Tap the letter or letters first.' : isHet(p) ? p + ' has two different letters. Every branch splits in two.' : p + ' can give only ' + p[0] + '.'; }
+    else if (a === 'c0') { i = g.map(function (p, k) { return s.num[k] === gives(p).length; }).indexOf(false); if (i < 0) s.st = 1; else say = !s.num[i] ? 'Choose 1 or 2 for ' + g[i] + '.' : isHet(g[i]) ? g[i] + ' has two different letters. It can give allele ' + g[i][0] + ' or allele ' + g[i][1] + '.' : g[i] + ' has the same letter twice. It can give only allele ' + g[i][0] + '.'; }
+    else if (a === 'c2') { var p = g[s.at], need = gives(p); if (s.add.slice().sort().join() === need.slice().sort().join()) { s.at++; s.add = []; ok = moved = true; say = need.length > 1 ? 'Every branch split in two.' : 'No split. Every branch got ' + p[0] + '.'; if (s.at === n) { s.st = 3; say = ''; } } else say = !s.add.length ? 'Tap the letter or letters first.' : isHet(p) ? p + ' has two different letters. Every branch splits in two.' : p + ' can give only allele ' + p[0] + '.'; }
     else if (a === 'check') { var r = marks(s, K); if (r.ok === K.length) { s.st = 4; s.shown = false; s.done++; } else { s.tries++; say = told(r, K.length) + (why(s, K, g) ? '<br>' + why(s, K, g) : ''); } }
     else if (a === 'calc') { if (s.n) s.calc = true; }
     else if (a === 'verify') s.ver = true;
