@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Build the Gametes</title>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab10.gametes.v1"></script>
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/prelab/mastery.css?v=3">
+<link rel="stylesheet" href="/101Labs/02_Eukaryotes/during-lab/bench.css?v=2">
+<link rel="stylesheet" href="/101Labs/shared/lab/bench.css?v=13">
+<link rel="stylesheet" href="../genetics.css?v=1">
+</head>
+<body class="lb lb-post">
+<main></main>
+<script src="/101Labs/02_Eukaryotes/prelab/mastery.js?v=14"></script>
+<script src="/101Labs/shared/lab/approved.js?v=10"></script>
+<script src="/101Labs/shared/lab/bench.js?v=26"></script>
+<script src="/101Labs/shared/lab/film.js?v=3"></script>
+<script src="../manual10.js?v=1"></script>
+<script src="builder10.js?v=2"></script>
+<script>
+(function () {
+'use strict';
+var G = GAMETE10, F = LabFilm;
+function one(id, n, lead) { return { id: id, type: 'model', sheet: false, lead: lead, make: G.build(id, n), btn: 'I am done building', play: G.solve, x: 'Only the heterozygous loci split a branch.' }; }
+LabBench.init({ lab: 10, key: 'lab10.gametes.v1', clears: true, resets: true, next: '../index.html', title: 'Build the Gametes', pages: '10-3', noSheet: true, look: { label: 'What will you do first when you see this question on the exam?', ph: 'First I…' }, steps: [
+ { name: 'The method', doneMsg: 'Next: you do it, with four loci.', mount: function (stage) {
+  if (stage.querySelector('.f10')) return; stage.insertAdjacentHTML('afterbegin', '<div class="f10" style="border:2px solid #000;border-radius:12px;padding:8px 14px;margin:0 0 10px;background:#fffbe6;color:#000"><p style="margin:0"><b>Optional, but highly suggested.</b> On the exam you find all <b>16</b> gametes of a parent. Here you learn how, with less and less help.</p></div>');
+ }, seq: [
+  { id: 'gb_watch', type: 'model', sheet: false, lead: 'Watch one', make: G.watch, btn: 'I saw all eight', play: F.all, x: 'Write 2 or 1, multiply, branch, read each path.', quote: M10.rule }] },
+ { name: 'Four loci', doneMsg: 'Next: five loci.', seq: [one('gb4', 4, 'Build it: four loci')] },
+ { name: 'Five loci', doneMsg: 'Next: six loci.', seq: [one('gb5', 5, 'Build it: five loci')] },
+ { name: 'Six loci', doneMsg: 'Next: all 16, without the branches.', seq: [one('gb6', 6, 'Build it: six loci'),
+  { id: 'gb_big', type: 'num', sure: true, lead: 'Only the number', q: 'A parent is <b>Aa Bb Dd Ee Rr TT</b>. How many different gametes can it make?', label: 'How many gametes?', a: 32, eg: 5, hint: 'Write 2 or 1 under each one. Then multiply.', x: '2 x 2 x 2 x 2 x 2 x 1 = 32.' }] },
+ { name: 'Exam: 16 gametes', doneMsg: 'You are ready for this question.', seq: [
+  { id: 'gb_half', type: 'model', sheet: false, lead: 'A faster way to write 16', make: G.halves, btn: 'I saw all six', play: F.all, x: '8 and 8, 4 and 4, 2 and 2, 1 and 1.' },
+  { id: 'gb_exam', type: 'model', sheet: false, lead: 'Now you, without help', make: G.exam('gb_exam'), btn: 'I am done', play: G.solve, x: 'Do another parent on another day.' }] },
+ { name: 'Look back', back: true, end: '<div class="links"><a href="optional.html">More Practice</a><a href="../during_lab/dihybrid.html">Two Traits</a><a href="../postlab/study.html">Study</a></div>' }
+] });
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+<script src="../colors10.js?v=1"></script>
+</body>
+</html>

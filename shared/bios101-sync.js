@@ -241,6 +241,7 @@
     'lab10.questions.v1': 'Lab 10 Questions',
     'lab10.study.v1': 'Lab 10 studying',
     'lab10.optional.v1': 'Lab 10 extra practice',
+    'lab10.gametes.v1': 'Lab 10 build the gametes',
     'lab4.peptide.v1': 'Monomer to Dimer',
     'lab4.readFirst.v1': 'Lab 4 Read First',
     'lab4.amino.v1': 'Amino Acid Structure',

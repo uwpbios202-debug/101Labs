@@ -145,7 +145,7 @@ function back(b) {
     (right ? (su === 'sure' ? 'Right, and you knew it.' : 'Right. Now you can be sure, because you can say why.') : su === 'sure' ? '<b>Sure and wrong:</b> watch out for this idea. It felt right.' : 'So something has to change in your picture.') + '</p>';
 }
 function again(id, words) { return '<button type="button" data-re="' + id + '">' + words + '</button>'; }
-var NEXT = '<p>Is a part still unclear? Open it again. After it you come back here.</p><div class="row">' + again('as_w1', 'How the chromosomes move') + again('as_w2', 'Why a flip gives new kinds') + again('as_ff', 'Which pairs count in 2ⁿ') + '</div><p><a href="../advanced/optional.html#build">Gamete Builder: list the gametes for 4 and 5 genes</a></p>';
+var NEXT = '<p>Is a part still unclear? Open it again. After it you come back here.</p><div class="row">' + again('as_w1', 'How the chromosomes move') + again('as_w2', 'Why a flip gives new kinds') + again('as_ff', 'Which pairs count in 2ⁿ') + '</div><p><a href="../advanced/build-gametes.html">Build the Gametes: 4, 5 and 6 loci</a></p>';
 window.ASSORT10 = { name: 'Two genes, how many kinds?', doneMsg: 'Now you know why. In lab you put these gametes into a Punnett square.', seq: [
   { id: 'as_g', right: 1, back: 'as_why', type: 'ask', why: false, sure: true, lead: 'Guess now, check later', q: 'Many cells of this plant make gametes. How many <b>different kinds</b> of gametes can the plant make?', html: START, opts: GUESS },
   { id: 'as_w1', type: 'model', sheet: false, lead: 'Cell 1: watch it divide', make: F.film('as_w1', way(0), { moves: MOVES }), btn: 'I saw all five', play: F.all, html: CREDIT, x: 'Cell 1 made 4 gametes, but 2 kinds: GF and gf.' },
