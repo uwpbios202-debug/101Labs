@@ -104,6 +104,7 @@ end;
 $$;
 
 -- ---------- Instructors ----------
+-- After running this file, run bios101-last-seen.sql again: it adds the last time on the site to this function.
 create or replace function bios101_class_list(p_session uuid)
 returns jsonb language plpgsql stable security definer set search_path = public as $$
 begin

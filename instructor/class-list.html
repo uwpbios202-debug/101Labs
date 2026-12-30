@@ -161,6 +161,12 @@ details > summary::-webkit-details-marker { display: none; }
     ask('bios101_class_list', {}, setPeople, function (why) { say($('list-msg'), why, 'err'); $('list-again-row').hidden = false; });
   }
   $('list-again').onclick = loadList;
+  // When they were last here. Central time. Says nothing when the database does not send it.
+  function when(t) { return new Date(t).toLocaleString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); }
+  function lastSeen(p) {
+    if (p.last_seen === undefined) return '';
+    return '<p data-seen>' + (p.last_seen ? 'Last on the site: <b>' + when(p.last_seen) + '</b>' : 'Has not signed in yet') + (p.link_asked ? '<br>Asked for a link ' + when(p.link_asked) + ', not used' : '') + '</p>';
+  }
   function drawList() {
     if (!loaded) return;
     var sel = $('sec'), was = sel.value, sections = [];
@@ -174,7 +180,7 @@ details > summary::-webkit-details-marker { display: none; }
     say($('list-msg'), list.length ? '' : 'Nobody matches. Clear the search to see everyone.');
     $('people').innerHTML = list.map(function (p) {
       var n = (p.allowed_pages || []).length, tag = p.owner ? 'Owner' : p.instructor ? 'Instructor' : n ? (n === 1 ? '1 page only' : n + ' pages only') : '';
-      var h = '<li class="card" data-mail="' + esc(p.email) + '"><h3>' + esc(p.name) + (tag ? ' <span class="tag">' + tag + '</span>' : '') + '</h3><p class="soft">' + esc(p.email) + (p.section ? '<br>Section: ' + esc(p.section) : '') + '</p>';
+      var h = '<li class="card" data-mail="' + esc(p.email) + '"><h3>' + esc(p.name) + (tag ? ' <span class="tag">' + tag + '</span>' : '') + '</h3><p class="soft">' + esc(p.email) + (p.section ? '<br>Section: ' + esc(p.section) : '') + '</p>' + lastSeen(p);
       if (asking === p.email) return h + '<div class="ask"><p><b>Remove ' + esc(p.name) + '?</b></p><p>Their sign-in stops now. Their work is kept.' + (p.instructor ? ' They also stop being an instructor.' : '') + '</p><p class="err" role="alert" data-msg hidden></p>' +
         '<div class="row"><button type="button" class="btn go" data-do="keep">Keep</button><button type="button" class="btn" data-do="remove">Yes, remove</button></div></div></li>';
       var b = (p.instructor ? '' : '<button type="button" class="btn" data-do="view" aria-label="View as ' + esc(p.name) + '">View as</button>') +
