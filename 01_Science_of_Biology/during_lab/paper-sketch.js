@@ -1,5 +1,6 @@
 // "Draw here" or "On paper": a student who sketches on paper taps off what is on the paper instead.
 // photo: element = a third button "My photo" shows this element in place of the drawing (saved.photo).
+// Every tap on "My photo" does something: it brings the photo buttons into view, and a tap when it is already on opens the camera or the file window (photo.start, slides.js).
 // PaperSketch({ pad: [elements of the screen drawing], list: <ul>, only: true = the list is for paper only, title: <p>, get: () => saved, set: s => save }) saved = { on, ticks: [] }
 (function () {
   'use strict';
@@ -32,7 +33,11 @@
       li.addEventListener('click', function () { tick(li); });
       li.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Enter') { if (now().on) e.preventDefault(); tick(li); } });
     });
-    pick.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; var s = now(); s.on = b.dataset.paper === '1'; s.photo = b.dataset.paper === 'photo'; o.set(s); show(); });
+    pick.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; var s = now(), was = s.photo; s.on = b.dataset.paper === '1'; s.photo = b.dataset.paper === 'photo'; o.set(s); show();
+      if (!s.photo || (was && o.photo.start && o.photo.start())) return;
+      var go = o.photo.querySelector('button.go') || o.photo, r = go.getBoundingClientRect();
+      if (r.top < 60 || r.bottom > innerHeight - 10) go.scrollIntoView({ block: 'center' });
+    });
     show();
     return { show: show };
   };

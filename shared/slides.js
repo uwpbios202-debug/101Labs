@@ -97,6 +97,7 @@ function capture(box, id, opt) {
   }
   function got(f) { LabPhoto.open(f, function (t) { msg = t; draw(); }, function (i) { img = i; file = f; turn = 0; msg = ''; draw(); }); }
   box.got = got;
+  box.start = function () { if (img || r.src) return false; take(phone); return true; };   // no photo yet: the camera on a phone, the file window on a computer
   function pinned() { return P.parts.filter(function (p) { return r.pins[p.k]; }); }
   function marks() { return pinned().map(function (p) { return { at: r.pins[p.k], tag: names ? p.name : '' }; }); }
   function back() {   // one step back: the last answer opens again
