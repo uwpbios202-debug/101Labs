@@ -1,18 +1,18 @@
 /* Build the Gametes (Stephen, 12/30/2026): the end of Lab 10, optional but highly suggested. On the exam students find all 16 gametes of a parent.
  * The method: 1 write 2 or 1 under each gene, 2 calculate 2^n and verify it, 3 branch gene by gene, 4 read each path. A homozygous gene never splits a branch.
  * GAMETE10.watch / halves = the two films. GAMETE10.build(id, loci) = a parent with help. GAMETE10.exam(id) = 16 gametes without help.
+ * One screen = one sentence, one picture, one main button, always in the same place (Stephen, 12/30/2026: two boxes, a list and three buttons at once were too much).
  * The letters are chosen so that capital and small look different (no C, K, O, P, S, U, V, W, X, Z). Load after bench.js and film.js. */
 (function () {
 'use strict';
 var LETTERS = ['A', 'B', 'D', 'E', 'G', 'H', 'R', 'T'], SURE = { guess: 'Guessing', think: 'Think so', sure: 'Sure' };
 document.head.insertAdjacentHTML('beforeend', '<style>.gb .par{font-size:1.35em;font-weight:700;letter-spacing:1px}.lb main .gb p{margin:4px 0}.gb .loci{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.gb .lo{border:2px solid #000;border-radius:10px;padding:6px 8px;text-align:center;background:#fff;color:#000}.gb .lo b{display:block;font-size:1.3em}.gb .lo.two{background:#fff3b0}.gb .lo .row{justify-content:center;margin:4px 0 0}.gb .lo button{min-width:44px;min-height:44px;padding:2px 10px}.gb [aria-pressed=true]{background:#FFD100!important;border-color:#000!important;color:#000!important}' +
-  '.gb .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(142px,1fr));gap:6px;margin:6px 0}.gb .list.big{grid-template-columns:repeat(4,1fr)}.gb .list label{display:flex;align-items:center;gap:6px;color:#000}.gb .list label b{min-width:1.6em;text-align:right}.gb .list input{flex:1;min-width:0;width:100%;min-height:44px;padding:4px 5px;font-size:1.1em;font-weight:700;letter-spacing:.5px;box-sizing:border-box;border:2px solid #555;border-radius:8px;color:#000;background:#fff}.gb .list .ok input{border-color:#1b6e2a;background:#e6f4ea}.gb .list .no input{border-color:#b3141b;border-style:dashed;background:#fdecec}.gb .list i{font-style:normal;font-weight:700;min-width:1em}' +
+  '.gb .list{display:grid;grid-template-columns:repeat(2,minmax(0,230px));gap:6px;margin:6px 0}.gb .list.big{grid-template-columns:repeat(4,1fr)}.lb main .gb .list.one{grid-template-columns:minmax(0,230px)}.gb .list label{display:flex;align-items:center;gap:6px;color:#000}.gb .list label b{min-width:1.6em;text-align:right}.gb .list input{flex:1;min-width:0;width:100%;min-height:44px;padding:4px 5px;font-size:1.1em;font-weight:700;letter-spacing:.5px;box-sizing:border-box;border:2px solid #555;border-radius:8px;color:#000;background:#fff}.gb .list .ok input{border-color:#1b6e2a;background:#e6f4ea}.gb .list .no input{border-color:#b3141b;border-style:dashed;background:#fdecec}.gb .list i{font-style:normal;font-weight:700;min-width:1em}' +
   '.gb .all{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:4px;margin:6px 0}@media(min-width:900px){.gb .all{grid-template-columns:repeat(8,1fr)}}.gb .all span{border:2px solid #000;border-radius:8px;background:#FFD100;color:#000;font-weight:700;text-align:center;padding:2px 4px;letter-spacing:1px}.gb .all .mis{background:#fff;border-style:dashed}@media(max-width:600px){.gb .list,.gb .list.big{grid-template-columns:1fr 1fr;gap:6px 4px}.gb .list label{gap:3px}.gb .list label b{min-width:1.5em}.gb .list input{font-size:16px;letter-spacing:0;padding:4px}}' +
  '.gb .head{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:0 0 6px;color:#000}.gb .head .row,.gb .line .row{margin:0}.gb .line{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:4px 0;color:#000}.gb .side{display:grid;gap:8px 20px}.gb .side>div{min-width:0}.gb .side svg{display:block;max-width:100%;height:auto}' +
- '.gb .mv{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px;color:#000}.lb main .gb .mv li{margin:0;padding:2px 10px;border:2px solid #bbb;border-radius:8px;background:#fff;line-height:1.35}.lb main .gb .mv li.was{border-color:#1b6e2a;background:#e6f4ea}.lb main .gb .mv li.on{border-color:#000;background:#fff3b0;font-weight:700}' +
- '.gb .calc{border:2px solid #000;border-radius:10px;background:#fff;color:#000;padding:8px 12px;margin:6px 0;display:grid;gap:6px}.gb .calc .big{font-size:1.5em;font-weight:700;line-height:1.3}.gb .calc sup{font-size:.7em;line-height:0}.gb .calc .slot{background:#FFD100;border-radius:5px;padding:0 5px}.gb .calc .row{margin:0}' +
- '@keyframes gbh{0%{opacity:0}15%,80%{opacity:1}100%{opacity:0}}.gb .gh{opacity:0;animation:gbh ease-in-out}.gb .mv.two{grid-template-columns:1fr}@media(max-width:899px){.gb .mv.two{display:none}}@media(min-width:900px){.gb .mv.two{grid-template-columns:1fr 1fr}}@media(min-width:1201px){.gb .mv.tall{grid-template-columns:1fr}}@media(min-width:900px) and (max-width:1200px){.gb .mv.k16{display:none}}@keyframes gbl{to{stroke-dashoffset:0}}@keyframes gbt{to{opacity:1}}.gb .gl{stroke-dasharray:1;stroke-dashoffset:1;animation:gbl linear forwards}.gb .gt{opacity:0;animation:gbt .3s linear forwards}@media(prefers-reduced-motion:reduce){.gb .gl{animation:none;stroke-dashoffset:0}.gb .gt{animation:none;opacity:1}}' +
- '@media(min-width:900px){.gb .loci{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr))}.gb .lo{padding:6px 2px}.gb .lo .row{gap:4px;flex-wrap:nowrap}.gb .lo button{padding:2px 6px}.gb .side{grid-template-columns:minmax(0,1fr) auto;align-items:start}.gb .side.film{grid-template-columns:auto minmax(0,1fr)}.gb .mv{margin-top:8px}}</style>');
+ '.gb .ask{display:flex;gap:10px 16px;align-items:center;justify-content:space-between;min-height:64px;margin:0 0 10px;color:#000}.lb main .gb .ask p{margin:0;font-size:1.3em;line-height:1.35}.gb .ask button{flex:none;min-width:150px}.lb main .gb .ask button.go:not([disabled]){background:#FFD100;color:#000;border:2px solid #000;font-weight:700}.gb .pic svg{margin:0 auto}.gb .foot{display:flex;gap:18px;margin:10px 0 0}.lb main .gb .foot button{border:0;background:none;box-shadow:none;padding:4px 0;min-height:44px;color:#000;font-weight:400;text-decoration:underline}.gb .foot button[disabled]{visibility:hidden}.gb .calc{color:#000;margin:8px 0;text-align:center}.gb .mid{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin:8px 0;color:#000}@media(max-width:600px){.gb .ask{display:block}.lb main .gb .ask p{font-size:1.15em;min-height:3em}.gb .ask button{width:100%;margin-top:6px}}.gb .calc .big{font-size:1.7em;font-weight:700;line-height:1.3}.gb .calc sup{font-size:.7em;line-height:0}.gb .calc .slot{background:#FFD100;border-radius:5px;padding:0 5px}' +
+ '@keyframes gbh{0%{opacity:0}15%,80%{opacity:1}100%{opacity:0}}.gb .gh{opacity:0;animation:gbh ease-in-out}@keyframes gbl{to{stroke-dashoffset:0}}@keyframes gbt{to{opacity:1}}.gb .gl{stroke-dasharray:1;stroke-dashoffset:1;animation:gbl linear forwards}.gb .gt{opacity:0;animation:gbt .2s linear forwards}@media(prefers-reduced-motion:reduce){.gb .gl{animation:none;stroke-dashoffset:0}.gb .gt{animation:none;opacity:1}}' +
+ '@media(min-width:900px){.gb .loci{justify-content:center}.gb .lo{padding:8px 10px}.gb .lo .row{gap:4px;flex-wrap:nowrap}.gb .lo button{padding:2px 6px}.gb .side{grid-template-columns:auto minmax(0,1fr);align-items:start}}</style>');
 function mix(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 function isHet(p) { return p[0] !== p[1]; }
 function gives(p) { return isHet(p) ? [p[0], p[1]] : [p[0]]; }
@@ -27,9 +27,9 @@ function cards(g, nums) { return g.map(function (p, i) { var x = 40 + i * COL, t
 function tree(g, upto, list, o) {
   o = o || {}; var lv = [['']], i, c, W = 80 + (g.length - 1) * COL + (o.list ? 40 + g.length * 15 : 0), row;
   for (i = 0; i < upto; i++) { var next = []; lv[i].forEach(function (x) { gives(g[i]).forEach(function (a) { next.push(x + a); }); }); lv.push(next); }
-  var N = lv[upto].length; row = o.row || Math.max(o.list ? 21 : 22, 260 / N); var full = o.full === undefined ? N : o.full, H = o.full === 0 ? 0 : full * row, out = cards(g, o.nums === undefined ? 1 : o.nums);
+  var N = lv[upto].length; row = o.row || Math.max(o.list ? 21 : 22, Math.min(60, 220 / N)); var full = o.full === undefined ? N : o.full, H = o.full === 0 ? 0 : full * row, out = cards(g, o.nums === undefined ? 1 : o.nums);
   // slow: one line is drawn, its letter appears, then the next line, from top to bottom
-  var each = o.still ? 0 : Math.min(o.slow || 1.4, 9 / N), end = each * N;
+  var each = o.still ? 0 : Math.min(o.slow || .55, 4 / N), end = each * N;
   function y(c, k) { return 72 + (k + .5) * H / lv[c].length; }
   for (c = 1; c <= upto; c++) lv[c].forEach(function (x, k) {
     var par = Math.floor(k / (lv[c].length / lv[c - 1].length)), cx = 40 + (c - 1) * COL, px = c === 1 ? 6 : cx - COL + 13, py = c === 1 ? 72 + H / 2 : y(c - 1, par), fresh = c === upto && !o.still;
@@ -38,63 +38,75 @@ function tree(g, upto, list, o) {
   // the next column: what does each branch get?
   if (o.next && upto < g.length) lv[upto].forEach(function (x, k) { var cx = 40 + upto * COL, yy = y(upto, k), px = upto ? cx - COL + 13 : 6; out += '<g' + (end ? ' class="gt" style="animation-delay:' + end + 's"' : '') + '><path d="M' + px + ' ' + yy + 'H' + (cx - 14) + '" stroke="#777" stroke-width="2" stroke-dasharray="5 5"/><text x="' + cx + '" y="' + (yy + 7) + '" font-size="21" font-weight="700" text-anchor="middle" fill="#000">?</text></g>'; });
   // reading, letter by letter: from = the first path read now (those before it are full), to = the last one
-  if (o.path) { var S = 21, bw = 12 + g.length * S, bx = 40 + (g.length - 1) * COL + 34, at = 0, T = .9; lv[upto].forEach(function (x, k) {
+  if (o.path) { var S = 21, bw = 12 + g.length * S, bx = 40 + (g.length - 1) * COL + 34, at = 0, T = .35; lv[upto].forEach(function (x, k) {
     var yy = y(upto, k), now = k >= o.path[0] && k <= o.path[1], h = Math.min(30, row - 3);
-    out += '<rect x="' + bx + '" y="' + (yy - h / 2) + '" width="' + bw + '" height="' + h + '" rx="7" fill="' + (k > o.path[1] ? '#fff' : '#FFD100') + '" stroke="#000"' + (k > o.path[1] ? ' stroke-dasharray="4 4"' : '') + '/>' + (o.path[2] ? '<g class="gt" style="animation-delay:' + k * .7 + 's"><circle cx="' + (bx + bw + 20) + '" cy="' + yy + '" r="13" fill="#000"/><text x="' + (bx + bw + 20) + '" y="' + (yy + 6) + '" font-size="18" font-weight="700" text-anchor="middle" fill="#fff">' + (k + 1) + '</text></g>' : '');
+    out += '<rect x="' + bx + '" y="' + (yy - h / 2) + '" width="' + bw + '" height="' + h + '" rx="7" fill="' + (k > o.path[1] ? '#fff' : '#FFD100') + '" stroke="#000"' + (k > o.path[1] ? ' stroke-dasharray="4 4"' : '') + '/>' + (o.path[2] ? '<g class="gt" style="animation-delay:' + k * .4 + 's"><circle cx="' + (bx + bw + 20) + '" cy="' + yy + '" r="13" fill="#000"/><text x="' + (bx + bw + 20) + '" y="' + (yy + 6) + '" font-size="18" font-weight="700" text-anchor="middle" fill="#fff">' + (k + 1) + '</text></g>' : '');
     x.split('').forEach(function (a, c) {
       var cx = bx + 6 + S * (c + .5), k0 = Math.floor(k / (N / lv[c + 1].length)), d = 'style="animation-duration:' + T + 's;animation-delay:' + (at + c * T) + 's"';
       if (now) out += '<circle class="gh" ' + d + ' cx="' + (40 + c * COL) + '" cy="' + y(c + 1, k0) + '" r="15" fill="none" stroke="#4b2a85" stroke-width="4"/><circle class="gh" ' + d + ' cx="' + cx + '" cy="' + yy + '" r="13" fill="#fff" stroke="#4b2a85" stroke-width="3"/>';
-      if (k <= o.path[1]) out += '<text' + (now ? ' class="gt gr" style="animation-delay:' + (at + c * T + .2) + 's"' : '') + ' x="' + cx + '" y="' + (yy + 7) + '" font-size="20" font-weight="700" text-anchor="middle" fill="#000">' + a + '</text>';
+      if (k <= o.path[1]) out += '<text' + (now ? ' class="gt gr" style="animation-delay:' + (at + c * T + .08) + 's"' : '') + ' x="' + cx + '" y="' + (yy + 7) + '" font-size="20" font-weight="700" text-anchor="middle" fill="#000">' + a + '</text>';
     });
-    if (now) at += g.length * T + .5;
+    if (now) at += g.length * T + .25;
   }); W = bx + bw + 38; }
   if (list) { var w = 14 + g.length * 15, lx = 40 + (g.length - 1) * COL + 26; lv[upto].forEach(function (x, k) { out += '<g class="tw" style="animation-delay:' + k * (o.read || .25) + 's"><rect x="' + lx + '" y="' + (y(upto, k) - Math.min(13, row / 2 - 1)) + '" width="' + w + '" height="' + Math.min(26, row - 2) + '" rx="6" fill="#FFD100" stroke="#000"/><text x="' + (lx + w / 2) + '" y="' + (y(upto, k) + 7) + '" font-size="19" font-weight="700" text-anchor="middle" fill="#000">' + x + '</text></g>'; }); }
   return { vb: [0, 0, W, H ? H + 78 : 68], svg: out, n: N };
 }
 function show(t, words, zoom) { return '<svg viewBox="' + t.vb.join(' ') + '" role="img" aria-label="' + words + '" style="display:block;width:' + Math.round(t.vb[2] * (zoom || 1)) + 'px;max-width:100%;height:auto">' + t.svg + '</svg>'; }
-// ---- the moves of the method, always in view: done, now, still to come ----
-var MOVE = ['Write <b>2 or 1</b> under each one', '<b>2ⁿ</b>: calculate, then verify', '<b>Branch</b>, one locus at a time', '<b>Read</b> each path', '<b>Check:</b> found all 2ⁿ?'];
-function moves(list, at, cls) { return '<ol class="mv' + (cls || '') + '">' + list.map(function (m, i) { return '<li' + (i === at ? ' class="on" aria-current="step"' : i < at ? ' class="was"' : '') + '>' + (i < at ? '✓' : i + 1 + '.') + ' ' + m + '</li>'; }).join('') + '</ol>'; }
 // ---- the formula: 2 to the power n, the number plugged in, Calculate, Verify. n = 0: not plugged in yet ----
 function pow(e, slot) { return '2<sup>' + (slot ? '<span class="slot">' + e + '</span>' : e) + '</sup>'; }
 function twos(n) { return Array(n + 1).join('2 x ').slice(0, -3); }
 function hets(g) { return g.filter(isHet).join(', '); }
+// the top of every screen: one sentence, one button. Done stands in the same place as Next: it presses the page's own button, which is hidden
+var HIDE = '<style>.now [data-model]{display:none}</style>', DONE = '<button type="button" class="go" data-done>Done →</button>';
+document.addEventListener('click', function (e) { var d = e.target.closest('.gb [data-done]'), m = d && d.closest('.now') && d.closest('.now').querySelector('[data-model]'); if (m) m.click(); });
+function ask(words, button) { return '<div class="ask"><p role="status">' + words + '</p>' + (button || '') + '</div>'; }
+function go(a, words, off) { return '<button type="button" class="go" data-a="' + a + '"' + (off ? ' disabled' : '') + '>' + words + '</button>'; }
 function formula(n, done) { return '<div class="big">Number of gametes = ' + pow('n') + (n ? ' = ' + pow(n, true) : '') + (done ? ' = ' + (n > 1 ? twos(n) + ' = ' : '') + '<span class="slot">' + Math.pow(2, n) + '</span>' : '') + '</div>'; }
-// a film: the picture on the left, the words, the buttons and the moves beside it. frame = { mv, say, t: { vb, svg }, alt }
-function film(id, F, list, zoom) { return function (el, saved, b) {
+// a film: a sentence, the main button, the picture. frame = { say, t: { vb, svg }, alt }, or calc: true = the formula in four taps, or end: the formula under the picture
+var CALC = [['<b>How many gametes?</b> This is the formula.', 'Plug in the numbers'], ['<b>n = the number of heterozygous loci.</b> Here 2: Aa and Bb.', 'Calculate'], ['2 x 2 = <b>4 gametes</b>.', 'Verify'], ['Multiply the 2s and 1s: also <b>4</b>. ✓ The same answer.', '']];
+function film(id, F, zoom) { return function (el, saved, b) {
   var i = saved && saved.i > 0 && saved.i < F.length ? +saved.i : 0, far = saved && saved.far < F.length ? Math.max(i, +saved.far || 0) : i, c = saved && saved.c > 0 && saved.c < 4 ? +saved.c : 0;
   function data() { return { i: i, far: far, c: c }; }
-  function calc() {   // the program plugs in the numbers, the student calculates and verifies
-    return '<div class="calc" aria-live="polite">' + formula(c ? 2 : 0, c > 1) + '<div>n = the number of <b>heterozygous</b> loci' + (c ? ' = <b>2</b> (Aa, Bb)' : '') + '</div>' + (c > 2 ? '<div><b>✓ Verified:</b> 2 x 2 x 1 x 1 = <b>4</b>. The same answer.</div>' : '') + (c < 3 ? '<div class="row"><button type="button" class="nudge" data-r="c">' + ['Plug in the numbers', 'Calculate', 'Verify: multiply the 2s and 1s'][c] + '</button></div>' : '') + '</div>';
-  }
   function draw() {
-    var f = F[i], wait = f.calc && c < 3 && far === i;
-    el.innerHTML = (far < F.length - 1 ? '<style>.now [data-model]{display:none}</style>' : '') + '<div class="gb"><div class="side film"><div>' + show(f.calc ? plan(c > 2) : f.t, f.alt, f.calc && zoom ? 1.3 : zoom) + '</div><div><p class="say msg" role="status"><b>' + (i + 1) + ' of ' + F.length + '.</b> ' + f.say + '</p>' + (f.calc ? calc() : f.end ? '<div class="calc">' + formula(2, true) + '<div>The formula says: <b>4</b>. You found: <b>4</b>.</div><div><b>✓ All 4 gametes. None is missing.</b></div></div>' : '') + '<div class="row"><button type="button" data-r="-1"' + (i ? '' : ' disabled') + '>← One back</button><button type="button" data-r="1"' + (i < F.length - 1 && !wait ? '' : ' disabled') + (far < F.length - 1 && !wait ? ' class="nudge"' : '') + '>Next picture →</button><button type="button" data-r="0">↻ Play again</button></div>' + (f.calc ? '' : moves(list, f.mv, f.end ? ' k16' : '')) + '</div></div></div>';
+    var f = F[i], k = f.calc && c < 3, last = i === F.length - 1;
+    el.innerHTML = HIDE + '<div class="gb">' + ask(f.calc ? CALC[c][0] : f.say, last ? DONE : '<button type="button" class="go" data-r="' + (k ? 'c' : 1) + '">' + (k ? CALC[c][1] : i ? 'Next →' : 'Start →') + '</button>') +
+      (f.calc || f.end ? '<div class="calc">' + formula(f.end || c ? 2 : 0, f.end || c > 1) + '</div>' : '') + '<div class="pic">' + show(f.calc ? plan(4, c > 2) : f.t, f.alt, zoom) + '</div>' +
+      (i ? '<div class="foot"><button type="button" data-r="-1">← Back</button><button type="button" data-r="0">↻ Show it again</button></div>' : '') + '</div>';
   }
-  el.addEventListener('click', function (e) { var t = e.target.closest('[data-r]'); if (!t || t.disabled) return; var k = t.getAttribute('data-r'); if (k === 'c') { c++; draw(); b.S().v[id] = data(); b.save(); (el.querySelector('[data-r="c"]') || el.querySelector('[data-r="1"]')).focus({ preventScroll: true }); return; } k = +k; if (!k && F[i].calc) c = 0; i = Math.max(0, Math.min(F.length - 1, i + k)); far = Math.max(far, i); draw(); b.S().v[id] = data(); b.save(); var n = el.querySelector('[data-r="' + k + '"]'); (n.disabled ? el.querySelector('[data-r="c"]') || el.querySelector('[data-r="' + -k + '"]') : n).focus({ preventScroll: true }); });
-  draw(); return { data: data, check: function () { return far === F.length - 1 ? { ok: true } : { ok: false, say: 'Look at all ' + F.length + ' pictures first.' }; } };
+  el.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-r]'), k; if (!t) return; k = t.getAttribute('data-r');
+    if (k === 'c') c++; else { k = +k; if (F[i].calc && k < 1) { if (!k || c) { c = k ? c - 1 : 0; k = 0; } } i = Math.max(0, Math.min(F.length - 1, i + k)); far = Math.max(far, i); }
+    draw(); b.S().v[id] = data(); b.save(); var n = el.querySelector('.ask button') || el.querySelector('[data-r]'); if (n) n.focus({ preventScroll: true });
+  });
+  draw(); return { data: data, check: function () { return far === F.length - 1 ? { ok: true } : { ok: false, say: 'Look at all the pictures first.' }; } };
 }; }
 // ---- film 1: the method, with 4 gametes ----
 var W4 = ['Aa', 'Bb', 'DD', 'ee'];
 function big(x, y, t, size, wait) { return '<text' + (wait === undefined ? '' : ' class="tw" style="animation-delay:' + wait + 's"') + ' x="' + x + '" y="' + y + '" font-size="' + size + '" font-weight="700" text-anchor="middle" fill="#000">' + t + '</text>'; }
-function plan(done) {   // the parent, what each locus can give, 2 or 1, and the multiplication
+function plan(k, sum) {   // the parent. k loci are answered: what they can give, and 2 or 1. sum = multiply them
   var o = '';
-  W4.forEach(function (p, i) { var x = 48 + i * 92, two = isHet(p), d = done ? undefined : .4 + i * .5;
-    o += '<rect x="' + (x - 40) + '" y="4" width="80" height="112" rx="10" fill="' + (two ? '#fff3b0' : '#fff') + '" stroke="#000" stroke-width="2"/>' + big(x, 34, p, 28) + big(x, 62, two ? p[0] + ' or ' + p[1] : 'only ' + p[0], 17, d) + big(x, 104, two ? 2 : 1, 34, d) + (i < 3 ? big(x + 46, 160, 'x', 24) : '') + big(x, 162, two ? 2 : 1, 30); });
-  return { vb: [0, 0, 372, 206], svg: o + (done ? '<rect class="tw" x="8" y="172" width="356" height="32" rx="8" fill="#FFD100" stroke="#000" stroke-width="2"/>' + big(186, 196, '= 4 gametes', 24, .2) : '<rect x="8" y="172" width="356" height="32" rx="8" fill="#fff" stroke="#777" stroke-width="2" stroke-dasharray="6 5"/>' + big(186, 196, '= ?', 24)) };
+  W4.forEach(function (p, i) { var x = 48 + i * 108, two = isHet(p), on = i < k, now = i === k - 1 && k < 4 || i === 3 && k === 4 && sum === undefined, d = now ? .3 : undefined;
+    o += '<rect x="' + (x - 40) + '" y="4" width="80" height="' + (on ? 112 : 44) + '" rx="10" fill="' + (now ? '#fff3b0' : '#fff') + '" stroke="#000" stroke-width="' + (now ? 4 : 2) + '"/>' + big(x, 36, p, 28) + (on ? big(x, 62, two ? p[0] + ' or ' + p[1] : 'only ' + p[0], 17, d) + big(x, 104, two ? 2 : 1, 34, now ? 1 : undefined) : '') + (sum && i < 3 ? big(x + 54, 101, 'x', 22) : ''); });
+  if (sum) o += '<text x="424" y="104" font-size="34" font-weight="700" fill="#000">= 4</text>';
+  return { vb: [0, 0, sum ? 490 : 420, k ? 120 : 52], svg: o };
 }
-function shot(upto, path, say, alt) { return { mv: path ? path[2] ? 4 : 3 : 2, end: path && path[2], say: say, t: tree(W4, upto, false, { list: true, still: !!path, path: path, slow: 1.8, row: 36, full: 4, next: !path }), alt: alt }; }
+function shot(upto, path, say, alt) { return { end: path && path[2], say: say, t: tree(W4, upto, false, { list: true, still: !!path, path: path, slow: .7, row: 34, full: 4, next: !path }), alt: alt }; }
+function give(k, say) { return { say: say, t: plan(k), alt: W4.slice(0, k).map(function (p) { return p + ' ' + gives(p).length; }).join(', ') }; }
 var WATCH = film('gb_watch', [
-  { mv: 0, say: 'This parent has <b>four loci</b>, each on a different pair of chromosomes. <b>Write how many different letters each one can give.</b> Aa gives A or a: 2. DD gives only D: 1.', t: plan(false), alt: 'Aa 2, Bb 2, DD 1, ee 1' },
-  { mv: 1, say: '<b>How many gametes?</b> Use the formula.', calc: true, alt: '2 x 2 x 1 x 1 = 4 gametes' },
-  shot(1, false, '<b>Branch.</b> Start with Aa. First the line up to <b>A</b>. Then the line down to <b>a</b>.', 'Two branches: A and a'),
-  shot(2, false, 'Bb is heterozygous, so <b>every branch splits in two</b>. From A: up to B, down to b. Then from a: up to B, down to b.', 'Four branches'),
-  shot(3, false, 'DD is homozygous, so <b>no split</b>. Every branch gets D.', 'Still four branches, each with D'),
-  shot(4, false, 'ee is homozygous too. Every branch gets e.', 'Still four branches, each with e'),
-  shot(4, [0, 0], '<b>Read the first path</b> from left to right: <b>A, B, D, e</b>. Each letter goes into the yellow box. That is one gamete.', 'The first path, read letter by letter: ABDe'),
-  shot(4, [1, 3], '<b>Read the other three paths</b> the same way, from top to bottom.', 'Four gametes: ABDe, AbDe, aBDe, abDe'),
-  shot(4, [4, 3, 1], '<b>Count them.</b> Do you have as many as the formula says?', 'Four gametes, counted 1, 2, 3, 4')
-], MOVE, 1.45);
+  { say: '<b>Which gametes can this parent make?</b><br><small>Optional, but highly suggested: it is on the exam.</small>', t: plan(0), alt: 'The parent: Aa Bb DD ee' },
+  give(1, 'Aa can give <b>A or a</b>. Write <b>2</b>.'),
+  give(2, 'Bb can give <b>B or b</b>. Write <b>2</b>.'),
+  give(3, 'DD can give <b>only D</b>. Write <b>1</b>.'),
+  give(4, 'ee can give <b>only e</b>. Write <b>1</b>.'),
+  { calc: true, alt: 'Aa 2, Bb 2, DD 1, ee 1' },
+  shot(1, false, '<b>Now find them.</b> Aa: a line up to <b>A</b>, a line down to <b>a</b>.', 'Two branches: A and a'),
+  shot(2, false, 'Bb: <b>every branch splits</b>, up to B, down to b.', 'Four branches'),
+  shot(3, false, 'DD: <b>no split</b>. Every branch gets D.', 'Still four branches, each with D'),
+  shot(4, false, 'ee: <b>no split</b>. Every branch gets e.', 'Still four branches, each with e'),
+  shot(4, [0, 0], '<b>Read the first path.</b> It is one gamete.', 'The first path, read letter by letter: ABDe'),
+  shot(4, [1, 3], '<b>Read the other three paths.</b>', 'Four gametes: ABDe, AbDe, aBDe, abDe'),
+  shot(4, [4, 3, 1], 'The formula says <b>4</b>. You found <b>4</b>. ✓ None is missing.', 'Four gametes, counted 1, 2, 3, 4')
+], 1.5);
 // ---- film 2: 16 lines without a tree: 8 and 8, 4 and 4, 2 and 2, 1 and 1 ----
 var W16 = ['Aa', 'Bb', 'Dd', 'Ee', 'RR'];
 function lines(upto) {
@@ -106,10 +118,10 @@ function lines(upto) {
   });
   return { vb: [0, 0, 396, 392], svg: o };
 }
-var HALF = ['This parent is Aa Bb Dd Ee RR: 2 x 2 x 2 x 2 x 1 = 16. <b>Write the numbers 1 to 16 first.</b> Now you cannot lose one.', '<b>Aa: 8 and 8.</b> The first half gets A, the second half gets a.', '<b>Bb: 4 and 4.</b> Then 4 and 4 again, to the bottom.', '<b>Dd: 2 and 2</b>, to the bottom.', '<b>Ee: 1 and 1.</b> E, e, E, e, to the bottom.', '<b>RR: no choice.</b> Every line gets R. Read each line: 16 gametes, all different.'];
-var HALVES = film('gb_half', HALF.map(function (h, i) { return { mv: i, say: h, t: lines(i), alt: 'Sixteen numbered lines, ' + i + ' of 5 columns filled' }; }), ['Write <b>1 to 16</b>', 'First heterozygous locus: <b>8 and 8</b>', 'Second: <b>4 and 4</b>', 'Third: <b>2 and 2</b>', 'Fourth: <b>1 and 1</b>', 'Homozygous: <b>the same letter</b> on every line'], .86);
+var HALF = ['<b>This parent makes 16 gametes.</b> Write 1 to 16 first.', '<b>Aa: 8 and 8.</b> Eight times A, then eight times a.', '<b>Bb: 4 and 4</b>, to the bottom.', '<b>Dd: 2 and 2</b>, to the bottom.', '<b>Ee: 1 and 1</b>, to the bottom.', '<b>RR: always R.</b> Each line is one gamete.'];
+var HALVES = film('gb_half', HALF.map(function (h, i) { return { say: h, t: lines(i), alt: 'Sixteen numbered lines, ' + i + ' of 5 columns filled' }; }), 1.05);
 // ---- the numbered boxes: one gamete in each ----
-function boxes(s, K, b, big) { return '<div class="list' + (big ? ' big' : '') + '">' + K.map(function (k, i) { var m = s.mark && s.mark[i]; return '<label class="' + (m === 1 ? 'ok' : m ? 'no' : '') + '"><b>' + (i + 1) + '.</b><input type="text" data-in="' + i + '" value="' + b.esc(s.w[i] || '') + '" aria-label="Gamete ' + (i + 1) + '" maxlength="12" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"><i aria-hidden="true">' + (m === 1 ? '✓' : m === 2 ? '✗' : m === 3 ? '2x' : '') + '</i></label>'; }).join('') + '</div>'; }
+function boxes(s, K, b, big) { return '<div class="list' + (big ? ' big' : K.length < 5 ? ' one' : '') + '">' + K.map(function (k, i) { var m = s.mark && s.mark[i]; return '<label class="' + (m === 1 ? 'ok' : m ? 'no' : '') + '"><b>' + (i + 1) + '.</b><input type="text" data-in="' + i + '" value="' + b.esc(s.w[i] || '') + '" aria-label="Gamete ' + (i + 1) + '" maxlength="12" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"><i aria-hidden="true">' + (m === 1 ? '✓' : m === 2 ? '✗' : m === 3 ? '2x' : '') + '</i></label>'; }).join('') + '</div>'; }
 function marks(s, K) {   // 1 right, 2 not possible, 3 written twice
   var had = {}, r = { ok: 0, no: 0, two: 0, empty: 0 }; s.mark = K.map(function (x, i) { var t = String(s.w[i] || '').replace(/[^A-Za-z]/g, ''); if (!t) { r.empty++; return 0; } if (K.indexOf(t) < 0) { r.no++; return 2; } if (had[t]) { r.two++; return 3; } had[t] = 1; r.ok++; return 1; });
   r.miss = K.filter(function (k) { return !had[k]; }); return r;
@@ -124,7 +136,7 @@ function told(r, n) { return '<b>' + r.ok + ' of ' + n + ' right.</b>' + (r.no ?
 function all(K, miss) { return '<div class="all">' + K.map(function (k) { return '<span' + (miss && miss.indexOf(k) > -1 ? ' class="mis"' : '') + '>' + k + '</span>'; }).join('') + '</div>'; }
 function btn(a, words, on, more) { return '<button type="button" data-a="' + a + '"' + (on === undefined ? '' : ' aria-pressed="' + !!on + '"') + (more || '') + '>' + words + '</button>'; }
 function playFilm(el) { for (var k = 0, t; k < 40 && (t = el.querySelector('[data-r="c"]') || el.querySelector('[data-r="1"]:not([disabled])')); k++) t.click(); }
-function hide(s) { return s.st < 4 ? '<style>.now [data-model]{display:none}</style>' : ''; }   // "I am done" comes when a parent is finished
+function hide(s) { return HIDE; }   // "I am done" comes when a parent is finished
 function wire(el, act, typed) {
   el.addEventListener('click', function (e) { var t = e.target.closest('[data-a]'); if (t && !t.disabled) act(t.getAttribute('data-a')); });
   el.addEventListener('input', function (e) { if (e.target.matches('[data-in]')) typed(+e.target.getAttribute('data-in'), e.target); });
@@ -137,17 +149,16 @@ function build(id, n) { return function (el, saved, b) {
   var s = saved && good(saved.g) && saved.g.length === n && saved.w ? JSON.parse(JSON.stringify(saved)) : fresh(0, 2), say = '', ok = false, moved = false;
   function fresh(done, h) { return { g: parent(n, h), h: h, st: 0, num: [], n: 0, calc: false, ver: false, at: 0, add: [], w: [], tries: 0, done: done }; }
   function draw() {
-    var g = s.g, K = kinds(g), st = s.st, L = '', R = '', at = st === 2 ? s.at : n;
-    var head = '<div class="head"><b>Heterozygous loci:</b><div class="row">' + [2, 3, 4].map(function (h) { return btn('h' + h, h + (h === 4 ? ' (exam)' : ''), s.h === h); }).join('') + '</div><span>Parent: <span class="par">' + g.join(' ') + '</span></span>' + (st < 4 ? '<div class="row">' + (st ? btn('back', '← One step back') : '') + btn('new', 'A different parent') + '</div>' : '') + '</div>';
-    if (st > 1) L += '<div class="calc">' + formula(count(g), true) + (st === 4 ? '<div>The formula says: <b>' + K.length + '</b>. ' + (s.shown ? 'You saw all ' + K.length + '.' : 'You found: <b>' + K.length + '</b>. <b>✓ None is missing.</b>') + '</div>' : '<div>✓ Verified: ' + times(g) + ' = <b>' + K.length + '</b></div>') + '</div>';
-    if (st === 0) L += '<p class="q">How many <b>different</b> letters can each one give?</p><div class="loci">' + g.map(function (p, i) { return '<div class="lo" role="group" aria-label="' + p + '"><b>' + p + '</b><div class="row">' + btn('u' + i + '1', '1', s.num[i] === 1) + btn('u' + i + '2', '2', s.num[i] === 2) + '</div></div>'; }).join('') + '</div><div class="row"><button type="button" class="go" data-a="c0">Check</button></div>' + note();
-    if (st === 1) L += '<p class="q">Plug in n. Then calculate. Then verify.</p><div class="calc">' + formula(s.n, s.calc) + '<div class="line"><span>n = the number of <b>heterozygous</b> loci =</span><div class="row">' + g.map(function (p, i) { return btn('n' + (i + 1), i + 1, s.n === i + 1); }).join('') + '</div></div>' + (s.calc ? '' : '<div class="row"><button type="button" class="go" data-a="calc"' + (s.n ? '' : ' disabled') + '>Calculate</button></div>') + (s.calc && !s.ver ? '<div class="row"><button type="button" class="go" data-a="verify">Verify: multiply the 2s and 1s</button></div>' : '') + '</div>' + (s.ver ? (s.n === count(g) ? '<p class="msg ok" role="status"><b>✓ Verified:</b> ' + times(g) + ' = <b>' + K.length + '</b>. The same answer.</p><div class="row"><button type="button" class="go" data-a="branch">Now branch →</button></div>' : '<p class="msg bad" role="status"><b>Not the same:</b> ' + times(g) + ' = <b>' + K.length + '</b>, but your answer is ' + Math.pow(2, s.n) + '. Count only the heterozygous loci: ' + hets(g) + '. Change n.</p>') : '') + note();
-    if (st === 2) { var U = g[s.at][0].toUpperCase(); L += '<p class="q">Now <b>' + g[s.at] + '</b> (' + (s.at + 1) + ' of ' + n + '). ' + (s.at ? 'What does each branch get?' : 'What do you start with?') + '</p><div class="row">' + [U, U.toLowerCase()].map(function (a) { return btn('a' + a, a, s.add.indexOf(a) > -1); }).join('') + '<button type="button" class="go" data-a="c2">Add to the branches</button></div>' + note(); }
-    if (st === 3) L += '<p class="q">Read each path from left to right. Write the gametes.</p>' + boxes(s, K, b) + '<div class="row"><button type="button" class="go" data-a="check">Check my gametes</button>' + (s.tries > 1 ? btn('show', 'Show them') : '') + '</div>' + note();
-    if (st === 4) L += '<p class="msg ok"><b>All ' + K.length + ' gametes.</b>' + (s.h < 4 ? ' Next, try ' + (s.h + 1) + ' heterozygous loci: twice as many.' : ' This is what the exam asks.') + '</p><div class="row">' + (s.h < 4 ? '<button type="button" class="go" data-a="h' + (s.h + 1) + '">Try ' + (s.h + 1) + ' heterozygous loci</button>' : '') + btn('new', 'Another parent like this') + '<span>Parents finished: ' + s.done + '</span></div>';
-    if (st > 1) R = show(tree(g, at, st === 4, { still: !moved, list: st === 4, next: st === 2 }), 'Branches with ' + kinds(g.slice(0, at)).length + ' paths');
-    if (st < 2) R = (st ? show({ vb: [0, 0, 80 + (n - 1) * COL, 68], svg: cards(g, 1) }, 'The parent with 2 or 1 under each locus') : '') + moves(MOVE, st); else L += moves(MOVE, st, (n === 4 && st === 4 && K.length === 16 ? '' : ' two') + (st === 3 && K.length === 16 || st === 4 && K.length < 16 && n > 4 ? ' k16' : '') + (st !== 3 && kinds(g.slice(0, at)).length === 16 ? ' tall' : ''));
-    el.innerHTML = hide(s) + '<div class="gb">' + head + '<div class="side"><div>' + L + '</div><div>' + R + '</div></div></div>';
+    var g = s.g, K = kinds(g), st = s.st, at = st === 2 ? s.at : n, right = s.ver && s.n === count(g), o;
+    function pic(t, words) { return '<div class="pic">' + show(t, words, st < 3 ? 1.3 : 1) + '</div>'; }
+    var branches = st < 2 ? '' : pic(tree(g, at, st === 4, { still: !moved, list: st === 4, next: st === 2 }), 'Branches with ' + kinds(g.slice(0, at)).length + ' paths');
+    if (st === 0) o = ask('How many <b>different</b> letters can each one give?', go('c0', 'Check')) + note() + '<div class="loci">' + g.map(function (p, i) { return '<div class="lo" role="group" aria-label="' + p + '"><b>' + p + '</b><div class="row">' + btn('u' + i + '1', '1', s.num[i] === 1) + btn('u' + i + '2', '2', s.num[i] === 2) + '</div></div>'; }).join('') + '</div>';
+    if (st === 1) o = (right ? ask('✓ <b>Verified:</b> ' + times(g) + ' = ' + K.length + '. The same answer.', go('branch', 'Now branch →')) : s.calc && !s.ver ? ask('Now check it: multiply the 2s and 1s.', go('verify', 'Verify')) : ask('<b>n = the number of heterozygous loci.</b> Tap n.', go('calc', 'Calculate', !s.n || s.ver))) +
+      (s.ver && !right ? '<p class="msg bad" role="status"><b>Not the same:</b> ' + times(g) + ' = <b>' + K.length + '</b>, not ' + Math.pow(2, s.n) + '. Heterozygous: ' + hets(g) + '. Tap a new n.</p>' : '') + '<div class="calc">' + formula(s.n, s.calc) + '</div>' + (right ? '' : '<div class="mid"><b>n =</b>' + g.map(function (p, i) { return btn('n' + (i + 1), i + 1, s.n === i + 1); }).join('') + '</div>') + pic({ vb: [0, 0, 80 + (n - 1) * COL, 68], svg: cards(g, 1) }, 'The parent with 2 or 1 under each locus');
+    if (st === 2) { var U = g[s.at][0].toUpperCase(); o = ask('<b>' + g[s.at] + ':</b> what does ' + (s.at ? 'each branch get?' : 'it give?'), go('c2', 'Draw it')) + (ok ? '' : note()) + '<div class="mid">' + [U, U.toLowerCase()].map(function (a) { return btn('a' + a, a, s.add.indexOf(a) > -1); }).join('') + '</div>' + branches; }
+    if (st === 3) o = ask('<b>Read each path.</b> Write the gametes.', go('check', 'Check')) + note() + '<div class="side">' + branches + '<div>' + boxes(s, K, b) + (s.tries > 1 ? '<div class="row">' + btn('show', 'Show them') + '</div>' : '') + '</div></div>';
+    if (st === 4) o = ask('The formula says <b>' + K.length + '</b>. ' + (s.shown ? 'Here are all ' + K.length + '.' : 'You found <b>' + K.length + '</b>. ✓ None is missing.'), DONE) + '<div class="calc">' + formula(count(g), true) + '</div>' + branches + '<div class="mid"><span>Build another, with</span>' + [2, 3, 4].map(function (h) { return btn('h' + h, h); }).join('') + '<span>heterozygous loci. The exam has 4.</span></div>';
+    el.innerHTML = hide(s) + '<div class="gb"><span class="par" hidden>' + g.join(' ') + '</span>' + o + (st < 4 ? '<div class="foot">' + (st ? btn('back', '← Back') : '') + btn('new', 'A different parent') + '</div>' : '') + '</div>';
   }
   function note() { return say ? '<p class="msg' + (ok ? ' ok' : ' bad') + '" role="status">' + say + '</p>' : ''; }
   function act(a) {
@@ -177,11 +188,11 @@ function exam(id) { return function (el, saved, b) {
   function fresh(done, best) { return { g: parent(4 + Math.floor(Math.random() * 3), 4), st: 0, sure: '', w: [], first: null, paper: false, done: done, best: best }; }
   function draw() {
     var g = s.g, K = kinds(g), o = hide(s) + '<div class="gb"><div class="head"><span>Parent: <span class="par">' + g.join(' ') + '</span></span><b>Find all the possible gametes.</b>' + (s.st > 0 && s.st < 4 ? '<div class="row">' + btn('back', '← One step back') + '</div>' : '') + '</div>';
-    if (s.st === 0) o += '<div class="line"><span>How sure are you that you can find every one?</span><div class="row">' + Object.keys(SURE).map(function (k) { return btn('s' + k, SURE[k]); }).join('') + '</div></div>';
+    if (s.st === 0) o += '<div class="line"><span>How sure are you that you can find all 16?</span><div class="row">' + Object.keys(SURE).map(function (k) { return btn('s' + k, SURE[k]); }).join('') + '</div></div>';
     if (s.st === 1) o += '<div class="line"><span>Where do you want to write them?</span><div class="row">' + btn('screen', 'Here on the screen') + btn('paper', 'On paper, as on the exam') + '</div></div>';
     if (s.st === 2) o += (s.paper ? '<p>Write them on paper. Work until you think you have every one. Then compare.</p><div class="row"><button type="button" class="go" data-a="see">I am done. Show the gametes</button></div>' : boxes(s, K, b, true) + '<div class="row"><button type="button" class="go" data-a="check">Check my gametes</button>' + (s.first !== null ? btn('show', 'Show the missing ones') : '') + '</div>');
     if (s.st === 3) o += all(K) + '<p class="q">Tick them off on your paper. How many of the 16 did you have?</p><div class="row">' + ['16', '12 to 15', '8 to 11', 'fewer than 8'].map(function (x, i) { return btn('r' + i, x); }).join('') + '</div>';
-    if (s.st === 4) o += all(K, s.miss) + '<p class="msg' + (s.first === 16 ? ' ok' : ' bad') + '">First check: <b>' + (s.said || s.first + ' of 16') + '</b>. The formula says 2<sup>4</sup> = <b>16</b>. You were: <b>' + SURE[s.sure] + '</b>. ' + (s.first === 16 ? (s.sure === 'sure' ? 'Right, and you knew it.' : 'You can do more than you thought.') : s.sure === 'sure' ? '<b>Sure and wrong:</b> number your lines 1 to 16 first.' : 'Number your lines 1 to 16 first. Then 8 and 8, 4 and 4, 2 and 2, 1 and 1.') + '</p>' + (s.miss && s.miss.length ? '<p>The boxes with a broken line are the ones you missed.</p>' : '') + '<div class="row"><button type="button" class="go" data-a="new">Another parent</button></div><p>Parents with all 16 at the first check: ' + s.best + ' of ' + s.done + '</p>';
+    if (s.st === 4) o += all(K, s.miss) + '<p class="msg' + (s.first === 16 ? ' ok' : ' bad') + '">First check: <b>' + (s.said || s.first + ' of 16') + '</b>. The formula says 2<sup>4</sup> = <b>16</b>. You were: <b>' + SURE[s.sure] + '</b>. ' + (s.first === 16 ? (s.sure === 'sure' ? 'Right, and you knew it.' : 'You can do more than you thought.') : s.sure === 'sure' ? '<b>Sure and wrong:</b> number your lines 1 to 16 first.' : 'Number your lines 1 to 16 first. Then 8 and 8, 4 and 4, 2 and 2, 1 and 1.') + '</p>' + (s.miss && s.miss.length ? '<p>The boxes with a broken line are the ones you missed.</p>' : '') + '<div class="row"><button type="button" class="go" data-a="new">Another parent</button>' + DONE + '</div><p>Parents with all 16 at the first check: ' + s.best + ' of ' + s.done + '</p>';
     el.innerHTML = o + (say ? '<p class="msg bad" role="status">' + say + '</p>' : '')+ '</div>';
   }
   function end(n) { if (s.first === null) s.first = n; s.st = 4; s.done++; if (s.first === 16) s.best++; }
