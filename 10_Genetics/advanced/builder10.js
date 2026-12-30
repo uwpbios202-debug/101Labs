@@ -161,7 +161,16 @@ function told(r, n) { return '<b>' + r.ok + ' of ' + n + ' right.</b>' + (r.no ?
 function all(K, miss) { return '<div class="all">' + K.map(function (k) { return '<span' + (miss && miss.indexOf(k) > -1 ? ' class="mis"' : '') + '>' + k + '</span>'; }).join('') + '</div>'; }
 function btn(a, words, on, more) { return '<button type="button" data-a="' + a + '"' + (on === undefined ? '' : ' aria-pressed="' + !!on + '"') + (more || '') + '>' + words + '</button>'; }
 function playFilm(el) { for (var k = 0, t; k < 40 && (t = el.querySelector('[data-r="c"]') || el.querySelector('[data-r="1"]:not([disabled])')); k++) t.click(); }
-function hide(s) { return HIDE; }   // "I am done" comes when a parent is finished
+function hide(s) { return HIDE; }
+// ---- every gamete found: the celebration (party.js). 4: confetti, 8: balloons too, 16: the fireworks ----
+function party(n) { if (window.PARTY) PARTY.go(n > 8 ? 3 : n > 4 ? 2 : 1); }
+function cheer(show) { return show && window.PARTY ? link('data-p="again"', '🎆 Celebrate again') + link('data-p="sound"', PARTY.sound() ? '🔊 Turn sound off' : '🔇 Turn sound on') : ''; }
+document.addEventListener('click', function (e) {
+  var t = e.target.closest('.gb [data-p]'), k, n; if (!window.PARTY) return;
+  if (!t) { if (e.target.closest('main button, nav a, header a')) PARTY.stop(); return; }
+  n = kinds(t.closest('.gb').querySelector('.par').textContent.split(' ')).length; k = t.getAttribute('data-p');
+  if (k === 'again') party(n); else t.textContent = PARTY.sound(!PARTY.sound()) ? '🔊 Turn sound off' : '🔇 Turn sound on';
+}, true);   // "I am done" comes when a parent is finished
 function wire(el, act, typed) {
   el.addEventListener('click', function (e) { var t = e.target.closest('[data-a]'); if (t && !t.disabled) act(t.getAttribute('data-a')); });
   el.addEventListener('input', function (e) { if (e.target.matches('[data-in]')) typed(+e.target.getAttribute('data-in'), e.target); });
@@ -171,7 +180,7 @@ function type(s, i, x) { s.w[i] = x.value; if (!s.mark || !s.mark.some(Boolean))
 function focus(el, a) { var f = el.querySelector('[data-a="' + a + '"]:not([disabled])') || el.querySelector('.msg.bad') || el.querySelector('[data-in]') || el.querySelector('[data-a]:not([disabled])'); if (f) { if (f.matches('.msg')) f.tabIndex = -1; f.focus({ preventScroll: true }); } }
 // ---- with help: one parent, four moves ----
 function build(id, n) { return function (el, saved, b) {
-  var s = saved && good(saved.g) && saved.g.length === n && saved.w ? JSON.parse(JSON.stringify(saved)) : fresh(0, 2), say = '', ok = false, moved = false;
+  var s = saved && good(saved.g) && saved.g.length === n && saved.w ? JSON.parse(JSON.stringify(saved)) : fresh(0, 2), say = '', ok = false, moved = false, win = 0;
   function fresh(done, h) { return { g: parent(n, h), h: h, st: 0, num: [], n: 0, calc: false, ver: false, at: 0, add: [], w: [], tries: 0, done: done }; }
   function draw() {
     var g = s.g, K = kinds(g), st = s.st, at = st === 2 ? s.at : n, right = s.ver && s.n === count(g), o;
@@ -186,7 +195,7 @@ function build(id, n) { return function (el, saved, b) {
       pic({ vb: [12, 0, 56 + (n - 1) * COL, 66], svg: cards(g, 1) }, 'The parent with 2 or 1 under each locus') + '<div class="calc">' + formula(s.n, s.calc) + '</div>';
     if (st === 2) { var U = g[s.at][0].toUpperCase(); o = ask('<b>' + g[s.at] + ':</b> what does ' + (s.at ? 'each branch get?' : 'it give?') + ' Tap one letter or both. Then press Draw it.', [U, U.toLowerCase()].map(function (a) { return btn('a' + a, a, s.add.indexOf(a) > -1); }).join('') + go('c2', 'Draw it') + tools) + (ok ? '' : note()) + T; }
     if (st === 3) o = ask('<b>Read each path.</b> Write one gamete in each box.', go('check', 'Check') + (s.tries > 1 ? btn('show', 'Show them') : '') + tools) + note() + '<div class="across" style="--line:' + P + 'px;--top:' + (phone ? 0 : 72 * z) + 'px"><div>' + T + '</div>' + boxes(s, K, b) + '</div>';
-    if (st === 4) o = ask('The formula says <b>' + K.length + ' gametes</b>. ' + (s.shown ? 'Here are all ' + K.length + '.' : 'You found <b>' + K.length + '</b>. ✓ None is missing.'), DONE) + T + '<div class="calc">' + formula(count(g), true) + '</div><div class="mid"><span>Build another. Heterozygous loci:</span>' + [2, 3, 4].filter(function (h) { return h < n; }).map(function (h) { return btn('h' + h, h === 4 ? '4 (exam)' : h); }).join('') + '</div>';
+    if (st === 4) o = ask('The formula says <b>' + K.length + ' gametes</b>. ' + (s.shown ? 'Here are all ' + K.length + '.' : 'You found <b>' + K.length + '</b>. ✓ None is missing.'), DONE + cheer(!s.shown)) + T + '<div class="calc">' + formula(count(g), true) + '</div><div class="mid"><span>Build another. Heterozygous loci:</span>' + [2, 3, 4].filter(function (h) { return h < n; }).map(function (h) { return btn('h' + h, h === 4 ? '4 (exam)' : h); }).join('') + '</div>';
     el.innerHTML = hide(s) + '<div class="gb"><span class="par" hidden>' + g.join(' ') + '</span>' + o + '</div>';
   }
   function note() { return say ? '<p class="msg' + (ok ? ' ok' : ' bad') + '" role="status">' + say + '</p>' : ''; }
@@ -199,13 +208,13 @@ function build(id, n) { return function (el, saved, b) {
     else if (a[0] === 'u') s.num[+v[0]] = +v[1];
     else if (a === 'c0') { i = g.map(function (p, k) { return s.num[k] === gives(p).length; }).indexOf(false); if (i < 0) s.st = 1; else say = !s.num[i] ? 'Choose 1 or 2 for ' + g[i] + '.' : isHet(g[i]) ? g[i] + ' has two different letters. It can give allele ' + g[i][0] + ' or allele ' + g[i][1] + '.' : g[i] + ' has the same letter twice. It can give only allele ' + g[i][0] + '.'; }
     else if (a === 'c2') { var p = g[s.at], need = gives(p); if (s.add.slice().sort().join() === need.slice().sort().join()) { s.at++; s.add = []; ok = moved = true; say = need.length > 1 ? 'Every branch split in two.' : 'No split. Every branch got ' + p[0] + '.'; if (s.at === n) { s.st = 3; say = ''; } } else say = !s.add.length ? 'Tap the letter or letters first.' : isHet(p) ? p + ' has two different letters. Every branch splits in two.' : p + ' can give only allele ' + p[0] + '.'; }
-    else if (a === 'check') { var r = marks(s, K); if (r.ok === K.length) { s.st = 4; s.shown = false; s.done++; } else { s.tries++; say = told(r, K.length) + (why(s, K, g) ? '<br>' + why(s, K, g) : ''); } }
+    else if (a === 'check') { var r = marks(s, K); if (r.ok === K.length) { s.st = 4; s.shown = false; s.done++; win = K.length; } else { s.tries++; say = told(r, K.length) + (why(s, K, g) ? '<br>' + why(s, K, g) : ''); } }
     else if (a === 'calc') { if (s.n) s.calc = true; }
     else if (a === 'verify') s.ver = true;
     else if (a === 'branch') { s.st = 2; s.at = 0; }
     else if (a[0] === 'n') { s.n = +v; s.calc = s.ver = false; }
     else if (a[0] === 'a') { i = s.add.indexOf(v); if (i > -1) s.add.splice(i, 1); else s.add.push(v); }
-    draw(); keep(); focus(el, a);
+    draw(); keep(); focus(el, a); if (win) party(win); win = 0;
   }
   function keep() { b.S().v[id] = s; b.save(); }
   wire(el, act, function (i, x) { type(s, i, x); keep(); }); draw();
@@ -215,6 +224,7 @@ function build(id, n) { return function (el, saved, b) {
 function exam(id) { return function (el, saved, b) {
   var s = saved && good(saved.g) && count(saved.g) === 4 && saved.w ? JSON.parse(JSON.stringify(saved)) : fresh(0, 0), say = '';
   function fresh(done, best) { return { g: parent(5 + Math.floor(Math.random() * 2), 4), st: 0, sure: '', w: [], first: null, paper: false, done: done, best: best }; }
+  var win = 0;
   function draw() {
     var g = s.g, K = kinds(g), o = hide(s) + '<div class="gb"><div class="head"><span class="par" hidden>' + g.join(' ') + '</span><span>' + exq(g.join('')) + '</span>' + (s.st > 0 && s.st < 4 ? link('data-a="back"', '← Back') : '') + '</div>';
     if (s.st === 0) o += '<div class="line"><span>How sure are you that you can answer both parts?</span><div class="row">' + Object.keys(SURE).map(function (k) { return btn('s' + k, SURE[k]); }).join('') + '</div></div>';
@@ -223,7 +233,7 @@ function exam(id) { return function (el, saved, b) {
     if (s.st === 1 && s.a) o += '<div class="line"><span><b>b.</b> List them. Where?</span><div class="row">' + btn('screen', 'Here on the screen') + btn('paper', 'On paper, as on the exam') + '</div></div>';
     if (s.st === 2) o += (s.paper ? '<p>Write them on paper. Work until you think you have every one. Then compare.</p><div class="row"><button type="button" class="go" data-a="see">I am done. Show the gametes</button></div>' : boxes(s, K, b, true) + '<div class="row"><button type="button" class="go" data-a="check">Check my gametes</button>' + (s.first !== null ? btn('show', 'Show the missing ones') : '') + '</div>');
     if (s.st === 3) o += all(K) + '<p class="q">Tick them off on your paper. How many of the 16 did you have?</p><div class="row">' + ['16', '12 to 15', '8 to 11', 'fewer than 8'].map(function (x, i) { return btn('r' + i, x); }).join('') + '</div>';
-    if (s.st === 4) o += all(K, s.miss) + '<p class="msg' + (s.first === 16 ? ' ok' : ' bad') + '"><b>b.</b> First check: <b>' + (s.said || s.first + ' of 16') + '</b>. You were: <b>' + SURE[s.sure] + '</b>. ' + (s.first === 16 && s.a !== 16 ? 'Part b is right. Look at part a again.' : s.first === 16 ? (s.sure === 'sure' ? 'Right, and you knew it.' : 'You can do more than you thought.') : s.sure === 'sure' ? '<b>Sure and wrong:</b> number your lines 1 to 16 first.' : 'Number your lines 1 to 16 first. Then 8 and 8, 4 and 4, 2 and 2, 1 and 1.') + '</p>' + (s.miss && s.miss.length ? '<p>The boxes with a broken line are the ones you missed.</p>' : '') + '<div class="row"><button type="button" class="go" data-a="new">Another parent</button>' + DONE + '</div><p>Parents with all 16 at the first check: ' + s.best + ' of ' + s.done + '</p>';
+    if (s.st === 4) o += all(K, s.miss) + '<p class="msg' + (s.first === 16 ? ' ok' : ' bad') + '"><b>b.</b> First check: <b>' + (s.said || s.first + ' of 16') + '</b>. You were: <b>' + SURE[s.sure] + '</b>. ' + (s.first === 16 && s.a !== 16 ? 'Part b is right. Look at part a again.' : s.first === 16 ? (s.sure === 'sure' ? 'Right, and you knew it.' : 'You can do more than you thought.') : s.sure === 'sure' ? '<b>Sure and wrong:</b> number your lines 1 to 16 first.' : 'Number your lines 1 to 16 first. Then 8 and 8, 4 and 4, 2 and 2, 1 and 1.') + '</p>' + (s.miss && s.miss.length ? '<p>The boxes with a broken line are the ones you missed.</p>' : '') + '<div class="row"><button type="button" class="go" data-a="new">Another parent</button>' + DONE + cheer(!(s.miss && s.miss.length) && (!s.said || s.first === 16)) + '</div><p>Parents with all 16 at the first check: ' + s.best + ' of ' + s.done + '</p>';
     el.innerHTML = o + (say ? '<p class="msg bad" role="status">' + say + '</p>' : '')+ '</div>';
   }
   function end(n) { if (s.first === null) s.first = n; s.st = 4; s.done++; if (s.first === 16) s.best++; }
@@ -235,10 +245,10 @@ function exam(id) { return function (el, saved, b) {
     else if (a === 'screen' || a === 'paper') { s.paper = a === 'paper'; s.st = 2; }
     else if (a === 'see') s.st = 3;
     else if (a === 'show') { r = marks(s, K); s.miss = r.miss; end(r.ok); }
-    else if (a === 'check') { r = marks(s, K); if (r.ok + r.no + r.two === 0) say = 'Write some gametes first.'; else { if (s.first === null) s.first = r.ok; if (r.ok === K.length) { s.miss = []; end(16); } else say = told(r, 16) + (why(s, K, s.g) ? '<br>' + why(s, K, s.g) : '') + '<br>Repair them, then check again.'; } }
-    else if (a[0] === 'r') { s.said = ['16 of 16', '12 to 15 of 16', '8 to 11 of 16', 'fewer than 8 of 16'][+v]; end([16, 12, 8, 0][+v]); }
+    else if (a === 'check') { r = marks(s, K); if (r.ok + r.no + r.two === 0) say = 'Write some gametes first.'; else { if (s.first === null) s.first = r.ok; if (r.ok === K.length) { s.miss = []; end(16); win = 16; } else say = told(r, 16) + (why(s, K, s.g) ? '<br>' + why(s, K, s.g) : '') + '<br>Repair them, then check again.'; } }
+    else if (a[0] === 'r') { s.said = ['16 of 16', '12 to 15 of 16', '8 to 11 of 16', 'fewer than 8 of 16'][+v]; end([16, 12, 8, 0][+v]); if (v === '0') win = 16; }
     else if (a[0] === 's') { s.sure = v; s.st = 1; }
-    draw(); keep(); focus(el, a);
+    draw(); keep(); focus(el, a); if (win) party(win); win = 0;
   }
   function keep() { b.S().v[id] = s; b.save(); }
   wire(el, act, function (i, x) { type(s, i, x); keep(); }); draw();
