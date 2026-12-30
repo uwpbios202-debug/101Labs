@@ -35,6 +35,16 @@ function tree(g, upto, list, o) {
   // slow: one line is drawn, its letter appears, then the next line, from top to bottom
   var each = o.still ? 0 : Math.min(o.slow || .55, 4 / N), end = each * N;
   function y(c, k) { return 72 + (k + .5) * H / lv[c].length; }
+  // a pale band behind each finished path. Up to 4 paths: the whole way. More: its own part in color, the shared part light gray, so nothing gets dark
+  if (upto === g.length && (o.path || o.shade)) { var TINT = ['#2e9e5b', '#8a5cc7', '#1a9c9c', '#c9762b'], thick = Math.min(24, row - 5), bands = '', grey = {};
+    lv[upto].forEach(function (x, k) {
+      if (o.path && k > o.path[1]) return;
+      var pts = [[6, 72 + H / 2]], own = 0, cc, kk, m, wait = o.path ? k >= o.path[0] ? (k - o.path[0]) * (g.length * .35 + .25) : -1 : end || -1;
+      for (cc = 1; cc <= upto; cc++) { m = N / lv[cc].length; kk = Math.floor(k / m); pts.push([40 + (cc - 1) * COL, y(cc, kk)]); if (m > 1) own = cc; if (N > 4 && m > 1) grey[cc + '-' + kk] = [pts[cc - 1], pts[cc]]; }
+      pts.push([40 + (g.length - 1) * COL + (o.path ? 36 : o.list || list ? 28 : 14), y(upto, k)]);
+      bands += '<path class="band' + (wait < 0 ? '' : ' gt') + '"' + (wait < 0 ? '' : ' style="animation-delay:' + wait + 's;animation-duration:.6s"') + ' d="M' + (N > 4 ? pts.slice(own) : pts).join('L') + '" fill="none" stroke="' + TINT[k % 4] + '" stroke-opacity=".17" stroke-width="' + thick + '" stroke-linejoin="round"/>';
+    });
+    out += Object.keys(grey).map(function (q) { return '<path' + (end ? ' class="gt" style="animation-delay:' + end + 's"' : '') + ' d="M' + grey[q].join('L') + '" fill="none" stroke="#f1f1f1" stroke-width="' + thick + '" stroke-linecap="round"/>'; }).join('') + bands; }
   for (c = 1; c <= upto; c++) lv[c].forEach(function (x, k) {
     var par = Math.floor(k / (lv[c].length / lv[c - 1].length)), cx = 40 + (c - 1) * COL, px = c === 1 ? 6 : cx - COL + 13, py = c === 1 ? 72 + H / 2 : y(c - 1, par), fresh = c === upto && !o.still;
     out += '<path d="M' + px + ' ' + py + 'L' + (cx - 13) + ' ' + y(c, k) + '"' + (fresh ? ' class="gl" pathLength="1" style="animation-duration:' + each * .6 + 's;animation-delay:' + k * each + 's"' : '') + ' stroke="#b3141b" stroke-width="2.5" fill="none"/><text x="' + cx + '" y="' + (y(c, k) + 7) + '"' + (fresh ? ' class="gt" style="animation-delay:' + (k + .6) * each + 's"' : '') + ' font-size="21" font-weight="700" text-anchor="middle" fill="#000">' + x.slice(-1) + '</text>';
@@ -165,7 +175,7 @@ function build(id, n) { return function (el, saved, b) {
     var g = s.g, K = kinds(g), st = s.st, at = st === 2 ? s.at : n, right = s.ver && s.n === count(g), o;
     function pic(t, words) { return show(t, words, st < 2 ? 1 : .85); }
     var tools = (st ? link('data-a="back"', '← Back') : '') + link('data-a="new"', 'A different parent');
-    var T = st < 2 ? '' : pic(tree(g, at, st === 4, { still: !moved, list: st === 4, next: st === 2 }), 'Branches with ' + kinds(g.slice(0, at)).length + ' paths');
+    var T = st < 2 ? '' : pic(tree(g, at, st === 4, { still: !moved, list: st === 4, next: st === 2, shade: true }), 'Branches with ' + kinds(g.slice(0, at)).length + ' paths');
     if (st === 0) o = ask('How many <b>different</b> letters can each one give?', go('c0', 'Check') + tools) + note() + '<div class="loci">' + g.map(function (p, i) { return '<div class="lo" role="group" aria-label="' + p + '"><b>' + p + '</b><div class="row">' + btn('u' + i + '1', '1', s.num[i] === 1) + btn('u' + i + '2', '2', s.num[i] === 2) + '</div></div>'; }).join('') + '</div>';
     if (st === 1) o = (right ? ask('✓ <b>Verified:</b> ' + times(g) + ' = ' + K.length + ' gametes. The same answer.', go('branch', 'Now branch →') + tools) : s.calc && !s.ver ? ask('Now check it: multiply the 2s and 1s.', go('verify', 'Verify') + tools) : ask('<b>n = the number of heterozygous loci.</b> Tap n.', go('calc', 'Calculate', !s.n || s.ver) + tools)) +
       (s.ver && !right ? '<p class="msg bad" role="status"><b>Not the same:</b> ' + times(g) + ' = <b>' + K.length + ' gametes</b>, not ' + Math.pow(2, s.n) + '. Heterozygous: ' + hets(g) + '. Tap a new n.</p>' : '') +
