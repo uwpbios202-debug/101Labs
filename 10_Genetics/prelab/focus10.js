@@ -3,7 +3,7 @@
  * Words: one card at a time. Journeys: a stop shows its first line and the question; the rest opens on a tap. */
 (function () {
 'use strict';
-var CORE = ['Alleles on chromosomes', 'One pair apart', 'How gametes form', 'The Punnett square', 'Two genes, four gametes'];
+var CORE = ['Alleles on chromosomes', 'One pair apart', 'How gametes form', 'The Punnett square', 'Two genes, 4 kinds of gametes'];
 var NEXT = { 'How gametes form': 'Next: the Punnett square.', 'The Punnett square': 'Next: two genes at once.', 'From parents to offspring': 'Next: what you see, and which alleles are there.', 'Phenotype and genotype': 'Next: degrees of dominance.' };
 var css = document.createElement('style');
 css.textContent = '.f10{border:2px solid #000;border-radius:12px;padding:10px 14px;margin:0 0 10px;background:#fffbe6;color:#000}.f10 ul{margin:6px 0;padding-left:1.2em}.f10 p{margin:6px 0}' +
