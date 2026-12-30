@@ -67,16 +67,16 @@ function ask(words, buttons) { return '<div class="ask"><p role="status">' + wor
 function link(attr, words) { return '<button type="button" class="lk" ' + attr + '>' + words + '</button>'; }
 function go(a, words, off) { return '<button type="button" class="go" data-a="' + a + '"' + (off ? ' disabled' : '') + '>' + words + '</button>'; }
 function formula(n, done) { return '<div class="big"><b>Number of gametes</b> = ' + pow('n') + (n ? ' = ' + pow(n, true) : '') + (done ? ' = ' + (n > 1 ? twos(n) + ' = ' : '') + '<span class="slot">' + Math.pow(2, n) + '</span> gametes' : '') + '</div>'; }
-// a film: a sentence, the main button, the picture. frame = { say, t: { vb, svg }, alt }, or calc: true = the formula in four taps, or end: the formula under the picture
-var CALC = [['<b>a. How many gametes?</b> This is the formula.', 'Plug in the numbers'], ['<b>n = the number of heterozygous loci.</b> Here 2: Aa and Bb.', 'Calculate'], ['2 x 2 = <b>4 gametes</b>.', 'Verify'], ['Multiply the 2s and 1s: also <b>4 gametes</b>. ✓ The same answer.', '']];
+// a film: a sentence, the main button, the picture. frame = { say, t: { vb, svg }, alt }, or calc: true = the formula in five looks: formula, find n, plug in, calculate, verify, or end: the formula under the picture
+var CALC = [['<b>a. How many gametes?</b> This is the formula.', 'Find n'], ['<b>n = the number of heterozygous loci.</b> Count them.', 'Plug in the numbers'], ['n is <b>2</b>. Put 2 in the place of n.', 'Calculate'], ['2 x 2 = <b>4 gametes</b>.', 'Verify'], ['Multiply the 2s and 1s: also <b>4 gametes</b>. ✓ The same answer.', '']];
 function exq(geno) { return '<b>Exam question.</b> A parent has the genotype <b>' + geno + '</b>.<br><b>a.</b> How many different gametes can this parent make?<br><b>b.</b> List them.'; }   // two parts, as on the exam
 function film(id, F) { return function (el, saved, b) {
-  var i = saved && saved.i > 0 && saved.i < F.length ? +saved.i : 0, far = saved && saved.far < F.length ? Math.max(i, +saved.far || 0) : i, c = saved && saved.c > 0 && saved.c < 4 ? +saved.c : 0;
+  var i = saved && saved.i > 0 && saved.i < F.length ? +saved.i : 0, far = saved && saved.far < F.length ? Math.max(i, +saved.far || 0) : i, c = saved && saved.c > 0 && saved.c < 5 ? +saved.c : 0;
   function data() { return { i: i, far: far, c: c }; }
   function draw() {
-    var f = F[i], k = f.calc && c < 3, last = i === F.length - 1;
+    var f = F[i], k = f.calc && c < 4, last = i === F.length - 1;
     el.innerHTML = HIDE + '<div class="gb">' + ask(f.calc ? CALC[c][0] : f.say, (last ? DONE : '<button type="button" class="go" data-r="' + (k ? 'c' : 1) + '">' + (k ? CALC[c][1] : f.start || 'Next →') + '</button>') + (i ? link('data-r="-1"', '← Back') + link('data-r="0"', '↻ Show it again') : '')) +
-      '<div class="pic">' + (f.html || show(f.calc ? plan(4, c > 2) : f.t, f.alt, f.zoom || 1)) + '</div>' + (f.calc || f.end ? '<div class="calc">' + formula(f.end || c ? 2 : 0, f.end || c > 1) + '</div>' : '') + '</div>';
+      '<div class="pic">' + (f.html || show(f.calc ? c === 1 || c === 2 ? counted(c > 1) : plan(4, c > 3) : f.t, f.alt, f.zoom || 1)) + '</div>' + (f.calc || f.end ? '<div class="calc">' + (f.calc && c === 1 ? '<div class="gt" style="animation-delay:2.6s"><b>n = 2</b> heterozygous loci: Aa and Bb</div>' : formula(f.end || c > 1 ? 2 : 0, f.end || c > 2)) + '</div>' : '') + '</div>';
   }
   el.addEventListener('click', function (e) {
     var t = e.target.closest('[data-r]'), k; if (!t) return; k = t.getAttribute('data-r');
@@ -94,6 +94,12 @@ function plan(k, sum) {   // the parent. k loci are answered: what they can give
     o += '<rect x="' + (x - 33) + '" y="2" width="66" height="78" rx="8" fill="' + (now ? '#fff3b0' : '#fff') + '" stroke="#000" stroke-width="' + (now ? 3 : 1.5) + '"/>' + big(x, 22, p, 18) + (on ? big(x, 45, two ? p[0] + ' or ' + p[1] : 'only ' + p[0], 15, now ? .2 : undefined) + big(x, 70, two ? 2 : 1, 18, now ? .5 : undefined) : big(x, 70, '?', 18)) + (sum && i < 3 ? big(x + 41, 69, 'x', 15) : ''); });
   if (sum) o += '<text x="322" y="70" font-size="18" font-weight="700" fill="#000">= 4 gametes</text>';
   return { vb: [0, 0, sum ? 440 : 318, 82], svg: o };
+}
+function counted(still) {   // how to find n: go from locus to locus and count only the heterozygous ones
+  var o = '', k = 0;
+  W4.forEach(function (p, i) { var x = 54 + i * 110, two = isHet(p), d = still ? undefined : .2 + i * .6; if (two) k++;
+    o += '<rect x="' + (x - 50) + '" y="2" width="100" height="78" rx="8" fill="#fff" stroke="#000" stroke-width="1.5"/>' + (two ? '<rect' + (still ? '' : ' class="gt" style="animation-delay:' + d + 's"') + ' x="' + (x - 50) + '" y="2" width="100" height="78" rx="8" fill="#FFD100" stroke="#000" stroke-width="2.5"/>' : '') + big(x, 22, p, 18) + big(x, 45, two ? 'heterozygous' : 'homozygous', 14, d) + big(x, 70, two ? k : 'not counted', two ? 18 : 14, d === undefined ? d : d + .2); });
+  return { vb: [0, 0, 440, 82], svg: o };
 }
 function shot(upto, path, say, alt) { return { end: path && path[2], zoom: .85, say: say, t: tree(W4, upto, false, { list: true, still: !!path, path: path, slow: .7, row: 32, full: 4, next: !path }), alt: alt }; }
 function give(k, say) { return { say: say, t: plan(k), alt: W4.slice(0, k).map(function (p) { return p + ' ' + gives(p).length; }).join(', ') }; }
