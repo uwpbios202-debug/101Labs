@@ -16,6 +16,7 @@ document.head.insertAdjacentHTML('beforeend', '<style>.gb .par{font-size:1.1em;f
  '.gb{line-height:1.35;color:#000}.lb main .gb .ask p{margin:0}.gb .acts{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:6px 0 8px}.gb .acts button.go{min-width:110px;margin:0}.lb main .gb .acts button.go:not([disabled]){background:#FFD100;color:#000;border:2px solid #000;font-weight:700}.lb main .gb button.lk{margin:0;border:0;background:none;box-shadow:none;padding:0;color:#000;font-weight:400;text-decoration:underline}.gb .calc{margin:8px 0 0}.gb .calc sup{font-size:.75em;line-height:0}.gb .calc .slot{background:#FFD100;border-radius:4px;padding:0 4px}.gb .mid{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 0}.lb main .gb .mid button{min-width:36px;padding:2px 8px}' +
  '@media(min-width:700px){.lb main .top .kick{display:none}.lb main .top h1{font-size:1.2rem}.lb main .top>button,.lb main .top>details>summary{min-height:34px!important;padding:2px 10px!important;font-size:.9rem!important}.lb main .top{flex-wrap:nowrap;gap:8px}.gb .side{grid-template-columns:auto auto}.lb main .gb button{min-height:34px;padding-top:2px;padding-bottom:2px}.gb .list input{min-height:34px}.gb .lo button{min-width:32px}}' +
  '.gb .across{display:flex;align-items:flex-start}.gb .across>div:first-child{flex:none}.gb .across svg{display:block;max-width:none!important}.lb main .gb .across .list{display:grid;grid-template-columns:auto;grid-auto-rows:var(--line);gap:0;margin:0;padding:var(--top) 0 0}.gb .across .list label{height:var(--line)}.lb main .gb .across .list input{flex:none;width:96px;min-height:0;height:calc(var(--line) - 4px);padding:0 5px;border-width:1.5px}.gb .across .list label b{min-width:1.5em}@media(max-width:599px){.lb main .gb .across .list input{width:86px;font-size:16px}}' +
+ '.lb main .gb .goal{margin:0 0 4px}' +
  '@keyframes gbh{0%{opacity:0}15%,80%{opacity:1}100%{opacity:0}}.gb .gh{opacity:0;animation:gbh ease-in-out}@keyframes gbl{to{stroke-dashoffset:0}}@keyframes gbt{to{opacity:1}}.gb .gl{stroke-dasharray:1;stroke-dashoffset:1;animation:gbl linear forwards}.gb .gt{opacity:0;animation:gbt .2s linear forwards}@media(prefers-reduced-motion:reduce){.gb .gl{animation:none;stroke-dashoffset:0}.gb .gt{animation:none;opacity:1}}' +
  '</style>');
 function mix(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
@@ -164,25 +165,41 @@ function wire(el, act, typed) {
 }
 function type(s, i, x) { s.w[i] = x.value; if (!s.mark || !s.mark.some(Boolean)) { var old = x.closest('.gb').querySelector('.msg.bad[role=status]'); if (old) old.remove(); } if (s.mark && s.mark[i]) { s.mark[i] = 0; var l = x.closest('label'); l.className = ''; l.querySelector('i').textContent = ''; } }
 function focus(el, a) { var f = el.querySelector('[data-a="' + a + '"]:not([disabled])') || el.querySelector('.msg.bad') || el.querySelector('[data-in]') || el.querySelector('[data-a]:not([disabled])'); if (f) { if (f.matches('.msg')) f.tabIndex = -1; f.focus({ preventScroll: true }); } }
+// ---- branch one locus, judge it, read the paths: the practice parents and the exam question on the screen ----
+function branchScreen(g, s, tools, note, moved) {
+  var p = g[s.at], U = p[0].toUpperCase();
+  return ask('<b>' + p + ':</b> what does ' + (s.at ? 'each branch get?' : 'it give?') + ' Tap one letter or both. Then press Draw it.', [U, U.toLowerCase()].map(function (a) { return btn('a' + a, a, s.add.indexOf(a) > -1); }).join('') + go('c2', 'Draw it') + tools) + note +
+    show(tree(g, s.at, false, { still: !moved, next: true, shade: true }), 'Branches with ' + kinds(g.slice(0, s.at)).length + ' paths', .85);
+}
+function branchJudge(g, s) {   // right: the branches grow by one locus
+  var p = g[s.at], need = gives(p);
+  if (s.add.slice().sort().join() === need.slice().sort().join()) { s.at++; s.add = []; return { ok: true, say: '' }; }
+  return { ok: false, say: !s.add.length ? 'Tap the letter or letters first.' : isHet(p) ? p + ' has two different letters. Every branch splits in two.' : p + ' can give only allele ' + p[0] + '.' };
+}
+function branchTap(s, v) { var i = s.add.indexOf(v); if (i > -1) s.add.splice(i, 1); else s.add.push(v); }
+function readScreen(g, s, b, buttons, note, moved) {   // each box on the line of its own branch
+  var n = g.length, K = kinds(g), phone = window.innerWidth < 600, z = phone ? 1 : .85, P = phone ? 40 : K.length > 8 ? 29 : 36;   // P = the height of one line: branch and box
+  return ask('<b>Read each path.</b> Write one gamete in each box.', buttons) + note + '<div class="across" style="--line:' + P + 'px;--top:' + (phone ? 0 : 72 * z) + 'px"><div>' +
+    show(tree(g, n, false, { still: !moved, shade: true, across: true, bare: phone, row: P / z, col: phone ? Math.min(58, Math.floor((window.innerWidth - 246) / (n - 1))) : 58 }), 'Branches with ' + K.length + ' paths', z) + '</div>' + boxes(s, K, b) + '</div>';
+}
+function fullTree(g, still) { return show(tree(g, g.length, true, { still: still, list: true, shade: true }), 'Branches with ' + kinds(g).length + ' paths, each with its gamete', .85); }
 // ---- with help: one parent, four moves ----
 function build(id, n) { return function (el, saved, b) {
   var s = saved && good(saved.g) && saved.g.length === n && saved.w ? JSON.parse(JSON.stringify(saved)) : fresh(0, 2), say = '', ok = false, moved = false, win = 0;
   function fresh(done, h) { return { g: parent(n, h), h: h, asked: false, st: 0, num: [], n: 0, calc: false, ver: false, at: 0, add: [], w: [], tries: 0, done: done }; }
   function draw() {
-    var g = s.g, K = kinds(g), st = s.st, at = st === 2 ? s.at : n, right = s.ver && s.n === count(g), o;
-    function pic(t, words) { return show(t, words, st < 2 ? 1 : .85); }
+    var g = s.g, K = kinds(g), st = s.st, right = s.ver && s.n === count(g), o;
+    function pic(t, words) { return show(t, words, 1); }
     var tools = (st || s.asked ? link('data-a="back"', '← Back') : '') + link('data-a="new"', 'A different parent');
-    var phone = window.innerWidth < 600, z = phone ? 1 : .85, P = phone ? 40 : K.length > 8 ? 29 : 36;   // P = the height of one line: branch and box
-    var T = st < 2 ? '' : st === 3 ? show(tree(g, n, false, { still: !moved, shade: true, across: true, bare: phone, row: P / z, col: phone ? Math.min(58, Math.floor((window.innerWidth - 246) / (n - 1))) : 58 }), 'Branches with ' + K.length + ' paths', z) : pic(tree(g, at, st === 4, { still: !moved, list: st === 4, next: st === 2, shade: true }), 'Branches with ' + kinds(g.slice(0, at)).length + ' paths');
     if (st === 0 && !s.asked) o = ask(exq(g.join('')), go('start', 'Start →') + tools);   // the question comes first, every time
     else if (st === 0) o = ask('How many <b>different</b> alleles can each locus give? Tap 1 or 2 under each one.', go('c0', 'Check') + tools) + note() + '<div class="loci">' + g.map(function (p, i) { return '<div class="lo" role="group" aria-label="' + p + '"><b>' + p + '</b><div class="row">' + btn('u' + i + '1', '1', s.num[i] === 1) + btn('u' + i + '2', '2', s.num[i] === 2) + '</div></div>'; }).join('') + '</div>';
     var nums = g.map(function (p, i) { return btn('n' + (i + 1), i + 1, s.n === i + 1); }).join('');
     if (st === 1) o = (right ? ask('✓ <b>Verified:</b> ' + times(g) + ' = ' + K.length + ' gametes. The same answer.', go('branch', 'Now branch →') + tools) : s.calc && !s.ver ? ask('Is it right? Press Verify. It multiplies the 2s and 1s.', go('verify', 'Verify') + tools) : ask(s.n && !s.ver ? '<b>n = ' + s.n + '.</b> Now press Calculate.' : '<b>How many loci are heterozygous?</b> Tap ' + g.map(function (p, i) { return i + 1; }).join(', ').replace(/, (\d)$/, ' or $1') + '.', nums + (s.n && !s.ver ? go('calc', 'Calculate') : '') + tools)) +
       (s.ver && !right ? '<p class="msg bad" role="status"><b>Not the same:</b> ' + times(g) + ' = <b>' + K.length + ' gametes</b>, not ' + Math.pow(2, s.n) + '. Heterozygous: ' + hets(g) + '. Tap another number.</p>' : '') +
       pic({ vb: [12, 0, 56 + (n - 1) * COL, 66], svg: cards(g, 1) }, 'The parent with 2 or 1 under each locus') + '<div class="calc">' + formula(s.n, s.calc) + '</div>';
-    if (st === 2) { var U = g[s.at][0].toUpperCase(); o = ask('<b>' + g[s.at] + ':</b> what does ' + (s.at ? 'each branch get?' : 'it give?') + ' Tap one letter or both. Then press Draw it.', [U, U.toLowerCase()].map(function (a) { return btn('a' + a, a, s.add.indexOf(a) > -1); }).join('') + go('c2', 'Draw it') + tools) + (ok ? '' : note()) + T; }
-    if (st === 3) o = ask('<b>Read each path.</b> Write one gamete in each box.', go('check', 'Check') + (s.tries > 1 ? btn('show', 'Show them') : '') + tools) + note() + '<div class="across" style="--line:' + P + 'px;--top:' + (phone ? 0 : 72 * z) + 'px"><div>' + T + '</div>' + boxes(s, K, b) + '</div>';
-    if (st === 4) o = ask('<b>a.</b> The formula says <b>' + K.length + ' gametes</b>. <b>b.</b> ' + (s.shown ? 'Here are all ' + K.length + '.' : 'You found <b>' + K.length + '</b>. ✓ None is missing.'), DONE + cheer(!s.shown)) + T + '<div class="calc">' + formula(count(g), true) + '</div><div class="mid"><span>Build another. Heterozygous loci:</span>' + [2, 3, 4].filter(function (h) { return h < n; }).map(function (h) { return btn('h' + h, h === 4 ? '4 (exam)' : h); }).join('') + '</div>';
+    if (st === 2) o = branchScreen(g, s, tools, ok ? '' : note(), moved);
+    if (st === 3) o = readScreen(g, s, b, go('check', 'Check') + (s.tries > 1 ? btn('show', 'Show them') : '') + tools, note(), moved);
+    if (st === 4) o = ask('<b>a.</b> The formula says <b>' + K.length + ' gametes</b>. <b>b.</b> ' + (s.shown ? 'Here are all ' + K.length + '.' : 'You found <b>' + K.length + '</b>. ✓ None is missing.'), DONE + cheer(!s.shown)) + fullTree(g, !moved) + '<div class="calc">' + formula(count(g), true) + '</div><div class="mid"><span>Build another. Heterozygous loci:</span>' + [2, 3, 4].filter(function (h) { return h < n; }).map(function (h) { return btn('h' + h, h === 4 ? '4 (exam)' : h); }).join('') + '</div>';
     el.innerHTML = hide(s) + '<div class="gb"><span class="par" hidden>' + g.join(' ') + '</span>' + o + '</div>';
   }
   function note() { return say ? '<p class="msg' + (ok ? ' ok' : ' bad') + '" role="status">' + say + '</p>' : ''; }
@@ -195,42 +212,52 @@ function build(id, n) { return function (el, saved, b) {
     else if (a === 'show') { s.st = 4; s.shown = true; s.done++; }
     else if (a[0] === 'u') s.num[+v[0]] = +v[1];
     else if (a === 'c0') { i = g.map(function (p, k) { return s.num[k] === gives(p).length; }).indexOf(false); if (i < 0) s.st = 1; else say = !s.num[i] ? 'Choose 1 or 2 for ' + g[i] + '.' : isHet(g[i]) ? g[i] + ' has two different letters. It can give allele ' + g[i][0] + ' or allele ' + g[i][1] + '.' : g[i] + ' has the same letter twice. It can give only allele ' + g[i][0] + '.'; }
-    else if (a === 'c2') { var p = g[s.at], need = gives(p); if (s.add.slice().sort().join() === need.slice().sort().join()) { s.at++; s.add = []; ok = moved = true; say = need.length > 1 ? 'Every branch split in two.' : 'No split. Every branch got ' + p[0] + '.'; if (s.at === n) { s.st = 3; say = ''; } } else say = !s.add.length ? 'Tap the letter or letters first.' : isHet(p) ? p + ' has two different letters. Every branch splits in two.' : p + ' can give only allele ' + p[0] + '.'; }
+    else if (a === 'c2') { var j = branchJudge(g, s); ok = moved = j.ok; say = j.say; if (s.at === n) s.st = 3; }
     else if (a === 'check') { var r = marks(s, K); if (r.ok === K.length) { s.st = 4; s.shown = false; s.done++; win = K.length; } else { s.tries++; say = told(r, K.length) + (why(s, K, g) ? '<br>' + why(s, K, g) : ''); } }
     else if (a === 'calc') { if (s.n) s.calc = true; }
     else if (a === 'verify') s.ver = true;
     else if (a === 'branch') { s.st = 2; s.at = 0; }
     else if (a[0] === 'n') { s.n = +v; s.calc = s.ver = false; }
-    else if (a[0] === 'a') { i = s.add.indexOf(v); if (i > -1) s.add.splice(i, 1); else s.add.push(v); }
+    else if (a[0] === 'a') branchTap(s, v);
     draw(); keep(); focus(el, a); if (win) party(s.g); win = 0;
   }
   function keep() { b.S().v[id] = s; b.save(); }
   wire(el, act, function (i, x) { type(s, i, x); keep(); }); draw();
   return { data: function () { return s; }, check: function () { return s.done ? { ok: true } : { ok: false, say: 'Finish one parent first.' }; } };
 }; }
-// ---- as on the exam: 16 gametes, no help. On the screen or on paper ----
+// ---- the exam question: 16 gametes. On the screen: step by step, with the branches. On paper: as on the exam, no help ----
 function exam(id) { return function (el, saved, b) {
-  var s = saved && good(saved.g) && count(saved.g) === 4 && saved.w ? JSON.parse(JSON.stringify(saved)) : fresh(0, 0), say = '';
-  function fresh(done, best) { return { g: parent(5 + Math.floor(Math.random() * 2), 4), st: 0, sure: '', w: [], first: null, paper: false, done: done, best: best }; }
+  var s = saved && good(saved.g) && count(saved.g) === 4 && saved.w ? JSON.parse(JSON.stringify(saved)) : fresh(0, 0), say = '', moved = false;
+  if (!s.add) { s.at = 0; s.add = []; }   // work saved before the branches were here
+  function fresh(done, best) { return { g: parent(5 + Math.floor(Math.random() * 2), 4), st: 0, sure: '', at: 0, add: [], w: [], first: null, paper: false, done: done, best: best }; }
   var win = 0;
   function draw() {
+    if (s.st === 2 && !s.paper) { steps(); return; }
     var g = s.g, K = kinds(g), o = hide(s) + '<div class="gb"><div class="head"><span class="par" hidden>' + g.join(' ') + '</span><span>' + exq(g.join('')) + '</span>' + (s.st > 0 && s.st < 4 ? link('data-a="back"', '← Back') : '') + '</div>';
     if (s.st === 0) o += '<div class="line"><span>How sure are you that you can answer both parts?</span><div class="row">' + Object.keys(SURE).map(function (k) { return btn('s' + k, SURE[k]); }).join('') + '</div></div>';
     if (s.st === 1 && !s.a) o += '<div class="line"><span><b>a.</b> How many?</span><div class="row">' + [4, 8, 16, 32, 64].map(function (v) { return btn('k' + v, v); }).join('') + '</div></div>';
     if (s.st > 0 && s.a) o += '<p class="msg' + (s.a === 16 ? ' ok' : ' bad') + '"><b>a.</b> ' + (s.a === 16 ? '✓ ' : 'You said ' + s.a + '. ') + '4 heterozygous loci (' + hets(g) + '): 2<sup>4</sup> = <b>16 gametes</b>.</p>';
-    if (s.st === 1 && s.a) o += '<div class="line"><span><b>b.</b> List them. Where?</span><div class="row">' + btn('screen', 'Here on the screen') + btn('paper', 'On paper, as on the exam') + '</div></div>';
-    if (s.st === 2) o += (s.paper ? '<p>Write them on paper. Work until you think you have every one. Then compare.</p><div class="row"><button type="button" class="go" data-a="see">I am done. Show the gametes</button></div>' : boxes(s, K, b, true) + '<div class="row"><button type="button" class="go" data-a="check">Check my gametes</button>' + (s.first !== null ? btn('show', 'Show the missing ones') : '') + '</div>');
+    if (s.st === 1 && s.a) o += '<div class="line"><span><b>b.</b> List them. Where?</span><div class="row">' + btn('screen', 'Here on the screen, step by step') + btn('paper', 'On paper, as on the exam') + '</div></div>';
+    if (s.st === 2) o += '<p>Write them on paper. Work until you think you have every one. Then compare.</p><div class="row"><button type="button" class="go" data-a="see">I am done. Show the gametes</button></div>';
     if (s.st === 3) o += all(K) + '<p class="q">Tick them off on your paper. How many of the 16 did you have?</p><div class="row">' + ['16', '12 to 15', '8 to 11', 'fewer than 8'].map(function (x, i) { return btn('r' + i, x); }).join('') + '</div>';
-    if (s.st === 4) o += all(K, s.miss) + '<p class="msg' + (s.first === 16 ? ' ok' : ' bad') + '"><b>b.</b> First check: <b>' + (s.said || s.first + ' of 16') + '</b>. You were: <b>' + SURE[s.sure] + '</b>. ' + (s.first === 16 && s.a !== 16 ? 'Part b is right. Look at part a again.' : s.first === 16 ? (s.sure === 'sure' ? 'Right, and you knew it.' : 'You can do more than you thought.') : s.sure === 'sure' ? '<b>Sure and wrong:</b> draw the branches first. Then read each path.' : 'Draw the branches first. Then read each path.') + '</p>' + (s.miss && s.miss.length ? '<p>The boxes with a broken line are the ones you missed.</p>' : '') + '<div class="row"><button type="button" class="go" data-a="new">Another parent</button>' + DONE + cheer(!(s.miss && s.miss.length) && (!s.said || s.first === 16)) + '</div><p>Parents with all 16 at the first check: ' + s.best + ' of ' + s.done + '</p>';
+    var clean = !s.paper && !(s.miss && s.miss.length), END = '<div class="row"><button type="button" class="go" data-a="new">Another parent</button>' + DONE + cheer(!(s.miss && s.miss.length) && (!s.said || s.first === 16)) + '</div>';
+    if (s.st === 4) o += (clean ? '' : all(K, s.miss)) + '<p class="msg' + (s.first === 16 ? ' ok' : ' bad') + '"><b>b.</b> First check: <b>' + (s.said || s.first + ' of 16') + '</b>. You were: <b>' + SURE[s.sure] + '</b>. ' + (s.first === 16 && s.a !== 16 ? 'Part b is right. Look at part a again.' : s.first === 16 ? (s.sure === 'sure' ? 'Right, and you knew it.' : 'You can do more than you thought.') : s.sure === 'sure' ? '<b>Sure and wrong:</b> draw the branches first. Then read each path.' : 'Draw the branches first. Then read each path.') + '</p>' + (s.miss && s.miss.length ? '<p>The boxes with a broken line are the ones you missed.</p>' : '') + END + (clean ? fullTree(g, true) : '') + '<p>Parents with all 16 at the first check: ' + s.best + ' of ' + s.done + '</p>';
     el.innerHTML = o + (say ? '<p class="msg bad" role="status">' + say + '</p>' : '')+ '</div>';
+  }
+  function steps() {   // one locus at a time, then read the paths
+    var g = s.g, bad = say ? '<p class="msg bad" role="status">' + say + '</p>' : '', back = link('data-a="back"', '← Back');
+    el.innerHTML = hide(s) + '<div class="gb"><span class="par" hidden>' + g.join(' ') + '</span><p class="goal"><b>b.</b> List the 16 gametes of <b>' + g.join('') + '</b>.</p>' +
+      (s.at < g.length ? branchScreen(g, s, back, bad, moved) : readScreen(g, s, b, go('check', 'Check') + (s.first !== null ? btn('show', 'Show the missing ones') : '') + back, bad, moved)) + '</div>';
   }
   function end(n) { if (s.first === null) s.first = n; s.st = 4; s.done++; if (s.first === 16) s.best++; }
   function act(a) {
-    var K = kinds(s.g), v = a.slice(1), r; say = '';
+    var K = kinds(s.g), v = a.slice(1), r; say = ''; moved = false;
     if (a === 'new') s = fresh(s.done, s.best);
-    else if (a === 'back') { if (s.st === 1 && s.a) s.a = 0; else s.st--; }
+    else if (a === 'back') { if (s.st === 2 && !s.paper && s.at) { s.at--; s.add = []; } else if (s.st === 1 && s.a) s.a = 0; else s.st--; }
     else if (a[0] === 'k') s.a = +v;
-    else if (a === 'screen' || a === 'paper') { s.paper = a === 'paper'; s.st = 2; }
+    else if (a === 'screen' || a === 'paper') { s.paper = a === 'paper'; s.st = 2; s.at = 0; s.add = []; }
+    else if (a === 'c2') { r = branchJudge(s.g, s); moved = r.ok; say = r.say; }
+    else if (a[0] === 'a') branchTap(s, v);
     else if (a === 'see') s.st = 3;
     else if (a === 'show') { r = marks(s, K); s.miss = r.miss; end(r.ok); }
     else if (a === 'check') { r = marks(s, K); if (r.ok + r.no + r.two === 0) say = 'Write some gametes first.'; else { if (s.first === null) s.first = r.ok; if (r.ok === K.length) { s.miss = []; end(16); win = 16; } else say = told(r, 16) + (why(s, K, s.g) ? '<br>' + why(s, K, s.g) : '') + '<br>Repair them, then check again.'; } }
@@ -246,7 +273,8 @@ function solve(el) {   // for the tests and My Sheet: one parent, all right
   var q = function (x) { return el.querySelector('[data-a="' + x + '"]'); }, g = el.querySelector('.par').textContent.split(' '), K = kinds(g);
   if (q('sthink')) { q('sthink').click(); q('k16').click(); q('screen').click(); }
   if (q('start')) q('start').click();
-  if (q('c0')) { g.forEach(function (p, i) { q('u' + i + gives(p).length).click(); }); q('c0').click(); q('n' + count(g)).click(); q('calc').click(); q('verify').click(); q('branch').click(); g.forEach(function (p) { gives(p).forEach(function (a) { q('a' + a).click(); }); q('c2').click(); }); }
+  if (q('c0')) { g.forEach(function (p, i) { q('u' + i + gives(p).length).click(); }); q('c0').click(); q('n' + count(g)).click(); q('calc').click(); q('verify').click(); q('branch').click(); }
+  for (var k = 0; k < 12 && q('c2'); k++) { var U = el.querySelector('.acts [data-a^="a"]').textContent; g.forEach(function (p) { if (p[0].toUpperCase() === U) gives(p).forEach(function (a) { q('a' + a).click(); }); }); q('c2').click(); }
   if (q('check')) { K.forEach(function (k, i) { var x = el.querySelector('[data-in="' + i + '"]'); x.value = k; x.dispatchEvent(new Event('input', { bubbles: true })); }); q('check').click(); }
 }
 window.GAMETE10 = { watch: WATCH, playFilm: playFilm, build: build, exam: exam, solve: solve, kinds: kinds, parent: parent };
