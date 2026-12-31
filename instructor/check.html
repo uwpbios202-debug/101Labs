@@ -60,7 +60,7 @@
 <body>
 <main>
   <h1>Microscope check</h1>
-  <p class="soft">Three stations. Two minutes. Tap each step you see. All four = 3 points. <a href="/101Labs/instructor/index.html">Instructor</a></p>
+  <p class="soft">Three stations. Two minutes. Tap each step you see. All four = 2 points. <a href="/101Labs/instructor/index.html">Instructor</a></p>
   <p class="msg" id="msg" role="status"></p>
   <div id="page" hidden>
     <div class="bar">
@@ -92,14 +92,13 @@
   function uuid() { if (crypto.randomUUID) return crypto.randomUUID(); var b = crypto.getRandomValues(new Uint8Array(16)); b[6] = b[6] & 15 | 64; b[8] = b[8] & 63 | 128; var h = [].map.call(b, function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); return h.replace(/(.{8})(.{4})(.{4})(.{4})/, '$1-$2-$3-$4-'); }
 
   /* ---------- the database, or made-up students ---------- */
-  var T = TRY && { can_edit: true, today: '2027-02-10', links: [], items: [{ key: 'ex1', label: 'Exercise 1', points: 2 }], students: [], checks: [] };
+  var T = TRY && { can_edit: true, today: '2027-02-10', links: [], items: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (n) { return { key: 'ex' + n, label: 'Exercise ' + n, points: 2 }; }), students: [], checks: [] };
   if (TRY) { for (var i = 1; i <= 21; i++) T.students.push({ email: 's' + i, name: 'Student ' + ('0' + i).slice(-2), section: 'Try-out' });
     T.checks.push({ id: 'a', email: 's4', lab: 1, pass: false, day: '2027-02-03', steps: { start: true, focus: true, size: true, convert: false } }, { id: 'b', email: 's9', lab: 1, pass: false, day: '2027-02-03', steps: { start: true, focus: true, size: false, convert: false } }); }
   function call(fn, a) {
     if (!TRY) return BIOS101.call(fn, a).then(function (r) { if (r === null) throw new Error('Your sign-in has ended. Sign in again.'); return r; });
     if (fn === 'bios101_checks_save') a.p_rows.forEach(function (r) { T.checks.push({ id: r.id, email: r.email, lab: r.lab, steps: r.steps, day: T.today, pass: STEPS.every(function (s) { return r.steps[s[0]]; }) }); });
     if (fn === 'bios101_checks_undo') T.checks = T.checks.filter(function (c) { return c.id !== a.p_id; });
-    if (fn === 'bios101_grades_item_add') T.items.push({ key: 'x' + T.items.length, label: a.p_label, points: a.p_points });
     if (fn === 'bios101_checks_link') { T.links = T.links.filter(function (l) { return l.lab !== a.p_lab; }); var it = T.items.filter(function (x) { return x.key === a.p_item; })[0]; if (it) T.links.push({ lab: a.p_lab, item: it.key, label: it.label, points: it.points }); }
     return Promise.resolve(JSON.parse(JSON.stringify(T)));
   }
@@ -150,8 +149,8 @@
       '<div class="steps">' + STEPS.map(function (s) { return '<button type="button" data-step="' + s[0] + '" aria-pressed="' + !!c.steps[s[0]] + '"' + (c.done ? ' disabled' : '') + '>' + (c.steps[s[0]] ? '✓ ' : '') + s[1] + '</button>'; }).join('') + '</div>' +
       (old.length && !c.done ? '<label class="again"><input type="checkbox" data-also' + (c.also ? ' checked' : '') + '>A pass also counts for Lab ' + old.join(' and Lab ') + '</label>' : '') +
       (c.err ? '<p class="msg bad" role="alert">' + esc(c.err) + '</p>' : '') +
-      '<div class="row do">' + (c.done ? '<p><b>' + (c.done.pass ? '✓ Passed. 3 points.' : 'Not yet. Again next week.') + '</b></p><button type="button" class="btn" data-undo>Undo</button>'
-        : '<button type="button" class="btn' + (all ? ' go' : '') + '" data-save>' + (all ? 'Pass: 3 points' : 'Not yet') + '</button><button type="button" class="btn" data-away>Not here</button>') + '</div>';
+      '<div class="row do">' + (c.done ? '<p><b>' + (c.done.pass ? '✓ Passed. 2 points.' : 'Not yet. Again next week.') + '</b></p><button type="button" class="btn" data-undo>Undo</button>'
+        : '<button type="button" class="btn' + (all ? ' go' : '') + '" data-save>' + (all ? 'Pass: 2 points' : 'Not yet') + '</button><button type="button" class="btn" data-away>Not here</button>') + '</div>';
     var on = function (q, ev, f) { var x = el.querySelector(q); if (x) x[ev] = f; };
     on('[data-who]', 'onchange', function () { swap(k, this.value); });
     on('[data-slide]', 'oninput', function () { S.slide = this.value; keep(); });
@@ -198,20 +197,19 @@
   /* ---------- the class, and where they miss ---------- */
   function summary() {
     var all = inSection(), ok = all.filter(function (m) { return passed(m, lab); }), no = all.filter(function (m) { return !passed(m, lab) && mine(m, lab).length; }), h = '', L = D.links.filter(function (l) { return l.lab === lab; })[0];
+    var open = D.items.filter(function (x) { return !D.links.some(function (l) { return l.item === x.key; }); }), ex = open.filter(function (x) { return x.key === 'ex' + lab; })[0];   // the 2 points of this lab are its Exercise item (Stephen, 12/31)
     var names = function (list, f) { return list.length ? '<ul>' + list.map(function (m) { return '<li>' + esc(person(m).name) + (f ? ': ' + esc(f(m)) : '') + '</li>'; }).join('') + '</ul>' : '<p>Nobody.</p>'; };
     var miss = STEPS.map(function (s) { return [s[1], all.filter(function (m) { return mine(m, lab).some(function (c) { return !c.steps[s[0]]; }); }).length]; }).filter(function (x) { return x[1]; }).sort(function (a, b) { return b[1] - a[1]; });
     h += '<section class="card"><h2>Lab ' + lab + ': ' + ok.length + ' of ' + all.length + ' passed</h2><p>' + (miss.length ? 'Where they miss: ' + miss.map(function (x) { return '<b>' + x[0] + '</b> ' + x[1]; }).join(', ') + '.' : 'No misses so far.') + '</p>' + (ok.length ? '<details><summary>Who passed</summary>' + names(ok) + '</details>' : '') + '</section>';
     h += '<section class="card"><h2>Try again: ' + no.length + '</h2>' + names(no, function (m) { return missedText(m, lab); }) + '</section>';
     if (away.length) h += '<section class="card"><h2>Not here: ' + away.length + '</h2>' + names(away) + '<button type="button" class="btn" id="back">They came. Put them back</button></section>';
     h += '<section class="card"><h2>Gradebook</h2>' + (L ? '<p>A pass puts ' + L.points + ' points in <b>' + esc(L.label) + '</b>, if it is blank.</p>' + (D.can_edit ? '<button type="button" class="btn" id="unlink">Stop</button>' : '')
-      : '<p>Lab ' + lab + ' checks are saved here. They are <b>not</b> in the gradebook yet.</p>' + (D.can_edit ? '<label>Put the points in<select id="item"><option value="">Choose…</option><option value="+">New item: Lab ' + lab + ' microscope check, 3 points</option>' + D.items.filter(function (x) { return !D.links.some(function (l) { return l.item === x.key; }); }).map(function (x) { return '<option value="' + esc(x.key) + '">' + esc(x.label) + ', ' + x.points + ' points</option>'; }).join('') + '</select></label><p class="soft">A new item adds 3 points to the course total.</p>' : '<p class="soft">Only the owner can change this.</p>')) + '</section>';
+      : '<p>Lab ' + lab + ' checks are saved here. They are <b>not</b> in the gradebook yet.</p>' + (D.can_edit ? (ex ? '<button type="button" class="btn go" id="use">Use ' + esc(ex.label) + ', ' + ex.points + ' points</button>' : '') + '<label>' + (ex ? 'Or another item' : 'Put the points in') + '<select id="item"><option value="">Choose…</option>' + open.map(function (x) { return '<option value="' + esc(x.key) + '">' + esc(x.label) + ', ' + x.points + ' points</option>'; }).join('') + '</select></label>' : '<p class="soft">Only the owner can change this.</p>')) + '</section>';
     $('sum').innerHTML = h;
     if ($('back')) $('back').onclick = function () { queue = queue.concat(away); away = []; draw(); };
     if ($('unlink')) $('unlink').onclick = function () { link(null); };
-    if ($('item')) $('item').onchange = function () { var v = this.value; if (!v) return; this.disabled = true; if (v !== '+') return link(v);
-      var label = 'Lab ' + lab + ' microscope check', find = function (d) { return d.items.filter(function (x) { return x.label === label; })[0]; }, had = find(D);
-      if (had) return link(had.key);
-      call('bios101_grades_item_add', { p_label: label, p_points: 3, p_kind: 'work', p_half: lab <= 5 ? 1 : 2 }).then(function (d) { link(find(d).key); }, function (e) { say('Not changed. ' + e.message, true); summary(); }); };
+    if ($('use')) $('use').onclick = function () { this.disabled = true; link(ex.key); };
+    if ($('item')) $('item').onchange = function () { if (this.value) { this.disabled = true; link(this.value); } };
   }
   function link(item) { call('bios101_checks_link', { p_lab: lab, p_item: item }).then(function (d) { D = d; say(''); summary(); }, function (e) { say('Not changed. ' + e.message, true); summary(); }); }
 
