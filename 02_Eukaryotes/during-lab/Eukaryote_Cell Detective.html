@@ -460,15 +460,15 @@ const drawCube = s => { const a = s * 16, d = Math.round(a * .35), w = a + d + 4
 const read = v => { const t = v.trim().replace(',', '.').replace(/\s*(:\s*1|cm\S*)\s*$/i, ''); return t === '' ? null : Number(t); };
 const svg = (w, h, inside, say) => `<svg width="${w}" height="${h}" viewBox="-1 -1 ${w} ${h}" role="img" aria-label="${say}"><g stroke="#fff" stroke-width="1">${inside}</g></svg>`;
 const lines = (n, f) => Array.from({ length: n - 1 }, (_, i) => f((i + 1) / n)).join('');
-// the cube unfolded: 6 sides, each marked in 1 cm squares
-const drawNet = s => svg(170, 128, [[1, 0], [0, 1], [1, 1], [2, 1], [3, 1], [1, 2]].map(([x, y]) => `<g transform="translate(${x * 42} ${y * 42})"><path d="M0 0h42v42h-42z" fill="#0a8a4a" stroke-width="2"/><path stroke-opacity=".6" d="${lines(s, t => `M${t * 42} 0v42M0 ${t * 42}h42`)}"/></g>`).join(''), `The cube unfolded into 6 square sides, each ${s} cm by ${s} cm`);
+// the whole cube, solid. It never opens (Stephen, 12/28)
+const drawWhole = s => drawBlocks(1).replace(/aria-label="[^"]*"/, `aria-label="A solid cube with ${s} cm sides. 3 of its 6 sides show"`);
 // the cube cut into 1 cm blocks
 const drawBlocks = s => { const a = 90, d = 34; return svg(128, 128, `<g stroke-width="2"><path d="M0 ${d}h${a}v${a}h-${a}z" fill="#0a8a4a"/><path d="M0 ${d}l${d}-${d}h${a}l-${d} ${d}z" fill="#3fb573"/><path d="M${a} ${d}l${d}-${d}v${a}l-${d} ${d}z" fill="#066437"/></g><path fill="none" stroke-opacity=".7" d="${lines(s, t => `M${t * a} ${d}v${a}M0 ${d + t * a}h${a}M${t * a} ${d}l${d}-${d}M${t * d} ${d - t * d}h${a}M${a + t * d} ${d - t * d}v${a}M${a} ${d + t * a}l${d}-${d}`)}"/>`, `The cube cut into 1 cm blocks, ${s} long, ${s} wide and ${s} high`); };
 // the ratio: this much surface for one block of inside
 const drawRatio = r => svg(200, 58, `${[0, 1, 2].filter(i => r > i).map(i => `<path d="M${i * 40} 14h${36 * Math.min(1, r - i)}v36h-${36 * Math.min(1, r - i)}z" fill="#7be0a0"/>`).join('')}<text x="${Math.ceil(r) * 40 + 6}" y="39" fill="#fff" stroke="none" font-size="22" font-weight="700">:</text><g transform="translate(${Math.ceil(r) * 40 + 22} 0)"><path d="M0 14h36v36h-36z" fill="#FFD100"/><path d="M0 14l12-12h36l-12 12z" fill="#ffe680"/><path d="M36 14l12-12v36l-12 12z" fill="#c9a400"/></g>`, `${r} squares of surface for 1 block of inside`);
 // the three steps of one cube, with the picture for each. The formula work itself is ../prelab/cube-formula.js, as in Lab 1 Field Diameter
 const lesson = ({ side: s, want }) => [
-  { kind: 'sa', name: 'Surface area', is: 'the area of all the outside sides', art: drawNet(s), cap: 'Unfold the cube. It has 6 sides.', res: `${want[0]} cm²` },
+  { kind: 'sa', name: 'Surface area', is: 'the area of all the outside sides', art: drawWhole(s), cap: 'A cube has 6 sides. You see 3. The other 3 are hidden.', res: `${want[0]} cm²` },
   { kind: 'v', name: 'Volume', is: 'the space inside', art: drawBlocks(s), cap: 'Each small block is 1 cm³.', res: `${want[1]} cm³` },
   { kind: 'r', name: 'Surface area to volume ratio', is: 'how much outside there is for each 1 cm³ inside', art: drawBlocks(s), cap: 'Compare the outside with the inside.', res: `${want[0]} : ${want[1]} = ${want[2]} : 1` }
 ];
