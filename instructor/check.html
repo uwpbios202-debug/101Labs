@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Microscope check (instructor) | BIOS101 Labs</title>
+<style>
+  :root { --green: #016836; --green-d: #014a27; --green-dd: #01311a; --gold: #FFD100; --soft: #d4eadb; --bad: #ffb4a8; }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; background: var(--green-dd); }
+  body { margin: 0; min-height: 100vh; font: 400 16px/1.45 Inter, "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; color: #fff; background: linear-gradient(160deg, var(--green-d), var(--green-dd)); }
+  main { max-width: 1200px; margin: 0 auto; padding: 8px 10px 14px; }
+  h1, h2, h3, p { margin: 0; }
+  h1 { font-size: 1.4rem; line-height: 1.2; color: var(--gold); }
+  h2 { font-size: 1.1rem; line-height: 1.25; color: var(--gold); overflow-wrap: anywhere; }
+  a { color: var(--gold); }
+  .soft { color: var(--soft); font-size: .92rem; }
+  .grid { display: grid; gap: 8px; margin-top: 8px; }
+  .card { min-width: 0; padding: 10px 12px; background: rgba(0, 0, 0, .28); border: 1px solid rgba(255, 255, 255, .16); border-radius: 12px; }
+  .card > * + * { margin-top: 6px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 4px 14px; border: 1px solid rgba(255, 255, 255, .6); border-radius: 10px; background: rgba(0, 0, 0, .25); color: #fff; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+  .btn.go { background: var(--gold); border-color: var(--gold); color: #000; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .msg { padding: 8px 12px; border: 1px solid var(--gold); border-radius: 10px; background: rgba(0, 0, 0, .35); }
+  .msg.bad { border-color: var(--bad); }
+  .msg:empty { display: none; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  label { display: block; font-weight: 600; font-size: .92rem; }
+  input, select, textarea { display: block; width: 100%; min-width: 0; min-height: 44px; margin-top: 2px; padding: 6px 10px; border: 1px solid rgba(255, 255, 255, .5); border-radius: 8px; background: #fff; color: #000; font: inherit; font-size: 16px; }
+  .soft > a { display: inline-flex; align-items: center; min-height: 44px; }
+  textarea { resize: vertical; font-size: 16px; line-height: 1.4; }
+  .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 8px; }
+  details > summary { display: flex; align-items: center; min-height: 44px; color: var(--gold); font-weight: 600; cursor: pointer; }
+  pre { margin: 0; padding: 8px 10px; border-radius: 8px; background: rgba(0, 0, 0, .35); white-space: pre-wrap; font: 14px/1.45 Consolas, monospace; }
+  .list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+  .two { grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 900px) { .two { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } }
+  .on { border-color: var(--gold); }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; margin-top: 8px; }
+  .bar label { flex: 0 1 150px; } .bar .turn { display: flex; gap: 6px; align-items: center; font-weight: 700; }
+  #clock { min-width: 122px; font-variant-numeric: tabular-nums; } #clock.up { background: var(--bad); border-color: var(--bad); color: #000; }
+  .stations { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+  @media (min-width: 700px) { .stations { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 700px) and (max-width: 1000px) { .stations .card { padding: 10px 8px; } .st h2 { font-size: 1rem; } .set { flex-wrap: wrap; } .set input { flex: 1 1 100%; } .set select { flex: 1 1 auto; } .do .btn { padding: 4px 10px; } }
+  .card.pass { border: 2px solid #7be0a0; } .card.miss { border: 2px solid var(--bad); }
+  .st { display: flex; gap: 8px; align-items: center; } .st h2 { flex: none; } .st select { margin: 0; font-weight: 700; }
+  .set { display: flex; gap: 6px; align-items: center; } .set input { margin: 0; flex: 1 1 90px; } .set select { margin: 0; width: auto; flex: none; padding: 6px 4px; }
+  .ans { display: flex; gap: 8px; align-items: center; } .ans input { width: 74px; flex: none; margin: 0; text-align: center; } .ans p { min-width: 0; }
+  .steps { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .steps button { min-height: 52px; padding: 4px 6px; border: 2px solid rgba(255, 255, 255, .6); border-radius: 10px; background: rgba(0, 0, 0, .25); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+  .steps button[aria-pressed=true] { background: #7be0a0; border-color: #7be0a0; color: #000; } .steps button:disabled { cursor: default; }
+  .again { display: flex; gap: 8px; align-items: center; min-height: 44px; } .again input { width: 24px; min-height: 24px; height: 24px; margin: 0; flex: none; }
+  .do .go { flex: 1 1 auto; }
+  .sum { align-items: start; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); } .sum ul { margin: 0; padding-left: 18px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Microscope check</h1>
+  <p class="soft">Three stations. Two minutes. Tap each step you see. All four = 3 points. <a href="/101Labs/instructor/index.html">Instructor</a></p>
+  <p class="msg" id="msg" role="status"></p>
+  <div id="page" hidden>
+    <div class="bar">
+      <label>Section<select id="section"></select></label>
+      <label>Lab<select id="lab"></select></label>
+      <div class="turn"><button type="button" class="btn" id="prev" aria-label="Rotation before">◀</button><span id="turn"></span><button type="button" class="btn" id="next" aria-label="Next rotation">▶</button></div>
+      <button type="button" class="btn" id="clock">Start 2:00</button>
+    </div>
+    <div class="grid stations" id="stations"></div>
+    <div class="grid sum" id="sum"></div>
+  </div>
+</main>
+<datalist id="slides"><option>Hydra</option><option>Anabaena</option><option>Cheek cell</option><option>Onion cell</option><option>Paramecium</option><option>Euglena</option><option>Amoeba</option><option>Stentor</option><option>Neutrophil</option></datalist>
+<script src="/101Labs/shared/bios101-account.js?v=2"></script>
+<script>
+/* The instructor watches three students at a time (Stephen, 12/31/2026): start at 4X, focus, estimate, convert. All four = pass.
+ * Database: supabase/bios101-checks.sql. Try-out with made-up students, nothing saved: check.html?try=1
+ * Order: students who missed on an earlier day first, then the others by name. A miss today comes back on another day. */
+(function () {
+  var $ = function (id) { return document.getElementById(id); }, TRY = /[?&]try=1/.test(location.search);
+  var esc = function (x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
+  var STEPS = [['start', 'Start at 4X'], ['focus', 'Focus'], ['size', 'Estimate'], ['convert', 'Convert']];
+  var FD = { 4: 5, 10: 2, 40: .5 }, UNIT = { um: ['µm', 1e3], nm: ['nm', 1e6], cm: ['cm', .1], m: ['m', 1e-3], km: ['km', 1e-6] };
+  var D = null, lab = 1, section = '', queue = [], away = [], turn = 0, cards = [], sent = {}, busy = 0, left = 0, tick = null;
+  // what is on each station: kept on this device, no student in it
+  var SET = [{ slide: 'Hydra', lens: 10 }, { slide: 'Anabaena', lens: 40 }, { slide: 'Cheek cell', lens: 40 }];
+  try { var kept = JSON.parse(localStorage.getItem('bios101.checks.stations')); if (Array.isArray(kept) && kept.length === 3 && kept.every(function (s) { return s && FD[s.lens]; })) SET = kept; } catch (e) { /* the usual slides */ }
+  function say(t, bad) { $('msg').textContent = t || ''; $('msg').className = 'msg' + (bad ? ' bad' : ''); }
+  function uuid() { if (crypto.randomUUID) return crypto.randomUUID(); var b = crypto.getRandomValues(new Uint8Array(16)); b[6] = b[6] & 15 | 64; b[8] = b[8] & 63 | 128; var h = [].map.call(b, function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); return h.replace(/(.{8})(.{4})(.{4})(.{4})/, '$1-$2-$3-$4-'); }
+
+  /* ---------- the database, or made-up students ---------- */
+  var T = TRY && { can_edit: true, today: '2027-02-10', links: [], items: [{ key: 'ex1', label: 'Exercise 1', points: 2 }], students: [], checks: [] };
+  if (TRY) { for (var i = 1; i <= 21; i++) T.students.push({ email: 's' + i, name: 'Student ' + ('0' + i).slice(-2), section: 'Try-out' });
+    T.checks.push({ id: 'a', email: 's4', lab: 1, pass: false, day: '2027-02-03', steps: { start: true, focus: true, size: true, convert: false } }, { id: 'b', email: 's9', lab: 1, pass: false, day: '2027-02-03', steps: { start: true, focus: true, size: false, convert: false } }); }
+  function call(fn, a) {
+    if (!TRY) return BIOS101.call(fn, a).then(function (r) { if (r === null) throw new Error('Your sign-in has ended. Sign in again.'); return r; });
+    if (fn === 'bios101_checks_save') a.p_rows.forEach(function (r) { T.checks.push({ id: r.id, email: r.email, lab: r.lab, steps: r.steps, day: T.today, pass: STEPS.every(function (s) { return r.steps[s[0]]; }) }); });
+    if (fn === 'bios101_checks_undo') T.checks = T.checks.filter(function (c) { return c.id !== a.p_id; });
+    if (fn === 'bios101_grades_item_add') T.items.push({ key: 'x' + T.items.length, label: a.p_label, points: a.p_points });
+    if (fn === 'bios101_checks_link') { T.links = T.links.filter(function (l) { return l.lab !== a.p_lab; }); var it = T.items.filter(function (x) { return x.key === a.p_item; })[0]; if (it) T.links.push({ lab: a.p_lab, item: it.key, label: it.label, points: it.points }); }
+    return Promise.resolve(JSON.parse(JSON.stringify(T)));
+  }
+
+  /* ---------- who comes next ---------- */
+  function person(m) { return D.students.filter(function (s) { return s.email === m; })[0]; }
+  function mine(m, l) { return D.checks.filter(function (c) { return c.email === m && c.lab === l; }); }
+  function passed(m, l) { return mine(m, l).some(function (c) { return c.pass; }); }
+  function today(m) { return mine(m, lab).filter(function (c) { return c.day === D.today; }).pop(); }
+  function missedOn(m, l) { return !passed(m, l) && mine(m, l).some(function (c) { return c.day < D.today; }); }
+  function owes(m) { for (var o = [], l = 1; l <= 10; l++) if (l !== lab && missedOn(m, l)) o.push(l); return o; }   // tried and missed before; not: was not here
+  function inSection() { return D.students.filter(function (s) { return (s.section || '') === section; }).map(function (s) { return s.email; }); }
+  function fill() {
+    var list = inSection().filter(function (m) { return !passed(m, lab) && !today(m); });
+    var first = list.filter(function (m) { return missedOn(m, lab) || owes(m).length; });
+    queue = first.concat(list.filter(function (m) { return first.indexOf(m) < 0; })); away = []; turn = 0; seat();
+  }
+  function turns() { return Math.max(1, Math.ceil(queue.length / 3)); }
+  function units() { return lab === 1 ? ['um'] : lab === 2 ? ['um', 'nm'] : ['um', 'nm', 'cm', 'm', 'km']; }   // more units each week; neighbors get different ones
+  function fresh(k) { var u = units(), m = queue[turn * 3 + k]; return { m: m, steps: {}, fit: '', unit: u[(turn + k) % u.length], also: true, id: uuid(), done: null, err: '' }; }
+  function seat() {
+    cards = [0, 1, 2].map(function (k) { var c = fresh(k), t = c.m && today(c.m); if (t) { c.done = t; c.steps = t.steps; } return c; });
+    stop(); draw();
+  }
+
+  /* ---------- the answer to listen for ---------- */
+  function answer(k) {
+    var c = cards[k], n = parseFloat(String(c.fit).replace(',', '.')); if (!(n > 0)) return 'How many fit across? Type it to see the answer.';
+    var mm = +(FD[SET[k].lens] / n).toPrecision(3), u = UNIT[c.unit], v = mm * u[1], plain = function (x) { return x >= 1000 ? Math.round(x).toLocaleString('en-US') : String(+x.toFixed(8)); }, e = v.toExponential(2).split('e');
+    return '<b>' + plain(mm) + ' mm = ' + (c.unit === 'm' || c.unit === 'km' ? '' : plain(v) + ' ' + u[0] + ' = ') + e[0] + ' × 10<sup>' + +e[1] + '</sup> ' + u[0] + '</b>';
+  }
+
+  /* ---------- drawing ---------- */
+  function draw() {
+    $('turn').textContent = 'Rotation ' + (turn + 1) + ' of ' + turns(); $('prev').disabled = !turn; $('next').disabled = turn >= turns() - 1;
+    $('next').classList.toggle('go', turn < turns() - 1 && cards.every(function (c) { return !c.m || c.done; }));
+    $('stations').innerHTML = ''; cards.forEach(function (c, k) { $('stations').appendChild(card(c, k)); }); summary();
+  }
+  function card(c, k) {
+    var el = document.createElement('section'), all = STEPS.every(function (s) { return c.steps[s[0]]; }), S = SET[k];
+    el.className = 'card' + (c.done ? c.done.pass ? ' pass' : ' miss' : ''); el.dataset.k = k;
+    if (!c.m) { el.innerHTML = '<h2>Station ' + (k + 1) + '</h2><p>' + (queue.length ? 'Nobody here this rotation.' : 'Everybody in this section is done for Lab ' + lab + '.') + '</p>'; return el; }
+    var old = owes(c.m), again = missedOn(c.m, lab), wait = queue.filter(function (m) { return m && (m === c.m || !today(m) && !passed(m, lab)); });
+    el.innerHTML = '<div class="st"><h2>Station ' + (k + 1) + '</h2><select data-who aria-label="Student at station ' + (k + 1) + '"' + (c.done ? ' disabled' : '') + '>' + wait.map(function (m) { return '<option value="' + esc(m) + '"' + (m === c.m ? ' selected' : '') + '>' + esc(person(m).name) + '</option>'; }).join('') + '</select></div>' +
+      (again || old.length ? '<p><b>Second try.</b> Missed last time: ' + esc(missedText(c.m, again ? lab : old[0])) + '</p>' : '') +
+      '<div class="set"><input data-slide list="slides" maxlength="40" aria-label="Slide" value="' + esc(S.slide) + '"><select data-lens aria-label="Lens for the estimate">' + [4, 10, 40].map(function (x) { return '<option value="' + x + '"' + (x === S.lens ? ' selected' : '') + '>' + x + 'X</option>'; }).join('') + '</select><select data-unit aria-label="Convert to">' + Object.keys(UNIT).map(function (u) { return '<option value="' + u + '"' + (u === c.unit ? ' selected' : '') + '>to ' + UNIT[u][0] + '</option>'; }).join('') + '</select></div>' +
+      '<div class="ans"><input data-fit inputmode="decimal" autocomplete="off" aria-label="Number that fit" placeholder="N" value="' + esc(c.fit) + '"><p data-ans>' + answer(k) + '</p></div>' +
+      '<div class="steps">' + STEPS.map(function (s) { return '<button type="button" data-step="' + s[0] + '" aria-pressed="' + !!c.steps[s[0]] + '"' + (c.done ? ' disabled' : '') + '>' + (c.steps[s[0]] ? '✓ ' : '') + s[1] + '</button>'; }).join('') + '</div>' +
+      (old.length && !c.done ? '<label class="again"><input type="checkbox" data-also' + (c.also ? ' checked' : '') + '>A pass also counts for Lab ' + old.join(' and Lab ') + '</label>' : '') +
+      (c.err ? '<p class="msg bad" role="alert">' + esc(c.err) + '</p>' : '') +
+      '<div class="row do">' + (c.done ? '<p><b>' + (c.done.pass ? '✓ Passed. 3 points.' : 'Not yet. Again next week.') + '</b></p><button type="button" class="btn" data-undo>Undo</button>'
+        : '<button type="button" class="btn' + (all ? ' go' : '') + '" data-save>' + (all ? 'Pass: 3 points' : 'Not yet') + '</button><button type="button" class="btn" data-away>Not here</button>') + '</div>';
+    var on = function (q, ev, f) { var x = el.querySelector(q); if (x) x[ev] = f; };
+    on('[data-who]', 'onchange', function () { swap(k, this.value); });
+    on('[data-slide]', 'oninput', function () { S.slide = this.value; keep(); });
+    on('[data-lens]', 'onchange', function () { S.lens = +this.value; keep(); el.querySelector('[data-ans]').innerHTML = answer(k); });
+    on('[data-unit]', 'onchange', function () { c.unit = this.value; el.querySelector('[data-ans]').innerHTML = answer(k); });
+    on('[data-fit]', 'oninput', function () { c.fit = this.value; el.querySelector('[data-ans]').innerHTML = answer(k); });
+    on('[data-also]', 'onchange', function () { c.also = this.checked; });
+    on('[data-save]', 'onclick', function () { save(k, this); });
+    on('[data-undo]', 'onclick', function () { undo(k, this); });
+    on('[data-away]', 'onclick', function () { gone(k); });
+    el.querySelectorAll('[data-step]').forEach(function (b) { b.onclick = function () { var s = b.dataset.step; c.steps[s] = !c.steps[s]; redraw(k, '[data-step="' + s + '"]'); }; });
+    return el;
+  }
+  function redraw(k, focus) { var o = $('stations').children[k], n = card(cards[k], k); o.replaceWith(n); var f = focus && n.querySelector(focus); if (f) f.focus({ preventScroll: true }); }
+  function keep() { try { localStorage.setItem('bios101.checks.stations', JSON.stringify(SET)); } catch (e) { /* only for today then */ } }
+  function missedText(m, l) { var c = mine(m, l).pop(); return c ? STEPS.filter(function (s) { return !c.steps[s[0]]; }).map(function (s) { return s[1]; }).join(', ') : ''; }
+
+  /* ---------- changing places ---------- */
+  function swap(k, m) {
+    var a = turn * 3 + k, b = queue.indexOf(m), other = b - turn * 3; queue[b] = queue[a]; queue[a] = m; cards[k] = fresh(k); if (other >= 0 && other < 3 && other !== k) cards[other] = fresh(other); draw();
+  }
+  function gone(k) {   // the last one waiting takes the place, so nobody else changes rotation
+    var a = turn * 3 + k, m = queue[a], last = queue.length - 1; away.push(m);
+    if (last >= (turn + 1) * 3) queue[a] = queue.pop(); else queue.splice(a, 1, undefined);
+    while (queue.length && queue[queue.length - 1] === undefined) queue.pop();
+    cards[k] = fresh(k); draw();
+  }
+
+  /* ---------- saving ---------- */
+  function save(k, b) {
+    var c = cards[k], n = parseFloat(String(c.fit).replace(',', '.')), steps = {}, pass = true; STEPS.forEach(function (s) { steps[s[0]] = !!c.steps[s[0]]; pass = pass && steps[s[0]]; });
+    var row = { id: c.id, email: c.m, lab: lab, steps: steps, slide: SET[k].slide, lens: SET[k].lens, fit: n > 0 && n < 100000 ? +n.toFixed(2) || null : null, unit: c.unit }, rows = [row];
+    if (pass && c.also) { c.more = c.more || {}; owes(c.m).forEach(function (l) { rows.push(Object.assign({}, row, { id: c.more[l] = c.more[l] || uuid(), lab: l })); }); }
+    $('stations').children[k].querySelectorAll('button,select,input').forEach(function (x) { x.disabled = true; }); b.textContent = 'Saving…'; busy++;
+    call('bios101_checks_save', { p_rows: rows }).then(function (d) { busy--; D = d; c.err = ''; if (!TRY) say(''); c.done = { id: c.id, pass: pass, steps: steps }; sent[c.id] = rows.map(function (r) { return r.id; }); if (cards[k] === c) draw(); else summary(); },
+      function (e) { busy--; c.err = 'Not saved. ' + e.message + ' Your taps are still here. Tap the button again.'; if (cards[k] === c) redraw(k, '[data-save]'); });
+  }
+  function undo(k, b) {
+    var c = cards[k], ids = sent[c.done.id] || [c.done.id]; b.disabled = true; busy++;
+    ids.reduce(function (p, id) { return p.then(function () { return call('bios101_checks_undo', { p_id: id }); }); }, Promise.resolve()).then(function (d) { busy--; D = d; c.done = null; c.id = uuid(); c.more = null; c.err = ''; draw(); },
+      function (e) { busy--; c.err = 'Not undone. ' + e.message; redraw(k, '[data-undo]'); });
+  }
+
+  /* ---------- the class, and where they miss ---------- */
+  function summary() {
+    var all = inSection(), ok = all.filter(function (m) { return passed(m, lab); }), no = all.filter(function (m) { return !passed(m, lab) && mine(m, lab).length; }), h = '', L = D.links.filter(function (l) { return l.lab === lab; })[0];
+    var names = function (list, f) { return list.length ? '<ul>' + list.map(function (m) { return '<li>' + esc(person(m).name) + (f ? ': ' + esc(f(m)) : '') + '</li>'; }).join('') + '</ul>' : '<p>Nobody.</p>'; };
+    var miss = STEPS.map(function (s) { return [s[1], all.filter(function (m) { return mine(m, lab).some(function (c) { return !c.steps[s[0]]; }); }).length]; }).filter(function (x) { return x[1]; }).sort(function (a, b) { return b[1] - a[1]; });
+    h += '<section class="card"><h2>Lab ' + lab + ': ' + ok.length + ' of ' + all.length + ' passed</h2><p>' + (miss.length ? 'Where they miss: ' + miss.map(function (x) { return '<b>' + x[0] + '</b> ' + x[1]; }).join(', ') + '.' : 'No misses so far.') + '</p>' + (ok.length ? '<details><summary>Who passed</summary>' + names(ok) + '</details>' : '') + '</section>';
+    h += '<section class="card"><h2>Try again: ' + no.length + '</h2>' + names(no, function (m) { return missedText(m, lab); }) + '</section>';
+    if (away.length) h += '<section class="card"><h2>Not here: ' + away.length + '</h2>' + names(away) + '<button type="button" class="btn" id="back">They came. Put them back</button></section>';
+    h += '<section class="card"><h2>Gradebook</h2>' + (L ? '<p>A pass puts ' + L.points + ' points in <b>' + esc(L.label) + '</b>, if it is blank.</p>' + (D.can_edit ? '<button type="button" class="btn" id="unlink">Stop</button>' : '')
+      : '<p>Lab ' + lab + ' checks are saved here. They are <b>not</b> in the gradebook yet.</p>' + (D.can_edit ? '<label>Put the points in<select id="item"><option value="">Choose…</option><option value="+">New item: Lab ' + lab + ' microscope check, 3 points</option>' + D.items.filter(function (x) { return !D.links.some(function (l) { return l.item === x.key; }); }).map(function (x) { return '<option value="' + esc(x.key) + '">' + esc(x.label) + ', ' + x.points + ' points</option>'; }).join('') + '</select></label><p class="soft">A new item adds 3 points to the course total.</p>' : '<p class="soft">Only the owner can change this.</p>')) + '</section>';
+    $('sum').innerHTML = h;
+    if ($('back')) $('back').onclick = function () { queue = queue.concat(away); away = []; draw(); };
+    if ($('unlink')) $('unlink').onclick = function () { link(null); };
+    if ($('item')) $('item').onchange = function () { var v = this.value; if (!v) return; this.disabled = true; if (v !== '+') return link(v);
+      var label = 'Lab ' + lab + ' microscope check', find = function (d) { return d.items.filter(function (x) { return x.label === label; })[0]; }, had = find(D);
+      if (had) return link(had.key);
+      call('bios101_grades_item_add', { p_label: label, p_points: 3, p_kind: 'work', p_half: lab <= 5 ? 1 : 2 }).then(function (d) { link(find(d).key); }, function (e) { say('Not changed. ' + e.message, true); summary(); }); };
+  }
+  function link(item) { call('bios101_checks_link', { p_lab: lab, p_item: item }).then(function (d) { D = d; say(''); summary(); }, function (e) { say('Not changed. ' + e.message, true); summary(); }); }
+
+  /* ---------- two minutes ---------- */
+  function show() { $('clock').textContent = left > 0 ? Math.floor(left / 60) + ':' + ('0' + left % 60).slice(-2) + ' Stop' : 'Time is up'; $('clock').classList.toggle('up', left <= 0); }
+  function stop() { clearInterval(tick); tick = null; $('clock').textContent = 'Start 2:00'; $('clock').classList.remove('up'); }
+  $('clock').onclick = function () { if (tick || this.classList.contains('up')) return stop(); var end = Date.now() + 120000; left = 120; show(); tick = setInterval(function () { left = Math.ceil((end - Date.now()) / 1000); if (left <= 0) { clearInterval(tick); tick = null; } show(); }, 250); };
+
+  function open_(k) { return cards.some(function (c) { return c.m && !c.done && STEPS.some(function (s) { return c.steps[s[0]]; }); }); }
+  function move(f) { if (busy) return; if (open_()) return say('Finish the stations you started first: tap Pass or Not yet.', true); say(''); f(); }
+  $('prev').onclick = function () { move(function () { turn--; seat(); }); }; $('next').onclick = function () { move(function () { turn++; seat(); }); };
+  $('section').onchange = function () { var v = this.value; this.value = section; move(function () { $('section').value = section = v; fill(); }); };
+  $('lab').onchange = function () { var v = +this.value; this.value = lab; move(function () { $('lab').value = lab = v; fill(); }); };
+  addEventListener('beforeunload', function (e) { if (!TRY && (busy || cards.length && open_())) e.preventDefault(); });
+
+  function begin(d, labs) {
+    D = d; var weeks = labs.filter(function (l) { return +l.n && l.week && l.week <= d.today; }); lab = weeks.length ? +weeks[weeks.length - 1].n : 1;
+    var secs = d.students.map(function (s) { return s.section || ''; }).filter(function (s, i, a) { return a.indexOf(s) === i; }).sort(); section = secs[0] || '';
+    $('section').innerHTML = secs.map(function (s) { return '<option value="' + esc(s) + '">' + (s ? esc(s) : 'No section') + '</option>'; }).join('');
+    $('lab').innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (n) { return '<option' + (n === lab ? ' selected' : '') + ' value="' + n + '">Lab ' + n + '</option>'; }).join('');
+    say(TRY ? 'Try-out: made-up students. Nothing is saved.' : d.students.length ? '' : 'There are no students on the class list yet.'); $('page').hidden = !d.students.length; if (d.students.length) fill();
+  }
+  function start() {
+    say('Opening…');
+    var labs = fetch('/101Labs/shared/labs.json').then(function (r) { return r.json(); }).catch(function () { return []; });
+    (TRY ? Promise.resolve() : BIOS101.requireInstructor()).then(function () { return Promise.all([call('bios101_checks_load'), labs]); }).then(function (a) { begin(a[0], a[1]); }).catch(function (e) {
+      say(e.message + ' ', true); var b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = 'Try again'; b.onclick = start; $('msg').appendChild(b);
+      if (/switched on/.test(e.message)) { var a = document.createElement('a'); a.className = 'btn go'; a.href = '?try=1'; a.textContent = 'See it with made-up students'; a.style.marginLeft = '8px'; $('msg').appendChild(a); } });
+  }
+  if (!TRY) BIOS101.guardPage();
+  start();
+})();
+</script>
+<script src="/101Labs/shared/bios-nav.js"></script>
+</body>
+</html>

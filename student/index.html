@@ -80,6 +80,8 @@ a { color: var(--gold); }
 
       <section class="card" id="week"><h2>This week's lab</h2><p>Loading…</p></section>
 
+      <section class="card" id="check" hidden></section>
+
       <section class="card">
         <h2>My progress</h2>
         <ul class="rows" id="progress"><li>Loading…</li></ul>
@@ -221,6 +223,22 @@ a { color: var(--gold); }
     });
   }
 
+  /* ---------- the microscope check: what the instructor watches, and how it went (instructor/check.html) ---------- */
+  function drawCheck() {
+    var STEP = [['start', 'Start at 4X.'], ['focus', 'Focus on the specimen.'], ['size', 'Estimate its size.'], ['convert', 'Convert the size to the unit you are given.']];
+    BIOS101.call('bios101_checks_mine').then(function (list) {
+      if (!list) return;
+      var labs = {}, h = ''; list.forEach(function (c) { if (!labs[c.lab] || !labs[c.lab].pass) labs[c.lab] = c; });
+      Object.keys(labs).forEach(function (n) {
+        var c = labs[n], miss = STEP.filter(function (s) { return !c.steps[s[0]]; }).map(function (s) { return s[1].replace(/\.$/, ''); });
+        h += '<li>' + (c.pass ? '✓ <b>Lab ' + n + ': passed</b>' : '<b>Lab ' + n + ': not yet.</b> Practice this: ' + esc(miss.join('; ')) + '. You get another try in lab.') + '</li>';
+      });
+      $('check').innerHTML = '<h2>Microscope check</h2><p>In lab, your instructor watches you for 2 minutes. Do all four for 3 points:</p><ol style="margin:0;padding-left:22px">' + STEP.map(function (s) { return '<li>' + s[1] + '</li>'; }).join('') + '</ol>' +
+        (h ? '<ul style="margin:0;padding-left:22px">' + h + '</ul>' : '') + '<div class="row"><a class="btn" href="' + BASE + '01_Science_of_Biology/microscpy/MicroscopeMastery.html#estimate">Practice size and units</a></div>';
+      $('check').hidden = false;
+    }).catch(function () { /* not switched on yet: no card */ });
+  }
+
   /* ---------- my progress ---------- */
   function row(name, right, pct, note) {
     return '<li><div class="name">' + esc(name) + '<span>' + esc(right) + '</span></div><div class="bar" aria-hidden="true"><i style="width:' + pct + '%"></i></div>' + (note ? '<p class="soft">' + esc(note) + '</p>' : '') + '</li>';
@@ -249,7 +267,7 @@ a { color: var(--gold); }
       $('hello').textContent = 'Hi, ' + me.display_name;
       $('who').textContent = 'Signed in as ' + me.email;
       $('teach').hidden = !me.instructor;
-      drawReview();
+      drawReview(); drawCheck();
 
       var marks = Promise.all([['metric-games', 'words'], ['traintrack', 'easy'], ['traintrack', 'medium']].map(function (j) { return BIOS101Mastery.loadRemote(j[0], j[1]); }));
       var labs = fetch(BASE + 'shared/labs.json').then(function (r) { return r.json(); }).then(function (list) { var p = pickLab(list); drawWeek(p); return p; })
