@@ -54,24 +54,34 @@ var SHOW=function(t){return window.CubeShow?'<button type="button" class="plain"
 function line(f,parts){return f.frac?'<span class="cf-fr"><span>'+parts[0]+'</span><span>'+parts[1]+'</span></span>':parts.map(function(p,i){return '<span class="cf-g">'+(i?'× ':'')+p+'</span>';}).join('');}
 // one formula. Watch the three cubes and write after each (Stephen, 12/28: write twice, then Review brings it back):
 //   cube 1 words and numbers, cube 2 the formula stays and only numbers, cube 3 from memory with "how sure are you?"
-// Kept in v: _w cubes done, _m the boxes being filled, _s how the from-memory writing went, _d the day it was learned
+// Any cube, any part, in any order (Stephen, 12/31). All three cubes written = done.
+// Kept in v: _w cubes done in a row from the first, _c cubes done out of order ("2" = the third), _m the boxes being filled, for each cube and task, _s how the from-memory writing went, _d the day it was learned
 function learn(box,o){
  style();
  var f=F[o.kind],v=o.v||{},id=o.id,main=o.go||'';
  function save(){if(o.save)o.save();}
- function write(cube,host,passed){
-  var c=CUBES[cube],w={},area=6*c.side*c.side*c.boxes,vol=c.side*c.side*c.side*c.boxes;
-  try{w=JSON.parse(v[id+'_m'])||{};}catch(e){w={};}
+ function did(){return [0,1,2].filter(function(i){return i<(+v[id+'_w']||0)||String(v[id+'_c']||'').indexOf(i)>-1;});}
+ function write(cube,host,passed,task){
+  var c=CUBES[cube],all={},slot=cube+task,w,given=task==='numbers',area=6*c.side*c.side*c.boxes,vol=c.side*c.side*c.side*c.boxes;
+  try{all=JSON.parse(v[id+'_m'])||{};}catch(e){all={};}
+  // saved before 12/31: one set of boxes, for the first cube not done
+  if(Object.keys(all).some(function(k){return !/^[012](words|numbers)$/.test(k);})){var old=all,n=Math.min(+v[id+'_w']||0,2);all={};all[n+(n===1?'numbers':'words')]=old;}
+  w=all[slot]=all[slot]||{};
   var line=f.name+' = '+(o.kind==='r'?area+' \u00f7 '+vol+' = '+Math.round(area/vol*100)/100+' : 1':(o.kind==='sa'?[c.side,c.side,6]:[c.side,c.side,c.side]).concat(c.boxes).join(' \u00d7 ')+' = '+(o.kind==='sa'?area:vol));
   var opt={kind:o.kind,side:c.side,boxes:c.boxes,four:true,plain:true,noShow:true,v:w,id:'cw'+id,go:main,focus:true,
-   intro:'<b>'+['Your turn','Plug in','From memory'][cube]+'. '+c.name+':</b> '+(o.kind==='r'?'surface area '+area+', volume '+vol+'.':c.boxes>1?c.boxes+' boxes, each side is '+c.side+'.':'1 box, each side is '+c.side+'.'),
-   save:function(){v[id+'_m']=JSON.stringify(w);save();}};
-  function next(extra){delete v[id+'_m'];v[id+'_w']=String(cube+1);save();passed((extra?extra+' ':'')+line);}
-  if(cube===2){opt.done=function(r){v[id+'_s']=(r.sure||'')+(r.right?' right':' miss');next(r.note);};meta(host,opt);}
-  else{opt.given=cube===1;opt.done=function(){next('');};mount(host,opt);}}
- function finish(){var d=new Date();v[id+'_d']=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);save();o.done();}
+   intro:'<b>'+(given?'Plug in':cube===2?'From memory':'Your turn')+'. '+c.name+':</b> '+(o.kind==='r'?'surface area '+area+', volume '+vol+'.':c.boxes>1?c.boxes+' boxes, each side is '+c.side+'.':'1 box, each side is '+c.side+'.'),
+   save:function(){v[id+'_m']=JSON.stringify(all);save();}};
+  function next(extra){
+   var counts=!given||cube===1,d,n=0;delete all[slot];
+   if(Object.keys(all).length)v[id+'_m']=JSON.stringify(all);else delete v[id+'_m'];
+   if(counts){d=did().concat(cube);while(d.indexOf(n)>-1)n++;v[id+'_w']=String(n);
+    d=[0,1,2].filter(function(i){return i>n&&d.indexOf(i)>-1;}).join('');if(d)v[id+'_c']=d;else delete v[id+'_c'];}
+   save();passed((extra?extra+' ':'')+line,counts);}
+  if(cube===2&&!given){opt.done=function(r){if(!v[id+'_s'])v[id+'_s']=(r.sure||'')+(r.right?' right':' miss');next(r.note);};meta(host,opt);}
+  else{opt.given=given;opt.done=function(){next('');};mount(host,opt);}}
+ function finish(){var d=new Date();if(!v[id+'_d'])v[id+'_d']=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);save();o.done();}
  box.innerHTML='<div class="cf"><p><b>Watch, then write.</b></p><div class="cf-show"></div></div>';
- CubeShow.mount(box.querySelector('.cf-show'),{only:o.kind,words:true,doneText:'Done',written:+v[id+'_w']||0,write:write,keep:function(c){return c===1;},done:finish});}
+ CubeShow.mount(box.querySelector('.cf-show'),{only:o.kind,words:true,doneText:'Done',written:did(),write:write,done:finish});}
 // from memory: how sure, write, check, then the rating beside the result and, after a miss, what was missed
 function meta(host,o){
  style();

@@ -2,8 +2,11 @@
  * The three cubes of textbook Figure 6.7 (media/cube/surface-volume-l.jpg): one small cube (side 1), one big cube (side 5),
  * and the big cube cut into 125 small cubes. Students work out 2, 4 and 8 cm themselves, so no answer is given away.
  *   CubeShow.mount(box, {go, done, doneText, only:'sa'|'v'|'r', words:true})
- * write(cube, host, passed) + written = cubes already written: after each cube the formula pops in, then the student writes it
+ * write(cube, host, passed, task) + written = cubes already written: after each cube the formula pops in, then the student writes it
  * in words, plugs in that cube's numbers, calculates and checks, before the next cube (Stephen, 12/28).
+ * Jump anywhere (Stephen, 12/31): the three cubes are always open, and "Jump to" opens any part of a cube, also typing the words
+ * or only the numbers. written = list of the cubes already written, in any order. A cube counts as written after its own task;
+ * the numbers alone, with the words given, count on cube 2 only.
  * words = teach the formula in words, no numbers. Without it: the same formula with the textbook's numbers plugged in.
  * Used by cube-formula.js: words while learning, values behind "See an example" beside the numbers. Saves nothing.
  * The button to tap next pulses (../../shared/nudge.css).
@@ -52,6 +55,12 @@ var B={
    ['Small cells have more surface for their volume.','750 ÷ 125 = 6. The ratio is 6 : 1.',3,1200]]]};
 // the beats where something moves, for each cube. The others are only a sentence, so "Got it" comes at once
 var MOVES={sa:[[1,2,3],[1,2,3],[0,2]],v:[[1,2,3],[1,2,3],[0]],r:[[1],[1],[0,1]]},DRAWS={1:1600,2:1600};
+// the parts of each cube: [button, the beat it starts at]. The writing parts come after these
+var CUTUP=[['Cut it',0],['One box',1],['All boxes',2],['Formula',3]];
+var PARTS={sa:[[['Start',0],['Length',1],['Width',2],['Sides',3],['Formula',5]],[['Start',0],['Length',1],['Width',2],['Sides',3],['Formula',5]],CUTUP],
+ v:[[['Start',0],['Length',1],['Width',2],['Height',3],['Formula',4]],[['Start',0],['Length',1],['Width',2],['Height',3],['Formula',4]],CUTUP],
+ r:[[['Inside',0],['Outside',1],['Ratio',2]],[['Inside',0],['Outside',1],['Ratio',2]],[['Cut it',0],['Outside',1],['Ratio',2]]]};
+var TASKS=[['words','Type words'],['numbers','Type numbers']];
 var KEYS=['sa','v','r'],words=false;
 function css(){
  if(document.getElementById('csStyle'))return;
@@ -61,7 +70,8 @@ function css(){
  '@media(min-width:600px){.cs-in{grid-template-columns:minmax(0,300px) minmax(150px,1fr);gap:14px;align-items:center}}'+
  '.cs-f{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;border-radius:8px;padding:6px 10px;margin:8px 0;font-weight:700}'+
  '.cs-f>b{flex:0 0 100%;color:#000}.cs-g{display:inline-flex;gap:8px}.cs-b{display:inline-flex;flex-direction:column;align-items:center;line-height:1.25}.cs-b b{font-size:1.25em;color:inherit}'+
- '.cs .cs-off{visibility:hidden}.cs .cs-row [data-cs=play]{min-width:6.4em}.cs .cs-row.cs-tabs button{padding:6px 10px}@media(max-width:599px){.cs .cs-tabs{gap:5px}.cs .cs-row.cs-tabs button{padding:6px 7px}.cs-gap{display:none}}'+
+ '.cs .cs-off{visibility:hidden}.cs .cs-row [data-cs=play]{min-width:6.4em}.cs .cs-row.cs-tabs button{padding:6px 10px}@media(max-width:599px){.cs .cs-tabs{gap:5px}.cs .cs-row.cs-tabs button{padding:6px 7px}.cs-gap,.cs-parts>b{display:none}.cs .cs-row.cs-parts{gap:4px}.cs .cs-row.cs-parts button{padding:6px 5px!important;font-size:.82em!important}}'+
+ '.cs-row.cs-parts{align-items:center;gap:5px;margin-bottom:8px}.cs .cs-row.cs-parts button{padding:6px 8px;font-size:.85em;border-color:#5d7f66}.cs-boxes .cs-did::after{content:" \\2713"}'+
  '.cs-row.cs-boxes{margin-bottom:8px;gap:5px}.cs .cs-row.cs-boxes button{padding:6px 7px;font-size:.9em}.cs .cs-row button:disabled{opacity:.55;cursor:default}'+
  '.cs-row{display:flex;flex-wrap:wrap;gap:8px}.cs .cs-row button{width:auto;min-height:44px;margin:0;padding:6px 14px;border:2px solid #2f5a3c;border-radius:9px;background:#fff;color:#000;font:inherit;font-weight:700;cursor:pointer}'+
  '.cs .cs-row button[aria-pressed=true]{background:#dcebdf}.cs .cs-row button.cs-go{background:#0b4d2c;border-color:#0b4d2c;color:#fff}.cs .cs-row button:focus-visible{outline:3px solid #b36b00;outline-offset:2px}'+
@@ -162,26 +172,43 @@ var SAY={sa:['A small cube that turns to show its 6 sides','A big cube that turn
  r:['One block and all its squares of surface','A big cube, and the small share of surface one block gets','The cube cut up, and all the surface one block gets']};
 function mount(box,o){
  css();
- var written=o.write?(+o.written||0):BOXES.length,keys=o.only?[o.only]:KEYS,at=0,cube=o.write?Math.min(written,BOXES.length-1):0,seenTo=cube,beat=0,t=0,on=false,last=0,hold=false,still=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+ var did=(o.written||[]).slice(),keys=o.only?[o.only]:KEYS,at=0,cube=0,beat=0,t=0,on=false,last=0,hold=false,still=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
  function q(x){return box.querySelector(x);}
  function beats(){return B[keys[at]][cube];}
  function end(){return beat===beats().length-1&&t>=1;}
- function due(){return cube>=written;}
+ function due(){return !!o.write&&did.indexOf(cube)<0;}
+ // the next cube to do: just the next one while watching; when writing, the next one not written yet. -1 = none left
+ function after(){
+  if(!o.write)return cube<BOXES.length-1?cube+1:-1;
+  for(var i=1;i<BOXES.length;i++){var n=(cube+i)%BOXES.length;if(did.indexOf(n)<0)return n;}
+  return -1;}
+ function goText(){var n=after();return n>-1?'Next: cube '+(n+1):at<keys.length-1?'Next: '+P[keys[at+1]].tab:o.doneText||'Now I will try';}
+ // which button is the one the student is on now
+ function mark(task){
+  var on=0;PARTS[keys[at]][cube].forEach(function(p,i){if(beat>=p[1])on=i;});
+  box.querySelectorAll('[data-part]').forEach(function(b){b.setAttribute('aria-pressed',String(!task&&+b.getAttribute('data-part')===on));});
+  box.querySelectorAll('[data-task]').forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-task')===task));});
+  box.querySelectorAll('[data-box]').forEach(function(b){b.classList.toggle('cs-did',!!o.write&&did.indexOf(+b.getAttribute('data-box'))>-1);});}
+ function clear(){q('.cs-write').innerHTML='';q('.cs').classList.remove('cs-writing','cs-keep');}
+ if(o.write)while(cube<BOXES.length-1&&did.indexOf(cube)>-1)cube++;   // open on the first cube not written yet
  // the student's turn: the formula goes away, the picture stays
- function turn(){
+ function turn(task){
   var cs=q('.cs'),host=q('.cs-write'),mine=cube;
-  on=false;cs.classList.add('cs-writing');cs.classList.toggle('cs-keep',!!(o.keep&&o.keep(mine)));
+  task=task||(mine===1?'numbers':'words');
+  on=false;beat=beats().length-1;t=1;paint();mark(task);
+  cs.classList.add('cs-writing');cs.classList.toggle('cs-keep',task==='numbers');
   host.innerHTML='<div data-yours></div><div class="cs-row"><button type="button" data-cs="again">Watch again</button></div>';
-  q('[data-cs=again]').onclick=function(){host.innerHTML='';cs.classList.remove('cs-writing','cs-keep');beat=0;t=0;play();};
-  o.write(mine,q('[data-yours]'),function(line){
-   written=mine+1;cs.classList.remove('cs-writing','cs-keep');
+  q('[data-cs=again]').onclick=function(){clear();beat=0;t=0;play();};
+  o.write(mine,q('[data-yours]'),function(line,counts){
+   if(counts&&did.indexOf(mine)<0)did.push(mine);
+   cs.classList.remove('cs-writing','cs-keep');
    host.innerHTML='<p class="cs-ok" role="status"><b>\u2713 '+line+'</b></p>';
-   q('.cs-f').classList.remove('cs-pop');paint();q('[data-cs=next]').focus({preventScroll:true});});}
+   q('.cs-f').classList.remove('cs-pop');paint();q('[data-cs=next]').focus({preventScroll:true});},task);}
  // the page's Back button: one screen back inside the show (Stephen, 12/29). false = nothing before this one
  box.csBack=function(){
   var cs=q('.cs');if(!cs)return false;
   function show(n){on=false;beat=n;t=1;paint();}
-  if(cs.classList.contains('cs-writing')){q('.cs-write').innerHTML='';cs.classList.remove('cs-writing','cs-keep');show(beats().length-1);return true;}
+  if(cs.classList.contains('cs-writing')){clear();show(beats().length-1);return true;}
   if(beat>0){show(beat-1);return true;}
   if(cube>0){cube--;open('');show(beats().length-1);return true;}
   return false;};
@@ -196,7 +223,7 @@ function mount(box,o){
   if(wait&&hold){hold=false;got.focus({preventScroll:true});}
   q('[data-cs=play]').style.display=end()?'':'none';
   var nx=q('[data-cs=next]'),yours=due()&&end();
-  if(due())nx.textContent=yours?'Now you write it':nx.getAttribute('data-go');else nx.textContent=nx.getAttribute('data-go');
+  nx.textContent=yours?'Now you write it':goText();mark('');
   got.firstChild.classList.toggle('nudge',wait);nx.classList.toggle('nudge',end());
   nx.style.display=due()&&!end()?'none':'';   // no skipping past a cube that is still to be written
   q('.cs-f').classList.toggle('cs-pop',end());}
@@ -209,22 +236,25 @@ function mount(box,o){
   paint();if(on)requestAnimationFrame(tick);}
  function play(){if(still){t=1;paint();return;}on=true;last=0;paint();requestAnimationFrame(tick);}
  function open(focus){
-  var p=P[keys[at]],go,moreCubes=cube<BOXES.length-1,more=at<keys.length-1,val=p.val[cube],r=keys[at]==='r';
-  seenTo=Math.max(seenTo,cube);beat=0;t=0;on=false;
-  go=moreCubes?'Next: cube '+(cube+2):more?'Next: '+P[keys[at+1]].tab:o.doneText||'Now I will try';
+  var p=P[keys[at]],val=p.val[cube],r=keys[at]==='r';
+  beat=0;t=0;on=false;
   var bit=function(v,i){var b=p.bits[i];return '<span class="cs-g'+(cube===2&&i===3?' cs-hot':'')+'" data-bit="'+i+'" style="animation-delay:'+i*.25+'s">'+(i?'<span class="cs-b"><span>'+p.op[0]+'</span>'+(o.words?'':'<b>'+p.op[0]+'</b>')+'</span>':'')+'<span class="cs-b" style="color:'+C[b[1]]+'"><span>'+b[0]+'</span>'+(o.words?'':'<b>'+v+'</b>')+'</span></span>';};
   box.innerHTML='<div class="cs">'+(keys.length>1?'<div class="cs-row cs-tabs" role="group" aria-label="Choose what to watch">'+keys.map(function(k,i){return '<button type="button" data-tab="'+i+'" aria-pressed="'+(i===at)+'">'+P[k].tab+'</button>';}).join('')+'</div>':'')+
-   '<div class="cs-row cs-boxes" role="group" aria-label="The three cubes">'+BOXES.map(function(n,i){return '<button type="button" data-box="'+i+'" aria-pressed="'+(i===cube)+'"'+(i>seenTo?' disabled':'')+'>'+(i+1)+'. '+n+'</button>';}).join('')+'</div>'+
+   '<div class="cs-row cs-boxes" role="group" aria-label="The three cubes">'+BOXES.map(function(n,i){return '<button type="button" data-box="'+i+'" aria-pressed="'+(i===cube)+'">'+(i+1)+'. '+n+'</button>';}).join('')+'</div>'+
+   '<div class="cs-row cs-parts" role="group" aria-label="Jump to a part of this cube"><b>Jump to:</b>'+PARTS[keys[at]][cube].map(function(x,i){return '<button type="button" data-part="'+i+'">'+x[0]+'</button>';}).join('')+
+   (o.write?TASKS.map(function(x){return '<button type="button" data-task="'+x[0]+'">'+x[1]+'</button>';}).join(''):'')+'</div>'+
    '<div class="cs-in"><div class="cs-pic"><svg viewBox="0 0 300 226" role="img" aria-label="'+SAY[keys[at]][cube]+'"></svg></div><div><p class="cs-cap" aria-live="polite"></p><button type="button" class="cs-got" data-cs="got"><span>Got it</span></button></div></div>'+
    '<div class="cs-f" style="background:'+p.bg+'"><b>'+p.name+' =</b>'+val.map(bit).join('')+
    (o.words?(r?'<span class="cs-g" data-bit="'+val.length+'"><span class="cs-b"><span>to 1</span></span></span>':''):'<span class="cs-g" data-bit="'+val.length+'"><span class="cs-b"><span class="cs-gap">&nbsp;</span><b>= '+p.ans[cube]+'</b></span></span>')+'</div>'+
-   '<div class="cs-write"></div><div class="cs-row cs-main"><button type="button" data-cs="play">↺ Again</button><button type="button" class="cs-go" data-cs="next" data-go="'+go+'">'+go+'</button></div>'+
-   (r&&o.words&&!moreCubes?'<details><summary>The same formulas in your textbook (Figure 6.7)</summary><img src="'+IMG+'" loading="lazy" width="960" height="823" alt="Textbook Figure 6.7. Total surface area is height times width of all box sides times number of boxes. Total volume is height times width times length times number of boxes. Surface-to-volume ratio is surface area divided by volume. One small cube: 6, 1 and 6. One large cube with sides of 5: 150, 125 and 1.2. The large cube cut into 125 small cubes: 750, 125 and 6."></details>':'')+'</div>';
-  box.querySelectorAll('[data-tab]').forEach(function(b){b.onclick=function(){at=+b.getAttribute('data-tab');cube=seenTo=0;open('[data-tab="'+at+'"]');};});
+   '<div class="cs-write"></div><div class="cs-row cs-main"><button type="button" data-cs="play">↺ Again</button><button type="button" class="cs-go" data-cs="next"></button></div>'+
+   (r&&o.words&&cube===BOXES.length-1?'<details><summary>The same formulas in your textbook (Figure 6.7)</summary><img src="'+IMG+'" loading="lazy" width="960" height="823" alt="Textbook Figure 6.7. Total surface area is height times width of all box sides times number of boxes. Total volume is height times width times length times number of boxes. Surface-to-volume ratio is surface area divided by volume. One small cube: 6, 1 and 6. One large cube with sides of 5: 150, 125 and 1.2. The large cube cut into 125 small cubes: 750, 125 and 6."></details>':'')+'</div>';
+  box.querySelectorAll('[data-tab]').forEach(function(b){b.onclick=function(){at=+b.getAttribute('data-tab');cube=0;open('[data-tab="'+at+'"]');};});
   box.querySelectorAll('[data-box]').forEach(function(b){b.onclick=function(){cube=+b.getAttribute('data-box');open('[data-box="'+cube+'"]');};});
+  box.querySelectorAll('[data-part]').forEach(function(b){b.onclick=function(){clear();beat=PARTS[keys[at]][cube][+b.getAttribute('data-part')][1];t=0;play();};});
+  box.querySelectorAll('[data-task]').forEach(function(b){b.onclick=function(){turn(b.getAttribute('data-task'));};});
   q('[data-cs=play]').onclick=function(){beat=0;t=0;hold=true;play();};
   q('[data-cs=got]').onclick=function(){if(beat<beats().length-1){beat++;t=0;hold=true;play();}};
-  q('[data-cs=next]').onclick=function(){on=false;if(due()&&end())turn();else if(moreCubes){cube++;open('[data-cs=play]');}else if(more){at++;cube=seenTo=0;open('[data-cs=play]');}else o.done();};
+  q('[data-cs=next]').onclick=function(){var n=after();on=false;if(due()&&end())turn();else if(n>-1){cube=n;open('[data-cs=play]');}else if(at<keys.length-1){at++;cube=0;open('[data-cs=play]');}else o.done();};
   if(focus==='[data-cs=play]')hold=true;else if(focus)q(focus).focus({preventScroll:true});
   play();}
  open(o.focus?'[data-cs=play]':'');}
