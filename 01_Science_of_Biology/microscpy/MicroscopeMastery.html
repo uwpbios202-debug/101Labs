@@ -1402,7 +1402,7 @@ body{background:#f5f2fa}
 <link rel="stylesheet" href="compact.css?v=4">
 <link rel="stylesheet" href="mag-apply.css?v=6">
 <link rel="stylesheet" href="../during_lab/own-track.css?v=3">
-<link rel="stylesheet" href="size-calc.css?v=1">
+<link rel="stylesheet" href="size-calc.css?v=2">
 <link rel="stylesheet" href="/101Labs/shared/prelab-room.css?v=1">
 <style>nav.bios-nav{background:#4B2E83!important}nav.bios-nav .bios-nav-inner,nav.bios-nav .bios-menus{background:transparent!important}</style><!-- pre-lab bar color from the first picture on -->
 </head>
@@ -2156,6 +2156,8 @@ body{background:#f5f2fa}
                 </div>
                 <div class="fd-status-text" id="fd-statusText">Lab Progress: 0%</div>
             </div>
+
+            <div class="fd-jump" id="fd-jump" role="group" aria-label="Jump to a step"><b>Jump to:</b><button type="button" data-fd="fd-step-measure">Measure</button><button type="button" data-fd="fd-step-calculate">Calculate</button><button type="button" data-fd="fd-step-memorize">Memorize</button><button type="button" data-fd="fd-step-estimate">Estimate</button><button type="button" data-fd="fd-step-exam">Exam</button></div>
 
             <div class="fd-header">
                 <h1>🔬 Microscope Field Diameter Mastery</h1>
@@ -2936,9 +2938,13 @@ body{background:#f5f2fa}
 
             toEl.classList.remove('fd-hidden');
             toEl.classList.add('active');
+            fdMark(toId);
             window.scrollTo(0, 0);
         }
 
+        // any step, any time: the row of buttons on top
+        function fdMark(id) { document.querySelectorAll('#fd-jump button').forEach(b => b.setAttribute('aria-pressed', b.dataset.fd === id)); }
+        document.querySelectorAll('#fd-jump button').forEach(b => { b.onclick = () => { ['fd-certificate-area', 'fd-print-controls'].forEach(k => document.getElementById(k).classList.add('fd-hidden')); fdNextStep(b.dataset.fd); }; });
         function fdNextStep(toId) {
             document.querySelectorAll('.fd-card').forEach(c => {
                 c.classList.remove('active');
@@ -2947,6 +2953,7 @@ body{background:#f5f2fa}
             const t = document.getElementById(toId);
             t.classList.remove('fd-hidden');
             t.classList.add('active');
+            fdMark(toId);
             window.scrollTo(0, 0);
         }
 
@@ -3165,7 +3172,7 @@ body{background:#f5f2fa}
 <script src="mag-apply.js?v=3"></script>
 <script src="/101Labs/shared/bios101-reftables.js"></script>
 <script src="../during_lab/own-track.js?v=3"></script>
-<script src="size-calc.js?v=3"></script>
+<script src="size-calc.js?v=4"></script>
 <script>
     SizeCalc.mount(document.getElementById('fd-size-calc'), { done: function () {
         document.getElementById('fd-btn-to-exam').classList.remove('fd-hidden');
