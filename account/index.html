@@ -44,7 +44,7 @@ summary { display: flex; align-items: center; min-height: 44px; font-weight: 600
 </head>
 <body>
 <main>
-  <div class="art"><h1>BIOS101 Labs<br>Sign in</h1></div>
+  <div class="art"><h1>BIOS101 Labs<br><span class="bios-open-only">Instructor sign in</span><span class="bios-closed-only">Sign in</span></h1></div>
   <div class="grid">
     <section class="card main">
       <div class="card" id="wait" role="status" style="border:0;background:none;padding:0">Checking your sign-in…</div>
@@ -52,7 +52,7 @@ summary { display: flex; align-items: center; min-height: 44px; font-weight: 600
       <form id="ask" novalidate hidden>
         <h2>We email you a sign-in button</h2>
         <p>No password needed.</p>
-        <label for="email">Your school email (the one in Canvas)</label>
+        <label for="email">Your school email</label>
         <input type="email" id="email" name="email" autocomplete="email" autocapitalize="none" spellcheck="false" required aria-describedby="msg">
         <button type="submit" class="btn go" id="send">Email me a sign-in link</button>
       </form>
@@ -90,13 +90,19 @@ summary { display: flex; align-items: center; min-height: 44px; font-weight: 600
       </details>
 
       <!-- shown to everyone after they ask for a link, so it says nothing about who is on the class list -->
-      <div id="contact" hidden style="display:flex;flex-direction:column;gap:8px">
+      <div id="contact" class="bios-closed-only" hidden style="display:flex;flex-direction:column;gap:8px">
         <p class="soft">No email after 10 minutes? You may not be on the class list yet.</p>
         <a class="btn" id="mail" href="#">Email your instructor to get added</a>
       </div>
     </section>
 
-    <section class="card">
+    <section class="card bios-open-only">
+      <h2>Students do not sign in</h2>
+      <p>Open any lab. Your work is saved on this device.</p>
+      <p><a class="btn" href="/101Labs/index.html#labs">Go to the labs</a></p>
+    </section>
+
+    <section class="card bios-closed-only">
       <h2>The labs need sign-in</h2>
       <p>Use the email your instructor put on the class list.</p>
       <h2>What signing in gives you</h2>
@@ -110,7 +116,7 @@ summary { display: flex; align-items: center; min-height: 44px; font-weight: 600
   </div>
 </main>
 
-<script src="/101Labs/shared/bios101-account.js?v=2"></script>
+<script src="/101Labs/shared/bios101-account.js?v=3"></script>
 <script src="/101Labs/shared/bios101-sync.js"></script>
 <script>
 (function () {

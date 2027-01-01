@@ -195,7 +195,7 @@
   }
   function draw() { bars = bars.filter(function (b) { return b.isConnected; }); bars.forEach(fill); }
   function bar(opt) {
-    var box = el('div', '', 'od'); box.withDownload = !!(opt && opt.download); bars.push(box); fill(box); return box;
+    var box = el('div', '', 'od bios-closed-only'); box.withDownload = !!(opt && opt.download); bars.push(box); fill(box); return box;   // open and signed out: hidden
   }
   if (!document.getElementById('odStyle')) {
     var st = el('style'); st.id = 'odStyle'; st.textContent = '.od{margin:0 0 8px}.od p{margin:0 0 6px;font-weight:700}.od .od-note:empty{display:none}';

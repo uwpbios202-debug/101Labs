@@ -67,6 +67,13 @@ a { color: var(--gold); }
     <div class="row"><button type="button" class="btn go" id="trouble-again">Try again</button><a class="btn" href="/101Labs/index.html#labs">Go to the labs</a></div>
   </section>
 
+  <section class="card" id="open-card" hidden>
+    <h1>No sign-in needed</h1>
+    <p>Your work is saved on this device.</p>
+    <div class="row"><a class="btn go" href="/101Labs/index.html#labs">Go to the labs</a><a class="btn" href="/101Labs/review.html">Today's review</a><a class="btn" href="/101Labs/student/planner.html">My Study Plan</a><a class="btn" href="/101Labs/student/my-slides.html">My Slides</a></div>
+    <p class="soft">Grades: ask your instructor.</p>
+  </section>
+
   <div id="dash" hidden>
     <div class="top">
       <h1 id="hello">My Dashboard</h1>
@@ -128,7 +135,7 @@ a { color: var(--gold); }
     </div>
   </div>
 </main>
-<script src="/101Labs/shared/bios101-account.js?v=2"></script>
+<script src="/101Labs/shared/bios101-account.js?v=3"></script>
 <script src="/101Labs/shared/bios101-sync.js"></script>
 <script src="/101Labs/shared/bios101-mastery.js"></script>
 <script src="/101Labs/shared/metric-path.js"></script>
@@ -262,6 +269,12 @@ a { color: var(--gold); }
   /* ---------- start ---------- */
   function load() {
     $('trouble').hidden = true; $('wait').hidden = false;
+    BIOS101.isOpen().then(function (open) {
+      if (open && !BIOS101.getSession()) { $('wait').hidden = true; $('open-card').hidden = false; return; }
+      signedIn();
+    });
+  }
+  function signedIn() {
     BIOS101.requireSignIn().then(function (me) {
       $('wait').hidden = true; $('dash').hidden = false;
       $('hello').textContent = 'Hi, ' + me.display_name;

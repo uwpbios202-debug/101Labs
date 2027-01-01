@@ -661,7 +661,7 @@ function notes() {
   if (!S.later && !later() && !myClasses().some(said)) h += '<div class="note"><p><b>3 quick questions for each class.</b> Then a hard class gets your best time.</p><button type="button" class="b" id="askCls">Answer them</button><button type="button" class="b" id="noCls">Not now</button></div>'; put(h); h = '';
   put(byeCard());
   if (S.pad.length) h += '<div class="note"><p><b>' + many(S.pad.length, 'thing') + ' you wrote down</b> while you studied.</p><button type="button" class="b" id="pad">Look at them</button></div>'; put(h); h = '';
-  if (out) h += '<div class="note"><p>Your plan is saved on this device only. ' + SAFE + '</p><a class="b" href="' + BASE + 'account/index.html">Sign in to keep it everywhere</a></div>'; put(h); h = out ? '' : '<p class="safe">Your plan is saved in your account. ' + SAFE + '</p>';
+  if (out) h += '<div class="note"><p>Your plan is saved on this device only. ' + SAFE + '</p><a class="b bios-closed-only" href="' + BASE + 'account/index.html">Sign in to keep it everywhere</a></div>'; put(h); h = out ? '' : '<p class="safe">Your plan is saved in your account. ' + SAFE + '</p>';
   return [l.slice(0, 3).join(''), l.slice(3).join('') + h];   // never more than three cards above the calendar. The others are under it
 }
 function offBtn(k) { return k < iso(new Date()) ? '' : '<button type="button" class="b" data-off="' + k + '">' + (isOff(k) ? 'Study on this day' : 'No study this day') + '</button>'; }

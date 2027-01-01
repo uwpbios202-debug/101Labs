@@ -539,13 +539,60 @@
     if (n.indexOf(',') > 0) n = n.split(',')[1].trim() || n.split(',')[0];   // "Lovelace, Ada"
     return n.split(/\s+/)[0] || String(s.email || '').split('@')[0] || 'Me';
   }
+  // ---- Open access: students do not sign in (shared/access.json "labsNeedSignIn": false) ----
+  // Signed out and open, <html> gets the class "bios-open": .bios-closed-only is then hidden and .bios-open-only shown.
+  var OPEN = false;
+  var ost = document.createElement('style');
+  ost.textContent = 'html.bios-open .bios-closed-only,html:not(.bios-open) .bios-open-only,html.bios-open .bios-nav .bios-signin{display:none!important}' +
+    N + ' .bios-acct.bios-out{position:static}' + N + ' .bios-acct.bios-out .bios-me{display:flex}' +
+    N + ' .bios-acct.bios-out .bios-acct-list{display:none;position:absolute;top:100%;right:4px;z-index:1003;flex-direction:column;gap:2px;width:min(290px,calc(100vw - 16px));box-sizing:border-box;padding:8px;background:#fff;color:#000;border:1px solid #e4e2da;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.25);font:500 15px/1.35 Inter,"Segoe UI",system-ui,sans-serif;text-align:left;white-space:normal}' +
+    N + ' .bios-acct.bios-out.open .bios-acct-list{display:flex}' + N + ' .bios-acct-list p{margin:0;padding:4px 10px}' +
+    N + ' .bios-acct.bios-out .bios-acct-list a,' + N + ' .bios-acct.bios-out .bios-acct-list button{display:flex;align-items:center;justify-content:flex-start;box-sizing:border-box;min-height:44px;width:100%;margin:0;padding:4px 10px;border:0;border-radius:6px;background:none;color:#016836;font:inherit;font-weight:700;font-size:15px;text-align:left;text-decoration:none;white-space:normal;cursor:pointer}' +
+    N + ' .bios-acct.bios-out .bios-acct-list a:hover,' + N + ' .bios-acct.bios-out .bios-acct-list button:hover{background:#eef5f0}';
+  document.head.appendChild(ost);
+
+  // Only BIOS101's own names: this address is shared with other pages. Work put away for a signed-in person stays.
+  var OURS = /^(bios101(?!_signout_due|_work_kept\.(?!unowned\.))[._:-]|lab([1-9]|10)[._]|nu\.(explain|proof|review|slide)\.|completed_|recall_paper_|review\.from$|party\.sound$|hubstep:|demo\.|(anabaenaSizingLab|cheekCellSizingLab|bio101_assessment_v1|uwp_lab1_metacognition|uwp_lab1_full_state|uwp_metric_train_tracks|metacognitionDiscoveryLab|cellRowChallenge|cellCompareChallenge|euk_postlab_v2(\.q)?|lipaseExperimentData|postlabGame|scenarioBestTimes)$|(carbs_lab|proteins_ch4_goals|lipids_ch5_goals|photosynthesis_ch6_goals|mitosis_ch8_goals|mitosis_ch8|meiosis_ch9|genetics_ch10)_tracker(_v2)?$)/;
+  function clearWork() {
+    function wipe() {
+      ['localStorage', 'sessionStorage'].forEach(function (name) {
+        try { var store = window[name]; Object.keys(store).forEach(function (k) { if (OURS.test(k)) store.removeItem(k); }); } catch (e) { /* storage is off */ }
+      });
+    }
+    wipe();
+    window.addEventListener('pagehide', wipe);   // some pages save again as they close
+    document.addEventListener('visibilitychange', wipe);
+    try { indexedDB.deleteDatabase('bios101photos'); } catch (e) { /* no photo store */ }
+    location.href = BASE + 'index.html';
+  }
+  // The question is part of the menu, not a browser dialog
+  function wireOut(box) {
+    var list = box.querySelector('.bios-acct-list'), ask = list.querySelector('[data-clear]');
+    list.onclick = function (e) { e.stopPropagation(); };
+    ask.onclick = function () {
+      list.innerHTML = '<p><b>Clear your work from this device?</b></p><p>This removes your BIOS101 answers, notes, plans and photos from this browser. It cannot be undone.</p>' +
+        '<button type="button" data-yes>Yes, clear it</button><button type="button" data-no>Keep my work</button>';
+      list.querySelector('[data-yes]').onclick = clearWork;
+      list.querySelector('[data-no]').onclick = function () { box.removeAttribute('data-html'); box.classList.remove('open'); drawAccount(); var b = box.querySelector('.bios-me'); if (b) b.focus(); };
+      list.querySelector('[data-no]').focus();
+    };
+  }
   function drawAccount() {
-    var inner = document.querySelector('nav.bios-nav .bios-nav-inner');
-    if (!inner || inner.querySelector('.bios-signin')) return;   // the home page has its own button
+    var inner = document.querySelector('nav.bios-nav .bios-nav-inner'), s = session(), out = OPEN && !s;
+    document.documentElement.classList.toggle('bios-open', out);
+    if (!inner) return;
     var box = inner.querySelector('.bios-acct');
+    if (!out && inner.querySelector('.bios-signin')) { if (box) box.remove(); return; }   // the home page has its own button
     if (!box) { box = document.createElement('div'); box.className = 'bios-acct'; inner.appendChild(box); }
-    var s = session(), html;
-    if (!s) html = HERE === BASE + 'account/' || HERE === BASE + 'account/index.html' ? '' : '<a href="' + BASE + 'account/index.html?next=' + encodeURIComponent(location.href) + '">Sign in</a>';
+    var html;
+    box.classList.toggle('bios-out', out);
+    if (out) {
+      var acc = HERE === BASE + 'account/' || HERE === BASE + 'account/index.html';
+      html = '<button type="button" class="bios-me" aria-expanded="false" aria-label="My work on this device">My work ▾</button>' +
+        '<div class="bios-acct-list"><p>Your work is saved on this device.</p><button type="button" data-clear>Clear my work from this device</button>' +
+        (acc ? '' : '<a href="' + BASE + 'account/index.html?next=' + encodeURIComponent(location.href) + '">Instructor sign in</a>') + '</div>';
+    }
+    else if (!s) html = HERE === BASE + 'account/' || HERE === BASE + 'account/index.html' ? '' : '<a href="' + BASE + 'account/index.html?next=' + encodeURIComponent(location.href) + '">Sign in</a>';
     else {
       var nm = esc(firstName(s)), limited = s.allowedPages && s.allowedPages.length;
       // a limited student may not have the dashboard: the account page always opens
@@ -557,6 +604,7 @@
     }
     if (box.getAttribute('data-html') === html) return;
     box.setAttribute('data-html', html); box.innerHTML = html; box.classList.remove('open');
+    if (out) wireOut(box);
     fitRow();
   }
   // The "All steps" list of a lab page closes when you tap anywhere else, or press Esc (Stephen 12/22)
@@ -638,9 +686,9 @@
     }).catch(function () { /* server down, or the sign-in ended */ }).then(function () {
       drawAccount(); checkLimit();
     }) : Promise.resolve();
-    if (NEVER) return;
     fetch(BASE + 'shared/access.json').then(function (r) { return r.json(); }).then(function (a) {
-      if (a.labsNeedSignIn !== true || !(a.labPages || []).some(function (d) { return HERE.indexOf(BASE + d) === 0; })) return;
+      OPEN = a.labsNeedSignIn === false; drawAccount();
+      if (NEVER || a.labsNeedSignIn !== true || !(a.labPages || []).some(function (d) { return HERE.indexOf(BASE + d) === 0; })) return;
       if (!session()) return toSignIn();
       return asked.then(function () { if (!session()) toSignIn(); });
     }).catch(function () { /* no list: the page stays open */ });

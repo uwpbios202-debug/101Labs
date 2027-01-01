@@ -34,7 +34,7 @@ function make(box, saved, b) {
     var h = '', k = now(), side = '', top = '';
     if (!v.p) {
       h = '<div class="lp0"><p class="ask">' + T.start + '</p><div class="row">' + (phone ? btn('take', '📷 Take a photo', 'main') : '') + btn('pick', '🖼 ' + T.choose, phone ? '' : 'main') + btn('site', T.none) + btn('paper', v.paper ? '✓ I drew it on paper' : 'I drew it on paper') + '</div>' +
-        '<p>' + T.how + (phone ? '' : ' Is the photo on your phone? Sign in there and open this page.') + '</p>' + (v.paper ? '<p><b>Good.</b> ' + T.paper + '</p>' : '') + '<p class="lpsay" role="status">' + say + '</p></div>';
+        '<p>' + T.how + (phone ? '' : ' Is the photo on your phone? <span class="bios-closed-only">Sign in there and open this page.</span><span class="bios-open-only">Open this page there. The photo stays on that device.</span>') + '</p>' + (v.paper ? '<p><b>Good.</b> ' + T.paper + '</p>' : '') + '<p class="lpsay" role="status">' + say + '</p></div>';
     } else if (game) {
       if (game.i < game.list.length) {
         k = game.list[game.i]; top = '<p class="lpq"><small>Pin ' + (game.i + 1) + ' of ' + game.list.length + '</small><b>What is at the ?</b></p>';

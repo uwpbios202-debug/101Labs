@@ -47,7 +47,7 @@
   </div>
   <div class="grid" id="none" hidden><div class="card"><h2>No slides right now</h2><p>Keep this page open. They show up when your instructor starts.</p></div></div>
 </main>
-<script src="/101Labs/shared/bios101-account.js?v=2"></script>
+<script src="/101Labs/shared/bios101-account.js?v=3"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -106,8 +106,15 @@
   var started = false;
   function start() {
     $('status').textContent = 'Loading…';
-    BIOS101.requireSignIn().then(function () { started = true; poll(); }).catch(function (e) {
-      $('status').textContent = plain(e) + ' '; var b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = 'Try again'; b.onclick = start; $('status').appendChild(b);
+    BIOS101.isOpen().then(function (open) {
+      if (open && !BIOS101.getSession()) {
+        $('status').textContent = '';
+        $('none').hidden = false; $('none').innerHTML = '<div class="card"><h2>Watch the screen in lab</h2><p>Live slides need a sign-in, and students do not sign in.</p><p><a class="btn go" href="/101Labs/index.html#labs">Go to the labs</a></p></div>';
+        return;
+      }
+      BIOS101.requireSignIn().then(function () { started = true; poll(); }).catch(function (e) {
+        $('status').textContent = plain(e) + ' '; var b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = 'Try again'; b.onclick = start; $('status').appendChild(b);
+      });
     });
   }
   BIOS101.guardPage();

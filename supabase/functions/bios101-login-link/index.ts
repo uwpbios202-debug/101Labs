@@ -47,7 +47,7 @@ Deno.serve(async (req) => {
   // Only pages on our own site may be returned to after sign-in.
   if (!returnTo.startsWith(SITE + '/') && !returnTo.startsWith('http://localhost:8101/101Labs/')) returnTo = '';
 
-  const generic = { ok: true, message: `If ${email} is on the BIOS101 class list, a sign-in link is on its way (use the school email from Canvas). Check your inbox (and junk folder). Nothing after 5 tries? Wait an hour, then ask again.` };
+  const generic = { ok: true, message: `If ${email} is on the BIOS101 class list, a sign-in link is on its way (use your school email). Check your inbox (and junk folder). Nothing after 5 tries? Wait an hour, then ask again.` };
 
   const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
 

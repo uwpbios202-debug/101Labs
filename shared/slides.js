@@ -119,7 +119,7 @@ function capture(box, id, opt) {
       // OneDrive first, then the camera. My Slides has this once, at the top of the page
       if (window.Photos && !opt.here) R.appendChild(Photos.bar());
       R.appendChild(row([phone ? btn('📷 Take the photo', function () { take(true); }, 'go big') : null, btn('🖼 Choose a photo', function () { take(false); }, phone ? '' : 'go'), gone ? btn('↶ Bring my photo back', function () { r = gone; gone = null; keep(); if (window.Photos) Photos.shelve(id, false); draw(); }) : null]));
-      if (!phone) R.appendChild(mk('p', '', '<b>Photo on your phone?</b> On your phone, sign in and open <b>Review</b>, then <b>My Slides</b>. Take the photo there. Then reload this page: the photo is here too.'));
+      if (!phone) R.appendChild(mk('p', '', '<b>Photo on your phone?</b> <span class="bios-closed-only">On your phone, sign in and open <b>Review</b>, then <b>My Slides</b>. Take the photo there. Then reload this page: the photo is here too.</span><span class="bios-open-only">Open this page on your phone and take the photo there. It stays on your phone.</span>'));
       R.appendChild(say); return;
     }
     if (left) {   // 3. one ring at a time

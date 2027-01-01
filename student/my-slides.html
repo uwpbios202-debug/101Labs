@@ -30,7 +30,7 @@ function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!==und
 function btn(t,f,c){var b=el('button',c||'',t);b.type='button';b.onclick=f;return b;}
 function page(){
   app.textContent='';
-  var od=el('section','card sl');od.id='originals';od.appendChild(el('h2','','Your original photos'));od.appendChild(el('p','','They are kept in your own OneDrive, in Apps/BIOS101, one folder for each lab.'));od.appendChild(Photos.bar({download:true}));app.appendChild(od);
+  var od=el('section','card sl');od.id='originals';od.appendChild(el('h2','','Your original photos'));od.appendChild(el('p','bios-closed-only','They are kept in your own OneDrive, in Apps/BIOS101, one folder for each lab.'));od.appendChild(el('p','bios-open-only','Your photos are saved on this device. Keep the originals in your camera roll.'));od.appendChild(Photos.bar({download:true}));app.appendChild(od);
   Object.keys(M.SPEC).sort(function(a,b){return M.SPEC[a].lab-M.SPEC[b].lab;}).forEach(function(id){
     var P=M.SPEC[id],c=el('section','card'),box=el('div'),row=el('div','sl');c.id=id;c.appendChild(el('h2','',P.labName+': '+P.html+', '+P.lens+' lens'));c.appendChild(box);c.appendChild(row);app.appendChild(c);
     function foot(){row.textContent='';var r=el('div','sl-row'),a=el('a','','Open '+P.html+' in the lab');a.style.gap='.3em';a.href=P.href;if(M.done(id))r.appendChild(btn('Practice with my photo',function(){practice(id);},'go'));r.appendChild(a);row.appendChild(r);}

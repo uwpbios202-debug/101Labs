@@ -39,7 +39,7 @@
   <p class="msg" id="msg" role="status"></p>
   <div class="grid list" id="out"><p class="card">Loading…</p></div>
 </main>
-<script src="/101Labs/shared/bios101-account.js?v=2"></script>
+<script src="/101Labs/shared/bios101-account.js?v=3"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -76,6 +76,16 @@
   }
   document.addEventListener('visibilitychange', function () { if (!document.hidden && BIOS101.getSession() && out.querySelector('section')) load(); });
   function start() {
+    BIOS101.isOpen().then(function (open) {
+      if (open && !BIOS101.getSession()) {
+        say(''); var lead = document.querySelector('main > p.soft'); if (lead) lead.hidden = true;
+        out.innerHTML = '<div class="card"><h2>Study sessions</h2><p>Students do not sign in, so times cannot be picked here. Ask your instructor in lab.</p><p><a class="btn go" href="/101Labs/index.html#labs">Go to the labs</a></p></div>';
+        return;
+      }
+      signedIn();
+    });
+  }
+  function signedIn() {
     BIOS101.requireSignIn().then(function (me) { teach = me.instructor; if (teach) { say('Students pick times here. You add and confirm them on the instructor page. '); var a = document.createElement('a'); a.href = '/101Labs/instructor/study.html'; a.textContent = 'Open it'; $('msg').appendChild(a); } return load(); })
       .catch(function (e) { out.innerHTML = ''; say(plain(e), true, start); });
   }

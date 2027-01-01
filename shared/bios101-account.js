@@ -9,6 +9,7 @@
  *     then  = allowed in. Signed out or not allowed: the visitor is sent on or told why, and nothing more runs.
  *     catch = the server could not be reached; the visitor stays signed in.
  *   BIOS101.call('bios101_some_function', { p_x: 1 });   // adds p_session; null when signed out
+ *   BIOS101.isOpen().then(function (open) { ... });   // true = students do not sign in (shared/access.json "labsNeedSignIn": false)
  *   BIOS101.beforeSignOut(function () { return savePromise; });   // if it fails, sign-out stops
  */
 (function () {
@@ -148,6 +149,15 @@
     return SITE_ROOT + (s.instructor ? '/instructor/index.html' : '/student/index.html');
   }
   function never() { return new Promise(function () {}); }
+
+  // Open access: students do not sign in. One value decides, "labsNeedSignIn" in shared/access.json.
+  // A list that cannot be read counts as not open, so nothing changes by accident.
+  var openAsk = null;
+  function isOpen() {
+    if (!openAsk) openAsk = fetch(SITE_ROOT + '/shared/access.json', { cache: 'no-cache' }).then(function (r) { return r.json(); })
+      .then(function (a) { return a.labsNeedSignIn === false; }).catch(function () { openAsk = null; return false; });
+    return openAsk;
+  }
 
   // Shared computers: after a sign-out or a change of person, nothing of the last person stays on this page,
   // also not behind the Back button or in another tab. Signing in again as the same person keeps the page.
@@ -299,12 +309,16 @@
     else if (nav && nav.parentNode) nav.parentNode.insertBefore(bar, nav.nextSibling);
     else document.body.insertBefore(bar, document.body.firstChild);
 
+    var open = false;
     function render() {
       var s = getSession();
+      link.hidden = !s && open;
       if (s && s.token) {
         label.textContent = 'Signed in as ' + (s.name || s.email) + ' – your practice is saved.';
         link.textContent = 'My progress';
         link.href = SITE_ROOT + '/account/index.html';
+      } else if (open) {
+        label.textContent = 'Your practice is saved on this device.';
       } else {
         label.textContent = 'Practice works without signing in, but nothing is saved.';
         link.textContent = 'Sign in to save your progress';
@@ -312,6 +326,7 @@
       }
     }
     render();
+    isOpen().then(function (o) { open = o; render(); });
     if (getSession()) me().then(render).catch(function (e) { setBarNote(e.message); render(); });
     return bar;
   }
@@ -320,6 +335,6 @@
     getSession: getSession, clearSession: clearSession, requestLink: requestLink, verify: verify, me: me,
     progress: progress, recent: recent, myErrors: myErrors, classErrors: classErrors, recordAttempt: recordAttempt, classReport: classReport, signOut: signOut,
     call: call, canOpen: canOpen, homePage: homePage, requireSignIn: requireSignIn, requireInstructor: requireInstructor, guardPage: guardPage, mark: mark, signOutDue: function () { return due().length > 0; }, beforeSignOut: beforeSignOut,
-    mountBar: mountBar, accountUrl: accountUrl, configured: function () { return PUBLISHABLE_KEY.indexOf('REPLACE') === -1; }
+    mountBar: mountBar, accountUrl: accountUrl, isOpen: isOpen, configured: function () { return PUBLISHABLE_KEY.indexOf('REPLACE') === -1; }
   };
 })();

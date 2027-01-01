@@ -78,7 +78,7 @@
             (PAPER[g] ? '<p class="paper-link"><a href="' + P + 'prelab/OnPaper.html?level=' + PAPER[g] + '"><span class="icon" aria-hidden="true">📝</span><span class="words"><b>' + esc(g) + ' on paper</b><small>The same steps, written in your notebook.</small></span><em>Start →</em></a></p>' : '') + '</div>';
         }).join('') +
         '<p class="note">Check marks fill in from your practice, saved on this device' +
-        (window.BIOS101 && BIOS101.getSession && BIOS101.getSession() ? ' and in your account.' : '. <a href="' + BASE + 'account/index.html">Sign in</a> to keep them on any device.') + '</p>';
+        (window.BIOS101 && BIOS101.getSession && BIOS101.getSession() ? ' and in your account.' : '.<span class="bios-closed-only"> <a href="' + BASE + 'account/index.html">Sign in</a> to keep them on any device.</span>') + '</p>';
     }
     root.addEventListener('click', function (e) {
       var b = e.target.closest('button[data-mark]'); if (!b) return;

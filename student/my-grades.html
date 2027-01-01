@@ -68,7 +68,7 @@
   <div class="top"><h1>My <em>Grades</em></h1><a class="goto" id="dash" href="/101Labs/student/index.html">My Dashboard</a></div>
   <div id="app" aria-live="polite"><div class="card">Loading your grades…</div></div>
 </main>
-<script src="/101Labs/shared/bios101-account.js?v=2"></script>
+<script src="/101Labs/shared/bios101-account.js?v=3"></script>
 <script src="/101Labs/shared/review-plan.js?v=1"></script>
 <script>
 (function () {
@@ -358,6 +358,12 @@
   var AGAIN = '<button type="button" id="again">Try again</button>';
   function load() {
     $('app').innerHTML = '<div class="card">Loading your grades…</div>';
+    BIOS101.isOpen().then(function (open) {
+      if (open && !BIOS101.getSession()) { $('dash').hidden = true; message('Your grades: ask your instructor', 'Students do not sign in, so grades are not shown here.', '<a class="goto" href="/101Labs/index.html#labs">Go to the labs</a>'); return; }
+      signedInGrades();
+    });
+  }
+  function signedInGrades() {
     BIOS101.requireSignIn().then(function (me) {
       $('dash').hidden = !BIOS101.canOpen($('dash').href);   // a student limited to certain pages has no dashboard
       var m = /^#as=(.+)$/.exec(location.hash), who = null;

@@ -57,7 +57,7 @@
   <div class="grid list" id="out"><p class="card">Loading…</p></div>
   <div class="grid" id="end" hidden><div class="card"><p id="blank"></p><div class="row"><button type="button" class="btn go" id="hand">Hand in</button><button type="button" class="btn" id="keep" hidden>Keep working</button></div></div></div>
 </main>
-<script src="/101Labs/shared/bios101-account.js?v=2"></script>
+<script src="/101Labs/shared/bios101-account.js?v=3"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -219,7 +219,14 @@
   function flush() { return busy ? new Promise(function (r) { setTimeout(r, 200); }).then(flush) : exam && Object.keys(exam.pending).length ? send() : null; }
   BIOS101.beforeSignOut(flush);
   function start() {
-    BIOS101.requireSignIn().then(function (me) { email = me.email; return list(); }).catch(function (e) { out.innerHTML = ''; say(plain(e), true, start); });
+    BIOS101.isOpen().then(function (open) {
+      if (open && !BIOS101.getSession()) {
+        $('lead').hidden = true; say('');
+        out.innerHTML = '<div class="card"><h2>Mock exams are not open here</h2><p>They need a sign-in, and students do not sign in. Practice with Review instead.</p><p><a class="btn go" href="/101Labs/review.html">Today\'s review</a></p></div>';
+        return;
+      }
+      BIOS101.requireSignIn().then(function (me) { email = me.email; return list(); }).catch(function (e) { out.innerHTML = ''; say(plain(e), true, start); });
+    });
   }
   BIOS101.guardPage();
   start();
