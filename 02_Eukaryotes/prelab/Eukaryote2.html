@@ -457,7 +457,9 @@ header.title-line p { margin: 0; }
 </style>
 <style>
 /* Step 6: animal cell and plant cell side by side, zoom window */
-.cells6 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(290px, .85fr); gap: 8px 10px; grid-template-rows: auto auto 1fr; align-items: start; color: #000; }
+.cells6 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(230px, 300px); gap: 8px 10px; grid-template-rows: auto auto 1fr; align-items: start; color: #000; }
+.pics6 { grid-column: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.inout { padding: 8px 12px; border-left: 5px solid #ffd100; background: #f5f1fb; color: #000; }
 .cells6 figure { margin: 0; }
 .cell-pic { position: relative; display: block; width: 100%; padding: 0; border: 3px solid var(--uwp-red); border-radius: 6px; background: #fff; overflow: hidden; cursor: zoom-in; font: inherit; }
 .cell-pic svg, .zoom-stage svg { display: block; width: 100%; height: auto; }
@@ -470,8 +472,18 @@ header.title-line p { margin: 0; }
 .hl.glow { stroke: #ffd100; stroke-width: 22; }
 .hl.edge { fill: none; stroke: #4B2E83; stroke-width: 34; }
 .lead { stroke: #4B2E83; stroke-width: 6; }
-.parts6 { grid-column: 3; grid-row: 1 / 4; }
-.say6, .ask6 { grid-column: 1 / 3; }
+.parts6 { grid-column: 2; grid-row: 1 / 4; }
+.say6, .ask6 { grid-column: 1; }
+.parts6 ol { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 4px; }
+.parts6 ol button, .choice6 button, .bank6 button { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 40px; padding: 3px 8px; border: 2px solid var(--dark); border-radius: 5px; background: #fff; color: #000; font: inherit; font-size: .95rem; font-weight: bold; text-align: left; cursor: pointer; }
+.parts6 ol button[aria-pressed=true] { background: #ffd100; box-shadow: 0 0 0 2px var(--uwp-red); }
+.parts6 ol button:disabled { border-style: dashed; color: #555; cursor: default; }
+.parts6 ol small { margin-left: auto; font-weight: normal; }
+.parts6 ol li.ok button { border-color: #1b5e20; background: #e3f2e6; } .parts6 ol li.no button { border-color: #a30000; background: #fdeaea; }
+.choice6, .bank6 { display: grid; gap: 4px; margin-bottom: 8px; }
+.bank6 { grid-template-columns: 1fr 1fr; }
+.say6 .go6 { min-height: 44px; margin: 4px 6px 0 0; padding: 6px 12px; border: 2px solid var(--dark); border-radius: 5px; background: #fff; color: #000; font: inherit; font-weight: bold; cursor: pointer; }
+.say6 .go6[aria-pressed=true] { background: #ffd100; }
 .parts6 h3 { margin: 0 0 4px; color: var(--uwp-red); font-size: 1.02rem; }
 .parts6 .set { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
 .parts6 .set button { min-height: 44px; padding: 4px 10px; border: 2px solid var(--dark); border-radius: 5px; background: #fff; color: #000; font: inherit; font-weight: bold; cursor: pointer; }
@@ -491,7 +503,8 @@ header.title-line p { margin: 0; }
 .zoom-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; border: 2px solid var(--light); border-radius: 6px; background: #fff; touch-action: none; cursor: grab; }
 .zoom-stage svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform-origin: 0 0; user-select: none; }
 .zoom6 .tip { margin: 0; font-size: .95rem; }
-@media (max-width: 900px) { .cells6 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; } .parts6 { grid-column: 1 / -1; grid-row: auto; } .say6 { min-height: 116px; } }
+@media (min-width: 700px) { .pics6 { max-width: max(420px, calc((100vh - 300px) * 2)); width: 100%; justify-self: center; } }
+@media (max-width: 699px) { .cells6 { display: block; } .pics6 { position: sticky; top: var(--vtop, 44px); z-index: 5; padding: 4px 0; background: #fff; } .say6, .parts6, .ask6 { margin-top: 8px; } .pics6 figcaption button { display: none; } }
 @media (max-width: 500px) { .cell-tag { left: 3px; top: 3px; max-width: calc(100% - 6px); padding: 0 5px; font-size: .82rem; } .cells6 figcaption { font-size: 1rem; } .cell-pic { border-width: 2px; } }
 @media (prefers-reduced-motion: no-preference) {
   .hl { animation: hl-on .9s ease-in-out 3; }
@@ -567,7 +580,7 @@ header.title-line p { margin: 0; }
 .rqr ul.missed { margin: 0 0 8px; padding-left: 22px; }
 .rqr ul.missed li { margin-bottom: 4px; overflow-wrap: anywhere; }
 </style>
-<script src="/101Labs/shared/bios101-sync.js" data-work="lab2.eukCompare.v1 lab2.eukRecall.v1 lab2.eukRQR.v1"></script>
+<script src="/101Labs/shared/bios101-sync.js" data-work="lab2.eukPath.v1 lab2.eukCompare.v1 lab2.eukRecall.v1 lab2.eukRQR.v1"></script>
 <link rel="stylesheet" href="/101Labs/shared/prelab-room.css?v=1">
 <style>nav.bios-nav{background:#4B2E83!important}nav.bios-nav .bios-nav-inner,nav.bios-nav .bios-menus{background:transparent!important}</style><!-- pre-lab bar color from the first picture on -->
 </head>
@@ -1067,12 +1080,15 @@ header.title-line p { margin: 0; }
     <!-- Step 6: Visual Anchor -->
     <section class="section" id="step6">
       <h2>Step 6 – Visual Anchor (Encoding Support)</h2>
-      <p>Two eukaryotic cells. Tap a structure to find it in each cell. Tap it again for full color. Tap a picture to zoom in.</p>
+      <p class="inout"><strong>We go from the inside out.</strong> Start at the nucleus, where the instructions are, and follow them out to the edge of the cell. At each stop, first <strong>predict</strong> what comes next, then see how it connects.</p>
+      <p>Tap a picture to zoom in.</p>
       <div class="cells6" id="cells6">
+        <div class="pics6">
         <figure><button type="button" class="cell-pic" data-cell="animal" aria-label="Animal cell, cut open. Tap to zoom in."></button>
           <figcaption>Animal cell <button type="button" class="plain" data-zoom="animal">🔍 Zoom</button></figcaption></figure>
         <figure><button type="button" class="cell-pic" data-cell="plant" aria-label="Plant cell, cut open. Tap to zoom in."></button>
           <figcaption>Plant cell <button type="button" class="plain" data-zoom="plant">🔍 Zoom</button></figcaption></figure>
+        </div>
         <div class="say6" id="partSay" aria-live="polite"></div>
         <div class="parts6" id="partSets"></div>
         <details class="ask6">
@@ -1955,9 +1971,27 @@ header.title-line p { margin: 0; }
     { id: 'Flagellum', set: 2, says: 'Long and whip-like. Moves the cell.', know: 'Only some cells have one, for example sperm cells. The sperm cells of some plants have one too.',
       animal: { to: [470, 345], l: [[478, 530, 440, 490, 427, 430, 437, 380, 475, 342, 540, 325, 640, 323, 710, 310, 750, 270, 790, 210, 835, 170, 870, 182, 910, 195, 955, 180, 990, 149]] } }
   ];
-  const SETS = ['In both cells', 'In plants only', 'In animals only'];
+  // inside out: [structure, which cells, how it connects to the path]
+  const PATH = [
+    ['Nucleus', 'both', 'Start here. It holds the DNA instructions.'],
+    ['Ribosomes', 'both', 'They read the instructions copied from the nucleus and build proteins.'],
+    ['Endoplasmic reticulum', 'both', 'Ribosomes on the rough ER feed new proteins into it, where they fold.'],
+    ['Golgi apparatus', 'both', 'It receives packages from the ER, then sorts and ships them.'],
+    ['Mitochondria', 'both', 'Building and shipping cost energy. Mitochondria supply it as ATP.'],
+    ['Chloroplasts', 'plant', 'Where does a plant get its fuel? Chloroplasts make sugar from light, and mitochondria use it.'],
+    ['Central vacuole', 'plant', 'It stores water and pushes everything else out toward the edge.'],
+    ['Plasma membrane', 'both', 'The edge of the living cell. Everything going in or out crosses it.'],
+    ['Cell wall', 'plant', 'Just outside the membrane. It resists the push of the vacuole, so the plant cell stays firm.'],
+    ['Flagellum', 'animal', 'It sticks out from the cell, wrapped in plasma membrane, and moves the cell.']
+  ];
+  const STAGES = { 0: 'Instructions to products', 4: 'Energy and storage', 7: 'The edge and beyond' };
+  const N = PATH.length, KEY = 'lab2.eukPath.v1', find = id => PARTS.find(q => q.id === id);
+  const fresh = () => ({ n: 1, missed: [], mode: 'path', order: [], sure: '', right: 0 });
+  let S = fresh();
+  try { const v = JSON.parse(localStorage.getItem(KEY)); if (v && v.n) S = Object.assign(S, v); } catch (e) { /* nothing saved, or damaged */ }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage is off */ } };
   const $ = s => document.querySelector(s), box = $('#cells6'), dlg = $('#zoom6'), stage = dlg.querySelector('.zoom-stage'), NS = 'http://www.w3.org/2000/svg';
-  let fades = 0, part = PARTS[0], cell = 'animal', k = 1, x = 0, y = 0;
+  let fades = 0, part = null, said = '', cell = 'animal', k = 1, x = 0, y = 0;
 
   function node(tag, at) { const n = document.createElementNS(NS, tag); Object.keys(at).forEach(a => n.setAttribute(a, at[a])); return n; }
   // a smooth line through the traced points
@@ -1997,21 +2031,87 @@ header.title-line p { margin: 0; }
     t.textContent = part[name] ? part.id : 'No ' + part.id.toLowerCase();
     return t;
   }
+  const el = (tag, text, at) => { const e = document.createElement(tag); if (text) e.textContent = text; return Object.assign(e, at || {}); };
+  const btn = (text, go, cls) => el('button', text, { type: 'button', onclick: go, className: cls || '' });
+  const line = (label, text) => { const p = el('p'), s = el('strong', label + ' '); p.append(s, text); return p; };
+  const mixed = list => list.map((v, i) => [(i * 7 + 3) % list.length, v]).sort((a, b) => a[0] - b[0]).map(a => a[1]);
+  const look = i => { const q = find(PATH[i][0]); part = part === q ? null : q; said = ''; draw(); };
+  function change(fn) { fn(); save(); draw(); }
+  function step(guess) {
+    const want = PATH[S.n][0];
+    if (guess !== want && S.missed.indexOf(want) < 0) S.missed.push(want);
+    said = guess === want ? 'Your prediction was right.' : 'You predicted ' + guess + '. The next stop is ' + want + '.';
+    part = find(want); S.n++; save(); draw();
+  }
+  function list() {
+    const ol = el('ol'), recall = S.mode !== 'path';
+    PATH.forEach((p, i) => {
+      if (STAGES[i] && !recall) ol.append(el('li', '', { innerHTML: '<h3>' + STAGES[i] + '</h3>' }));
+      const li = el('li'), got = recall ? S.order[i] : i < S.n ? p[0] : '';
+      const b = btn('', () => { if (S.mode === 'done') { const at = PATH.findIndex(x => x[0] === p[0]); look(at); } else if (S.mode === 'path') look(i); else change(() => S.order.splice(i, 1)); });
+      b.append(el('span', (i + 1) + '. ' + (got || '?')));
+      if (got && !recall) b.append(el('small', p[1]));
+      if (S.mode === 'done') { li.className = got === p[0] ? 'ok' : 'no'; b.append(el('small', got === p[0] ? '✓' : '✗ ' + p[0])); }
+      b.disabled = S.mode === 'done' ? false : !got;
+      b.setAttribute('aria-pressed', String(!!part && S.mode === 'path' && part.id === p[0]));
+      li.append(b); ol.append(li);
+    });
+    return ol;
+  }
+  function side() {
+    const out = [];
+    if (S.mode === 'path' && S.n < N) {
+      const rest = PATH.slice(S.n + 1).map(p => p[0]), seen = PATH.slice(0, S.n).map(p => p[0]);
+      const others = mixed(rest).concat(mixed(seen)).slice(0, 2), three = others.slice();
+      three.splice(S.n % 3, 0, PATH[S.n][0]);
+      const d = el('div', '', { className: 'choice6' });
+      d.append(el('h3', 'Predict: what is stop ' + (S.n + 1) + '?'));
+      three.forEach(id => d.append(btn(id, () => step(id))));
+      out.push(d);
+    }
+    if (S.mode === 'recall' && S.order.length < N) {
+      const d = el('div', '', { className: 'bank6' });
+      mixed(PATH.map(p => p[0])).filter(id => S.order.indexOf(id) < 0).forEach(id => d.append(btn(id, () => change(() => S.order.push(id)))));
+      out.push(el('h3', 'Tap them in order, inside first'), d);
+    }
+    out.push(list());
+    return out;
+  }
+  function message() {
+    const m = [];
+    if (S.mode === 'path') {
+      if (said) m.push(el('p', said));
+      if (part) {
+        const i = PATH.findIndex(p => p[0] === part.id);
+        m.push(line(part.id + ':', part.says), line('Connects:', PATH[i][2]), line('Understand this:', part.know));
+      } else m.push(el('p', 'Both cells in full color. Tap a stop in the path to find it.'));
+      if (S.n === N) m.push(el('p', 'You reached the edge. Can you rebuild the path without looking?'),
+        btn('Rebuild it from memory', () => change(() => { S.mode = 'recall'; S.order = []; S.sure = ''; part = null; }), 'go6'));
+    } else if (S.mode === 'recall') {
+      if (S.order.length < N) m.push(el('p', 'Put the ten stops back in order from memory. Tap a filled stop to take it out.'));
+      else {
+        m.push(line('Before you check:', 'how sure are you?'));
+        ['Very sure', 'Somewhat sure', 'Guessing'].forEach(w => { const b = btn(w, () => change(() => { S.sure = w; }), 'go6'); b.setAttribute('aria-pressed', String(S.sure === w)); m.push(b); });
+        if (S.sure) m.push(btn('Check my path', () => change(() => { S.mode = 'done'; S.right = PATH.filter((p, i) => S.order[i] === p[0]).length; part = null; }), 'go6'));
+      }
+    } else {
+      const r = S.right, high = r >= 9, mid = r >= 6;
+      const match = S.sure === 'Very sure' ? (high ? 'Your confidence matched what you know.' : 'You felt surer than your answers show. Trust a recall test over the feeling of knowing.')
+        : high ? 'You know this better than you thought.' : mid && S.sure === 'Somewhat sure' ? 'Your confidence was about right.' : 'Knowing you were unsure is useful: it shows where to look again.';
+      m.push(line('You placed ' + r + ' of ' + N + '.', 'You said: ' + S.sure.toLowerCase() + '.'), el('p', match));
+      if (r < N) m.push(line('Your plan:', 'tap a ✗ stop, find it on the cells, and say how it connects. Then try again.'));
+      if (part) m.push(line(part.id + ':', PATH[PATH.findIndex(p => p[0] === part.id)][2]));
+      m.push(btn('Try again from memory', () => change(() => { S.mode = 'recall'; S.order = []; S.sure = ''; part = null; }), 'go6'),
+        btn('Walk the path again', () => change(() => { S = fresh(); part = find(PATH[0][0]); said = ''; }), 'go6'));
+    }
+    return m;
+  }
   function draw() {
     box.querySelectorAll('.cell-pic').forEach(b => b.replaceChildren(picture(b.dataset.cell, true), tag(b.dataset.cell)));
-    document.querySelectorAll('#partSets button').forEach(b => b.setAttribute('aria-pressed', String(!!part && b.textContent === part.id)));
-    const say = $('#partSay'), a = document.createElement('p'), u = document.createElement('p'), b = document.createElement('b'), v = document.createElement('b');
-    if (!part) { a.textContent = 'Both cells in full color. Tap a structure to find it.'; return say.replaceChildren(a); }
-    b.textContent = part.id + ': '; v.textContent = 'Understand this: ';
-    a.append(b, part.says); u.append(v, part.know);
-    say.replaceChildren(a, u);
+    $('#partSets').replaceChildren(...side());
+    $('#partSay').replaceChildren(...message());
   }
-  SETS.forEach((name, i) => {
-    const h = document.createElement('h3'), d = document.createElement('div');
-    h.textContent = name; d.className = 'set';
-    PARTS.filter(q => q.set === i).forEach(q => { const b = document.createElement('button'); b.type = 'button'; b.textContent = q.id; b.onclick = () => { part = part === q ? null : q; draw(); }; d.append(b); });
-    $('#partSets').append(h, d);
-  });
+  function top6() { const n = document.querySelector('.bios-nav'); box.style.setProperty('--vtop', (n ? Math.round(n.getBoundingClientRect().height) : 0) + 'px'); }
 
   // ---- the zoom window: buttons, wheel, two fingers, drag, double tap ----
   const MOST = 6;
@@ -2059,15 +2159,16 @@ header.title-line p { margin: 0; }
     zoom(far(now, o) / far(was, o), (now[0] + o[0]) / 2, (now[1] + o[1]) / 2);
   });
   ['pointerup', 'pointercancel'].forEach(t => stage.addEventListener(t, e => down.delete(e.pointerId)));
-  window.addEventListener('resize', () => { if (dlg.open) place(); });
+  window.addEventListener('resize', () => { top6(); if (dlg.open) place(); });
+  if (S.mode === 'path') part = find(PATH[S.n - 1][0]);
   draw();
   // the first highlight plays when the student gets here
   const before = window.nextStep;
-  window.nextStep = s => { if (dlg.open) dlg.close(); before(s); if (s === 6) draw(); };
+  window.nextStep = s => { if (dlg.open) dlg.close(); before(s); if (s === 6) { top6(); draw(); } };
 })();
 </script>
-<script>window.CLEAR = { ok: function () { return [5, 7, 8].indexOf(currentStep) > -1; }, step: function (x) { x[{ 5: 'lab2.eukRQR.v1', 7: 'lab2.eukCompare.v1', 8: 'lab2.eukRecall.v1' }[currentStep]] = null; }, where: function () { return currentStep; }, go: function (n) { nextStep(n); } };</script>
-<script src="/101Labs/shared/clear-work.js?v=1" data-clear="lab2.eukCompare.v1 lab2.eukRecall.v1 lab2.eukRQR.v1" data-at="header" data-name="Clear all 9 steps"></script>
+<script>window.CLEAR = { ok: function () { return [5, 6, 7, 8].indexOf(currentStep) > -1; }, step: function (x) { x[{ 5: 'lab2.eukRQR.v1', 6: 'lab2.eukPath.v1', 7: 'lab2.eukCompare.v1', 8: 'lab2.eukRecall.v1' }[currentStep]] = null; }, where: function () { return currentStep; }, go: function (n) { nextStep(n); } };</script>
+<script src="/101Labs/shared/clear-work.js?v=1" data-clear="lab2.eukPath.v1 lab2.eukCompare.v1 lab2.eukRecall.v1 lab2.eukRQR.v1" data-at="header" data-name="Clear all 9 steps"></script>
 <script>
 /* a link can open one step: ?step=8 (the Lab 2 Find page uses it) */
 (function(){var m=/[?&]step=([1-9])/.exec(location.search);if(m&&document.getElementById('step'+m[1])){nextStep(+m[1]);history.replaceState(history.state,'',location.pathname+location.hash);}})();

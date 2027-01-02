@@ -65,6 +65,7 @@
     'euk_postlab_v2': 'Lab 2 In-Lab Quiz',
     'cellRowChallenge': 'Cell Row Challenge',
     'cellCompareChallenge': 'Animal vs Plant Compare',
+    'lab2.eukPath.v1': 'Eukaryotic Cells, Step 6',
     'lab2.eukCompare.v1': 'Eukaryotic Cells, Step 7',
     'lab2.eukRecall.v1': 'Eukaryotic Cells, Step 8',
     'lab2.eukRQR.v1': 'Eukaryotic Cells, Step 5 questions',
