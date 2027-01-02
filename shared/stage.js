@@ -24,7 +24,7 @@
       if (t.time) a.append(el('small', t.time));
       k.setAttribute('aria-label', t.label + ': done');
       k.onchange = function () { var d = read(); if (k.checked) d[id] = true; else delete d[id]; try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { /* storage off */ } show(); };
-      l.append(k); li.append(l, a); ol.append(li); rows.push([id, k, li]);
+      l.append(k); li.append(a, l); ol.append(li); rows.push([id, k, li]);
     });
     function show() {
       var d = read(), next = true;
@@ -38,6 +38,8 @@
     }
     card.append(h2);
     if (note) card.append(el('div', note, { className: 'stage-note' }));
+    ol.style.setProperty('--rows', Math.ceil(rows.length / 2));
+    if (rows.length > 8) ol.className = 'two';
     card.append(ol);
     root.replaceChildren(h, card);
     window.addEventListener('storage', function (e) { if (e.key === KEY) show(); });
