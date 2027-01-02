@@ -88,7 +88,7 @@ function crop(p, at, zoom) {
 
 // ---- the photo, the rings, the check ----
 function capture(box, id, opt) {
-  opt = opt || {}; var P = SPEC[id], r = load(id), img = null, turn = 0, draft = null, file = null, names = true, sure = 0, gone = null, msg = '', phone = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
+  opt = opt || {}; var P = SPEC[id], r = load(id), img = null, turn = 0, draft = null, file = null, names = true, sure = 0, gone = null, msg = '', full = null, sent = false, phone = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
   box.classList.add('sl');
   function keep() { if (!save(id, r)) msg = 'This device has no room for the photo. Free some room, then try again.'; if (opt.change) opt.change(); }
   function take(cam) {
@@ -97,6 +97,29 @@ function capture(box, id, opt) {
   }
   function got(f) { LabPhoto.open(f, function (t) { msg = t; draw(); }, function (i) { img = i; file = f; turn = 0; msg = ''; draw(); }); }
   box.got = got;
+  // the full-size photo is never kept by the site: on a phone the student sends it to their own app (Stephen, 1/2/2027)
+  function named(f) {
+    var ext = { 'image/png': 'png', 'image/heic': 'heic', 'image/heif': 'heif', 'image/webp': 'webp' }[f.type] || 'jpg';
+    try { return new File([f], 'BIOS101 ' + P.labName + ' ' + P.name + ' ' + today() + '.' + ext, { type: f.type || 'image/jpeg' }); } catch (e) { return f; }
+  }
+  function saveStep(L, R, say) {
+    var share = !!(navigator.canShare && navigator.canShare({ files: [full] }));
+    function next() { full = null; sent = false; msg = ''; draw(); }
+    L.appendChild(figure(r, [], 330));
+    if (sent) { R.appendChild(mk('p', 'sl-q', 'Sent to the app you picked.')); R.appendChild(mk('p', '', 'Open that app later to check that your photo is there.')); R.appendChild(say); R.appendChild(row([btn('Continue', next, 'go big')])); return; }
+    R.appendChild(mk('p', 'sl-q', 'Save your full photo'));
+    R.appendChild(mk('p', '', '<b>Save it now, or only the small copy is kept.</b>'));
+    R.appendChild(mk('p', 'sl-caution', share
+      ? 'Caution: your photo goes to the account signed in to the app you pick (OneDrive, Google Drive, Flickr or Mail). Use your own phone, never a shared one. Keep it private.'
+      : 'Caution: this browser cannot send the photo to an app. Save it to this phone, then move it to your own OneDrive or Google Drive. Keep it private.'));
+    R.appendChild(say);
+    var main;
+    if (share) main = btn('📤 Save to OneDrive, Google Drive…', function () {
+      navigator.share({ files: [full] }).then(function () { sent = true; msg = ''; draw(); }, function (e) { if (e && e.name !== 'AbortError') { msg = 'The photo was not sent. Tap the button again.'; draw(); } });
+    }, 'go big');
+    else { main = mk('a', 'sl-save', '⬇ Save to this phone'); main.href = URL.createObjectURL(full); main.download = full.name; main.onclick = function () { setTimeout(function () { sent = true; draw(); }, 500); }; }
+    R.appendChild(row([main, btn('Skip', next, 'soft')]));
+  }
   box.start = function () { if (img || r.src) return false; take(phone); return true; };   // no photo yet: the camera on a phone, the file window on a computer
   function pinned() { return P.parts.filter(function (p) { return r.pins[p.k]; }); }
   function marks() { return pinned().map(function (p) { return { at: r.pins[p.k], tag: names ? p.name : '' }; }); }
@@ -110,16 +133,18 @@ function capture(box, id, opt) {
     var left = P.parts.filter(function (p) { return !r.pins[p.k] && !r.none[p.k]; })[0], check = P.parts.filter(function (p) { return r.pins[p.k] && !r.ok[p.k]; })[0], total = P.parts.length;
     if (img) {   // 2. is it the right way up?
       var w = LabPhoto.whole(img, turn); L.appendChild(figure(w)); R.appendChild(mk('p', 'sl-q', 'Is the photo clear?')); R.appendChild(mk('p', '', 'You must be able to see single cells. If not, take it again.')); R.appendChild(say);
-      R.appendChild(row([btn('Use this photo', function () { r = { v: 1, id: id, date: today(), src: w.src, w: w.w, h: w.h, pins: {}, none: {}, ok: {} }; img = null; draft = null; keep(); if (window.Photos && file) Photos.keep(id, P, file); file = null; draw(); }, 'go'), btn('↻ Turn', function () { turn = (turn + 1) % 4; draw(); }), btn('Take another', function () { img = null; draw(); }, 'soft')])); return;
+      R.appendChild(row([btn('Use this photo', function () { r = { v: 1, id: id, date: today(), src: w.src, w: w.w, h: w.h, pins: {}, none: {}, ok: {} }; img = null; draft = null; keep(); if (window.Photos && file) Photos.keep(id, P, file); full = phone && file ? named(file) : null; sent = false; file = null; draw(); }, 'go'), btn('↻ Turn', function () { turn = (turn + 1) % 4; draw(); }), btn('Take another', function () { img = null; draw(); }, 'soft')])); return;
     }
+    if (full && r.src) { saveStep(L, R, say); return; }   // 2b. send the full photo to their own app
     if (!r.src) {   // 1. the photo
       var ex = figure(P.ref, [], 330); L.appendChild(ex); L.appendChild(mk('p', '', 'This is what you look for. (Textbook photo)'));
       R.appendChild(mk('p', 'sl-q', 'Take a photo of your ' + P.html + ', ' + P.lens + ' lens.'));
       R.appendChild(mk('ul', '', '<li>Focus with your eye first.</li><li>Hold the camera close to the ocular.</li><li>Move slowly until you see the round, bright field.</li><li>Hold still. Take the photo.</li>'));
       // OneDrive first, then the camera. My Slides has this once, at the top of the page
       if (window.Photos && !opt.here) R.appendChild(Photos.bar());
-      R.appendChild(row([phone ? btn('📷 Take the photo', function () { take(true); }, 'go big') : null, btn('🖼 Choose a photo', function () { take(false); }, phone ? '' : 'go'), gone ? btn('↶ Bring my photo back', function () { r = gone; gone = null; keep(); if (window.Photos) Photos.shelve(id, false); draw(); }) : null]));
-      if (!phone) R.appendChild(mk('p', '', '<b>Photo on your phone?</b> <span class="bios-closed-only">On your phone, sign in and open <b>Review</b>, then <b>My Slides</b>. Take the photo there. Then reload this page: the photo is here too.</span><span class="bios-open-only">Open this page on your phone and take the photo there. It stays on your phone.</span>'));
+      R.appendChild(row([phone ? btn('📷 Take the photo', function () { take(true); }, 'go big') : null, phone ? null : btn('📷 Take a photo', function () { msg = 'Take it with your phone: open this page on your phone and tap Take the photo. Then you can save it to your own OneDrive or Google Drive.'; draw(); }, 'go'), btn('🖼 Choose a photo', function () { take(false); }), gone ? btn('↶ Bring my photo back', function () { r = gone; gone = null; keep(); if (window.Photos) Photos.shelve(id, false); draw(); }) : null]));
+      if (phone) R.appendChild(mk('p', '', 'After the photo, you can save it to your own OneDrive, Google Drive or another app, so it does not fill your phone. You sign in inside that app.'));
+      if (!phone) R.appendChild(mk('p', '', '<b>Photo on your phone?</b> <span class="bios-closed-only">On your phone, sign in and open <b>Review</b>, then <b>My Slides</b>. Take the photo there. Then reload this page: the photo is here too.</span><span class="bios-open-only">Open this page on your phone and take the photo there. There you can save it to your own OneDrive or Google Drive.</span>'));
       R.appendChild(say); return;
     }
     if (left) {   // 3. one ring at a time

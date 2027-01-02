@@ -95,6 +95,7 @@
     }).catch(function (e) { busy = false; said = 'Not in OneDrive yet (' + e.message + '). Your photo is safe on this device.'; draw(); });
   }
   function keep(id, spec, file) {
+    if (!me()) return Promise.resolve();   // signed out: nothing would ever send it, so no full photo is kept here
     var p = { slide: id, lab: spec.lab, labName: spec.labTitle, name: spec.name, taken: Date.now(), owner: me(), orig: file };
     return opened.then(function () { return wait(store('readwrite').add(p)); })
       .then(function () { made = true; said = ''; draw(); send(); })
