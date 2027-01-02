@@ -57,6 +57,16 @@
     });
   }
 
+  // A student who does not sign in: a random number kept on this device, for study times and mock exams.
+  function device() {
+    var k = 'bios101.device', d = localStorage.getItem(k);
+    if (!d) {
+      d = '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, function (c) { return (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4)).toString(16); });
+      localStorage.setItem(k, d);
+    }
+    return d;
+  }
+
   function requestLink(email, returnTo) {
     return fetch(SUPABASE_URL + '/functions/v1/bios101-login-link', {
       method: 'POST',
@@ -335,6 +345,6 @@
     getSession: getSession, clearSession: clearSession, requestLink: requestLink, verify: verify, me: me,
     progress: progress, recent: recent, myErrors: myErrors, classErrors: classErrors, recordAttempt: recordAttempt, classReport: classReport, signOut: signOut,
     call: call, canOpen: canOpen, homePage: homePage, requireSignIn: requireSignIn, requireInstructor: requireInstructor, guardPage: guardPage, mark: mark, signOutDue: function () { return due().length > 0; }, beforeSignOut: beforeSignOut,
-    mountBar: mountBar, accountUrl: accountUrl, isOpen: isOpen, configured: function () { return PUBLISHABLE_KEY.indexOf('REPLACE') === -1; }
+    mountBar: mountBar, accountUrl: accountUrl, isOpen: isOpen, device: device, guest: rpc, configured: function () { return PUBLISHABLE_KEY.indexOf('REPLACE') === -1; }
   };
 })();

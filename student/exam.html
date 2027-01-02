@@ -57,7 +57,7 @@
   <div class="grid list" id="out"><p class="card">Loading…</p></div>
   <div class="grid" id="end" hidden><div class="card"><p id="blank"></p><div class="row"><button type="button" class="btn go" id="hand">Hand in</button><button type="button" class="btn" id="keep" hidden>Keep working</button></div></div></div>
 </main>
-<script src="/101Labs/shared/bios101-account.js?v=3"></script>
+<script src="/101Labs/shared/bios101-account.js?v=4"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -66,6 +66,8 @@
     return /could not find the function|schema cache/i.test(e.message) ? 'This is not switched on yet. Try again later.' : e.message;
   };
   var when = function (t) { return new Date(t).toLocaleString('en-US', { timeZone: 'America/Chicago', weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); };
+  var guest = false;   // no sign-in: this device takes the exam under its own random number
+  function call(fn, args) { return guest ? BIOS101.guest(fn, Object.assign({ p_session: BIOS101.device() }, args)) : BIOS101.call(fn, args); }
   var email = '', exam = null;   // exam: the one being taken {id, n, answers, pending, endsAt}
   var out = $('out'), busy = false, saveTimer = 0, listTimer = 0;
 
@@ -74,7 +76,7 @@
     if (retry) { var b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.style.marginLeft = '8px'; b.textContent = 'Try again'; b.onclick = function () { say(''); retry(); }; m.appendChild(b); }
   }
   function signedOut() {   // the sign-in ended: typed answers stay on this device
-    if (BIOS101.getSession()) return false;
+    if (guest || BIOS101.getSession()) return false;
     $('saved').textContent = '';
     say('Your sign-in has ended. Your answers are safe on this device. ', true);
     var a = document.createElement('a'); a.href = BIOS101.accountUrl(); a.textContent = 'Sign in again'; a.className = 'btn'; $('msg').appendChild(a);
@@ -85,7 +87,7 @@
   function list() {
     exam = null; clearTimeout(saveTimer); clearTimeout(listTimer);
     $('bar').hidden = $('end').hidden = true; $('title').textContent = 'Mock exams'; $('lead').hidden = false; out.className = 'grid list';
-    return BIOS101.call('bios101_exam_list').then(function (d) {
+    return call('bios101_exam_list').then(function (d) {
       if (!d) { location.replace(BIOS101.accountUrl()); return; }
       tidy(d.exams);
       var soonest = Infinity, now = Date.parse(d.now);
@@ -125,7 +127,7 @@
   }
   function open(id, b) {
     b.disabled = true; say(''); clearTimeout(listTimer);
-    BIOS101.call('bios101_exam_open', { p_exam: id }).then(function (d) {
+    call('bios101_exam_open', { p_exam: id }).then(function (d) {
       if (!d) { location.replace(BIOS101.accountUrl()); return; }
       if (d.done) { exam = { id: id, pending: {} }; keep(); results(d); return; }
       exam = { id: id, n: d.questions.length, questions: d.questions, answers: d.answers, pending: {}, sent: 0, endsAt: Date.now() + d.seconds_left * 1000 };
@@ -160,7 +162,7 @@
   function send() {
     var x = exam; if (!x || busy) return Promise.resolve();
     var out = Object.assign({}, x.pending), mark = x.sent; busy = true; clearTimeout(saveTimer);
-    return BIOS101.call('bios101_exam_save', { p_exam: x.id, p_answers: out }).then(function (left) {
+    return call('bios101_exam_save', { p_exam: x.id, p_answers: out }).then(function (left) {
       busy = false; if (exam !== x) return;
       if (left === null) { signedOut(); return; }
       Object.keys(out).forEach(function (k) { if (x.pending[k] === out[k]) delete x.pending[k]; });
@@ -189,7 +191,7 @@
   $('hand').onclick = function () { if ($('keep').hidden) asking(true); else handIn(); };
   function handIn() {
     var x = exam; if (!x || x.handing) return; x.handing = true; $('hand').disabled = true; clearTimeout(saveTimer); $('saved').textContent = 'Handing in…';
-    BIOS101.call('bios101_exam_hand_in', { p_exam: x.id, p_answers: x.answers }).then(function (d) {
+    call('bios101_exam_hand_in', { p_exam: x.id, p_answers: x.answers }).then(function (d) {
       x.handing = false; $('hand').disabled = false; if (!d) { signedOut(); return; }
       // Anything the server did not get in time?
       var lost = Object.keys(x.pending).filter(function (k) { var c = x.questions[k].choices, v = c ? c[x.pending[k]] : x.pending[k].trim(); return v && v !== d.results[k].given; }).length;
@@ -221,8 +223,13 @@
   function start() {
     BIOS101.isOpen().then(function (open) {
       if (open && !BIOS101.getSession()) {
-        $('lead').hidden = true; say('');
-        out.innerHTML = '<div class="card"><h2>Mock exams are not open here</h2><p>They need a sign-in, and students do not sign in. Practice with Review instead.</p><p><a class="btn go" href="/101Labs/review.html">Today\'s review</a></p></div>';
+        guest = true; email = 'guest'; say('');
+        // until the database takes guests it answers "sign-in has ended"
+        call('bios101_exam_list').then(list).catch(function (e) {
+          if (!/sign-in has ended|not switched on/.test(e.message)) { out.innerHTML = ''; say(plain(e), true, start); return; }
+          $('lead').hidden = true;
+          out.innerHTML = '<div class="card"><h2>Mock exams are not open here</h2><p>They are not switched on yet. Practice with Review instead.</p><p><a class="btn go" href="/101Labs/review.html">Today\'s review</a></p></div>';
+        });
         return;
       }
       BIOS101.requireSignIn().then(function (me) { email = me.email; return list(); }).catch(function (e) { out.innerHTML = ''; say(plain(e), true, start); });

@@ -47,7 +47,7 @@
   </div>
   <div class="grid" id="none" hidden><div class="card"><h2>No slides right now</h2><p>Keep this page open. They show up when your instructor starts.</p></div></div>
 </main>
-<script src="/101Labs/shared/bios101-account.js?v=3"></script>
+<script src="/101Labs/shared/bios101-account.js?v=4"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -82,12 +82,14 @@
   $('follow').onclick = function () { following = true; at = live.slide; draw(); };
   document.addEventListener('keydown', function (e) { if (!deck) return; if (e.key === 'ArrowRight') $('next').click(); else if (e.key === 'ArrowLeft') $('back').click(); });
 
+  var guest = false;   // no sign-in: the live set is read without one
+  function call(fn) { return guest ? BIOS101.guest(fn + '_open') : BIOS101.call(fn); }
   function poll() {
     clearTimeout(timer); if (asking) return; asking = true;
-    BIOS101.call('bios101_live_get').then(function (r) {
+    call('bios101_live_get').then(function (r) {
       if (!r) { location.replace(BIOS101.accountUrl()); return; }
       if (!r.on || (deck && deck.v === r.v)) return r;
-      return BIOS101.call('bios101_live_deck').then(function (d) { if (!d) return { on: false }; following = following || !live.on; deck = d; $('slide').innerHTML = ''; return r; });
+      return call('bios101_live_deck').then(function (d) { if (!d) return { on: false }; following = following || !live.on; deck = d; $('slide').innerHTML = ''; return r; });
     }).then(function (r) {
       if (!r) return;
       var old = live.on; live = r; misses = 0;
@@ -95,7 +97,7 @@
       if (r.on && following && (at !== r.slide || !$('slide').innerHTML)) { at = r.slide; draw(); } else if (!$('slide').innerHTML) draw(); else bar();
     }).catch(function (e) {
       misses++;
-      if (!BIOS101.getSession()) { location.replace(BIOS101.accountUrl()); return; }
+      if (!guest && !BIOS101.getSession()) { location.replace(BIOS101.accountUrl()); return; }
       bar(); if (e.status === 404) $('status').textContent = plain(e);
     }).then(function () {
       asking = false;   // after errors wait longer, so a struggling server is not hit harder
@@ -108,8 +110,12 @@
     $('status').textContent = 'Loading…';
     BIOS101.isOpen().then(function (open) {
       if (open && !BIOS101.getSession()) {
-        $('status').textContent = '';
-        $('none').hidden = false; $('none').innerHTML = '<div class="card"><h2>Watch the screen in lab</h2><p>Live slides need a sign-in, and students do not sign in.</p><p><a class="btn go" href="/101Labs/index.html#labs">Go to the labs</a></p></div>';
+        guest = true;
+        BIOS101.guest('bios101_live_get_open').then(function () { started = true; poll(); }).catch(function (e) {
+          if (!/not switched on/.test(e.message)) { $('status').textContent = plain(e); timer = setTimeout(start, 15000); return; }
+          $('status').textContent = ''; $('none').hidden = false;
+          $('none').innerHTML = '<div class="card"><h2>Watch the screen in lab</h2><p>Live slides are not switched on yet.</p><p><a class="btn go" href="/101Labs/index.html#labs">Go to the labs</a></p></div>';
+        });
         return;
       }
       BIOS101.requireSignIn().then(function () { started = true; poll(); }).catch(function (e) {

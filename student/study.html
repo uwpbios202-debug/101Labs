@@ -39,7 +39,7 @@
   <p class="msg" id="msg" role="status"></p>
   <div class="grid list" id="out"><p class="card">Loading…</p></div>
 </main>
-<script src="/101Labs/shared/bios101-account.js?v=3"></script>
+<script src="/101Labs/shared/bios101-account.js?v=4"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -53,8 +53,22 @@
     var m = $('msg'); m.textContent = text || ''; m.className = 'msg' + (bad ? ' bad' : '');
     if (retry) { var b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.style.marginLeft = '8px'; b.textContent = 'Try again'; b.onclick = function () { say(''); retry(); }; m.appendChild(b); }
   }
+  var guest = false;   // no sign-in: a first name and this device
+  function myName() { return (localStorage.getItem('bios101.studyName') || '').trim(); }
+  function askName() {
+    var l = document.createElement('label'); l.className = 'card'; l.textContent = 'Your first name (your instructor sees it) ';
+    var i = document.createElement('input'); i.type = 'text'; i.id = 'who'; i.maxLength = 40; i.autocomplete = 'given-name'; i.value = myName(); i.style.cssText = 'font:inherit;min-height:44px;padding:0 10px;border-radius:8px';
+    i.oninput = function () { localStorage.setItem('bios101.studyName', i.value); };
+    l.appendChild(i); out.parentNode.insertBefore(l, out);
+  }
+  function call(fn, args) {
+    if (!guest) return BIOS101.call(fn, args);
+    var a = Object.assign({ p_device: BIOS101.device() }, args);
+    if (fn === 'bios101_study_pick') a.p_name = myName();
+    return BIOS101.guest(fn + '_open', a);
+  }
   function load() {
-    return BIOS101.call('bios101_study_list').then(function (d) {
+    return call('bios101_study_list').then(function (d) {
       if (!d) { location.replace(BIOS101.accountUrl()); return; }
       out.innerHTML = d.length ? '' : '<div class="card"><h2>No study times yet</h2><p>When your instructor adds some, they show up here.</p><p><a class="btn" href="/101Labs/student/index.html">Back to my page</a></p></div>';
       d.forEach(function (s) {
@@ -65,21 +79,26 @@
           var b = document.createElement('button'); b.type = 'button'; b.className = 'btn' + (s.mine ? '' : ' go'); b.textContent = s.mine ? 'I can\'t come' : 'I can come'; b.setAttribute('aria-label', b.textContent + ', ' + when(s.starts_at));
           b.onclick = function () {
             b.disabled = true;
-            BIOS101.call('bios101_study_pick', { p_slot: s.id, p_on: !s.mine }).then(function () { say(''); return load(); })
-              .catch(function (e) { b.disabled = false; if (!BIOS101.getSession()) { location.replace(BIOS101.accountUrl()); return; } say('Not saved. ' + plain(e), true, load); });
+            if (guest && !s.mine && !myName()) { b.disabled = false; say('Type your first name first.', true); $('who').focus(); return; }
+            call('bios101_study_pick', { p_slot: s.id, p_on: !s.mine }).then(function () { say(''); return load(); })
+              .catch(function (e) { b.disabled = false; if (!guest && !BIOS101.getSession()) { location.replace(BIOS101.accountUrl()); return; } say('Not saved. ' + plain(e), true, load); });
           };
           c.appendChild(b);
         }
         out.appendChild(c);
       });
-    }).catch(function (e) { if (!BIOS101.getSession()) { location.replace(BIOS101.accountUrl()); return; } if (!out.querySelector('section')) out.innerHTML = ''; say(plain(e), true, load); });
+    }).catch(function (e) { if (!guest && !BIOS101.getSession()) { location.replace(BIOS101.accountUrl()); return; } if (!out.querySelector('section')) out.innerHTML = ''; say(plain(e), true, load); });
   }
-  document.addEventListener('visibilitychange', function () { if (!document.hidden && BIOS101.getSession() && out.querySelector('section')) load(); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && (guest || BIOS101.getSession()) && out.querySelector('section')) load(); });
   function start() {
     BIOS101.isOpen().then(function (open) {
       if (open && !BIOS101.getSession()) {
-        say(''); var lead = document.querySelector('main > p.soft'); if (lead) lead.hidden = true;
-        out.innerHTML = '<div class="card"><h2>Study sessions</h2><p>Students do not sign in, so times cannot be picked here. Ask your instructor in lab.</p><p><a class="btn go" href="/101Labs/index.html#labs">Go to the labs</a></p></div>';
+        guest = true; say('');
+        BIOS101.guest('bios101_study_list_open', { p_device: BIOS101.device() }).then(function () { askName(); load(); }).catch(function (e) {
+          if (!/not switched on/.test(e.message)) { out.innerHTML = ''; say(plain(e), true, start); return; }
+          var lead = document.querySelector('main > p.soft'); if (lead) lead.hidden = true;
+          out.innerHTML = '<div class="card"><h2>Study sessions</h2><p>Times cannot be picked here yet. Ask your instructor in lab.</p><p><a class="btn go" href="/101Labs/index.html#labs">Go to the labs</a></p></div>';
+        });
         return;
       }
       signedIn();
