@@ -75,8 +75,20 @@
     var box = screen('You are <em>Noetuni</em>', 'Noetic and unique. This grew from your own choices.');
     box.classList.add('paths');
     var cv = el('canvas', '', { className: 'me' }); cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'Your organism, grown from your picks');
-    box.append(cv, el('p', 'Take it with you into your next four years.', { className: 'say' }), btn('Open my four years →', function () { if (S.track) sky(); else path(); }, 'go'));
+    box.append(cv, el('p', 'Take it with you into your next four years.', { className: 'say' }), btn('Open my four years →', function () { if (S.track) sky(); else path(); }, 'go'), cal('📅 My calendar'));
     grow(cv, 2);
+  }
+  var AFTER = { med: 'Next: medical school, if you are admitted.', pa: 'Next: PA school, if you are admitted.', dent: 'Next: dental school, if you are admitted.', nurs: 'Next: your licensing exam, then your first job as a nurse.', pharm: 'Next: pharmacy school, if you are admitted.' };
+  function graduate() {
+    var tr = TRACKS[S.track] || TRACKS.med;
+    var box = screen('Graduation <em>day</em>', 'Four years. The same you, grown.');
+    box.classList.add('paths', 'grad');
+    var cv = el('canvas', '', { className: 'me' }); cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'Your organism, fully grown');
+    var ul = el('ul', '', { className: 'became' });
+    STAGE.forEach(function (s, i) { var li = el('li'); li.append(el('b', 'Year ' + (i + 1) + ' · ' + s[0]), el('span', s[1])); ul.append(li); });
+    var row = el('div', '', { className: 'row' }); row.append(btn('← Back to my years', function () { view = 4; sky(); }), cal('📅 My calendar'));
+    box.append(cv, el('p', 'You are Noetuni.', { className: 'say big' }), ul, el('p', AFTER[S.track] || AFTER.med, { className: 'say' }), row, el('small', 'A possible ending, yours to reach. Your degree also needs general education, electives and its full credits: confirm with your advisor.'));
+    grow(cv, 4);
   }
   function ray(svg, a, b, colour) {
     var p = document.createElementNS(NS, 'path'), mx = (a[0] + b[0]) / 2 + (b[1] - a[1]) * .14, my = (a[1] + b[1]) / 2 - (b[0] - a[0]) * .14, d = 'M' + a + ' Q' + mx + ' ' + my + ' ' + b;
@@ -99,10 +111,11 @@
     b.append(el('b', c ? code : '+'), el('span', c ? c[0] : 'Gen ed and electives'));
     b.style.left = x + 'px'; b.style.top = y + 'px'; return b;
   }
+  function cal(text) { return el('a', text, { href: '/101Labs/student/planner.html', className: 'cal' }); }
   function tabs(box) {
     var t = el('div', '', { className: 'tabs' });
     [1, 2, 3, 4, 'Whole sky', 'Fears'].forEach(function (v) { var b = btn(typeof v === 'number' ? 'Year ' + v : v, function () { view = v; sky(); }); b.setAttribute('aria-pressed', String(view === v)); t.append(b); });
-    t.append(btn('⚙ Path and week', path)); box.append(t);
+    t.append(btn('🎓 Graduation', graduate), btn('⚙ Path and week', path), cal('📅 My calendar')); box.append(t);
   }
   function sky() {
     var tr = TRACKS[S.track] || TRACKS.med, plan = myPlan();
@@ -122,7 +135,7 @@
         var b = btn('', function () { view = Math.floor(k / 2) + 1; sky(); }, 'sun' + (got === codes.length && got ? ' done' : ''));
         b.append(el('b', (k % 2 ? 'Spring ' : 'Fall ') + (Math.floor(k / 2) + 1)), el('span', codes.join(' · ') || 'Open')); b.style.left = pts[k][0] + 'px'; b.style.top = pts[k][1] + 'px'; field.append(b);
       });
-      var end = el('div', tr.end, { className: 'sun goal' }); end.style.left = pts[8][0] + 'px'; end.style.top = pts[8][1] + 'px'; field.append(end);
+      var end = btn('🎓 ' + tr.end, graduate, 'sun goal'); end.style.left = pts[8][0] + 'px'; end.style.top = pts[8][1] + 'px'; field.append(end);
       return;
     }
     var y = view - 1, terms = [['Fall', plan[y * 2]], ['Spring', plan[y * 2 + 1]]];
@@ -145,6 +158,7 @@
     else if (y === 0) life.append(el('p', 'Pre-health advising: Dr. Bryan Lewis, 262-595-2327.'));
     life.append(el('small', 'A preview, not official advising. Confirm every course with your advisor.'));
     if ((S.moved || {})[S.track] && Object.keys(S.moved[S.track]).length) life.append(btn('Back to the suggested plan', function () { delete S.moved[S.track]; save(); sky(); }));
+    life.append(btn(view < 4 ? 'On to year ' + (view + 1) + ' →' : 'Walk to graduation →', function () { if (view < 4) { view++; sky(); } else graduate(); }, 'go'));
     box.append(life); grow(me, view);
   }
   function fears(box) {
