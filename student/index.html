@@ -135,6 +135,7 @@ a { color: var(--gold); }
     </div>
   </div>
 </main>
+<script src="/101Labs/shared/check-skills.js"></script>
 <script src="/101Labs/shared/bios101-account.js?v=4"></script>
 <script src="/101Labs/shared/bios101-sync.js"></script>
 <script src="/101Labs/shared/bios101-mastery.js"></script>
@@ -230,17 +231,16 @@ a { color: var(--gold); }
     });
   }
 
-  /* ---------- the microscope check: what the instructor watches, and how it went (instructor/check.html) ---------- */
+  /* ---------- the skill check: what the instructor watches, and how it went (instructor/check.html) ---------- */
   function drawCheck() {
-    var STEP = [['start', 'Start at 4X.'], ['focus', 'Focus on the specimen.'], ['size', 'Estimate its size.'], ['convert', 'Convert the size to the unit you are given.']];
     BIOS101.call('bios101_checks_mine').then(function (list) {
       if (!list) return;
       var labs = {}, h = ''; list.forEach(function (c) { if (!labs[c.lab] || !labs[c.lab].pass) labs[c.lab] = c; });
       Object.keys(labs).forEach(function (n) {
-        var c = labs[n], miss = STEP.filter(function (s) { return !c.steps[s[0]]; }).map(function (s) { return s[1].replace(/\.$/, ''); });
+        var c = labs[n], miss = BIOS101_SKILL(+n).steps.filter(function (s) { return !c.steps[s[0]]; }).map(function (s) { return s[2].replace(/\.$/, ''); });
         h += '<li>' + (c.pass ? '✓ <b>Lab ' + n + ': passed</b>' : '<b>Lab ' + n + ': not yet.</b> Practice this: ' + esc(miss.join('; ')) + '. You get another try in lab.') + '</li>';
       });
-      $('check').innerHTML = '<h2>Microscope check</h2><p>In lab, your instructor watches you for 2 minutes. Do all four for 2 points:</p><ol style="margin:0;padding-left:22px">' + STEP.map(function (s) { return '<li>' + s[1] + '</li>'; }).join('') + '</ol>' +
+      $('check').innerHTML = '<h2>Skill check</h2><p>In lab, your instructor watches you for 2 minutes. Do all four for 2 points. Labs 1 to 3, the microscope:</p><ol style="margin:0;padding-left:22px">' + BIOS101_SKILL(1).steps.map(function (s) { return '<li>' + s[2] + '</li>'; }).join('') + '</ol>' +
         (h ? '<ul style="margin:0;padding-left:22px">' + h + '</ul>' : '') + '<div class="row"><a class="btn" href="' + BASE + '01_Science_of_Biology/microscpy/MicroscopeMastery.html#estimate">Practice size and units</a></div>';
       $('check').hidden = false;
     }).catch(function () { /* not switched on yet: no card */ });
