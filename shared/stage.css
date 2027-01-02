@@ -1,18 +1,28 @@
-body{margin:0;min-height:100vh;background:var(--tint);color:#000;font-family:'Segoe UI',system-ui,sans-serif}
-body.st-pre{--c:#4B2E83;--tint:#ece7f6}
-body.st-in{--c:#016836;--tint:#e3f1e9}
-body.st-post{--c:#00626E;--tint:#e0eff1}
-main{max-width:900px;margin:0 auto;padding:12px}
-h1{margin:4px 0 10px;color:var(--c);font-size:1.5rem}
-h1 span{font-weight:400;font-size:1.1rem}
-.note{margin:0 0 8px;font-weight:bold}
-ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px;counter-reset:s}
-li{counter-increment:s;display:flex;align-items:center;gap:8px;background:#fff;border:2px solid var(--c);border-radius:10px;padding:0 10px}
-li a{flex:1;display:flex;align-items:center;gap:10px;min-height:52px;color:#000;text-decoration:none;font-weight:bold}
-li a::before{content:counter(s);flex:none;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--c);color:#fff;font-size:.9rem}
-li a small{margin-left:auto;font-weight:400}
-li a:hover span,li a:focus-visible span{text-decoration:underline}
-li.next{background:#fff6cc;border-width:3px}
-li.done a{color:#555}
-.tick{display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;cursor:pointer}
-.tick input{width:22px;height:22px;accent-color:var(--c)}
+/* The same card and rows as a lab's front page; only the background takes the stage's navbar color. */
+body{margin:0;min-height:100vh;background:var(--c);color:#fff;font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;line-height:1.5}
+body.st-pre{--c:#4B2E83}
+body.st-in{--c:#016836}
+body.st-post{--c:#00626E}
+main{position:relative;max-width:900px;margin:0 auto;padding:8px 20px 16px}
+canvas.cells{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+main h1{position:relative;font-size:clamp(1.45rem,2.6vw,2rem);line-height:1.15;margin:12px 0 0;color:#fff}
+main h1 em{font-style:normal;color:#FFD100}
+.stage-card{position:relative;margin-top:8px;padding:6px 10px 4px 14px;border-radius:12px;background:rgba(0,0,0,.22);border:2px solid rgba(255,255,255,.6)}
+.stage-card::before{content:attr(data-n);position:absolute;right:12px;top:4px;font-size:1.6rem;font-weight:800;color:rgba(255,209,0,.25)}
+.stage-card h2{color:#FFD100;font-size:1rem;margin:0 0 2px}
+.stage-card h2 span{color:#fff;font-weight:600;font-size:.9rem}
+.stage-card h2 span::before{content:'· '}
+.stage-note{color:#e6efe9;font-size:.8rem}
+.stage-card ol{list-style:none;margin:4px 0 0;padding:0;counter-reset:k}
+.stage-card li{counter-increment:k;display:flex;align-items:center;border-top:1px solid rgba(255,255,255,.08)}
+.stage-card li:first-child{border-top:0}
+.stage-card li a{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 6px;margin-left:-6px;border-radius:8px;color:#fff;text-decoration:none;font-size:.92rem;font-weight:600}
+.stage-card li a::before{content:counter(k);flex:none;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;border:1.5px solid rgba(255,255,255,.7);font-size:11.5px;font-weight:700}
+.stage-card li a:hover,.stage-card li a:focus-visible{background:rgba(255,255,255,.12);color:#FFD100}
+.stage-card li a small{color:#e6efe9;font-weight:400;font-size:.78rem;white-space:nowrap}
+.stage-card li.done a{color:#dfe9e4}
+.stage-card li.next a{box-shadow:inset 0 0 0 2px #FFD100}
+.stage-card .nx{margin-left:auto;flex:none;padding:1px 8px;border-radius:6px;background:#FFD100;color:#111;font-size:.78rem;font-weight:700}
+.tick{flex:none;display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin-right:-8px;cursor:pointer}
+.tick input{width:22px;height:22px;margin:0;cursor:pointer;accent-color:#FFD100}
+.tick input:focus-visible{outline:3px solid #FFD100;outline-offset:2px}
