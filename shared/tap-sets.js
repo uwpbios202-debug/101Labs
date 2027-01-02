@@ -1,7 +1,7 @@
 /* Short question sets, one question on the screen (from Lab 3 Questions, 12/23/2026). Used by Lab 1 Retrieval and Lab 1 Cell Sizes. After read-number.js. Raise ?v= in the pages when this changes.
  * TapSets({ key, title, intro, sets, top(): html above the home page, old: [[saved name, label], ...] answers from an earlier page })
  * Set: { name, story: text the questions are about, qs }. Question: { id, src: manual page, parts, write: [label, placeholder] }
- * Part, tap:  { q, o: choices, a: the right one or [..] = tap them all, no: hint, yes: line that stays }
+ * Part, tap:  { q, o: choices, a: the right one or [..] = tap them all (order: true = in that order), no: hint, yes: line that stays }
  * Part, type: { q, num: number, unit, no, yes }. A second miss offers "Show me".
  * Saved: q[id] = { p: part, x: wrong taps, g: right taps so far, n: wrong tries typed, m: missed once, d: done, w: words }, set, id, again. Other names in the same record are never touched. */
 window.TapSets = function (cfg) {
@@ -59,7 +59,7 @@ function show(q, focus, hint) {
     if (typed) h += '<form class="type"><input id="num" type="text" inputmode="text" autocomplete="off" autocapitalize="off" aria-label="Your answer in ' + p.unit + '"><b>' + p.unit + '</b><button type="submit" class="go">Check</button>' + (s.n > 1 ? '<button type="button" class="soft" id="tell">Show me</button>' : '') + '</form>' + (p.tip ? '<p class="tip">' + p.tip + '</p>' : '');
     else h += '<div class="opts">' + p.o.map(function (o, i) {
       var x = (s.x || []).indexOf(i) > -1, y = (s.g || []).indexOf(i) > -1;
-      return '<button type="button" data-o="' + i + '" class="' + (many ? 'chip ' : '') + (x ? 'x' : y ? 'y' : '') + '"' + (x || y ? ' disabled' : '') + '>' + (y ? '✓ ' : '') + o + '</button>'; }).join('') + '</div>';
+      return '<button type="button" data-o="' + i + '" class="' + (many ? 'chip ' : '') + (x ? 'x' : y ? 'y' : '') + '"' + (x || y ? ' disabled' : '') + '>' + (y ? (p.order ? p.a.indexOf(i) + 1 + '. ' : '✓ ') : '') + o + '</button>'; }).join('') + '</div>';
     if (hint) h += '<p class="msg" role="alert">' + hint + '</p>';
     if (!s.p && follow(q)) h += '<div class="foot"><button type="button" class="soft" id="skip">Skip for now</button></div>';
   } else {
@@ -81,8 +81,9 @@ function show(q, focus, hint) {
     var n = document.getElementById('num'); n.value = t; n.focus({ preventScroll: true });
   };
   on('[data-o]', function (b) {
-    var i = +b.dataset.o, ok = many ? p.a.indexOf(i) > -1 : i === p.a;
+    var i = +b.dataset.o, ok = p.order ? i === p.a[(s.g || []).length] : many ? p.a.indexOf(i) > -1 : i === p.a;
     if (!ok) { s.x = (s.x || []).concat(i); s.m = 1; return show(q, false, 'Not that one. ' + p.no); }
+    if (p.order) s.x = null;      // a step tapped too early opens again
     if (many) { s.g = (s.g || []).concat(i); if (s.g.length < p.a.length) return show(q); }
     on1();
   });
