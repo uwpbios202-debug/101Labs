@@ -42,11 +42,33 @@ footer button{min-height:48px;border-radius:999px;font:700 16px 'Segoe UI',syste
 #mine{position:absolute;inset:8% 10%;display:flex;flex-direction:column;justify-content:center;gap:14px;text-align:center;overflow:auto}
 #mine h2{margin:0 0 4px;font:700 12px ui-monospace,Consolas,monospace;letter-spacing:.16em}
 #mine p{margin:0;font:400 19px/1.5 Georgia,serif}
+#sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+header,main,footer{position:relative;z-index:1}
+#stage.dive{animation:dive .75s cubic-bezier(.2,.8,.2,1)}
+@keyframes dive{from{opacity:0;transform:scale(.25);filter:blur(10px)}to{opacity:1;transform:none;filter:none}}
+h1{text-shadow:0 0 24px var(--c)}
+.org{animation:float 6s ease-in-out infinite alternate;backdrop-filter:blur(3px)}
+.org:nth-of-type(2n){animation-duration:7.5s;animation-delay:-3s}
+@keyframes float{from{margin:-4px 0 0 -3px}to{margin:4px 0 0 3px}}
+.org:active{transform:translate(-50%,-50%) scale(.9)}
+#core{box-shadow:0 0 50px rgba(44,234,163,.35),inset 0 0 40px rgba(44,234,163,.25)}
+#core.beat{animation:beat .55s ease-out}
+@keyframes beat{30%{transform:translate(-50%,-50%) scale(1.25);box-shadow:0 0 110px var(--c)}}
+#wake{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(64vw,52vh,340px);height:min(64vw,52vh,340px);border-radius:50%;border:2px solid #2ceaa3;background:radial-gradient(circle,rgba(44,234,163,.55),rgba(44,234,163,.04) 68%);color:#fff;font:400 clamp(22px,4vw,30px) Georgia,serif;cursor:pointer;box-shadow:0 0 70px rgba(44,234,163,.45),inset 0 0 60px rgba(44,234,163,.3);animation:breathe 3.4s ease-in-out infinite}
+@keyframes breathe{50%{transform:translate(-50%,-50%) scale(1.08);box-shadow:0 0 130px rgba(44,234,163,.7),inset 0 0 90px rgba(44,234,163,.4)}}
+#life{position:absolute;inset:0;width:100%;height:100%}
+#said{position:absolute;left:0;right:0;bottom:0;padding:0 14px;text-align:center;max-height:34%;overflow:auto}
+#said p{margin:3px 0;font:400 16px/1.35 Georgia,serif;text-shadow:0 0 8px #0b1215,0 0 8px #0b1215}
+#said b{font:700 11px ui-monospace,Consolas,monospace;letter-spacing:.14em;display:block}
+footer[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){#stage.dive,.org,#core.beat,#wake{animation:none}}
 @media (max-height:620px){header p{display:none}}
 @media (prefers-reduced-motion:reduce){.thread{animation:none}.org{transition:none}}
 </style>
 </head>
 <body>
+<canvas id="sky" aria-hidden="true"></canvas><canvas id="fx" aria-hidden="true"></canvas>
 <header>
   <div class="brand">NOETUNI · UNIQUELY YOU</div>
   <h1 id="ask"></h1>
@@ -64,8 +86,80 @@ footer button{min-height:48px;border-radius:999px;font:700 16px 'Segoe UI',syste
     { name: 'What I’m good at', ask: 'What are you <em>good at</em>?', words: ['Listening', 'Asking questions', 'Drawing', 'Noticing details', 'Staying calm', 'Caring for people', 'Finishing things', 'Making people laugh'] },
     { name: 'What scares me', ask: 'What <em>scares</em> you?', words: ['Not knowing the rules', 'Studying alone', 'Math', 'Timed tests', 'No time', 'Speaking up', 'Writing about myself', 'Sitting still', 'Getting started'] }
   ];
-  var picks = [{}, {}, {}], at = 0, stage = document.getElementById('stage'), svg = stage.querySelector('svg'), threads = svg.querySelector('g');
+  var picks = [{}, {}, {}], at = -1, stage = document.getElementById('stage'), svg = stage.querySelector('svg'), threads = svg.querySelector('g');
   var rings = svg.querySelectorAll('.membrane'), spots = [], still = matchMedia('(prefers-reduced-motion: reduce)').matches, t = 0;
+  var HUE = ['#f2a93b', '#ff7a68', '#2ceaa3'];
+  var sky = document.getElementById('sky'), fx = document.getElementById('fx'), S = sky.getContext('2d'), F = fx.getContext('2d');
+  var motes = [], sparks = [], rung = [], mouse = [-999, -999];
+  function fit() {
+    [sky, fx].forEach(function (c) { c.width = innerWidth; c.height = innerHeight; });
+    motes = []; for (var i = 0, n = Math.min(110, innerWidth * innerHeight / 9000); i < n; i++) motes.push({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: .6 + Math.random() * 2.2, vx: (Math.random() - .5) * .25, vy: -.05 - Math.random() * .3, p: Math.random() * 6 });
+  }
+  function water(now) {
+    S.clearRect(0, 0, sky.width, sky.height);
+    motes.forEach(function (m) {
+      m.x = (m.x + m.vx + sky.width) % sky.width; m.y = (m.y + m.vy + sky.height) % sky.height;
+      S.globalAlpha = .25 + .35 * Math.abs(Math.sin(now / 900 + m.p)); S.fillStyle = '#9dffe0';
+      S.beginPath(); S.arc(m.x, m.y, m.r, 0, 6.283); S.fill();
+      var d = Math.hypot(m.x - mouse[0], m.y - mouse[1]);
+      if (d < 150) { S.globalAlpha = (150 - d) / 300; S.strokeStyle = '#2ceaa3'; S.beginPath(); S.moveTo(m.x, m.y); S.lineTo(mouse[0], mouse[1]); S.stroke(); }
+    });
+    S.globalAlpha = 1;
+    F.clearRect(0, 0, fx.width, fx.height); F.globalCompositeOperation = 'lighter';
+    sparks = sparks.filter(function (p) {
+      p.t += .022; if (p.t > 1) return false;
+      var k = Math.max(0, p.t), e = k * k * (3 - 2 * k), bx = Math.sin(k * Math.PI) * p.bend;
+      F.globalAlpha = 1 - k * .6; F.fillStyle = p.c; F.beginPath(); F.arc(p.x + (p.tx - p.x) * e + bx, p.y + (p.ty - p.y) * e - bx, p.r * (1 - k * .5), 0, 6.283); F.fill();
+      return true;
+    });
+    rung = rung.filter(function (r) {
+      r.r += 11; r.a -= .018; if (r.a <= 0) return false;
+      F.globalAlpha = r.a; F.strokeStyle = r.c; F.lineWidth = 3; F.beginPath(); F.arc(r.x, r.y, r.r, 0, 6.283); F.stroke();
+      return true;
+    });
+    F.globalAlpha = 1; F.globalCompositeOperation = 'source-over';
+  }
+  function burst(from, to, colour) {
+    if (still) return;
+    for (var i = 0; i < 34; i++) sparks.push({ x: from[0] + (Math.random() - .5) * 60, y: from[1] + (Math.random() - .5) * 30, tx: to[0], ty: to[1], t: -Math.random() * .35, bend: (Math.random() - .5) * 110, r: 1.5 + Math.random() * 3.5, c: colour });
+    setTimeout(function () { rung.push({ x: to[0], y: to[1], r: 30, a: .8, c: colour }); }, 700);
+  }
+  function middle(e) { var r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }
+
+  /* the organism: one limb for every pick; where it sits, how it forks and its colour come from the pick itself,
+     so a different set of picks grows a different creature */
+  function grown(cv) {
+    var W = cv.width = cv.clientWidth, H = cv.height = cv.clientHeight, g = cv.getContext('2d'), limbs = [];
+    var cx = W / 2, cy = H * .35, reach = Math.min(W * .44, H * .29);
+    function seed(text) { var h = 2166136261; for (var i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619); return function () { h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h >>> 0) % 1000) / 1000; }; }
+    var all = []; picks.forEach(function (p, i) { Object.keys(p).forEach(function (w) { all.push([w, i]); }); });
+    var code = seed(all.map(function (a) { return a[0]; }).sort().join('|'))() * 6.283;
+    all.forEach(function (a, n) {
+      var rnd = seed(a[0]), angle = code + n / all.length * 6.283 + (rnd() - .5) * .3;
+      (function limb(x, y, dir, len, deep, born) {
+        var bend = (rnd() - .5) * 1.1, x2 = x + Math.cos(dir) * len, y2 = y + Math.sin(dir) * len;
+        limbs.push({ x: x, y: y, qx: x + Math.cos(dir + bend) * len * .6, qy: y + Math.sin(dir + bend) * len * .6, x2: x2, y2: y2, w: deep * 1.5 + .6, c: HUE[a[1]], born: born, tip: deep === 0 });
+        if (deep) for (var k = -1; k <= 1; k += 2) limb(x2, y2, dir + k * (.35 + rnd() * .5), len * (.6 + rnd() * .15), deep - 1, born + 1);
+      })(cx, cy, angle, reach * (.42 + rnd() * .16), 2 + (rnd() > .6 ? 1 : 0), 0);
+    });
+    var start = performance.now();
+    (function frame(now) {
+      if (!cv.isConnected) return;
+      var age = still ? 99 : (now - start) / 420, beat = still ? 1 : 1 + .025 * Math.sin(now / 500);
+      g.clearRect(0, 0, W, H); g.save(); g.translate(cx, cy); g.scale(beat, beat); g.rotate(still ? 0 : Math.sin(now / 2600) * .05); g.translate(-cx, -cy);
+      g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
+      limbs.forEach(function (l) {
+        var k = Math.min(1, Math.max(0, age - l.born)); if (!k) return;
+        var ax = l.x + (l.qx - l.x) * k, ay = l.y + (l.qy - l.y) * k, bx = ax + (l.qx + (l.x2 - l.qx) * k - ax) * k, by = ay + (l.qy + (l.y2 - l.qy) * k - ay) * k;
+        g.strokeStyle = l.c; g.shadowColor = l.c; g.shadowBlur = 14; g.lineWidth = l.w; g.beginPath(); g.moveTo(l.x, l.y); g.quadraticCurveTo(ax, ay, bx, by); g.stroke();
+        if (l.tip && k === 1) { g.fillStyle = '#fff'; g.beginPath(); g.arc(l.x2, l.y2, 2.4 + (still ? 0 : Math.sin(now / 300 + l.x2)), 0, 6.283); g.fill(); }
+      });
+      var core = g.createRadialGradient(cx, cy, 0, cx, cy, reach * .34); core.addColorStop(0, '#fff'); core.addColorStop(.35, 'rgba(44,234,163,.8)'); core.addColorStop(1, 'rgba(44,234,163,0)');
+      g.shadowBlur = 0; g.fillStyle = core; g.beginPath(); g.arc(cx, cy, reach * .34, 0, 6.283); g.fill(); g.restore();
+      if (!still) requestAnimationFrame(frame);
+    })(start);
+  }
+
   function el(tag, text, cls) { var e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; }
   function count(i) { return Object.keys(picks[i]).length; }
 
@@ -112,26 +206,44 @@ footer button{min-height:48px;border-radius:999px;font:700 16px 'Segoe UI',syste
   function draw() {
     [].slice.call(stage.children).forEach(function (c) { if (c !== svg) c.remove(); });
     threads.replaceChildren(); spots = [];
-    var done = at === 3, g = GROUPS[at];
+    var done = at === 3, g = GROUPS[at], footer = document.querySelector('footer');
+    stage.classList.remove('dive'); void stage.offsetWidth; stage.classList.add('dive');
+    svg.style.display = done || at < 0 ? 'none' : ''; footer.hidden = at < 0;
+    document.getElementById('dots').style.visibility = at < 0 ? 'hidden' : '';
+    if (at < 0) {
+      document.body.className = '';
+      document.getElementById('ask').innerHTML = 'Uniquely <em>you</em>';
+      document.getElementById('hint').textContent = 'Three questions. No wrong answers. Nothing is saved.';
+      var wake = el('button', 'Wake my cell'); wake.type = 'button'; wake.id = 'wake';
+      wake.onclick = function () { var m = middle(wake); if (!still) for (var i = 0; i < 4; i++) setTimeout(function () { rung.push({ x: m[0], y: m[1], r: 40, a: .9, c: '#2ceaa3' }); }, i * 110); at = 0; draw(); };
+      stage.append(wake); return;
+    }
     document.body.className = done ? '' : 'g' + (at + 1);
     document.getElementById('ask').innerHTML = done ? 'This is <em>uniquely you</em>' : g.ask;
-    document.getElementById('hint').textContent = done ? 'Nothing is saved or sent. Close the page and it is gone.' : 'Tap any that sound like you. None is wrong.';
+    document.getElementById('hint').textContent = done ? 'Grown from your picks. Change one and it changes.' : 'Tap any that sound like you. None is wrong.';
     [].forEach.call(document.getElementById('dots').children, function (d, i) { d.className = done || i <= at ? 'on' : ''; });
-    document.getElementById('back').hidden = at === 0;
+    document.getElementById('back').hidden = false;
     if (done) {
-      var mine = el('div'); mine.id = 'mine';
+      var life = el('canvas'); life.id = 'life'; life.setAttribute('role', 'img'); life.setAttribute('aria-label', 'A glowing organism grown from your picks');
+      var said = el('div'); said.id = 'said';
       GROUPS.forEach(function (grp, i) {
-        var box = el('section'), h = el('h2', grp.name.toUpperCase()); h.style.color = ['#f2a93b', '#ff7a68', '#2ceaa3'][i];
-        box.append(h, el('p', Object.keys(picks[i]).join(' · ') || 'Still finding out')); mine.append(box);
+        var p = el('p'), h = el('b', grp.name.toUpperCase()); h.style.color = HUE[i];
+        p.append(h, Object.keys(picks[i]).join(' · ') || 'Still finding out'); said.append(p);
       });
-      stage.append(mine);
+      stage.append(life, said);
+      grown(life);
       document.getElementById('next').textContent = 'Start again';
     } else {
       var W = stage.clientWidth, H = stage.clientHeight;
       around(g.words.length, W / 2, H / 2, Math.min(W / 2 - 64, 400), Math.max(H / 2 - 44, 120)).forEach(function (p, i) {
         var word = g.words[i], b = el('button', word, 'org'); b.type = 'button';
         b.style.left = p[0] + 'px'; b.style.top = p[1] + 'px'; b.setAttribute('aria-pressed', String(!!picks[at][word]));
-        b.onclick = function () { if (picks[at][word]) delete picks[at][word]; else picks[at][word] = 1; b.setAttribute('aria-pressed', String(!!picks[at][word])); grow(); };
+        b.onclick = function () {
+          var on = !picks[at][word], core = document.getElementById('core');
+          if (on) picks[at][word] = 1; else delete picks[at][word];
+          b.setAttribute('aria-pressed', String(on)); grow();
+          if (on) { burst(middle(b), middle(core), HUE[at]); core.classList.remove('beat'); void core.offsetWidth; core.classList.add('beat'); }
+        };
         stage.append(b); spots.push({ word: word, x: p[0], y: p[1] });
       });
       var core = el('div'); core.id = 'core'; core.append(el('b', 'You'), el('span')); stage.append(core);
@@ -139,11 +251,12 @@ footer button{min-height:48px;border-radius:999px;font:700 16px 'Segoe UI',syste
     }
     membrane();
   }
-  document.getElementById('next').onclick = function () { if (at === 3) { picks = [{}, {}, {}]; at = 0; } else at++; draw(); };
+  document.getElementById('next').onclick = function () { if (at === 3) { picks = [{}, {}, {}]; at = -1; } else at++; draw(); };
   document.getElementById('back').onclick = function () { at--; draw(); };
-  addEventListener('resize', draw);
-  draw();
-  if (!still) (function breathe() { t += .012; membrane(); requestAnimationFrame(breathe); })();
+  addEventListener('resize', function () { fit(); draw(); });
+  addEventListener('pointermove', function (e) { mouse = [e.clientX, e.clientY]; });
+  fit(); draw(); water(0);
+  if (!still) (function breathe(now) { t += .016; if (at >= 0 && at < 3) membrane(); water(now || 0); requestAnimationFrame(breathe); })();
 })();
 </script>
 </body>
