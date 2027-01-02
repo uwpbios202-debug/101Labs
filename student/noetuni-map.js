@@ -35,26 +35,65 @@
     box.classList.add('paths');
     Object.keys(TRACKS).forEach(function (k) { var b = btn(TRACKS[k].name, function () { S.track = k; save(); week(); }, 'path'); b.setAttribute('aria-pressed', String(S.track === k)); box.append(b); });
   }
+  var SLICE = [['sleep', 'Sleep', '#5f7f9e'], ['job', 'Job', '#f2a93b'], ['play', 'Team', '#c58bff'], ['travel', 'Travel', '#7fd4ff'], ['family', 'Family', '#ff7a68']];
+  function hours(k) { var W = S.week; return k === 'sleep' ? W.sleep * 7 : k === 'play' ? (W.team ? +W.play : 0) : +W[k]; }
+  function setHours(k, h) {
+    var W = S.week; h = Math.max(0, Math.round(h));
+    if (k === 'sleep') W.sleep = Math.min(10, Math.max(3, Math.round(h / 3.5) / 2));
+    else if (k === 'play') { W.team = h > 0 ? 1 : 0; if (h) W.play = Math.min(45, h); }
+    else W[k] = Math.min(70, h);
+  }
+  function xy(h, r) { var a = h / 168 * 6.2832 - 1.5708; return [200 + r * Math.cos(a), 200 + r * Math.sin(a)]; }
+  function arc(from, to, r) { if (to - from >= 168) to = from + 167.9; var p = xy(from, r), q = xy(to, r); return 'M' + p + 'A' + r + ' ' + r + ' 0 ' + (to - from > 84 ? 1 : 0) + ' 1 ' + q; }
+  function node(tag, at) { var n = document.createElementNS(NS, tag); Object.keys(at).forEach(function (k) { n.setAttribute(k, at[k]); }); return n; }
   function week() {
-    var box = screen('Your real <em>week</em>', 'All optional. It changes what your map tells you.');
-    var W = S.week, bar = el('div', '', { className: 'bar' }), say = el('p', '', { className: 'say' }), panel = el('div', '', { className: 'panel' });
-    function total() {
-      var play = W.team ? +W.play : 0, parts = [['Class and lab', 15, '#5aa9ff'], ['Study', 30, '#2ceaa3'], ['Job', +W.job, '#f2a93b'], ['Team', play, '#c58bff'], ['Travel', +W.travel, '#7fd4ff'], ['Family', +W.family, '#ff7a68'], ['Sleep', W.sleep * 7, '#46607a']];
-      var used = parts.reduce(function (a, p) { return a + p[1]; }, 0), free = 168 - used;
-      bar.replaceChildren.apply(bar, parts.filter(function (p) { return p[1]; }).map(function (p) { var s = el('i', '', { title: p[0] + ': ' + p[1] + ' h' }); s.style.cssText = 'flex:' + p[1] + ';background:' + p[2]; s.append(el('b', p[0])); return s; }).concat([Object.assign(el('i'), { style: 'flex:' + Math.max(free, 0) })]));
-      say.textContent = (free < 0 ? 'That is ' + -free + ' hours more than a week holds. Take one thing off: fewer work hours or a lighter term.' : free < 25 ? free + ' hours left for eating, errands and rest. That is tight: plan a lighter term.' : free + ' hours left for eating, errands, friends and rest.') + (W.team ? ' On a team: ask your athletics advisor about the credit minimum, and check game days against lab times.' : '');
+    var box = screen('Your real <em>week</em>', 'Grab a glowing dot and stretch it. Watch what it costs. All optional.');
+    var svg = node('svg', { viewBox: '0 0 400 400', 'class': 'ring' }), list = el('div', '', { className: 'hrs' }), say = el('p', '', { className: 'say' }), holding = null;
+    var track = node('circle', { cx: 200, cy: 200, r: 160, 'class': 'track' }), arcs = node('g', {}), cell = node('circle', { cx: 200, cy: 200, 'class': 'life-cell' });
+    var big = node('text', { x: 200, y: 198, 'class': 'big' }), small = node('text', { x: 200, y: 226, 'class': 'small' }), knobs = node('g', {});
+    svg.append(track, arcs, cell, big, small, knobs);
+    var parts = [['class', 'Class and lab', '#5aa9ff'], ['study', 'Study', '#2ceaa3']].concat(SLICE);
+    var rows = {}, paths = {}, dots = {};
+    parts.forEach(function (p) { paths[p[0]] = node('path', { 'class': 'slice', stroke: p[2] }); arcs.append(paths[p[0]]); });
+    function start(k) { var from = 0; for (var i = 0; i < parts.length; i++) { if (parts[i][0] === k) return from; from += parts[i][0] === 'class' ? 15 : parts[i][0] === 'study' ? 30 : hours(parts[i][0]); } return from; }
+    function show() {
+      var from = 0;
+      parts.forEach(function (p) {
+        var k = p[0], h = k === 'class' ? 15 : k === 'study' ? 30 : hours(k), to = Math.min(168, from + h);
+        paths[k].setAttribute('d', to > from ? arc(from, to, 160) : '');
+        if (dots[k]) { var at = xy(Math.min(167, from + h), 160); dots[k].setAttribute('transform', 'translate(' + at + ')'); dots[k].setAttribute('aria-valuenow', h); dots[k].setAttribute('aria-valuetext', h + ' hours'); dots[k].style.display = h ? '' : 'none'; /* zero hours: no dot to pile on the next one */ }
+        if (rows[k]) rows[k].textContent = h + ' h';
+        from += h;
+      });
+      var free = 168 - from;
+      cell.setAttribute('r', Math.max(16, Math.min(128, free * 1.6))); cell.classList.toggle('over', free < 25);
+      big.textContent = free; small.textContent = free < 0 ? 'hours too many' : 'hours free';
+      say.textContent = free < 0 ? 'That is more than a week holds. Shrink something, or plan a lighter term.' : free < 25 ? 'Tight: eating, errands and rest have to fit in here. Plan a lighter term.' : 'Room to eat, rest, see people and recover.';
+      if (S.week.team) say.textContent += ' On a team: ask your athletics advisor about the credit minimum and game days.';
     }
-    [['job', 'Job, hours a week', 60], ['travel', 'Travel, hours a week', 30], ['family', 'Family care, hours a week', 60], ['sleep', 'Sleep, hours a night', 10]].forEach(function (f) {
-      var l = el('label', f[1]), out = el('b', String(W[f[0]])), r = el('input', '', { type: 'range', min: 0, max: f[2], value: W[f[0]] });
-      r.oninput = function () { W[f[0]] = +r.value; out.textContent = r.value; save(); total(); };
-      l.append(out, r); panel.append(l);
+    function step(k, by) { setHours(k, hours(k) + by * (k === 'sleep' ? 3.5 : 1)); save(); show(); }
+    SLICE.forEach(function (p) {
+      var k = p[0], d = node('g', { 'class': 'knob', tabindex: 0, role: 'slider', 'aria-label': p[1] + ' hours a week', 'aria-valuemin': 0, 'aria-valuemax': 70 });
+      d.append(node('circle', { r: 17, fill: 'transparent' }), node('circle', { r: 11, fill: p[2] })); dots[k] = d; knobs.append(d);
+      d.onpointerdown = function (e) { holding = k; svg.setPointerCapture(e.pointerId); e.preventDefault(); };
+      d.onkeydown = function (e) { var by = /ArrowUp|ArrowRight/.test(e.key) ? 1 : /ArrowDown|ArrowLeft/.test(e.key) ? -1 : 0; if (by) { step(k, by); e.preventDefault(); } };
     });
-    var t = el('label', 'I am on a sports team'), c = el('input', '', { type: 'checkbox', checked: !!W.team }), pl = el('label', 'Practice, games and team travel, hours'), po = el('b', String(W.play)), pr = el('input', '', { type: 'range', min: 5, max: 40, value: W.play });
-    pl.hidden = !W.team; c.onchange = function () { W.team = c.checked ? 1 : 0; pl.hidden = !W.team; save(); total(); };
-    pr.oninput = function () { W.play = +pr.value; po.textContent = pr.value; save(); total(); };
-    t.prepend(c); pl.append(po, pr); panel.append(t, pl);
-    var row = el('div', '', { className: 'row' }); row.append(btn('← Path', path), btn('Open my sky →', function () { view = 1; sky(); }, 'go'));
-    box.append(panel, bar, say, row); total();
+    parts.forEach(function (p) {
+      var k = p[0], line = el('div'), dot = el('i'); dot.style.background = p[2]; rows[k] = el('b');
+      line.append(dot, el('span', p[1]), rows[k]);
+      if (k !== 'class' && k !== 'study') { var less = btn('−', function () { step(k, -1); }), more = btn('+', function () { step(k, 1); }); less.setAttribute('aria-label', 'Less ' + p[1]); more.setAttribute('aria-label', 'More ' + p[1]); line.append(less, more); }
+      list.append(line);
+    });
+    /* the pointer's place on the ring, in hours from the top; the slice's start is taken off */
+    svg.onpointermove = function (e) {
+      if (!holding) return;
+      var r = svg.getBoundingClientRect(), a = Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2) + 1.5708, at = ((a + 6.2832) % 6.2832) / 6.2832 * 168;
+      var from = start(holding), h = at - from; if (h < -60) h += 168; setHours(holding, h); show();
+    };
+    svg.onpointerup = svg.onpointercancel = function () { if (holding) save(); holding = null; };
+    var wrap = el('div', '', { className: 'weekwrap' }), row = el('div', '', { className: 'row' });
+    wrap.append(svg, list); row.append(btn('← Path', path), btn('Open my sky →', function () { view = 1; sky(); }, 'go'));
+    box.append(wrap, say, row); show();
   }
   function flank(n, w, h) {
     var out = [], rows = Math.ceil(n / 2), dx = Math.min(w / 2 - 60, 180);
@@ -64,6 +103,13 @@
   var STAGE = [['Notice', 'I know how I learn, and what I reach for when it gets hard.'], ['Question', 'I ask better questions, and I know who helps me answer them.'], ['Test', 'I test what I think I know, and I change my mind when the evidence does.'], ['Create', 'I make something of my own, and I help someone coming behind me.']];
   /* the suggested plan, then the student's own moves: eight terms, Year 1 Fall to Year 4 Spring */
   function termOf(label) { var m = label.split(' '); return (+m[0].slice(1) - 1) * 2 + (m[1] === 'Fall' ? 0 : 1); }
+  var NEEDS = { 'CHEM 102': ['CHEM 101'], 'CHEM 321': ['CHEM 102'], 'CHEM 322': ['CHEM 321'], 'PHYS 105': ['MATH 114'], 'PHYS 106': ['PHYS 105'], 'BIOS 307': ['CHEM 322', 'BIOS 101', 'BIOS 102'], 'BIOS 303': ['BIOS 260'], 'BIOS 106': ['BIOS 105'], 'PSYC 210': ['PSYC 101'], 'NURS 400': ['NURS 399'] };
+  function early(code, plan) {
+    var at = plan.findIndex(function (l) { return l.indexOf(code) > -1; });
+    return (NEEDS[code] || []).filter(function (n) { var j = plan.findIndex(function (l) { return l.indexOf(n) > -1; }); return j > -1 && j >= at; });
+  }
+  function credits(list) { return list.reduce(function (a, c) { return a + (COURSE[c] ? COURSE[c][1] : 0); }, 0); }
+  function freeIn(list) { var cr = Math.max(credits(list), list.indexOf('+') > -1 ? 15 : 0); return 168 - cr * 3 - SLICE.reduce(function (a, p) { return a + hours(p[0]); }, 0); }
   function myPlan() {
     var tr = TRACKS[S.track] || TRACKS.med, out = [[], [], [], [], [], [], [], []], moved = (S.moved || {})[S.track] || {};
     tr.plan.forEach(function (t) { t[1].split(',').forEach(function (c) { out[c !== '+' && moved[c] !== undefined ? moved[c] : termOf(t[0])].push(c); }); });
@@ -101,20 +147,43 @@
     d.append(el('h3', code + ' · ' + c[0]), el('p', c[1] + ' credits · offered ' + (c[2] || 'by permission') + (c[3] ? ' · needs: ' + c[3] : '')));
     var passed = btn(S.done[code] ? '✓ Passed (tap to undo)' : 'I passed this', function () { if (S.done[code]) delete S.done[code]; else S.done[code] = 1; save(); sky(); }, 'go');
     var shift = el('p', 'In your plan: Year ' + (Math.floor(at / 2) + 1) + ' ' + term + '. ' + (off ? 'Not offered in ' + term + ': move it again.' : 'Check what it needs first before you move it.'));
-    if (off) shift.className = 'warn';
+    var soon = early(code, myPlan()); if (soon.length) shift.textContent = 'Too early: ' + soon.join(' and ') + ' should come before it.';
+    if (off || soon.length) shift.className = 'warn';
     var earlier = btn('← A term earlier', function () { move(code, at - 1); }), later = btn('A term later →', function () { move(code, at + 1); });
     earlier.disabled = at <= 0; later.disabled = at >= 7;
     d.append(shift, earlier, later, el('br'), passed, btn('Close', function () { d.remove(); })); stage.append(d); passed.focus();
   }
   function star(code, x, y) {
     var c = code === '+' ? null : COURSE[code], b = btn('', c ? function () { card(code); } : null, 'star' + (S.done[code] ? ' done' : '') + (c ? '' : ' any'));
-    b.append(el('b', c ? code : '+'), el('span', c ? c[0] : 'Gen ed and electives'));
+    var bad = c && early(code, myPlan()).length;
+    b.append(el('b', (bad ? '⚠ ' : '') + (c ? code : '+')), el('span', c ? c[0] : 'Gen ed and electives'));
+    if (bad) b.classList.add('early');
+    if (c) grab(b, code);
     b.style.left = x + 'px'; b.style.top = y + 'px'; return b;
   }
   function cal(text) { return el('a', text, { href: '/101Labs/student/planner.html', className: 'cal' }); }
+  /* drag a course onto the other term, or onto a year tab; a plain tap still opens its card */
+  function grab(b, code) {
+    b.onpointerdown = function (e) {
+      var x = e.clientX, y = e.clientY, ghost = null;
+      function moved(ev) {
+        if (!ghost && Math.hypot(ev.clientX - x, ev.clientY - y) < 9) return;
+        if (!ghost) { ghost = el('div', code, { className: 'ghost' }); document.body.append(ghost); }
+        ghost.style.left = ev.clientX + 'px'; ghost.style.top = ev.clientY + 'px'; ev.preventDefault();
+      }
+      function done(ev) {
+        removeEventListener('pointermove', moved); removeEventListener('pointerup', done); removeEventListener('pointercancel', done);
+        if (!ghost) return;
+        ghost.remove(); var t = document.elementFromPoint(ev.clientX, ev.clientY), drop = t && t.closest('[data-term]');
+        b.onclick = null; setTimeout(function () { b.onclick = function () { card(code); }; }, 60);
+        if (ev.type === 'pointerup' && drop) { S.moved = S.moved || {}; S.moved[S.track] = S.moved[S.track] || {}; S.moved[S.track][code] = +drop.dataset.term; save(); view = Math.floor(+drop.dataset.term / 2) + 1; sky(); }
+      }
+      addEventListener('pointermove', moved, { passive: false }); addEventListener('pointerup', done); addEventListener('pointercancel', done);
+    };
+  }
   function tabs(box) {
     var t = el('div', '', { className: 'tabs' });
-    [1, 2, 3, 4, 'Whole sky', 'Fears'].forEach(function (v) { var b = btn(typeof v === 'number' ? 'Year ' + v : v, function () { view = v; sky(); }); b.setAttribute('aria-pressed', String(view === v)); t.append(b); });
+    [1, 2, 3, 4, 'Whole sky', 'Fears'].forEach(function (v) { var b = btn(typeof v === 'number' ? 'Year ' + v : v, function () { view = v; sky(); }); b.setAttribute('aria-pressed', String(view === v)); if (typeof v === 'number') b.dataset.term = (v - 1) * 2; t.append(b); });
     t.append(btn('🎓 Graduation', graduate), btn('⚙ Path and week', path), cal('📅 My calendar')); box.append(t);
   }
   function sky() {
@@ -141,17 +210,20 @@
     var y = view - 1, terms = [['Fall', plan[y * 2]], ['Spring', plan[y * 2 + 1]]];
     var orbits = terms.map(function (t) { var o = el('div', '', { className: 'orbit' }); o.style.minHeight = Math.max(250, Math.ceil(t[1].length / 2) * 66 + 20) + 'px'; field.append(o); return o; });
     terms.forEach(function (t, j) {
+      orbits[j].dataset.term = y * 2 + j;
       var n = t[1].length, orbit = orbits[j], svg = document.createElementNS(NS, 'svg');
       var w = orbit.clientWidth, h = orbit.clientHeight, cx = w / 2, cy = h / 2;
       orbit.append(svg);
       var spots = flank(n, w, h);
       spots.forEach(function (p, i) { ray(svg, [cx, cy], p, S.done[t[1][i]] ? '#ffd479' : t[0] === 'Fall' ? '#f2a93b' : '#2ceaa3'); });
       var cr = t[1].reduce(function (a, c) { return a + (COURSE[c] ? COURSE[c][1] : 0); }, 0);
-      var sun = el('div', '', { className: 'core ' + t[0] }); sun.append(el('b', t[0]), el('span', cr + ' cr' + (t[1].indexOf('+') > -1 ? ' +' : ''))); sun.style.left = cx + 'px'; sun.style.top = cy + 'px'; orbit.append(sun);
+      var sun = el('div', '', { className: 'core ' + t[0] }); sun.append(el('b', t[0]), el('span', cr + ' cr' + (t[1].indexOf('+') > -1 ? ' +' : '')));
+      var free = freeIn(t[1]), note = el('p', cr > 18 ? t[0] + ': ' + cr + ' credits is over 18. Move one.' : t[0] + ': about ' + free + ' hours free a week', { className: 'load' + (cr > 18 || free < 25 ? ' warn' : '') }); orbit.append(note);
+      sun.style.left = cx + 'px'; sun.style.top = cy + 'px'; orbit.append(sun);
       spots.forEach(function (p, i) { orbit.append(star(t[1][i], p[0], p[1])); });
     });
     var life = el('div', '', { className: 'life' }), me = el('canvas', '', { className: 'grow' }); me.setAttribute('role', 'img'); me.setAttribute('aria-label', 'Your organism in year ' + view);
-    life.append(el('p', 'A possible plan, yours to change. Tap a course to move it.', { className: 'possible' }), me);
+    life.append(el('p', 'A possible plan, yours to change. Drag a course to the other term, or tap it.', { className: 'possible' }), me);
     life.append(el('p', tr.extra[y]));
     if (S.week.team && y === 0) life.append(el('p', 'Team: tell your professors your game days in week one.'));
     if (S.track === 'nurs' && y === 0) life.append(el('p', 'Nursing advisor: Tallent Hall L-180.'));
