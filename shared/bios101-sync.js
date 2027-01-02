@@ -37,6 +37,7 @@
     'nu.explain.v1': 'My explanations',
     'nu.proof.v1': 'What I can do',
     'nu.review.v1': 'My next visits',
+    'noetuni.map.v1': 'My 4-year map',
     'lab1.stepsDone': 'Lab 1 checkmarks',
     'bios101.fieldDiameter.v1': 'Field Diameter',
     'anabaenaSizingLab': 'Anabaena Size',

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
+<script src="/101Labs/shared/bios101-sync.js" data-work="noetuni.map.v1"></script>
 <title>NOETUNI · Uniquely You (preview B)</title>
 <style>
 *{box-sizing:border-box}
@@ -74,6 +75,63 @@ footer[hidden]{display:none}
 .webgl #core,.webgl #wake{background:transparent;border-color:transparent;box-shadow:none;text-shadow:0 1px 4px #000,0 0 14px #000}
 .webgl #core{transition:none}
 .webgl #core.beat,.webgl #wake{animation:none}
+.map{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;padding:6px 10px calc(10px + env(safe-area-inset-bottom));overflow:auto}
+.map button{font:600 14px 'Segoe UI',system-ui,sans-serif;color:#eafaf5;background:rgba(14,38,42,.82);border:1.5px solid rgba(234,250,245,.35);border-radius:999px;min-height:44px;padding:0 14px;cursor:pointer}
+.map button[aria-pressed=true],.map button.go{background:#2ceaa3;border-color:#2ceaa3;color:#041310;font-weight:800}
+.map.paths{align-items:center;justify-content:center}
+.map button.path{width:min(320px,86vw);min-height:62px;font:400 20px Georgia,serif;border-radius:46% 54% 50% 50%/55% 48% 52% 45%;box-shadow:inset 0 0 26px rgba(44,234,163,.35),0 0 22px rgba(44,234,163,.25)}
+.panel{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px 18px;max-width:760px;width:100%;margin:auto auto 0}
+.panel label{font-size:15px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:44px}
+.panel label[hidden]{display:none}
+.panel label b{margin-left:auto;color:#2ceaa3}
+.panel input[type=range]{width:100%;accent-color:#2ceaa3;height:28px}
+.panel input[type=checkbox]{width:24px;height:24px;accent-color:#2ceaa3}
+.bar{display:flex;flex:none;height:30px;width:100%;max-width:760px;margin:0 auto;border-radius:999px;overflow:hidden;background:rgba(234,250,245,.12);box-shadow:0 0 22px rgba(44,234,163,.3)}
+.bar i{display:flex;align-items:center;justify-content:center;overflow:hidden;min-width:0}
+.bar b{font:700 11px 'Segoe UI',sans-serif;color:#06100e;white-space:nowrap}
+.say{max-width:760px;margin:0 auto;text-align:center;font:400 17px/1.4 Georgia,serif}
+.row{display:flex;gap:10px;justify-content:center;margin:0 auto auto}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;flex:none}
+.tabs button{padding:0 12px}
+.field{flex:0 0 auto;align-content:flex-start;position:relative;display:flex;flex-wrap:wrap;justify-content:center;min-height:max(380px,48vh)}
+.field.all{flex:1 0 auto}
+.orbit{position:relative;flex:1 1 340px;min-height:290px;max-width:600px}
+.field svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.field path{fill:none}
+.field .glow{stroke-width:9;opacity:.16}
+.field .ray{stroke-width:2;stroke-dasharray:2 8;stroke-linecap:round;animation:flow 1s linear infinite}
+.core,.map button.star,.map button.sun,div.sun{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.15}
+.core{width:78px;height:78px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#2ceaa3 38%,#06201c 100%);color:#fff;box-shadow:0 0 36px #2ceaa3;text-shadow:0 1px 4px #000}
+.core.Fall{background:radial-gradient(circle at 35% 30%,#fff,#f2a93b 38%,#231704 100%);box-shadow:0 0 36px #f2a93b}
+.core span{font-size:12px}
+.map button.star{width:112px;min-height:54px;padding:3px 6px;border-radius:46% 54% 50% 50%/55% 48% 52% 45%;box-shadow:inset 0 0 18px rgba(127,255,220,.3),0 0 14px rgba(127,255,220,.22)}
+.star b{font:700 13px ui-monospace,Consolas,monospace}
+.star span{font-size:11px;color:#b9d6ce;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.map button.star.done{background:#ffd479;border-color:#ffd479;color:#1c1300;box-shadow:0 0 24px #ffd479}
+.star.done span{color:#1c1300}
+.map button.star.any{border-style:dashed;cursor:default}
+.map button.sun,div.sun{width:120px;min-height:66px;padding:4px 6px;border-radius:50%;background:radial-gradient(circle,rgba(44,234,163,.4),rgba(8,30,32,.92) 72%);border:1.5px solid #2ceaa3;color:#fff;box-shadow:0 0 20px rgba(44,234,163,.4)}
+.sun b{font-size:12px}
+.sun span{font:10px ui-monospace,Consolas,monospace;color:#b9d6ce}
+.map button.sun.done{border-color:#ffd479;box-shadow:0 0 26px #ffd479}
+div.sun.goal{background:radial-gradient(circle,#fff,#ffd479 35%,rgba(90,60,0,.9) 100%);border-color:#ffd479;color:#1c1300;font:700 14px Georgia,serif;box-shadow:0 0 44px #ffd479}
+.life{flex:none;text-align:center;max-width:760px;margin:0 auto}
+.life p{margin:2px 0;font:400 16px/1.35 Georgia,serif}
+.life small{color:#9fc7bd}
+#card{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:8;width:min(440px,94vw);background:#0f2a2e;border:1.5px solid #2ceaa3;border-radius:18px;padding:12px 16px;box-shadow:0 0 40px rgba(44,234,163,.45);text-align:center}
+#card h3{margin:0 0 4px;font:400 19px Georgia,serif}
+#card p{margin:0 0 8px;font-size:14px;color:#cfe8e0}
+#card button{font:700 14px 'Segoe UI',sans-serif;min-height:44px;margin:3px;padding:0 16px;border-radius:999px;border:1.5px solid #9fc7bd;background:none;color:#eafaf5;cursor:pointer}
+#card button.go{background:#2ceaa3;color:#041310;border-color:#2ceaa3}
+.moves{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;width:100%;max-width:900px;margin:auto;align-content:center}
+.moves div{padding:10px 16px;border-radius:24px;background:rgba(14,38,42,.85);border:1.5px solid rgba(255,122,104,.6);box-shadow:0 0 18px rgba(255,122,104,.2)}
+.moves b{display:block;color:#ff9a8b}
+canvas.me{width:min(92vw,520px);height:min(46vh,380px);flex:none}
+canvas.grow{display:block;width:180px;height:130px;margin:0 auto}
+.possible{color:#2ceaa3}
+#card p.warn{color:#ffb4a8;font-weight:700}
+#card button:disabled{opacity:.35;cursor:default}
+#again{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:6;min-height:48px;padding:0 20px;border-radius:999px;border:1.5px solid #2ceaa3;background:rgba(14,38,42,.9);color:#eafaf5;font:700 16px 'Segoe UI',sans-serif;cursor:pointer}
 </style>
 </head>
 <body>
@@ -86,6 +144,7 @@ footer[hidden]{display:none}
 </header>
 <main id="stage"><svg aria-hidden="true"><path class="membrane"/><path class="membrane in"/><g></g></svg></main>
 <footer><button type="button" id="back">← Back</button><button type="button" id="next"></button></footer>
+<script src="/101Labs/student/noetuni-map.js?v=2"></script>
 <script>
 /* A preview: nothing is saved and nothing is sent. The picks live only in this page. */
 (function () {
@@ -93,7 +152,7 @@ footer[hidden]{display:none}
   var GROUPS = [
     { name: 'What I like', ask: 'What do you <em>like</em>?', words: ['People', 'Community', 'Art', 'Anatomy', 'Useful work', 'Puzzles', 'Labs', 'Music', 'Moving'] },
     { name: 'What I’m good at', ask: 'What are you <em>good at</em>?', words: ['Listening', 'Asking questions', 'Drawing', 'Noticing details', 'Staying calm', 'Caring for people', 'Finishing things', 'Making people laugh'] },
-    { name: 'What scares me', ask: 'What <em>scares</em> you?', words: ['Not knowing the rules', 'Studying alone', 'Math', 'Timed tests', 'No time', 'Speaking up', 'Writing about myself', 'Sitting still', 'Getting started'] }
+    { name: 'What scares me', ask: 'What <em>scares</em> you?', words: ['Big vocabulary', 'Memorizing pathways', 'Mole math', 'Organic chemistry', 'Physics word problems', 'Timed tests', 'Money', 'No time', 'Not belonging'] }
   ];
   var picks = [{}, {}, {}], at = -1, stage = document.getElementById('stage'), svg = stage.querySelector('svg'), threads = svg.querySelector('g');
   var rings = svg.querySelectorAll('.membrane'), spots = [], still = matchMedia('(prefers-reduced-motion: reduce)').matches, t = 0;
@@ -139,11 +198,12 @@ footer[hidden]{display:none}
 
   /* the organism: one limb for every pick; where it sits, how it forks and its colour come from the pick itself,
      so a different set of picks grows a different creature */
-  function grown(cv) {
+  function grown(cv, sets, depth) {
+    var mine = sets || picks, deep = depth || 2;
     var W = cv.width = cv.clientWidth, H = cv.height = cv.clientHeight, g = cv.getContext('2d'), limbs = [];
     var cx = W / 2, cy = H * .35, reach = Math.min(W * .36, H * .29);
     function seed(text) { var h = 2166136261; for (var i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619); return function () { h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h >>> 0) % 1000) / 1000; }; }
-    var all = []; picks.forEach(function (p, i) { Object.keys(p).forEach(function (w) { all.push([w, i]); }); });
+    var all = []; mine.forEach(function (p, i) { Object.keys(p).forEach(function (w) { all.push([w, i]); }); });
     var code = seed(all.map(function (a) { return a[0]; }).sort().join('|'))() * 6.283;
     all.forEach(function (a, n) {
       var rnd = seed(a[0]), angle = code + n / all.length * 6.283 + (rnd() - .5) * .3;
@@ -151,7 +211,7 @@ footer[hidden]{display:none}
         var bend = (rnd() - .5) * 1.1, x2 = x + Math.cos(dir) * len, y2 = y + Math.sin(dir) * len;
         limbs.push({ x: x, y: y, qx: x + Math.cos(dir + bend) * len * .6, qy: y + Math.sin(dir + bend) * len * .6, x2: x2, y2: y2, w: deep * 1.5 + .6, c: HUE[a[1]], born: born, tip: deep === 0 });
         if (deep) for (var k = -1; k <= 1; k += 2) limb(x2, y2, dir + k * (.35 + rnd() * .5), len * (.6 + rnd() * .15), deep - 1, born + 1);
-      })(cx, cy, angle, reach * (.42 + rnd() * .16), 2 + (rnd() > .6 ? 1 : 0), 0);
+      })(cx, cy, angle, reach * (.42 + rnd() * .16), Math.min(4, deep + (rnd() > .6 && deep > 1 ? 1 : 0)), 0);
     });
     var start = performance.now();
     (function frame(now) {
@@ -171,6 +231,7 @@ footer[hidden]{display:none}
     })(start);
   }
 
+  window.NOETUNI_GROW = grown;
   function el(tag, text, cls) { var e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; }
   function count(i) { return Object.keys(picks[i]).length; }
 
@@ -224,7 +285,9 @@ footer[hidden]{display:none}
     if (at < 0) {
       document.body.classList.remove('g1', 'g2', 'g3');
       document.getElementById('ask').innerHTML = 'Uniquely <em>you</em>';
-      document.getElementById('hint').textContent = 'Three questions. No wrong answers. Nothing is saved.';
+      document.getElementById('hint').textContent = 'Three questions, then your next four years. No wrong answers.';
+      var saved = null; try { saved = JSON.parse(localStorage.getItem('noetuni.map.v1')); } catch (e) { /* none */ }
+      if (saved && saved.track) { var again = el('button', 'Open my 4-year map'); again.type = 'button'; again.id = 'again'; again.onclick = function () { window.NOETUNI.start(null); }; stage.append(again); }
       var wake = el('button', 'Wake my cell'); wake.type = 'button'; wake.id = 'wake';
       wake.onclick = function () { var m = middle(wake); if (!still) for (var i = 0; i < 4; i++) setTimeout(function () { rung.push({ x: m[0], y: m[1], r: 40, a: .9, c: '#2ceaa3' }); }, i * 110); at = 0; draw(); };
       stage.append(wake); return;
@@ -243,7 +306,7 @@ footer[hidden]{display:none}
       });
       stage.append(life, said);
       grown(life);
-      document.getElementById('next').textContent = 'Start again';
+      document.getElementById('next').textContent = 'See my 4 years →';
     } else {
       var W = stage.clientWidth, H = stage.clientHeight;
       around(g.words.length, W / 2, H / 2, Math.min(W / 2 - 64, 400), Math.max(H / 2 - 44, 120)).forEach(function (p, i) {
@@ -262,12 +325,12 @@ footer[hidden]{display:none}
     }
     membrane();
   }
-  document.getElementById('next').onclick = function () { if (at === 3) { picks = [{}, {}, {}]; at = -1; } else at++; draw(); };
+  document.getElementById('next').onclick = function () { if (at === 3) { window.NOETUNI.start(picks); return; } at++; draw(); };
   document.getElementById('back').onclick = function () { at--; draw(); };
-  addEventListener('resize', function () { fit(); draw(); });
+  addEventListener('resize', function () { fit(); if (!(window.NOETUNI && window.NOETUNI.isOpen())) draw(); });
   addEventListener('pointermove', function (e) { mouse = [e.clientX, e.clientY]; });
   fit(); draw(); water(0);
-  if (!still) (function breathe(now) { t += .016; if (at >= 0 && at < 3) membrane(); water(now || 0); requestAnimationFrame(breathe); })();
+  if (!still) (function breathe(now) { t += .016; if (at >= 0 && at < 3 && stage.contains(svg)) membrane(); water(now || 0); requestAnimationFrame(breathe); })();
 })();
 </script>
 <script>
