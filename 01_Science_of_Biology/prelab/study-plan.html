@@ -28,7 +28,8 @@
 <body>
 <main>
   <h1>Your plan for Lab 1</h1>
-  <p>You learn it in week 1. You have <b>4 reviews</b>. Where do they go?</p>
+  <p><b>Goal: plan when to review Lab 1.</b></p>
+  <p>You learn it <span id="learn">in week 1</span>. Pick <b>4 times</b> below. At each one, tap Recall or Reread.</p>
   <p id="left" role="status"></p>
   <div id="rows"></div>
   <ul id="check" aria-live="polite"></ul>
@@ -47,7 +48,7 @@ try { s = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
 function used() { return SLOTS.filter(function (x) { return x[0] && s[x[0]]; }).map(function (x) { return x[0]; }); }
 function show() {
   var u = used(), full = u.length >= MAX;
-  $('left').textContent = u.length ? (MAX - u.length) + ' of ' + MAX + ' left. About 20 minutes each.' : 'Tap Reread or Recall. About 20 minutes each.';
+  $('left').textContent = u.length ? (MAX - u.length) + ' of ' + MAX + ' left. About 20 minutes each.' : 'About 20 minutes each.';
   [].forEach.call(document.querySelectorAll('.row button'), function (b) {
     var k = b.getAttribute('data-k'), v = b.getAttribute('data-v');
     b.setAttribute('aria-pressed', String(s[k] === v)); b.disabled = full && !s[k];
@@ -62,7 +63,24 @@ function show() {
   $('remind').hidden = !u.length;
 }
 var LABS = null;
-fetch('/101Labs/shared/labs.json').then(function (r) { return r.json(); }).then(function (l) { LABS = l; });
+var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+function day(iso) { return MON[Number(iso.slice(5, 7)) - 1] + ' ' + Number(iso.slice(8, 10)); }
+function json(f) { return fetch('/101Labs/shared/' + f).then(function (r) { return r.json(); }); }
+// Real dates instead of week numbers, the same weeks the calendar file uses. They follow labs.json and semester.json each term.
+json('labs.json').then(function (l) {
+  LABS = l;
+  $('learn').textContent = 'the week of ' + day(l[0].week);
+  var all = {}; SLOTS.forEach(function (x) { if (x[0]) all[x[0]] = 'recall'; });
+  ReviewPlan.chosen(all, l).forEach(function (c) {
+    if (c.k === 'summer' || c.k === 'year') return;
+    var name = 'Week of ' + day(c.monday) + (c.k === 'w2' ? ' (Quiz 1)' : ''), row = document.querySelector('[data-k="' + c.k + '"]').parentNode;
+    row.setAttribute('aria-label', name); row.querySelector('span').textContent = name;
+  });
+});
+json('semester.json').then(function (t) {
+  var x = t.labExams.filter(function (e) { return e.n === 1 && e.confirmed && e.date; })[0];
+  if (x) document.querySelector('.exam').textContent = 'Lab Exam 1, ' + day(x.date);
+});
 $('cal').onclick = function () {
   if (!LABS) return;
   var url = location.origin + '/101Labs/review.html?lab=1', a = document.createElement('a');
