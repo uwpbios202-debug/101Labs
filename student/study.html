@@ -53,12 +53,12 @@
     var m = $('msg'); m.textContent = text || ''; m.className = 'msg' + (bad ? ' bad' : '');
     if (retry) { var b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.style.marginLeft = '8px'; b.textContent = 'Try again'; b.onclick = function () { say(''); retry(); }; m.appendChild(b); }
   }
-  var guest = false;   // no sign-in: a first name and this device
-  function myName() { return (localStorage.getItem('bios101.studyName') || '').trim(); }
+  var guest = false;   // no sign-in: initials and this device
+  function myName() { return (localStorage.getItem('bios101.studyInitials') || '').trim(); }
   function askName() {
-    var l = document.createElement('label'); l.className = 'card'; l.textContent = 'Your first name (your instructor sees it) ';
-    var i = document.createElement('input'); i.type = 'text'; i.id = 'who'; i.maxLength = 40; i.autocomplete = 'given-name'; i.value = myName(); i.style.cssText = 'font:inherit;min-height:44px;padding:0 10px;border-radius:8px';
-    i.oninput = function () { localStorage.setItem('bios101.studyName', i.value); };
+    var l = document.createElement('label'); l.className = 'card'; l.textContent = 'Your initials (your instructor sees them) ';
+    var i = document.createElement('input'); i.type = 'text'; i.id = 'who'; i.maxLength = 6; i.autocomplete = 'off'; i.autocapitalize = 'characters'; i.value = myName(); i.style.cssText = 'font:inherit;min-height:44px;padding:0 10px;border-radius:8px';
+    i.oninput = function () { localStorage.setItem('bios101.studyInitials', i.value); };
     l.appendChild(i); out.parentNode.insertBefore(l, out);
   }
   function call(fn, args) {
@@ -79,7 +79,7 @@
           var b = document.createElement('button'); b.type = 'button'; b.className = 'btn' + (s.mine ? '' : ' go'); b.textContent = s.mine ? 'I can\'t come' : 'I can come'; b.setAttribute('aria-label', b.textContent + ', ' + when(s.starts_at));
           b.onclick = function () {
             b.disabled = true;
-            if (guest && !s.mine && !myName()) { b.disabled = false; say('Type your first name first.', true); $('who').focus(); return; }
+            if (guest && !s.mine && !myName()) { b.disabled = false; say('Type your initials first.', true); $('who').focus(); return; }
             call('bios101_study_pick', { p_slot: s.id, p_on: !s.mine }).then(function () { say(''); return load(); })
               .catch(function (e) { b.disabled = false; if (!guest && !BIOS101.getSession()) { location.replace(BIOS101.accountUrl()); return; } say('Not saved. ' + plain(e), true, load); });
           };

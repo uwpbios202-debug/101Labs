@@ -2,7 +2,7 @@
 -- Run after bios101-exams.sql, bios101-study.sql and bios101-live.sql. Safe to re-run.
 -- Re-run this file if one of those three is ever run again (it replaces five of their functions).
 --   * A student who does not sign in is a random number kept on their device. No email, no account.
---   * Study sign-up takes a first name, shown to instructors only.
+--   * Study sign-up takes initials, shown to instructors only.
 --   * Mock exams are practice: a new device or cleared browser can take one again.
 begin;
 
@@ -181,8 +181,8 @@ begin
     raise exception 'That time was canceled.';
   elsif s.starts_at <= now() then
     raise exception 'That time has already started.';
-  elsif char_length(v_name) not between 1 and 40 then
-    raise exception 'Type your first name (up to 40 letters).';
+  elsif char_length(v_name) not between 1 and 6 then
+    raise exception 'Type your initials (up to 6 characters).';
   elsif (select count(*) from bios101_study_guests where slot_id = p_slot) >= 40 then
     raise exception 'That time is full. Ask your instructor.';
   end if;
@@ -205,7 +205,7 @@ begin
         'picked', (select count(*) from bios101_study_picks p where p.slot_id = s.id) + (select count(*) from bios101_study_guests g where g.slot_id = s.id),
         'names', coalesce((select jsonb_agg(t.display_name order by t.display_name, t.email)
                            from bios101_study_picks p join bios101_students t on t.email = p.email where p.slot_id = s.id), '[]'::jsonb)
-          || coalesce((select jsonb_agg(g.name || ' (not signed in)' order by g.name) from bios101_study_guests g where g.slot_id = s.id), '[]'::jsonb)) order by s.starts_at, s.id)
+          || coalesce((select jsonb_agg(g.name order by g.name) from bios101_study_guests g where g.slot_id = s.id), '[]'::jsonb)) order by s.starts_at, s.id)
       from bios101_study_slots s where s.starts_at > now() - interval '1 day'), '[]'::jsonb));
 end;
 $$;
