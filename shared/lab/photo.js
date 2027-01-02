@@ -67,7 +67,7 @@ window.LabPhoto = function (slot, pad, name) {
     ['turn', 'in', 'out'].forEach(function (k) { b(k).hidden = !(on && img); }); b('off').hidden = !on; b('in').disabled = zoom > 3; b('out').disabled = zoom <= 1;
   }
   function put(first) { pad.photo(fit(img, turn, zoom), !first); show(); }
-  function take(f) { open(f, say, function (i) { img = i; turn = 0; zoom = 1; put(true); saving(f); say(lens ? 'Your photo is in. Now use Arrow and Label to name what you see.' : 'Your photo is in. Now drag an arrow from each band and type its name.'); }); }
+  function take(f) { open(f, say, function (i) { img = i; turn = 0; zoom = 1; put(true); saving(f); say(/strip/i.test(name) ? 'Your photo is in. Now drag an arrow from each band and type its name.' : 'Your photo is in. Now use Arrow and Label to name what you see.'); }); }
   bar.querySelectorAll('input').forEach(function (n) { accept(n); n.onchange = function (e) { e.stopPropagation(); var f = n.files[0]; take(f); n.value = ''; }; });
   bar.onclick = function (e) {
     var k = e.target.closest('[data-ph]'); if (!k) return; k = k.getAttribute('data-ph');

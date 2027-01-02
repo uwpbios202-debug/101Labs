@@ -110,6 +110,7 @@ function photoBtn(k){return '<div class="row"><button type="button" data-photos=
 function predictCard(st){var h='';
  st.predict.forEach(function(c){h+='<section class="card"><h2>'+esc(c.title)+'</h2>'+(c.intro?'<p>'+c.intro+'</p>':'');
   c.boxes.forEach(function(b){h+=ta(b.k,b.label,b.ph);if(b.photos)h+=photoBtn(b.photos);});
+  if(c.ticks&&window.DrawBox&&/sketch/i.test(c.ticksTitle))h+='<p class="q">Sketch: draw here, draw on paper, or add a photo.</p><div data-draw="'+c.boxes[c.boxes.length-1].k+'"></div>';
   if(c.ticks){h+='<p class="q">'+esc(c.ticksTitle)+'</p>';c.ticks.forEach(function(k){h+='<label class="tick"><input type="checkbox" data-k="'+k[0]+'"'+(S.ticks[k[0]]?' checked':'')+'><span>'+esc(k[1])+'</span></label>';});}
   h+='</section>';});
  return h;}
@@ -196,6 +197,7 @@ function bindKinds(){
  stage.querySelectorAll('[data-nest]').forEach(function(b){b.onclick=function(){var n=S.ord[S.step]|0,want=st.build.tiles[st.build.order?st.build.order[n]:n].id;
   if(b.getAttribute('data-nest')===want){S.ord[S.step]=n+1;save();render();}else{b.classList.add('no');if(!b.parentNode.querySelector('.msg')){var m=document.createElement('p');m.className='msg bad';m.textContent=st.build.wrong;b.parentNode.appendChild(m);}}};});
  stage.querySelectorAll('[data-k]').forEach(function(c){c.onchange=function(){S.ticks[c.getAttribute('data-k')]=c.checked;save();};});
+ if(window.DrawBox)stage.querySelectorAll('[data-draw]').forEach(function(d){var k=d.getAttribute('data-draw');if(!k)return;S.sk=S.sk&&typeof S.sk==='object'?S.sk:{};DrawBox(d,{id:k,data:S.sk[k],name:'your slide',save:function(x){S.sk=S.sk||{};S.sk[k]=x;save();}});});
  stage.querySelectorAll('[data-hint]').forEach(function(b){b.onclick=function(){var k=b.getAttribute('data-hint');S.hint[k]=(S.hint[k]|0)+1;save();var y=window.scrollY;render();window.scrollTo(0,y);};});
  stage.querySelectorAll('[data-prac]').forEach(function(b){b.onclick=function(){returning=false;pracStart(b.getAttribute('data-prac')==='all'?answered():quick());};});
  stage.querySelectorAll('[data-fix]').forEach(function(b){b.onclick=function(){returning=false;pracStart([byId(b.getAttribute('data-fix'))],1);};});

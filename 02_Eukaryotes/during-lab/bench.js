@@ -20,7 +20,7 @@ function el(id){return document.getElementById(id);}
 function o(v){return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}
 function val(id){var v=S.v[id];return v===undefined||v===null?'':String(v);}
 function num(id){var t=val(id).trim().replace(',','.');return /^\d*\.?\d+$|^\d+\.$/.test(t)?parseFloat(t):NaN;}
-function fix(s){s.done=o(s.done);s.v=o(s.v);s.tm=+s.tm||0;s.at=typeof s.at==='string'?s.at:'';}
+function fix(s){s.sk=o(s.sk);s.done=o(s.done);s.v=o(s.v);s.tm=+s.tm||0;s.at=typeof s.at==='string'?s.at:'';}
 function cur(st){var open=st.seq.filter(function(x){return x.id===S.at;})[0];return open||st.seq.filter(function(x){return !S.done[x.id];})[0]||null;}
 function stepDone(st){
  if(st.seq)return st.seq.every(function(x){return S.done[x.id];});
@@ -33,6 +33,7 @@ function brief(it){
  if(it.type==='pick'){var p=+S.v[it.id];return it.opts[p]||'';}
  if(it.type==='ticks'){var n=it.list.filter(function(k){return S.ticks[k[0]];}).length;return n?n+' of '+it.list.length+' found':'not checked yet';}
  return '';}
+function sketched(it){return /^Sketch/.test(it.lead);}
 function open(it){
  var h='<p class="q" id="nowLead" tabindex="-1">'+esc(it.lead)+'</p>',f=flash[it.id]||'';
  if(it.mount){if(it.quote)h+=quote(it.quote);if(it.more)h+='<div>'+it.more+'</div>';return h+'<div data-mount></div>';}
@@ -52,6 +53,7 @@ function open(it){
    h+='<div class="row"><button type="button" class="go" data-text="'+it.id+'">'+(it.key?'Check mine':'Save and go on')+'</button>'+(it.hints&&n<it.hints.length?'<button type="button" data-bhint="'+it.id+'">'+(n?'Another hint':'Give me a hint')+'</button>':'')+'</div>';}
  }else if(it.type==='ticks'){
   if(it.more)h+='<p>'+it.more+'</p>';
+  if(sketched(it))h+='<p><b>Draw here, draw on paper, or add a photo.</b></p><div data-draw></div>';
   it.list.forEach(function(k){h+='<label class="tick"><input type="checkbox" data-bk="'+k[0]+'"'+(S.ticks[k[0]]?' checked':'')+'><span>'+esc(k[1])+'</span></label>';});
   if(it.quote)h+=quote(it.quote);
   h+='<p class="tiny">Leave a box empty if you cannot find it. It comes back on the last step, so you can ask.</p><div class="row"><button type="button" class="go" data-act="'+it.id+'">My sketch is done</button></div>';
@@ -113,6 +115,8 @@ function after(s,api){
  if(st.back)stage.querySelectorAll('[data-bk]').forEach(function(c){c.onchange=function(){S.ticks[c.getAttribute('data-bk')]=c.checked;A.save();};});
  if(!st.seq)return;
  var it=cur(st),mb=stage.querySelector('[data-mount]');
+ var db=stage.querySelector('[data-draw]');
+ if(db&&it&&window.DrawBox)DrawBox(db,{id:it.id,data:S.sk[it.id],name:'your slide',save:function(x){S.sk[it.id]=x;A.save();}});
  if(mb&&it&&it.mount)it.mount(mb,{v:S.v,save:A.save,miss:function(){S.v[it.id+'_n']=(+S.v[it.id+'_n']|0)+1;A.save();},done:function(){finish(it.id);}});
  stage.querySelectorAll('[data-v]').forEach(function(t){t.oninput=function(){var id=t.getAttribute('data-v');if(S.v[id]!==t.value&&it.resets)it.resets.forEach(function(r){delete S.done[r];});S.v[id]=t.value;A.save();};
   if(t.tagName==='INPUT')t.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();stage.querySelector('[data-num]').click();}};});

@@ -306,7 +306,7 @@ function told(it) { return it.off && !!it.tell && S.v[it.id] !== undefined; }
 function body(it, f) {
   var h = '';
   if (it.type === 'act') {
-    h += (it.quotes || []).map(quote).join('') + (it.more ? '<p>' + it.more + '</p>' : '') + '<div class="row"><button type="button" class="go" data-ok5>' + rich(it.btn || 'Done') + '</button></div>';
+    h += (it.quotes || []).map(quote).join('') + (it.more ? '<p>' + it.more + '</p>' : '') + (it.pad ? '<p><b>Draw here, draw on paper, or add a photo.</b></p><div data-actpad></div>' : '') + '<div class="row"><button type="button" class="go" data-ok5>' + rich(it.btn || 'Done') + '</button></div>';
   } else if (it.read && f && f.ok) {
     h += '<p>You wrote: <b>' + esc(val(it.id)) + '</b></p><p class="msg ok">' + f.say + '</p>' + (it.key ? BKey.html(it.key) : '') + '<div class="row"><button type="button" class="go" data-ok5>Go on</button></div>';
   } else if (it.type === 'text') {
@@ -711,6 +711,7 @@ function after(s, api) {
   });
   var it = cur(st); if (!it) { focusNow(); return; }
   if (it.type === 'draw') drawOn(it.id, stage.querySelector('.sk-pad'), it);
+  var ap = stage.querySelector('[data-actpad]'); if (ap && window.DrawBox) DrawBox(ap, { id: it.id, data: S.sk[it.id], name: it.pad, save: function (x) { S.sk[it.id] = x; A.save(); } });
   var M = it.type === 'beads' || it.type === 'model' ? modelOn(it, stage.querySelector('.mdl')) : null;
   on('[data-ok5]', function () { finish(it.id); });
   on('[data-surely]', function (b) { S.sure[it.id] = b.getAttribute('data-surely'); A.save(); redraw('.now .opt,.now .chips button'); });

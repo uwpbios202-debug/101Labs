@@ -554,6 +554,7 @@ Use your textbook (pp. 74-75, 98, 126-129) to understand:
     </div>
     
 <script src="/101Labs/01_Science_of_Biology/during_lab/sketch-pad.js?v=9"></script>
+    <script src="/101Labs/shared/lab/photo.js?v=5"></script>
     <script>
         // Saved on the device and (signed in) to the account: lab5.ditki.v1 = phase shown, typed notes (t), checkboxes (c), the two drawings (sk).
         let ditki = {};
@@ -570,6 +571,7 @@ Use your textbook (pp. 74-75, 98, 126-129) to understand:
         [1, 2].forEach(function (n) {
             pads[n] = SketchPad(document.getElementById('pad' + n), { colors: 'membrane', onChange: function () { ditki.sk[n] = pads[n].data(); ditkiSave(); } }); SketchPad.beside(document.getElementById('pad' + n).parentNode, document.getElementById('pad' + n));
             if (ditki.sk[n]) pads[n].load(ditki.sk[n]);
+            if (window.LabPhoto) window.LabPhoto(document.getElementById('pad' + n), pads[n], 'your drawing');
         });
         let startTime;
         let timerInterval;
