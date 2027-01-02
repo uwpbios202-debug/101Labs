@@ -30,7 +30,7 @@
     'lab1.plan.v1': 'Lab 1 Study Plan',
     'lab1.runSheet': 'Run Sheet',
     'lab1.retrieval.v1': 'Lab 1 Retrieval',
-    'lab1.cellSizes.v1': 'Lab 1 Cell Sizes',
+    'lab1.cellSizes.v1': 'Lab 1 Cell Sizes', 'lab1.mindMirror.v1': 'Lab 1 MindMirror',
     'lab1.study.v1': 'Lab 1 studying',
     'lab1.hydraSketch.v1': 'Hydra sketches',
     'bios101.studyPlan.v1': 'My Study Plan',
