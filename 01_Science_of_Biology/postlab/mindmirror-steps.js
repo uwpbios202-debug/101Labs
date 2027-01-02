@@ -11,7 +11,9 @@ document.addEventListener('DOMContentLoaded', function () {
   style.textContent = '.mm-off{display:none!important}' +
     '.mm-bar{display:flex;align-items:center;gap:10px;margin:0 0 8px}.mm-bar b{white-space:nowrap;color:#00502f}.mm-bar div{flex:1;height:12px;background:#DBD9D6;border-radius:6px;overflow:hidden}.mm-bar i{display:block;height:100%;background:#016836}' +
     '.mm-nav{display:flex;justify-content:space-between;gap:10px;margin:8px 0}.mm-nav button{min-height:48px;padding:8px 22px;font:700 1rem system-ui,sans-serif;border-radius:10px;border:2px solid #016836;background:#fff;color:#016836;cursor:pointer}.mm-nav .go{background:#016836;color:#fff}.mm-nav button:disabled{visibility:hidden}' +
-    '@media (max-width:768px){.mm-scope{max-width:250px}}';
+    '@media (max-width:768px){.mm-scope{max-width:250px}}' +
+    // tablets and half-screen windows have room for the question beside the photo
+    '@media (min-width:600px) and (max-width:768px){.mm-grid{grid-template-columns:minmax(0,300px) minmax(0,1fr)}.mm-scope{max-width:none;margin:0}}';
   document.head.appendChild(style);
 
   var bar = document.createElement('div'); bar.className = 'mm-bar'; bar.innerHTML = '<b id="mmCount" aria-live="polite"></b><div aria-hidden="true"><i></i></div>';
