@@ -563,14 +563,24 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
     <div class="bios-menus" id="biosMenus"></div>
   </div>
 </nav>
-    <header class="title-line">
-        <h1>Seeing &amp; Sizing Cheek Cells</h1>
+    <style>
+/* One thing at a time on the first screen: a bar for the five steps, and nothing below the first question until it is answered */
+#goal .goal-list { display: flex; gap: 2px; margin: 0; height: 14px; border-radius: 7px; overflow: hidden; }
+#goal .goal-list li { flex: 1; min-width: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; font-size: 0; background: #d5ddd8; }
+#goal .goal-list li::before { display: none; }
+#goal .goal-list li.now, #goal .goal-list:not(:has(.now, .done)) li:first-child { background: #FFD100; }
+#goal .goal-list li.done { background: #00502f; }
+#goalStep { margin: 2px 0 6px; font-weight: 700; color: #000; }
+#goalNext[href="#cellKind"] { display: none; }
+body.ask-first #main-content > .locked-section { display: none; }
+</style>
+<header class="title-line">
+        <h1>Find the diameter of one cheek cell</h1>
         <button type="button" id="startOver" class="secondary">Start over</button>
     </header>
 
     <main id="main-content">
         <section id="goal">
-            <h2>Today: find the diameter of one cheek cell</h2>
             <ol class="goal-list" id="goalList">
                 <li>Make a slide and find the cells at 40×</li>
                 <li>Count the cells across the field</li>
@@ -578,24 +588,12 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
                 <li>Get the size in mm and μm</li>
                 <li>Decide if your answer makes sense</li>
             </ol>
-            <p class="goal-next" role="status"><a id="goalNext" href="#reflection">Start: guess the cell size.</a></p>
+            <p id="goalStep">Step 1 of 5</p>
+            <p class="goal-next" role="status"><a id="goalNext" href="#cellKind">Start: answer the question.</a></p>
         </section>
 
-        <section id="cellKind" data-q="Your cheek cell has a nucleus. What kind of cell is it?" data-a="Eukaryotic" data-yes="The blue stain will help you see the nucleus." data-no="Which box has a true nucleus?"></section>
-        <script src="cell-kind.js?v=1"></script>
-
-        <section id="reflection">
-            <div class="panel">
-                <div class="input-field">
-                    <label for="reflect3">Before you start, guess: how wide is one cheek cell, in μm? Why?</label>
-                    <div class="guess-row">
-                        <textarea id="reflect3" rows="2"></textarea>
-                        <button type="button" id="completeReflection">Save my guess</button>
-                    </div>
-                </div>
-                <div id="reflectionFeedback" class="feedback-box" role="status"></div>
-            </div>
-        </section>
+        <section id="cellKind" data-short data-saved="cheekCellSizingLab" data-q="Your cheek cell has a nucleus. What kind of cell is it?" data-a="Eukaryotic" data-yes="The blue stain will help you see the nucleus." data-no="Which kind has a nucleus?"></section>
+        <script src="cell-kind.js?v=2"></script>
 
         <section id="observation" class="locked-section">
             <h2>Step 1: Prepare and Observe Cheek Cells</h2>
@@ -749,7 +747,6 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
 
                 <h3>Your Results Summary</h3>
                 <div id="resultsSummary" class="equation-box">
-                    <p id="guessLine"></p>
                     <p><strong>Your calculated cheek cell diameter:</strong></p>
                     <p id="displayResults" style="font-size: 1.2rem; color: var(--uwp-blue); margin: 1rem 0;">
                         Awaiting calculation completion...
@@ -910,7 +907,8 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
 
         function setupEventListeners() {
             // Reflection
-            document.getElementById('completeReflection').addEventListener('click', completeReflection);
+            // Step 1 opens when the cell-type question is answered (cell-kind.js)
+            document.addEventListener('cellkind-right', () => { if (!appState.reflectionComplete) { appState.reflectionComplete = true; unlockSection('observation'); saveState(); } });
 
             // Observation
             document.getElementById('completeObservation').addEventListener('click', completeObservation);
@@ -1014,20 +1012,6 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
         }
 
         // ========== SECTION COMPLETION FUNCTIONS ==========
-        function completeReflection() {
-            const feedback = document.getElementById('reflectionFeedback');
-            if (!document.getElementById('reflect3').value.trim()) return say('reflectionFeedback', 'incorrect', 'Type a guess first. Any guess is fine.');
-
-            appState.reflectionComplete = true;
-            feedback.className = 'feedback-box correct';
-            feedback.style.display = 'block';
-            feedback.innerHTML = '<strong>✓ Guess saved.</strong> You will compare it with your result. Step 1 is open below.';
-
-            unlockSection('observation');
-            updateProgress();
-            saveState();
-        }
-
         function completeObservation() {
             const feedback = document.getElementById('observationFeedback');
             const missing = needs().filter(n => !n[1]).map(n => n[0]);
@@ -1280,14 +1264,13 @@ header.title-line button { flex: none; min-height: 44px; margin: 0; }
                 li.classList.toggle('done', !!goals[i][0]);
                 li.classList.toggle('now', i === now);
             });
+            document.getElementById('goalStep').textContent = appState.reflectionComplete && now < 0 ? 'All 5 steps done' : 'Step ' + (now < 0 ? 1 : now + 1) + ' of 5';
             const next = document.getElementById('goalNext');
-            const step = !appState.reflectionComplete ? [0, 'reflection', 'Start: guess the cell size.'] : goals[now] || [1, 'wrap-up', 'All five done.'];
+            const step = !appState.reflectionComplete ? [0, 'cellKind', 'Start: answer the question.'] : goals[now] || [1, 'wrap-up', 'All five done.'];
             // a step that is not open yet: point to the last one that is
             const open = [step[1], ...STEPS.slice().reverse()].find(id => !document.getElementById(id).classList.contains('locked-section'));
             next.textContent = step[2];
-            next.href = '#' + (open || 'reflection');
-            const guess = document.getElementById('reflect3').value.trim();
-            document.getElementById('guessLine').textContent = guess ? 'Your guess at the start: ' + guess : '';
+            next.href = '#' + (open || 'cellKind');
         }
 
         // ========== DATA PERSISTENCE ==========
