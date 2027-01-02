@@ -1,6 +1,6 @@
 /* Short question sets, one question on the screen (from Lab 3 Questions, 12/23/2026). Used by Lab 1 Retrieval and Lab 1 Cell Sizes. After read-number.js. Raise ?v= in the pages when this changes.
  * TapSets({ key, title, intro, sets, top(): html above the home page, old: [[saved name, label], ...] answers from an earlier page })
- * Set: { name, story: text the questions are about, qs }. Question: { id, src: manual page, parts, write: [label, placeholder] }
+ * Set: { name, story: text the questions are about, qs }. Question: { id, src: manual page, parts, write: [label, placeholder], model: answer to compare with after writing }
  * Part, tap:  { q, o: choices, a: the right one or [..] = tap them all (order: true = in that order), no: hint, yes: line that stays }
  * Part, type: { q, num: number, unit, no, yes }. A second miss offers "Show me".
  * Saved: q[id] = { p: part, x: wrong taps, g: right taps so far, n: wrong tries typed, m: missed once, d: done, w: words }, set, id, again. Other names in the same record are never touched. */
@@ -64,6 +64,7 @@ function show(q, focus, hint) {
     if (!s.p && follow(q)) h += '<div class="foot"><button type="button" class="soft" id="skip">Skip for now</button></div>';
   } else {
     if (q.write) h += '<label for="w">' + q.write[0] + '</label><textarea id="w" placeholder="' + q.write[1] + '">' + esc(s.w || '') + '</textarea>';
+    if (q.write && q.model) h += '<details class="story model"><summary>Compare with a model answer</summary><p>' + q.model + '</p></details>';
     h += '<div class="foot"><button type="button" class="go" id="next">' + (follow(q) ? 'Next' : 'Finish') + '</button></div>';
   }
   put(h + '</section>', focus && (p ? 'h2' : q.write ? '#w' : '#next'), true);
