@@ -73,6 +73,7 @@
     'lab2.introVideo.v1': 'Intro Video questions',
     'bios101.review.v1': 'Daily Review',
     'nu.slide.anabaena.v1': 'My photo of Anabaena',
+    'nu.slide.cheek.v1': 'My photo of cheek cells',
     'lab2.cellsize.v1': 'Cell Size',
     'lab2.plastids.v1': 'Plastids',
     'lab2.cilia.v1': 'Cilia',

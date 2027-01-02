@@ -23,6 +23,24 @@ var SPEC = {
     extra: [
       { k: 'what', all: true, q: 'You took this photo. What is it?', o: ['<i>Anabaena</i>, 40X lens', 'cheek cells, 40X lens', '<i>Hydra</i>, 4X lens'], a: 0, why: '“Instead of living as isolated cells, Anabaena forms filamentous chains.” Lab manual p. 1-23' },
       { k: 'job', pin: 'het', q: 'What does the cell in the ring carry out?', o: ['only nitrogen fixation', 'only photosynthesis', 'both of them'], a: 0, why: '“…a fewer number of specialized cells called heterocysts carry out only nitrogen fixation.” Lab manual p. 1-23' }]
+  },
+  cheek: {
+    lab: 1, labName: 'Lab 1', labTitle: 'Scientific Process', name: 'cheek cells', html: 'cheek cells', lens: '40X', href: BASE + '01_Science_of_Biology/during_lab/03_Cheek.html', file: 'several cells',
+    parts: [
+      { k: 'nuc', name: 'nucleus', tap: 'Tap one <b>nucleus</b>.', like: 'the same part as this one: the dark spot inside the cell', why: 'The nucleus is the dark spot. The blue stain lets you see it.' },
+      { k: 'mem', name: 'plasma membrane', tap: 'Tap the <b>plasma membrane</b> (cell membrane) of one cell.', like: 'the same part as this one: the outer edge of the cell', why: 'The plasma membrane (cell membrane) is the outer edge of the cell.' },
+      { k: 'cyt', name: 'cytoplasm', tap: 'Tap the <b>cytoplasm</b> of one cell.', like: 'the same part as this one: inside the edge, not the dark spot', why: 'The cytoplasm is inside the plasma membrane, outside the nucleus.' },
+      { k: 'dia', name: 'diameter of one cell', two: true, tap: 'Mark the <b>diameter of one cell</b>: tap one edge, then the edge across from it.', like: 'the way across one cell, from edge to edge', why: 'The diameter is the distance across one cell.' }],
+    ref: { src: BASE + '01_Science_of_Biology/during_lab/cheek.png', w: 904, h: 906, alt: 'Cheek cells, stained blue', word: 'Example', pins: { nuc: [.144, .568], mem: [.078, .558], cyt: [.17, .497], dia: [.075, .557, .21, .546] } },
+    // another picture: nuclei as circles, each cell as its outline
+    other: { src: BASE + '01_Science_of_Biology/microscpy/cheek-cells.jpg', w: 330, h: 330, alt: 'Another photo of cheek cells', credit: 'from this course', zones: {
+      nuc: { dots: [[88, 212, 20], [224, 122, 21], [225, 191, 20]] },
+      mem: { wide: 14, lines: [[[93, 118], [150, 150], [165, 175], [160, 235], [95, 295], [42, 268], [23, 222], [30, 165], [93, 118]], [[120, 85], [185, 55], [262, 40], [292, 68], [306, 155], [283, 200], [278, 278], [188, 292], [165, 240], [165, 175], [118, 110], [120, 85]]] },
+      cyt: { not: 'nuc', edge: 10, inside: [[[93, 118], [150, 150], [165, 175], [160, 235], [95, 295], [42, 268], [23, 222], [30, 165]], [[120, 85], [185, 55], [262, 40], [292, 68], [306, 155], [283, 200], [278, 278], [188, 292], [165, 240], [165, 175], [118, 110]]] } },
+      show: { nuc: [.267, .642], mem: [.07, .673], cyt: [.17, .53] } },
+    extra: [
+      { k: 'what', all: true, q: 'You took this photo. What is it?', o: ['cheek cells, 40X lens', '<i>Anabaena</i>, 40X lens', '<i>Hydra</i>, 4X lens'], a: 0, why: 'Cheek cells are flat, with one dark nucleus each.' },
+      { k: 'job', pin: 'nuc', q: 'This cell has the part in the ring. What kind of cell is it?', o: ['eukaryotic', 'prokaryotic'], a: 0, why: 'A eukaryote has a nucleus. A prokaryote has no nucleus.' }]
   }
 };
 function key(id) { return 'nu.slide.' + id + '.v1'; }
@@ -137,7 +155,7 @@ function capture(box, id, opt) {
     }
     if (full && r.src) { saveStep(L, R, say); return; }   // 2b. send the full photo to their own app
     if (!r.src) {   // 1. the photo
-      var ex = figure(P.ref, [], 330); L.appendChild(ex); L.appendChild(mk('p', '', 'This is what you look for. (Textbook photo)'));
+      var ex = figure(P.ref, [], 330); L.appendChild(ex); L.appendChild(mk('p', '', 'This is what you look for. (' + (P.ref.word || 'Textbook') + ' photo)'));
       R.appendChild(mk('p', 'sl-q', 'Take a photo of your ' + P.html + ', ' + P.lens + ' lens.'));
       R.appendChild(mk('ul', '', '<li>Focus with your eye first.</li><li>Hold the camera close to the ocular.</li><li>Move slowly until you see the round, bright field.</li><li>Hold still. Take the photo.</li>'));
       // OneDrive first, then the camera. My Slides has this once, at the top of the page
@@ -163,7 +181,7 @@ function capture(box, id, opt) {
       var q = check, n = P.parts.indexOf(q) + 1; L.appendChild(mk('p', 'sl-n', 'Check ' + n + ' of ' + total + ': ' + q.name));
       if (q.two) L.appendChild(figure(r, [{ at: r.pins[q.k] }], 280));
       else {
-        var pair = mk('div', 'sl-pair'), a = mk('figure'), b = mk('figure'); a.appendChild(crop(r, r.pins[q.k])); a.appendChild(mk('figcaption', '', 'Your photo')); b.appendChild(crop(P.ref, P.ref.pins[q.k], 4)); b.appendChild(mk('figcaption', '', 'Textbook: ' + q.name)); pair.appendChild(a); pair.appendChild(b); L.appendChild(pair);
+        var pair = mk('div', 'sl-pair'), a = mk('figure'), b = mk('figure'); a.appendChild(crop(r, r.pins[q.k])); a.appendChild(mk('figcaption', '', 'Your photo')); b.appendChild(crop(P.ref, P.ref.pins[q.k], 4)); b.appendChild(mk('figcaption', '', (P.ref.word || 'Textbook') + ': ' + q.name)); pair.appendChild(a); pair.appendChild(b); L.appendChild(pair);
       }
       R.appendChild(mk('p', 'sl-q', q.two ? 'Does your line follow ' + q.like + '?' : 'Look at both. Is your ring on ' + q.like + '?')); R.appendChild(say);
       R.appendChild(row([btn('Yes', function () { r.ok[q.k] = 1; keep(); draw(); }, 'go'), btn('No, I want to move it', function () { delete r.pins[q.k]; keep(); draw(); }), backBtn()]));
@@ -172,7 +190,7 @@ function capture(box, id, opt) {
     var g = figure(r, marks()); L.appendChild(g);   // 5. finished
     var none = P.parts.filter(function (x) { return r.none[x.k]; });
     R.appendChild(mk('p', 'sl-q', '✓ Your photo is ready.')); R.appendChild(mk('p', '', 'It comes back in <b>Review</b>, so you see your own slide again before the quiz.'));
-    if (none.length) R.appendChild(mk('p', '', '<b>Not on your photo:</b> ' + none.map(function (x) { return x.name; }).join(', ') + '. In Review you find it on the textbook photo.'));
+    if (none.length) R.appendChild(mk('p', '', '<b>Not on your photo:</b> ' + none.map(function (x) { return x.name; }).join(', ') + '. In Review you find it on ' + (P.ref.word ? 'another' : 'the textbook') + ' photo.'));
     R.appendChild(say); if (window.Photos && !opt.here) R.appendChild(Photos.bar()); var link = opt.here ? null : mk('a', '', 'Open My Slides'); if (link) link.href = BASE + 'student/my-slides.html';
     R.appendChild(row([btn(names ? 'Hide the names' : 'Show the names', function () { names = !names; draw(); }), link, none.length ? btn('Look again for: ' + none[0].name, function () { delete r.none[none[0].k]; keep(); draw(); }) : null, backBtn(),
       btn(sure ? 'Tap again to remove the photo' : 'Remove photo', function () { if (!sure) { sure = 1; draw(); return; } sure = 0; gone = r; r = { v: 1, id: id, pins: {}, none: {}, ok: {} }; keep(); if (window.Photos) Photos.shelve(id, true); draw(); }, 'soft')]));
@@ -186,9 +204,14 @@ function items(list) {   // only photos with every ring checked
     P.parts.concat(P.extra).forEach(function (p) { out.push({ id: 'slide-' + id + '-' + p.k, lab: P.lab, slide: id, k: p.k, href: P.href }); }); }); return out;
 }
 function near(p, l) { var i, m = 1e9, a, b, dx, dy, t; for (i = 1; i < l.length; i++) { a = l[i - 1]; b = l[i]; dx = b[0] - a[0]; dy = b[1] - a[1]; t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy))); m = Math.min(m, Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy)); } return m; }
-function inZone(o, k, at) {   // on the textbook photo: which kind of cell is under the tap?
-  var p = [at[0] * o.w, at[1] * o.h], het = o.zones.het.dots.some(function (d) { return Math.hypot(p[0] - d[0], p[1] - d[1]) <= d[2]; }); if (k === 'het') return het;
-  return !het && o.zones.pho.lines.some(function (l) { return near(p, l) <= o.zones.pho.wide; });
+function within(p, l) { var i, j, on = false; for (i = 0, j = l.length - 1; i < l.length; j = i++) if ((l[i][1] > p[1]) !== (l[j][1] > p[1]) && p[0] < (l[j][0] - l[i][0]) * (p[1] - l[i][1]) / (l[j][1] - l[i][1]) + l[i][0]) on = !on; return on; }
+// on the other photo: is the tap on this structure? dots = round things, lines = chains or edges, inside = areas (away from their edge)
+function inZone(o, k, at) {
+  var p = [at[0] * o.w, at[1] * o.h], z = o.zones[k];
+  function dot(zz) { return zz.dots.some(function (d) { return Math.hypot(p[0] - d[0], p[1] - d[1]) <= d[2]; }); }
+  if (z.dots) return dot(z);
+  if (z.inside) return !dot(o.zones[z.not]) && z.inside.some(function (l) { return within(p, l) && near(p, l.concat([l[0]])) > z.edge; });
+  return !(o.zones.het && dot(o.zones.het)) && z.lines.some(function (l) { return near(p, l) <= z.wide; });
 }
 // level 0: a ring, which structure is it? 1: no ring, find it on your own photo. 2 and more: find it on a photo you did not take. done(right) is called once, after the answer is shown.
 function ask(box, it, level, fin, rec) {
@@ -201,7 +224,7 @@ function ask(box, it, level, fin, rec) {
   }
   if (x) {
     var own = x.all || r.pins[x.pin], pic = own ? r : P.other; L.appendChild(figure(pic, x.all ? [] : [{ at: own || P.other.show[x.pin] }], 260));
-    if (!own) L.appendChild(mk('p', '', 'Textbook photo: you did not find this cell on yours.')); return choose(x.q, x.o, x.a, x.why);
+    if (!own) L.appendChild(mk('p', '', (P.ref.word ? 'Another photo: you did not find this on yours.' : 'Textbook photo: you did not find this cell on yours.'))); return choose(x.q, x.o, x.a, x.why);
   }
   if (p.two || level < 1 && r.pins[p.k]) {
     var src = r.pins[p.k] ? r : P.ref, at = r.pins[p.k] || P.ref.pins[p.k], f0 = figure(src, [{ at: at }], 260), all = P.parts.map(function (e) { return e.name; }); L.appendChild(f0);
