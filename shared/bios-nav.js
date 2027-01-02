@@ -315,6 +315,7 @@
       STAGE.forEach(function (g) {   // a step listed under a stage wins; otherwise the folder decides
         (stages[g[0]] || []).forEach(function (t) { if (!stepNow && hit(t)) { stepNow = t; stageNow = g; } });
       });
+      if (/\/steps\.html$/.test(path)) { stepNow = null; stageNow = null; }   // a stage's list page is no step; its folder says the stage
       if (!stageNow) STAGE.forEach(function (g) { if (!stageNow && g[3].some(function (d) { return path.indexOf(BASE + F + d) === 0; })) stageNow = g; });
       paintStage(stageNow ? stageNow[0] : null);   // the bar takes the color of the section the gold Pre/In/Post button shows
       var span1 = weekSpan(here.week);
