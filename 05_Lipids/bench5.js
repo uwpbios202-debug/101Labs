@@ -56,7 +56,7 @@ function open(it) {
     h += (it.quotes || []).map(quote).join('') + (it.more ? '<p>' + it.more + '</p>' : '');
     h += '<div class="row"><button type="button" class="go" data-ok5>' + esc(it.btn || 'Done') + '</button></div>';
   } else if (it.read && f && f.ok) {
-    h += '<p>You wrote: <b>' + esc(val(it.id)) + '</b></p><p class="msg ok">' + f.say + '</p>' + it.key + '<div class="row"><button type="button" class="go" data-ok5>Go on</button></div>';
+    h += '<p>You wrote: <b>' + esc(val(it.id)) + '</b></p><p class="msg ok">' + f.say + '</p>' + BKey.html(it.key) + '<div class="row"><button type="button" class="go" data-ok5>Go on</button></div>';
   } else if (it.type === 'text') {
     if (it.quote) h += quote(it.quote);
     h += '<label class="t" for="b_' + it.id + '">' + esc(it.label) + '</label>' + (it.line
@@ -64,9 +64,10 @@ function open(it) {
       : '<textarea id="b_' + it.id + '" data-v="' + it.id + '" placeholder="' + esc(it.ph || '') + '">' + esc(val(it.id)) + '</textarea>');
     if (f && f.say) h += '<p class="msg bad" role="alert">Not yet. ' + f.say + '</p>';
     h += hintsHtml(it);
-    if (it.key && f === 'key') h += '<div class="key"><p><b>Compare it with yours:</b></p>' + it.key + '</div><p class="q">Does yours say the same thing?</p><div class="row"><button type="button" class="go" data-rate="Same idea">Same idea</button><button type="button" data-rate="Fixed it">I fixed mine</button><button type="button" data-rate="Not yet">Not yet, show me again later</button></div>';
+    if (it.key && f === 'key') h += '<div class="key"><p><b>Compare it with yours:</b></p>' + BKey.html(it.key) + '</div><p class="q">Does yours say the same thing?</p><div class="row"><button type="button" class="go" data-rate="Same idea">Same idea</button><button type="button" data-rate="Fixed it">I fixed mine</button><button type="button" data-rate="Not yet">Not yet, show me again later</button></div>';
     else {
       if (f === 'blank') h += '<p class="msg bad" role="alert">Write something first, even a rough idea. Or tap again to go on.</p>';
+      h += (f && f.no ? '<p class="msg bad" role="alert">' + f.no + '</p><div class="row"><button type="button" data-nokey>Go on without the answer</button></div>' : '');
       h += '<div class="row"><button type="button" class="go" data-text>' + (it.key ? 'Check mine' : 'Save and go on') + '</button>' + hintBtn(it) + '</div>';
     }
   } else if (it.type === 'ask' && it.a !== undefined) {
@@ -190,11 +191,14 @@ function after(s, api) {
   on('[data-ok5]', function () { if (it.type === 'hour') S.tm = Date.now() + 36e5; finish(it.id); });
   on('[data-re]', reopen);
   on('[data-text]', function () {
-    if (it.read) { flash[it.id] = it.read(val(it.id)); A.save(); redraw(); var g = stage.querySelector('[data-ok5]') || el('b_' + it.id); if (g) g.focus({ preventScroll: true }); return; }
+    if (it.read) { flash[it.id] = it.read(val(it.id)); A.save(); redraw(); if (flash[it.id].ok && it.key) BKey.open(it.key, val(it.id)).then(redraw, function () {}); var g = stage.querySelector('[data-ok5]') || el('b_' + it.id); if (g) g.focus({ preventScroll: true }); return; }
     if (!val(it.id).trim() && flash[it.id] !== 'blank') { flash[it.id] = 'blank'; redraw(); return; }
-    if (it.key) { flash[it.id] = 'key'; redraw(); return; }
+    if (it.key) {
+      if (!val(it.id).trim()) { S.v[it.id + '_r'] = 'Not yet'; finish(it.id); return; }
+      BKey.open(it.key, val(it.id)).then(function () { flash[it.id] = 'key'; redraw(); }, function (e) { flash[it.id] = { no: e.message }; redraw(); }); return; }
     finish(it.id);
   });
+  on('[data-nokey]', function () { S.v[it.id + '_r'] = 'Not yet'; finish(it.id); });
   on('[data-rate]', function (b) { S.v[it.id + '_r'] = b.getAttribute('data-rate'); finish(it.id); });
   on('[data-bhint]', function () { S.hint[it.id] = (S.hint[it.id] | 0) + 1; A.save(); redraw(); });
   on('[data-ask]', function (b) {

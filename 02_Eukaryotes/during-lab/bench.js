@@ -45,9 +45,10 @@ function open(it){
   h+='<label class="t" for="b_'+it.id+'">'+esc(it.label)+'</label><textarea id="b_'+it.id+'" data-v="'+it.id+'" placeholder="'+esc(it.ph||'')+'">'+esc(val(it.id))+'</textarea>';
   var n=S.hint[it.id]|0;
   (it.hints||[]).slice(0,n).forEach(function(x,i){h+='<p class="msg">Hint '+(i+1)+(typeof x==='string'?': '+esc(x)+'</p>':':</p>'+quote(x));});
-  if(it.key&&f==='key')h+='<div class="key"><p><b>Station answer key. Compare it with yours:</b></p>'+it.key+'</div><p class="q">Does yours say the same thing?</p><div class="row"><button type="button" class="go" data-rate="Same idea">Same idea</button><button type="button" data-rate="Fixed it">I fixed mine</button><button type="button" data-rate="Not yet">Not yet, show me again later</button></div>';
+  if(it.key&&f==='key')h+='<div class="key"><p><b>Station answer key. Compare it with yours:</b></p>'+BKey.html(it.key)+'</div><p class="q">Does yours say the same thing?</p><div class="row"><button type="button" class="go" data-rate="Same idea">Same idea</button><button type="button" data-rate="Fixed it">I fixed mine</button><button type="button" data-rate="Not yet">Not yet, show me again later</button></div>';
   else{
    if(f==='blank')h+='<p class="msg bad" role="alert">Write something first, even a rough idea. A wrong guess still helps you remember. Or tap again to go on.</p>';
+   h+=(f && f.no ? '<p class="msg bad" role="alert">' + f.no + '</p><div class="row"><button type="button" data-nokey>Go on without the answer</button></div>' : '');
    h+='<div class="row"><button type="button" class="go" data-text="'+it.id+'">'+(it.key?'Check mine':'Save and go on')+'</button>'+(it.hints&&n<it.hints.length?'<button type="button" data-bhint="'+it.id+'">'+(n?'Another hint':'Give me a hint')+'</button>':'')+'</div>';}
  }else if(it.type==='ticks'){
   if(it.more)h+='<p>'+it.more+'</p>';
@@ -120,8 +121,11 @@ function after(s,api){
  on('[data-re]',function(b){S.at=b.getAttribute('data-re');wantFocus=true;A.save();A.render();});
  on('[data-text]',function(){
   if(!val(it.id).trim()&&flash[it.id]!=='blank'){flash[it.id]='blank';redraw();return;}
-  if(it.key){flash[it.id]='key';redraw();return;}
+  if(it.key){
+   if(!val(it.id).trim()){S.v[it.id+'_r']='Not yet';finish(it.id);return;}
+   BKey.open(it.key, val(it.id)).then(function () { flash[it.id] = 'key'; redraw(); }, function (e) { flash[it.id] = { no: e.message }; redraw(); });return;}
   finish(it.id);});
+ on('[data-nokey]', function () { S.v[it.id + '_r'] = 'Not yet'; finish(it.id); });
  on('[data-rate]',function(b){S.v[it.id+'_r']=b.getAttribute('data-rate');finish(it.id);});
  on('[data-bhint]',function(){S.hint[it.id]=(S.hint[it.id]|0)+1;A.save();redraw();});
  on('[data-num]',function(){var n=num(it.id),m=isNaN(n)||n<=0?'Type a number, for example 1.75':it.check(n,num);if(m){flash[it.id]=m;S.v[it.id+'_n']=(+S.v[it.id+'_n']|0)+1;A.save();redraw();var t=el('b_'+it.id);if(t)t.focus();}else finish(it.id);});

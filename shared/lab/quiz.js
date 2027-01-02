@@ -143,13 +143,24 @@ window.LabQuiz = function (cfg) {
     var rows = q.k === 'match' ? it.pairs.map(function (p, i) { return [p[0], w[i] || '', p[1], w[i] === p[1]]; }) : B.cells(it).map(function (c) { var t = w[c.id]; return [(c.row || '') + (it.cols.length > 2 ? ', ' + c.col : ''), t === undefined || t === '' ? '' : c.opts ? c.opts[+t] : t, c.opts ? c.opts[c.a] : c.a, t !== undefined && t !== '' && (c.opts ? +t === c.a : same(c, t))]; });
     return '<table><thead><tr><th></th><th>Mine</th><th>Right answer</th></tr></thead><tbody>' + rows.map(function (r) { return '<tr><td>' + rich(r[0]) + '</td><td class="' + (r[3] ? 'ok' : 'no') + '">' + (r[3] ? '✓ ' : '✗ ') + (r[1] === '' ? '(empty)' : rich(r[1])) + '</td><td>' + rich(r[2]) + '</td></tr>'; }).join('') + '</tbody></table>';
   }
+  // the model answer of a written question comes from the database, once something was written
+  var shut = {};
+  function model(it, v, wrote) {
+    var k = BKey.html(it.key);
+    if (k) return '<div><b>Compare it with:</b> ' + k + '</div>';
+    if (!wrote) return '<p>Write an answer to see the model answer.</p>';
+    if (shut[it.id]) return '<p class="no">' + shut[it.id] + '</p>';
+    BKey.open(it.key, v).then(again, function (e) { shut[it.id] = e.message; again(); });
+    return '<p>Opening the model answer…</p>';
+  }
+  function again() { if (room && view === 'score') paint(true); }
   function why(it) { return (it.x ? '<p>' + rich(it.x) + '</p>' : '') + (it.quote ? B.quote(it.quote) : '') + (it.note ? '<p>' + rich(it.note) + '</p>' : ''); }
   function score() {
     var z = Q(), r = tally(), miss = '', good = '', wr = '', by = {}, ng = 0;
     L.forEach(function (q, i) {
       var it = q.it, v = z.c[it.id], ok = right(q, v), h = '<p><b>' + (i + 1) + '.</b> ' + rich(ask(it)) + '</p>', rate;
       if (q.k === 'text') {
-        rate = S().v[it.id + '_r']; h += '<p>Mine: <b>' + told(q, v) + '</b></p>' + (it.key ? '<div><b>Compare it with:</b> ' + it.key + '</div>' : '');
+        rate = S().v[it.id + '_r']; h += '<p>Mine: <b>' + told(q, v) + '</b></p>' + (it.key ? model(it, v, full(q, v)) : '');
         if (full(q, v)) h += '<p>Does yours say the same thing?</p><div class="btns">' + ['Same idea', 'Not yet'].map(function (t) { return '<button type="button" data-rate="' + it.id + '|' + t + '"' + (rate === t ? ' class="go" aria-pressed="true"' : ' aria-pressed="false"') + '>' + (t === 'Not yet' ? 'Not yet, show me again later' : t) + '</button>'; }).join('') + '</div>';
         wr += '<div class="rs">' + h + '</div>'; return;
       }
