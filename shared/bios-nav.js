@@ -151,7 +151,7 @@
     '@media (max-width:480px){' + N + '.bios-v-lean .bios-labname{display:none}' + N + '.bios-v-lean .bios-stage{padding:0 8px}' + N + '.bios-v-lean .bios-menus{gap:1px}}' +
     // panel: up to 760 px the pills and the step row give way to  ‹  9 Name ▾  ›  and a list under the bar
     '@media (max-width:360px){' + N + '.bios-v-panel .bios-labname{display:none}}' +
-    '@media (max-width:760px){' + N + '.bios-v-panel.bios-weeks:not(.bios-inlab) .bios-wk,' + N + '.bios-v-panel.bios-weeks:not(.bios-inlab) .bios-link,' + N + '.bios-v-panel.bios-metric .bios-chip,' + N + '.bios-v-panel.bios-metric .bios-sec,' + N + '.bios-v-panel .bios-stage,' + N + '.bios-v-panel .bios-steps{display:none}' +
+    '@media (max-width:1023px){' + N + '.bios-v-panel.bios-weeks:not(.bios-inlab) .bios-wk,' + N + '.bios-v-panel.bios-weeks:not(.bios-inlab) .bios-link,' + N + '.bios-v-panel.bios-metric .bios-chip,' + N + '.bios-v-panel.bios-metric .bios-sec,' + N + '.bios-v-panel .bios-stage,' + N + '.bios-v-panel .bios-steps{display:none}' +
       N + '.bios-v-panel .bios-pager{display:flex;align-items:center;flex:1 1 auto;min-width:0;gap:0}' +
       N + ' .bios-pager a,' + N + ' .bios-pager .off{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:40px;min-height:44px;color:#fff;font-size:22px;text-decoration:none}' +
       N + ' .bios-pager .off{opacity:.35}' +
@@ -168,7 +168,7 @@
       N + ' .bios-prow span{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;border:1.5px solid #016836;color:#016836;font-size:13px;font-weight:700}' +
       N + ' .bios-cur.burger{flex:0 0 auto;width:44px;padding:0;border:0;font-size:22px;justify-content:center}' + N + ' .bios-cur.burger::after{display:none}' +
       N + '.bios-v-panel .bios-pager:has(.burger){flex:0 0 44px;min-width:44px}' +
-      '}@media (max-width:420px){' + N + '.bios-v-panel:has(.burger) .bios-home{display:none}}@media (max-width:760px){' +
+      '}@media (max-width:420px){' + N + '.bios-v-panel:has(.burger) .bios-home{display:none}}@media (max-width:1023px){' +
       N + '.bios-v-panel .bios-pager{flex:0 1 auto}' + N + '.bios-v-panel .bios-pager:first-of-type{flex:1 1 auto}' +
       N + ' .bios-ptitle{padding:10px 14px 4px;font-weight:700;color:#016836}' +
       N + ' .bios-prow i{flex:1 1 auto;font-style:normal}' + N + ' .bios-prow small{flex:0 0 auto;color:#000;font-size:12.5px}' + N + ' .bios-prow.top{background:#EFECE2;font-weight:600}' +
@@ -470,6 +470,10 @@
   function fitRow() {
     var nav = document.querySelector('nav.bios-nav'), row = nav && (nav.querySelector('.bios-steps') || nav.querySelector('.bios-menus'));
     if (!row || !row.children.length) return;
+    // A lab's step list needs about 1024px. Pages without one keep their buttons until a phone's width.
+    if (!nav.querySelector('.bios-steps')) Array.prototype.forEach.call(document.querySelectorAll('style'), function (x) {
+      if (x.textContent.indexOf('1023px') > -1) x.textContent = x.textContent.split('max-width:1023px').join('max-width:760px').split('min-width:1024px').join('min-width:761px');
+    });
     FIT.forEach(function (f) { nav.classList.remove(f); });
     for (var i = 0; i < FIT.length && row.scrollWidth > row.clientWidth + 1; i++) nav.classList.add(FIT[i]);
     row.classList.remove('nums');
@@ -526,8 +530,8 @@
     N + ' .more-l.more-r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent)}' +
     // the bar's items sit in the middle, over the page's centered column
     N + ' .bios-nav-inner{justify-content:center}' +
-    '@media (min-width:761px){' + N + ' .bios-nav-inner>.bios-menus{flex:0 1 auto;min-width:0}' + N + ' .bios-nav-inner>a.bios-review,' + N + ' .bios-nav-inner>a.bios-search,' + N + ' .bios-nav-inner>.bios-acct{margin-left:0}}' +
-    '@media (max-width:760px){' + N + '.bios-v-panel .bios-nav-inner>.bios-menus:has(.burger){flex:0 1 auto}' + N + '.bios-v-panel .bios-nav-inner>a,' + N + '.bios-v-panel .bios-nav-inner>.bios-acct{margin-left:0}}' +
+    '@media (min-width:1024px){' + N + ' .bios-nav-inner>.bios-menus{flex:0 1 auto;min-width:0}' + N + ' .bios-nav-inner>a.bios-review,' + N + ' .bios-nav-inner>a.bios-search,' + N + ' .bios-nav-inner>.bios-acct{margin-left:0}}' +
+    '@media (max-width:1023px){' + N + '.bios-v-panel .bios-nav-inner>.bios-menus:has(.burger){flex:0 1 auto}' + N + '.bios-v-panel .bios-nav-inner>a,' + N + '.bios-v-panel .bios-nav-inner>.bios-acct{margin-left:0}}' +
     '@media (max-width:420px){' + N + '.bios-inlab .bios-home .long{display:none}}';
   document.head.appendChild(ast);
 
