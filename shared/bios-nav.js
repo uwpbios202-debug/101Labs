@@ -323,8 +323,8 @@
         STAGE.filter(function (g) { return stages[g[0]] || (here.links || []).some(function (k) { return k === { pre: 'prelab', 'in': 'during_lab', post: 'postlab' }[g[0]] || (typeof k !== 'string' && k.label === g[1]); }); }).map(function (g) {
           var on = g === stageNow, hub = path === BASE + F + g[2];
           var nm = g[1].split('-');   // "Pre" + "-Lab": a phone shows Pre / In / Post
-          var first = (stages[g[0]] || [])[0];   // a lab with a step list: the button opens step 1 (no in-between hub page)
-          return '<a class="bios-stage' + (on ? ' now' : '') + '"' + (hub ? ' aria-current="page"' : '') + ' href="' + BASE + enc(first ? first.href : F + g[2]) + '">' + nm[0] + '<span class="x">-' + nm[1] + '</span></a>';
+          var first = (stages[g[0]] || [])[0];   // a lab with a step list: the button opens that stage's list (steps.html)
+          return '<a class="bios-stage' + (on ? ' now' : '') + '"' + (hub ? ' aria-current="page"' : '') + ' href="' + BASE + enc(first ? F + g[3][0] + 'steps.html' : F + g[2]) + '">' + nm[0] + '<span class="x">-' + nm[1] + '</span></a>';
         }).join('');
       // On the lab's own page, after Post-Lab: the next lab (Stephen, 12/26). Lab 10 is the last one: no link.
       var nextLab = onLanding && labs.filter(function (l) { return +l.n === +here.n + 1; })[0], goNext = null;
@@ -362,7 +362,7 @@
           pagerPanel(nav3, menus, {
             kind: 'steps', idx: idx, count: steps.length,
             items: steps.map(function (t) { return { href: BASE + enc(t.href), label: t.label }; }),
-            tabs: STAGE.map(function (g) { var first = (stages[g[0]] || [])[0]; return { href: BASE + enc(first ? first.href : F + g[2]), label: g[1], now: g === stageNow, st: g[0] }; }),
+            tabs: STAGE.map(function (g) { var first = (stages[g[0]] || [])[0]; return { href: BASE + enc(first ? F + g[3][0] + 'steps.html' : F + g[2]), label: g[1], now: g === stageNow, st: g[0] }; }),
             fallback: stageNow[1]
           });
           stepsPanel = nav3._pp;
@@ -374,7 +374,7 @@
         var shown = STAGE.filter(function (g) { return stages[g[0]] || (here.links || []).some(function (k) { return k === { pre: 'prelab', 'in': 'during_lab', post: 'postlab' }[g[0]] || (typeof k !== 'string' && k.label === g[1]); }); });
         if (shown.length) pagerPanel(nav3, menus, {
           kind: 'steps', zero: true, idx: shown.indexOf(stageNow) + 1, count: shown.length, none: 'Pre · In · Post', title: 'Lab ' + here.n + ' · ' + here.title,
-          items: [{ href: BASE + enc(F) + 'index.html', label: 'Lab ' + here.n + ' page' }].concat(shown.map(function (g) { var first = (stages[g[0]] || [])[0]; return { href: BASE + enc(first ? first.href : F + g[2]), label: g[1] }; }))
+          items: [{ href: BASE + enc(F) + 'index.html', label: 'Lab ' + here.n + ' page' }].concat(shown.map(function (g) { var first = (stages[g[0]] || [])[0]; return { href: BASE + enc(first ? F + g[3][0] + 'steps.html' : F + g[2]), label: g[1] }; }))
         });
         if (goNext) menus.appendChild(goNext);   // a phone: after the Pre · In · Post button, before ☰
         if (BURGER) burgerPanel(nav3, menus, labs, here);
