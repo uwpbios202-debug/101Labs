@@ -53,6 +53,7 @@ body main,body:not(.two) main,body.wide main{max-width:1400px}
 <div class="nextrow"><button id="back" type="button">Back</button><button id="next" type="button" class="go">Next</button></div>
 </main>
 <script src="/101Labs/01_Science_of_Biology/during_lab/sketch-pad.js?v=9"></script>
+<script src="/101Labs/shared/lab/photo.js?v=4"></script>
 <script>
 (function () {
 'use strict';
@@ -99,7 +100,7 @@ function drawOn(k, slot) {
     if (pads[k]) { slot.appendChild(pads[k]); SketchPad.beside(slot.closest('.sk'), pads[k]); return; }
     var el = document.createElement('div'); slot.appendChild(el);
     var pad = window.SketchPad(el, { colors: 'potato', onChange: function () { saved.sk[k] = pad.data(); persist(); } });
-    pad.load(saved.sk[k]); pads[k] = el; SketchPad.beside(slot.closest('.sk'), el);
+    pad.load(saved.sk[k]); pads[k] = el; if (window.LabPhoto) window.LabPhoto(el, pad, 'your slide'); SketchPad.beside(slot.closest('.sk'), el);
 }
 
 // Stephen's photo of the iodine test. It shows only after the sample is tested, one slide at a time; once both are tested, the whole photo.

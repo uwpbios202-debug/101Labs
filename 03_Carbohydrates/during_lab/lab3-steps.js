@@ -31,7 +31,7 @@ window.lab3Steps = function (cfg) {
     if (!pads[k]) {
       var el = document.createElement('div'); slot.appendChild(el);
       var pad = window.SketchPad(el, { colors: colors, onChange: function () { saved.sk[k] = pad.data(); persist(); } });
-      pad.load(saved.sk[k]); pads[k] = el;
+      pad.load(saved.sk[k]); pads[k] = el; if (window.LabPhoto) window.LabPhoto(el, pad, 'your slide');
     } else slot.appendChild(pads[k]);
     if (SketchPad.beside) SketchPad.beside(slot.closest('.sk'), pads[k]);
   }

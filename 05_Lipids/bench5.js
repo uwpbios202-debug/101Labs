@@ -96,7 +96,7 @@ function open(it) {
   } else if (it.type === 'draw') {
     h += '<div class="sk"><div>' + quote(it.quote) + (it.more ? '<p class="tiny">' + it.more + '</p>' : '') + '</div><div class="sk-pad"></div><div><p class="q">Tick each label once it is on your sketch:</p>' +
       it.list.map(function (k) { return '<label class="tick"><input type="checkbox" data-bk="' + k[0] + '"' + (S.ticks[k[0]] ? ' checked' : '') + '><span>' + esc(k[1]) + '</span></label>'; }).join('') +
-      '<p class="tiny">Draw here or on paper. Leave a box empty if you cannot find it: it comes back on the last step.</p><div class="row"><button type="button" class="go" data-ok5>My sketch is done</button></div></div></div>';
+      '<p class="tiny">Draw here or on paper' + (it.photo ? ', or add a photo and label it' : '') + '. Leave a box empty if you cannot find it: it comes back on the last step.</p><div class="row"><button type="button" class="go" data-ok5>My sketch is done</button></div></div></div>';
   } else if (it.type === 'grid') {
     h += (it.more ? '<p>' + it.more + '</p>' : '') + '<div class="defs">' + it.boxes.map(function (b) {
       return '<div class="def"><label class="t" for="b_' + b[0] + '">' + esc(b[1]) + '</label><textarea id="b_' + b[0] + '" data-v="' + b[0] + '" placeholder="' + esc(it.ph || '') + '">' + esc(val(b[0])) + '</textarea>' +
@@ -138,13 +138,13 @@ function reveal() {
   if (by > 0) window.scrollBy(0, by);
 }
 function redraw() { var y = window.scrollY; A.render(); window.scrollTo(0, y); reveal(); }
-function drawOn(k, slot, colors) {
+function drawOn(k, slot, colors, photo) {
   S.sk = o(S.sk);
   if (!window.SketchPad) return;
   if (!pads[k]) {
     var d = document.createElement('div'); slot.appendChild(d);
-    var pad = window.SketchPad(d, { colors: colors, onChange: function () { S.sk = o(S.sk); S.sk[k] = pad.data(); A.save(); } });
-    pad.load(S.sk[k]); pads[k] = d;
+    var pad = window.SketchPad(d, { colors: colors, onChange: function () { S.sk = o(S.sk); S.sk[k] = pad.data(); A.save(); if (d.photo) d.photo(); } });
+    pad.load(S.sk[k]); pads[k] = d; if (photo && window.LabPhoto) d.photo = window.LabPhoto(d, pad, photo);   // photo.js
   } else slot.appendChild(pads[k]);
   if (SketchPad.beside) SketchPad.beside(slot.closest('.sk'), pads[k]);
 }
@@ -186,7 +186,7 @@ function after(s, api) {
   if (nn) { nn.textContent = nb.textContent; nn.onclick = function () { nb.click(); }; }
   if (!st.seq || S.prac) return;
   var it = cur(st); if (!it) { on('[data-re]', reopen); focusNow(); return; }
-  if (it.type === 'draw') drawOn(it.id, stage.querySelector('.sk-pad'), it.colors);
+  if (it.type === 'draw') drawOn(it.id, stage.querySelector('.sk-pad'), it.colors, it.photo);
   function reopen(b) { S.at = b.getAttribute('data-re'); delete flash[S.at]; wantFocus = true; A.save(); A.render(); }
   on('[data-ok5]', function () { if (it.type === 'hour') S.tm = Date.now() + 36e5; finish(it.id); });
   on('[data-re]', reopen);

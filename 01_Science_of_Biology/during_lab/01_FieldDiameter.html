@@ -1944,6 +1944,7 @@
         }
     </script>
 <script src="sketch-pad.js?v=9"></script>
+<script src="/101Labs/shared/lab/photo.js?v=4"></script>
 <script src="paper-sketch.js?v=1"></script>
 <script src="field-zoom.js?v=1"></script>
 <script>
@@ -1980,6 +1981,7 @@ window.fdZoom = FieldZoom(document.getElementById('field-zoom'));
         pads[k] = SketchPad(box, { colors: INK, onChange: function () { keep(k); } }); SketchPad.beside(box.parentNode, box);
         box.querySelector('canvas').id = 'sketch-' + k; box.querySelector('[data-act="clear"]').removeAttribute('id');   // two pads on one page
         if (typeof saved[k] === 'string') old(k, saved[k]); else if (saved[k]) pads[k].load(saved[k]);
+        if (window.LabPhoto) window.LabPhoto(box, pads[k], 'your slide');
     });
     part.querySelectorAll('[data-hy]').forEach(function (b) { b.addEventListener('click', function () { show(b.dataset.hy); }); });
     show('cs'); tabs();
