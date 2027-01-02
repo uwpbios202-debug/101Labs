@@ -583,6 +583,20 @@ header.title-line p { margin: 0; }
 <script src="/101Labs/shared/bios101-sync.js" data-work="lab2.eukPath.v1 lab2.eukCompare.v1 lab2.eukRecall.v1 lab2.eukRQR.v1"></script>
 <link rel="stylesheet" href="/101Labs/shared/prelab-room.css?v=1">
 <style>nav.bios-nav{background:#4B2E83!important}nav.bios-nav .bios-nav-inner,nav.bios-nav .bios-menus{background:transparent!important}</style><!-- pre-lab bar color from the first picture on -->
+<style>
+.pg { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
+.pg button { min-height: 44px; padding: 6px 14px; border: 2px solid #4B2E83; border-radius: 8px; background: #4B2E83; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.pg button:disabled { opacity: .35; cursor: default; }
+.pg button[hidden] { display: none; }
+.pg button.pg-all { margin-left: auto; background: #fff; color: #4B2E83; }
+.pg span { font-weight: 700; min-width: 8.5em; text-align: center; }
+.pg-off { display: none !important; }
+.word-grid .word-card:only-of-type, .word-grid, .compare-grid { max-width: 100%; }
+.themes { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.themes [aria-pressed="true"] { background: #ffd100; color: #000; }
+.show1 .t1, .show2 .t2 { background: #ffd100; font-weight: 700; border-radius: 3px; padding: 0 2px; }
+#bigFold > summary, #bigPause summary { display: list-item; padding: 11px 0; font-weight: 700; cursor: pointer; text-decoration: underline; }
+</style>
 </head>
 
 <body>
@@ -1041,8 +1055,8 @@ header.title-line p { margin: 0; }
     <!-- Step 4: Fully Annotated Re-read -->
     <section class="section" id="step4">
       <h2>Step 4 – Re-read with Full Annotations</h2>
-      <p>Now read the passage again with all key terms emphasized. Notice how the highlighted terms create a visual map
-        of the important concepts.</p>
+      <p>Light up <strong>one theme at a time</strong>. Read only the lit words, then say what they have in common.</p>
+      <div class="themes"><button type="button" class="btn-secondary" data-theme="1" aria-pressed="false">Light up theme 1</button><button type="button" class="btn-secondary" data-theme="2" aria-pressed="false">Light up theme 2</button></div>
 
       <div class="passage" id="annotatedPassage"></div>
 
@@ -1053,6 +1067,7 @@ header.title-line p { margin: 0; }
     <!-- Step 5: Original Big Picture Framing -->
     <section class="section" id="step5">
       <h2>Step 5 – Big Picture Framing</h2>
+      <details id="bigFold"><summary>Read the passage again</summary>
       <div class="passage" id="bigPassage">
         "In Lab 1 you learned that eukaryotic DNA is contained within a membrane-bound nucleus. This nuclear
         organization is just the beginning of eukaryotic complexity. In Lab 2 you'll explore the diverse organelles and
@@ -1066,9 +1081,9 @@ header.title-line p { margin: 0; }
         bacteria. Despite their diversity, eukaryotic cells across protists, plants, and animals use the same
         fundamental structures, revealing the underlying unity of life."
       </div>
-      <p id="bigPause"><strong>Pause and think:</strong> Which two themes keep repeating? (Answer: <em>organelles</em> and
-        <em>movement</em>.)
-      </p>
+      </details>
+      <div id="bigPause"><p><strong>Pause and think:</strong> Which two themes keep repeating? Say them out loud first.</p>
+        <details><summary>Show the answer</summary><p><em>Organelles</em> and <em>movement</em>.</p></details></div>
 
       <!-- Read, Question, Retrieve: the student writes questions from each sentence, then answers them with the passage hidden -->
       <div class="rqr" id="rqr" aria-label="Read, Question, Retrieve"></div>
@@ -1335,11 +1350,20 @@ header.title-line p { margin: 0; }
       list.classList.remove('off');
     });
 
-    // Generate fully annotated passage for step 4
+    // Step 4: the passage with one theme lit at a time; the student names the theme
     function generateAnnotatedPassage() {
-      const passage = `In Lab 1 you learned that <span style="background-color: #ffeb3b; font-weight: bold; text-decoration: underline;">eukaryotic</span> DNA is contained within a membrane-bound <span style="background-color: #ffeb3b; font-weight: bold; text-decoration: underline;">nucleus</span>. This nuclear organization is just the beginning of <span style="background-color: #ffeb3b; font-weight: bold; text-decoration: underline;">eukaryotic</span> complexity. In Lab 2 you'll explore the diverse <span style="background-color: #ffeb3b; font-weight: bold; text-decoration: underline;">organelles</span> and structures that different <span style="background-color: #ffeb3b; font-weight: bold; text-decoration: underline;">eukaryotic cells</span> possess. You'll examine <span style="background-color: #ffeb3b; font-weight: bold; text-decoration: underline;">plant cells</span> with specialized <span style="background-color: #ffeb3b; font-weight: bold; text-decoration: underline;">plastids</span>—<span style="background-color: #ffeb3b; font-weight: bold; text-decoration: underline;">chloroplasts</span> containing <span style="background-color: #ffeb3b; font-weight: bold; text-decoration: underline;">chlorophyll</span> in <span style="background-color: #ffeb3b; font-weight: bold; text-decoration: underline;">Elodea leaf cells</span> and <span style="background-color: #ffeb3b; font-weight: bold; text-decoration: underline;">chromoplasts</span> containing <span style="background-color: #ffeb3b; font-weight: bold; text-decoration: underline;">carotene</span> in <span style="background-color: #ffeb3b; font-weight: bold; text-decoration: underline;">carrot root cells</span>. You'll observe unicellular <span style="background-color: #ffeb3b; font-weight: bold; text-decoration: underline;">protists</span> that use different structures for movement: <span style="background-color: #ffeb3b; font-weight: bold; text-decoration: underline;">Euglena</span> with its whip-like <span style="background-color: #ffeb3b; font-weight: bold; text-decoration: underline;">flagellum</span>, <span style="background-color: #ffeb3b; font-weight: bold; text-decoration: underline;">Paramecium</span> covered with thousands of beating <span style="background-color: #ffeb3b; font-weight: bold; text-decoration: underline;">cilia</span>, and <span style="background-color: #ffeb3b; font-weight: bold; text-decoration: underline;">Amoeba</span> extending flowing <span style="background-color: #ffeb3b; font-weight: bold; text-decoration: underline;">pseudopodia</span> to crawl and capture food. Remarkably, these same structures appear in multicellular organisms—<span style="background-color: #ffeb3b; font-weight: bold; text-decoration: underline;">flagella</span> propel <span style="background-color: #ffeb3b; font-weight: bold; text-decoration: underline;">sperm cells</span>, <span style="background-color: #ffeb3b; font-weight: bold; text-decoration: underline;">cilia</span> line <span style="background-color: #ffeb3b; font-weight: bold; text-decoration: underline;">ciliated pseudostratified columnar epithelium</span> in your respiratory tract moving mucus upward, and <span style="background-color: #ffeb3b; font-weight: bold; text-decoration: underline;">pseudopodia</span> extend from <span style="background-color: #ffeb3b; font-weight: bold; text-decoration: underline;">neutrophil white blood cells</span> to engulf bacteria. Despite their diversity, <span style="background-color: #ffeb3b; font-weight: bold; text-decoration: underline;">eukaryotic cells</span> across protists, plants, and animals use the same fundamental structures, revealing the underlying unity of life.`;
-      document.getElementById('annotatedPassage').innerHTML = passage;
+      const box = document.getElementById('annotatedPassage');
+      if (box.firstChild) return;
+      const text = document.getElementById('bigPassage').textContent.replace(/["\u201c\u201d]/g, '').replace(/\s+/g, ' ').trim();
+      box.innerHTML = text
+        .replace(/\b(nucleus|organelles|plastids|chloroplasts|chromoplasts)\b/gi, '<span class="t1">$1</span>')
+        .replace(/\b(movement|flagellum|flagella|cilia|pseudopodia)\b/gi, '<span class="t2">$1</span>');
     }
+    document.querySelectorAll('[data-theme]').forEach(btn => btn.addEventListener('click', () => {
+      const box = document.getElementById('annotatedPassage'), n = btn.dataset.theme;
+      document.querySelectorAll('[data-theme]').forEach(x => x.setAttribute('aria-pressed', String(x === btn)));
+      box.className = 'passage show' + n;
+    }));
 
     // Steps 7 and 8: typed answers are saved on this device
     const compareBoxes = document.querySelectorAll('[data-compare]');
@@ -1509,7 +1533,7 @@ header.title-line p { margin: 0; }
       li.firstChild.textContent = (i + 1 < now ? '\u2713' : i + 1) + ' ' + PATH[i][0];
     });
   }
-  function passageShown(on) { passageEl.hidden = !on; pauseEl.hidden = !on; }
+  function passageShown(on) { passageEl.parentNode.hidden = !on; pauseEl.hidden = !on; }
   const count = s => qs.filter(q => q.s === s).length;
 
   // ---- start ----
@@ -2172,6 +2196,37 @@ header.title-line p { margin: 0; }
 <script>
 /* a link can open one step: ?step=8 (the Lab 2 Find page uses it) */
 (function(){var m=/[?&]step=([1-9])/.exec(location.search);if(m&&document.getElementById('step'+m[1])){nextStep(+m[1]);history.replaceState(history.state,'',location.pathname+location.hash);}})();
+</script>
+<script>
+/* Steps 1, 7 and 8 show one thing at a time: one word, one question, one cell type. "Show all" brings back the whole screen. */
+(function () {
+  function pager(box, groups, word) {
+    let at = 0, all = false;
+    const bar = document.createElement('div'); bar.className = 'pg';
+    const make = (text, go) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.onclick = go; bar.append(b); return b; };
+    const back = make('← Back', () => { at--; draw(); });
+    const where = document.createElement('span'); where.setAttribute('role', 'status'); bar.append(where);
+    const next = make('Next ' + word.toLowerCase() + ' →', () => { at++; draw(); });
+    const every = make('', () => { all = !all; draw(); });
+    every.className = 'pg-all';
+    box.before(bar);
+    function draw() {
+      groups.forEach((g, i) => g.forEach(e => e.classList.toggle('pg-off', !all && i !== at)));
+      back.hidden = next.hidden = all;
+      back.disabled = at === 0; next.disabled = at === groups.length - 1;
+      where.textContent = all ? 'All ' + groups.length : word + ' ' + (at + 1) + ' of ' + groups.length;
+      every.textContent = all ? 'One at a time' : 'Show all';
+      if (typeof fitOpenStep === 'function') fitOpenStep();
+    }
+    draw();
+  }
+  const words = document.querySelector('.word-grid'), compare = document.querySelector('.compare-grid'), table = document.querySelector('.table-like');
+  pager(words, [...words.children].map(c => [c]), 'Word');
+  pager(compare, [...compare.children].map(c => [c]), 'Question');
+  const rows = [];
+  [...table.children].forEach(c => { if (c.classList.contains('cell-name')) rows.push([c]); else if (rows.length) rows[rows.length - 1].push(c); });
+  pager(table, rows, 'Cell');
+})();
 </script>
 <script src="/101Labs/shared/bios-nav.js"></script>
 </body>
