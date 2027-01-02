@@ -24,7 +24,7 @@
       if (t.time) a.append(el('small', t.time));
       k.setAttribute('aria-label', t.label + ': done');
       k.onchange = function () { var d = read(); if (k.checked) d[id] = true; else delete d[id]; try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { /* storage off */ } show(); };
-      l.append(k); li.append(a, l); ol.append(li); rows.push([id, k, li]);
+      l.append(k); li.append(l, a); ol.append(li); rows.push([id, k, li]);
     });
     function show() {
       var d = read(), next = true;
