@@ -25,7 +25,9 @@
 <script src="/101Labs/01_Science_of_Biology/during_lab/sketch-pad.js?v=9"></script>
 <script src="/101Labs/shared/lab/photo.js?v=5"></script>
 <script src="/101Labs/shared/drawbox.js?v=1"></script>
-<script src="bench.js?v=5"></script>
+<link rel="stylesheet" href="/101Labs/01_Science_of_Biology/during_lab/own-track.css?v=4">
+<script src="/101Labs/01_Science_of_Biology/during_lab/own-track.js?v=4"></script>
+<script src="bench.js?v=6"></script>
 <script src="/101Labs/shared/clear-work.js?v=1"></script>
 <script>
 (function(){
@@ -117,7 +119,7 @@ var STEPS=[
   {id:'e3',type:'num',lead:'Work out the width in mm',label:'Width of the epithelium layer',unit:'mm',quote:M.divide,
    more:function(n){var c=n('n40');return isNaN(c)?'You have no count yet. <button type="button" data-go="3" data-item="n40">Go back and count</button>':'Your numbers: <mark>0.5 mm ÷ '+c+' widths</mark>. Write the answer as a decimal.';},
    resets:['e4','e5'],check:function(v,n){var c=n('n40');if(isNaN(c))return 'Count the widths at 40X first.';var r=.5/c;return Math.abs(v-r)<=Math.max(.006,r*.04)?'':Math.abs(v-c/.5)<=Math.max(.01,c/.5*.04)?'That is widths ÷ field. Turn it over: field ÷ widths.':'Divide 0.5 by '+c+'. Three decimal places are enough.';}},
-  {id:'e4',type:'num',lead:'Now in micrometers',label:'The same width',unit:'µm',quote:M.micron,
+  {id:'e4',type:'num',conv:'e3',lead:'Now in micrometers',label:'The same width',unit:'µm',quote:M.micron,
    more:function(n){return '1 mm = 10³ µm. Your width is <mark>'+(isNaN(n('e3'))?'?':n('e3'))+' mm</mark>.';},
    resets:['e5'],check:function(v,n){var r=n('e3')*1000,c=n('n40'),t=isNaN(c)?r:.5/c*1000;return isNaN(r)?'Work out the width in mm first.':(Math.abs(v-r)<=r*.011||Math.abs(v-t)<=t*.05)?'':'1 mm = 1000 µm, so multiply your mm by 1000. A µm is smaller, so you need more of them.';}},
   {id:'e5',type:'pick',lead:'Does your answer make sense?',q:function(n){return 'Your layer is '+n('e4')+' µm wide. The 40X field is 500 µm across. Your layer is:';},show:true,

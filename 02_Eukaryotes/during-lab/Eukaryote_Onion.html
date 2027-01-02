@@ -25,7 +25,9 @@
 <script src="/101Labs/01_Science_of_Biology/during_lab/sketch-pad.js?v=9"></script>
 <script src="/101Labs/shared/lab/photo.js?v=5"></script>
 <script src="/101Labs/shared/drawbox.js?v=1"></script>
-<script src="bench.js?v=5"></script>
+<link rel="stylesheet" href="/101Labs/01_Science_of_Biology/during_lab/own-track.css?v=4">
+<script src="/101Labs/01_Science_of_Biology/during_lab/own-track.js?v=4"></script>
+<script src="bench.js?v=6"></script>
 <script src="/101Labs/shared/clear-work.js?v=1"></script>
 <script>
 (function(){
@@ -140,7 +142,7 @@ var STEPS=[
   {id:'e3',type:'num',lead:'Work out the length in mm',label:'Length of one onion cell',unit:'mm',quote:M.divide,
    more:function(n){var c=n('n10');return isNaN(c)?'You have no 10X count yet. <button type="button" data-go="3" data-item="n10">Go back and count</button>':'Your numbers: <mark>2 mm ÷ '+c+' cells</mark>. Write the answer as a decimal.';},
    resets:['e4','e5'],check:function(v,n){var c=n('n10');if(isNaN(c))return 'Count the cells at 10X first.';var r=2/c;return Math.abs(v-r)<=Math.max(.006,r*.04)?'':Math.abs(v-c/2)<.01?'That is cells ÷ field. Turn it over: field ÷ cells.':'Divide 2 by '+c+'. Two decimal places are enough.';}},
-  {id:'e4',type:'num',lead:'Now in micrometers',label:'The same length',unit:'µm',quote:M.micron,
+  {id:'e4',type:'num',conv:'e3',lead:'Now in micrometers',label:'The same length',unit:'µm',quote:M.micron,
    more:function(n){return '1 mm = 10³ µm. Your length is <mark>'+(isNaN(n('e3'))?'?':n('e3'))+' mm</mark>.';},
    resets:['e5'],check:function(v,n){var r=n('e3')*1000;return isNaN(r)?'Work out the length in mm first.':Math.abs(v-r)<=r*.011?'':'1 mm = 1000 µm, so multiply your mm by 1000. A µm is smaller, so you need more of them.';}},
   {id:'e5',type:'pick',lead:'Compare with the manual',q:function(n){return 'Your onion cell is '+n('e4')+' µm long. The manual says eukaryotic cells are typically 10 to 100 µm in diameter. Many cells are outside that range, so this is a comparison, not a grade. Your cell is:';},show:true,

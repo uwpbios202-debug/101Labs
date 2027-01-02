@@ -3,6 +3,7 @@
  * Set: { name, story: text the questions are about, qs }. Question: { id, src: manual page, parts, write: [label, placeholder], model: answer to compare with after writing }
  * Part, tap:  { q, o: choices, a: the right one or [..] = tap them all (order: true = in that order), no: hint, yes: line that stays }
  * Part, type: { q, num: number, unit, no, yes }. A second miss offers "Show me".
+ * Part, conversion: a type part with conv: [number as text, from, to] ('um' = µm): two boxes, decimal and exponential, and the train track shows with the answer (needs own-track.js).
  * Saved: q[id] = { p: part, x: wrong taps, g: right taps so far, n: wrong tries typed, m: missed once, d: done, w: words }, set, id, again. Other names in the same record are never touched. */
 window.TapSets = function (cfg) {
 'use strict';
@@ -25,7 +26,8 @@ function dots(i, now) { return '<span class="dots" role="img" aria-label="' + (S
 function put(h, focus, asking) { app.innerHTML = h; document.body.classList.toggle('asking', !!asking); if (focus) { var f = app.querySelector(focus); if (f) f.focus({ preventScroll: true }); window.scrollTo(0, 0); } }
 function on(sel, f) { app.querySelectorAll(sel).forEach(function (b) { b.onclick = function () { f(b); }; }); }
 function right(p, v) { return Math.abs(v - p.num) <= Math.abs(p.num) * 0.001; }
-function learned(q) { return '<ul class="got">' + q.parts.map(function (x) { return '<li>' + x.yes + '</li>'; }).join('') + '</ul>' + (S.q[q.id] && S.q[q.id].w ? '<p class="mine"><b>In your words:</b> ' + esc(S.q[q.id].w) + '</p>' : ''); }
+function line(x) { return '<li>' + x.yes + (x.conv ? OwnTrack.picture.apply(null, x.conv) : '') + '</li>'; }
+function learned(q) { return '<ul class="got">' + q.parts.map(line).join('') + '</ul>' + (S.q[q.id] && S.q[q.id].w ? '<p class="mine"><b>In your words:</b> ' + esc(S.q[q.id].w) + '</p>' : ''); }
 function older() { return (cfg.old || []).filter(function (x) { return S[x[0]] !== undefined && String(S[x[0]]).trim() !== ''; }); }
 
 function home(focus) {
@@ -53,10 +55,11 @@ function show(q, focus, hint) {
   S.id = q.id; var s = st(q), p = q.parts[s.p], many = p && Array.isArray(p.a), typed = p && p.num !== undefined, story = SETS[q.set].story, first = SETS[q.set].qs[0] === q && !s.p && !S.again, h; save([q]);
   h = '<div class="head"><h1>' + (S.again ? 'Practice' : SETS[q.set].name) + '</h1>' + (S.again ? '<p><b>' + (S.again.indexOf(q.id) + 1) + ' of ' + S.again.length + '</b></p>' : dots(q.set, q)) + '<button type="button" class="end" id="home">All sets</button></div>' +
     (story ? '<details class="story"' + (first ? ' open' : '') + '><summary>' + (first ? 'Read this first' : 'Read it again') + '</summary>' + story + '</details>' : '') + '<section class="q"><p class="src">Manual ' + q.src + '</p>';
-  if (s.p) h += '<ul class="got">' + q.parts.slice(0, s.p).map(function (x) { return '<li>' + x.yes + '</li>'; }).join('') + '</ul>';
+  if (s.p) h += '<ul class="got">' + q.parts.slice(0, s.p).map(line).join('') + '</ul>';
   if (p) {
     h += '<h2 tabindex="-1">' + p.q + '</h2>' + (many ? '<p class="count">' + (s.g || []).length + ' of ' + p.a.length + '</p>' : '');
-    if (typed) h += '<form class="type"><input id="num" type="text" inputmode="text" autocomplete="off" autocapitalize="off" aria-label="Your answer in ' + p.unit + '"><b>' + p.unit + '</b><button type="submit" class="go">Check</button>' + (s.n > 1 ? '<button type="button" class="soft" id="tell">Show me</button>' : '') + '</form>' + (p.tip ? '<p class="tip">' + p.tip + '</p>' : '');
+    if (typed && p.conv) h += '<form class="type two"><label>Decimal <span><input id="num" type="text" autocomplete="off" autocapitalize="off"><b>' + p.unit + '</b></span></label><label>Exponential <span><input id="numx" type="text" autocomplete="off" autocapitalize="off" placeholder="like 4.8 x 10^-3"><b>' + p.unit + '</b></span></label><button type="submit" class="go">Check</button>' + (s.n > 1 ? '<button type="button" class="soft" id="tell">Show me</button>' : '') + '</form>';
+    else if (typed) h += '<form class="type"><input id="num" type="text" inputmode="text" autocomplete="off" autocapitalize="off" aria-label="Your answer in ' + p.unit + '"><b>' + p.unit + '</b><button type="submit" class="go">Check</button>' + (s.n > 1 ? '<button type="button" class="soft" id="tell">Show me</button>' : '') + '</form>' + (p.tip ? '<p class="tip">' + p.tip + '</p>' : '');
     else h += '<div class="opts">' + p.o.map(function (o, i) {
       var x = (s.x || []).indexOf(i) > -1, y = (s.g || []).indexOf(i) > -1;
       return '<button type="button" data-o="' + i + '" class="' + (many ? 'chip ' : '') + (x ? 'x' : y ? 'y' : '') + '"' + (x || y ? ' disabled' : '') + '>' + (y ? (p.order ? p.a.indexOf(i) + 1 + '. ' : '✓ ') : '') + o + '</button>'; }).join('') + '</div>';
@@ -75,6 +78,11 @@ function show(q, focus, hint) {
   var f = app.querySelector('.type');
   if (f) f.onsubmit = function (e) {
     e.preventDefault(); var t = document.getElementById('num').value, v = readNumber(t);
+    if (p.conv) {
+      var tx = document.getElementById('numx').value; if (!t.trim()) return document.getElementById('num').focus(); if (!tx.trim()) return document.getElementById('numx').focus();
+      var why = OwnTrack.check(t, tx, p.num); if (!why) return on1();
+      s.n = (s.n || 0) + 1; s.m = 1; show(q, false, 'Not yet. ' + why + ' ' + p.no); document.getElementById('num').value = t; document.getElementById('numx').value = tx; return;
+    }
     if (!t.trim()) return document.getElementById('num').focus();
     if (right(p, v)) return on1();
     if (isNaN(v)) { show(q, false, 'Type a number, such as 0.05 or 5 x 10^-2.'); }

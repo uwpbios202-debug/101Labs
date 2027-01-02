@@ -4,6 +4,7 @@
 'use strict';
 function pick(q, o, a, no, yes) { return { q: q, o: o, a: a, no: no, yes: yes }; }
 function type(q, num, unit, no, yes, tip) { return { q: q, num: num, unit: unit, no: no, yes: yes, tip: tip || '' }; }
+function conv(c, part) { part.conv = c; return part; }
 function read(k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } }
 function esc(t) { return String(t).trim().replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
 function unit(v, u) { v = v === undefined || v === null ? '' : esc(v); return v ? (/[a-zµμ]$/i.test(v) ? v : v + '\u00a0' + u) : ''; }
@@ -26,17 +27,17 @@ var SETS = [
   { id: 'z1', src: 'p. 1-26, question 10', parts: [
    pick('40X lens: 10 organisms fit across the field. Which equation gives the length of one?', ['2 mm ÷ 10', '0.5 mm ÷ 10', '10 ÷ 0.5 mm'], 1, 'Divide the field diameter by the number that fit. Which field diameter goes with 40X?', 'Equation: <b>0.5 mm ÷ 10</b>'),
    type('So how long is one, in millimeters?', 0.05, 'mm', 'Field diameter ÷ how many fit. The 40X field is 0.5 mm.', '0.5 mm ÷ 10 = <b>0.05 mm</b>'),
-   type('Now in micrometers.', 50, 'µm', '1 mm = 1000 µm. Micrometers are smaller, so the number gets bigger.', '0.05 mm = <b>50 µm</b>')] },
+   conv(['0.05', 'mm', 'um'], type('Now in micrometers.', 50, 'µm', '1 mm = 1000 µm. Micrometers are smaller, so the number gets bigger.', '0.05 mm = <b>50 µm</b>'))] },
   { id: 'z2', src: 'p. 1-26, question 11', parts: [
    pick('10X lens: 4 organisms fit across the field. Which equation gives the length of one?', ['2 mm ÷ 4', '0.5 mm ÷ 4', '2 mm × 4'], 0, 'Divide the field diameter by the number that fit. Which field diameter goes with 10X?', 'Equation: <b>2 mm ÷ 4</b>'),
    type('So how long is one, in millimeters?', 0.5, 'mm', 'Field diameter ÷ how many fit. The 10X field is 2 mm.', '2 mm ÷ 4 = <b>0.5 mm</b>'),
-   type('Now in micrometers.', 500, 'µm', '1 mm = 1000 µm.', '0.5 mm = <b>500 µm</b>')] },
+   conv(['0.5', 'mm', 'um'], type('Now in micrometers.', 500, 'µm', '1 mm = 1000 µm.', '0.5 mm = <b>500 µm</b>'))] },
   { id: 'z3', src: 'p. 1-26, question 12', parts: [
    pick('4X lens: 2 organisms fit across the field. Which equation gives the length of one?', ['5 mm × 2', '2 mm ÷ 2', '5 mm ÷ 2'], 2, 'Divide the field diameter by the number that fit. Which field diameter goes with 4X?', 'Equation: <b>5 mm ÷ 2</b>'),
    type('So how long is one, in millimeters?', 2.5, 'mm', 'Field diameter ÷ how many fit. The 4X field is 5 mm.', '5 mm ÷ 2 = <b>2.5 mm</b>'),
-   type('Now in micrometers.', 2500, 'µm', '1 mm = 1000 µm.', '2.5 mm = <b>2500 µm</b>')] },
+   conv(['2.5', 'mm', 'um'], type('Now in micrometers.', 2500, 'µm', '1 mm = 1000 µm.', '2.5 mm = <b>2500 µm</b>'))] },
   { id: 'z4', src: 'p. 1-10 and 1-11', parts: [
-   type('Now the other way. A cell is 20 µm long. Write it in millimeters.', 0.02, 'mm', '1000 µm = 1 mm. Millimeters are bigger, so the number gets smaller.', '20 µm = <b>0.02 mm</b>')] }] },
+   conv(['20', 'um', 'mm'], type('Now the other way. A cell is 20 µm long. Write it in millimeters.', 0.02, 'mm', '1000 µm = 1 mm. Millimeters are bigger, so the number gets smaller.', '20 µm = <b>0.02 mm</b>'))] }] },
  { name: 'Using the microscope', qs: [
   { id: 'u2', src: 'p. 1-25, question 2', parts: [pick('The field is too dark, and the light dial is already up. What do you adjust, just under the stage?', ['the coarse focus knob', 'the iris diaphragm lever', 'the revolving nosepiece'], 1, 'It controls how much light goes through the slide.', 'Too dark: adjust the <b>iris diaphragm lever</b>')] },
   { id: 'u3', src: 'p. 1-25, question 3', parts: [pick('At 40X, you usually needed to do what to the light?', ['increase it', 'decrease it', 'leave it as it was at 4X'], 0, 'A higher lens lets in less light.', 'At 40X: <b>increase</b> the light')] },

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Table &amp; Cover Slip</title>
 <link rel="stylesheet" href="/101Labs/shared/question-page.css">
-<link rel="stylesheet" href="own-track.css?v=3">
+<link rel="stylesheet" href="own-track.css?v=4">
 <style>
 html { scroll-padding-top: 60px; }
 .top p { margin: 2px 0 0; }
@@ -194,7 +194,7 @@ textarea:focus-visible, input:focus-visible { outline: 3px solid #FFD100; outlin
 </main>
 <script>window.BIOS101_NO_TABLES_BUTTON = true;</script>
 <script src="/101Labs/shared/bios101-reftables.js"></script>
-<script src="own-track.js?v=3"></script>
+<script src="own-track.js?v=4"></script>
 <script>
 // Measurements, notes and finished conversions stay on this device. done['m-km'] = the measured number it was solved for,
 // so a changed measurement has to be converted again. Each conversion opens in a popup (own-track.js) with that number in it.
@@ -245,7 +245,7 @@ function measurement(thing, text) {
 
 function answer(v, from, to) {
     const [digits, exp] = parseFloat((parseFloat(v) * Math.pow(10, POWER[from] - POWER[to])).toPrecision(12)).toExponential().split('e');
-    return digits + ' × 10<sup>' + exp.replace('+', '').replace('-', '−') + '</sup> ' + show(to);
+    return digits + ' × 10<sup>' + exp.replace('+', '').replace('-', '−') + '</sup> ' + show(to) + ' = ' + OwnTrack.decimal(v, from, to) + ' ' + show(to);
 }
 
 // Level 1 = 1 step (to or from meters). Level 2 = 2 steps (cm goes back to meters first).

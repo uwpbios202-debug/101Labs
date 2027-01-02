@@ -3,7 +3,7 @@
  * Recall({ key, title, note, by: 'five' or 'topic' (one whole topic at a time), topics: [{ name, link, story, qs }], start, more })
  * Question: { id, text, why, type }  mc: options, correct (number) · mc-multi: correct [..] · matching: pairs [{prompt, target}], options · tf-justify: boolCorrect, justifyOptions, justifyCorrect
  *   taps: parts [{q, o: choices, a: [right ones], many, yes: line kept on the screen}] (the Lab 3 questions)
- *   numeric: correct, tolerance, unit, paper (level of the train tracks on paper), formula (then it has three steps), divides (the steps have a fraction) · text, cloze: correct, variations, preText, postText
+ *   numeric: correct, tolerance, unit, paper (level of the train tracks on paper), formula (then it has three steps), divides (the steps have a fraction), conv: [number as text, from, to] (two boxes, decimal and exponential, and the train track shows with the answer; needs own-track.js) · text, cloze: correct, variations, preText, postText
  * Saved under _p {id: {n: 0 missed, 1 right on one day, 2 right on two days; d: day of the last right answer; m: misses; t: day a missed one came back (by topic); w: days until a finished one comes back, 21 when it is not there}} and _run (the round that is open).
  * Any other name in the record is an answer from the earlier page: read for credit and for "My earlier answers", never changed. */
 window.Recall = function (cfg) {
@@ -51,6 +51,7 @@ function answer(q) {
   if (q.type === 'matching') return q.pairs.map(function (p) { return '<b>' + p.prompt + ':</b> ' + p.target; }).join('<br>');
   if (q.type === 'tf-justify') return '<b>' + (q.boolCorrect ? 'Yes' : 'No') + '.</b> ' + q.justifyOptions[q.justifyCorrect];
   if (q.type === 'mc' || q.type === 'mc-multi') return '<b>' + [].concat(q.correct).map(function (i) { return q.options[i]; }).join(', ') + '</b>';
+  if (q.conv) return OwnTrack.picture.apply(null, q.conv);
   if (q.type === 'numeric') return '<b>' + (q.show || q.correct) + (q.unit ? ' ' + q.unit : '') + '</b>';
   return '<b>' + (q.type === 'cloze' ? q.preText + q.correct + (q.postText || '') : q.correct) + '</b>';
 }
@@ -109,6 +110,7 @@ function ask() {
   var h = '<div class="head"><h1>' + t.name + '</h1><p><b>' + (item.back ? 'This one is back' : (done + 1) + ' of ' + firsts) + '</b></p><button type="button" class="end" id="stop">Stop</button></div>' + (t.story ? '<div class="story">' + t.story + '</div>' : '') + '<section class="q"><h2 tabindex="-1" id="qh">' + q.text + '</h2><div id="body">';
   if (P) h += '<div id="taps"></div>';
   else if (q.formula) h += steps(q);
+  else if (q.conv) h += '<form class="type two"><label>Decimal <span><input id="a" type="text" autocomplete="off" autocapitalize="off"><b>' + q.unit + '</b></span></label><label>Exponential <span><input id="ax" type="text" autocomplete="off" autocapitalize="off" placeholder="like 4.8 x 10^-3"><b>' + q.unit + '</b></span></label><button type="submit" class="go">Check</button></form>' + (q.paper ? '<div class="foot paper"><a class="btn" target="_blank" rel="noopener" href="/101Labs/01_Science_of_Biology/prelab/OnPaper.html?level=' + q.paper + '">Do it on paper: Level ' + q.paper + '</a><button type="button" class="soft" id="photo">Add a photo of my paper</button><input type="file" accept="image/*" id="file" hidden></div><div id="pic"></div>' : '');
   else if (q.type === 'numeric') h += '<form class="type"><input id="a" type="text" autocomplete="off" autocapitalize="off" aria-label="Your answer' + (q.unit ? ' in ' + q.unit : '') + '">' + (q.unit ? '<b>' + q.unit + '</b>' : '') + '<button type="submit" class="go">Check</button></form>' + (q.paper ? '<p class="tip">You can type 3.2 x 10^-3 or 0.0032.</p><div class="foot paper"><a class="btn" target="_blank" rel="noopener" href="/101Labs/01_Science_of_Biology/prelab/OnPaper.html?level=' + q.paper + '">Do it on paper: Level ' + q.paper + '</a><button type="button" class="soft" id="photo">Add a photo of my paper</button><input type="file" accept="image/*" id="file" hidden></div><div id="pic"></div>' : '');
   else if (q.type === 'cloze') h += '<form class="type"><span>' + q.preText + '</span><input id="a" type="text" autocomplete="off" aria-label="The missing word"><button type="submit" class="go">Check</button></form>';
   else h += '<form class="type words"><textarea id="a" rows="2" aria-label="Your answer" placeholder="Say it out loud, or type it"></textarea><button type="submit" class="go">Check</button></form>';
@@ -140,6 +142,7 @@ function check() {
   if (q.formula) { if (!written('f') || !written('n')) return hint('Write the word formula and your numbers first (steps 1 and 2).'); }
   if (q.type === 'text') { if (t.trim() && alike(t, q)) return result(true); return compare(q); }
   if (!t.trim()) return a.focus();
+  if (q.conv) { var x = el('ax'); if (!x.value.trim()) return x.focus(); var why = OwnTrack.check(t, x.value, q.correct); return why ? retry('Not yet. ' + why + ' ' + (q.tip || '') + ' Try one more time.') : result(true); }
   if (q.type === 'cloze') return alike(t, q) ? result(true) : retry('Not yet. ' + (q.tip || 'Look at the question again.'));
   if (isNaN(readNumber(t))) return hint('Type a number, such as 0.05 or 5 x 10^-2.');
   if (num(q, t)) return result(true);
@@ -161,7 +164,7 @@ function result(yes) {
   } else if (!BY5) r.t = day();
   run.at++; save([q]);
   app.querySelectorAll('#body button, #body input, #body textarea').forEach(function (b) { b.disabled = true; });
-  s.innerHTML = '<div class="msg ' + (yes ? 'ok' : 'bad') + '">' + (yes ? '<b>Yes.</b> ' + (item.back ? 'You have it now. It comes back next time, to make sure it stays.' : 'You know it.') : 'The answer:<br>' + answer(q)) + (q.why && (yes || q.why !== answer(q)) ? '<p>' + q.why + '</p>' : '') + (q.formula ? '<p>' + (yes ? 'Compare your formula with: ' : '') + '<b>' + q.formula + '</b></p>' : '') + (yes ? '' : '<p>' + (spot > -1 ? 'It comes back in a few questions.' : 'It comes back next time.') + '</p>') + '</div>';
+  s.innerHTML = '<div class="msg ' + (yes ? 'ok' : 'bad') + '">' + (yes ? '<b>Yes.</b> ' + (item.back ? 'You have it now. It comes back next time, to make sure it stays.' : 'You know it.') : 'The answer:<br>' + answer(q)) + (q.why && (yes || q.why !== answer(q)) ? '<p>' + q.why + '</p>' : '') + (q.conv && yes ? OwnTrack.picture.apply(null, q.conv) : '') + (q.formula ? '<p>' + (yes ? 'Compare your formula with: ' : '') + '<b>' + q.formula + '</b></p>' : '') + (yes ? '' : '<p>' + (spot > -1 ? 'It comes back in a few questions.' : 'It comes back next time.') + '</p>') + '</div>';
   el('under').innerHTML = (!yes && T[q.t].link ? '<a class="btn" target="_blank" rel="noopener" href="' + T[q.t].link + '">See it in the lab</a>' : '') + '<button type="button" class="go" id="nx">' + (run.at < run.l.length ? 'Next' : 'Finish') + '</button>';
   el('nx').onclick = ask; el('nx').focus({ preventScroll: true }); see(el('nx'));
 }
@@ -181,7 +184,7 @@ function steps(q) {
     var n = words ? 'words' : 'number'; return '<div class="frac-line' + (words ? ' words' : '') + '"><input type="text" data-k="' + k + 'a" autocomplete="off" aria-label="' + n + ' in front (leave empty if there is none)"><b aria-hidden="true">×</b><div class="frac"><input type="text" data-k="' + k + 't" autocomplete="off" aria-label="' + n + ' on top of the fraction" placeholder="top"><span></span><input type="text" data-k="' + k + 'b" autocomplete="off" aria-label="' + n + ' at the bottom of the fraction" placeholder="bottom"></div></div>';
   }
   return '<form class="calc-row' + (q.divides ? ' has-frac' : '') + '">' + box(1, 'Word formula', put2('f', true)) + box(2, 'Numbers plugged in', put2('n', false)) +
-    box(3, 'Answer', '<div class="calc-end"><span class="u"><input id="a" type="text" autocomplete="off" aria-label="Answer' + (q.unit ? ' in ' + q.unit : '') + '">' + (q.unit ? '<b>' + q.unit + '</b>' : '') + '</span><button type="submit" class="go">Check</button></div>') + '</form>';
+    box(3, 'Answer', '<div class="calc-end"><span class="u"><input id="a" type="text" autocomplete="off" aria-label="Answer' + (q.unit ? ' in ' + q.unit : '') + '">' + (q.unit ? '<b>' + q.unit + '</b>' : '') + '</span>' + (q.conv ? '<span class="u"><input id="ax" type="text" autocomplete="off" autocapitalize="off" aria-label="The same answer in exponential form" placeholder="exponential: 5 x 10^1"><b>' + q.unit + '</b></span>' : '') + '<button type="submit" class="go">Check</button></div>') + '</form>';
 }
 function written(k) { var one = app.querySelector('[data-w="' + k + '"]'); if (one) return !!one.value.trim(); return ['t', 'b'].every(function (x) { return app.querySelector('[data-k="' + k + x + '"]').value.trim(); }); }
 function marks() {      // the first step still empty is the one to do now

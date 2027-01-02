@@ -28,7 +28,7 @@ function stepDone(st){
  return false;}
 function brief(it){
  if(it.type==='text')return val(it.id)||'(left blank)';
- if(it.type==='num')return val(it.id)+' '+it.unit;
+ if(it.type==='num')return val(it.id)+' '+it.unit+(it.conv?' = '+val(it.id+'x')+' '+it.unit:'');
  if(it.type==='cmp')return val(it.id);
  if(it.type==='pick'){var p=+S.v[it.id];return it.opts[p]||'';}
  if(it.type==='ticks'){var n=it.list.filter(function(k){return S.ticks[k[0]];}).length;return n?n+' of '+it.list.length+' found':'not checked yet';}
@@ -60,7 +60,8 @@ function open(it){
  }else if(it.type==='num'){
   if(it.quote)h+=quote(it.quote);
   if(it.more)h+='<p>'+(typeof it.more==='function'?it.more(num):it.more)+'</p>';
-  h+='<label class="t" for="b_'+it.id+'">'+esc(it.label)+'</label><div class="row numrow"><input type="text" inputmode="decimal" autocomplete="off" id="b_'+it.id+'" data-v="'+it.id+'" value="'+esc(val(it.id))+'"><span>'+esc(it.unit)+'</span><button type="button" class="go" data-num="'+it.id+'">Check</button></div>';
+  h+='<label class="t" for="b_'+it.id+'">'+esc(it.label)+(it.conv?': decimal':'')+'</label><div class="row numrow"><input type="text" inputmode="decimal" autocomplete="off" id="b_'+it.id+'" data-v="'+it.id+'" value="'+esc(val(it.id))+'"><span>'+esc(it.unit)+'</span><button type="button" class="go" data-num="'+it.id+'">Check</button></div>';
+  if(it.conv)h+='<label class="t" for="b_'+it.id+'x">'+esc(it.label)+': exponential</label><div class="row numrow"><input type="text" autocomplete="off" autocapitalize="off" placeholder="like 1.3 x 10^1" id="b_'+it.id+'x" data-v="'+it.id+'x" value="'+esc(val(it.id+'x'))+'"><span>'+esc(it.unit)+'</span></div>';
   if(f)h+='<p class="msg bad" role="alert">'+f+'</p>';
  }else if(it.type==='pick'){
   h+='<p>'+esc(typeof it.q==='function'?it.q(num):it.q)+'</p>'+(it.show?quote(it.quote):'')+'<div class="row">';
@@ -80,7 +81,7 @@ function seqCard(st){
  h+='<ol class="seq">';
  st.seq.forEach(function(it){
   if(c&&it.id===c.id)h+='<li class="now">'+open(it)+'</li>';
-  else if(S.done[it.id]){var b=brief(it);h+='<li class="done"><button type="button" data-re="'+it.id+'" aria-label="Open again: '+esc(it.lead)+'"><i aria-hidden="true">✓</i><span>'+esc(it.lead)+(b?': <em>'+esc(b.length>90?b.slice(0,90)+'…':b)+'</em>':'')+'</span></button></li>';}
+  else if(S.done[it.id]){var b=brief(it);h+='<li class="done"><button type="button" data-re="'+it.id+'" aria-label="Open again: '+esc(it.lead)+'"><i aria-hidden="true">✓</i><span>'+esc(it.lead)+(b?': <em>'+esc(b.length>90?b.slice(0,90)+'…':b)+'</em>':'')+'</span></button>'+(it.conv&&num(it.conv)>0?OwnTrack.picture(String(num(it.conv)),'mm','um'):'')+'</li>';}
   else left++;});
  h+='</ol>';
  if(left)h+='<p class="tiny">'+left+' more after this.</p>';
@@ -132,7 +133,7 @@ function after(s,api){
  on('[data-nokey]', function () { S.v[it.id + '_r'] = 'Not yet'; finish(it.id); });
  on('[data-rate]',function(b){S.v[it.id+'_r']=b.getAttribute('data-rate');finish(it.id);});
  on('[data-bhint]',function(){S.hint[it.id]=(S.hint[it.id]|0)+1;A.save();redraw();});
- on('[data-num]',function(){var n=num(it.id),m=isNaN(n)||n<=0?'Type a number, for example 1.75':it.check(n,num);if(m){flash[it.id]=m;S.v[it.id+'_n']=(+S.v[it.id+'_n']|0)+1;A.save();redraw();var t=el('b_'+it.id);if(t)t.focus();}else finish(it.id);});
+ on('[data-num]',function(){var n=num(it.id),m=isNaN(n)||n<=0?'Type a number, for example 1.75':it.check(n,num)||(it.conv?OwnTrack.check(val(it.id),val(it.id+'x'),n):'');if(m){flash[it.id]=m;S.v[it.id+'_n']=(+S.v[it.id+'_n']|0)+1;A.save();redraw();var t=el('b_'+it.id);if(t)t.focus();}else finish(it.id);});
  on('[data-pick]',function(b){var i=+b.getAttribute('data-pick'),a=typeof it.a==='function'?it.a(num):it.a;if(i===a){S.v[it.id]=i;finish(it.id);}else{flash[it.id]=it.hint;redraw();}});
  on('[data-cmp]',function(b){S.v[it.id]=b.getAttribute('data-cmp');finish(it.id);});
  if(wantFocus){wantFocus=false;var q=el('nowLead'),nx=el('next');

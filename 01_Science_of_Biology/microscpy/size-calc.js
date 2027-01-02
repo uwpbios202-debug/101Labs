@@ -260,9 +260,9 @@
     if (S.mm === undefined) return say(4, 'Change the lens first. ' + $('warn').textContent);
     var v = plain(S.mm), u = to;
     OwnTrack.open({ v: v, from: 'mm', to: u, thing: S.cell.name.toLowerCase().indexOf('cell') > -1 ? S.cell.name.toLowerCase() : S.cell.name,
-      done: function () { $('work').innerHTML = OwnTrack.picture(v, 'mm', u); if (TO[u].plain) { $('dec').hidden = false; $('um').disabled = false; } else converted(); },
+      done: function () { $('work').innerHTML = OwnTrack.picture(v, 'mm', u); if (TO[u].plain) { $('dec').hidden = false; $('um').disabled = false; $('um').value = OwnTrack.decimal(v, 'mm', u); } else converted(); },
       next: function () { return null; },
-      closed: function () { if (!TO[u].plain && S.units[u] && $('work').innerHTML) { say(4, '<b>✓ ' + expo() + '</b>', true); return go(5, true); } ($('dec').hidden ? $('track') : $('um')).focus({ preventScroll: true }); see($('dec').closest('.sc-step')); } });
+      closed: function () { if (!TO[u].plain && S.units[u] && $('work').innerHTML) { say(4, '<b>✓ ' + expo() + ' = ' + OwnTrack.decimal(plain(S.mm), 'mm', to) + ' ' + TO[to].s + '</b>', true); return go(5, true); } ($('dec').hidden ? $('track') : $('um')).focus({ preventScroll: true }); see($('dec').closest('.sc-step')); } });
   }
   function decimal() {
     var v = val($('um').value), um = S.mm * TO[to].f;

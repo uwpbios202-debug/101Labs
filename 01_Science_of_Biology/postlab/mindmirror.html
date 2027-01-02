@@ -571,6 +571,8 @@
           .submit-btn,.reset-btn{width:auto;margin:0 4px}
         }
     </style>
+    <link rel="stylesheet" href="/101Labs/01_Science_of_Biology/during_lab/own-track.css?v=4">
+    <style>.answer-feedback .ot-paper{margin-top:6px;color:#000}</style>
 </head>
 
 <body>
@@ -795,8 +797,12 @@
                     </div>
 
                     <div class="input-group">
-                        <label class="input-label">Final answer:</label>
+                        <label class="input-label">Decimal:</label>
                         <input type="text" class="text-input" id="answer9a-final" placeholder="? µm">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">Exponential:</label>
+                        <input type="text" class="text-input" id="answer9a-exp" placeholder="like 4.8 x 10^-3 µm">
                     </div>
                     <button class="check-btn" data-question="9a">Check Answer</button>
                     <div class="answer-feedback" id="feedback9a"></div>
@@ -927,8 +933,12 @@
                     </div>
 
                     <div class="input-group">
-                        <label class="input-label">Final answer:</label>
+                        <label class="input-label">Decimal:</label>
                         <input type="text" class="text-input" id="answer9b-final" placeholder="? cm">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">Exponential:</label>
+                        <input type="text" class="text-input" id="answer9b-exp" placeholder="like 4.8 x 10^-3 cm">
                     </div>
                     <button class="check-btn" data-question="9b">Check Answer</button>
                     <div class="answer-feedback" id="feedback9b"></div>
@@ -1320,7 +1330,7 @@
                     }
                 }
 
-                return correctSetup && correctFlipped && correctFinal;
+                return correctSetup && correctFlipped && correctFinal && !OwnTrack.check(finalAnswer, document.getElementById('answer9a-exp').value, 13000);
             }
             else if (questionNum === "9b") {
                 const setupExp1 = parseInt(document.getElementById('answer9b-setup1').value);
@@ -1346,7 +1356,7 @@
                     }
                 }
 
-                return correctSetup1 && correctFlipped1 && correctSetup2 && correctFlipped2 && correctFinal;
+                return correctSetup1 && correctFlipped1 && correctSetup2 && correctFlipped2 && correctFinal && !OwnTrack.check(finalAnswer, document.getElementById('answer9b-exp').value, 0.0134);
             }
 
             return false;
@@ -1366,9 +1376,9 @@
             if (qNum === "9a" || qNum === "9b") {
                 isCorrect = checkTrainTrackAnswer(qNum);
                 if (isCorrect) {
-                    message = "✓ Correct! Your train track setup and answer are correct.";
+                    message = "✓ Correct! Your train track setup and both answers are correct.";
                 } else {
-                    message = "✗ Incorrect. Check your exponents and final calculation.";
+                    message = "✗ Incorrect. Check your exponents, the decimal and the exponential form.";
                     if (qNum === "9a") {
                         explanation = " Remember: 1 µm = 10⁻⁶ m";
                     } else {
@@ -1454,6 +1464,9 @@
             feedbackEl.textContent = message;
             feedbackEl.className = 'answer-feedback ' + (isCorrect ? 'answer-correct' : 'answer-incorrect');
             feedbackEl.style.display = 'block';
+
+            // a conversion's answer is shown with its train track, in both forms
+            if (qNum === "9a" || qNum === "9b") feedbackEl.insertAdjacentHTML('beforeend', qNum === "9a" ? OwnTrack.picture('0.013', 'm', 'um') : OwnTrack.picture('134', 'um', 'cm'));
 
             // Scroll to feedback
             feedbackEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -1589,15 +1602,15 @@
             // Add train track results
             results.push({
                 question: "9a. Convert m to µm",
-                userAnswer: document.getElementById('answer9a-final').value || "(No answer)",
-                correctAnswer: correctAnswers["9a"].finalAnswer,
+                userAnswer: [document.getElementById('answer9a-final').value, document.getElementById('answer9a-exp').value].filter(Boolean).join(' = ') || "(No answer)",
+                correctAnswer: "13000 µm = 1.3 × 10⁴ µm",
                 correct: is9aCorrect
             });
 
             results.push({
                 question: "9b. Convert µm to cm",
-                userAnswer: document.getElementById('answer9b-final').value || "(No answer)",
-                correctAnswer: correctAnswers["9b"].finalAnswer,
+                userAnswer: [document.getElementById('answer9b-final').value, document.getElementById('answer9b-exp').value].filter(Boolean).join(' = ') || "(No answer)",
+                correctAnswer: "0.0134 cm = 1.34 × 10⁻² cm",
                 correct: is9bCorrect
             });
 
@@ -1783,6 +1796,7 @@
             alert('There was an error loading the assessment. Please refresh the page.');
         });
     </script>
+<script src="/101Labs/01_Science_of_Biology/during_lab/own-track.js?v=4"></script>
 <script src="mindmirror-steps.js?v=3"></script>
 <div id="mmNext" style="display:flex;max-width:1200px;margin:0 auto;padding:0 12px 10px"></div>
 <script src="/101Labs/shared/next-step.js" data-in="#mmNext"></script>
